@@ -32,8 +32,6 @@ export class CableEuroClassUi implements OnInit {
   }
 
   ngOnInit(): void {
-    this.euroClassOpts$ = this.cableFacade.fetchedEuroClassificationOptions$;
-    this.euroClass$ = this.cableFacade.cableEuroClass$;
   }
 
 
@@ -43,12 +41,6 @@ export class CableEuroClassUi implements OnInit {
     + "\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source)."
     + "\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2."
     + "\n\nClass Fca = Has not been included in " + "electricaldomain" + " as it is not a valid cable option under " + "electricaldomain";
-  }
-
-  openSelection(sel: MatSelect): void{
-    console.log("Opening matselection");
-    console.log(sel);
-    sel.open();
   }
 
   onUpdateEuroClass(event: MatSelectChange, euroClass: CableEuroClassification): void {
