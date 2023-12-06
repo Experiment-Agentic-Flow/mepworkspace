@@ -15,7 +15,6 @@ import { StateService } from '../../application-services/state.service';
 })
 export class AutoRenameDrawingsSelectionComponent {
   drawingImages$: Observable<DrawingImage[]>;
-  isImageTextExtractionInProgress$: Observable<boolean>;
   selectedDrawingImageKeys$: Observable<string[]>;
 
   constructor(
@@ -39,8 +38,6 @@ export class AutoRenameDrawingsSelectionComponent {
       })
     );
 
-    this.isImageTextExtractionInProgress$ = this.autoRenameDrawingsSelectionFacade.isImageTextExtractionInProgress$
-    
     this.selectedDrawingImageKeys$ = this.autoRenameDrawingsSelectionFacade.selectedDrawingImages$.pipe(
       map((selectedDrawingImages) => selectedDrawingImages.map((selectedDrawingImage) => selectedDrawingImage.id))
     );
