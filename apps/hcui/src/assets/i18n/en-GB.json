@@ -572,8 +572,7 @@
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     },
     "deleteTakeoff": {
-      "successDelete": "Successfully deleted",
-      "failureDelete": "Failed to delete from Estimate"
+      "successDelete": "Successfully deleted"
     }
   },
   "graphicalTakeoff": {
