@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -19,24 +19,21 @@ export class TakeoffOrchestratorBroadcastEffects {
     private licenseFacade: LicenseFacade
   ) {}
 
-  deleteTakeoffFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
-      withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
-      map(([action, isPrimaryDrawingDetachable]) => {
-        if (isPrimaryDrawingDetachable) {
+  deleteTakeoffFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
+        withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+        filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+        tap(([action, _]) => {
           this.broadcastService.publish(
             TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(
               action.deleteErrorInformation.annotationGroupId
             )
           );
-        }
-        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-        return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
-          groupId: action.deleteErrorInformation.annotationGroupId,
-        });
-      })
-    )
+        })
+      ),
+    { dispatch: false }
   );
 
   broadcastDeleteTakeoffFailure$ = createEffect(

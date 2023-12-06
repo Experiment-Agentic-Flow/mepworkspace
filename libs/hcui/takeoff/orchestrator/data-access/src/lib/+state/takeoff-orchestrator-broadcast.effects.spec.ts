@@ -40,7 +40,6 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -54,11 +53,8 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
   });
 
   describe('deleteTakeoffFailed$', () => {
-    it('should publish TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService and show a failed toast message when featureSplitPrimaryDrawing is true', (done) => {
+    it('should publish TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when featureSplitPrimaryDrawing is true', (done) => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
-      const message = 'Failed to delete from Estimate';
-      const args = 'estimateTakeoffFeature.deleteItem.failureDelete';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
@@ -75,20 +71,17 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
       getTestScheduler().flush();
 
       expect(emissions[0]).toEqual(
-        SharedGraphicalActions.restoreAnnotationGroupInCanvas({ groupId: deletedAnnotationGroupId })
+        [TakeoffOrchestratorActions.deleteTakeoffFailed({
+          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: deletedAnnotationGroupId },
+        }), true]
       );
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(deletedAnnotationGroupId)
       );
     });
 
-    it('should not publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService and show a failed toast message when featureSplitPrimaryDrawing is false', (done) => {
+    it('should not publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
-      const message = 'Failed to delete from Estimate';
-      const args = 'estimateTakeoffFeature.deleteItem.failureDelete';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
@@ -97,15 +90,7 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
         }),
       });
 
-      const emissions = [];
-      effects.deleteTakeoffFailed$.subscribe((result) => {
-        emissions.push(result);
-        done();
-      });
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      effects.deleteTakeoffFailed$.subscribe();
 
       expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
     });
