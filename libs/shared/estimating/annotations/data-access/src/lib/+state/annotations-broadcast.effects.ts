@@ -90,7 +90,7 @@ export class AnnotationsBroadcastEffects {
         ofType(AnnotationBroadcastedActions.broadcastedLinkAnnotationSuccess),
         tap(() => {
           this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
+            this.translocoService.translate('Link success')
           );
         })
       ),

@@ -118,12 +118,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private localStorageService: LocalStorageService,
-    private navigationFacade: NavigationFacade,    
+    private navigationFacade: NavigationFacade,
     private router: Router,
     private stateService: StateService,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private takeoffPanelFacade: TakeoffPanelFacade        
+    private takeoffPanelFacade: TakeoffPanelFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -387,14 +387,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
     this.stateService.isPrimaryDrawingDetached$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
+        filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable)
+      )
       .subscribe((isPrimaryDrawingDetached) => {
         this.setCanvasVisibility(!isPrimaryDrawingDetached);
       });
-
-    this.stateService.isPrimaryDrawingDetachable$.pipe(take(1)).subscribe((isPrimaryDrawingDetachable) => {
-      this.isPrimaryDrawingDetachable = isPrimaryDrawingDetachable;
-    });
+  
   }
 
   private setCanvasVisibility(isCanvasVisible: boolean) {
@@ -716,16 +717,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           canDraw: false,
         });
 
-        const selectedAnnotationGroup = this.selectedAnnotationGroup;
+       // const selectedAnnotationGroup = this.selectedAnnotationGroup;
 
-        if (
-          selectedAnnotationGroup != null &&
-          this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
-        ) {
-          // Keep the annotation selected if is not linked and has the right type
-          this.canvasManager.selectObjectsByGroupId(selectedAnnotationGroup.id, false);
-        }
-      } else if (this.isPrimaryDrawingDetachable) {
+        // if (
+        //   selectedAnnotationGroup != null &&
+        //   this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
+        // ) {
+        //   // Keep the annotation selected if is not linked and has the right type
+        //   this.canvasManager.selectObjectsByGroupId(selectedAnnotationGroup.id, false);
+        // }
+      } else {
         this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(
           this.selectedLineItemId,
           this.itemDescription,
