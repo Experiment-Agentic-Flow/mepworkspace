@@ -25,7 +25,7 @@ describe('EstimatesFacade', () => {
 
   beforeEach(() => {
     const initialState = {
-      estimateList: [
+      loadedEstimates: [
         <Estimate>{
           id: 'estimateId',
           name: 'estname',
@@ -163,6 +163,15 @@ describe('EstimatesFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(EstimateActions.loadEstimates());
+  });
+
+  it('loadEstimatesInfo() should dispatch a LoadEstimatesInfo', () => {
+    const dispatchSpy = spyOn(store, 'dispatch');
+
+    facade.loadEstimatesInfo();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(EstimateActions.loadEstimatesInfo());
   });
 
   it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricObjectWith, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -31,26 +31,29 @@ export class ContextProcessor {
     const activeRun = runLength > 0 || ActiveRun.inProgress;
 
     const objects = [];
-    const group = [];
+    const groups: FabricObjectWith<'groupId'>[][] = [];
     let selectedObject;
 
     if (!activeRun) {
-      const object = this.findSelectionObj(pointer, canvas);
-      if (object) {
-        if (!this.objectAllowsContextMenu(object)) {
+      selectedObject = this.findSelectionObj(pointer, canvas);
+      if (selectedObject) {
+        if (!this.objectAllowsContextMenu(selectedObject)) {
           return null;
         }
 
-        selectedObject = object;
+        objects.push(...this.getObjectWithActiveSelection(selectedObject));
 
-        objects.push(...this.getObjectWithActiveSelection(object));
-        group.push(...Selector.getObjectGroup(object.groupId));
+        const uniqueGroupIds = new Set<string>(objects.map((x) => x.groupId));
+        uniqueGroupIds.forEach((groupId) => {
+          const group = Selector.getObjectGroup(groupId);
+          groups.push(group);
+        });
       }
     }
 
     return {
       objects,
-      group,
+      groups,
       selectedObject,
       activeRun,
       runLength,
@@ -58,7 +61,7 @@ export class ContextProcessor {
       estimatingGroupType: this.activeCanvasService.nextTakeoff?.command.tool.name,
       isLinkToEstimatingStep: Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep),
       canvasClickPoint: null,
-      canDrawNextTakeoff:  Boolean(this.activeCanvasService.nextTakeoff?.canDraw)
+      canDrawNextTakeoff: Boolean(this.activeCanvasService.nextTakeoff?.canDraw),
     };
   }
 
@@ -174,9 +177,9 @@ export class ContextProcessor {
   }
 
   canChangeZOrder(contextInfo: ContextInfo) {
-    const { selectedObject, isLinkToEstimatingStep } = contextInfo;
+    const { selectedObject, groups, isLinkToEstimatingStep } = contextInfo;
 
-    if (!selectedObject || isLinkToEstimatingStep) {
+    if (!selectedObject || groups.length !== 1 || isLinkToEstimatingStep) {
       return false;
     }
 
@@ -190,63 +193,68 @@ export class ContextProcessor {
   }
 
   canToggleLock(contextInfo: ContextInfo) {
-    const { selectedObject } = contextInfo;
-    return this.annotationObjectInfo.supportsLock(selectedObject);
+    const { selectedObject, groups } = contextInfo;
+    return groups.length === 1 && this.annotationObjectInfo.supportsLock(selectedObject);
   }
 
   canAddToRun(contextInfo: ContextInfo) {
-    const { selectedObject } = contextInfo;
+    const { selectedObject, groups } = contextInfo;
 
     return (
       !contextInfo.activeRun &&
       !contextInfo.isLinkToEstimatingStep &&
+      groups.length === 1 &&
       AnnotationObjectInfo.supportAddToRun(selectedObject)
     );
   }
 
   canAddPointToLine(contextInfo: ContextInfo) {
-    const { selectedObject } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
 
     return (
-      !contextInfo.activeRun &&
-      !contextInfo.isLinkToEstimatingStep &&
+      !activeRun &&
+      !isLinkToEstimatingStep &&
+      groups.length === 1 &&
       AnnotationObjectInfo.supportAddPointToLine(selectedObject)
     );
   }
 
   canSplit(contextInfo: ContextInfo) {
-    const { selectedObject, objects, group } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject, objects, groups } = contextInfo;
 
     return (
-      !contextInfo.activeRun &&
-      !contextInfo.isLinkToEstimatingStep &&
-      this.annotationObjectInfo.supportSplit(selectedObject, group, objects)
+      !activeRun &&
+      !isLinkToEstimatingStep &&
+      groups.length === 1 &&
+      this.annotationObjectInfo.supportSplit(selectedObject, groups[0], objects)
     );
   }
 
   canMerge(contextInfo: ContextInfo) {
-    const { selectedObject, group } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
 
     return (
-      !contextInfo.activeRun &&
-      !contextInfo.isLinkToEstimatingStep &&
+      !activeRun &&
+      !isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      this.annotationObjectInfo.supportMerge(group)
+      groups.length === 1 &&
+      this.annotationObjectInfo.supportMerge(groups[0])
     );
   }
 
   canDelete(contextInfo: ContextInfo) {
-    const { selectedObject } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
 
-    return !contextInfo.activeRun && !contextInfo.isLinkToEstimatingStep && Boolean(selectedObject);
+    return !activeRun && !isLinkToEstimatingStep && groups.length === 1 && Boolean(selectedObject);
   }
 
   canCopy(contextInfo: ContextInfo) {
-    const { selectedObject } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
 
     return (
-      !contextInfo.activeRun &&
-      !contextInfo.isLinkToEstimatingStep &&
+      !activeRun &&
+      !isLinkToEstimatingStep &&
+      groups.length === 1 &&
       Boolean(selectedObject) &&
       selectedObject.groupType !== GROUP_TYPE.linkedView
     );
@@ -259,7 +267,8 @@ export class ContextProcessor {
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {
-    if (!contextInfo.isLinkToEstimatingStep || !contextInfo.canDrawNextTakeoff) {
+    const { isLinkToEstimatingStep, canDrawNextTakeoff, groups } = contextInfo;
+    if (!isLinkToEstimatingStep || !canDrawNextTakeoff || groups.length !== 1) {
       return false;
     }
 
@@ -278,11 +287,12 @@ export class ContextProcessor {
   }
 
   canToggleIncludeInCount(contextInfo: ContextInfo) {
-    const { selectedObject } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
 
     return (
-      !contextInfo.activeRun &&
-      !contextInfo.isLinkToEstimatingStep &&
+      !activeRun &&
+      !isLinkToEstimatingStep &&
+      groups.length === 1 &&
       this.annotationObjectInfo.supportIncludeInCount(selectedObject)
     );
   }

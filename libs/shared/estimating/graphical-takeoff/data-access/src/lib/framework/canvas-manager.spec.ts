@@ -32,6 +32,8 @@ import {
   ConnectedObject,
   DecorationSpecialTypes,
   FabricDecoration,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MultiPageRunInfo,
@@ -1934,15 +1936,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('toggleAutomateTakeoffPanel', () => {
-    it('should invoke CallbackInvoker with toggleAutomateTakeoffPanel', () => {
-      canvasManager.toggleAutomateTakeoffPanel();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(
-        CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback
-      );
-    });
-  });
-
   describe('setPolarMode', () => {
     beforeEach(() => {
       PolarUtils.polarMode = false;
@@ -2874,13 +2867,13 @@ describe('CanvasManager', () => {
         type: 'circle',
         radius: 17,
         strokeWidth: 13,
-      };
+      } as FabricLengthTakeoffCircleAnnotation;
       const line = {
         groupId: 'groupId1',
         id: 'test-Id2',
         type: 'line',
         strokeWidth: 2,
-      };
+      } as FabricLengthTakeoffLineAnnotation;
       const secondCircle = {
         groupId: 'groupId1',
         id: 'test-Id3',
@@ -2894,7 +2887,7 @@ describe('CanvasManager', () => {
             line: line,
           },
         ],
-      };
+      } as FabricLengthTakeoffCircleAnnotation;
       spyResults.Selector.getObjectGroup = [firstCircle, line, secondCircle];
 
       canvasManager.updateAnnotationProperties({
@@ -3634,37 +3627,6 @@ describe('CanvasManager', () => {
       canvasManager.removeReviewAnnotations('reviewGroupId');
 
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-    });
-  });
-
-  describe('cancelGroup', () => {
-    it('should remove objects of group from canvas', () => {
-      const spyOnDestroy = spyOn(ObjectUtils, 'destroy');
-      const groups = [
-        { groupId: 'groupId', counted: false, id: 'test', type: 'circle' },
-        { groupId: 'groupId', counted: false, id: 'test1', type: 'line' },
-        { groupId: 'groupId', counted: true, id: 'test2', type: 'circle' },
-      ] as any;
-
-      (Selector.getObjectGroup as jasmine.Spy).and.returnValue(groups);
-      canvasManager.cancelGroup('groupId', false);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      groups.forEach((group) => {
-        expect(spyOnDestroy).toHaveBeenCalledWith(group);
-      });
-    });
-
-    [true, false].forEach((value) => {
-      it('should invoke cancelRunCallBack', () => {
-        spyOn(ObjectUtils, 'destroy');
-        canvasManager.cancelGroup('groupId', value);
-
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelRunCallBack, {
-          isExternal: value,
-          groupId: 'groupId',
-        });
-      });
     });
   });
 

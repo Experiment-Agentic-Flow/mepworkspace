@@ -31,7 +31,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
   isReplaceTakeoffPanelOpen = false;
+  isEditTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
+  editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
@@ -99,6 +101,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
     this.duplicateItem = cloneDeep(item);
     this.isDuplicateTakeoffPanelOpen = true;
+  }
+
+  onAuditTrailGridEditRowClicked(item: EstimateLineItem) {
+    this.editItem = cloneDeep(item);
+    this.isEditTakeoffPanelOpen = true;
   }
 
   onDuplicateItemPanelOpenChange(isOpen) {

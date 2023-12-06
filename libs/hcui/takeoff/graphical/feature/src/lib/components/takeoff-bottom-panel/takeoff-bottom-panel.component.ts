@@ -46,7 +46,7 @@ export class TakeoffBottomPanelComponent {
       })
     );
 
-    this.isAutoFittingsEnabled$ = combineLatest([
+    this.isAutoFittingsEnabled$ = combineLatest<[boolean, boolean, boolean]>([
       stateService.featureAutomaticFittings$,
       isDrawingSelected$,
       coreTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),

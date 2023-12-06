@@ -22,7 +22,7 @@ type fileSaverType = { saveAs: Function };
 @Injectable()
 export class EstimateExportService {
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
   private improveFinalPricing = false;

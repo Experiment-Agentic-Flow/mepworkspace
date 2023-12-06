@@ -62,7 +62,7 @@ describe('MepFeatureService', () => {
 
       const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable/' + group);
 
-      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag', 'TruEst_App'];
+      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag'];
       testRequest.flush(expectedFeatureFlags);
 
       expect(featureFlags).toEqual(expectedFeatureFlags);
@@ -99,9 +99,9 @@ describe('MepFeatureService', () => {
     });
 
     using
-      .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: [] }, <any>{ featureFlagsList: ['Dummy_Flag'] })
+      .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: [] })
       .it(
-        'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
+        'should throw an error when the service returns a null or empty result',
         (serviceResponse) => {
           const service: MepFeatureService = TestBed.inject(MepFeatureService);
           const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -154,7 +154,7 @@ describe('MepFeatureService', () => {
 
       const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
 
-      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag', 'TruEst_App'];
+      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag'];
       testRequest.flush(expectedFeatureFlags);
 
       expect(featureFlags).toEqual(expectedFeatureFlags);
@@ -187,9 +187,9 @@ describe('MepFeatureService', () => {
     });
 
     using
-      .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: [] }, <any>{ featureFlagsList: ['Dummy_Flag'] })
+      .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: []})
       .it(
-        'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
+        'should throw an error when the service returns a null or empty result',
         (serviceResponse) => {
           const service: MepFeatureService = TestBed.inject(MepFeatureService);
           const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -222,7 +222,7 @@ describe('MepFeatureService', () => {
       service.isAvailableFeatureFlag(flagName).subscribe((result) => (isAvailable = result));
 
       const testRequest = httpTestingController.expectOne(`${config.featureFlagURI}/v3/flags/IsAvailable/${flagName}`);
-     
+
       testRequest.flush(true);
 
       expect(isAvailable).toEqual(true);

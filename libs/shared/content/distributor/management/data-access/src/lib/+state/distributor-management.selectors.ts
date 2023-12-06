@@ -9,9 +9,11 @@ const getApprovedDistributors = createSelector(getMyDistributors, (distributors)
   distributors?.items.filter((distributor) => distributor.status === DistributorStatus.Approved)
 );
 const getErpVendors = createSelector(getMyDistributorsState, (state) => state.erpVendors);
+const getSelectedRelationshipId = createSelector(getMyDistributorsState, (state) => state.selectedRelationshipId);
 
 export const distributorManagementQuery = {
   getMyDistributors,
   getApprovedDistributors,
-  getErpVendors
+  getErpVendors,
+  getSelectedRelationshipId
 };

@@ -4,6 +4,33 @@
   height: 100%;
 }
 
+.vertical-line {
+  width: 1px;
+  height: 24px;
+  margin-right: 10px;
+  margin-left: 20px;
+  background-color: #B7B9C3;
+}
+
+.count-container {
+  display: flex;
+  align-items: center;
+}
+
+.count-label {
+  size: 12px;
+  font-weight: 400;
+  margin-right: 4px;
+  margin-left: 8px;
+  font-family: 'Open Sans';
+}
+
+.count-value {
+  size: 12px;
+  font-weight: 700;
+  font-family: 'Open Sans';
+}
+
 :host ::ng-deep #bomGridContainer mep-grid .dx-sort {
   display: none !important;
 }

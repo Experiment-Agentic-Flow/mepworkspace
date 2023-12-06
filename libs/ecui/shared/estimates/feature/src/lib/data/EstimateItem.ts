@@ -20,6 +20,7 @@ import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-com
 import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { Pass, PassTable, PassType, PassValue } from "./pass";
+import { Guid } from "guid-typescript";
 // tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
@@ -3003,7 +3004,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         }
 
         const estimate = params as Estimate;
-        const rand = Math.random();
+        const rand = Guid.create().toString();
 
         const dataItem = new EstimateItemGroupRow(estimate, "@" + rand);
         if (template && template instanceof EstimateItem) {

@@ -24,13 +24,13 @@ describe('TakeoffPanelReducer', () => {
     it('should reset the panel state', () => {
       state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
-      state.isTakeoffPanelOpenForEdit = true;
+      state.isInEditMode  = true;
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCancelled());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
-      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+      expect(result.isInEditMode ).toBeFalse();
     });
   });
 
@@ -38,13 +38,13 @@ describe('TakeoffPanelReducer', () => {
     it('should reset the panel state', () => {
       state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
-      state.isTakeoffPanelOpenForEdit = true;
+      state.isInEditMode  = true;
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelClosed());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
-      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+      expect(result.isInEditMode ).toBeFalse();
     });
   });
 
@@ -64,7 +64,7 @@ describe('TakeoffPanelReducer', () => {
 
       expect(result.isTakeoffPanelBusy).toBeTrue();
       expect(result.isTakeoffPanelOpen).toBeTrue();
-      expect(result.isTakeoffPanelOpenForEdit).toBeFalse();
+      expect(result.isInEditMode ).toBeFalse();
     });
   });
 
@@ -74,7 +74,7 @@ describe('TakeoffPanelReducer', () => {
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeTrue();
-      expect(result.isTakeoffPanelOpenForEdit).toBeTrue();
+      expect(result.isInEditMode ).toBeTrue();
     });
   });
 

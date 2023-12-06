@@ -35,7 +35,8 @@ export const getCalculatedCa = createAction('[Get Calculated Ca]');
 export const getCalculatedCaSuccess = createAction('Get Calculated Ca Success', props<{calculatedCa: number | undefined}>());
 export const getCalculatedCaFailure = createAction('Get Calculated Ca Failure', props<{error: any}>());
 
-export const setCableType = createAction('[Set Cable Type]', props<{cableType: CableType}>());
+export const setCableType = createAction('[Set Cable Type]', props<{cableType: CableType}>()); //TODO: Delete this action and related code.
+export const setCableTypeId = createAction('[Set Cable Type]', props<{cableTypeId: number}>());
 export const setCableEuroClassification = createAction('[Set Cable Euro Classification]', props<{cableEuroClassification: CableEuroClassification}>());
 export const setInstallationMethod = createAction('[Set Installation Method]', props<{installationMethod: InstallationMethod}>());
 export const setCableLength = createAction('[Set Cable Length]', props<{cableLength: CableLength}>());

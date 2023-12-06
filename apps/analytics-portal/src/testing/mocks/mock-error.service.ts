@@ -27,7 +27,7 @@ export class MockErrorService {
   public errorMessage: string = null;
   constructor() { }
 
-  public static handleHttpErrorResponse(): Observable<never> {
+  public static handleHttpErrorResponse(): Observable<null> {
     return of({} as never);
   }
 

@@ -142,7 +142,7 @@ describe('AddFavoriteItemsPanelComponent', () => {
         items: <any>[{ id: '123456' }, { id: '6789474' }],
       };
 
-      const addItemSubject = new Subject();
+      const addItemSubject = new Subject<any>();
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {

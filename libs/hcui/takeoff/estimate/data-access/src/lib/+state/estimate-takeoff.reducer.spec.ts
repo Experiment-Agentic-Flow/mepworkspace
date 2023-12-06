@@ -1,9 +1,6 @@
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateTakeoffState, estimatesTakeoffReducer, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
@@ -44,7 +41,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should clear the selected line item available sizes', () => {
-      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
+      const action = EstimateTakeoffActions.clearSelectedLineItem();
       const currentState: EstimateTakeoffState = {
         ...initialState,
         availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
@@ -53,6 +50,18 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.clearSelectedLineItem();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemReplaced: true,
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.isEstimateItemReplaced).toEqual(false);
     });
   });
 
@@ -286,6 +295,52 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
       expect(resultState.availableLineItemSizes).toEqual([]);
+    });
+  });
+
+  describe('editAssemblySuccess', () => {
+    it('should clear the currently selected estimate line item and the line item to create', () => {
+      const action = EstimateTakeoffActions.editAssemblySuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedEstimateLineItem).toBeUndefined();
+    });
+
+    it('should set the isEstimateItemCreated on true and isLineItemDescriptionUniqueError on false', () => {
+      const item = <EstimateLineItem>{
+        id: 'test123',
+        itemDescription: 'description',
+      };
+
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: false,
+        isLineItemDescriptionUniqueError: true,
+      };
+
+      const action = EstimateTakeoffActions.editAssemblySuccess({ assembly: item });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(true);
+      expect(result.isLineItemDescriptionUniqueError).toBe(false);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.saveLineItemsSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.availableLineItemSizes).toEqual([]);
     });
   });
 

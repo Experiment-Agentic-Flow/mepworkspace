@@ -51,7 +51,7 @@ describe('Hcui Estimates Selectors', () => {
   beforeEach(() => {
     storeState = {
       estimates: {
-        estimateList: [
+        loadedEstimates: [
           createEstimates(
             'PRODUCT-AAA',
             'name',

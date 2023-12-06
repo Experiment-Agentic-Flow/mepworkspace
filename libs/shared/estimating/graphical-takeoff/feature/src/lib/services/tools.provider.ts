@@ -3,8 +3,8 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { MODES, TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCommand,
   COMMAND,
+  CanvasCommand,
   MiscFabricGroupType,
   TOOL_CATEGORY,
   TOOL_TYPE,
@@ -98,7 +98,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.actualSize'),
-      svgIcon: this.assetPath("actual-size.svg"),
+      svgIcon: this.assetPath('actual-size.svg'),
       enabled: true,
       active: false,
       hotkey: null,
@@ -483,20 +483,6 @@ export class ToolsProvider {
         secondarySearchArea: null,
         source: id,
       },
-      enabled: true,
-      active: false,
-    };
-  }
-
-  get automateTakeoff(): CanvasCommand {
-    return {
-      id: 'canvasToolAutomateTakeoff',
-      type: TOOL_TYPE.simple,
-      command: COMMAND.toggleAutomateTakeoffPanel,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.automateTakeoff'),
-      svgIcon: this.assetPath('gears.svg'),
       enabled: true,
       active: false,
     };
