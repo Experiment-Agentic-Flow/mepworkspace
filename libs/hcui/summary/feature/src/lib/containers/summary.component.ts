@@ -32,11 +32,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   ) {}
 
   onGridSelectionChanged(event: boolean) {
-    if(event) {
-      this.disableSendBom$.next(false);
-    } else {
-      this.disableSendBom$.next(true);
-    }
+    this.disableSendBom$.next(!event);
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
