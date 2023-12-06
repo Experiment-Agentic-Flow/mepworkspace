@@ -136,13 +136,12 @@ describe('TakeoffOrchestrator Reducer', () => {
   });
 
   it('should set deletedAnnotationGroupId in deleteErrorInformation when broadcastDeleteTakeoffFailed()', () => {
-    const deleteErrorInformation = { errorMessage: 'error on delete', deletedAnnotationGroupId: 'test_id1' };
-    initialState.deleteErrorInformation = deleteErrorInformation;
-    const expectedDeleteErrorInformation = { errorMessage: 'error on delete', deletedAnnotationGroupId: 'test_id2' };
-    const action = TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed('test_id2');
+    const deleteErrorInformation = { errorMessage: 'error on delete', deletedAnnotationGroupId: 'test_id' };
+    const action = TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed({ deleteErrorInformation });
+
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.deleteErrorInformation).toEqual(expectedDeleteErrorInformation);
+    expect(result.deleteErrorInformation).toEqual(deleteErrorInformation);
   });
 });

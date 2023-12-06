@@ -27,9 +27,12 @@ export class TakeoffOrchestratorBroadcastEffects {
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
         tap(([action, _]) => {
           this.broadcastService.publish(
-            TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(
-              action.deleteErrorInformation.annotationGroupId
-            )
+            TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed({
+              deleteErrorInformation: {
+                errorMessage: action.deleteErrorInformation.errorMessage.toString(),
+                annotationGroupId: action.deleteErrorInformation.annotationGroupId,
+              },
+            })
           );
         })
       ),
@@ -43,7 +46,7 @@ export class TakeoffOrchestratorBroadcastEffects {
         map((action) => {
           this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
           return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
-            groupId: action.deletedAnnotationGroupId,
+            groupId: action.deleteErrorInformation.annotationGroupId,
           });
         })
       ),

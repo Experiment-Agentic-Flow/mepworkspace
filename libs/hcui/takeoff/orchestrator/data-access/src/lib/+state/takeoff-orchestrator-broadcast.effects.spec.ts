@@ -57,10 +57,11 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
+      const deleteErrorInformation = {
+        deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: deletedAnnotationGroupId },
+      };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: deletedAnnotationGroupId },
-        }),
+        a: TakeoffOrchestratorActions.deleteTakeoffFailed(deleteErrorInformation),
       });
 
       const emissions = [];
@@ -70,23 +71,23 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
       });
       getTestScheduler().flush();
 
-      expect(emissions[0]).toEqual(
-        [TakeoffOrchestratorActions.deleteTakeoffFailed({
+      expect(emissions[0]).toEqual([
+        TakeoffOrchestratorActions.deleteTakeoffFailed({
           deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: deletedAnnotationGroupId },
-        }), true]
-      );
+        }),
+        true,
+      ]);
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(deletedAnnotationGroupId)
+        TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(deleteErrorInformation)
       );
     });
 
     it('should not publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
 
-      const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: deletedAnnotationGroupId },
+          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: 'test-id' },
         }),
       });
 
@@ -103,8 +104,11 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
 
       const deletedAnnotationGroupId = 'test-id';
+      const deleteErrorInformation = {
+        deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: deletedAnnotationGroupId },
+      };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(deletedAnnotationGroupId),
+        a: TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(deleteErrorInformation),
       });
 
       expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(
