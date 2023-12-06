@@ -5,18 +5,24 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { GlobalConstants } from '../../constants/global-constants';
 import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { NgZone } from '@angular/core';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let store: MockStore;
+  const localStorageService = <LocalStorageService>{};
+  localStorageService.getStorage = jest.fn().mockReturnValue({ selectedSystem: 'test' });
+  localStorageService.updateStorage = jest.fn();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [ SystemPanelFrameComponent ],
       providers: [
-        provideMockStore()
+        provideMockStore(),
+        { provide: LocalStorageService, useValue: localStorageService}
       ]
     })
     .compileComponents();
@@ -32,6 +38,8 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should create', () => {
+    const ngZone = TestBed.inject(NgZone);
+
     expect(component).toBeTruthy();
   });
 
@@ -65,24 +73,24 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should dispatch create system action when Create System is selected', () => {
-    let width;
-    let height;
+    let width: any = 493;
+    let height: any = 295;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Create System');
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, width: width, height: height }));
   });
 
   it('should dispatch rename system action when Rename System is selected', () => {
-    let width;
-    let height;
+    let width: any = 493;
+    let height: any = 301;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Rename System');
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, width: width, height: height }));
   });
 
   it('should dispatch remove system action when Remove System is selected', () => {
-    let width;
-    let height;
+    let width: any = 493;
+    let height: any = 237;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Remove System');
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: width, height: height }));

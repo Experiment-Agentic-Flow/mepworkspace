@@ -99,11 +99,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribeAutomaticFittings$ = new Subject<void>();
   automaticFittingsEnabled = false;
   disableGraphicalTakeoff = false;
-  //measure type used for AF code
-  measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
+  shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
-  isAssemblyItemTakeoff$: Observable<boolean>;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -321,42 +319,35 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
 
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
-
-    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(
-      map(
-        (activeTakeoff) =>
-          activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary
-      )
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(
+      (takeoff) => {
+        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length);
+      }
     );
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
-      this.measureTypeChanged$,
-      this.isAssemblyItemTakeoff$,
+      this.shouldGenerateFittings$
     ])
       .pipe(
         filter(
           ([
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
-            measureTypeChanged,
-            isAssemblyItemTakeoff,
+            shouldGenerateFittings
           ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
         map(
           ([
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
-            measureTypeChanged,
-            isAssemblyItemTakeoff,
+            shouldGenerateFittings
           ]) => {
-            //enable/disable AF process when toggle or measure type changes
+            //enable/disable AF process
             return (
               isFittingGenerationEnabled &&
-              measureTypeChanged?.measureType === ItemMeasureType.Length &&
-              !isAssemblyItemTakeoff
+              shouldGenerateFittings
             );
           }
         ),
@@ -424,8 +415,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
 
       if (this.isAutomaticFittings) {
-        //set the measureType on measureTypeChanged$ subject used for AF code
-        this.measureTypeChanged$.next({ measureType: takeoff.measureType });
+        const isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+
+        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff);
       }
     });
   }

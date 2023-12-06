@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-sxui-contractors-relationship-details',
@@ -52,16 +52,13 @@ export class RelationshipDetailsComponent implements OnInit {
 
   public getTranslation = (status: string) => {
     switch (status && status.toLocaleLowerCase()) {
-      case ContractorStatusEnum.Approved.toLocaleLowerCase():
+      case RelationshipStatusEnum.Approved.toLocaleLowerCase():
         return 'approved';
 
-      case ContractorStatusEnum.Pending.toLocaleLowerCase():
+      case RelationshipStatusEnum.Pending.toLocaleLowerCase():
         return 'pending';
 
-      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
-        return 'needPriceFile';
-
-      case ContractorStatusEnum.Rejected.toLocaleLowerCase():
+      case RelationshipStatusEnum.Rejected.toLocaleLowerCase():
         return 'rejected';
 
       default:

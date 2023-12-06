@@ -110,4 +110,21 @@ describe('ContentListTreeFacade', () => {
       })
     );
   });
+
+  it('listRenamed should dispatch listRenamed action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ContentListTreeFacade);
+    const listId = '1';
+    const newDescription = 'test';
+
+    subject.listRenamed(listId, newDescription);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ContentListManagementActions.listRenamed({
+        listId: listId,
+        newDescription: newDescription,
+      })
+    );
+  });
 });

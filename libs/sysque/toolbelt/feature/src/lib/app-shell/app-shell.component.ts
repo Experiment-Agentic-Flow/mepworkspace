@@ -1,11 +1,13 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild ,Output,EventEmitter} from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
+import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import {
   InitializeHangerSpecifications,
+  InitializeRootPath,
   InitializeSystemInfo,
   InitializeToolbeltAccordionGroups,
   ShowSysquePopupAction,
@@ -14,6 +16,7 @@ import {
 } from '../+state/toolbelt.actions';
 import {
   selectAddFittingMode,
+  selectRootPath,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
   selectSystemInfo,
@@ -23,6 +26,7 @@ import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
+
 @Component({
   selector: 'hcworkspace-app-shell',
   templateUrl: './app-shell.component.html',
@@ -31,11 +35,12 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 export class AppShellComponent implements OnInit {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
   toolBeltItems$: Observable<ToolGroup[]>;
-  addFittingMode$:Observable<boolean>;
-  showAddFittingResultPanel$:Observable<boolean>;
+  addFittingMode$: Observable<boolean>;
+  showAddFittingResultPanel$: Observable<boolean>;
   systemInfo$: Observable<SystemInfo[]>;
   systemInfo: SystemInfo[] = [];
   sysDef$: Observable<SystemDef[]>;
+  rootPath$: Observable<string>;
   sysDef: SystemDef[] = [];
   sysDefSub: Subscription = new Subscription();
   config: SysquePopupConfig = null;
@@ -43,19 +48,26 @@ export class AppShellComponent implements OnInit {
   disabled = false;
   showClearButton = false;
   systemPlaceHolder = 'System';
-
-  constructor(private store: Store<ToolBeltState>, private cdr: ChangeDetectorRef) {}
+  updatedRootPath: string = "";
+  constructor(
+    private store: Store<ToolBeltState>,
+    private cdr: ChangeDetectorRef,
+    private readonly receiveMessageService: ReceiveMessageHandler
+  ) {
+  
+  }
 
   ngOnInit(): void {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
     this.store.dispatch(InitializeSystemInfo());
     this.store.dispatch(InitializeHangerSpecifications());
-
+    this.store.dispatch(InitializeRootPath());
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
     this.systemInfo$ = this.store.select(selectSystemInfo);
     this.addFittingMode$ = this.store.select(selectAddFittingMode);
     this.showAddFittingResultPanel$ = this.store.select(selectShowAddFittingResultPanel);
     this.store.select(selectSysquePopup).subscribe((comp) => this.resolvePopupVisibility(comp));
+    this.cdr.detectChanges();
   }
 
   resolvePopupVisibility(config: SysquePopupConfig) {
