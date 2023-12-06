@@ -28,7 +28,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   @Input() sendEvent: EventEmitter<any> = new EventEmitter<any>();
   @Input() saveEvent: EventEmitter<any> = new EventEmitter<any>();
   @Input() syncEvent: EventEmitter<any> = new EventEmitter<any>();
-  @Input() loadedAddresses: CivicAddress;
+  @Input() loadedAddress: CivicAddress;
 
   civicAddress: CivicAddress;
   civicAddressForm: FormGroup;
@@ -87,8 +87,8 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes?.loadedAddresses?.currentValue) {
-      this.civicAddress = changes.loadedAddresses.currentValue;
+    if (changes?.loadedAddress?.currentValue) {
+      this.civicAddress = changes.loadedAddress.currentValue;
       this.loadInformations();
     }
   }

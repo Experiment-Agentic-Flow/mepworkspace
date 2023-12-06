@@ -526,7 +526,7 @@ describe('CivicAddress', () => {
     it('should set civicAddress with the submitted address by event', () => {
       const loadInformationsSpy = spyOn((component as any), 'loadInformations');
       component.ngOnChanges({
-        loadedAddresses: new SimpleChange(
+        loadedAddress: new SimpleChange(
           undefined,
           mockAddress,
           true
