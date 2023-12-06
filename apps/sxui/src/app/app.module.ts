@@ -32,7 +32,7 @@ import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/a
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
-import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { RelationshipManagerConfig, SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   MepFeatureApi,
@@ -80,6 +80,7 @@ import { bomConfig } from './module-configs/bom.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
+import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -195,6 +196,10 @@ import {
       useValue: distributorIntegrationConfig,
     },
     {
+      provide: RelationshipManagerConfig,
+      useValue: relationshipManagerConfig,
+    },
+    {
       provide: ContractorIntegrationConfig,
       useValue: contractorIntegrationConfig,
     },
@@ -255,7 +260,7 @@ import {
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig, jobContentsConfig),
-    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig, contractorIntegrationConfig),
+    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig, relationshipManagerConfig, contractorIntegrationConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),

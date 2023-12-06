@@ -53,7 +53,7 @@ describe('CanvasContextMenuComponent', () => {
       enableMergeSplitAnnotations$: of(true),
       enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
-      selectedDrawing$: of(),
+      selectedDrawing$: of(undefined),
     } as StateService;
 
     activeCanvasService = MockService(ActiveCanvasService);
@@ -686,7 +686,7 @@ describe('CanvasContextMenuComponent', () => {
               const point = { x: 1, y: 1 };
               const group = [{ id: 'test' }] as FabricLengthTakeoffAnnotation[];
               contextInfo.canvasClickPoint = point;
-              contextInfo.group = group;
+              contextInfo.groups = [group];
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
 
               createComponent().onShowing(e);
@@ -746,7 +746,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({
                 objects: [{ id: 'test' }],
                 selectedObject: selectedObject,
-              });
+              } as ContextInfo);
             });
           });
 

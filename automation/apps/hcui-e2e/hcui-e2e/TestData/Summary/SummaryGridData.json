@@ -639,7 +639,7 @@
     "TotalPriceInFooter": "$267.23",
     "TotalLaborInFooter": "5.112"
   },
-    // Summary Group by Supplier Graphical - Value as Supplier0
+  // Summary Group by Supplier Graphical - Value as Supplier0
   {
     "Supplier": "Supplier0",
     "TotalPrice": "18.89",
@@ -655,7 +655,7 @@
     "TotalPriceInFooter": "$69.85",
     "TotalLaborInFooter": "1.169"
   },
-    // Summary Group by Supplier Assembly- Value as No Supplier
+  // Summary Group by Supplier Assembly- Value as No Supplier
   {
     "Supplier": "No supplier",
     "TotalPrice": "4,646.40",
@@ -663,7 +663,7 @@
     "TotalPriceInFooter": "$5,199.10",
     "TotalLaborInFooter": "15.400"
   },
-    // Summary Group by Supplier Assembly - Value as Supplier0
+  // Summary Group by Supplier Assembly - Value as Supplier0
   {
     "Supplier": "Supplier0",
     "TotalPrice": "13.00",
@@ -678,5 +678,93 @@
     "TotalLabor": "1.200",
     "TotalPriceInFooter": "$5,199.10",
     "TotalLaborInFooter": "15.400"
+  },
+  // Summary Group by Manufacturer - Count only assembly Graphical Takeoff
+  {
+    "Manufacturer": "Bussmann",
+    "TotalPrice": "1,584.96",
+    "TotalLabor": "1.920",
+    "TotalPriceInFooter": "$12,429.83",
+    "TotalLaborInFooter": "24.640"
+  },
+  {
+    "Manufacturer": "GE",
+    "TotalPrice": "10,820.32",
+    "TotalLabor": "17.600",
+    "TotalPriceInFooter": "$12,429.83",
+    "TotalLaborInFooter": "24.640"
+  },
+  {
+    "Manufacturer": "Powers Fasteners",
+    "TotalPrice": "24.55",
+    "TotalLabor": "5.120",
+    "TotalPriceInFooter": "$12,429.83",
+    "TotalLaborInFooter": "24.640"
+  },
+  // Summary Group by Manufacturer - Count only assembly Fullscreen Takeoff
+  {
+    "Manufacturer": "Bussmann",
+    "TotalPrice": "990.60",
+    "TotalLabor": "1.200",
+    "TotalPriceInFooter": "$7,768.64",
+    "TotalLaborInFooter": "15.400"
+  },
+  {
+    "Manufacturer": "GE",
+    "TotalPrice": "6,762.70",
+    "TotalLabor": "11.000",
+    "TotalPriceInFooter": "$7,768.64",
+    "TotalLaborInFooter": "15.400"
+  },
+  {
+    "Manufacturer": "Powers Fasteners",
+    "TotalPrice": "15.34",
+    "TotalLabor": "3.200",
+    "TotalPriceInFooter": "$7,768.64",
+    "TotalLaborInFooter": "15.400"
+  },
+  // Summarry Group by Item Type - Count only assembly Fullscreen Takeoff
+  {
+    "ItemType": "  Anchors",
+    "TotalPrice": "13.00",
+    "TotalLabor": "3.200",
+    "TotalPriceInFooter": "$5,199.10",
+    "TotalLaborInFooter": "15.400"
+  },
+  {
+    "ItemType": "  Fuses",
+    "TotalPrice": "539.70",
+    "TotalLabor": "1.200",
+    "TotalPriceInFooter": "$5,199.10",
+    "TotalLaborInFooter": "15.400"
+  },
+  {
+    "ItemType": "  Safety Switches",
+    "TotalPrice": "4,646.40",
+    "TotalLabor": "11.000",
+    "TotalPriceInFooter": "$5,199.10",
+    "TotalLaborInFooter": "15.400"
+  },
+  // Summary Group by Item Type - Count only assembly Graphical Takeoff
+  {
+    "ItemType": "  Anchors",
+    "TotalPrice": "20.80",
+    "TotalLabor": "5.120",
+    "TotalPriceInFooter": "$8,318.56",
+    "TotalLaborInFooter": "24.640"
+  },
+  {
+    "ItemType": "  Fuses",
+    "TotalPrice": "863.52",
+    "TotalLabor": "1.920",
+    "TotalPriceInFooter": "$8,318.56",
+    "TotalLaborInFooter": "24.640"
+  },
+  {
+    "ItemType": "  Safety Switches",
+    "TotalPrice": "7,434.24",
+    "TotalLabor": "17.600",
+    "TotalPriceInFooter": "$8,318.56",
+    "TotalLaborInFooter": "24.640"
   }
 ]

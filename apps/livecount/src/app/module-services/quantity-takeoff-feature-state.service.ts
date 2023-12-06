@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -11,6 +11,8 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -22,14 +24,14 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
   annotationsSaved$ = this.annotationsFacade.annotationsSaved$;
-
   viewSettingsGroupKey: string;
   views$: Observable<View[]> = this.mepGridViewsFacade.views$;
   selectedView$: Observable<View> = this.mepGridViewsFacade.selectedView$;
   createdView$: Observable<View> = this.mepGridViewsFacade.createdView$;
   isGridViewUpdated$: Observable<boolean> = this.mepGridViewsFacade.isGridViewUpdated$;
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
-
+  allDocumentNames: { id: string; name: string }[] = [];
+  activeDrawing$: Observable<Drawing> = this.drawingsFacade.selectedDrawing$;
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
@@ -42,7 +44,8 @@ export class QuantityTakeoffFeatureStateService extends StateService {
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private mepGridViewsFacade: MepGridViewsFacade,
-    private customerFacade: CustomerFacade
+    private customerFacade: CustomerFacade,
+    private modelsFacade: ModelsFacade
   ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
@@ -59,6 +62,16 @@ export class QuantityTakeoffFeatureStateService extends StateService {
       .subscribe((viewSettingsGroupKey) => {
         this.viewSettingsGroupKey = viewSettingsGroupKey;
       });
+
+    combineLatest([this.drawingsFacade.allDrawings$, this.modelsFacade.models$]).subscribe(([drawings, models]) => {
+      this.allDocumentNames=[];
+      drawings.forEach((drawing) => {
+        this.allDocumentNames.push({ id: drawing.id, name: drawing.name });
+      });
+      models.forEach((model) => {
+        this.allDocumentNames.push({ id: model.id, name: model.name });
+      });
+    });
   }
 
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
@@ -87,5 +100,8 @@ export class QuantityTakeoffFeatureStateService extends StateService {
 
   checkApplicationSettingsGroupExists() {
     this.mepGridViewsFacade.checkApplicationSettingsGroupExists(this.viewSettingsGroupKey);
+  }
+  getAllDocumentNames() {
+    return this.allDocumentNames;
   }
 }

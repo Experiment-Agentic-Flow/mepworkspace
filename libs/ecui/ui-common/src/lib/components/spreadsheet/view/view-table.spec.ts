@@ -14,6 +14,7 @@ import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ConditionUtils, SortCompare } from '@hcworkspace/ecui/utils-common';
 import { TestBed } from '@angular/core/testing';
 import { combineAll } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
 
 class SimpleGroupRec implements ViewGroupRec {
   constructor(public id: string, public name: string, public quantity: number) {}
@@ -24,7 +25,7 @@ class SimpleGroupRec implements ViewGroupRec {
 
   static factory(forTotalize: boolean, params: any, template: object): SimpleGroupRec {
     // TODO: this is temp code
-    const rand = Math.random();
+    const rand = Guid.create().toString();
     const dataItem = new SimpleGroupRec('@' + rand, '', 0);
 
     return dataItem;

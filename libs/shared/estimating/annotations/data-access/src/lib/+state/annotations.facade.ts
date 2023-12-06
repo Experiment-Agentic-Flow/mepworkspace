@@ -146,7 +146,15 @@ export class AnnotationsFacade {
     })
   );
 
+  /**
+   * Emits:
+   * * `AnnotationGroup` if a single annotation group is selected;
+   * * `undefined` if 0 or more than 1 annotation groups are selected.
+   * @deprecated Use `selectedAnnotationGroups$` instead (multiple annotation groups can be selected at the same time).
+   */
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
+
+  selectedAnnotationGroups$ = this.store.select(annotationsQuery.getSelectedAnnotationGroups);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
@@ -225,8 +233,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
   }
 
-  setSelectedAnnotations(annotationGroupId: string, annotationIds: string[]) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotationGroupId, annotationIds));
+  setSelectedAnnotations(annotationIds: string[]) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotationIds));
   }
 
   clearSelectedAnnotations() {

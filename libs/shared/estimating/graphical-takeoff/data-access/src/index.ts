@@ -15,11 +15,7 @@ export * from './lib/framework/core/annotation-object.loader';
 export * from './lib/framework/core/annotation-split.processor';
 export * from './lib/framework/core/annotation.object.styler';
 export * from './lib/framework/core/annotation.reverter';
-export {
-  CancelRunCallBackData,
-  DeletePreventedCallbackData,
-  SaveWorkspaceCallbackData,
-} from './lib/framework/core/callback-invoker';
+export * from './lib/framework/core/callback.data';
 export { default as Connection } from './lib/framework/core/connection';
 export * from './lib/framework/core/data-serializer';
 export { ObjectFactory } from './lib/framework/core/object-factory';

@@ -551,6 +551,7 @@
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favourites",
     "assembliesTakeoff": "Assemblies",
+    "estimateAssembliesTakeoff": "Estimate Assemblies",
     "library": "Library",
     "customItemText": "Custom Items",
     "estimateItemText": "Estimate Items",
@@ -615,6 +616,7 @@
     "TopazNaElectrical": "Trade Service",
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
+    "EstimateAssemblies": "Estimate Assemblies",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
     "EstimateAssembly": "Estimate Assembly"
@@ -1305,7 +1307,8 @@
     "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "attachments": "Document Manager",
-    "projects": "Projects"
+    "projects": "Projects",
+    "allEstimates": "All Estimates"
   },
   "linkedView": {
     "nextStepToast": {

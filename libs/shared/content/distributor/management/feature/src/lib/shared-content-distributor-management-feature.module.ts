@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule } from 'devextreme-angular';
 import { Route, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -22,6 +22,8 @@ import { DistributorsSelectComponent } from './components/distributors-select/di
 import { RequestDistributorComponent } from './components/request-distributor/request-distributor.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { DistributorActionsCellTemplateComponent } from './components/distributors-grid/templates/distributor-actions-cell-template.component';
+import { EditRelationshipComponent } from './components/edit-relationship-dialog/edit-relationship-dialog.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -74,16 +76,21 @@ export const distributorsFeatureRoutes: Route[] = [
     SharedContentDistributorSharedLegacyUiModule,
     SharedUserInterfaceMepChipsModule,
     SharedUserInterfaceMepSpinnerModule,
+    DxPopupModule,
+    DxScrollViewModule,
+    DxSelectBoxModule
   ],
   declarations: [
     DistributorManagementComponent,
     DistributorsGridComponent,
     DistributorsSelectComponent,
     DistributorStatusCellTemplateComponent,
+    DistributorActionsCellTemplateComponent,
     DistributorDistanceCellTemplateComponent,
     AddDistributorComponent,
     RequestConnectionDialogComponent,
     RequestDistributorComponent,
+    EditRelationshipComponent
   ],
   exports: [DistributorsSelectComponent],
   providers: [

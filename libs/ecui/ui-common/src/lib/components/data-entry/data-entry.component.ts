@@ -21,7 +21,8 @@ export class DataEntryComponent {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
     @Input() isLocked = false;
-    @Input() isHeader = false;
+    @Input() textColor = "";
+    @Input() backgroundColor = "";
     // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusEvent = new EventEmitter();    
     // tslint:disable-next-line: no-output-on-prefix
@@ -116,8 +117,11 @@ export class DataEntryComponent {
             if (this.logic.isNewItem === true && ! this.isTextInput) {
                 return this.logic.required !== true;
             }
+
         return this.isLocked;
-        }       
+        }   
+        
+        return this.logic.disabled;
     }
 
     /* Example of using BS4 template

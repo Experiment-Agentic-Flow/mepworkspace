@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
-import { EditAssemblyPanelComponent, StateService } from '@hcworkspace/takeoff/estimate/feature';
+import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
@@ -12,7 +12,7 @@ import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { EditAssemblyPanelComponent, HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;

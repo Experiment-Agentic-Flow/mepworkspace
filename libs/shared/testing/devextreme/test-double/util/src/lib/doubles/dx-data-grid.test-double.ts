@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Input, Output, EventEmitter, forwardRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
@@ -45,7 +45,7 @@ export class DxDataGridTestDoubleComponent {
 
   instance = {
     option() {}, //: jasmine.createSpy('option'),
-    on() {},
+    on(_eventName, _callback) {},
     columnOption() {},
     cellValue() {},
     addRow() {},
@@ -76,6 +76,7 @@ export class DxDataGridTestDoubleComponent {
     element() {
       return { querySelector() {} };
     },
+    onEditorPreparing(_event) {},
   };
 
   summary = {};

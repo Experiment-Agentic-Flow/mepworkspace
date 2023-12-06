@@ -80,4 +80,19 @@ describe('Manage Contractors Actions', () => {
       '[ManageContractors/API] Get Distributor Branches Failure'
     );
   });
+  it('should return edit relationship details action', () => {
+    expect(ManageContractorsActions.updatedRelationshipDetails.type).toEqual(
+      '[ManageContractors/API] Edit Relationship Details'
+    );
+  });
+  it('should return edit relationship details success action', () => {
+    expect(ManageContractorsActions.updatedRelationshipDetailsSuccess.type).toEqual(
+      '[ManageContractors/API] Edit Relationship Details Success'
+    );
+  });
+  it('should return edit relationship details failure action', () => {
+    expect(ManageContractorsActions.updatedRelationshipDetailsFailure.type).toEqual(
+      '[ManageContractors/API] Edit Relationship Details Failure'
+    );
+  });
 });

@@ -38,6 +38,9 @@ describe('SummaryGridSwissConfig', () => {
 
   it('should provide currency to summary grid for Swiss Electrical', () => {
     currencySymbolSubject.next('CHF');
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.userId$ = of('user-id-1');
 
     const config = TestBed.inject(SummaryGridSwissConfig);
 
@@ -82,6 +85,9 @@ describe('SummaryGridSwissConfig', () => {
       },
     ];
     stateService.estimateWbsTrees$ = of(wbsTreeList);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.userId$ = of('user-id-1');
+
     const config = TestBed.inject(SummaryGridSwissConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

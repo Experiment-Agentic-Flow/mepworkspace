@@ -1,15 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { DataSharingConfig } from '@hcworkspace/shared/data-sharing/util';
+import { DataSharingConfig, MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
 import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
 import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-import { MockProfilesService } from 'libs/shared/data-sharing/util/src/lib/mocks/mock-profiles-service';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { ErrorComponent } from './error.component';
 
@@ -22,13 +20,13 @@ describe('ErrorComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ErrorComponent],
       providers: [
-        { provides: IdentityService, useClass: MockIdentityService},
-        { provides: ProfilesService, useClass: MockProfilesService},
+        { provides: IdentityService, useClass: MockIdentityService },
+        { provides: ProfilesService, useClass: MockProfilesService },
         { provides: ErrorService, useClass: MockErrorService },
-        { provides: StateService, useClass: MockStateService},
-        { provide: DataSharingConfig, useFactory: () => config }
+        { provides: StateService, useClass: MockStateService },
+        { provide: DataSharingConfig, useFactory: () => config },
       ],
-      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+      imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });
   });
 

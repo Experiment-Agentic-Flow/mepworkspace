@@ -16,7 +16,6 @@ import { map, take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ContentProviderFactory {
-  readonly unsubscribe$ = new Subject();
   contentProviders$: Observable<ContentProvider[]>;
 
   constructor(

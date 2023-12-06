@@ -114,7 +114,7 @@ describe('PricingStatusService', () => {
 
       it(`should request the latest status after a connection has been established`, fakeAsync(() => {
         const pricingService = TestBed.inject(DistributorPricingService);
-        const request = new Subject();
+        const request = new Subject<any>();
         pricingService.notifyDistributorPricingStatus = jasmine.createSpy('notifyDistributorPricingStatus').and.returnValue(request.asObservable());
 
         TestBed.inject(PricingStatusService);
