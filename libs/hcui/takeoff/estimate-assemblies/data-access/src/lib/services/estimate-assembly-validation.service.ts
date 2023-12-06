@@ -1,23 +1,23 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { of } from 'rxjs';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateAssemblyValidationService {
   constructor(
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,    
     private httpClient: HttpClient
   ) {}
 
   estimateAssemblyExists(itemId: string, estimateId: string, itemDescription: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
-    return of(false);
-    // return this.httpClient.get(
-    //   `${this.estimateAssembliesConfig.estimateLineItemURI}/estimateassembly/records/exists` +
-    //     `?itemId=${itemId}` +
-    //     `&estimateId=${estimateId}` +
-    //     `&itemDescription=${encodedDescription}`
-    // );
+    return this.httpClient.get(
+      `${this.estimateLineItemBaseURI}/assemblylineitem/records/exists` +
+        `?itemId=${itemId}` +
+        `&estimateId=${estimateId}` +
+        `&itemDescription=${encodedDescription}`
+    );
   }
 }
