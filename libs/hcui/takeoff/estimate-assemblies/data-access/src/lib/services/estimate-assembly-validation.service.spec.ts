@@ -29,12 +29,12 @@ describe('EstimateAssemblyValidationService', () => {
         const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
         const expectedUrl =
           estimateLineItemURI +
-          '/assemblylineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description&sizeString=size-string';
+          '/assemblylineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
       request.flush('true');
-      expect(emittedResult).toBeFalsy();
+      expect(emittedResult).toBeTruthy();
      });
    });
 });
