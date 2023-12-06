@@ -5,6 +5,7 @@ import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -66,10 +67,10 @@ export class GraphicalTakeoffFacade {
   showDrawingSnackbarInSplitWindow(
     selectedLineItemId: string,
     itemDescription: string,
-    lineItemType: AnnotationGroupType
+    takeoffTool: CanvasCommand
   ) {
     this.store.dispatch(
-      GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId, itemDescription, lineItemType })
+      GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId, itemDescription, takeoffTool })
     );
   }
 }

@@ -30,7 +30,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
             SplitPrimaryDrawingBroadcastedActions.broadcastedShowSnackbarToLinkAnnotation({
               selectedLineItemId: action.payload.selectedLineItemId,
               itemDescription: action.payload.itemDescription,
-              lineItemType: action.payload.lineItemType,
+              takeoffTool: action.payload.takeoffTool,
             })
           )
         )

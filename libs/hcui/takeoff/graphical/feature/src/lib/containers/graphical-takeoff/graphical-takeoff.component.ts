@@ -392,10 +392,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable)
       )
-      .subscribe((isPrimaryDrawingDetached) => {
+      .subscribe(([isPrimaryDrawingDetached, _]) => {
         this.setCanvasVisibility(!isPrimaryDrawingDetached);
       });
-  
   }
 
   private setCanvasVisibility(isCanvasVisible: boolean) {
@@ -716,21 +715,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           isLinkToEstimatingStep: true,
           canDraw: false,
         });
-
-       // const selectedAnnotationGroup = this.selectedAnnotationGroup;
-
-        // if (
-        //   selectedAnnotationGroup != null &&
-        //   this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
-        // ) {
-        //   // Keep the annotation selected if is not linked and has the right type
-        //   this.canvasManager.selectObjectsByGroupId(selectedAnnotationGroup.id, false);
-        // }
       } else {
         this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(
           this.selectedLineItemId,
           this.itemDescription,
-          lineItemType
+          takeoffTool
         );
       }
     } else {

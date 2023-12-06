@@ -7,7 +7,6 @@ export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
 export interface PrimaryDrawingState {
   isPrimaryDrawingDetached: boolean;
-  selectedLineItemToBeLinked: { id: string; description: string, lineItemType: AnnotationGroupType };
 }
 
 export interface PrimaryDrawingPartialState {
@@ -16,7 +15,6 @@ export interface PrimaryDrawingPartialState {
 
 export const initialState: PrimaryDrawingState = {
   isPrimaryDrawingDetached: false,
-  selectedLineItemToBeLinked: undefined,
 };
 
 const reducer = createReducer(
@@ -36,19 +34,7 @@ const reducer = createReducer(
       ...state,
       isPrimaryDrawingDetached: false,
     })
-  ),
-  on(SplitPrimaryDrawingBroadcastedActions.broadcastedShowSnackbarToLinkAnnotation, (state, action) => ({
-    ...state,
-    selectedLineItemToBeLinked: {
-      id: action.payload.selectedLineItemId,
-      description: action.payload.itemDescription,
-      lineItemType: action.payload.lineItemType,
-    },
-  })),
-  on(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted, (state) => ({
-    ...state,
-    selectedLineItemToBeLinked: undefined,
-  }))
+  )
 );
 
 export function primaryDrawingReducer(state: PrimaryDrawingState | undefined, action: Action) {

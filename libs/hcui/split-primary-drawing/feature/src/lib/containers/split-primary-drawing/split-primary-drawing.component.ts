@@ -6,6 +6,7 @@ import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -26,7 +27,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private canvasManager: CanvasManager,
+    private canvasManager: CanvasManager
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -39,44 +40,36 @@ export class SplitPrimaryDrawingComponent implements OnInit {
         }
       });
 
-    this.onSelectLineItem();
+    this.onLinkChange();
+
+    this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.activeCanvasService.clearNextTakeoff();
+      this.drawingSnackbarService.toggleAnnotationLink(false);
+    });
 
     this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
     });
   }
 
-  private onSelectLineItem() {
-    this.primaryDrawingFacade.getSelectedLineItemToBeLinked$
-      .pipe(takeUntilDestroyed())
+  private onLinkChange() {
+    this.primaryDrawingFacade.selectedLineItemToBeLinked$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((selectedLineItemToBeLinked) => !!selectedLineItemToBeLinked)
+      )
       .subscribe((selectedLineItemToBeLinked) => {
-        if (selectedLineItemToBeLinked) {
-          this.selectedLineItemId = selectedLineItemToBeLinked.id;
-          this.selectedLineItemDescription = selectedLineItemToBeLinked.description;
-          const takeoffTool =
-            selectedLineItemToBeLinked.lineItemType === AnnotationGroupType.lengthTakeoff
-              ? this.toolsProvider.lengthTakeoffAnnotation
-              : this.toolsProvider.manualCountTakeoffAnnotation;
+        this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
+        this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
-          this.activeCanvasService.setNextTakeoff({
-            takeoffId: this.selectedLineItemId,
-            command: takeoffTool,
-            isLinkToEstimatingStep: true,
-            canDraw: false,
-          });
+        this.activeCanvasService.setNextTakeoff({
+          takeoffId: this.selectedLineItemId,
+          command: selectedLineItemToBeLinked.payload.takeoffTool,
+          isLinkToEstimatingStep: true,
+          canDraw: false,
+        });
 
-          if (
-            this.selectedAnnotationGroup != null &&
-            this.annotationObjectInfo.canGroupBeLinkedWithEstimating(this.selectedAnnotationGroup, selectedLineItemToBeLinked.lineItemType)
-          ) {
-            // Keep the annotation selected if is not linked and has the right type
-            this.canvasManager.selectObjectsByGroupId(this.selectedAnnotationGroup.id, false);
-          }
-        } else {
-          this.activeCanvasService.clearNextTakeoff();
-        }
-
-        this.drawingSnackbarService.toggleAnnotationLink(!!selectedLineItemToBeLinked);
+        this.drawingSnackbarService.toggleAnnotationLink(true);
       });
   }
 

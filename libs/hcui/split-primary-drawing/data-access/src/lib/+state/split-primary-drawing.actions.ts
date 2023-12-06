@@ -1,5 +1,5 @@
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { Action, createAction } from '@ngrx/store';
+import { createAction } from '@ngrx/store';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export const splitPrimaryDrawing = createAction('[Split Primary Drawing] Split Primary Drawing');
 
@@ -9,7 +9,7 @@ export const setIsPrimaryDrawingDetached = createAction('[Split Primary Drawing]
 
 export const showSnackbarToLinkAnnotation = createAction(
   '[Split Primary Drawing] Show Snackbar To Link Annotation',
-  (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
+  (payload: { selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }) => ({ payload })
 );
 
 export const linkLineItemAnnotation = createAction(
