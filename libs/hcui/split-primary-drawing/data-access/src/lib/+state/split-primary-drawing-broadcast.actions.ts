@@ -1,17 +1,17 @@
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction } from '@ngrx/store';
 
-export const broadcastedCombinePrimaryDrawing = createAction(
-  '[Broadcasted Split Primary Drawing] Combine Primary Drawing'
+export const broadcastCombinePrimaryDrawing = createAction(
+  '[Split Primary Drawing Broadcast] Combine Primary Drawing'
 );
 
-export const broadcastedShowSnackbarToLinkAnnotation = createAction(
-  '[Broadcasted Split Primary Drawing] Show Snackbar To Link Annotation',
+export const broadcastShowSnackbarToLinkAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
   (payload: { selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }) => ({ payload })
 );
 
-export const broadcastedLinkLineItemAnnotation = createAction(
-  '[Broadcasted Split Primary Drawing] Link LineItem Annotation',
+export const broadcastLinkLineItemAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Link LineItem Annotation',
   (payload: {
     linkItem: {
       annotationGroupId: string;

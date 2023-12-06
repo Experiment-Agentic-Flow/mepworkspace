@@ -1,4 +1,7 @@
-<div id="split-primary-drawing-component">
+<div id="split-primary-drawing-component" 
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre">
   <mep-main-graphical-takeoff/>
   <mep-snackbar
   *ngIf="drawingSnackbarService.annotationLinkConfig"
