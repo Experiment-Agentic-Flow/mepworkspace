@@ -109,7 +109,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:49791/contacts/contact";
   },
   get contentPricingSignalrURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
+    return 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub';
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
   get copyJobOrchestratorURI() {
