@@ -9,6 +9,7 @@ import { map } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
+import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +23,8 @@ export class MenuEstimatesConfig {
     private drawingsFacade: DrawingsFacade,
     private projectsFacade: ProjectsFacade,
     private myDistributorsMenuService: MyDistributorsMenuService,
-    private myContentMenuService: MyContentMenuService
+    private myContentMenuService: MyContentMenuService,
+    private allEstimatesService: AllEstimatesMenuService
   ) {
     this.getMenuItems();
   }
@@ -80,6 +82,7 @@ export class MenuEstimatesConfig {
       takeOffLink$,
       closeoutLink$,
       attachmentsLink$,
+      this.allEstimatesService.allEstimatesManagement$,
       this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(
@@ -90,10 +93,12 @@ export class MenuEstimatesConfig {
           takeoff,
           closeout,
           attachments,
+          allEstimates,
           distributorManagement,
           myContentManagement,
         ]) => {
           const menuTopItems: Menu[] = [].concat(
+            allEstimates,
             projects,
             estimates,
             attachments,
