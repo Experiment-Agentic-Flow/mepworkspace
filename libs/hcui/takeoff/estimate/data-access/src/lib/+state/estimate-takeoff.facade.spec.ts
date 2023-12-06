@@ -3,15 +3,22 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('EstimateTakeoffFacade', () => {
+  let actions$: ReplaySubject<any>;
+
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [EstimateTakeoffFacade, provideMockStore()],
+      providers: [
+        EstimateTakeoffFacade, provideMockStore(),
+        provideMockActions(() => actions$)
+      ],
     });
   });
 
@@ -63,6 +70,19 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: lineItem })
     );
+  });
+
+  describe('editAssemblySuccess$', () => {
+    it('should emit when edit assembly was successful', () => {
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const emits = [];
+
+      subject.editAssemblySuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(EstimateTakeoffActions.editAssemblySuccess(<any>{}));
+
+      expect(emits.length).toEqual(1);
+    });
   });
 
   it('updateLineItemQuantity() should dispatch an updateLineItemQuantity() action to update the EstimateLineItem', () => {
