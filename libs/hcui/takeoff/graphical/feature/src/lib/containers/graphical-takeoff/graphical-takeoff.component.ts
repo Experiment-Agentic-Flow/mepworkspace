@@ -99,10 +99,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribeAutomaticFittings$ = new Subject<void>();
   automaticFittingsEnabled = false;
   disableGraphicalTakeoff = false;
-  shouldGenerateFittings$ = new BehaviorSubject<Boolean>(false);
+  shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
-  isAssemblyItemTakeoff$: Observable<boolean>;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
