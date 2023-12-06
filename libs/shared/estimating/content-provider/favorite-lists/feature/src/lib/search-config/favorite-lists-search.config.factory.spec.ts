@@ -16,7 +16,6 @@ import { ListManagementSearchAdapter, ListManagementSearchAdapterFactory } from 
 import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { StateService } from '../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchAdapter } from '@hcworkspace/shared/content/unified-search/data-access';
 
 describe('FavoriteListsSearchConfigFactory', () => {
   beforeEach(() => {
@@ -75,10 +74,26 @@ describe('FavoriteListsSearchConfigFactory', () => {
         it(`should return configuration with the search adapter for ${industry} industry`, () => {
           const searchAdapter = {} as ListManagementSearchAdapter;
           const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-          spyOn(listManagementSearchAdapterFactory, 'createAdapter').withArgs(['Favorites', industry]).and.returnValue(searchAdapter);
+          spyOn(listManagementSearchAdapterFactory, 'createAdapter').withArgs(['Favorites', industry], []).and.returnValue(searchAdapter);
           const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
           subject.getSearchConfig(industry).subscribe((result) => (searchConfig = result));
+
+          expect(searchConfig.searchAdapter).toEqual(searchAdapter);
+        });
+      }
+    );
+
+    [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC].forEach(
+      (industry) => {
+        it(`should return configuration with the search adapter for ${industry} industry and source filters`, () => {
+          const sourceFilters = ['source1', 'source2'];
+          const searchAdapter = {} as ListManagementSearchAdapter;
+          const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+          spyOn(listManagementSearchAdapterFactory, 'createAdapter').withArgs(['Favorites', industry], sourceFilters).and.returnValue(searchAdapter);
+          const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+          let searchConfig: ContentSearchProviderConfig;
+          subject.getSearchConfig(industry, sourceFilters).subscribe((result) => (searchConfig = result));
 
           expect(searchConfig.searchAdapter).toEqual(searchAdapter);
         });
