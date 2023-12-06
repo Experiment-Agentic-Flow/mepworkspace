@@ -335,7 +335,7 @@ describe('EditFormulaComponent', () => {
     expect(component.nameLogic.hasError).toBeTruthy();
   });
 
-  it('onFormulaChanged', () => {
+  it('onFormulaDefinitionChanged', () => {
     const changes = new FormulaDefinitionChanges('2');
 
     component.formula.id = '2';
@@ -346,14 +346,14 @@ describe('EditFormulaComponent', () => {
     //component.formula.formulaMetaData.hasDefinitionError = true;
 
     //changes.formulaMetaData = new FormulaMetaData();
-    component.onFormulaChanged(changes);
+    component.onFormulaDefinitionChanged(changes);
 
     //expect(component.formula.formulaMetaData.hasDefinitionError).toBeFalsy(); // should change
     expect(component.formula.formulaDefinition).toBe("10 * 2"); // should not change
     expect(component.formula.unit).toBe("acre"); // should not change
 
     changes.formulaDefinition = "5 * 5";
-    component.onFormulaChanged(changes);
+    component.onFormulaDefinitionChanged(changes);
 
     expect(component.formula.formulaDefinition).toBe("5 * 5"); // should change
     //expect(component.formula.formulaMetaData.hasDefinitionError).toBeFalsy(); // should not change
@@ -362,7 +362,7 @@ describe('EditFormulaComponent', () => {
     // diff id
     changes.id = "100";
     changes.unit = "test";
-    component.onFormulaChanged(changes);
+    component.onFormulaDefinitionChanged(changes);
 
     expect(component.formula.unit).toBe("acre"); // should not change
 
@@ -371,7 +371,7 @@ describe('EditFormulaComponent', () => {
     component.formula.id = '2';
     component.formula.formulaDefinition = "2 + 2";
     const spy = spyOn(component,'saveFormula');
-    component.onFormulaChanged(changes);
+    component.onFormulaDefinitionChanged(changes);
     expect(spy).toHaveBeenCalled();
 
   });

@@ -40,7 +40,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   private withoutEmit = { emitEvent: false };
   readonly formControlName = 'takeoffItemDetails';
 
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   constructor(
     private formBuilder: FormBuilder,

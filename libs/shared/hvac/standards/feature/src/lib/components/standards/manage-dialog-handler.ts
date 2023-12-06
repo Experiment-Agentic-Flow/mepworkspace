@@ -9,7 +9,7 @@ export class ManageDialogHandler {
   standardsDataSource: UiStandard[];
   selectedStandardItem: UiStandard = undefined;
   selectedPressureClassItem: PressureClass = undefined;
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,

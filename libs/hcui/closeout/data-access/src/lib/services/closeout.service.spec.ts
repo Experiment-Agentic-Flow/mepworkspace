@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutService } from './closeout.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { CloseoutConfig } from '../config/closeoutConfig';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 describe('CloseoutService', () => {
   let httpTestingController: HttpTestingController;
@@ -14,7 +15,8 @@ describe('CloseoutService', () => {
       ],
       providers: [
         CloseoutService,
-        { provide: CloseoutConfig, useValue: {} }
+        { provide: CloseoutConfig, useValue: {} },
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' }
       ]
     })
 
@@ -438,9 +440,6 @@ describe('CloseoutService', () => {
 
   describe('closeout using line item service data', () => {
     it('should load the total labor from the estimate line item service', () => {
-      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
-      configStub.estimateLineItemURI = 'http://estimatelineitem.service';
-
       closeoutService.getTotalLaborFromLineItem('test').subscribe();
 
       const request = httpTestingController.expectOne('http://estimatelineitem.service/labor/total/test');
@@ -448,9 +447,6 @@ describe('CloseoutService', () => {
     });
 
     it('should load the total price from the estimate line item service', () => {
-      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
-      configStub.estimateLineItemURI = 'http://estimatelineitem.service';
-
       closeoutService.getTotalPriceFromLineItem('test').subscribe();
 
       const request = httpTestingController.expectOne('http://estimatelineitem.service/price/total/test');
@@ -458,9 +454,6 @@ describe('CloseoutService', () => {
     });
 
     it('should load the labor details from the estimate line item service', () => {
-      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
-      configStub.estimateLineItemURI = 'http://estimatelineitem.service';
-
       closeoutService.getLaborDetailFromLineItem('test').subscribe();
 
       const request = httpTestingController.expectOne('http://estimatelineitem.service/labor/detail/test');

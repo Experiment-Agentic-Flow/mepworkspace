@@ -37,14 +37,22 @@ describe('AssemblyTakeoffReducer', () => {
   });
 
   describe('assemblyLoaded', () => {
-    it('should set the assembly type', () => {
+    it('should set assembly properties', () => {
       const result = assemblyTakeoffReducer(
         state,
         AssemblyAction.assemblyLoaded({
-          assembly: { assemblyType: AssemblyType.LengthAndCount, items: <any>[] } as Assembly,
+          assembly: { 
+            assemblyType: AssemblyType.LengthAndCount, 
+            items: <any>[],
+            annotationGroupId: '123456',
+            estimateLineItemId: '5678912', 
+            
+          } as Assembly,
         })
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.annotationGroupId).toEqual('123456');
+      expect(result.estimateLineItemId).toEqual('5678912');
     });
 
     it('should hydrate the assembly items with default values for totalQuantity, priceQuantity, laborQuantity', () => {
@@ -82,7 +90,7 @@ describe('AssemblyTakeoffReducer', () => {
         jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 100, laborQuantity: 1 })
       );
     });
-
+    
     it('should fill the assembly items with values for totalQuantity and default totalQuantity to 0 otherwise', () => {
       const items = <any>[
         { totalQuantity: 42 },
@@ -125,6 +133,18 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 0, frequency: 1 },
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 0, frequency: 1 },
       ]);
+      expect(result.contentCatalog).toEqual(Catalog.Assemblies);
+    });
+
+    it('should set the count when there are no items', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: undefined,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyCountChanged({ count: 8 }));
+      expect(result.assemblyItems).toEqual([]);
       expect(result.contentCatalog).toEqual(Catalog.Assemblies);
     });
 
@@ -174,6 +194,18 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 4.5, frequency: 1 },
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 3, frequency: 2 },
       ]);
+      expect(result.contentCatalog).toEqual(Catalog.Assemblies);
+    });
+
+    it('should set the length when there are no items', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: undefined,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyLengthChanged({ length: 1.5 }));
+      expect(result.assemblyItems).toEqual([]);
       expect(result.contentCatalog).toEqual(Catalog.Assemblies);
     });
 

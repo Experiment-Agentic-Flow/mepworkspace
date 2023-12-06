@@ -33,21 +33,15 @@ describe('ContextMenuComponent', () => {
     expect(component.isContextMenuVisible).toBeFalsy();
   });
 
-  it('should emit "Create System" when addSystem is called', () => {
-    const contextMenuItemSelectedSpy = jest.spyOn(component.contextMenuItemSelected, 'emit');
-    component.addSystem();
-    expect(contextMenuItemSelectedSpy).toHaveBeenCalledWith('Create System');
-  });
+  it('should emit event and hide context menu when emitEvent is called', () => {
+    const testEvent = 'test';
 
-  it('should emit "Rename System" when editSystem is called', () => {
-    const contextMenuItemSelectedSpy = jest.spyOn(component.contextMenuItemSelected, 'emit');
-    component.editSystem();
-    expect(contextMenuItemSelectedSpy).toHaveBeenCalledWith('Rename System');
-  });
+    component.contextMenuItemSelected.emit = jest.fn();
+    component.hideContextMenu = jest.fn();
 
-  it('should emit "Remove System" when removeSystem is called', () => {
-    const contextMenuItemSelectedSpy = jest.spyOn(component.contextMenuItemSelected, 'emit');
-    component.removeSystem();
-    expect(contextMenuItemSelectedSpy).toHaveBeenCalledWith('Remove System');
+    component.emitEvent(testEvent);
+
+    expect(component.contextMenuItemSelected.emit).toHaveBeenCalledWith(testEvent);
+    expect(component.hideContextMenu).toHaveBeenCalled();
   });
 });

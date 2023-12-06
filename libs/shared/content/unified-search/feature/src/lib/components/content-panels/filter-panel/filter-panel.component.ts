@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { map, debounceTime, takeUntil } from 'rxjs/operators';
+import { debounceTime, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -16,6 +16,7 @@ import { Observable, combineLatest, Subject } from 'rxjs';
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
   isLoadingFilters$: Observable<boolean>;
   private readonly unsubscribe = new Subject<void>();
+  private categorySearchLevel: 'all' | 'leaf' = 'leaf';
 
   constructor(
     private filterFacade: SearchFilterFacade,
@@ -32,14 +33,10 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   }
 
   ngOnInit() {
-    this.searchProviderFacade.selectedSearchProvider$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        map((provider) => provider.id)
-      )
-      .subscribe((providerId) => {
-        this.loadComponent(providerId);
-      });
+    this.searchProviderFacade.selectedSearchProvider$.pipe(takeUntil(this.unsubscribe)).subscribe((provider) => {
+      this.categorySearchLevel = provider.searchAdapter.categorySearchLevel;
+      this.loadComponent(provider.id);
+    });
   }
 
   ngOnDestroy() {
@@ -53,6 +50,8 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
         component.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
         component.filters = filterCategories;
       });
+
+    component.categorySearchLevel = this.categorySearchLevel;
   };
 
   bindComponentOutputs(component: ISearchFilterPanelComponent) {

@@ -2,7 +2,7 @@ using analyticsPortal_e2e.Pages;
 using analyticsPortal_e2e.Pages.Reports;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using Xunit.Abstractions;
+using TechTalk.SpecFlow.Infrastructure;
 
 namespace analyticsPortal_e2e.Helper
 {
@@ -14,7 +14,7 @@ namespace analyticsPortal_e2e.Helper
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
     private readonly AlertsPage _alertsPage;
-    private ITestOutputHelper _output;
+    private ISpecFlowOutputHelper _output;
     private WaitHelper _waitHelper;
 
     public CALoginHelper(WebDriverManager webDriverManager)
@@ -26,6 +26,17 @@ namespace analyticsPortal_e2e.Helper
       _reportsPage = new ReportsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
+    }
+
+    public CALoginHelper(WebDriverManager webDriverManager, ISpecFlowOutputHelper specFlowOutputHelper) : base()
+    {
+      _webDriverManager = webDriverManager;
+      _uICommonPage = new UICommonPage(_webDriverManager);
+      _publicHomePage = new PublicHomePage(_webDriverManager);
+      _reportsPage = new ReportsPage(_webDriverManager);
+      _alertsPage = new AlertsPage(_webDriverManager);
+      _waitHelper = new WaitHelper(_webDriverManager);
+      _output = specFlowOutputHelper;
     }
 
     public void StartByClickingSigninButton() => _publicHomePage.ClickSigninButton();
@@ -99,6 +110,31 @@ namespace analyticsPortal_e2e.Helper
         _alertsPage.WaitForGettingAlertsModalToClose();
       }
 
+      _uICommonPage.MenuBtnClickableWait();
+    }
+
+    public void ErrorRecoveryRefreshPage()
+    {
+      _output.WriteLine("Error page, " + _uICommonPage.ReturnTextUnexpectedError());
+      _webDriverManager.WebDriver.Navigate().Back();
+      _waitHelper.PowerNap("small");
+      _webDriverManager.WebDriver.Navigate().Refresh();
+      _publicHomePage.WaitForSignInLogoToBeInvisible();
+
+      string currentUrl = _webDriverManager.WebDriver.Url;
+      if (currentUrl.Contains("reports"))
+      {
+        _reportsPage.WaitForLoadingDataModalToBeVisible();
+        _reportsPage.WaitForLoadingDataModalToClose();
+        _reportsPage.WaitForReportsPageTitleToDisplay();
+      }
+      else if (currentUrl.Contains("alerts"))
+      {
+        _waitHelper.WaitUntilUrlContains("alerts");
+        _alertsPage.WaitForGettingAlertsModalToBeVisible();
+        _alertsPage.WaitForGettingAlertsModalToClose();
+      }
+      _output.WriteLine("~~~ current URL= {0}",currentUrl);
       _uICommonPage.MenuBtnClickableWait();
     }
   }

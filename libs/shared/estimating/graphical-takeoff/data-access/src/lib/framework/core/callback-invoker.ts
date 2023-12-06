@@ -1,10 +1,18 @@
-import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
-  CanvasCallback,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
+  CanvasCallback,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CancelRunCallBackData,
+  DeletePreventedCallbackData,
+  ObjectsSelectedCallbackData,
+  SaveAnnotationGroupsCallbackData,
+  SaveWorkspaceCallbackData,
+} from './callback.data';
 
 export default class CallbackInvoker {
   static invoke = function (args: CanvasCallback) {
@@ -44,7 +52,7 @@ export default class CallbackInvoker {
     });
   }
 
-  static invokeLegend(name: CANVAS_CALLBACK_NAME,  data = {}) {
+  static invokeLegend(name: CANVAS_CALLBACK_NAME, data = {}) {
     CallbackInvoker.invoke({
       type: CANVAS_CALLBACK_TYPE.legend,
       name,
@@ -52,8 +60,32 @@ export default class CallbackInvoker {
     });
   }
 
+  static invokeObjectsSelectedCallback(data: ObjectsSelectedCallbackData) {
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data);
+  }
+
   static invokeCancelRunCallback(data: CancelRunCallBackData) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, data);
+  }
+
+  static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {
+    this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', data);
+  }
+
+  static invokeDeleteLinkedViewsCallBack(groupId: string, partnerGroupId: string) {
+    const data = [
+      {
+        annotationGroup: { id: groupId, annotations: [] },
+        crudOperation: CrudOperation.delete,
+        actionType: ActionType.linkedViewDelete,
+      },
+      {
+        annotationGroup: { id: partnerGroupId, annotations: [] },
+        crudOperation: CrudOperation.delete,
+        actionType: ActionType.linkedViewDelete,
+      },
+    ] as AnnotationGroupSaveObject[];
+    this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'deleteLinkedViews', data);
   }
 
   static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
@@ -101,24 +133,4 @@ export default class CallbackInvoker {
   static invokePatternSearchArea(data: PatternSearchArea) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, data);
   }
-}
-
-export interface CancelRunCallBackData {
-  isExternal?: boolean;
-  groupId?: string;
-}
-
-export interface DeletePreventedCallbackData {
-  object: any;
-  reason:
-    | 'cannotDeleteLine'
-    | 'cannotDeleteMultiDrawingLink'
-    | 'cannotDeleteLastLinkedPoint'
-    | 'cannotDeleteAnyMoreIndividualPoints';
-}
-
-export interface SaveWorkspaceCallbackData {
-  workspace: any;
-  saveCallback: () => void;
-  cancelCallback: () => void;
 }

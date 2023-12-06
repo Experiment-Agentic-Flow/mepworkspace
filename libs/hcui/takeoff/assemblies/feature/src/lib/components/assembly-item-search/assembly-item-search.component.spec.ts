@@ -22,7 +22,10 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     const itemsFacadeStub = MockService(AssemblyItemsFacade);
 
     const takeoffAssembliesFeatureStateServiceInterfaceStub = MockService(
-      TakeoffAssembliesFeatureStateServiceInterface
+      TakeoffAssembliesFeatureStateServiceInterface,
+      {
+        isFavoritesNewUXEnabled$: of(false),
+      }
     );
     takeoffAssembliesFeatureStateServiceInterfaceStub.favoritesSearchProviderConfigs$ = of(<any>[
       { provideName: 'library' },
@@ -32,6 +35,8 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     takeoffAssembliesFeatureStateServiceInterfaceStub.librarySearchProviderConfigs$ = of(<any>[
       { provideName: 'library' },
     ]);
+
+    takeoffAssembliesFeatureStateServiceInterfaceStub.featureSaveEditedAssembly$ = of(true);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -52,17 +57,17 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
       ],
     })
-    .overrideComponent(AssemblyItemSearchComponent, {
-      set: {
-        providers: [
-          {
-            provide: AssemblyItemsFacade,
-            useFactory: () => itemsFacadeStub,
-          },
-        ],
-      },
-    })
-    .compileComponents();
+      .overrideComponent(AssemblyItemSearchComponent, {
+        set: {
+          providers: [
+            {
+              provide: AssemblyItemsFacade,
+              useFactory: () => itemsFacadeStub,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   it('should create', () => {
@@ -93,16 +98,22 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       expect(component.libraryContentSearchOptions.providers).toEqual(<any>[{ provideName: 'library' }]);
     });
 
-    it('should set the providers for favoritesContentSearchOptions', () => {
+    it('should set the state of isSaveEditedAssembliesEnabled', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
-      expect(component.favoritesContentSearchOptions.providers).toEqual(<any>[
-        { provideName: 'library' },
-        { provideName: 'topaz' },
-      ]);
+      expect(component.isSaveEditedAssembliesEnabled).toEqual(true);
+    });
+
+    it('should set the providers for libraryContentSearchOptions', () => {
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.libraryContentSearchOptions.providers).toEqual(<any>[{ provideName: 'library' }]);
     });
   });
 
@@ -214,16 +225,16 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       spyOn(itemsFacade, 'customItemAdded');
 
       const mapper = TestBed.inject(AssemblyMapperService);
-      spyOn(mapper, 'mapLineItemToAssemblyItem').and.returnValue({ id: '1'} as any);
-      
+      spyOn(mapper, 'mapLineItemToAssemblyItem').and.returnValue({ id: '1' } as any);
+
       spyOn(translocoService, 'translate')
-      .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-      .and.returnValue('Successfully added item to the assembly');
-      spyOn(component.shouldDeselectRow,"next");
+        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+        .and.returnValue('Successfully added item to the assembly');
+      spyOn(component.shouldDeselectRow, 'next');
 
       component.addCustomItemToAssembly();
 
-      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1'} as any);
+      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any);
       expect(component.shouldDeselectRow.next).toHaveBeenCalledWith(true);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
     });
@@ -234,7 +245,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      
+
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
@@ -242,7 +253,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       const contentSearchOptions = <any>{
         api: <any>{
           events: <any>{
-            searchItemsAdded$: of({data: [{id: 'abc123'}], providerKey: 'cat'}),
+            searchItemsAdded$: of({ data: [{ id: 'abc123' }], providerKey: 'cat' }),
           },
           clearSelectedResults() {},
         },
@@ -252,7 +263,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         .and.returnValue('Successfully added item to the assembly');
       spyOn(contentSearchOptions.api, 'clearSelectedResults');
       component.onLibraryContentSearchReady(contentSearchOptions);
-    
+
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
       expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat');
@@ -264,7 +275,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      
+
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
@@ -287,10 +298,42 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith(
-        'abc456',
-        'cat'
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
+    });
+
+    it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result when new UX favorites enabled', () => {
+      const takeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
+        TakeoffAssembliesFeatureStateServiceInterface
       );
+      takeoffAssembliesFeatureStateServiceInterface.isFavoritesNewUXEnabled$ = of(true);
+      const toastService = TestBed.inject(MepToastService);
+      const successSpy = spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      const itemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(itemsFacade, 'favoriteItemAdded');
+
+
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const contentSearchOptions = <any>{
+        api: <any>{
+          events: <any>{
+            searchItemsAdded$: of({ data: [{ sourceIdentifier: 'abc456', source: 'cat' }] }),
+          },
+          clearSelectedResults() {},
+        },
+      };
+      spyOn(contentSearchOptions.api, 'clearSelectedResults');
+      spyOn(translocoService, 'translate')
+        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+        .and.returnValue('Successfully added item to the assembly');
+
+      component.onFavoritesContentSearchReady(contentSearchOptions);
+
+      expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
+      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
     });
   });
 
@@ -325,7 +368,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     let fixture: ComponentFixture<AssemblyItemSearchComponent>;
 
     beforeEach(() => {
-      
       fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       fixture.detectChanges();
       sliderPanelComponent = fixture.debugElement

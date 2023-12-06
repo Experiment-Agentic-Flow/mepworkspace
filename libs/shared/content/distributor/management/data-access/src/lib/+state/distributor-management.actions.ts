@@ -1,5 +1,10 @@
 import { createAction, props } from '@ngrx/store';
-import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  ErpVendorResponse,
+  MyDistributor,
+  Paginated,
+  UpdateRelationshipRequest
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 export enum MyDistributorsActionTypes {
   LoadMyDistributors = '[DistributorManagement] Load MyDistributors',
@@ -12,6 +17,13 @@ export enum ContractorActionTypes {
   LoadErpVendors = '[Contractor Integration] Load Erp Vendors',
   LoadErpVendorsSuccess = '[Contractor Integration] Load Erp Vendors Success',
   LoadErpVendorsFailure = '[Contractor Integration] Load Erp Vendors Failure',
+}
+
+export enum RelationshipActionType {
+  UpdateRelationship = '[Relationship Manager] Update Relationship',
+  UpdateRelationshipSuccess = '[Relationship Manager] Update Relationship Success',
+  UpdateRelationshipFailure = '[Relationship Manager] Update Relationship Failure',
+  SelectedRelationshipId = '[Relationship Manager] Selected RelationshipId'
 }
 
 export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors,  props<{ pageNumber: number; pageSize: number }>());
@@ -28,6 +40,14 @@ export const loadErpVendors = createAction(ContractorActionTypes.LoadErpVendors,
 export const loadErpVendorsSuccess = createAction(ContractorActionTypes.LoadErpVendorsSuccess, props<{ erpVendors: Paginated<ErpVendorResponse> }>());
 
 export const loadErpVendorsFailure = createAction(ContractorActionTypes.LoadErpVendorsFailure, props<{ errorMessage: any }>());
+
+export const updateRelationship = createAction(RelationshipActionType.UpdateRelationship, props<{ relationshipId: string; operations: UpdateRelationshipRequest[] }>());
+
+export const updateRelationshipSuccess = createAction(RelationshipActionType.UpdateRelationshipSuccess);
+
+export const updateRelationshipFailure = createAction(RelationshipActionType.UpdateRelationshipFailure, props<{ errorMessage: any }>());
+
+export const selectedRelationshipId = createAction(RelationshipActionType.SelectedRelationshipId, props<{ selectedRelationshipId: string }>());
 
 export const distributorDeleted = createAction(
   MyDistributorsActionTypes.DistributorDeleted,

@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
-  AnnotationSerializer,  
+  AnnotationSerializer,
+  SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
+  FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import groupBy from 'lodash/groupBy';
@@ -15,6 +17,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
+import { SaveAnnotationGroupsCallbackDataCommand } from './callback.data';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
@@ -46,12 +49,9 @@ export default class DataSerializer {
 
   /**
    * Serializes all fabricjs objects into a format for saving in the database.
-   * @param {objectsToSerialize} the object to serialize.
-   * @returns {objectsToSerialze}  as a JSON object array
-   * returns new objects with rawShape in json format
    */
   serializeAllObjects(objectsToSerialize: any[]) {
-    let objects = [];
+    const objects: SerializedAnnotationObject[] = [];
     objectsToSerialize.forEach((obj) => {
       const object = this.serializeObject(obj);
       objects.push(object);
@@ -61,18 +61,21 @@ export default class DataSerializer {
 
   /**
    * Saves object to the database
-   * @param objectToSave the object to serialize..
-   * returns new object with rawShape in json format
+   * @param objectToSave the object to serialize.
    */
-  saveObject(objectToSave, options: SaveOptions) {
-    var objectsToSave = [];
-    objectsToSave.push(objectToSave);
-    this.saveObjects(objectsToSave, options);
+  saveObject(objectToSave: FabricObjectWith<'groupId'>, options: CanvasDataSaveOptions) {
+    this.saveAnnotationGroups([{ group: [objectToSave], crudOperation: CrudOperation.save }], options);
   }
 
-  //will send all objects that have changed as one transaction.
-  saveAnnotationGroups(annotationGroupSaveObjects: { group: any[]; crudOperation: string }[], options: SaveOptions) {
-    const defaultOptions: SaveOptions = {
+  /**
+   * Emits `CANVAS_CALLBACK_NAME.saveAnnotationsCallBack` with action `"saveGroups"` intended to save all (1 or more
+   * groups) to the database in a single transaction.
+   */
+  saveAnnotationGroups(
+    annotationGroupSaveObjects: { group: FabricObjectWith<'groupId'>[]; crudOperation: CrudOperation }[],
+    options: CanvasDataSaveOptions
+  ) {
+    const defaultOptions: CanvasDataSaveOptions = {
       isNew: false,
       unCount: false,
       notify: false,
@@ -96,47 +99,23 @@ export default class DataSerializer {
       });
     });
 
-    CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', {
+    CallbackInvoker.invokeSaveAnnotationGroupsCallback({
       objects: commandObjects,
       options: { actionType: options.actionType },
     });
   }
 
   /**
-   * Saves objects to the database
-   * @param objectToSave the object to serialize.
+   * Emits `CANVAS_CALLBACK_NAME.saveAnnotationsCallBack` with action `"saveGroups"` intended to save the group to the
+   * database.
    */
-  saveObjects(objectsToSave: any[], options: SaveOptions, takeoffIdsToDelete?: any[]) {
+  saveObjects(objectsToSave: FabricObjectWith<'groupId'>[], options: CanvasDataSaveOptions) {
     if (objectsToSave.length === 1 && objectsToSave[0].groupType === MiscFabricGroupType.legend) {
       this.saveLegendPosition(objectsToSave[0]);
       return;
     }
 
-    const defaultOptions: SaveOptions = {
-      isNew: false,
-      unCount: false,
-      notify: false,
-      context: null,
-      recalcOrdinal: false,
-      runEnded: false,
-    };
-    options = Object.assign(defaultOptions, options);
-
-    const groupedObjects: Record<string, any[]> = groupBy(objectsToSave, 'groupId');
-
-    Object.values(groupedObjects).forEach((groupedAnnotations) => {
-      const commandData = this.getSaveAnnotationsCommandData(
-        groupedAnnotations,
-        objectsToSave,
-        options,
-        takeoffIdsToDelete
-      );
-
-      // prevent null saves
-      if (commandData?.objects.length > 0) {
-        CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'save', commandData);
-      }
-    });
+    this.saveAnnotationGroups([{ group: objectsToSave, crudOperation: CrudOperation.save }], options);
   }
 
   private saveLegendPosition(legendObj) {
@@ -150,8 +129,12 @@ export default class DataSerializer {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack, legendPosition);
   }
 
-  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?) {
-    let objects = [];
+  getSaveAnnotationsCommandData(
+    groupedAnnotations,
+    objectsToSave,
+    options: CanvasDataSaveOptions
+  ): SaveAnnotationGroupsCallbackDataCommand {
+    let objects: SerializedAnnotationObject[] = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
     let viewport = null;
 
@@ -214,7 +197,6 @@ export default class DataSerializer {
 
     return {
       objects,
-      takeoffIdsToDelete,
       options,
       groupCount,
       viewport,
@@ -224,12 +206,10 @@ export default class DataSerializer {
   /**
    * Save objects of a specific group to the database
    * @param objectToSave the object to determine the group to be saved.
-   * @returns new object with rawShape in json format
    */
-  saveGroupByObject(objectToSave: any, options: any) {
-    var objectsToSave = Selector.getObjectGroup(objectToSave.groupId);
-    this.saveObjects(objectsToSave, options);
-    objectsToSave.length = 0;
+  saveGroupByObject(objectToSave: FabricObjectWith<'groupId'>, options: CanvasDataSaveOptions) {
+    const group = Selector.getObjectGroup(objectToSave.groupId);
+    this.saveAnnotationGroups([{ group, crudOperation: CrudOperation.save }], options);
   }
 
   /**
@@ -267,12 +247,18 @@ export default class DataSerializer {
   }
 }
 
-interface SaveOptions {
+export interface CanvasDataSaveOptions {
   isNew?: boolean;
+  isAddition?: boolean;
   unCount?: boolean;
   notify?: boolean;
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
   actionType?: ActionType;
+  /**
+   * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
+   * represents a fitting (an estimate line item that itself requires deletion).
+   */
+  takeoffIdsToDelete?: string[];
 }

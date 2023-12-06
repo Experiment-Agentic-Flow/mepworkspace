@@ -3,8 +3,8 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -19,13 +19,18 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   @Input() isIsometric = false;
   @Input() customPanel: TemplateRef<any>;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   pinState = false;
   isOpen$: Observable<boolean>;
   showNoSelectedAnnotationMessage: boolean;
 
   readonly pinIconSrc = this.assetPath('pin.svg');
   readonly annotationIconSrc = this.assetPath('annotation-graphical.svg');
+
+  readonly multipleGroupsSelected$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
+    map((selectedAnnotationGroups) => selectedAnnotationGroups.length > 1),
+    distinctUntilChanged()
+  );
 
   constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 

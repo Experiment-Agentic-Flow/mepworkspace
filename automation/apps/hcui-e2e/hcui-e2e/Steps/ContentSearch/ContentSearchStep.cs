@@ -6,8 +6,8 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.TestData;
-using MEP.automation.project.Helper;
 using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -57,6 +57,7 @@ namespace hcui_e2e.Steps.ContentSearch
 
     private EstimateLineItemData naElecdrilldownitem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[30];
     private Spinners _spinner;
+
     public ContenteSearchStep(AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
       CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper,
@@ -482,7 +483,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical();
     }
 
-    [Given(@"the estimator takeoff Count only Assembly items in Graphical Estimates")]
+    [Given(@"the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates")]
     public void GivenTheEstimatorTakeoffCountOnlyAssemblyItemsInGraphicalEstimates()
     {
       _commonHelper.CommonStepsToTakeoffCountOnlyAssemblyItemsWithMultipleDrawingsAndNoDrawingInGraphical();
@@ -669,6 +670,7 @@ namespace hcui_e2e.Steps.ContentSearch
         _contentSearchHelper.TakeoffContent(_naMechCountBasedTradeServiceItem, _naMechCountBasedTradeServiceItem.Quantity, true);
       }
     }
+
     [Given(@"the estimator takeoff multiple instance NA Mech length based trade service item")]
     public void GivenTheEstimatorTakeoffMultipleInstanceNAMechLengthBasedTradeServiceItem()
     {
@@ -697,7 +699,8 @@ namespace hcui_e2e.Steps.ContentSearch
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _projectHelper.DeleteAllProjects();
     }
-   private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
+
+    private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
     {
       Assert.Equal(contentIndustry.CatalogNumber, _contentSearchPage.CatalogNumber());
 
