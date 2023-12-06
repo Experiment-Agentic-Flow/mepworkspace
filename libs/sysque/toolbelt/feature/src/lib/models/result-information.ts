@@ -5,6 +5,7 @@ export class ResultInformation {
   Discipline!: Discipline;
   FittingId!: number;
   FittingIdNumber!: string;
+  sizes:any;
 }
 
 export  enum Discipline {

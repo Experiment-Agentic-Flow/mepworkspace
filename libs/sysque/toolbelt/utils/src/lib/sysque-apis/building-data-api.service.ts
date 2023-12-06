@@ -49,7 +49,7 @@ export class BuildingDataApiService extends BaseApiService {
     console.log(`resetIndex: ${resetIndex}`);
     var documents: DocumentResult[] = [];
     fittingDataQuery.StartRecordIndex = this.curateSearchLastIndexMap.get(key)??0; // resetIndex?0:this.curateSearchLastIndex;
-    fittingDataQuery.RecordCount = 1000;
+    fittingDataQuery.RecordCount = 100;
 
     const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.PostFittingDataByQueryUrl()}`;
     const body = JSON.stringify(fittingDataQuery);
@@ -61,9 +61,74 @@ export class BuildingDataApiService extends BaseApiService {
       this.curateSearchLastIndexMap.set(key, index)
     }
       
-    (result.data.documents as []).forEach((doc) => {
+    (result.data.documents as []).forEach(async (doc) => {
       documents.push(doc);
     });      
     return documents;
   }
+
+
+
+  public  async getSizeData(fittingEntryId:number)
+  {
+      const sizes:string[] = [];
+      const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.GetFittingDataByFittingEntryId(fittingEntryId)}`;
+      let dataDocument:any = await this.get(url, null);
+      const fSizes = dataDocument['sizes'];
+      fSizes.forEach((fittingSize:any) => {
+        let size = '';
+        if (fittingSize.decSizes == null) {
+          return;
+        }
+        size = fittingSize.decSizes.reduce((current:any, dSize:any) => current + ( dSize.widthOrDiameter.toFixed(3) + 'x'), '');
+        if (fittingSize.decSizes.length > 0) {
+          size= this.trimEnd(size, 'x');
+        }
+        sizes.push(size);
+      });
+      return sizes;
+    }
+       // if (ConsumerApi.GetFittingDataDocumentByFittingEntryId(fittingEntryId, out FittingDataDocument dataDocument))
+  //         {
+  //            // List<FittingDataDocument_Size> fSizes = dataDocument.Sizes;
+  //             foreach (FittingDataDocument_Size fittingSize in fSizes)
+  //             {
+  //                 string size = string.Empty;
+  //                 if (fittingSize.DecSizes == null)
+  //                 {
+  //                     continue;
+  //                 }
+
+  //                 size = fittingSize.DecSizes.Aggregate(size, (current, dSize) => current + (dSize.WidthOrDiameter.ToString("0.###") + "x"));
+
+  //                 if (fittingSize.DecSizes.Any())
+  //                 {
+  //                     size = size.TrimEnd('x');
+  //                 }
+
+  //                 // We want to save both the size and BDID.
+  //                 fittingSizeInfo.Add((size, fittingSize.BDID));
+  //             }
+  //         }
+  //     }
+  //     catch (Exception ex)
+  //     {
+  //         Validate.LogException(ex);
+  //     }
+
+  //     // We match the fittingEntryId with corresponding size data.
+  //     if (!SizeData.ContainsKey(fittingEntryId))
+  //     {
+  //         SizeData.Add(fittingEntryId, fittingSizeInfo);
+  //     }
+  // }
+
+
+   trimEnd(inputString: string, charToRemove: string): string {
+    while (inputString.endsWith(charToRemove)) {
+        inputString = inputString.slice(0, -charToRemove.length);
+    }
+    return inputString;
+}
+
 }
