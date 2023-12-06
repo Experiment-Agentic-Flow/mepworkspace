@@ -573,8 +573,7 @@
       "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     },
     "deleteTakeoff": {
-      "successDelete": "Supprimé avec succès",
-      "failureDelete": "Failed to delete from Estimate"
+      "successDelete": "Supprimé avec succès"
     }
   },
   "graphicalTakeoff": {
