@@ -620,7 +620,8 @@
     "LuckinsIGH": "IGH",
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Assemblages de devis",
+    "CustomAssembly": "Assemblage personnalisé",
+    "EstimateAssemblies": "Assemblages de devis",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblage de devis"
@@ -1310,7 +1311,8 @@
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
     "attachments": "Gestionnaire de documents",
-    "projects": "Projets"
+    "projects": "Projets",
+    "allEstimates": "Toutes les offres"
   },
   "linkedView": {
     "nextStepToast": {

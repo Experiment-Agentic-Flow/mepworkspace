@@ -51,25 +51,25 @@
     </span>
   </div>
   <div class="footer-buttons-wrapper">
-    <button id="bom-open-quote-page"
-            class="theme-button-secondary-dark-gray"
+    <button id="bomOpenQuotePage"
+            class="theme-button-primary-outline"
             (click)="onQuoteButtonClicked()"
             [disabled]="quoteButtonDisabled()"
     >
       {{ t('quoteButton.text') }}
-      <dx-tooltip *ngIf="getQuoteButtonTooltip() as tooltip" target="#bom-open-quote-page" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <dx-tooltip *ngIf="getQuoteButtonTooltip() as tooltip" target="#bomOpenQuotePage" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
           <p>{{ tooltip }}</p>
         </div>
       </dx-tooltip>
     </button>
-    <button id="bom-open-order-page"
-            class="theme-button-secondary-dark-gray"
+    <button id="bomOpenOrderPage"
+            class="theme-button-primary-outline"
             (click)="onOrderButtonClicked()"
             [disabled]="orderButtonDisabled()"
     >
       {{ t('orderButton.text') }}
-      <dx-tooltip *ngIf="getOrderButtonTooltip() as tooltip" target="#bom-open-order-page" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <dx-tooltip *ngIf="getOrderButtonTooltip() as tooltip" target="#bomOpenOrderPage" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
           <p>{{ tooltip }}</p>
         </div>
