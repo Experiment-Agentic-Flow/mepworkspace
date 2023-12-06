@@ -23,8 +23,6 @@ export class MepFeatureService {
       switchMap((data) => {
         if (data == null || data.length === 0) {
           return throwError({ message: this.noFlagLoadedError });
-        } else if (data.indexOf('TruEst_App') === -1) {
-          return throwError({ message: this.noFlagLoadedError });
         }
         return of(data);
       }),
@@ -37,8 +35,6 @@ export class MepFeatureService {
     return this.httpClient.get<string[]>(this.env.featureFlagURI + '/v3/flags/listavailable/' + group).pipe(
       switchMap((data) => {
         if (data == null || data.length === 0) {
-          return throwError({ message: this.noFlagLoadedError });
-        } else if (data.indexOf('TruEst_App') === -1) {
           return throwError({ message: this.noFlagLoadedError });
         }
         return of(data);

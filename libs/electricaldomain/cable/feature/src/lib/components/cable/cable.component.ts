@@ -13,7 +13,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
-import { applyCableChanges } from '@hcworkspace/electricaldomain/cable/data-access';
+import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Observable, of } from 'rxjs';
 
 defineCustomElements();
 
@@ -35,17 +36,32 @@ export class CableComponent implements OnInit {
   projectId: string;
   cableId: string;
   cable: ViewCable;
-  isLoaded: boolean;
+  isLoaded$: Observable<boolean>;
+  isApplying$: Observable<boolean>;
+  isApplyEnabled$: Observable<boolean>;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, private route: ActivatedRoute) {
-    this.projectId = "";
-    this.cableId = "";
+    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
+    this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
     this.cable = {} as ViewCable;
-    this.isLoaded = false;
+    this.isLoaded$ = cableFacade.isLoaded$;
+    this.isApplying$ = cableFacade.applying$;
+    this.isApplyEnabled$ = cableFacade.applyEnabled$;
   }
 
   ngOnInit(): void {
+    console.log('InitializeLoad Params:' + 'ProjectId:', this.projectId + ' CableId:' + this.cableId);
+    this.initializeCable(this.projectId, this.cableId);
+  }
 
+
+  initializeCable(prjId: string, cableId: string): void {
+    this.store.dispatch(getCableOptions({ projectId: prjId, cableId: cableId }));
+    this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
+      if (cable !== null && cable !== undefined) {
+        this.cable = cable;
+      }
+    }));
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {

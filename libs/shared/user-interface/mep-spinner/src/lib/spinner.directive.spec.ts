@@ -1,28 +1,34 @@
 import { Component, DebugElement } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { using } from 'jasmine-test-cases';
 import { SpinnerDirective } from './spinner.directive';
 @Component({
-  template: ` <input type="text" [mepSpinner]="busy" [mepSpinnerSize]="size" [mepSpinnerPosition]="position" /> `,
+  template: `
+    <input
+      type="text"
+      [mepSpinner]="busy"
+      [mepSpinnerSize]="size"
+      [mepSpinnerPosition]="position"
+      [mepSpinnerText]="spinnerText"
+    />
+  `,
 })
 class TestSpinnerComponent {
   busy = false;
   size = 'small';
   position = 'centre';
+  spinnerText = 'test text';
 }
 
 describe('SpinnerDirective', () => {
   let component: TestSpinnerComponent;
   let fixture: ComponentFixture<TestSpinnerComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [TestSpinnerComponent, SpinnerDirective],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [TestSpinnerComponent, SpinnerDirective],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TestSpinnerComponent);
@@ -34,17 +40,20 @@ describe('SpinnerDirective', () => {
     it('should set the background and spinner to display block when busy', () => {
       const background = fixture.debugElement.query(By.css("[data-test='mep-spinner-background']"));
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
+      const spinnerText = fixture.debugElement.query(By.css("[data-test='mep-spinner-text']"));
 
       component.busy = true;
       fixture.detectChanges();
 
       expect(background.styles['display']).toBe('block');
       expect(spinner.styles['display']).toBe('block');
+      expect(spinnerText.styles['display']).toBe('block');
     });
 
     it('should set the background and spinner to display none when not busy', () => {
       const background = fixture.debugElement.query(By.css("[data-test='mep-spinner-background']"));
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
+      const spinnerText = fixture.debugElement.query(By.css("[data-test='mep-spinner-text']"));
 
       component.busy = true;
       fixture.detectChanges();
@@ -54,6 +63,7 @@ describe('SpinnerDirective', () => {
 
       expect(background.styles['display']).toBe('none');
       expect(spinner.styles['display']).toBe('none');
+      expect(spinnerText.styles['display']).toBe('none');
     });
   });
 
@@ -64,13 +74,14 @@ describe('SpinnerDirective', () => {
       component.position = 'centre';
       fixture.detectChanges();
 
-      expect(spinner.styles['left']).toBe('50%');
+      expect(spinner.styles['left']).toBe('35%');
       expect(spinner.styles['top']).toBe('50%');
     });
 
     it('should position the spinner at the top of parent but still horizontally center when position is set to top', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
 
+      component.spinnerText = '';
       component.position = 'top';
       fixture.detectChanges();
 
@@ -93,30 +104,59 @@ describe('SpinnerDirective', () => {
   });
 
   describe('size functionality', () => {
-    using
-      .cases(['small', '24px'], ['medium', '48px'], ['large', '96px'])
-      .it(
-        'should set the spinner and children div size property properly for different spinner sizes',
-        (spinnerSize: string, divSize: string) => {
-          const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
-          const spinnerChildren: DebugElement[] = [];
+    [
+      { spinnerSize: 'small', divSize: '24px' },
+      { spinnerSize: 'medium', divSize: '48px' },
+      { spinnerSize: 'large', divSize: '96px' },
+    ].forEach((testData) =>
+      it('should set the spinner and children div size property properly for different spinner sizes', () => {
+        const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
+        const spinnerChildren: DebugElement[] = [];
 
-          Array.from(Array(3).keys()).forEach((index) =>
-            spinnerChildren.push(
-              fixture.debugElement.query(By.css(`[data-test='mep-spinner div:nth-child(${index})']`))
-            )
-          );
-          component.size = spinnerSize;
-          fixture.detectChanges();
+        Array.from(Array(3).keys()).forEach((index) =>
+          spinnerChildren.push(fixture.debugElement.query(By.css(`[data-test='mep-spinner div:nth-child(${index})']`)))
+        );
+        component.size = testData.spinnerSize;
+        fixture.detectChanges();
 
-          expect(spinner.styles['height']).toBe(divSize);
-          expect(spinner.styles['width']).toBe(divSize);
+        expect(spinner.styles['height']).toBe(testData.divSize);
+        expect(spinner.styles['width']).toBe(testData.divSize);
 
-          spinnerChildren.forEach((child) => {
-            expect(child.styles['height']).toBe(divSize);
-            expect(child.styles['width']).toBe(divSize);
-          });
-        }
-      );
+        spinnerChildren.forEach((child) => {
+          expect(child.styles['height']).toBe(testData.divSize);
+          expect(child.styles['width']).toBe(testData.divSize);
+        });
+      })
+    );
+  });
+
+  describe('text functionality', () => {
+    [
+      { spinnerSize: 'small', textSize: '12px' },
+      { spinnerSize: 'medium', textSize: '16px' },
+      { spinnerSize: 'large', textSize: '24px' },
+    ].forEach((testData) =>
+      it('should set the spinner text size property properly for different spinner sizes', () => {
+        const spinnerText = fixture.debugElement.query(By.css("[data-test='mep-spinner-text']"));
+
+        component.size = testData.spinnerSize;
+        fixture.detectChanges();
+
+        expect(spinnerText.styles['font-size']).toBe(testData.textSize);
+        expect(spinnerText.styles['top']).toBe('48%');
+        expect(spinnerText.styles['left']).toBe('40%');
+      })
+    );
+
+    it('should set the spinner text size property properly for different spinner sizes and spinner position', () => {
+      const spinnerText = fixture.debugElement.query(By.css("[data-test='mep-spinner-text']"));
+
+      component.position = 'top';
+      fixture.detectChanges();
+
+      expect(spinnerText.styles['font-size']).toBe('12px');
+      expect(spinnerText.styles['top']).toBe('0px');
+      expect(spinnerText.styles['left']).toBe('40%');
+    });
   });
 });
