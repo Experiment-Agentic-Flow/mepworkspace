@@ -41,7 +41,7 @@
             type="text"
             class="theme-input"
             [value]="customDescription"
-            (keyup)="onChangeCustomDescriptionText($event.target.value)"
+            (change)="onChangeCustomDescriptionText($event.target.value)"
             placeholder="{{ t('enterDescription') }}"
           />
         </div>
@@ -110,7 +110,7 @@
           <input
             #updateNoteTextInput
             id="updateNoteTextInput"
-            (keyup)="onChangeNoteText($event.target.value)"
+            (change)="onChangeNoteText($event.target.value)"
             class="theme-input"
             name="workspaceLabel"
             formControlName="text"

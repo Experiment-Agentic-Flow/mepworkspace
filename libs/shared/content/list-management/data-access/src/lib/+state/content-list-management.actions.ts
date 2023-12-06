@@ -87,6 +87,18 @@ export const listMovedDuplicateNameFailure = createAction(
   '[Content List Management] List Moved Duplicate Name Failure'
 );
 
+export const listRenamed = createAction(
+  '[Content List Management] List Renamed',
+  props<{ listId: string; newDescription: string }>()
+);
+
+export const listRenamedSuccess = createAction(
+  '[Content List Management] List Renamed Success',
+  props<{ listId: string; newDescription: string }>()
+);
+
+export const listRenamedFailure = createAction('[Content List Management] List Renamed Failure');
+
 export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');
