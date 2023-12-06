@@ -16,6 +16,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   resultInformation : ResultInformation[] = [];
   resultInformationSub$ : Subscription;
   lastCurateSearchQuery: CurateSearchVm;
+  dataSourceMap:Map<number, any>= new Map<number, any>();
   dataSource = [{
           text: 'Add to System',
          
@@ -42,7 +43,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.resultInformation$ = this.store.select(selectCurateSearchResult);
-    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>this.resultInformation = data??[]);
+    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>{
+      this.resultInformation = data??[];
+      // this.resultInformation.forEach((item)=>{
+      //   this.dataSourceMap.set(item.FittingId,this.getDataSource(item));
+      // })
+    });
     this.store.select(selectLastCurateSearchQuery).subscribe((data) =>this.lastCurateSearchQuery = data);
   }
   ngOnDestroy(): void {
@@ -58,5 +64,23 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     console.log(e.itemData.text);
   }
 
+  
+//  getDataSource(item: ResultInformation){
+//   let sizes: any[] = [] ;
+//   item.sizes.forEach(i=>{
+//     sizes.push({"text":i});
+//   })
+//   const dataSource = [{
+//       text: 'Add to System',
+//        },
+//   { 
+//   text: 'Sizes', 
+//   items: sizes
+//   }  
+//   ];
+//   console.dir(JSON.stringify(dataSource));
+  
+//   return dataSource;
+//  }
 
 }
