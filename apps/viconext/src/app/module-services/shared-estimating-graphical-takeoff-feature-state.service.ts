@@ -57,7 +57,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureSaveOverlays$ = of(true);
   featureOverlaySettings$ = of(true);
   isCountedUpdated$ = of(false);
   isDrawingsLoaded$ = of(true);

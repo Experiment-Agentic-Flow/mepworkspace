@@ -19,7 +19,7 @@ export class DetachedGraphicalTakeoffToolbarComponent extends GraphicalTakeoffTo
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
 
   constructor(activeCanvasService: ActiveCanvasService, stateService: StateService, toolsService: ToolsService) {
-    super(activeCanvasService, true, stateService.featureSaveOverlays$, toolsService);
+    super(activeCanvasService, true, toolsService);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

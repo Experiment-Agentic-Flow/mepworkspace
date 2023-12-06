@@ -24,8 +24,8 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     scalesService = MockService(ScalesService, {
       selectedScale$: EMPTY,
     });
+    
     stateService = MockService(StateService, {
-      featureSaveOverlays$: of(true),
     });
 
     toolsService = MockService(ToolsService);
