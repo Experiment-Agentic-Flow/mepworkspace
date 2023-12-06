@@ -1,6 +1,10 @@
-#btnSplitPrimaryDwg,
-#btnCombinePrimaryDwg {
-  position: absolute;
-  right: 0px;
-  margin: 2px 16px;
+#splitPrimaryDwg {
+  display: inline;
+
+  & button.btn-action-primary-dwg {
+    display: inline-block;
+    position: absolute;
+    right: 0;
+    margin: 2px 16px;
+  }
 }

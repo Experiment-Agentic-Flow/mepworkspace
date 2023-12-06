@@ -1,27 +1,29 @@
-<button
-  *ngIf="(isPrimaryDrawingDetachable$ | async) && !isPrimaryDrawingDetached"
-  (click)="splitPrimaryDrawingWindow()"
-  class="theme-button-primary-outline-small"
-  id="btnSplitPrimaryDwg"
-  type="button"
->
-  <img src="/assets/estimation/images/separate-windows.svg" />
-  {{ 'Separate Windows' }}
-</button>
-<dx-tooltip target="#btnSplitPrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-  <span>'Separate drawing into a new tab'</span>
-</dx-tooltip>
+<div id="splitPrimaryDwg" *transloco="let t">
+  <button
+    *ngIf="(isPrimaryDrawingDetachable$ | async) && !isPrimaryDrawingDetached"
+    (click)="splitPrimaryDrawingWindow()"
+    class="theme-button-primary-outline-small btn-action-primary-dwg"
+    id="btnSplitPrimaryDwg"
+    type="button"
+  >
+    <svg-icon class="primary-drawing-icon" src="/assets/estimation/images/separate-windows.svg"></svg-icon>
+    {{ t('splitPrimaryDrawing.splitWindows') }}
+  </button>
+  <dx-tooltip target="#btnSplitPrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+    <span> {{ t('splitPrimaryDrawing.splitWindowsPlaceholder') }}</span>
+  </dx-tooltip>
 
-<button
-  *ngIf="(isPrimaryDrawingDetachable$ | async) && isPrimaryDrawingDetached"
-  (click)="combinePrimaryDrawingWindow()"
-  class="theme-button-primary-outline-small"
-  id="btnCombinePrimaryDwg"
-  type="button"
->
-  <img src="/assets/estimation/images/combine-windows.svg" />
-  {{ 'Combine Windows' }}
-</button>
-<dx-tooltip target="#btnCombinePrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-  <span>'Combine drawing with Takeoff window'</span>
-</dx-tooltip>
+  <button
+    *ngIf="(isPrimaryDrawingDetachable$ | async) && isPrimaryDrawingDetached"
+    (click)="combinePrimaryDrawingWindow()"
+    class="theme-button-primary-outline-small"
+    id="btnCombinePrimaryDwg"
+    type="button"
+  >
+    <svg-icon class="primary-drawing-icon" src="/assets/estimation/images/combine-windows.svg"></svg-icon>
+    {{ t('splitPrimaryDrawing.combineWindows') }}
+  </button>
+  <dx-tooltip target="#btnCombinePrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+    <span> {{ t('splitPrimaryDrawing.combineWindowsPlaceholder') }}</span>
+  </dx-tooltip>
+</div>
