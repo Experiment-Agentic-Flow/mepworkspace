@@ -27,6 +27,8 @@ export const fetchedComplianceRulesOptions = createSelector(getCableState, (stat
 export const fetchedEarthFaultDisconnectionTimeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.earthFaultDisconnectionTime);
 export const fetchedParallelCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.parallelCablesSettings);
 
+export const cableTypeId = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableType?.id);
+export const cableEuroClass = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.euroClassification);
 export const groupedCablesSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings);
 export const groupedCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings);
 
