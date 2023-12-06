@@ -24,7 +24,7 @@
       [showTitle]="true"
       [wrapperAttr]="{ class: 'column-options-dialog' }"
     >
-      <mep-column-options-container
+      <mep-column-options-container [visibleColumnsList]="visibleColumnsList"
         (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"
       ></mep-column-options-container>
     </dx-popup>

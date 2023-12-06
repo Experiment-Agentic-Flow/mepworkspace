@@ -27,7 +27,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitForVisibilityOfToasterMessageBox() => WaitHelper.WaitUntilElementIsVisible(_byToasterMessageBox);
     public void WaitForInvisibilityOfToasterMessageBox() => WaitHelper.WaitUntilElementIsInvisible(_byToasterMessageBox);
 
-    #endregion
+    #endregion 
   }
 }
 

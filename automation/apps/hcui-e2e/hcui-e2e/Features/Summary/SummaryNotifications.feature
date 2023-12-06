@@ -14,13 +14,13 @@ Scenario: Empty price notification is filtered out
 		| regionIndustry |
 		| USElec         |
 
-Scenario: Empty price notification is cleared out
+Scenario: Empty price notification is cleared out by clicking Clear
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff
   And the estimator creates a custom item with empty price
 	And the estimator navigates to Summary
   And the estimator apply the notification of empty price item
-  When the estimator clears out the applied filter
+  When the estimator clears out the applied filter by clicking Clear
   Then the correct number of items is displayed in Summary grid
 
   Examples:
@@ -40,13 +40,13 @@ Scenario: Empty labor notification is filtered out
 		| regionIndustry |
 		| USElec         |
 
-Scenario: Empty labor notification is cleared out
+Scenario: Empty labor notification is cleared out by clicking Clear
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff
   And the estimator creates a custom item with empty labor
 	And the estimator navigates to Summary
   And the estimator apply the notification of empty labor item
-  When the estimator clears out the applied filter
+  When the estimator clears out the applied filter by clicking Clear
   Then the correct number of items is displayed in Summary grid
 
   Examples:
@@ -76,3 +76,29 @@ Scenario: Empty labor notification is verified
   Examples:
     | regionIndustry |
     | USElec         |
+
+Scenario: Empty price notification is cleared out by clicking Show All Rows
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff
+  And the estimator creates a custom item with empty price
+	And the estimator navigates to Summary
+  And the estimator apply the notification of empty price item
+  When the estimator clears out the applied filter for empty price by clicking Show All Rows
+  Then the correct number of items is displayed in Summary grid
+
+  Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Empty labor notification is cleared out by clicking Show All Rows
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff
+  And the estimator creates a custom item with empty labor
+	And the estimator navigates to Summary
+  And the estimator apply the notification of empty labor item
+  When the estimator clears out the applied filter for empty labor by clicking Show All Rows
+  Then the correct number of items is displayed in Summary grid
+
+  Examples:
+		| regionIndustry |
+		| USElec         |

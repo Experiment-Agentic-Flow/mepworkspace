@@ -70,10 +70,18 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`, body);
   }
 
-  loadListItems(listId: string): Observable<ContentListItem[]> {
-    return this.httpClient.get<{data: ContentListItem[]}>(
-      `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items`
-    ).pipe(map((response) => response.data));
+  loadListItems(listId: string, sourceFilters: string[]): Observable<ContentListItem[]> {
+    const queryParams = new URLSearchParams();
+
+    for (const sourceFilter of sourceFilters) {
+      queryParams.append('sourceFilters', sourceFilter);
+    }
+
+    return this.httpClient
+      .get<{ data: ContentListItem[] }>(
+        `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`
+      )
+      .pipe(map((response) => response.data));
   }
 
   deleteItem(listId: string, itemId: string): Observable<boolean> {
