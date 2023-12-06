@@ -32,6 +32,8 @@ import {
   ConnectedObject,
   DecorationSpecialTypes,
   FabricDecoration,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MultiPageRunInfo,
@@ -1934,15 +1936,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('toggleAutomateTakeoffPanel', () => {
-    it('should invoke CallbackInvoker with toggleAutomateTakeoffPanel', () => {
-      canvasManager.toggleAutomateTakeoffPanel();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(
-        CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback
-      );
-    });
-  });
-
   describe('setPolarMode', () => {
     beforeEach(() => {
       PolarUtils.polarMode = false;
@@ -2874,13 +2867,13 @@ describe('CanvasManager', () => {
         type: 'circle',
         radius: 17,
         strokeWidth: 13,
-      };
+      } as FabricLengthTakeoffCircleAnnotation;
       const line = {
         groupId: 'groupId1',
         id: 'test-Id2',
         type: 'line',
         strokeWidth: 2,
-      };
+      } as FabricLengthTakeoffLineAnnotation;
       const secondCircle = {
         groupId: 'groupId1',
         id: 'test-Id3',
@@ -2894,7 +2887,7 @@ describe('CanvasManager', () => {
             line: line,
           },
         ],
-      };
+      } as FabricLengthTakeoffCircleAnnotation;
       spyResults.Selector.getObjectGroup = [firstCircle, line, secondCircle];
 
       canvasManager.updateAnnotationProperties({

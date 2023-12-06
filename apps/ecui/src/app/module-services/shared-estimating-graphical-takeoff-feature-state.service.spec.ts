@@ -25,6 +25,7 @@ import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -37,6 +38,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
   let drawingsService: DrawingsService;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
@@ -73,6 +75,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     drawingsService = MockService(DrawingsService);
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    spyOnAllFunctions(mepAuthenticateFacade);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -90,6 +94,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
         { provide: DrawingsService, useValue: drawingsService },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
       ],
     });
   });
@@ -619,19 +624,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  describe('autoRenameDrawingEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        let result: boolean;
-        service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
-        expect(result).toEqual(value);
-      })
-    );
-  });
-
   describe('deleteDrawingOverlay', () => {
     it('should call deleteDrawingOverlay from DrawingsFacade', () => {
       const estimateId = 'estimateId';
@@ -664,5 +656,18 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
+  });
+
+  it('should set userName$ and userId$ from MepAuthenticateFacade', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userName$ = of('user-name');
+    mepAuthenticateFacade.userId$ = of('user-id');
+    const userNameEmits = [];
+    const userIdsEmits = [];
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    subject.userName$.subscribe((e) => userNameEmits.push(e));
+    subject.userId$.subscribe((e) => userIdsEmits.push(e));
+    expect(userNameEmits[0]).toEqual('user-name');
+    expect(userIdsEmits[0]).toEqual('user-id');
   });
 });

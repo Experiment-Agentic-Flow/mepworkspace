@@ -1,15 +1,14 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-
 import { AddItemToBomPopupComponent } from './add-item-to-bom-popup.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormBuilder } from '@angular/forms';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { of } from 'rxjs';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel } from '@hcworkspace/sxui/search/model';
 import { take } from 'rxjs/operators';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('AddItemToBomDialogComponent', () => {
   let component: AddItemToBomPopupComponent;
@@ -26,36 +25,47 @@ describe('AddItemToBomDialogComponent', () => {
     lastUpdatedDate: new Date(),
   };
 
+  const mockBoms = {
+    itemCount: 1,
+    items: [
+      mockedBom
+    ] as BomModel[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 1,
+    totalPages: 1
+  } as Paginated<BomModel>;
+
   const mockProject = { id: 1, name: 'test' };
 
-  const facadeStub = {
+  const stateServiceStub = {
     get selectedBom$() {
       return of({
         id: '123',
       });
     },
-
     get boms$() {
-      return of([mockedBom]);
+      return of(mockBoms);
     },
-
     get allUserProjects$() {
       return of([mockProject]);
     },
-
+    get isAddNewBomLinesFailure$() {
+      return of(false);
+    },
+    get isLoadBomsFailure$() {
+      return of(false);
+    },
     selectProject: (projectId) => {
       return of(projectId);
     },
     bomSelected: (bom: BomModel) => {
       return of(bom);
-    }
-  };
-
-  const bomsServiceStub = {
+    },
     loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
       return of(projectId, pageNumber, pageSize);
     }
-  }
+  };
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -64,8 +74,7 @@ describe('AddItemToBomDialogComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
-        { provide: BomsService, useFactory: () => bomsServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -87,25 +96,37 @@ describe('AddItemToBomDialogComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should update showSpinner to false and bomDisplayList after subscribing to boms$', (done) => {
-    spyOn(component.boms$, 'subscribe').and.callThrough();
-    component.boms$ = facadeStub.boms$;
+  describe('spinner visibility stuff', () => {
+    it('should update showSpinner to false and bomDisplayList after subscribing to boms$', (done) => {
+      spyOn(stateServiceStub.boms$, 'subscribe');
 
-    component.ngOnInit();
+      component.assignToProjectControl?.setValue('Project 2');
+      component.ngOnInit();
 
-    component.boms$.subscribe(() => {
-      expect(component.showSpinner).toBe(false);
-      expect(component.bomDisplayList).toEqual([mockedBom]);
-      done();
+      stateServiceStub.boms$.subscribe(() => {
+        expect(component.bomDisplayList).toEqual([mockedBom]);
+        expect(component.showSpinner).toBe(false);
+        done();
+      });
+    });
+
+    it('should update showSpinner to false after subscribing when there is at least one error in isLoadBomsFailure$ or isAddNewBomLinesFailure$', () => {
+      spyOnProperty(stateServiceStub,  'isAddNewBomLinesFailure$').and.returnValue(of(false));
+      spyOnProperty(stateServiceStub,  'isLoadBomsFailure$').and.returnValue(of(true));
+      component.assignToProjectControl?.setValue('Project 2');
+      component.ngOnInit()
+      fixture.detectChanges()
+
+      expect(component.showSpinner).toBe(false)
     });
   });
 
   describe('allProjects$', () => {
     it('should update projectList and projectDisplayList on allUserProjects$ emission', (done) => {
-      spyOn(facadeStub.allUserProjects$, 'pipe').and.returnValue(of([mockProject]));
+      spyOn(stateServiceStub.allUserProjects$, 'pipe').and.returnValue(of([mockProject]));
 
       component.ngOnInit();
-      facadeStub.allUserProjects$.pipe(take(1)).subscribe(() => {
+      stateServiceStub.allUserProjects$.pipe(take(1)).subscribe(() => {
         expect(component.projectList).toEqual([mockProject]);
         expect(component.projectDisplayList).toEqual([mockProject.name]);
         done();
@@ -180,8 +201,8 @@ describe('AddItemToBomDialogComponent', () => {
     it('should call selectProject and loadAllBoms, set showSpinner state', () => {
       component.projectList = [mockProject];
 
-      const selectProjectSpy = spyOn(facadeStub, 'selectProject');
-      const loadAllBomsSpy = spyOn(bomsServiceStub, 'loadAllBoms');
+      const selectProjectSpy = spyOn(stateServiceStub, 'selectProject');
+      const loadAllBomsSpy = spyOn(stateServiceStub, 'loadAllBoms');
 
       component.assignToProjectControl.setValue(mockProject.name);
 
@@ -197,7 +218,7 @@ describe('AddItemToBomDialogComponent', () => {
     it('should set showSpinner to true and call projectFacade.bomSelected and emit addNewItems on submitForm()', () => {
       component.bomDisplayList = [mockedBom];
 
-      const bomSelectedSpy = spyOn(facadeStub, 'bomSelected');
+      const bomSelectedSpy = spyOn(stateServiceStub, 'bomSelected');
       const addNewItemsSpy = spyOn(component.addNewItems, 'emit');
       component.selectBomControl.setValue(mockedBom.id);
       component.submitForm();

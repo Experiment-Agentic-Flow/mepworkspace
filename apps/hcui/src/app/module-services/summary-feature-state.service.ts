@@ -21,7 +21,6 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
@@ -46,6 +45,7 @@ export class SummaryFeatureStateService extends StateService {
   userName$: Observable<string>;
   isSupplierPricingEnabled$: Observable<boolean>;
   isSupplierPricingUKEnabled$: Observable<boolean>;
+  isSupplierPricingNAMechEnabled$: Observable<boolean>;
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
@@ -62,8 +62,6 @@ export class SummaryFeatureStateService extends StateService {
     private wbsFacade: WbsFacade
   ) {
     super();
-    const featureFlagData$ = licenseFacade.featureFlagData$;
-    const environmentFeatures = environment.features;
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.userId$ = mepAuthenticateFacade.userId$;
     this.currency$ = hcuiEstimatesFacade.currency$;
@@ -76,6 +74,7 @@ export class SummaryFeatureStateService extends StateService {
     this.estimateWbsTrees$ = hcuiEstimatesFacade.wbsTreeList$;
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
+    this.isSupplierPricingNAMechEnabled$ = licenseFacade.featureTruEstCXSupplierPricingNAMech$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;

@@ -7,7 +7,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateBomComponent } from './create-bom.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
@@ -27,7 +27,9 @@ describe('CreateBomComponent', () => {
   };
 
   const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
-    createBomRequest: new BehaviorSubject<string>('aaaa'),
+    createBomRequest$: EMPTY,
+    createBomSuccess$: EMPTY,
+    createBomFailed$: EMPTY
   });
 
   const mockAuthServiceStub = <any>{
@@ -246,6 +248,60 @@ describe('CreateBomComponent', () => {
 
       expect(component.showSpinner).toEqual(false);
       expect(toastService.error).toHaveBeenCalledWith('The BOM name was not successfully created', null, 4000);
+    });
+  });
+
+  describe('SignalR events', () => {
+    let signalR: CreateBomSignalRReceiverService;
+    let translocoService: TranslocoService;
+    let toastService: MepToastService;
+
+    beforeEach(() => {
+      signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      translocoService = TestBed.inject(TranslocoService);
+      toastService = TestBed.inject(MepToastService);
+
+      signalR.createBomRequest = new Subject<string>;
+    });
+
+    it('should react to BOM create success and displayed a success toast message', () => {
+      const bomId = '7f882a5c-dc14-4248-b85d-059a9dec1b7c';
+      const dialogRefSpy = spyOn(dialogRefStub, 'close');
+      spyOn(translocoService, 'translate').and.returnValue(<any>'BOM created.');
+      spyOn(toastService, 'success');
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true) as any);
+
+      signalR.createBomSuccessSubject = new Subject<string>();
+      signalR.createBomSuccess$ = signalR.createBomSuccessSubject.asObservable();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      signalR.createBomSuccessSubject.next(bomId);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(dialogRefSpy).toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith([`/bom/${bomId}`]);
+      expect(toastService.success).toHaveBeenCalledWith('BOM created.');
+    });
+
+    it('should react to BOM create failure and displayed an error toast message', () => {
+      const closeDialogSpy = spyOn<any>(component, 'closeDialog');
+      spyOn(translocoService, 'translate').and.returnValue(<any>'Error processing BOM file.');
+      spyOn(toastService, 'error');
+
+      signalR.createBomFailedSubject = new Subject<string>;
+      signalR.createBomFailed$ = signalR.createBomFailedSubject.asObservable();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      signalR.createBomFailedSubject.next('testReason');
+      
+      expect(component.showSpinner).toEqual(false);
+      expect(closeDialogSpy).toHaveBeenCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledWith('Error processing BOM file.');
     });
   });
 });

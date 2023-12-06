@@ -4,11 +4,9 @@
     [gridOptions]="gridOptions"
     [hideCreateEstimateButton]="hideCreateEstimateButton"
     [hideEditEstimateButton]="hideEditEstimateButton"
-    [hideCopyEstimateButton]="hideCopyEstimateButton"
     (rowDoubleClickEvent)="onRowDblClick($event)"
     (createEstimateEvent)="onCreateEstimate()"
     (editEstimateEvent)="onEditEstimate($event)"
-    (copyEstimateEvent)="onCopyEstimate($event)"
   >
     <mep-manage-estimate
       manageEstimateComponent
@@ -18,7 +16,6 @@
       [isNewEstimate]="isNewEstimate"
       [projectId]="projectId"
       [isProjectSelectionEnabled]="!isNewEstimate"
-      [isCopyFromEstimateEnabled]="isNewEstimate"
     ></mep-manage-estimate>
 
     <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">
@@ -33,12 +30,4 @@
       </ng-container>
     </ng-template>
   </mep-estimate-grid>
-
-  <div *ngIf="isDuplicateEstimateFeatureEnabled" id="duplicateEstimateControl">
-    <mep-duplicate-estimate
-      (close)="onClosePopup()"
-      [isPopUpVisible]="isDuplicateEstimatePopUpVisible"
-      [estimateId]="this.estimateViewModel?.id"
-    ></mep-duplicate-estimate>
-  </div>
 </ng-container>

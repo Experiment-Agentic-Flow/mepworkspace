@@ -23,7 +23,7 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
-    private store: Store
+    private store: Store,
   ) {}
 
   takeoffLoading$ = createEffect(() =>
@@ -138,6 +138,30 @@ export class AssemblyTakeoffEffects {
     )
   );
 
+  editLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.takeoffEdited),
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
+      map(([_, assemblyTakeoff, coreTakeoff]) => {
+        // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
+        const line: Partial<EstimateLineItem> = 
+        {
+          assemblyCount: coreTakeoff.count || undefined,
+          assemblyLength: coreTakeoff.length || undefined,
+          assemblyType: assemblyTakeoff.assemblyType,
+          catalog: Catalog.Custom,
+          // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
+          children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
+          isAssembly: true,
+          annotationGroupId: assemblyTakeoff.annotationGroupId,
+          id: assemblyTakeoff.estimateLineItemId
+        };
+        
+        return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
+      })
+    )
+  );
+
   pricingAndLabourDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
@@ -191,6 +215,21 @@ export class AssemblyTakeoffEffects {
           })
         );
       })
+    )
+  );
+
+  generateNewItemId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        AssemblyItemAction.assemblyItemHowManyChanged,
+        AssemblyItemAction.assemblyItemHowOftenChanged,
+        AssemblyItemAction.assemblyItemMeasureTypeChanged,
+        AssemblyItemAction.assemblyItemDeleted,
+        AssemblyItemAction.assemblyCustomItemAdded,
+        AssemblyItemAction.assemblyFavoriteItemAdded,
+        AssemblyItemAction.assemblyLibraryItemAdded,
+      ),
+      map((action) => CoreTakeoffAction.generateNewItemId())
     )
   );
 }

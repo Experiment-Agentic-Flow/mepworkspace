@@ -3,14 +3,12 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { AddFittingPopupComponent } from './add-fitting-popup.component';
 import { ToolBeltState, initialState } from '../../+state/tool-belt.reducer';
 import { Store } from '@ngrx/store';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
-import { InitializeSystemDef, sendClosePopupAction, setManageModeAction } from '../../+state/toolbelt.actions';
+import { InitializeSystemInfo, sendClosePopupAction, setManageModeAction } from '../../+state/toolbelt.actions';
 import { of } from 'rxjs';
 
 describe('ApplyIdComponent', () => {
@@ -44,7 +42,7 @@ describe('ApplyIdComponent', () => {
   it('should dispatch InitializeSystemDefon init', () => {
     jest.spyOn(store, 'dispatch');
     component.ngOnInit();
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemDef());
+    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
   });
 
   it('should set isManageMode to true when ngOnInit is called', () => {

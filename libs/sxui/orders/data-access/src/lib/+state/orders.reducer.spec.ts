@@ -1,17 +1,18 @@
 import {
-  CivicAddress,
   CreateOrdersRequest,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
   OrderSummaryResponse,
   Paginated,
+  ProcurementPage,
   ProgressStatusEnum,
   ProjectInfo,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('Orders Reducer', () => {
   const mockAddress = {
@@ -98,7 +99,7 @@ describe('Orders Reducer', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummaryResponse>
+  } as ProcurementPage<OrderSummaryResponse>
 
   const mockOrderLine = [
     {

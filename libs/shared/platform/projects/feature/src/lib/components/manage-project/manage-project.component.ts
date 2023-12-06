@@ -28,10 +28,9 @@ import { take, takeUntil } from 'rxjs/operators';
 
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
-import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { CivicAddress } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-manage-project',
@@ -50,11 +49,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
    */
   @Input() newProjectName: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() showPreviousPopup: EventEmitter<boolean> = new EventEmitter();
   @Output() open: EventEmitter<boolean> = new EventEmitter();
 
-  loadAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
+  loadedAddress: CivicAddress;
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   readonly projectForm = this.manageProjectService.createProjectForm();
   isFormSubmitted = false;
   showSpinner = false;
@@ -210,6 +210,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.clearForm();
   }
 
+  emitPreviousPopupVisibility() {
+    this.showPreviousPopup.emit(true);
+  }
+
   setEditValues() {
     const userEmails = this.getUsersForView(this.selectedProjectUsers);
     this.manageProjectService.patchFormValue(this.projectForm, this.selectedProject, userEmails);
@@ -357,7 +361,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
         postalCode: response?.postalCode,
       } as CivicAddress;
 
-      this.loadAddressEvent.emit(civicAddress);
+      this.loadedAddress = civicAddress;
     });
   }
 

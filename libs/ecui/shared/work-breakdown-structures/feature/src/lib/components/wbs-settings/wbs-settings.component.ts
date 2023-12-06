@@ -56,7 +56,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   wbsTypeIsOnline: boolean;
 
   public consts = WbsCreationComponentConsts;
-  private ngUnsubscrbe = new Subject();
+  private ngUnsubscrbe = new Subject<void>();
   private translationLanguageChanged: TranslationLanguageChanged;
 
   @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {

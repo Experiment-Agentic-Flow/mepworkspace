@@ -320,6 +320,64 @@ describe('SearchFilterTreeComponent', () => {
       expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b', 'child-filter-id-b1']);
     });
 
+    it('should not auto expand single children rows when category search level is all', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.categorySearchLevel = 'all';
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return {
+              key: key,
+              parent: { key: 'parent-filter-id' },
+              hasChildren: true,
+              children: [
+                {
+                  key: 'child-filter-id-b1',
+                  parent: { key: key },
+                  hasChildren: false,
+                },
+              ],
+            };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: true,
+              children: [{ filterKey: 'child-filter-id-a1', filterHeading: 'child-heading-a1', hasChildren: true }],
+            },
+            {
+              filterKey: 'child-filter-id-b',
+              filterHeading: 'child-heading-b',
+              hasChildren: true,
+              children: [
+                {
+                  filterKey: 'child-filter-id-b1',
+                  filterHeading: 'child-heading-b1',
+                  hasChildren: false,
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      fixture.detectChanges();
+
+      expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b']);
+    });
+
     it('should emit the updated expanded node keys list', () => {
       fixture = TestBed.createComponent(SearchFilterTreeComponent);
       component = fixture.componentInstance;

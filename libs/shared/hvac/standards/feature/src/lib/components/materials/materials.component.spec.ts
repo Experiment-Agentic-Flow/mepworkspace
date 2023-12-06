@@ -33,7 +33,7 @@ describe('MaterialsComponent', () => {
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.materials$ = new Observable<Material[]>();
 
-    const translocoServiceStub: TranslocoService = {
+    const translocoServiceStub = MockService(TranslocoService, <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -46,7 +46,7 @@ describe('MaterialsComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    } as TranslocoService;
+    });
 
     TestBed.configureTestingModule({
       providers: [

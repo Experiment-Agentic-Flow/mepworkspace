@@ -62,10 +62,10 @@ describe('SummaryGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const notificationServiceStub = {
-      priceUpdateNotification$: new Subject().asObservable(),
-      missingPriceNotification$: new Subject().asObservable(),
-      missingLaborNotification$: new Subject().asObservable(),
-      notifications$: new Subject().asObservable(),
+      priceUpdateNotification$: new Subject<any>().asObservable(),
+      missingPriceNotification$: new Subject<any>().asObservable(),
+      missingLaborNotification$: new Subject<any>().asObservable(),
+      notifications$: new Subject<any>().asObservable(),
     };
 
     const stateServiceStub = MockService(StateService, {
@@ -82,6 +82,7 @@ describe('SummaryGridComponent', () => {
       isProcurementEnabled$: EMPTY,
       isSupplierPricingEnabled$: EMPTY,
       isSupplierPricingUKEnabled$: EMPTY,
+      isSupplierPricingNAMechEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       getWorkBreakdownTreeIdColors() {
@@ -1545,15 +1546,18 @@ describe('SummaryGridComponent', () => {
     let getPricesToolbarItem: MEPToolbarItem;
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
     let supplierPricingUKEnabledSubject: BehaviorSubject<boolean>;
+    let supplierPricingNAMechEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
 
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
       supplierPricingUKEnabledSubject = new BehaviorSubject(true);
+      supplierPricingNAMechEnabledSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
       stateService.isSupplierPricingUKEnabled$ = supplierPricingUKEnabledSubject.asObservable();
+      stateService.isSupplierPricingNAMechEnabled$ = supplierPricingNAMechEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
@@ -1589,30 +1593,6 @@ describe('SummaryGridComponent', () => {
         isSupplierPricingEnabled: true,
         isSupplierPricingUKEnabled: true,
         expected: false,
-      },
-      {
-        region: ContentViewType.NAMechanical,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.NAMechanical,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.NAMechanical,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: true,
-        expected: true,
-      },
-      {
-        region: ContentViewType.NAMechanical,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: true,
-        expected: true,
       },
       {
         region: ContentViewType.UK,
@@ -2002,6 +1982,21 @@ describe('SummaryGridComponent', () => {
       getPricesToolbarItem.itemClicked({});
 
       expect(toastService.error).toHaveBeenCalledWith('error');
+    });
+
+    [true, false].forEach((isSupplierPricingNAMechEnabled) => {
+      it(`should ${
+        isSupplierPricingNAMechEnabled ? '' : 'not'
+      } show get prices button for mechanical estimate if na mech supplier pricing is ${
+        isSupplierPricingNAMechEnabled ? 'enabled' : 'disabled'
+      }`, () => {
+        let isGetPriceButtonHidden: boolean;
+        getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
+        supplierPricingNAMechEnabledSubject.next(isSupplierPricingNAMechEnabled);
+        contentViewTypeSubject.next(ContentViewType.NAMechanical);
+
+        expect(isGetPriceButtonHidden).toEqual(!isSupplierPricingNAMechEnabled);
+      });
     });
   });
 

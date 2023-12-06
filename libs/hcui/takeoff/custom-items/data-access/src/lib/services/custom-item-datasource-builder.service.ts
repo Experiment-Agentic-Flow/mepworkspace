@@ -6,7 +6,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { CustomItemsConfig } from '../config/custom-items.config';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +16,7 @@ export class CustomItemDataSourceBuilderService {
   selectedEstimateId: string;
 
   constructor(
-    @Inject(CustomItemsConfig) private customItemsConfig: CustomItemsConfig,
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private stateService: StateService
@@ -31,7 +31,7 @@ export class CustomItemDataSourceBuilderService {
       throw new Error('Invalid options provided: estimate id was not provided!');
     }
     let loadUrl: string;
-    loadUrl = `${this.customItemsConfig.estimateLineItemURI}/customlineitem/records/custom-items`;
+    loadUrl = `${this.estimateLineItemBaseURI}/customlineitem/records/custom-items`;
 
     let errorHandler: (error: any) => void;
     const options: AspNetData.Options = {
@@ -46,7 +46,7 @@ export class CustomItemDataSourceBuilderService {
           .toPromise();
       },
       loadUrl: loadUrl,
-      updateUrl: `${this.customItemsConfig.estimateLineItemURIV2}/estimatelineitem/records`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => errorHandler(error),
     };
 

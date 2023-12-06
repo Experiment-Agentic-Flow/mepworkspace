@@ -7,6 +7,7 @@ import * as CoreTakeoffAction from './core-takeoff.actions';
 import { CoreTakeoffFacade } from './core-takeoff.facade';
 import * as TakeoffSelectors from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
+import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -96,6 +97,52 @@ describe('CoreTakeoffFacade', () => {
       );
 
       expect(emits[0]).toEqual(activeTakeoff);
+    });
+
+    describe('takeoffFinished$', () => {
+      it('should emit when the panel is cancelled', () => {
+        const subject = TestBed.inject(CoreTakeoffFacade);
+        const emits = [];
+  
+        subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
+  
+        actions$.next(TakeoffPanelAction.panelCancelled());
+  
+        expect(emits.length).toEqual(1);
+      });
+
+      it('should emit when the panel is closed', () => {
+        const subject = TestBed.inject(CoreTakeoffFacade);
+        const emits = [];
+  
+        subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
+  
+        actions$.next(TakeoffPanelAction.panelClosed());
+  
+        expect(emits.length).toEqual(1);
+      });
+
+      it('should emit when takeoff is commited successfully', () => {
+        const subject = TestBed.inject(CoreTakeoffFacade);
+        const emits = [];
+  
+        subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
+  
+        actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
+  
+        expect(emits.length).toEqual(1);
+      });
+
+      it('should emit when takeoff is edited successfully', () => {
+        const subject = TestBed.inject(CoreTakeoffFacade);
+        const emits = [];
+  
+        subject.takeoffFinished$.subscribe((emit) => emits.push(emit));
+  
+        actions$.next(CoreTakeoffAction.takeoffEditSuccess());
+  
+        expect(emits.length).toEqual(1);
+      });
     });
 
     it('should NOT continue to emit when takeoff details change', () => {
@@ -247,6 +294,18 @@ describe('CoreTakeoffFacade', () => {
       subject.manufacturerUpdated(manufacturer);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.manufacturerUpdated({ manufacturer }));
+    });
+  });
+
+  describe('generateNewItemId', () => {
+    it('should dispatch an action to generate a new item id', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      subject.generateNewItemId();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.generateNewItemId());
     });
   });
 });

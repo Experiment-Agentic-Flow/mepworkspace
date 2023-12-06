@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -35,7 +34,6 @@ import {
   DetachedMessage,
   MeasurementReportRequest,
   UngroupedAnnotation,
-  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -58,8 +56,7 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { AutomateTakeoffSidePanelComponent } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -69,6 +66,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import {
   ActiveCanvasService,
   CanvasManager,
+  ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -102,7 +100,7 @@ import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -116,6 +114,7 @@ import {
   CanvasCallbackHandler,
   DataHandlerOptions,
   NotifyHandlerOptions,
+  QuantityEventData,
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
@@ -125,32 +124,28 @@ import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
-  let component: MainGraphicalTakeoffComponent;
-  let fixture: ComponentFixture<MainGraphicalTakeoffComponent>;
-  let annotationSerializer: AnnotationSerializer;
-  let annotationObjectInfo: AnnotationObjectInfo;
-  let stateService: StateService;
-  let canvasStateService: CanvasStateService;
-  let annotationsFacade: AnnotationsFacade;
-  let canvasCommandBuilder: CanvasCommandBuilder;
-  let exportService: ExportService;
-  let drawingsFacade: DrawingsFacade;
-  let scalesService: ScalesService;
-  let toolsProvider: ToolsProvider;
   let activeCanvasService: ActiveCanvasService;
-  let canvasCallbackHandler: CanvasCallbackHandler;
-  let canvasManager: CanvasManager;
-  let estimatesFacade: EstimatesFacade;
-  let toastService: MepToastService;
-  let stylesFacade: StylesFacade;
-  let linkedViewService: LinkedViewService;
   let annotationFiltersService: AnnotationFiltersService;
-  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
-  let multiWindowService: MultiWindowService;
-  let annotationsService: AnnotationsService;
-  let savedOverlaysService: SavedOverlaysService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationSerializer: AnnotationSerializer;
+  let annotationsFacade: AnnotationsFacade;
   let autoRenameFacade: AutoRenameFacade;
+  let canvasCallbackHandler: CanvasCallbackHandler;
+  let canvasCommandBuilder: CanvasCommandBuilder;
+  let canvasManager: CanvasManager;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
+  let drawingsFacade: DrawingsFacade;
+  let estimatesFacade: EstimatesFacade;
+  let exportService: ExportService;
+  let linkedViewService: LinkedViewService;
+  let multiWindowService: MultiWindowService;
+  let savedOverlaysService: SavedOverlaysService;
+  let scalesService: ScalesService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let stateService: StateService;
+  let stylesFacade: StylesFacade;
+  let toastService: MepToastService;
+  let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -251,15 +246,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       replaceDrawingOverlay() {},
       drawingOverlays$: EMPTY,
       isDrawingsLoaded$: EMPTY,
-      autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
       getDrawingOverlays() {},
     });
-
-    canvasStateService = <any>{
-      selectNextDrawing() {},
-      selectPreviousDrawing() {},
-    };
 
     scalesService = <any>{
       scales$: of([]),
@@ -311,15 +300,17 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(canvasManager);
     activeCanvasService.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
 
-    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade = MockService(AnnotationsFacade, {
+      activeCanvasCommand$: EMPTY,
+      annotationGroups$: of([]),
+      currentAnnotation$: EMPTY,
+      isAnnotationScaleUpdated$: EMPTY,
+      selectedAnnotationGroup$: EMPTY,
+      selectedAnnotationGroups$: of([]),
+      selectedAnnotationsAdderElevation$: EMPTY,
+      selectedCircleAnnotations$: of([]),
+    });
     spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.selectedCircleAnnotations$ = of([]);
-    annotationsFacade.selectedAnnotationsAdderElevation$ = EMPTY;
-    annotationsFacade.annotationGroups$ = of([]);
-    annotationsFacade.currentAnnotation$ = EMPTY;
-    annotationsFacade.activeCanvasCommand$ = EMPTY;
-    annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
-    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -356,8 +347,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
-    annotationsService = MockService(AnnotationsService);
-
     savedOverlaysService = MockService(SavedOverlaysService);
 
     @Directive({ selector: '[mepSpinner]' })
@@ -381,7 +370,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountSidePanelComponent),
-        MockComponent(AutomateTakeoffSidePanelComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
@@ -408,35 +396,36 @@ describe('MainGraphicalTakeoffComponent', () => {
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule, RouterTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
-        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
-        { provide: ExportService, useValue: exportService },
-        { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
-        { provide: StateService, useFactory: () => stateService },
-        { provide: CanvasCallbackHandler, useFactory: () => canvasCallbackHandler },
-        { provide: CanvasStateService, useFactory: () => canvasStateService },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: ScalesService, useFactory: () => scalesService },
-        { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
-        { provide: CanvasManager, useValue: canvasManager },
-        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: MepToastService, useFactory: () => toastService },
-        { provide: StylesFacade, useFactory: () => stylesFacade },
-        { provide: LinkedViewService, useFactory: () => linkedViewService },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
-        { provide: DrawingCanvasSnackbarService, useFactory: () => drawingCanvasSnackbarService },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AutoRenameFacade, useValue: autoRenameFacade },
+        { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
+        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: ExportService, useValue: exportService },
+        { provide: LinkedViewService, useValue: linkedViewService },
+        { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
-        { provide: AnnotationsService, useFactory: () => annotationsService },
-        { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
-        { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
-        { provide: AutoRenameFacade, useFactory: () => autoRenameFacade },
+        { provide: SavedOverlaysService, useValue: savedOverlaysService },
+        { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
+        { provide: StylesFacade, useValue: stylesFacade },
       ],
     }).compileComponents();
 
     toolsProvider = TestBed.inject(ToolsProvider);
   });
+
+  let component: MainGraphicalTakeoffComponent;
+  let fixture: ComponentFixture<MainGraphicalTakeoffComponent>;
 
   beforeEach(() => {
     fixture = undefined;
@@ -709,6 +698,42 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('multipleAnnotationGroupsSelectedConfig$', () => {
+    it('should only emit snackbar config if there are 2 or more annotation groups selected', async () => {
+      const selectedAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      annotationsFacade.selectedAnnotationGroups$ = selectedAnnotationGroups$;
+
+      createComponent();
+
+      // nothing selected, should NOT show snackbar
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // single group selected, should NOT show snackbar
+      selectedAnnotationGroups$.next([{}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // 2 groups selected, should show snackbar with "2"
+      selectedAnnotationGroups$.next([{}, {}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result.content).toEqual('2 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+
+      // 3 groups selected, should show snackbar with "3"
+      selectedAnnotationGroups$.next([{}, {}, {}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
+        expect(result.content).toEqual('3 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+    });
+  });
+
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
       stateService.canvasSettings$ = of(<any>{
@@ -842,6 +867,15 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
 
       expect(component.selectedEstimateId).toEqual('Estimate123');
+    });
+
+    it('should set userName and userId from getDefaultUserSettings on ngOnInit', () => {
+      stateService.userName$ = of('user-name');
+      stateService.userId$ = of('user-id');
+      createComponent();
+
+      expect(component.userName).toEqual('user-name');
+      expect(component.userId).toEqual('user-id');
     });
 
     describe('activeCanvasService.activeTool$', () => {
@@ -2157,7 +2191,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const estimate: Estimate = <any>{
           id: 'id',
           name: 'estimateName',
-          measurementSystem: MeasurementSystem.MetricScale
+          measurementSystem: MeasurementSystem.MetricScale,
         };
 
         stateService.selectedEstimate$ = of(estimate);
@@ -2935,82 +2969,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('objectsSelectedCallBack', () => {
-      it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
-        const event = {
+      it('should set selected annotations', () => {
+        const data: ObjectsSelectedCallbackData = {
+          selectedAnnotationIds: ['id-1', 'id-2'],
+        };
+        const callback = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: {
-              groupId: 'id-123',
-              id: 'id_5678',
-              group: { _objects: [{ id: '1245' }, { id: 'id_5678' }] },
-            },
-            takeoffId: '123456',
-            group: [
-              {
-                groupId: '12345',
-              },
-            ],
-          },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('id-123', ['1245', 'id_5678']);
-      });
-
-      it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: {},
-            takeoffId: '123456',
-            group: [
-              {
-                groupId: 'group1',
-              },
-              {
-                groupId: 'group2',
-              },
-            ],
-          },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('group1', []);
-      });
-
-      it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: {},
-            takeoffId: '123456',
-            group: [],
-          },
+          data,
         } as CanvasCallback;
 
-        createComponent().onNotifyUser(event);
+        createComponent().onNotifyUser(callback);
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
-      });
-
-      it('should set the selectedAnnotationGroup to empty if data is null', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: {} },
-        } as CanvasCallback;
-
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
-      });
-
-      it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
-        } as CanvasCallback;
-        createComponent().onNotifyUser(event);
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', ['1']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2']);
       });
     });
 
@@ -3147,20 +3117,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
         expect(component.isAutoCountPanelOpen).toBeFalsy();
-      });
-    });
-
-    describe('toggleAutomateTakeoffPanel', () => {
-      it('should toggle isAutomateTakeoffPanelOpen on toggleAutomateTakeoffPanel', () => {
-        const event = { name: CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback } as CanvasCallback;
-        createComponent();
-        component.isAutomateTakeoffPanelOpen = false;
-
-        component.onNotifyUser(event);
-        expect(component.isAutomateTakeoffPanelOpen).toBeTruthy();
-
-        component.onNotifyUser(event);
-        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 
@@ -3371,7 +3327,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const takeoffId = null;
         const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
+        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } } as QuantityEventData;
         const fakeEvent = {
           action: 'save',
           data,
@@ -3392,7 +3348,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it(`should emit CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack`, () => {
+    it(`should emit CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack`, () => {
       const takeoffId = 'takeOff';
       const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
@@ -3420,10 +3376,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onDataChanged(fakeEvent);
       const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
         .args[1] as DataHandlerOptions;
-      options.saveAnnotationGroupsCallBack([annotationGroupSaveObject]);
+      options.saveLinkedAnnotationGroupsCallBack([annotationGroupSaveObject]);
 
       const event = {
-        name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
         data: [annotationGroupSaveObject],
       };
 
@@ -4236,13 +4192,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('onAutomateTakeoffPanelCancelled', () => {
-      it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
-        createComponent().onAutomateTakeoffPanelCancelled();
-        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
-      });
-    });
-
     describe('onAdderOrElevationValueSubmitted', () => {
       it('should always set the adder-elevation form value', () => {
         createComponent();
@@ -4513,7 +4462,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         mockObject,
         <any>{ countedLength: 6, countedCount: 0 },
         fakeEvent.data.options,
-        [],
         jasmine.any(Object),
         'a1'
       );
@@ -4902,7 +4850,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('Rename Toolbar Item', () => {
     it('should show rename menu when the rename toolbar item is selected and auto-rename is enabled', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = true;
       component.onToolSelected({
         command: COMMAND.renameCurrentDrawing,
         state: false,
@@ -4912,7 +4859,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should hide the rename menu when the rename toolbar item is de-selected and auto-rename is enabled', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = true;
 
       component.onToolSelected({
         command: COMMAND.renameCurrentDrawing,
@@ -4924,25 +4870,14 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should NOT show rename menu when the rename toolbar item is selected and auto-rename is disabled ', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = false;
 
       component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
 
       expect(component.showRenameMenu).toBeFalse();
     });
 
-    it('should show the rename dialog when the rename toolbar item is selected and auto-rename is disabled', () => {
-      createComponent();
-      component.isAutoRenameDrawingEnabled = false;
-
-      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: false } as CanvasCommand);
-
-      expect(component.showManualRename).toBeTrue();
-    });
-
     it('should hide the rename dialog when the rename toolbar item is deselected and auto-rename is disabled', () => {
       createComponent();
-      component.isAutoRenameDrawingEnabled = false;
 
       component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
 
@@ -5315,16 +5250,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('Auto Rename', () => {
-    describe('AutoRenameDrawingEnabled Flag', () => {
-      [true, false].forEach((value) => {
-        it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
-          stateService.autoRenameDrawingEnabled$ = of(value);
-          createComponent();
-          expect(component.isAutoRenameDrawingEnabled).toEqual(value);
-        });
-      });
-    });
-
     it('should show the auto rename panel when the auto-rename menu option is selected', () => {
       createComponent();
       component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
@@ -5483,7 +5408,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should show the menu items when rename icon is click', () => {
         component.isRenameDrawingActive = true;
-        component.isAutoRenameDrawingEnabled = true;
         component.showManualRenameDrawing = false;
         component.showAutoRenameDrawingPanel = false;
         fixture.detectChanges();
