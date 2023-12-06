@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -11,7 +12,7 @@ import {
   switchMapHubToAction,
   signalrDisconnected,
   signalrHubUnstarted,
-  startSignalRHub
+  startSignalRHub,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -271,6 +272,17 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
+  deleteTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
+      map((action) => {
+        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
+        return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
+          groupId: action.deleteErrorInformation.annotationGroupId,
+        });
+      })
+    )
+  );
 
   unlinkAnnotationFailed$ = createEffect(
     () =>
