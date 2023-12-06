@@ -1,7 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcasted.actions';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 
 export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
@@ -29,7 +28,7 @@ const reducer = createReducer(
   ),
   on(
     SplitPrimaryDrawingActions.combinePrimaryDrawing,
-    SplitPrimaryDrawingBroadcastedActions.broadcastedCombinePrimaryDrawing,
+    SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing,
     (state) => ({
       ...state,
       isPrimaryDrawingDetached: false,

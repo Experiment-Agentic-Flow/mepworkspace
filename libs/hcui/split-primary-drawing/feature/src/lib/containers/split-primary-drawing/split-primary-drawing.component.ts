@@ -1,12 +1,12 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { filter } from 'rxjs';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { BehaviorSubject, filter } from 'rxjs';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -18,16 +18,15 @@ export class SplitPrimaryDrawingComponent implements OnInit {
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
+  private isSpinnerVisible = new BehaviorSubject<boolean>(false);
+  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
-    private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
-    private annotationObjectInfo: AnnotationObjectInfo,
-    private canvasManager: CanvasManager
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -42,9 +41,10 @@ export class SplitPrimaryDrawingComponent implements OnInit {
 
     this.onLinkChange();
 
-    this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {      
       this.activeCanvasService.clearNextTakeoff();
       this.drawingSnackbarService.toggleAnnotationLink(false);
+      this.isSpinnerVisible.next(false);      
     });
 
     this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
@@ -87,6 +87,8 @@ export class SplitPrimaryDrawingComponent implements OnInit {
   }
 
   onAnnotationLinkBtnClicked() {
+    this.isSpinnerVisible.next(true);
+    
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
     this.primaryDrawingFacade.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,

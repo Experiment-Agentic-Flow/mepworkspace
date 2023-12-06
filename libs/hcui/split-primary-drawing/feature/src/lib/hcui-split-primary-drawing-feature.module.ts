@@ -7,6 +7,7 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { SplitPrimaryDrawingButtonComponent } from './components/split-primary-drawing-button/split-primary-drawing-button.component';
 import { SplitPrimaryDrawingComponent } from './containers/split-primary-drawing/split-primary-drawing.component';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const splitRoutes: Route[] = [
   {
@@ -29,6 +30,7 @@ export const splitRoutes: Route[] = [
     HcuiSplitPrimaryDrawingDataAccessModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
+    SharedUserInterfaceMepSpinnerModule,
     RouterModule.forChild(splitRoutes),
   ],
   declarations: [SplitPrimaryDrawingButtonComponent, SplitPrimaryDrawingComponent],

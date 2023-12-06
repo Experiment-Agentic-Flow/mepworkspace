@@ -4,7 +4,7 @@ import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
 import { Actions, ofType } from '@ngrx/effects';
-import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcasted.actions';
+import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
@@ -13,7 +13,7 @@ import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/
 export class SplitPrimaryDrawingFacade {
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   selectedLineItemToBeLinked$ = this.actions$.pipe(
-    ofType(SplitPrimaryDrawingBroadcastedActions.broadcastedShowSnackbarToLinkAnnotation)
+    ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
   );
   linkLineItemAnnotationCompleted$ = this.actions$.pipe(
     ofType(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted)
