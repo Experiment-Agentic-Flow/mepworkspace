@@ -26,6 +26,7 @@ CODEOWNERS               @@OwnersGroup
 apps/analytics-portal/               @@Analytics
 
 apps/construction-content-portal/    @@Clams
+appls/content-command-portal/       @@Clams
 apps/csui/		                     @@Atom
 apps/ctui/                           @@Beethoven
 apps/ecui/                           @@Twine
