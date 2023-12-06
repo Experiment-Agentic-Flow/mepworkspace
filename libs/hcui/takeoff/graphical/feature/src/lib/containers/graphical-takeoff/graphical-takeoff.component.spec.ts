@@ -2373,7 +2373,7 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
-      
+
       fixture.detectChanges();
 
       takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
@@ -2398,7 +2398,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture.detectChanges();
 
-        takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: assembly }); // measure type length
+        takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: assembly });
 
         expect(component.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
