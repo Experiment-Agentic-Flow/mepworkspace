@@ -19,7 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCalibrateWorkspaceScaleDialog = By.Id("calibrationContainer");
     private By _byCreateWorkspaceModalDialog = By.Id("createWorkspaceForm");
     private By _byCreateWorkspaceNameInputField = By.Id("createWorkspaceNameInput");
-    private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton"); 
+    private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton");
     private By _byCreateWorkspaceScaleDropdown = By.CssSelector("#createWorkspaceScaleInput > .dx-selectbox-container");
     private By _byCreateWorkspaceCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byCustomWorkspaceImperialScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.=concat('1/32\"',\" = 1'\")]");

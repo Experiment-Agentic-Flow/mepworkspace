@@ -3,7 +3,7 @@ using MEP.automation.core;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
- public class CanvasContextMenuHelper
+  public class CanvasContextMenuHelper
   {
     private WebDriverManager _webDriverManager;
     private CanvasContextMenuPage _canvasContextMenuPage;
@@ -30,7 +30,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
           _canvasContextMenuPage.ClickAddPointContextMenu();
           break;
         case "addToRun":
-         _canvasContextMenuPage.ClickAddToRunContextMenu();
+          _canvasContextMenuPage.ClickAddToRunContextMenu();
           break;
         case "cancel":
           _canvasContextMenuPage.ClickCancelRunContextMenu();
