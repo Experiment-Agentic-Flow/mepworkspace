@@ -23,8 +23,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoDrawingRenameMenuItem = By.Id("autoRenameMenuItem");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
-    private By _byContinueAutoRenameSidePanelButton = By.CssSelector("#sidePanel > div.panel-footer > div > button.theme-button-primary");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
+    private By _byContinueAutoRenameSidePanelButton = By.CssSelector("#sidePanel > div.panel-footer > div > button.theme-button-primary");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
@@ -36,6 +36,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
     private By _byLinkedView = By.Id("canvasLinkedView");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
+    private By _byMeasurementSummaryDownloadButton = By.Id("canvasMeasurementSummary");
     private By _byNoteAnnotationButton = By.Id("canvasToolNote");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
@@ -143,9 +144,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAutoDrawingRenameMenuItem() => ActionsHelper.Click(_byAutoDrawingRenameMenuItem);
 
-    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton);
-
     public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
+
+    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton);
 
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 
@@ -158,6 +159,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
 
     public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
+
+    public void ClickMeasurementSummaryDownloadButton() => ActionsHelper.Click(_byMeasurementSummaryDownloadButton);
 
     public void ClickRenameDrawingButton() => ActionsHelper.ClickOnEqualText(By.TagName("button"), "Rename Drawings");
 
