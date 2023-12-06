@@ -8,12 +8,13 @@
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
-    title="{{ t('createNewList') }}"
+    title="{{ isEditModeEnabled ? t('renameList') : t('createNewList') }}"
     [wrapperAttr]="{ class: 'manage-list-dialog' }"
-    (onHiding)="closePopUp($event)"
+    (onHiding)="onClosedPopup($event)"
+    (onShown)="onPopupShown($event)"
   >
     <dxi-toolbar-item toolbar="top" location="after">
-      <button id="closeManageListPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+      <button id="closeManageListPopUp" type="button" class="btn close-icon-holder" (click)="onClosedPopup()">
         <i #closeIconBtn class="ticons ticons-content_close"></i>
       </button>
       <dx-tooltip
@@ -56,7 +57,7 @@
           </label>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" *ngIf="!isEditModeEnabled">
           <label class="checkbox-container">
             <input
               #addTopLevelList
@@ -71,14 +72,14 @@
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnCancelNewList" (click)="closePopUp()">
+      <button class="theme-button-secondary" id="btnCancelNewList" (click)="onClosedPopup()">
         {{ t('cancelButton') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateList" form="manageListForm" type="submit">
-        {{ t('createButton') }}
+        {{ isEditModeEnabled ? t('renameButton') : t('createButton') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>
