@@ -496,7 +496,6 @@ const allAnnotationActions = union({
   getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
-  deleteTakeoffFailure,
   unlinkAnnotationSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
