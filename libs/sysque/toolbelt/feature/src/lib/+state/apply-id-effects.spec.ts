@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { ApplyIdEffects } from './apply-id-effects';
 import { ValidateSelection, ValidateSelectionSuccess, ApplyIdClick, ApplyIdClickSuccess, ChangeDialogDimensions, ChangeDialogDimensionsSuccess } from './apply-id-actions';
 import { ApplyConduitIdReturnCodes } from '../models/apply-id-return-codes';
-import { BackendService } from '../../../../utils/src/lib/backend.service';
+import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
 import { initialState } from './tool-belt.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 
@@ -49,7 +49,7 @@ describe('ApplyIdEffects', () => {
         actions$ = of(ApplyIdClick({ id: '123' }));
         const spy = jest.spyOn(backendService, 'applyButtonClick');
         effects.applyButtonClick$.subscribe((res) => {
-            expect(res).toEqual(ApplyIdClickSuccess({ response: ApplyConduitIdReturnCodes.Success }));
+            expect(res).toEqual(ApplyIdClickSuccess({ response: 'ok' }));
         expect(spy).toHaveBeenCalledTimes(1);
         });
     });

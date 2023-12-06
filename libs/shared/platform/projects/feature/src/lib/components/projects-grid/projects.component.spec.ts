@@ -311,6 +311,7 @@ describe('ProjectsComponent', () => {
           pageIndex: 0,
           pageSize: 25,
         },
+        columns: []
       };
 
       fixture.detectChanges();

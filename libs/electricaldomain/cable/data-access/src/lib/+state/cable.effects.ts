@@ -76,7 +76,7 @@ this.actions$.pipe(
 
 callCableActionsUpdateCableOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
+  ofType(CableActions.setCableType, CableActions.setCableTypeId, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
     CableActions.setReducedNeutral, CableActions.setNoInParallel, CableActions.setIsSpacedMoreThanTwo, CableActions.setNoGroupedCircuits,
     CableActions.setLiableToSimOverload, CableActions.setGroupingArrangement),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
@@ -306,7 +306,10 @@ getCalculatedCa$ = createEffect(() =>
         )
       }
     )
-  )
+  ), 
+  //referred to https://stackoverflow.com/questions/57247613/ngrx-effects-type-observableunknown-is-not-assignable-to-type-observable
+  //and since we dont have any effects listening to these actions we can, for now, use dispatch = false.
+  {dispatch : false}
 );
 
 }

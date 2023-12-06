@@ -2,6 +2,8 @@
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
+    "origin": "Origin",
+    "documentName": "Document Name",
     "count": "Count",
     "length": "Length",
     "width": "Width",
@@ -119,5 +121,10 @@
     "defaultView": "Default",
     "viewSavedSuccessfully": "Your view \"{{viewName}}\" has been saved.",
     "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."
-  }
+  },
+  "origin": {
+    "manual": "Manual",
+    "model3D": "3D Model"
+  },
+  "columnOptions": "Column Options"
 }

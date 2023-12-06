@@ -24,7 +24,7 @@ export default class Selector {
    */
   static getObjectGroup(groupId: string) {
     const objects = ActiveCanvas.canvas.getObjects();
-    let group = objects.filter((obj) => {
+    let group = objects.filter((obj): obj is FabricObjectWith<'groupId'> => {
       return 'groupId' in obj && obj.groupId === groupId;
     });
 

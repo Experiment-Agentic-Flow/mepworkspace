@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { AddListItemOptions } from '@hcworkspace/shared/content/list-management/model';
@@ -13,7 +13,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   styleUrls: ['./add-list-item.component.scss'],
   providers: [AddListItemFacade],
 })
-export class AddListItemComponent {
+export class AddListItemComponent implements OnChanges{
   @Output() itemAdded = new EventEmitter<void>();
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() isOpen = false;
@@ -38,7 +38,7 @@ export class AddListItemComponent {
       );
   }
 
-  ngOnInit() {
+  ngOnChanges() {
     this.contentSearchOptions.providers = this.options.searchConfigs;
   }
 

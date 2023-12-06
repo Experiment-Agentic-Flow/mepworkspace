@@ -1,6 +1,11 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import { AssemblyType, Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  Catalog,
+  DiscriminatorIndustry,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
@@ -9,10 +14,15 @@ import {
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationGroupType,
+  CrudOperation,
+  DescriptionByTakeoffIds,
   DrawingCompareConfig,
+  LegacyAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   TakeoffAnnotation,
@@ -73,6 +83,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
+  showEstimateAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
@@ -81,11 +92,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   selectedLineItemId: string;
   itemDescription: string;
   selectedAnnotationGroup: AnnotationGroup = null;
-  unsubscribeAutomaticFittings$ = new Subject();
+  unsubscribeAutomaticFittings$ = new Subject<void>();
   automaticFittingsEnabled = false;
   disableGraphicalTakeoff = false;
   //measure type used for AF code
@@ -98,6 +109,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
     private canvasManager: CanvasManager,
@@ -107,12 +119,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private localStorageService: LocalStorageService,
     private navigationFacade: NavigationFacade,
+    private primaryDrawingFacade: PrimaryDrawingFacade,
     private router: Router,
     private stateService: StateService,
-    private toastService: ToastService,
-    private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
-    private primaryDrawingFacade: PrimaryDrawingFacade
+    private toastService: ToastService,
+    private toolsProvider: ToolsProvider
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -174,6 +186,25 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
       });
 
+    combineLatest([
+      this.stateService.isLineItemReplaced$,
+      this.stateService.selectedLineItem$,
+      this.selectedItemIdFromAuditTrail$,
+    ])
+      .pipe(
+        filter(([isLineItemReplaced, selectedLineItem, selectedItemFromAuditTrail]) => {
+          return isLineItemReplaced && Boolean(selectedLineItem) && Boolean(selectedItemFromAuditTrail);
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([isLineItemReplaced, selectedLineItem, selectedItemFromAuditTrail]) => {
+        const payload: DescriptionByTakeoffIds = {
+          takeoffIds: [selectedItemFromAuditTrail],
+          description: selectedLineItem.itemDescription,
+        };
+        this.stateService.updateDescriptionsByTakeoffIds(payload);
+      });
+
     this.stateService.isAnnotationGroupDeleted$
       .pipe(
         filter(
@@ -208,11 +239,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
+    this.showEstimateAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+      this.stateService.featureSaveEditedAssembly$,
+    ]).pipe(
+      filter(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => Boolean(selectedEstimate)),
+      map(([isAssembliesTakeoffEnabled, selectedEstimate, featureSaveEditedAssembly]) => {
+        return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
+      })
+    );
+
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
 
-    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
+    this.stateService.featureSaveEditedAssembly$
+      .pipe(take(1))
+      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
 
     this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
@@ -267,6 +311,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         )
       )
       .subscribe(() => {
+        this.customItemTakeoffFacade.loadCustomItems();
         this.onToggleSpinner(false);
       });
 
@@ -277,27 +322,44 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
-    
-    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(     
-      map((activeTakeoff) =>
+
+    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(
+      map(
+        (activeTakeoff) =>
           activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary
-    ));
+      )
+    );
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
       this.measureTypeChanged$,
-      this.isAssemblyItemTakeoff$
+      this.isAssemblyItemTakeoff$,
     ])
       .pipe(
         filter(
-          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) =>
-            featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ([
+            featureDevAutomaticFittingsPreview,
+            isFittingGenerationEnabled,
+            measureTypeChanged,
+            isAssemblyItemTakeoff,
+          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
-        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged, isAssemblyItemTakeoff]) => {
-          //enable/disable AF process when toggle or measure type changes
-          return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff;
-        }),
+        map(
+          ([
+            featureDevAutomaticFittingsPreview,
+            isFittingGenerationEnabled,
+            measureTypeChanged,
+            isAssemblyItemTakeoff,
+          ]) => {
+            //enable/disable AF process when toggle or measure type changes
+            return (
+              isFittingGenerationEnabled &&
+              measureTypeChanged?.measureType === ItemMeasureType.Length &&
+              !isAssemblyItemTakeoff
+            );
+          }
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((enableAutomaticFittings) => {
@@ -398,23 +460,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount|| null);
-      });
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
+      this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
+    });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength  || null);
-      });
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
+      this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
+    });
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
@@ -495,6 +549,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
   }
 
+  onTakeoffToolbarEstimateAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.EstimateAssemblies);
+  }
+
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
     if (!this.isBottomPanelOpen) {
       this.isBottomPanelOpen = true;
@@ -521,10 +579,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
-      case CANVAS_CALLBACK_NAME.endRunCallBack:
+      case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.coreTakeoffFacade.commitTakeoff();
         break;
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
+      }
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
         // Checking for if the user has:
         // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
         // B. pressed the cancel shortcut key during an active run
@@ -535,7 +594,54 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.coreTakeoffFacade.cancelTakeoff();
         }
         break;
+      }
+      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
+        const data = e.data as AnnotationGroupSaveObject[];
+        this.saveAnnotationGroups(data);
+        break;
+      }
     }
+  }
+
+  private saveAnnotationGroups(allData: AnnotationGroupSaveObject[]) {
+    // save linked groups individually and remember unlinked groups to batch save via AnnotationsFacade
+    const allUnlinkedData = allData.filter((data) => {
+      const { annotationGroup } = data;
+      if (!annotationGroup.estimateLineItemId) {
+        return true; // unlinked
+      }
+
+      if (data.crudOperation === CrudOperation.save) {
+        this.saveLinkedAnnotationGroup(annotationGroup);
+      } else if (data.crudOperation === CrudOperation.delete) {
+        this.deleteLinkedAnnotationGroup(annotationGroup);
+      }
+
+      return false; // linked;
+    });
+
+    if (allUnlinkedData.length > 0) {
+      this.annotationsFacade.saveAnnotationGroups(allUnlinkedData);
+    }
+  }
+
+  private saveLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
+    this.updateLineItemAnnotationGroup({
+      annotationGroup: annotationGroup as AnnotationGroup,
+      countedCount: qty.countedCount,
+      countedLength: qty.countedLength,
+      idsToDelete: [],
+    });
+  }
+
+  private deleteLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    this.onCanvasAnnotationsDeleted({
+      annotationGroupIdToDelete: annotationGroup.id,
+      itemDescription: annotationGroup.description,
+      itemId: annotationGroup.estimateLineItemId,
+      takeoffIdsToDelete: [],
+    });
   }
 
   get isNoDrawing() {
@@ -658,6 +764,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case TakeoffBottomPanelType.CustomItem:
         this.activeToolbarItem = ToolbarOptions.CustomItem;
+        break;
+      case TakeoffBottomPanelType.EstimateAssemblies:
+        this.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
         break;
       case TakeoffBottomPanelType.AuditTrail:
         this.activeToolbarItem = ToolbarOptions.AuditTrail;

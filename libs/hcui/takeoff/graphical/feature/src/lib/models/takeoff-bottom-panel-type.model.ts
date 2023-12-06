@@ -5,4 +5,5 @@ export enum TakeoffBottomPanelType {
   CustomItem = 'CustomItem',
   HVAC = 'HVAC',
   Assemblies = 'Assemblies',
+  EstimateAssemblies = 'EstimateAssemblies',
 }

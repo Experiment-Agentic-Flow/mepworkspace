@@ -9,6 +9,9 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Model3D, StatusType } from '@hcworkspace/livecount/models/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 
 describe('QuantityTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -17,7 +20,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   let drawingsFacadeStub: DrawingsFacade;
   let mepGridViewsFacadeStub: MepGridViewsFacade;
   let customerFacade: CustomerFacade;
-
+  let modelsFacade: ModelsFacade;
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
     annotationsFacadeStub.isAnnotationGroupDeleted$ = EMPTY;
@@ -35,6 +38,8 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     drawingsFacadeStub = MockService(DrawingsFacade, {
       selectedId$: EMPTY,
+      selectedDrawing$: EMPTY,
+      allDrawings$: EMPTY,
     });
 
     mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
@@ -48,6 +53,10 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     customerFacade = MockService(CustomerFacade, {
       selectedCustomerId$: EMPTY,
+    });
+
+    modelsFacade = MockService(ModelsFacade, {
+      models$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -73,6 +82,10 @@ describe('QuantityTakeoffFeatureStateService', () => {
         {
           provide: CustomerFacade,
           useFactory: () => customerFacade,
+        },
+        {
+          provide: ModelsFacade,
+          useFactory: () => modelsFacade,
         },
       ],
     });
@@ -104,7 +117,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   it('should set viewSettingsGroupKey with the userId$ from MepAuthenticateFacade and customer id from customer facade', () => {
     mepAuthenticateFacadeStub.userId$ = of('userId');
 
-    customerFacade.selectedCustomerId$ = of("123");
+    customerFacade.selectedCustomerId$ = of('123');
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     expect(service.viewSettingsGroupKey).toEqual('123.livecount-next.userId.mepGridViews');
@@ -232,7 +245,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
     const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     service.viewSettingsGroupKey = viewSettingsGroupKey;
-    const view = {id: '1', name: 'new view', gridConfig: []};
+    const view = { id: '1', name: 'new view', gridConfig: [] };
 
     service.saveMepGridView(view);
 
@@ -244,14 +257,14 @@ describe('QuantityTakeoffFeatureStateService', () => {
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     service.viewSettingsGroupKey = viewSettingsGroupKey;
 
-    service.updateMepGridView('1','', '');
+    service.updateMepGridView('1', '', '');
 
     expect(mepGridViewsFacadeStub.updateMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, '1', '', '');
   });
 
   it('should set Selected View', () => {
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    const view = {id: '1', name: 'new view', gridConfig: []};
+    const view = { id: '1', name: 'new view', gridConfig: [] };
 
     service.setSelectedView(view);
 
@@ -274,5 +287,56 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.setIsGridUpdated(true);
 
     expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
+  });
+
+  describe('getAllDocumentNames', () => {
+    let drawing: Drawing = {
+      id: '1',
+      name: 'drawing 1',
+      connectFileId: '',
+      userId: '',
+      originalFileName: '',
+      thumbnailPath: '',
+      estimateId: '',
+      scaleId: '',
+      rotation: 0,
+      drawingStatus: '',
+      pageNumber: 0,
+      order: 0,
+      isConverting: false,
+      createdDate: '',
+      scale: undefined,
+      isDigitalDrawing: false,
+      isNoDrawing: false,
+      status: StatusType.None,
+      hasAnnotations: false,
+    };
+    let model3D: Model3D = {
+      id: 'modelID',
+      estimateId: '',
+      connectFileId: '',
+      name: '3D Model File Name',
+      thumbnailPath: '',
+      createdDate: '',
+      status: '',
+    };
+    it('should set activeDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
+      drawingsFacadeStub.selectedDrawing$ = of(drawing);
+      const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+      let result: Drawing;
+      service.activeDrawing$.subscribe((activeDrawing) => (result = activeDrawing));
+      expect(result).toEqual(drawing);
+    });
+    it('should set allDocumentNames$ with the allDocumentNames$ from DrawingsFacade', () => {
+      drawingsFacadeStub.allDrawings$ = of([drawing]);
+      modelsFacade.models$ = of([model3D]);
+      const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+      let expectedResult: { id: string; name: string }[] = [
+        { id: '1', name: 'drawing 1' },
+        { id: 'modelID', name: '3D Model File Name' },
+      ];
+      let result = service.getAllDocumentNames();
+      expect(result).toEqual(expectedResult);
+    });
   });
 });

@@ -20,7 +20,8 @@ import {
   WorkBreakDown,
   UpdateBomLineRequest,
   BomLineInterface,
-  Paginated
+  Paginated,
+  BatchResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('BomService', () => {
@@ -102,6 +103,18 @@ describe('BomService', () => {
     totalItems: 1,
     totalPages: 1
   } as Paginated<BomLineResponse>;
+
+  const mockBomLinesBatch = {
+    requestCount: 1,
+    missingCount: 0,
+    itemCount: 1,
+    items: [
+      {
+        identifier: mockBomLine.id,
+        item: mockBomLine
+      }
+    ]
+  } as BatchResponse<BomLineResponse>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -233,7 +246,7 @@ describe('BomService', () => {
     });
   });
 
-  describe('getBomLines', () => {
+  describe('getBomLinesByBomId', () => {
     it('should get bomLines with provided bomId, pageSize and pageNumber', () => {
       const config: BomConfig = TestBed.inject(BomConfig);
       config.contentProcurementManagerURI = 'http://contentprocurementmanager';
@@ -251,6 +264,27 @@ describe('BomService', () => {
       expect(results[0]).toEqual(mockBomLines);
       expect(request.request.method).toEqual('GET');
       expect(request.request.url).toEqual('http://contentprocurementmanager/v2/bomLines/bomId?PageNumber=1&PageSize=1')
+    });
+  });
+
+  describe('getBomLinesByBomLineIds', () => {
+    it('should get bomLines with provided bomLinesIds', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const bomService = TestBed.inject(BomService);
+
+      const results = [];
+
+      bomService.getBomLinesByBomLineIds({ bomLineIds: ['id-1', 'id-2'] }).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomLines');
+      request.flush(mockBomLines);
+
+      expect(results[0]).toEqual(mockBomLines);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual('http://contentprocurementmanager/v2/bomLines')
     });
   });
 

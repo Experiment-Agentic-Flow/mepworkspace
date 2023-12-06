@@ -33,7 +33,7 @@
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
-          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"      
+          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
         >
         </mep-main-graphical-takeoff>
         <mep-snackbar
@@ -56,6 +56,7 @@
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
+              [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"                 
               [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
               [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
               [(activeToolbarItem)]="activeToolbarItem"
@@ -68,6 +69,7 @@
               (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
               (hvacTakeoffClicked)="onTakeoffToolbarHvacTakeoff()"
               (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
+              (estimateAssembliesTakeoffClicked)="onTakeoffToolbarEstimateAssembliesTakeoff()"
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
               [allowCombinePrimaryDrawing]="!isCanvasVisible"
             >

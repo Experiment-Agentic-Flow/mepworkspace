@@ -10,7 +10,8 @@ import { ConfigurationLocationComponent } from '../components/workspace/configur
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
-import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator,RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator } from './popup-dialog.creator';
+import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator, RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator } from './popup-dialog.creator';
+import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 
 
 describe('PopupDialogCreator', () => {
@@ -27,6 +28,7 @@ describe('PopupDialogCreator', () => {
   let placeCouplingDialogCreator: PopupDialogCreator;
   let convertSystemDialogCreator: PopupDialogCreator;
   let addFittingsDialogCreator: PopupDialogCreator;
+  let electricalSettingsDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -42,6 +44,7 @@ describe('PopupDialogCreator', () => {
     convertSystemDialogCreator = new ApplyEquipmentIdDialogCreator();
     addFittingsDialogCreator = new ApplyEquipmentIdDialogCreator();
     sysquePopupConfig = {} as SysquePopupConfig;
+    electricalSettingsDialogCreator = new ElectricalSettingsDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -102,6 +105,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of AddFittingsDialog', () => {
     addFittingsDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(ApplyIdComponent);
+  });
+
+  it('should create an instance of SysQue Settings Dialog', () => {
+    electricalSettingsDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ElectricalSettingsComponent);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

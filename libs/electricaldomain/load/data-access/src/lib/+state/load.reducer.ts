@@ -39,7 +39,12 @@ const reducer = createReducer(
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.updateLoadOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.updateLoadOptions, (state) => {
+    return ({
+      ...state, loaded: false, error: null
+    });
+  }),
+
   on(LoadActions.updateLoadOptionsSuccess, (state, { load }) => ({
     ...state,
     loaded: true,
@@ -56,6 +61,8 @@ const reducer = createReducer(
   })),
   on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 
+  /* Region Load Type*/
+  
   on(LoadActions.setLoadType, (state, { loadType }) => ({
     ...state,
     loadEntity:
@@ -67,6 +74,39 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setLoadTypeId, (state, { Id }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, id: Id
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeIsDomesticLighting, (state, { isDomesticLighting }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, isDomesticLighting: isDomesticLighting
+        }
+      }
+    }
+  })),
+  /* End of Region Load Type*/
 
   on(LoadActions.setLoading, (state, { loading }) => ({
     ...state,
@@ -87,6 +127,17 @@ const reducer = createReducer(
       currentState: {
         ...state.loadEntity?.currentState,
         name: loadName,
+      }
+    }
+  })),
+  on(LoadActions.setLoadPhase, (state, { phase }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, phase: phase
       }
     }
   })),

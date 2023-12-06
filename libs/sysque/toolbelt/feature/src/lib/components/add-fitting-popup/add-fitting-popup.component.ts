@@ -5,14 +5,17 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import {
+  InitializeRootPath,
   InitializeSystemInfo,
+  searchForCurateSearchAction,
   sendClosePopupAction,
   setAddFittingModeAction,
   setManageModeAction,
   showAddFittingResultPanelAction,
 } from '../../+state/toolbelt.actions';
 import { Observable, Subscription } from 'rxjs';
-import { selectManageMode } from '../../+state/tool-belt.selector';
+import { selectCurateSearchLastIndex, selectLastCurateSearchQuery, selectManageMode, selectHideGetMoreCurateSearchResult, selectRootPath } from '../../+state/tool-belt.selector';
+import { CurateSearchVm } from '../../models/curate-search-vm';
 
 @Component({
   selector: 'add-fitting-popup',
@@ -34,18 +37,18 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   isManageMode$: Observable<boolean>;
   id: string = '';
   addFittingMode = true;
-  isManageMode = false;
+  isManageMode:boolean= false;
   isApplyButtonDisabled: boolean = true;
   isManageModeSubscription: Subscription;
-
   constructor(private store: Store) {}
 
   ngOnInit(): void {
     this.store.dispatch(InitializeSystemInfo());
     this.isManageMode$ = this.store.select(selectManageMode);
-    this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
+    this.isManageModeSubscription = this.store.select(selectManageMode).subscribe((data) => {
       this.isManageMode = data;
     });
+
   }
 
   onDoneClick() {

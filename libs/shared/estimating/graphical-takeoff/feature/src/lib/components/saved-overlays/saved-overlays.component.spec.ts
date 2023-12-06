@@ -19,7 +19,7 @@ describe('SavedOverlaysComponent', () => {
 
   beforeEach(async () => {
     savedOverlaysService = {
-      notifyOverlayClosed$: new Subject(),
+      notifyOverlayClosed$: new Subject<any>(),
     };
 
     await TestBed.configureTestingModule({
