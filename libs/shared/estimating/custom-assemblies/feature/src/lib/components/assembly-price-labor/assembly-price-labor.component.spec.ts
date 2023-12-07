@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 
 import { AssemblyPriceLaborComponent } from './assembly-price-labor.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -28,7 +28,7 @@ describe('AssemblyPriceLaborComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [AssemblyPriceLaborComponent, TranslocoTestingModule],
+      imports: [AssemblyPriceLaborComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],

@@ -7,7 +7,7 @@ import {
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService, TranslocoTestingModule, ProviderScope } from '@ngneat/transloco';
+import { TranslocoService, ProviderScope } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -72,7 +72,6 @@ describe('FolderTreeComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        TranslocoTestingModule,
         FolderTreeComponent,
       ],
       providers: [

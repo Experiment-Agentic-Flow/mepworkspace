@@ -13,7 +13,6 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
@@ -59,7 +58,7 @@ describe('AssembliesEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
+      imports: [HttpClientTestingModule],
       providers: [
         AssembliesEffects,
         provideMockActions(() => actions$),
@@ -68,10 +67,6 @@ describe('AssembliesEffects', () => {
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: MepToastService, useValue: MockService(MepToastService) },
         { provide: AssembliesConfig, useFactory: () => assembliesConfig },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: Router, useFactory: () => router },
         {
           provide: MepAuthenticateFacade,

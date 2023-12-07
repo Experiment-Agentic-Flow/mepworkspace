@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './assemblies-grid-config';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('AssembliesGridConfig', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
+            imports: [],
             providers: [
                 AssembliesGridConfig,
                 AssembliesGridColumnDefinition,
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+                { provide: TranslocoService, useValue: { translate: () => { return '' }, getActiveLang: () => { return '' } } },
             ],
         });
     });
