@@ -10,7 +10,9 @@ import {
   UpdateBomLineRequest,
   UploadBomFileResponse,
   BomLineInterface,
-  Paginated
+  Paginated,
+  BatchResponse,
+  GetBomLinesRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
@@ -105,6 +107,12 @@ export class BomService {
 
     const url = `${this.config.contentProcurementManagerURI}/v2/bomLines/${bomId}?${searchParams.toString()}`;
     return this.httpClient.get<Paginated<BomLineResponse>>(url);
+  }
+
+  getBomLinesByBomLineIds(request: GetBomLinesRequest): Observable<BatchResponse<BomLineResponse>> {
+    const url = `${this.config.contentProcurementManagerURI}/v2/bomLines`;
+
+    return this.httpClient.post<BatchResponse<BomLineResponse>>(url, request);
   }
 
   updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {

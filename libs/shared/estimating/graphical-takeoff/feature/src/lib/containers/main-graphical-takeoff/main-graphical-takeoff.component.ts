@@ -51,8 +51,8 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
-  CanvasDataSaveOptions,
   CanvasManager,
+  ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -66,6 +66,7 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -77,12 +78,13 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
+import { CanvasCallbackHandler, DataHandlerOptions, QuantityEventData } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -163,18 +165,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isIsoQuantityHandled = true;
   previousAnnotationQuantity = 0;
   isIsometric = false;
-  quantityEventData: {
-    options: CanvasDataSaveOptions;
-    objects: (UngroupedAnnotation & { rawShape: string })[];
-    groupCount: { countedLength: number; countedCount: number };
-  };
+  quantityEventData: QuantityEventData;
   canRotate = true;
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawingPanel = false;
-  isAutoRenameDrawingEnabled = false;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -268,6 +265,29 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     height: 'inherit',
     overflow: 'visible',
   };
+
+  private readonly selectedAnnotationGroupsCount$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
+    map((selectedAnnotationGroups) => selectedAnnotationGroups.length),
+    distinctUntilChanged()
+  );
+
+  readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
+    this.selectedAnnotationGroupsCount$.pipe(
+      map((count) => {
+        if (count < 2) {
+          return undefined;
+        }
+
+        return {
+          id: 'multipleAnnotationGroupsSelectedSnackbar',
+          content: `${count} ${this.translocoService.translate(
+            'sharedGraphicalTakeoffFeature.annotationGroupsSelected'
+          )}`,
+          type: 'snack-info',
+        };
+      })
+    );
+
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
   component: { objects: any; options: { runEnded: boolean; isNew: boolean } };
@@ -287,6 +307,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationFiltersService: AnnotationFiltersService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
+    private autoRenameFacade: AutoRenameFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasCommandBuilder: CanvasCommandBuilder,
     private canvasManager: CanvasManager,
@@ -300,12 +321,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stylesFacade: StylesFacade,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
-    private autoRenameFacade: AutoRenameFacade,
     private toolsProvider: ToolsProvider,
+    private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService
+    public stateService: StateService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
@@ -675,10 +695,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimate]) => {
         this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
-
-    this.stateService.autoRenameDrawingEnabled$
-      .pipe(take(1))
-      .subscribe((autoRenameDrawingEnabled) => (this.isAutoRenameDrawingEnabled = autoRenameDrawingEnabled));
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -809,13 +825,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   get showRenameMenu() {
     const result =
       this.isRenameDrawingActive &&
-      this.isAutoRenameDrawingEnabled &&
       !this.showManualRenameDrawing &&
       !this.showAutoRenameDrawingPanel;
     return result;
   }
   get showManualRename() {
-    return this.isRenameDrawingActive && (this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled);
+    return this.isRenameDrawingActive && this.showManualRenameDrawing;
   }
 
   processCommand(command: CanvasCommand) {
@@ -1193,20 +1208,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       }
-      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
-        let groupId = '';
-        if (event.data?.targetObject?.groupId) {
-          groupId = event.data.targetObject.groupId;
-        } else if (event.data?.group?.length > 0) {
-          groupId = event.data.group[0].groupId;
-        }
-
-        const selectedGroupObjects = event.data?.targetObject?.group?._objects;
-        const selectedAnnotationIds = (
-          selectedGroupObjects ? selectedGroupObjects.map((x) => x.id) : [event.data?.targetObject?.id]
-        ).filter((x) => x !== undefined);
-        this.annotationsFacade.setSelectedAnnotations(groupId, selectedAnnotationIds);
+      case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {
+        const data = event.data as ObjectsSelectedCallbackData;
+        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds);
         break;
+      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
@@ -1362,9 +1368,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       this.toggleQuantityPopup(true);
     },
-    saveAnnotationGroupsCallBack: (data) => {
+    saveLinkedAnnotationGroupsCallBack: (data) => {
       this.canvasCallback.emit({
-        name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack,
+        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
         data,
       });
     },
@@ -1414,7 +1420,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.quantityEventData.objects,
         this.quantityEventData.groupCount,
         this.quantityEventData.options,
-        [],
         this.dataHandlerOptions,
         this.activeDrawing.id
       );

@@ -1,5 +1,5 @@
-import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
@@ -8,7 +8,7 @@ import {
   LengthTakeoffCircleAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { AnnotationsState, ANNOTATIONS_FEATURE_KEY } from './annotations.reducer';
+import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
 
 const getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
 
@@ -51,8 +51,44 @@ export const getIsAnnotationScaleUpdated = createSelector(
 
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
-const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => {
-  return state.annotationGroups?.find((x) => x.id === state.selectedAnnotationGroupId);
+const getSelectedAnnotationIds = createSelector(getAnnotationsState, (state) => state.selectedAnnotationIds);
+
+const getSelectedAnnotations = createSelector(
+  getSelectedAnnotationIds,
+  getAnnotationGroups,
+  (selectedAnnotationIds, annotationGroups) => {
+    const selectedAnnotations: Annotation[] = [];
+    annotationGroups?.forEach((annotationGroup) => {
+      annotationGroup.annotations?.forEach((annotation) => {
+        if (selectedAnnotationIds.includes(annotation.id)) {
+          selectedAnnotations.push(annotation);
+        }
+      });
+    });
+    return selectedAnnotations;
+  }
+);
+
+const getSelectedAnnotationGroupIds = createSelector(getSelectedAnnotations, (selectedAnnotations) => {
+  const groupIds = [...new Set(selectedAnnotations.map((annotation) => annotation.groupId))];
+  return groupIds;
+});
+
+const getSelectedAnnotationGroups = createSelector(
+  getSelectedAnnotationGroupIds,
+  getAnnotationGroups,
+  (selectedAnnotationGroupIds, annotationGroups) => {
+    if (!annotationGroups) {
+      return [];
+    }
+
+    return annotationGroups.filter((annotationGroup) => selectedAnnotationGroupIds.includes(annotationGroup.id));
+  }
+);
+
+/** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+const getSelectedAnnotationGroup = createSelector(getSelectedAnnotationGroups, (selectedGroups) => {
+  return selectedGroups.length === 1 ? selectedGroups[0] : undefined;
 });
 
 const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (selectedGroup) => {
@@ -70,17 +106,17 @@ const getSelectedAnnotationLayerId = createSelector(
   (state) => state?.annotations[0]?.layerId || ''
 );
 
-const getSelectedAnnotationIds = createSelector(getAnnotationsState, (state) => state.selectedAnnotationIds);
-
+/** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
 const getSelectedAnnotationId = createSelector(getSelectedAnnotationIds, (selectedAnnotationIds) =>
   selectedAnnotationIds?.length > 0 ? selectedAnnotationIds[0] : null
 );
 
+/** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
 const getSelectedAnnotation = createSelector(
   getSelectedAnnotationGroup,
   getSelectedAnnotationId,
   (selectedAnnotationGroup, selectedAnnotationId) =>
-    selectedAnnotationGroup.annotations.find((annotation) => annotation.id === selectedAnnotationId)
+    selectedAnnotationGroup?.annotations.find((annotation) => annotation.id === selectedAnnotationId)
 );
 
 const getSelectedCountAnnotations = createSelector(
@@ -293,6 +329,7 @@ export const annotationsQuery = {
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
   getSelectedAnnotationGroup,
+  getSelectedAnnotationGroups,
   getSelectedAnnotationHasAdderOrElevation,
   getSelectedAnnotationId,
   getSelectedAnnotation,

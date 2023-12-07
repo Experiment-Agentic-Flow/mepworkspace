@@ -89,9 +89,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         convertingList: [
           ...state.convertingList,
           {
-            id: action.drawingId,
+            id: action.documentToConvert.documentId,
             name: action.fileName,
-            estimateId: action.estimateId,
+            estimateId: action.documentToConvert.estimateId,
             isConverting: true,
           },
         ],

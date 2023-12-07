@@ -1,0 +1,98 @@
+@import 'trimbleThemes/theme.scss';
+
+.drawing-upload-modal-sections {
+  display: inline-block;
+}
+
+.drawing-upload-modal-content {
+  display: flex;
+}
+
+.connect-project-management,
+.drawing-file-upload {
+  flex: 1;
+}
+
+.connect-project-management {
+  display: flex;
+  justify-content: space-evenly;
+  flex-direction: column;
+
+  .project-action-button {
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    padding: $spacing-01 $spacing-02;
+  }
+}
+
+.connect-logo {
+  display: flex;
+  justify-content: space-around;
+  .logo {
+    width: 207px;
+    height: 27px;
+  }
+}
+
+#create-new-connect-project {
+  border: $col_trimble_blue solid 1px;
+  color: $col_trimble_blue;
+  background: $col_white;
+}
+
+#select-existing-connect-project {
+  border: $col_trimble_blue solid 1px;
+  color: $col_white;
+  background: $col_trimble_blue;
+}
+
+.connect-link-description {
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  text-align: center;
+}
+
+.upload-area-description {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+}
+
+.add-drawings-description-area {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+
+  .infoIcon {
+    height: 30px;
+  }
+
+  .add-drawings-description {
+    font-size: $font-size-14;
+    font-weight: $font-weight-regular;
+    margin-left: $space;
+    margin-right: $space;
+  }
+}
+
+.project-buttons-container {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  margin: 0 $spacing-06;
+}
+
+.vertical-separator {
+  width: 1px;
+  background-color: #9d9d9d;
+  margin: 0 $spacing-04;
+}
+
+.logo-description-container {
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+}
+
+.drawing-uploade-area-without-connect ::ng-deep .drawing-upload-area {
+  height: 250px;
+}

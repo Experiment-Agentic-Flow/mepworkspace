@@ -66,7 +66,7 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
-  distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
+  distributorPricingURI: 'https://eu1.api.trimble.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
@@ -79,8 +79,6 @@ export const environment: IEnvironment = {
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
-  estimateLineItemURI: 'https://euservices.trimbleplatform.com/estimatelineitem',
-  estimateLineItemURIV2: 'https://euservices.trimbleplatform.com/estimatelineitem/v2',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',
@@ -103,7 +101,6 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://my.trimble.com',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
-  pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
@@ -124,7 +121,7 @@ export const environment: IEnvironment = {
   workbenchRegionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
-  contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
+  contentProcurementManagerURI: 'https://eu1.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 

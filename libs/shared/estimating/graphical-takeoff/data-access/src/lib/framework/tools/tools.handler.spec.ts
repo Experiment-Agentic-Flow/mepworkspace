@@ -4,7 +4,8 @@ import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
-import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import CallbackInvoker from '../core/callback-invoker';
+import { CancelRunCallBackData } from '../core/callback.data';
 import { AnnotationTool } from './tool.annotation';
 import { AnnotationToolsHandler } from './tools.handler';
 

@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, tap } from 'rxjs/operators';
-import * as AnnotationActions from './annotations.actions';
-import * as AnnotationBroadcastedActions from './annotations-broadcasted.actions';
+import { filter, tap, withLatestFrom } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
+import * as AnnotationActions from './annotations.actions';
 
 @Injectable()
 export class AnnotationsBroadcastEffects {
@@ -13,32 +14,29 @@ export class AnnotationsBroadcastEffects {
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
-    private broadcastService: BroadcastService
+    private broadcastService: BroadcastService,
+    private licenseFacade: LicenseFacade
   ) {}
 
-  onMessage$ = createEffect(() =>
-    this.broadcastService.onMessage$.pipe(
-      filter(({ type }) => broadcastActions.includes(type)),
-      map((action) => ({
-        ...action,
-        type: `[Broadcasted ${action.type.replace(/\[/g, '')}`,
-      }))
-    )
-  );
-
-  broadcastActions$ = createEffect(
+  deleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(...broadcastActions),
-        tap((action) => this.broadcastService.publish(action))
+        ofType(AnnotationActions.deleteTakeoffSuccess),
+        withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+        filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+        tap(([action, _]) => {
+          this.broadcastService.publish(
+            AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(action.deletedAnnotationGroupId)
+          );
+        })
       ),
     { dispatch: false }
   );
 
-  broadcastedDeleteTakeoffSuccess$ = createEffect(
+  broadcastDeleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess),
+        ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
         tap(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
@@ -47,23 +45,4 @@ export class AnnotationsBroadcastEffects {
       ),
     { dispatch: false }
   );
-
-  broadcastedDeleteTakeoffFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure),
-        tap(() => {
-          this.toastService.error(
-            this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.failureDelete')
-          );
-        })
-      ),
-    { dispatch: false }
-  );
 }
-
-const broadcastActions: string[] = [
-  AnnotationActions.deleteTakeoffSuccess.type,
-  AnnotationActions.deleteTakeoffFailure.type,
-  // add more action types here as needed
-];

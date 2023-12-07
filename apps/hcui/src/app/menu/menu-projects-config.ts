@@ -6,6 +6,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
+import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 import { MenuDefinition } from './menu-definition';
 
 @Injectable({
@@ -17,7 +18,8 @@ export class MenuProjectsConfig {
     private menuDefinition: MenuDefinition,
     private projectsFacade: ProjectsFacade,
     private myDistributorsMenuService: MyDistributorsMenuService,
-    private myContentMenuService: MyContentMenuService
+    private myContentMenuService: MyContentMenuService,
+    private allEstimatesService: AllEstimatesMenuService
   ) {
     this.getMenuItems();
   }
@@ -42,11 +44,12 @@ export class MenuProjectsConfig {
     this.menuOptions$ = combineLatest([
       estimatesLink$,
       attachmentsLink$,
+      this.allEstimatesService.allEstimatesManagement$,
       this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(
-      map(([estimates, attachments, distributorManagement, myContentManagement]) => {
-        const menuTopItems: Menu[] = [].concat(projects, estimates, attachments);
+      map(([estimates, attachments, allEstimates, distributorManagement, myContentManagement]) => {
+        const menuTopItems: Menu[] = [].concat(allEstimates, projects, estimates, attachments);
 
         const menuBottomItems: Menu[] = [].concat(
           myContentManagement,

@@ -541,8 +541,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
             laborTotal: 1,
             isAssembly: true,
             children: [{}, {}],
-          }),
-          true,
+          })
         );
         expect(component.duplicateItem.assemblyLength).toEqual(testCase.expectedLengthValue);
         expect(component.duplicateItem.assemblyCount).toEqual(testCase.expectedCountValue);
@@ -1281,8 +1280,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
           drawingId: '1243',
           isAssembly: true,
           children: [{}],
-        }),
-        true,
+        })
       );
     });
   });

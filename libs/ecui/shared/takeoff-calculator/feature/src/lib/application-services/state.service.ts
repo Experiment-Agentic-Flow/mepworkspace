@@ -13,5 +13,4 @@ export abstract class StateService {
   abstract getAnnotationGroupLength(annotationGroup: AnnotationGroup): number;
   abstract getAnnotationGroupCount(annotationGroup: AnnotationGroup): number;
   abstract getAnnotationGroupArea(annotationGroup: AnnotationGroup): number;
-  //abstract setSelectedAnnotations(annotationGroupId: string, annotationIds: string[]): void;
 }   

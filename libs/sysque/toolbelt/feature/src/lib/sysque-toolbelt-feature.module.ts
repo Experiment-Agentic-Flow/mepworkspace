@@ -15,6 +15,8 @@ import {
   DxScrollViewModule,
   DxTreeViewModule,
   DxTreeListModule,
+  DxContextMenuModule,
+
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -49,12 +51,15 @@ import { ManageBtnComponent } from './components/manage-btn/manage-btn.component
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
-import { BuildingDataApiService, } from '@hcworkspace/sysque/toolbelt/utils';
 import { ResultContainerComponent } from './components/result-container/result-container.component';
+import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
+import { MatTabsModule } from '@angular/material/tabs';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   imports: [
     CommonModule,
+    BrowserAnimationsModule,
     DxButtonModule,
     DxoLabelModule,
     DxSwitchModule,
@@ -72,6 +77,10 @@ import { ResultContainerComponent } from './components/result-container/result-c
     DxSelectBoxModule,
     DxMenuModule,
     DxTreeViewModule,
+    MatTabsModule,
+    DxSwitchModule,
+    DxContextMenuModule,
+
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -104,6 +113,7 @@ import { ResultContainerComponent } from './components/result-container/result-c
     SelectCategoryComponent,
     ContextMenuComponent,
     NoAccessComponent,
+    ElectricalSettingsComponent,
     ResultContainerComponent
   ],
   exports: [
@@ -133,7 +143,8 @@ import { ResultContainerComponent } from './components/result-container/result-c
     ManageBtnComponent,
     SelectCategoryComponent,
     NoAccessComponent,
-    ResultContainerComponent
+    ResultContainerComponent,
+    ElectricalSettingsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

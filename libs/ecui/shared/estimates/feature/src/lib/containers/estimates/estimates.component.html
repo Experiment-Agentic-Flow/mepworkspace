@@ -37,7 +37,7 @@
       <div class="column-header-row col centerVertical">
         <div class="row w-100 h-100">
         <div class="col-auto column-header-cell" style="width: 52px">&nbsp;</div>
-        <div id="header1" class="col column-header-cell centerVertical" style="cursor: pointer">
+        <div id="header1" class="col-4 column-header-cell centerVertical" style="cursor: pointer">
         <sorting-column-header 
             fieldName="name" 
             [isCssMedium]="true" 
@@ -53,7 +53,7 @@
           <i *ngIf="showSortIcon('name')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow1"></i>
         </div> 
 -->
-       <div id="header2" class="col column-header-cell centerVertical" style="cursor: pointer">
+       <div id="header2" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
        <sorting-column-header 
             fieldName="estimatorName" 
             [isCssMedium]="true" 
@@ -69,7 +69,7 @@
             id="arrow2"></i>
         </div>
  -->
-        <div id="header3" class="col column-header-cell centerVertical" style="cursor: pointer">
+        <div id="header3" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
         <sorting-column-header 
             fieldName="modifiedDate" 
             dataType="{{columnHeadersLogic.dataTypeEnum.Date}}"
@@ -88,7 +88,7 @@
         </div> 
 -->
 
-      <div id="header4" class="col column-header-cell centerVertical" style="cursor: pointer" *ngIf="!projectId">
+      <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer" *ngIf="!projectId">
         <sorting-column-header *ngIf="!projectId"
             fieldName="projectName" 
             dataType="{{columnHeadersLogic.dataTypeEnum.String}}"
@@ -115,18 +115,19 @@
                 (click)="navigateToEstimate(est.id)">
                 <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
               </div>
-              <div id="estimate-name" class="col useEllipses est-cell" [title]="est.name" style="width: 'calc(100vw / 4)';"
+              <div id="estimate-name" class="col-4 useEllipses est-cell" [title]="est.name" style="width: 'calc(100vw / 4)';"
                 (click)="navigateToEstimate(est.id)">
                 {{est.name}}
               </div>
-              <div id="estimate-owner" class="col useEllipses est-cell" [title]="est.estimatorName"
+              <div id="estimate-owner" class="col-2 useEllipses est-cell" [title]="est.estimatorName"
                 (click)="navigateToEstimate(est.id)">
                 {{est.estimatorName}}
               </div>
-              <div id="last-modified-estimate" class="col est-cell useEllipses" (click)="navigateToEstimate(est.id)">
+              <div id="last-modified-estimate" class="col-2 est-cell useEllipses" (click)="navigateToEstimate(est.id)">
                 {{ est.modifiedDate | formatDate}}
               </div>
-              <div class="col est-cell useEllipses" *ngIf="!projectId">{{est.projectName}}</div>
+              <div class="col-3 est-cell useEllipses" *ngIf="!projectId" (click)="navigateToEstimate(est.id)">
+                {{est.projectName}}</div>
             </div>
           </div>
           <div class="col-auto more-menu" style="width: 40px;">

@@ -488,27 +488,4 @@ describe('HcuiEstimateGridComponent', () => {
       expect(stateService.resetUsedWorkBreakdowns).toHaveBeenCalled();
     });
   });
-
-  describe('Copy estimate', () => {
-    it('copySelectedRow should set isDuplicateEstimatePopUpVisible to true and bind estimateViewModel to selected grid row for MEP application', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
-      estimatesFacade.loaded$ = of(true);
-
-      const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      const component = testFixture.componentInstance;
-      component.user = 'EstimatorName';
-      let expectedViewModel = new HcuiEstimateViewModel(component.user);
-      expectedViewModel = {
-        ...expectedViewModel,
-      };
-
-      testFixture.detectChanges();
-
-      component.onCopyEstimate(expectedViewModel);
-
-      expect(component.isDuplicateEstimatePopUpVisible).toBeTruthy();
-      expect(component.estimateViewModel).toEqual(expectedViewModel);
-    });
-  });
 });

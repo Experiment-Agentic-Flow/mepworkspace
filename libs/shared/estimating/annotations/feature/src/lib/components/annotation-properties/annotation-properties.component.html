@@ -31,7 +31,9 @@
         <div class="no-annotation-selected-message">
           <svg-icon class="svg-icon" [src]="annotationIconSrc"></svg-icon>
           <span class="title">{{ t('annotationDetails') }}</span>
-          <span class="message"> {{ t('selectAnyAnnotation') }} </span>
+          <span class="message">
+            {{ (multipleGroupsSelected$ | async) ? t('selectSingleAnnotationGroup') : t('selectAnyAnnotation') }}
+          </span>
         </div>
       </div>
       <div *ngIf="!showNoSelectedAnnotationMessage">

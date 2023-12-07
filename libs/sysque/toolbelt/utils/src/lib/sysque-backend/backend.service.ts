@@ -9,7 +9,8 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 export class BackendService {
   popupRoutingValue = '';
 
-  constructor(private messageHandler: DotNetRequestMessageService) { }
+  constructor(private messageHandler: DotNetRequestMessageService) {}
+  
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
     const keys = Array.from(dialogMap.keys());
@@ -66,7 +67,7 @@ export class BackendService {
 
   changeDialogDimensions(width: number, height: number) {
     this.messageHandler.sendRequest('ChangeDialogDimensions', [width, height]);
-    return of("OK");
+    return of('OK');
   }
 
   validateSelection(): Observable<any> {
@@ -76,8 +77,22 @@ export class BackendService {
 
   applyButtonClick(id: string): Observable<any> {
     const result = this.messageHandler.sendRequest('OnApplyButtonClick', [id]);
-    return of("OK");
+    return of('OK');
   }
 
+  // Import schedule
+  changeDialogHeight(height: number) {
+    this.messageHandler.sendRequest('ChangeHeight', [height]);
+    return of('OK');
+  }
 
+  browseClick(): Observable<any> {
+    const result = this.messageHandler.sendRequest('OnBrowseClick');
+    return of(result as string);
+  }
+
+  importScheduleClick(scheduleName: string): Observable<any> {
+    this.messageHandler.sendRequest('OnImportClick', [scheduleName]);
+    return of('OK');
+  }
 }

@@ -129,6 +129,26 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
+  loadBomLinesBatch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.loadBomLinesBatch),
+      concatMap((action) => {
+        return this.bomService.getBomLinesByBomLineIds(action.request).pipe(
+          map((batchResponse) => {
+            if(batchResponse.missingCount === 0) {
+              return SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse });
+            }
+
+            return SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: `Were missed ${batchResponse.missingCount} items in the GET operation.` });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
   updateBomLine$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.updateBomLine),
@@ -257,6 +277,12 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       sourceId: uploadResponse.metadata.sourceId,
     };
 
+    const uploadBomFileMetadata = {...uploadResponse.metadata};
+
+    if (action.createBomDefinitionRequest.costCode) {
+      uploadBomFileMetadata.costCode = action.createBomDefinitionRequest.costCode;
+    }
+
     return this.bomService
       .createBomDefinition(createBomDefinitionRequest)
       .pipe(
@@ -264,7 +290,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           this.bomService
             .uploadBomFile(
               uploadResponse.sharedUploadUrl,
-              uploadResponse.metadata,
+              uploadBomFileMetadata,
               action.file
             )
             .pipe(

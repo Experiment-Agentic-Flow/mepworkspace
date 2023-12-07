@@ -14,11 +14,15 @@ import {
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationGroupType,
+  CrudOperation,
   DescriptionByTakeoffIds,
   DrawingCompareConfig,
+  LegacyAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   TakeoffAnnotation,
@@ -95,16 +99,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribeAutomaticFittings$ = new Subject<void>();
   automaticFittingsEnabled = false;
   disableGraphicalTakeoff = false;
-  //measure type used for AF code
-  measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
+  shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
-  isAssemblyItemTakeoff$: Observable<boolean>;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
     private canvasManager: CanvasManager,
@@ -114,12 +117,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private localStorageService: LocalStorageService,
     private navigationFacade: NavigationFacade,
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private router: Router,
     private stateService: StateService,
-    private toastService: ToastService,
-    private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private toastService: ToastService,
+    private toolsProvider: ToolsProvider
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -316,42 +319,35 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
 
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
-
-    this.isAssemblyItemTakeoff$ = this.coreTakeoffFacade.takeoffStarted$.pipe(
-      map(
-        (activeTakeoff) =>
-          activeTakeoff.catalog === Catalog.Assemblies || activeTakeoff.catalog === Catalog.AssemblyLibrary
-      )
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(
+      (takeoff) => {
+        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length);
+      }
     );
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
-      this.measureTypeChanged$,
-      this.isAssemblyItemTakeoff$,
+      this.shouldGenerateFittings$
     ])
       .pipe(
         filter(
           ([
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
-            measureTypeChanged,
-            isAssemblyItemTakeoff,
+            shouldGenerateFittings
           ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
         map(
           ([
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
-            measureTypeChanged,
-            isAssemblyItemTakeoff,
+            shouldGenerateFittings
           ]) => {
-            //enable/disable AF process when toggle or measure type changes
+            //enable/disable AF process
             return (
               isFittingGenerationEnabled &&
-              measureTypeChanged?.measureType === ItemMeasureType.Length &&
-              !isAssemblyItemTakeoff
+              shouldGenerateFittings
             );
           }
         ),
@@ -419,8 +415,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
 
       if (this.isAutomaticFittings) {
-        //set the measureType on measureTypeChanged$ subject used for AF code
-        this.measureTypeChanged$.next({ measureType: takeoff.measureType });
+        const isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+
+        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff);
       }
     });
   }
@@ -574,10 +571,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
-      case CANVAS_CALLBACK_NAME.endRunCallBack:
+      case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.coreTakeoffFacade.commitTakeoff();
         break;
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
+      }
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
         // Checking for if the user has:
         // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
         // B. pressed the cancel shortcut key during an active run
@@ -588,7 +586,54 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.coreTakeoffFacade.cancelTakeoff();
         }
         break;
+      }
+      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
+        const data = e.data as AnnotationGroupSaveObject[];
+        this.saveAnnotationGroups(data);
+        break;
+      }
     }
+  }
+
+  private saveAnnotationGroups(allData: AnnotationGroupSaveObject[]) {
+    // save linked groups individually and remember unlinked groups to batch save via AnnotationsFacade
+    const allUnlinkedData = allData.filter((data) => {
+      const { annotationGroup } = data;
+      if (!annotationGroup.estimateLineItemId) {
+        return true; // unlinked
+      }
+
+      if (data.crudOperation === CrudOperation.save) {
+        this.saveLinkedAnnotationGroup(annotationGroup);
+      } else if (data.crudOperation === CrudOperation.delete) {
+        this.deleteLinkedAnnotationGroup(annotationGroup);
+      }
+
+      return false; // linked;
+    });
+
+    if (allUnlinkedData.length > 0) {
+      this.annotationsFacade.saveAnnotationGroups(allUnlinkedData);
+    }
+  }
+
+  private saveLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
+    this.updateLineItemAnnotationGroup({
+      annotationGroup: annotationGroup as AnnotationGroup,
+      countedCount: qty.countedCount,
+      countedLength: qty.countedLength,
+      idsToDelete: [],
+    });
+  }
+
+  private deleteLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    this.onCanvasAnnotationsDeleted({
+      annotationGroupIdToDelete: annotationGroup.id,
+      itemDescription: annotationGroup.description,
+      itemId: annotationGroup.estimateLineItemId,
+      takeoffIdsToDelete: [],
+    });
   }
 
   get isNoDrawing() {
