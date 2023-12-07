@@ -5,7 +5,7 @@ import {
   ApplicationSettingsConfigService,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { ApplicationSettingsService } from 'libs/shared/application-settings/data-access/src/lib/services/application-settings.service';
+import { ApplicationSettingsService } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
@@ -45,6 +45,7 @@ describe('MyDistributorsMenuService', () => {
             MockService(LicenseFacade, {
               featureDistributorManagement$: of(false),
               featureDistributorManagementUK$: of(false),
+              featureDistributorManagementNAMech$: of(false),
             }),
         },
         {
@@ -66,6 +67,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -73,6 +75,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: true,
     },
     {
@@ -80,6 +83,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
       expected: true,
     },
     {
@@ -87,6 +91,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -94,6 +99,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -101,13 +107,31 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: true,
+      expected: true,
+    },
+    {
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
+      expected: true,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -115,6 +139,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
       expected: true,
     },
     {
@@ -122,6 +147,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: true,
     },
     {
@@ -129,6 +155,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -136,6 +163,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -143,13 +171,23 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
+    },
+    {
+      region: 'CA',
+      industry: DiscriminatorIndustry.Mechanical,
+      featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
+      expected: true,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -157,6 +195,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
       expected: true,
     },
     {
@@ -164,6 +203,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: true,
       expected: false,
     },
     {
@@ -171,6 +211,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
       expected: false,
     },
     {
@@ -178,6 +219,7 @@ describe('MyDistributorsMenuService', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
       expected: false,
     },
   ].forEach((testCase) =>
@@ -187,10 +229,13 @@ describe('MyDistributorsMenuService', () => {
       testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
     }, CX_Distributor_Management_UK feature flag is ${
       testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
+    }, CX_Distributor_Management_NAMech feature flag is ${
+      testCase.featureDistributorManagementNAMech ? 'enabled' : 'not enabled'
     } for ${testCase.region} ${testCase.industry }`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
       licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
+      licenseFacade.featureDistributorManagementNAMech$ = of(testCase.featureDistributorManagementNAMech);
 
       const companySettingsService = TestBed.inject(ApplicationSettingsService);
       const toReturnData: ApplicationSettings = <any>{
