@@ -13,6 +13,7 @@
     [showMepBusy]="showBusy"
     mepBusySize="medium"
     (close)="onPanelClosed()"
+    [class.source-name]="showSourceName$ | async"
   >
     <ng-template #additionalButtonTemplate>
       <div id="pin-button-container">

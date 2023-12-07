@@ -1,10 +1,11 @@
 import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -32,7 +33,17 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     distinctUntilChanged()
   );
 
-  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
+  showSourceName$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureRecommendedProducts$]).pipe(
+    map(([annotationGroup, featureRecommendedProducts]) => {
+      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureRecommendedProducts;
+    })
+  );
+
+  constructor(
+    private annotationsFacade: AnnotationsFacade, 
+    private translocoService: TranslocoService,
+    private stateService: StateService,
+    private annotationObjectInfo: AnnotationObjectInfo) {}
 
   ngOnInit() {
     this.annotationsFacade.isAnnotationDetailsPanelPinned$
