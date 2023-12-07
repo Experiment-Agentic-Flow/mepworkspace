@@ -47,9 +47,6 @@ export class LicenseFacade {
   featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_AutomaticFittingsPreview)
   );
-  featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_DEV_AutomaticFittingsPreview)
-  );
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
   featureDevEditAssemblyAfterTO$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EditAssemblyAfterTO));
   featureDuplicateEstimate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_DuplicateEstimate));
