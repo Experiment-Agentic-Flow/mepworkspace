@@ -9,6 +9,7 @@ import {
   createToolbarItem,
   defaultAddToolbarItem,
   defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -31,6 +32,7 @@ export class ContentListTreeComponent implements OnChanges {
   selectedList: ContentList;
   toolbarItems = [];
   isManageListPopUpVisible = false;
+  isEditModeEnabled = false;
   expandedRowKeys: string[] = [];
   isSpinnerVisible$: Observable<boolean>;
   private lists: ContentList[];
@@ -101,6 +103,22 @@ export class ContentListTreeComponent implements OnChanges {
     });
   }
 
+  onListEdited(e: ContentList) {
+    this.contentListTreeFacade.listRenamed(e.id, e.description);
+
+    this.contentListTreeFacade.listRenamedSuccess$.pipe(take(1)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listRenamedSuccess`)
+      );
+    });
+
+    this.contentListTreeFacade.listRenamedFailure$.pipe(take(1)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listRenamedFailure`)
+      );
+    });
+  }
+
   onAdd(e) {
     const visibleRows = e.component.getVisibleRows();
     const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
@@ -142,11 +160,28 @@ export class ContentListTreeComponent implements OnChanges {
           this.deleteList();
         },
       }),
+      {
+        ...defaultEditToolbarItem,
+        id: 'editListButton',
+        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list))),
+        tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
+          map((list) =>
+            list
+              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`)
+              : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`)
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.isEditModeEnabled = true;
+          this.isManageListPopUpVisible = true;
+        },
+      },
       createToolbarItem({
         ...defaultAddToolbarItem,
         id: 'addListButton',
         tooltipText: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`),
         itemClicked: (action: MEPToolbarItem) => {
+          this.isEditModeEnabled = false;
           this.isManageListPopUpVisible = true;
         },
       }),
