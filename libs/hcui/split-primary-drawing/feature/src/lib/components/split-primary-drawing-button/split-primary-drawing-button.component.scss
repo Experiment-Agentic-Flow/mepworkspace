@@ -1,10 +1,10 @@
-#splitPrimaryDwg {
-  display: inline;
+.split-primary-drawing-container {
+   display: inline;
 
-  & button.btn-action-primary-dwg {
-    display: inline-block;
+   & button.btn-action-primary-dwg {
     position: absolute;
     right: 0;
     margin: 2px 16px;
+    width: max-content;
   }
 }

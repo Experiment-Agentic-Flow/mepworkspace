@@ -343,9 +343,9 @@ $tb_button_delete_active_background_color: $col_red_pale;
     $disabled_color_structural,
     $disabled_background_color_structural,
     $disabled_border_color_structural,
-    $active_color_structural,
-    $active_background_color_structural,
-    $active_border_color_structural
+    null,
+    null,
+    null
   );
   &:focus {
     border-color: $active_color_structural;
