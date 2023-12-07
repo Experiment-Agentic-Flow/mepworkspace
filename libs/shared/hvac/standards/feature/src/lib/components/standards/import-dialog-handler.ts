@@ -33,6 +33,7 @@ export class ImportDialogHandler {
   }
 
   createImportDialog(shopStandards: ShopStandard[]): any {
+    shopStandards.sort((a, b) => a.name.localeCompare(b.name));
     this.standardsDataSource = shopStandards;
     return {
       action: 'import',
@@ -47,7 +48,7 @@ export class ImportDialogHandler {
         tipLabel: this.translocoService.translate('hvacStandards.standards.importDialog.tipLabel'),
         tipText: this.translocoService.translate('hvacStandards.standards.importDialog.tipText'),
         dropDonwPlaceholder: this.translocoService.translate('hvacStandards.standards.importDialog.dropDonwPlaceholder'),
-        shopStandardslist$: of(shopStandards.sort((a, b) => a.name.localeCompare(b.name)))
+        shopStandardslist$: of(shopStandards)
       }
     };
   }

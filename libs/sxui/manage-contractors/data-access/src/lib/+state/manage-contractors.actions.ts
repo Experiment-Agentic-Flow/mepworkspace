@@ -1,5 +1,14 @@
 import { createAction, props } from '@ngrx/store';
-import { AssignPopupRequest, BatchResponse, ContactResponseItem, ContractorResponse, DistributorResponse, EditPopupRequest, Relationship, RelationshipResponse, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  AssignPopupRequest,
+  BatchResponse,
+  ContactResponseItem,
+  DistributorResponse,
+  EditPopupRequest,
+  Relationship,
+  UpdateRelationshipDetailsRequest,
+  UploadPopupRequest
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const loadAllRelationships = createAction(
@@ -16,17 +25,17 @@ export const loadAllRelationshipsFailure = createAction('[ManageContractors/API]
 
 
 export const loadContractorDetails = createAction('[ManageContractors/API] Get Contractor Details',
-props<{contractorIds: string[] }>());
+  props<{ contractorIds: string[] }>());
 
 export const loadContractorDetailsSuccess = createAction('[ManageContractors/API] Get Contractor Details Success',
-props<{ contractorDetails: BatchResponse<ContactResponseItem> }>());
+  props<{ contractorDetails: BatchResponse<ContactResponseItem> }>());
 
-export const loadContractorDetailsFailure = createAction('[ManageContractors/API] Get Contractor Details Failure')
+export const loadContractorDetailsFailure = createAction('[ManageContractors/API] Get Contractor Details Failure');
 
 
 export const loadDistributorBranches = createAction(
   '[ManageContractors/API] Get Distributor Branches',
-  props<{ pageNumber: number, pageSize: number}>()
+  props<{ pageNumber: number, pageSize: number }>()
 );
 
 export const loadDistributorBranchesSuccess = createAction(
@@ -66,3 +75,12 @@ export const closeEditPopUp = createAction(
   '[ManageContractors/API] Close Edit Relationship Popup',
   props<{ editPopupRequest: EditPopupRequest }>()
 );
+
+export const updatedRelationshipDetails = createAction(
+  '[ManageContractors/API] Edit Relationship Details',
+  props<{ relationshipId: string; operations: UpdateRelationshipDetailsRequest[] }>()
+);
+
+export const updatedRelationshipDetailsSuccess = createAction('[ManageContractors/API] Edit Relationship Details Success');
+
+export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failure');

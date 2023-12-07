@@ -1,9 +1,15 @@
 import { Injectable } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
-import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  AssignPopupRequest,
+  EditPopupRequest,
+  UpdateRelationshipDetailsRequest,
+  UploadPopupRequest
+} from '@hcworkspace/sxui/manage-contractors/model';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class ManageContractorsFacade {
@@ -14,14 +20,18 @@ export class ManageContractorsFacade {
   isAssignPopupVisible$ = this.store.select(ManageContractorsSelectors.isAssignPopupVisible);
   assignPopupData$ = this.store.select(ManageContractorsSelectors.getAssignPopupData);
   isUploadPopupVisible$ = this.store.select(ManageContractorsSelectors.isUploadPopupVisible);
-  getAllRelationships$ = this.store.select(ManageContractorsSelectors.getAllRelationships)
-  getContractorDetails$ = this.store.select(ManageContractorsSelectors.getContractorDetails)
-  getDistributorBranches$ = this.store.select(ManageContractorsSelectors.getDistributorBranches)
+  getAllRelationships$ = this.store.select(ManageContractorsSelectors.getAllRelationships);
+  getContractorDetails$ = this.store.select(ManageContractorsSelectors.getContractorDetails);
+  getDistributorBranches$ = this.store.select(ManageContractorsSelectors.getDistributorBranches);
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
-  editRelationShipData$ = this.store.select(ManageContractorsSelectors.getRelationShipData);
+  editRelationshipData$ = this.store.select(ManageContractorsSelectors.getRelationshipData);
   uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
 
-  constructor(private readonly store: Store) { }
+  isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
+  isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsFailure));
+
+  constructor(private readonly store: Store, protected actions$: Actions) {
+  }
 
   openAssignPopUp = (assignPopupRequest: AssignPopupRequest) => this.store.dispatch(ManageContractorsActions.openAssignPopUp({ assignPopupRequest }));
 
@@ -31,15 +41,26 @@ export class ManageContractorsFacade {
 
   closeUploadPopUp = (uploadPopupRequest: UploadPopupRequest) => this.store.dispatch(ManageContractorsActions.closeUploadPopUp({ uploadPopupRequest }));
 
-  openEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.openEditPopUp({editPopupRequest}));
+  openEditPopUp = (editPopupRequest: EditPopupRequest) => this.store.dispatch(ManageContractorsActions.openEditPopUp({ editPopupRequest }));
 
-  closeEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({editPopupRequest}));
+  closeEditPopUp = (editPopupRequest: EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({ editPopupRequest }));
 
-  loadAllRelationships(pageNumber: number, distributorIds : string[], pageSize?: number){this.store.dispatch(ManageContractorsActions.loadAllRelationships({pageNumber, pageSize, distributorIds}))
+  loadAllRelationships(pageNumber: number, distributorIds: string[], pageSize?: number) {
+    this.store.dispatch(ManageContractorsActions.loadAllRelationships({ pageNumber, pageSize, distributorIds }));
   }
 
-  loadDistributorBranches(pageNumber: number, pageSize?: number){this.store.dispatch(ManageContractorsActions.loadDistributorBranches({pageNumber, pageSize}))}
+  loadDistributorBranches(pageNumber: number, pageSize?: number) {
+    this.store.dispatch(ManageContractorsActions.loadDistributorBranches({ pageNumber, pageSize }));
+  }
 
-  loadContractorDetails(contractorIds: string[]){this.store.dispatch(ManageContractorsActions.loadContractorDetails({contractorIds}))}
+  loadContractorDetails(contractorIds: string[]) {
+    this.store.dispatch(ManageContractorsActions.loadContractorDetails({ contractorIds }));
+  }
 
+  updateRelationshipDetails(relationshipId: string, relationshipDetails: UpdateRelationshipDetailsRequest[]) {
+    this.store.dispatch(ManageContractorsActions.updatedRelationshipDetails({
+      relationshipId,
+      operations: relationshipDetails
+    }));
+  }
 }

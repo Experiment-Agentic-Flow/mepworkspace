@@ -552,8 +552,10 @@
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favorites",
     "assembliesTakeoff": "Assemblies",
+    "estimateAssembliesTakeoff": "Estimate Assemblies",
     "library": "Library",
     "customItemText": "Custom Items",
+    "estimateItemText": "Estimate Items",
     "ductwork": "Ductwork"
   },
   "sharedAnnotationsDataAccess": {
@@ -615,6 +617,7 @@
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Custom Assembly",
+    "EstimateAssemblies": "Estimate Assemblies",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
     "EstimateAssembly": "Estimate Assembly"
@@ -670,7 +673,6 @@
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
       "autoCount": "Auto Count",
-      "automateTakeoff": "Automate Takeoff",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
@@ -717,7 +719,7 @@
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
     },
-    "assemblyLibraryUnavailable":"Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
+    "assemblyLibraryUnavailable": "Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
@@ -1305,7 +1307,8 @@
     "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "attachments": "Document Manager",
-    "projects": "Projects"
+    "projects": "Projects",
+    "allEstimates": "All Estimates"
   },
   "linkedView": {
     "nextStepToast": {

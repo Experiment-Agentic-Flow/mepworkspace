@@ -1,5 +1,6 @@
-import { BomLineResponse, BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { cloneDeep } from 'lodash/cloneDeep';
+import { BatchResponse, BomLineResponse, BomModel, ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   initialState as sharedProjectsInitialState,
   ProjectsState,
@@ -98,6 +99,17 @@ const projectsReducer = createReducer(
     ...state,
     bomLines: action.bomLines,
   })),
+  on(SxuiProjectsActions.loadBomLinesBatchSuccess, (state, action) => {
+    const updatedBomLines = action.batchResponse?.items;
+    const bomLines = state.bomLines?.items.map(existingBomLine =>
+      updatedBomLines?.find(line => line.identifier === existingBomLine.id)?.item || existingBomLine
+    );
+
+    return {
+      ...state,
+      bomLines: { ...state.bomLines, items: bomLines } as Paginated<BomLineResponse>
+    }
+  }),
   on(SxuiProjectsActions.searchOpenedFromBomPage, (state, action) => ({
     ...state,
     searchOpenedFromBomPage: action.searchOpenedFromBomPage,

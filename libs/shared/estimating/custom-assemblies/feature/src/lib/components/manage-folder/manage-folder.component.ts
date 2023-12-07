@@ -1,14 +1,44 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+
+import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+
+import { featureScopeFactory } from '../../transloco.scope';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
   selector: 'mep-manage-folder',
   templateUrl: './manage-folder.component.html',
   styleUrls: ['./manage-folder.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    DxPopupModule,
+    TranslocoModule,
+    DxTooltipModule,
+    FormsModule,
+    ReactiveFormsModule,
+    SharedLegacyUiModule,
+    SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatingUserInterfaceIndustryToolbarModule,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   private readonly unsubscribe$ = new Subject<void>();
@@ -26,7 +56,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
 
-  constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) {}
+  constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) { }
 
   ngOnInit(): void {
     this.assembliesFacade.selectedFolder$

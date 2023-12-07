@@ -30,11 +30,23 @@
         autocomplete="off"
       />
       <button
+        #btnClearStyleFilter
         id="btnClearStyleFilter"
         class="theme-input-icon clear ticons ticons-clear"
         (click)="clearStyleSearch()"
-        ngbTooltip="{{ tc('clear') }}"
-      ></button>
+      >
+        <dx-tooltip
+          id="btnClearStyleFilterTooltip"
+          [target]="btnClearStyleFilter"
+          position="top"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div *dxTemplate="let data of 'content'">
+            {{ tc('clear') }}
+          </div>
+        </dx-tooltip>
+      </button>
     </div>
   </ng-template>
   <ng-template ng-footer-tmp>

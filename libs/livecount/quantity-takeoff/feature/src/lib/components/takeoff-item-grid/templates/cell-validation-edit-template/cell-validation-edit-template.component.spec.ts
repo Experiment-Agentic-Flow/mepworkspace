@@ -4,15 +4,17 @@ import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devex
 import { Component, Directive, Input } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxDataGridModule, DxNumberBoxComponent } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 
 @Component({
-  template: `
-    <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    	<mep-cell-validation-edit-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied"></mep-cell-validation-edit-template>
-    </dx-data-grid>`,
+  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+    <mep-cell-validation-edit-template
+      [extensionMethods]="extensionMethods"
+      [isGroupingApplied]="isGroupingApplied"
+    ></mep-cell-validation-edit-template>
+  </dx-data-grid>`,
 })
 class WrapperComponent {
   dataSource = [];
@@ -23,26 +25,18 @@ class WrapperComponent {
 @Component({ selector: 'svg-icon', template: '' })
 class SvgIconComponentStub {}
 
-@Directive({
-  selector: '[ngbTooltip]',
-})
-class MockNgbTooltip {
-  @Input() ngbTooltip;
-}
-
 describe('CellValidationEditTemplateComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule],
+      imports: [TranslocoTestingModule, DxDataGridModule, DxTooltipModule],
       declarations: [
         CellValidationEditTemplateComponent,
         DxTemplateTestDoubleDirective,
         WrapperComponent,
         SvgIconComponentStub,
-        MockNgbTooltip,
         MockComponent(DxNumberBoxComponent),
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
@@ -83,8 +77,33 @@ describe('CellValidationEditTemplateComponent', () => {
       '#takeoffQuantityAnnotationIcon'
     ) as HTMLDivElement;
 
-    expect(annotationIcon.attributes.getNamedItem('tooltipclass').value).toContain('takeoff-quantity-floating-tooltip');
     expect(annotationIcon).toBeDefined();
+  }));
+
+  it('should display tooltip on the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationEditTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const takeoffQuantityAnnotationIconTooltip = fixture.debugElement.nativeElement.querySelector(
+      '#takeoffQuantityAnnotationIconTooltip'
+    ) as HTMLElement;
+
+    expect(takeoffQuantityAnnotationIconTooltip).toBeDefined();
   }));
 
   it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {

@@ -71,7 +71,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   @ViewChild('selectStandard', { static: true }) selectStandard: TemplateRef<any>;
   @ViewChild('pressureClasses') pressureClasses: PressureClassesComponent;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   standardsDataSource: UiStandard[];
   dialogParameters = undefined;
   importDialogParameters = undefined;
