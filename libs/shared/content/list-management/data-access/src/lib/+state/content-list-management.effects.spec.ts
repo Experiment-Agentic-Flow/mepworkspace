@@ -318,6 +318,57 @@ describe('ContentListManagementEffects', () => {
     });
   });
 
+  describe('listRenamed$', () => {
+    it('should dispatch an action to listRenamedSuccess after success renaming content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const listResponse = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      const contentListManagementServiceResponse = cold('a', { a: listResponse });
+      const serviceSpy = spyOn(serviceStub, 'renameList').and.returnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listRenamed({
+          listId: '1234',
+          newDescription: 'test',
+        }),
+      });
+
+      expect(subject.listRenamed$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.listRenamedSuccess({
+            listId: '1234',
+            newDescription: 'test',
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to listRenamedFailure when there has been error renaming content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      spyOn(serviceStub, 'renameList').and.returnValue(listResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listRenamed({
+          listId: '1234',
+          newDescription: 'test',
+        }),
+      });
+
+      expect(subject.listRenamed$).toBeObservable(hot('-a', { a: contentListManagementActions.listRenamedFailure() }));
+    });
+  });
+
   describe('listsReloaded$', () => {
     it('should dispatch an action to listsReloadedSuccess after successfully deleting a list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);

@@ -42,7 +42,8 @@
     "drawingsSelected": "{{ count }} drawings selected",
     "noErrors": "No errors",
     "error": "1 error",
-    "errors": "{{ count }} errors"
+    "errors": "{{ count }} errors",
+    "progressIndicator": "Detecting drawing names - {{ count }}%"
   },
   "selectSnapshot": {
     "toast":{

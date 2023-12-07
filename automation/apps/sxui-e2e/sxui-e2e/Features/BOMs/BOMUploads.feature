@@ -53,6 +53,26 @@ Basic CRUD for BOMs
     | ProjectOwner |
 
   @BOM
+  Scenario: Create Excel Estimate Template BOM
+    Given the <user> has logged in
+    When the user creates an Excel Estimate Template BOM
+    Then the Excel Estimate Template BOM is created
+
+  Examples:
+    | user         |
+    | ProjectOwner |
+
+  @BOM
+  Scenario: Create Excel Model Template BOM
+    Given the <user> has logged in
+    When the user creates an Excel Model Template BOM
+    Then the Excel Model Template BOM is created
+
+  Examples:
+    | user         |
+    | ProjectOwner |
+
+  @BOM
   Scenario: Create Sysque Fabrication BOM
     Given the <user> has logged in
     When the user creates an Sysque/Fabrication BOM

@@ -1,9 +1,8 @@
-import { Subscription, EMPTY, of } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, SimpleChange } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
-import { MockService } from 'ng-mocks';
 import { CivicAddressComponent } from './civic-address.component';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -525,23 +524,16 @@ describe('CivicAddress', () => {
 
   describe('Load Event', () => {
     it('should set civicAddress with the submitted address by event', () => {
-      type EventEmitterSubscription = (value: CivicAddress) => void;
-      spyOn(component.loadEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-        cb(mockAddress);
-        return { unsubscribe: () => {} } as Subscription;
+      const loadInformationsSpy = spyOn((component as any), 'loadInformations');
+      component.ngOnChanges({
+        loadedAddress: new SimpleChange(
+          undefined,
+          mockAddress,
+          true
+        )
       });
-
-      let result: CivicAddress;
-
-      component.loadEvent.subscribe(value => { result = value });
-      component.loadCiviAddressEvent();
-
-      expect(result).toBe(mockAddress);
-      component.loadEvent.subscribe(value => {
-        expect(value).toEqual(mockAddress);
-      });
-
-      expect(component.civicAddress).toBe(mockAddress);
+      expect(component.civicAddress).toEqual(mockAddress);
+      expect(loadInformationsSpy).toHaveBeenCalled();
     });
   });
 
