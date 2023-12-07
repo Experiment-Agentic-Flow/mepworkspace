@@ -28,10 +28,7 @@ export class TakeoffOrchestratorBroadcastEffects {
         tap(([action, _]) => {
           this.broadcastService.publish(
             TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed({
-              deleteErrorInformation: {
-                errorMessage: action.deleteErrorInformation.errorMessage.toString(),
-                annotationGroupId: action.deleteErrorInformation.annotationGroupId,
-              },
+              annotationGroupId: action.deleteErrorInformation.annotationGroupId,
             })
           );
         })
@@ -46,7 +43,7 @@ export class TakeoffOrchestratorBroadcastEffects {
         map((action) => {
           this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
           return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
-            groupId: action.deleteErrorInformation.annotationGroupId,
+            groupId: action.annotationGroupId,
           });
         })
       ),

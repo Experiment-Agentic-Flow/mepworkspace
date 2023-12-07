@@ -1,11 +1,11 @@
+import { Actions, ofType } from '@ngrx/effects';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
-import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +17,9 @@ export class SplitPrimaryDrawingFacade {
   );
   linkLineItemAnnotationCompleted$ = this.actions$.pipe(
     ofType(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted)
+  );
+  linkLineItemAnnotationFailed$ = this.actions$.pipe(
+    ofType(SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed)
   );
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {}

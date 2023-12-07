@@ -26,7 +26,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
-    private activeCanvasService: ActiveCanvasService,
+    private activeCanvasService: ActiveCanvasService
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -39,12 +39,16 @@ export class SplitPrimaryDrawingComponent implements OnInit {
         }
       });
 
-    this.onLinkChange();
+    this.prepareAnnotationLink();
 
-    this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {      
+    this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
       this.drawingSnackbarService.toggleAnnotationLink(false);
-      this.isSpinnerVisible.next(false);      
+      this.isSpinnerVisible.next(false);
+    });
+
+    this.primaryDrawingFacade.linkLineItemAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isSpinnerVisible.next(false);
     });
 
     this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
@@ -52,7 +56,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     });
   }
 
-  private onLinkChange() {
+  private prepareAnnotationLink() {
     this.primaryDrawingFacade.selectedLineItemToBeLinked$
       .pipe(
         takeUntilDestroyed(),
@@ -88,7 +92,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
 
   onAnnotationLinkBtnClicked() {
     this.isSpinnerVisible.next(true);
-    
+
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
     this.primaryDrawingFacade.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,

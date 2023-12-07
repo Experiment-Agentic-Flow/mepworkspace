@@ -29,3 +29,5 @@ export const linkLineItemAnnotation = createAction(
 export const linkLineItemAnnotationCompleted = createAction(
   '[Split Primary Drawing] Link LineItem Annotation Completed'
 );
+
+export const linkLineItemAnnotationFailed = createAction('[Split Primary Drawing] Link LineItem Annotation Failed');

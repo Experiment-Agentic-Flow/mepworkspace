@@ -75,8 +75,7 @@ export const takeoffOrchestratorReducer = createReducer(
     deleteTakeoffInformation: action.deleteInformation,
   })),
   on(
-    TakeoffOrchestratorActions.deleteTakeoffFailed,
-    TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed,
+    TakeoffOrchestratorActions.deleteTakeoffFailed,   
     (state, action) => ({
       ...state,
       deleteErrorInformation: action.deleteErrorInformation,
