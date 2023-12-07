@@ -14,6 +14,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { AppComponent } from './app.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AppComponent', () => {
   const navigationFacadeStub = {
@@ -25,7 +26,6 @@ describe('AppComponent', () => {
     applicationSettings$: of(<CompanySettings>{}),
   };
 
-  let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let router: Router;
 
@@ -65,11 +65,16 @@ describe('AppComponent', () => {
         },
       ],
     }).compileComponents();
+    TestBed.overrideComponent(AppComponent, {
+      set: {
+        imports: [],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
     fixture.detectChanges();
     router = TestBed.inject(Router);
     router.initialNavigation();

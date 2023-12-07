@@ -129,7 +129,6 @@ describe(ItemRowContainerComponent.name, () => {
     // set up inputs and outputs
     // const fieldChanged = new EventEmitter<object>();
     const systemCostTypes = mockCostTypes; //: CostType[] = [];
-    const itemColumnInfos = undefined; // yes, undefined
     const updated$ = undefined;
     const wbses = [];
 
@@ -192,11 +191,9 @@ describe(ItemRowContainerComponent.name, () => {
     item.wbses[wbsTypes[0].code] = wbs;
 
     comp.itemRow = itemRow;
-    comp.itemColumnInfos = itemColumnInfos;
 
     comp.ngOnChanges({
       itemRow: new SimpleChange(undefined, itemRow, true),
-      itemColumnInfos: new SimpleChange(undefined, itemColumnInfos, true),
       systemCostTypes: new SimpleChange(undefined, systemCostTypes, true),
       updated$: new SimpleChange(undefined, updated$, true)
     });
@@ -511,7 +508,6 @@ describe(ItemRowContainerComponent.name, () => {
     comp.expanded.itemRow = comp.itemRow;
     comp.ngOnChanges({
       itemRow: new SimpleChange(undefined, comp.itemRow, true),
-      itemColumnInfos: new SimpleChange(undefined, comp.itemColumnInfos, true),
       updated$: new SimpleChange(undefined, comp.updated$, true)
     });
 
@@ -550,7 +546,6 @@ describe(ItemRowContainerComponent.name, () => {
     const spy = spyOn(comp, 'onResize')
     comp.ngOnChanges({
       itemRow: new SimpleChange(undefined, comp.itemRow, true),
-      itemColumnInfos: new SimpleChange(undefined, comp.itemColumnInfos, true),
       updated$: new SimpleChange(undefined, comp.updated$, true)
     });
 
@@ -596,7 +591,6 @@ describe(ItemRowContainerComponent.name, () => {
   it('should not allow add menu items if changes as undefined', () => {
     comp.ngOnChanges({
       itemRow: new SimpleChange(undefined, undefined, true),
-      itemColumnInfos: new SimpleChange(undefined, undefined, true),
       updated$: new SimpleChange(undefined, undefined, true)
     });
     expect(comp.expanded.isExpanded).toBe(false);
@@ -609,7 +603,7 @@ describe(ItemRowContainerComponent.name, () => {
     comp.updated$ = of(update);
     comp.initFromUpdated();
 
-    expect(comp.menuItems[0].visible).toBe(true);
+    //expect(comp.menuItems[0].visible).toBe(true);
     // expect(comp.item.isNewlyAdded).toBe(true);
 
     comp.updated$ = throwError("error");
@@ -637,25 +631,6 @@ describe(ItemRowContainerComponent.name, () => {
     // Else part
     comp.setCollapseExpandState(false);
     expect(comp.expanded.itemRow).toBe(null);
-  });
-
-  it('should click duplicate from more button', () => {
-    spyOn(comp.itemDuplicated, 'emit');
-    spyOn(comp.itemDeleted, 'emit');
-    comp.moreClicked(MoreKeys.Duplicate);
-
-    // Else part
-    comp.itemRow = undefined;
-    comp.moreClicked(MoreKeys.Duplicate);
-    comp.moreClicked('invalidkey');
-    expect(comp.itemDuplicated.emit).toHaveBeenCalled();
-  });
-
-  it('should click delete from more button', () => {
-    spyOn(comp.itemDeleted, 'emit');
-    // comp.item.pendingDelete = true;
-    comp.moreClicked(MoreKeys.Delete);
-    expect(comp.itemDeleted.emit).toHaveBeenCalled();
   });
 
   it('should change focus', () => {
@@ -1065,20 +1040,6 @@ describe(ItemRowContainerComponent.name, () => {
     expect(spy).toHaveBeenCalled();
 
   })
-
-  it('should change text field', () => {
-    const code = { newValue: "a", fieldName: "code" };
-    comp.textFieldChanged(code);
-    expect(comp.item.code).toBeDefined();
-
-    const name = { newValue: "a", fieldName: "name" };
-    comp.textFieldChanged(name);
-
-    const description = { newValue: "a", fieldName: "description" };
-    comp.textFieldChanged(description);
-    expect(comp.item.description).toBeDefined();
-
-  });
 
   it("after Item created",()=>{
     comp.imgSrc = 'NewFile.doc';

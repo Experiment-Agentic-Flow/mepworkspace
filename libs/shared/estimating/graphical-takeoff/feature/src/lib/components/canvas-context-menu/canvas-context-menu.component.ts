@@ -12,6 +12,7 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -142,8 +143,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         id: 'addPointMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),
         callback: () => {
+          const group = contextInfo.groups[0] as FabricLengthTakeoffAnnotation[];
           this.annotationAddPointProcessor.addPointToLineAndSave(
-            contextInfo.group,
+            group,
             contextInfo.selectedObject,
             contextInfo.canvasClickPoint
           );

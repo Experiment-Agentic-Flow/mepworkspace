@@ -22,10 +22,12 @@ describe('AnnotationPropertiesComponent', () => {
   let fixture: ComponentFixture<AnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
   beforeEach(async () => {
-    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade = MockService(AnnotationsFacade, {
+      annotationGroupType$: EMPTY,
+      isAnnotationDetailsPanelPinned$: of(true),
+      selectedAnnotationGroups$: of([]),
+    });
     spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.annotationGroupType$ = EMPTY;
-    annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
@@ -54,6 +56,18 @@ describe('AnnotationPropertiesComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+  });
+
+  describe('multipleGroupsSelected$', () => {
+    it('should only return true if 2 or more annotation groups are selected', () => {
+      annotationsFacade.selectedAnnotationGroups$ = hot('a--b-c---d', { a: [], b: [{}, {}], c: [{}], d: [{}, {}, {}] });
+
+      createComponent();
+
+      expect(component.multipleGroupsSelected$).toBeObservable(
+        hot('a--b-c---d', { a: false, b: true, c: false, d: true })
+      );
+    });
   });
 
   describe('isAnnotationPropertiesOpen', () => {

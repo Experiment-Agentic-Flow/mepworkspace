@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -17,8 +17,8 @@ import { EMPTY, Subject, of } from 'rxjs';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-services/state.service';
 import { FavoriteTakeoffSearchComponent } from './favorite-takeoff-search.component';
 
-describe('FavoriteTakeoffComponent', () => {
-  beforeEach(waitForAsync(() => {
+describe('FavoriteTakeoffSearchComponent', () => {
+  beforeEach(async() => {
     const stateServiceStub = MockService(TakeoffFavoritesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
       isFavoritesNewUXEnabled$: of(false),
@@ -30,7 +30,7 @@ describe('FavoriteTakeoffComponent', () => {
       takeoffFinished$: EMPTY
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         FavoriteTakeoffSearchComponent,
@@ -46,7 +46,7 @@ describe('FavoriteTakeoffComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
@@ -160,7 +160,7 @@ describe('FavoriteTakeoffComponent', () => {
         const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
         fixture.componentInstance.showLibraryItemPanel = true;
         fixture.detectChanges();
-        
+
         // Act
         takeoffFinishedSubject.next();
         fixture.detectChanges();
@@ -231,7 +231,7 @@ describe('FavoriteTakeoffComponent', () => {
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
           fixture.componentInstance.showAssemblyPanel = true;
           fixture.detectChanges();
-          
+
           // Act
           takeoffFinishedSubject.next();
           fixture.detectChanges();

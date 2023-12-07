@@ -10,6 +10,7 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -63,6 +64,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   constructor(
     private translation: TranslocoService,
+    private formulaEngineManager: FormulaEngineManager,
     private readonly unitRepository: UnitRepository
     ) {
 
@@ -89,13 +91,15 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   getFormulaForCalculator() {
     const formulaForCalculator = new Formula();
-    formulaForCalculator.id = this.assemblyMember.id;
-    formulaForCalculator.formulaDefinition = this.assemblyMember.formulaDefinition;
-    formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
-    formulaForCalculator.unit = this.assemblyMember.unit;
-    formulaForCalculator.variables = this.variables ? [...this.variables] : [];
-    
-    formulaForCalculator.name = this.testCalculationLabel;
+    if (this.assemblyMember) {
+      formulaForCalculator.id = this.assemblyMember.id;
+      formulaForCalculator.formulaDefinition = this.assemblyMember.formulaDefinition;
+      formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
+      formulaForCalculator.unit = this.assemblyMember.unit;
+      formulaForCalculator.variables = this.variables ? [...this.variables] : [];
+      
+      formulaForCalculator.name = this.testCalculationLabel;
+    }
     return formulaForCalculator;
   }
  
@@ -147,7 +151,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
         const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
         changes.unit = addEstimateTakeoffItem.unit ?? "";
         this.addItemFromDialog = true;
-        this.onFormulaChanged(changes, addEstimateTakeoffItem.id);
+        this.onFormulaDefinitionChanged(changes, addEstimateTakeoffItem.id);
       }
       this.itemAdd.emit(addEstimateTakeoffItem);
     }
@@ -179,7 +183,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   // the "changes" object passed in has an id and then any of its other propeties set or undefined.  The undefined
   // ones are not applied, but the set properties are applied.
-  onFormulaChanged(changes: FormulaDefinitionChanges, assemblyMemberItemId?: string) {
+  onFormulaDefinitionChanged(changes: FormulaDefinitionChanges, assemblyMemberItemId?: string) {
     if (this.assemblyMember && changes.id === this.assemblyMember.id) {
       if (changes.formulaDefinition !== undefined) {
         //this.assemblyMember.formulaDefinition = changes.formulaDefinition;
@@ -191,7 +195,38 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
         this.itemUnitTypesMisMatchCheck(changes, assemblyMemberItemId);
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<AssemblyMember>("unit"), value: changes.unit, isAddItem: this.addItemFromDialog });
       }
+
+      this.formulaForCalculator = this.getFormulaForCalculator();
+
+      this.doFormulaValidate(assemblyMemberItemId, changes.formulaDefinition);
     }
+  }
+
+  doFormulaValidate(id: string, formulaDefinition: string): void {
+    const formula = new Formula();
+    formula.id = id ?? this.assemblyMember.id;
+    formula.name = id ?? this.assemblyMember.id; // use id as name, we will not be reporting errors using the name
+    formula.unit = this.assemblyMember.unit;
+    formula.formulaDefinition = formulaDefinition ? formulaDefinition.trim() : "";
+    formula.variables = this.variables;
+
+    this.formulaEngineManager.validateFormula(formula).subscribe(result => {
+      let formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);     
+      formulaMetaData.isProcedure = result.isProcedure;
+      formulaMetaData.variablesUsed = result.variablesReferenced;
+      formulaMetaData.hasDefinitionError = result.errors?.length > 0;
+      formulaMetaData.errors = result.errors?.map(e => FormulaEngineManager.errorMessagesToString(e, this.translation));
+      if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError)
+        formulaMetaData = null;
+
+      const oldMetaData = this.assemblyMember.formulaMetaData;
+      const newMetaData = FormulaMetaData.forDto(formulaMetaData);
+      if (newMetaData != oldMetaData) {
+        this.assemblyMember.formulaMetaData = newMetaData;
+        this.formulaForCalculator = this.getFormulaForCalculator();    
+        this.fieldChanged.emit({ fieldName: FieldPath.nameof<AssemblyMember>("formulaMetaData"), value: newMetaData });
+      }
+    });
   }
 
   private itemUnitTypesMisMatchCheck(changes: FormulaDefinitionChanges, assemblyMemberItemId: string) {

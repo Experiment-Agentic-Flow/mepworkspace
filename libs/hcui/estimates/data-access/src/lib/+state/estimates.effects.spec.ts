@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
@@ -17,12 +17,12 @@ import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('HcuiEstimatesEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
 
   beforeEach(() => {
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
       },
     };
 
@@ -185,7 +185,37 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('duplicateEstimate$', () => {
-    it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
+    [
+      {
+        isNewProject: false,
+        projectInfo: { projectId: '11' },
+      },
+      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+    ].forEach((data) => {
+      it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
+        const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+        const subject = TestBed.inject(HcuiEstimatesEffects);
+        const estimateId = '112';
+        const estimate: Estimate = <any>{
+          id: 'estimateId',
+          name: 'estimateName',
+        };
+        const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
+        actions$ = hot('a', {
+          a: HcuiEstimateActions.duplicateEstimate({
+            estimateIdToCopyFrom: estimateId,
+            estimate: estimate,
+            isNewProject: data.isNewProject,
+            projectInfo: data.projectInfo,
+          }),
+        });
+
+        expect(subject.duplicateEstimate$).toBeObservable(cold(''));
+        expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, data.isNewProject, data.projectInfo);
+      });
+    });
+
+    it('should call estimate data service with no projectInfo and return EMPTY if the duplicate is successfully', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimateId = '112';
@@ -194,10 +224,12 @@ describe('HcuiEstimatesEffects', () => {
         name: 'estimateName',
       };
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateId, estimate: estimate }) });
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateId, estimate: estimate, isNewProject: false }),
+      });
 
       expect(subject.duplicateEstimate$).toBeObservable(cold(''));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, false, undefined);
     });
 
     it('should call estimate data service and return duplicateEstimateFailed in case of an error', () => {
@@ -210,22 +242,16 @@ describe('HcuiEstimatesEffects', () => {
         name: 'estimateName',
       };
 
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '112', estimate: estimate }) });
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '112', estimate: estimate, isNewProject: false }) });
 
       expect(subject.duplicateEstimate$).toBeObservable(
-        hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: errorMessage }) })
+        hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ duplicateEstimateInformation: { success: false, errorMessage: errorMessage } }) })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 
   it('should start hub and handle "DuplicateEstimateCompleted" event', () => {
-    const message = 'Estimate successfully duplicated';
-    const translocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate')
-      .withArgs('mepEstimates.estimates.duplicateSuccess')
-      .and.returnValue(message);
-
     const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
     copyJobOrchestratorConfig.copyJobSagaHubConfig = {
       hubName:'DuplicateHub',
@@ -235,7 +261,6 @@ describe('HcuiEstimatesEffects', () => {
     const estimate: Estimate = <any>{
       id: 'estimate-1'
     };
-
     const duplicateResult = { success: true, estimate: estimate};
     const hub = {
       on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
@@ -266,7 +291,52 @@ describe('HcuiEstimatesEffects', () => {
     expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
       hot('(ab|)', {
         a: HcuiEstimateActions.duplicateEstimateSuccess({
-          estimate: duplicateResult.estimate,
+          duplicateEstimateInformation: { success: true, estimate: duplicateResult.estimate }
+        }),
+        b: { type: 'fake-startSignalRHub', hub },
+      })
+    );
+  });
+
+  it('should start hub and handle "DuplicateEstimateFailed" event', () => {
+    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
+    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
+      hubName:'DuplicateHub',
+      url: 'http://copyJobOrchestrator.service'
+    }
+
+    const errorMessage: string = "duplicate estimate failed";
+    const duplicateResult = { success: true, errorMessage: errorMessage };
+    const hub = {
+      on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+        if (eventName === 'DuplicateEstimateFailed') {
+          return of(duplicateResult);
+        } else {
+          return EMPTY;
+        }
+      }),
+    };
+    spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      const result = callback({ hub });
+      return () => result;
+    }) as any);
+    spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      return {
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      };
+    }) as any);
+
+    actions$ = hot('a|', {
+      a: signalrHubUnstarted({ hubName:'DuplicateHub', url: 'http://copyJobOrchestrator.service' }),
+    });
+
+    const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+
+    expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
+      hot('(ab|)', {
+        a: HcuiEstimateActions.duplicateEstimateFailed({
+          duplicateEstimateInformation: { success: true, errorMessage: errorMessage }
         }),
         b: { type: 'fake-startSignalRHub', hub },
       })
@@ -310,5 +380,23 @@ describe('HcuiEstimatesEffects', () => {
         b: HcuiEstimateActions.copyjobOrchestratorDisconnected(),
       })
     );
+  });
+
+  it('should show the toaster on duplicateEstimateFailed', () => {
+    const message = 'Duplicate estimate failed';
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate')
+      .withArgs('mepEstimates.estimates.saveEstimateError')
+      .and.returnValue(message);
+
+    const toastServiceStub = TestBed.inject(ToastService);
+    const errorSpy = spyOn(toastServiceStub, 'error');
+
+    actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ duplicateEstimateInformation: { success: false } }) });
+
+    const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+
+    expect(hcuiEstimatesEffect.duplicateEstimateFailed$).toBeObservable(actions$);
+    expect(errorSpy).toHaveBeenCalledWith(message);
   });
 });

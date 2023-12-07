@@ -175,6 +175,21 @@ describe('TakeoffItemGridComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    component.mepGrid.dxGrid = <any>{
+      instance: {
+        columnOption: jasmine.createSpy('columnOption'),
+        beginUpdate: jasmine.createSpy('beginUpdate'),
+        endUpdate: jasmine.createSpy('endUpdate'),
+        refresh: jasmine.createSpy('refresh'),
+        on: jasmine.createSpy('on'),
+        state: jasmine.createSpy('state'),
+        getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+          { name: 'itemDescription', caption: 'Item Description' },
+          { name: 'itemType', caption: 'Item Type', groupIndex : 0 },
+        ]),
+      },
+      _setOption: jasmine.createSpy('_setOption'),
+    };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
 
     const expectedRequestOptions = {
@@ -228,6 +243,9 @@ describe('TakeoffItemGridComponent', () => {
           stateStoring: jasmine.objectContaining({
             type: 'custom',
             enabled: true,
+          }),
+          groupPanel: jasmine.objectContaining({
+            visible: true,
           }),
         })
       );
@@ -396,15 +414,7 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
 
     component.selectedRow = row1;
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        columnOption: jasmine.createSpy('columnOption'),
-        beginUpdate: jasmine.createSpy('beginUpdate'),
-        endUpdate: jasmine.createSpy('endUpdate'),
-        refresh: jasmine.createSpy('refresh'),
-      },
-    };
-
+   
     component.isGroupingApplied = false;
     component.setUpColumnsByRowsItemType();
 
@@ -463,14 +473,6 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
 
     component.selectedRow = row1;
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        columnOption: jasmine.createSpy('columnOption'),
-        beginUpdate: jasmine.createSpy('beginUpdate'),
-        endUpdate: jasmine.createSpy('endUpdate'),
-        refresh: jasmine.createSpy('refresh'),
-      },
-    };
     component.isGroupingApplied = true;
     component.setUpColumnsByRowsItemType();
 
@@ -486,7 +488,7 @@ describe('TakeoffItemGridComponent', () => {
       let spy = spyOn(component.addTakeoff, 'emit');
       let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
 
-      component.gridOptions.toolbarOptions.items[2].itemClicked({});
+      component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffButton').itemClicked({});
       expect(spy).toHaveBeenCalled();
       expect(selectedTakeoffIdSpy).toHaveBeenCalled();
     });
@@ -507,6 +509,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasAnnotation).toBeFalsy();
     expect(component.isGridLoaded).toBeTruthy();
+    expect(component.visibleColumnsList.length).toEqual(1);
   });
 
   it('should select the row item when the store is updated', () => {
@@ -547,6 +550,15 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+            { name: 'itemDescription', caption: 'Item Description' },
+            { name: 'itemType', caption: 'Item Type' },
+          ]),
+        },
+      };
+
       const optionChangedArgs = <any>{
         fullName: 'columns[13].filterValue',
         value: 100,
@@ -590,7 +602,7 @@ describe('TakeoffItemGridComponent', () => {
       takeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
       const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       fixture.detectChanges();
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.itemClicked(undefined);
       fixture.detectChanges();
       expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
@@ -602,7 +614,7 @@ describe('TakeoffItemGridComponent', () => {
       createComponent();
 
       let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
@@ -632,23 +644,13 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = true;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeFalsy();
     });
-  });
-
-  it('should update the group applied flag on onGroupingSelectionChanged', () => {
-    createComponent();
-    component.isGroupingApplied = false;
-    let spy = spyOn(component.onGroupingApplied, 'emit');
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-    expect(component.isGroupingApplied).toBeTruthy();
-    expect(spy).toHaveBeenCalledWith(['itemType']);
   });
 
   it('should delete annotation group when deleted takeoff item has annotation', () => {
@@ -974,6 +976,7 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
+      component.visibleColumnsList = [];
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
@@ -983,6 +986,7 @@ describe('TakeoffItemGridComponent', () => {
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
+      expect(component.visibleColumnsList.length).toEqual(1);
     });
 
     it('should show edited tag on sort order change', () => {
@@ -1002,38 +1006,62 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isGridEdited).toBeTruthy();
     });
 
-    it('should show edited tag on group index change', () => {
+    it('should show edited tag and update groupKeys on group index change', () => {
       createComponent();
       fixture.detectChanges();
 
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
+
+      const columnName = 'itemType'; 
+      const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
         fullName: 'columns[0].groupIndex',
         value: 100,
         previousValue: 10,
+        component: {
+          getController: jasmine.createSpy('getController').and.returnValue({
+            getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
+              name: columnName,
+            }),
+          }),
+        },
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
+      expect(component.groupKeys).toEqual([columnName]);
+      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith([columnName]);
     });
 
-    it("should show not edited tag if there isn't any change", () => {
+    it("should show not edited tag and update groupKeys if there isn't any change", () => {
       createComponent();
       fixture.detectChanges();
 
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
 
+      const columnName = 'itemType'; 
+      const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
         fullName: 'columns[0].groupIndex',
         value: null,
         previousValue: null,
+        component: {
+          getController: jasmine.createSpy('getController').and.returnValue({
+            getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
+              name: columnName,
+            }),
+          }),
+        },
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeFalsy();
+      expect(component.groupKeys).toEqual([columnName]);
+      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith([columnName]);
     });
   });
 
@@ -1059,5 +1087,45 @@ describe('TakeoffItemGridComponent', () => {
       groupInfo: ['itemType'],
     });
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should have group panel on toolbar items', () => {
+    createComponent();
+
+    expect(component.gridOptions.toolbarOptions.items.find(x => x.name === 'groupPanel')).toBeDefined();
+  });
+
+  it('should update groupKeys if group has been removed from the group panel', () => {
+    createComponent();
+
+    const columnName = 'itemType';
+    component.groupKeys = [columnName];
+    const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    let optionChangedArgs = <any>{
+      fullName: 'columns[0].groupIndex',
+      value: undefined,
+      previousValue: null,
+      component: {
+        getController: jasmine.createSpy('getController').and.returnValue({
+          getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
+            name: 'itemType',
+          }),
+        }),
+      },
+    };
+    mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+
+    expect(component.groupKeys).toEqual([]);
+    expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith(undefined);
+  });
+
+  describe('Column Options', () => {
+    it('should have column options on toolbar items', () => {
+      createComponent();
+
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+    });
   });
 });

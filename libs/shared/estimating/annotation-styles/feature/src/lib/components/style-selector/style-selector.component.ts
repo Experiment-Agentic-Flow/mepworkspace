@@ -30,7 +30,7 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   searchValue = '';
 
   private allStyles: Style[] = [];
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   @Input() selectedStyle: string;
   @Input() dropdownPosition: string = 'auto';

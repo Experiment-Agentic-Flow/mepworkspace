@@ -1,45 +1,45 @@
-import { Inject, Injectable, forwardRef } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map, mergeMap } from 'rxjs/operators';
+import { concatMap, map } from 'rxjs/operators';
 import {
+  GetFolderPath,
+  GetFolderPathSuccess,
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
   InitializeSystemInfo,
   InitializeSystemInfoSuccess,
   InitializeToolbeltAccordionGroups,
   InitializeToolbeltAccordionGroupsSuccess,
+  UpdateSystemInfo,
+  UpdateSystemInfoSuccess,
   getCategoryListAction,
   getCategoryListActionSuccess,
   getCurateSearchOptionsAction,
   getCurateSearchOptionsActionSuccess,
   searchForCurateSearchAction,
   searchForCurateSearchActionSuccess,
+  getFittingsListAction,
+  getFittingsListActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
+  InitializeRootPath,
+  InitializeRootPathSuccess,
+  UpdateRootPath,
 } from './toolbelt.actions';
 
-import {
-  BackendService,
-  BuildingDataApiService,
-  CurateSearchService,
-  DataInitializerService,
-} from '../../../../utils/src';
-import { from, of } from 'rxjs';
-import { Store } from '@ngrx/store';
+import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
+import { from } from 'rxjs';
 
 @Injectable()
 export class ToolbeltEffects {
   constructor(
     private readonly actions$: Actions,
-
     private dataInitializerService: DataInitializerService,
     private backendService: BackendService,
-    private curateSearchService: CurateSearchService,
-    @Inject(forwardRef(() => BuildingDataApiService)) private buildingDataApiService: BuildingDataApiService
+    private curateSearchService: CurateSearchService
   ) {}
-    private store: Store
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -55,10 +55,32 @@ export class ToolbeltEffects {
   InitializeSystemInfo$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeSystemInfo),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .InitializeSystemInfo()
           .pipe(map((data) => InitializeSystemInfoSuccess({ systemInfo: data })))
+      )
+    );
+  });
+
+  UpdateSystemInfo$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(UpdateSystemInfo),
+      concatMap(() =>
+        this.dataInitializerService
+          .UpdateSystemInfo()
+          .pipe(map((data) => UpdateSystemInfoSuccess({ systemInfo: data })))
+      )
+    );
+  });
+
+  GetFolderPath$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetFolderPath),
+      concatMap(() =>
+        this.dataInitializerService
+          .GetFolderPath()
+          .pipe(map((data) => GetFolderPathSuccess({ folderPath: data[0], statusCode: data[1] })))
       )
     );
   });
@@ -99,7 +121,7 @@ export class ToolbeltEffects {
   SendClosePopupAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(sendClosePopupAction),
-      concatMap((action) =>
+      concatMap(() =>
         this.backendService
           .sendClosePopupAction()
           .pipe(map((data) => data && sendClosePopupActionSuccess({ response: data })))
@@ -129,7 +151,7 @@ export class ToolbeltEffects {
   getCurateSearchOptionsAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(getCurateSearchOptionsAction),
-      concatMap((action) =>
+      concatMap(() =>
         this.curateSearchService
           .getCurateSearchOption()
           .pipe(map((data) => data && getCurateSearchOptionsActionSuccess({ response: data })))
@@ -137,6 +159,24 @@ export class ToolbeltEffects {
     );
   });
 
+  RootPath$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(InitializeRootPath),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeRootPath()
+          .pipe(map((data) => InitializeRootPathSuccess({ filePath: data })))
+      )
+    );
+  });
+  FittingsListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getFittingsListAction),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeFittingsList(action.systemName, action.category)
+          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
+      )
+    );
+  });
 }
-
-

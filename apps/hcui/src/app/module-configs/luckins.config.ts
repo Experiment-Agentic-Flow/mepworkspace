@@ -4,5 +4,4 @@ import { LuckinsConfig } from '@hcworkspace/hcui/legacy/luckinsmodule';
 export const luckinsConfig: LuckinsConfig = {
   luckinsURI: environment.luckinsURI,
   luckinsURIv2: environment.luckinsURIv2,
-  pricingUpdateURI: environment.pricingUpdateURI,
 };

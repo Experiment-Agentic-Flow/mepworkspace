@@ -11,6 +11,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngn
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
+  SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
@@ -136,14 +137,6 @@ describe('BomListGridComponent', () => {
       customDialog: () => ({ afterClosed$: EMPTY })
     }
 
-    const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
-      createBomRequest: new BehaviorSubject<string>('aaaa'),
-      createBomSuccessSubject: new BehaviorSubject<string>(undefined),
-      createBomSuccess$: new Subject<string>().asObservable(),
-      createBomFailed$: new BehaviorSubject<string>('aaaa'),
-      bomResultReceivingSubject: new BehaviorSubject<boolean>(false)
-    });
-
     const stateServiceStub = MockService(StateService, {
       applicationName: 'app-name',
       isCreateOrdersFailure$: EMPTY,
@@ -173,7 +166,6 @@ describe('BomListGridComponent', () => {
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub }
       ],
     }).compileComponents();
@@ -282,10 +274,14 @@ describe('BomListGridComponent', () => {
     });
 
     it('should handle create new bom click from the toolbar', () => {
-      spyOn(component, 'onCreateNewBomClicked')
+      spyOn(component, 'onCreateNewBomClicked');
       createBomToolbarItem.itemClicked({});
 
       fixture.detectChanges();
+
+      createBomToolbarItem.hideItem$.subscribe((value) => {
+        expect(value).toBe(false);
+      });
 
       expect(component.onCreateNewBomClicked).toHaveBeenCalled();
     });
@@ -404,38 +400,6 @@ describe('BomListGridComponent', () => {
     });
   });
 
-  describe('SignalR events', () => {
-
-    it('should react to BOM create success', () => {
-      spyOn(component, 'closeDialog')
-      const signalR = TestBed.inject(CreateBomSignalRReceiverService);
-      signalR.createBomSuccessSubject = new BehaviorSubject<string>(undefined)
-      signalR.createBomSuccess$ = signalR.createBomSuccessSubject.asObservable()
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      component.onCreateNewBomClicked();
-
-      signalR.createBomSuccessSubject.next("7f882a5c-dc14-4248-b85d-059a9dec1b7c")
-
-      expect(component.closeDialog).toHaveBeenCalled();
-    });
-
-    it('should react to BOM create failure', () => {
-      spyOn(component, 'closeDialog')
-      createBomToolbarItem.itemClicked({});
-      const signalR = TestBed.inject(CreateBomSignalRReceiverService);
-      signalR.createBomFailedSubject = new BehaviorSubject<string>(undefined)
-      signalR.createBomFailed$ = signalR.createBomFailedSubject.asObservable()
-
-      fixture.detectChanges();
-      signalR.createBomFailed$ = of('12345');
-
-      expect(component.closeDialog).toHaveBeenCalledTimes(0);
-    });
-
-  });
-
   it('should call closeAll on ngOnDestroy so all open dialogs are closed when paging changes', () => {
     const dialogService = TestBed.inject(DialogService);
 
@@ -534,7 +498,7 @@ describe('BomListGridComponent', () => {
           toastService.success = jasmine.createSpy('success');
       const toolBarDeleteButtonDisabledSpy = spyOn(component.toolbarDeleteItemDisabled$, 'next')
       component.ngOnInit();
-      isDeleteBomSuccessSubject.next()
+      isDeleteBomSuccessSubject.next(SxuiProjectsActions.deleteBomSuccess);
       tick()
       expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
       expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
@@ -550,7 +514,7 @@ describe('BomListGridComponent', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
       component.ngOnInit();
-      isDeleteBomFailureSubject.next()
+      isDeleteBomFailureSubject.next(SxuiProjectsActions.deleteBomFailure);
       tick()
       expect(toastService.error).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMFailed`);
     }));

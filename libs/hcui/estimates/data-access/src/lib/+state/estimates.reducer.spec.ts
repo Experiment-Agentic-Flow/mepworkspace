@@ -141,7 +141,7 @@ describe('HcuiEstimatesReducer', () => {
       isSpinnerVisible: false,
     };
 
-    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '' , estimate: <any>{ id: 'test' }}));
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: '' , estimate: <any>{ id: 'test' }, isNewProject: false }));
 
     expect(result.duplicateEstimateInformation).toBeUndefined();
     expect(result.isSpinnerVisible).toEqual(true);
@@ -149,20 +149,25 @@ describe('HcuiEstimatesReducer', () => {
 
   it('should set duplicateEstimateInformation with success on true and the estimate, set selectedId and stop the spinner on duplicateEstimateSuccess', () => {
     const initialState = {
-      estimateList: [{ id: 'test', projectId: 'project-id'}],
-      selectedId:"",
+      loadedEstimates: [{ id: 'test', projectId: 'project-id' }],
+      selectedId: '',
       isSpinnerVisible: true,
       duplicateEstimateInformation: null,
     };
-    
+
     const estimate: Estimate = <any>{
       id: 'estimate-1'
     };
 
-    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateSuccess({ estimate: estimate }));
+    const result = reducer(
+      <any>initialState,
+      HcuiEstimateActions.duplicateEstimateSuccess({
+        duplicateEstimateInformation: { success: true, estimate: estimate }
+      })
+    );
 
     expect(result.duplicateEstimateInformation).toEqual({ success: true, estimate: estimate });
-    expect(result.estimateList).toContain(estimate);
+    expect(result.loadedEstimates).toContain(estimate);
     expect(result.selectedId).toEqual(estimate.id);
     expect(result.isSpinnerVisible).toEqual(false);
   });
@@ -173,7 +178,12 @@ describe('HcuiEstimatesReducer', () => {
       isSpinnerVisible: true,
     };
 
-    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: 'unknown' }));
+    const result = reducer(
+      <any>initialState,
+      HcuiEstimateActions.duplicateEstimateFailed({
+        duplicateEstimateInformation: { success: false, errorMessage: 'unknown' }
+      })
+    );
 
     expect(result.duplicateEstimateInformation).toEqual({ success: false, errorMessage: 'unknown' });
     expect(result.isSpinnerVisible).toEqual(false);

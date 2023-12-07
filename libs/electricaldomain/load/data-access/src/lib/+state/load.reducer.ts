@@ -39,8 +39,8 @@ const reducer = createReducer(
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.updateLoadOptions, (state) => {  
-    return ({      
+  on(LoadActions.updateLoadOptions, (state) => {
+    return ({
       ...state, loaded: false, error: null
     });
   }),
@@ -61,6 +61,8 @@ const reducer = createReducer(
   })),
   on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 
+  /* Region Load Type*/
+  
   on(LoadActions.setLoadType, (state, { loadType }) => ({
     ...state,
     loadEntity:
@@ -72,6 +74,39 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setLoadTypeId, (state, { Id }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, id: Id
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeIsDomesticLighting, (state, { isDomesticLighting }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, isDomesticLighting: isDomesticLighting
+        }
+      }
+    }
+  })),
+  /* End of Region Load Type*/
 
   on(LoadActions.setLoading, (state, { loading }) => ({
     ...state,
