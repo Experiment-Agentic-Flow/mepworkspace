@@ -19,14 +19,14 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
   resultsFilteringSupported = false;
   categorySearchLevel: 'leaf' | 'all' = 'all';
 
-  constructor(private contentListManagementService: ContentListManagementService, private listCategories: string[]) {}
+  constructor(private contentListManagementService: ContentListManagementService, private listCategories: string[], private sourceFilters: string[]) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     const leafCategoryFilter = searchParams.filters.pop();
     const listId = leafCategoryFilter.filterKey;
 
     return this.contentListManagementService
-      .loadListItems(listId)
+      .loadListItems(listId, this.sourceFilters)
       .pipe(map((items) => ({ data: [...items] } as SearchResults)));
   }
 

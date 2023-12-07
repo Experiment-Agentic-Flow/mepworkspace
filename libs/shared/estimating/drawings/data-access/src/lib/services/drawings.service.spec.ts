@@ -1,12 +1,17 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  DocumentToConvert,
+  Drawing,
+  DrawingOverlay,
+  SORT_DIRECTION,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { FileUploadResponse, PARENT_TYPE, STATUS, TYPE } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-import { DrawingsService, UploadDocument } from './drawings.service';
+import { DrawingsService } from './drawings.service';
 
 describe('DrawingService', () => {
   let drawingsDataAccessConfig: DrawingsDataAccessConfig;
@@ -282,9 +287,17 @@ describe('DrawingService', () => {
 
   describe('saveDocumentToConvert', () => {
     it('should PUT document to convert', (done) => {
+      const documentToConvert: DocumentToConvert = {
+        documentId: 'test-documentId',
+        estimateId: 'test-estimateId',
+        scaleId: NOT_SET_SCALE_ID,
+        connectFileId: 'connect-file-id',
+        runAutoDetection: false,
+      };
+
       const subject = TestBed.inject(DrawingsService);
-      subject.saveDocumentToConvert('test-documentId', 'test-estimateId', 'connect-file-id').subscribe((result) => {
-        expect(result).toEqual({ documentId: 'uploaded-test-documentId' } as UploadDocument);
+      subject.saveDocumentToConvert(documentToConvert).subscribe((result) => {
+        expect(result).toEqual(documentToConvert);
         done();
       });
 
@@ -293,13 +306,8 @@ describe('DrawingService', () => {
         url: 'http://service/drawings/document',
         method: 'PUT',
       });
-      expect(req.request.body).toEqual({
-        documentId: 'test-documentId',
-        estimateId: 'test-estimateId',
-        scaleId: NOT_SET_SCALE_ID,
-        connectFileId: 'connect-file-id',
-      });
-      req.flush({ documentId: 'uploaded-test-documentId' } as UploadDocument);
+      expect(req.request.body).toEqual(documentToConvert);
+      req.flush(documentToConvert);
     });
   });
 

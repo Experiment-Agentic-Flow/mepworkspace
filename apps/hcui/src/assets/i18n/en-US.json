@@ -571,6 +571,9 @@
     "failedToSaveAnnotations": "Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    },
+    "deleteTakeoff": {
+      "successDelete": "Successfully deleted"
     }
   },
   "graphicalTakeoff": {
@@ -616,7 +619,8 @@
     "LuckinsIGH": "IGH",
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Estimate Assemblies",
+    "CustomAssembly": "Custom Assembly",
+    "EstimateAssemblies": "Estimate Assemblies",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
     "EstimateAssembly": "Estimate Assembly"
@@ -1306,7 +1310,8 @@
     "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "attachments": "Document Manager",
-    "projects": "Projects"
+    "projects": "Projects",
+    "allEstimates": "All Estimates"
   },
   "linkedView": {
     "nextStepToast": {
