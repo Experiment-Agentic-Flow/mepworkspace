@@ -20,7 +20,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
     const stateServiceStub = {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
-      estimateWbsTrees$: of(),
+      estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable()
     };
@@ -39,8 +39,12 @@ describe('SummaryGridNaMechanicalConfig', () => {
   it('should provide currency to summary grid for NA Mechanical', () => {
     currencySymbolSubject.next('$m');
 
+    const stateService: StateService = TestBed.inject(StateService);
+    
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.userId$ = of('user-id-1');
+    
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
-
     expect(config.options.currencySymbol).toEqual('$m');
   });
 
@@ -84,6 +88,9 @@ describe('SummaryGridNaMechanicalConfig', () => {
       },
     ];
     stateService.estimateWbsTrees$ = of(wbsTreeList);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.userId$ = of('user-id-1');
+
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

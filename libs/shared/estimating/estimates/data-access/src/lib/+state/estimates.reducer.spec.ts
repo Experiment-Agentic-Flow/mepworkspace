@@ -6,7 +6,8 @@ import {
   SubJob,
   EstimateWithCustomerId,
   LaborUnits,
-} from '@hcworkspace/shared/estimating/estimates/model';
+  EstimateInfo,
+  } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -15,6 +16,7 @@ import { EstimatesState, initialState, reducer } from './estimates.reducer';
 describe('Estimates Reducer', () => {
   const getEstimatesId = (it) => it['id'];
   let createEstimates;
+  let createEstimatesInfo;
 
   beforeEach(() => {
     createEstimates = (
@@ -49,6 +51,44 @@ describe('Estimates Reducer', () => {
       isModelBased: isModelBased,
       projectId: undefined,
     });
+
+    createEstimatesInfo = (
+      id: string, //uniqueid
+      name: string
+    ): EstimateInfo => ({
+      id,
+      name: name || `name-${id}`
+    });
+  });
+
+  describe('estimatesEffectsInit', () => {
+    it('should set missing properties to initial state, but not ones that already have values', () => {
+      const action = EstimateActions.estimatesEffectsInit();
+
+      const estimate = createEstimates(
+        'PRODUCT-AAA',
+        'name',
+        false,
+        MeasurementSystem.UsScale,
+        'estimateid',
+        'estimatorname',
+        new Date()
+      );
+
+      const oldState = {
+         ...initialState,
+         loadedEstimates: [
+          estimate
+        ]
+      };
+
+      delete oldState.allEstimatesInfo;
+
+      const newState = reducer(oldState, action);
+
+      expect(newState.allEstimatesInfo).toEqual([]);
+      expect(newState.loadedEstimates).toEqual([estimate]);
+    });
   });
 
   describe('valid Estimates actions ', () => {
@@ -75,10 +115,31 @@ describe('Estimates Reducer', () => {
       ];
       const action = EstimateActions.loadEstimatesSuccess({ estimates });
       const result: EstimatesState = reducer(initialState, action);
-      const selId: string = getEstimatesId(result.estimateList[1]);
+      const selId: string = getEstimatesId(result.loadedEstimates[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.estimateList.length).toBe(2);
+      expect(result.loadedEstimates.length).toBe(2);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('should return set the list of known EstimatesInfo', () => {
+      const estimates = [
+        createEstimatesInfo(
+          'PRODUCT-AAA',
+          'name'
+        ),
+        createEstimatesInfo(
+          'PRODUCT-BBB',
+          'name'
+        ),
+      ];
+
+      const action = EstimateActions.loadEstimatesInfoSuccess({ estimates });
+      const result: EstimatesState = reducer(initialState, action);
+      const selId: string = getEstimatesId(result.allEstimatesInfo[1]);
+
+      expect(result.loaded).toBe(true);
+      expect(result.allEstimatesInfo.length).toBe(2);
       expect(selId).toBe('PRODUCT-BBB');
     });
 
@@ -105,9 +166,9 @@ describe('Estimates Reducer', () => {
       ];
       const action = EstimateActions.updateEstimates({ updatedEstimates: estimates });
       const result: EstimatesState = reducer(initialState, action);
-      const selId: string = getEstimatesId(result.estimateList[1]);
+      const selId: string = getEstimatesId(result.loadedEstimates[1]);
 
-      expect(result.estimateList.length).toBe(2);
+      expect(result.loadedEstimates.length).toBe(2);
       expect(selId).toBe('PRODUCT-BBB');
     });
   });
@@ -137,7 +198,7 @@ describe('Estimates Reducer', () => {
     const action = EstimateActions.loadEstimatesSuccess({ estimates });
     const result: EstimatesState = reducer(initialState, action);
     expect(result.loaded).toBe(true);
-    expect(result.estimateList.length).toBe(2);
+    expect(result.loadedEstimates.length).toBe(2);
 
     const drawData = [
       { estimateId: 'PRODUCT-AAA', rotation: 0, thumbnailPath: 'a' },
@@ -147,8 +208,8 @@ describe('Estimates Reducer', () => {
 
     const nextResult = reducer(result, nextAction);
 
-    expect(nextResult.estimateList[0].firstDrawingThumbUri).toBe('a');
-    expect(nextResult.estimateList[1].firstDrawingThumbUri).toBe('b');
+    expect(nextResult.loadedEstimates[0].firstDrawingThumbUri).toBe('a');
+    expect(nextResult.loadedEstimates[1].firstDrawingThumbUri).toBe('b');
   });
   it('should not copy drawing data to estimate when  the estimate is not in the list', () => {
     const estimates = [
@@ -175,7 +236,7 @@ describe('Estimates Reducer', () => {
     const action = EstimateActions.loadEstimatesSuccess({ estimates });
     const result: EstimatesState = reducer(initialState, action);
     expect(result.loaded).toBe(true);
-    expect(result.estimateList.length).toBe(2);
+    expect(result.loadedEstimates.length).toBe(2);
 
     const drawData = [
       { estimateId: 'PRODUCT-AAA1', rotation: 0, thumbnailPath: 'a' },
@@ -185,8 +246,8 @@ describe('Estimates Reducer', () => {
 
     const nextResult = reducer(result, nextAction);
 
-    expect(nextResult.estimateList[0].firstDrawingThumbUri).not.toBe('a');
-    expect(nextResult.estimateList[1].firstDrawingThumbUri).not.toBe('b');
+    expect(nextResult.loadedEstimates[0].firstDrawingThumbUri).not.toBe('a');
+    expect(nextResult.loadedEstimates[1].firstDrawingThumbUri).not.toBe('b');
   });
 
   describe('SelectPhysicalDrawing', () => {
@@ -202,7 +263,7 @@ describe('Estimates Reducer', () => {
   describe('EstimateFirstDrawingLoaded', () => {
     it('should set the firstDrawingThumbUri on the correct estimate', () => {
       const state: EstimatesState = <any>{
-        estimateList: [{ id: 'estimate-1' }, { id: 'estimate-2' }, { id: 'estimate-3' }, { id: 'estimate-4' }],
+        loadedEstimates: [{ id: 'estimate-1' }, { id: 'estimate-2' }, { id: 'estimate-3' }, { id: 'estimate-4' }],
       };
 
       const result = reducer(
@@ -216,8 +277,8 @@ describe('Estimates Reducer', () => {
         })
       );
 
-      expect(result.estimateList.length).toBe(4);
-      expect(result.estimateList).toEqual(
+      expect(result.loadedEstimates.length).toBe(4);
+      expect(result.loadedEstimates).toEqual(
         jasmine.arrayContaining(<any[]>[
           { id: 'estimate-1' },
           { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
@@ -229,7 +290,7 @@ describe('Estimates Reducer', () => {
 
     it('should set the firstDrawingThumbUri to null if payload has thumbnailPath == null', () => {
       const state: EstimatesState = <any>{
-        estimateList: [
+        loadedEstimates: [
           { id: 'estimate-1' },
           { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
           { id: 'estimate-3' },
@@ -244,8 +305,8 @@ describe('Estimates Reducer', () => {
         })
       );
 
-      expect(result.estimateList.length).toBe(4);
-      expect(result.estimateList).toEqual(
+      expect(result.loadedEstimates.length).toBe(4);
+      expect(result.loadedEstimates).toEqual(
         jasmine.arrayContaining(<any[]>[
           { id: 'estimate-1' },
           { id: 'estimate-2', firstDrawingThumbUri: null, firstDrawingRotation: 0 },
@@ -268,7 +329,7 @@ describe('Estimates Reducer', () => {
   describe('LoadEstimateSuccess', () => {
     it('should replace the existing estimate', () => {
       const state = {
-        estimateList: [
+        loadedEstimates: [
           { id: 'estimate-id-1', name: 'existing-estimate-1' },
           { id: 'estimate-id-2', name: 'existing-estimate-2' },
         ],
@@ -288,7 +349,7 @@ describe('Estimates Reducer', () => {
         })
       );
 
-      expect(result.estimateList).toEqual(
+      expect(result.loadedEstimates).toEqual(
         jasmine.arrayContaining(<Estimate[]>[
           <any>{
             id: 'estimate-id-1',
@@ -319,7 +380,7 @@ describe('Estimates Reducer', () => {
 
   it('should set selectedEstimateLoaded to false on loadEstimate', () => {
     const state = {
-      estimateList: [
+      loadedEstimates: [
         { id: 'id1', name: 'estimate1' },
         { id: 'id2', name: 'estimate2' },
       ],
@@ -328,7 +389,7 @@ describe('Estimates Reducer', () => {
 
     const result = reducer(<any>state, EstimateActions.loadEstimate({ id: 'id1' }));
 
-    expect(result.estimateList).toEqual(
+    expect(result.loadedEstimates).toEqual(
       jasmine.arrayContaining(<Estimate[]>[
         { id: 'id1', name: 'estimate1' },
         { id: 'id2', name: 'estimate2' },
@@ -338,34 +399,9 @@ describe('Estimates Reducer', () => {
   });
 
   describe('on editEstimateSuccess', () => {
-    it('should update estimate and set isSpinnerVisible to false and isActionResultSuccessfull to true when updated estimate is not moved into another project', () => {
+    it('should remove estimate from the list if removeFromActiveEstimates is set to true and set isSpinnerVisible to false and isActionResultSuccessful to true', () => {
       const state = {
-        estimateList: [
-          { id: 'id1', name: 'estimate1' },
-          { id: 'id2', name: 'estimate2' },
-        ],
-      };
-
-      const updatedEstimate = createEstimates(
-        'id1',
-        'newEstimate',
-        false,
-        MeasurementSystem.UsScale,
-        'estimateid',
-        'estimatorname',
-        new Date()
-      );
-
-      const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
-
-      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
-      expect(result.isSpinnerVisible).toBeFalsy();
-      expect(result.isActionResultSuccessfull).toBeTruthy();
-    });
-
-    it('should remove estimate from the list and set isSpinnerVisible to false and isActionResultSuccessfull to true when updated estimate is moved into another project', () => {
-      const state = {
-        estimateList: [
+        loadedEstimates: [
           { id: 'id1', name: 'estimate1', projectId: 'project-id' },
           { id: 'id2', name: 'estimate2', projectId: 'project-id' },
         ],
@@ -382,17 +418,48 @@ describe('Estimates Reducer', () => {
       );
       updatedEstimate.projectId = 'new-project-id';
 
-      const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
+      const result = reducer(
+        <any>state,
+        EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, removeFromActiveEstimates: true })
+      );
 
-      expect(result.estimateList).not.toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
-      expect(result.estimateList.length).toEqual(1);
+      expect(result.loadedEstimates).not.toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
+      expect(result.loadedEstimates.length).toEqual(1);
       expect(result.isSpinnerVisible).toBeFalsy();
       expect(result.isActionResultSuccessfull).toBeTruthy();
     });
 
+    it('should not remove the estimate from the active estimates list if removeFromActiveEstimates is false', () => {
+      const state = {
+        loadedEstimates: [
+          { id: 'id1', name: 'estimate1', projectId: 'project-id' },
+          { id: 'id2', name: 'estimate2', projectId: 'project-id' },
+        ],
+      };
+
+      const updatedEstimate = createEstimates(
+        'id1',
+        'newEstimate',
+        false,
+        MeasurementSystem.UsScale,
+        'estimateid',
+        'estimatorname',
+        new Date()
+      );
+      updatedEstimate.projectId = 'new-project-id';
+
+      const result = reducer(
+        <any>state,
+        EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, removeFromActiveEstimates: false })
+      );
+
+      expect(result.loadedEstimates).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
+      expect(result.loadedEstimates.length).toEqual(2);
+    });
+
     it('should reset pending update for edited estimate', () => {
       const state = {
-        estimateList: [{ id: 'estimate-id', name: 'estimate1', projectId: 'project-id' }],
+        loadedEstimates: [{ id: 'estimate-id', name: 'estimate1', projectId: 'project-id' }],
         pendingUpdate: { estimateId: 'estimate-id' },
       } as EstimatesState;
 
@@ -406,7 +473,7 @@ describe('Estimates Reducer', () => {
 
     it('should NOT reset pending update for different edited estimate', () => {
       const state = {
-        estimateList: [{ id: 'estimate-id', name: 'estimate1', projectId: 'project-id' }],
+        loadedEstimates: [{ id: 'estimate-id', name: 'estimate1', projectId: 'project-id' }],
         pendingUpdate: { estimateId: 'not-estimate-id' },
       } as EstimatesState;
 
@@ -421,7 +488,7 @@ describe('Estimates Reducer', () => {
 
   it('should set selectedPhysicalDrawingId to null and isSpinnerVisible to false, isActionResultSuccessfull to true on createEstimateSuccess', () => {
     const state = {
-      estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
+      loadedEstimates: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
     };
 
     const estimate = createEstimates(
@@ -444,7 +511,7 @@ describe('Estimates Reducer', () => {
 
   it('should set selectedPhysicalDrawingId and selectedSubJob to null on selectEstimate', () => {
     const state = {
-      estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
+      loadedEstimates: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
     };
 
     const result = reducer(<any>state, EstimateActions.selectEstimate({ id: 'id1' }));
@@ -457,7 +524,7 @@ describe('Estimates Reducer', () => {
     it('should do nothing if next estimate is not set', () => {
       const state = {
         nextEstimate: null,
-        estimateList: [],
+        loadedEstimates: [],
         loaded: false,
         selectedEstimateLoaded: false,
         selectedId: null,
@@ -472,7 +539,7 @@ describe('Estimates Reducer', () => {
       const nextEstimate = { id: 'next-id' } as Estimate;
       const state = {
         nextEstimate,
-        estimateList: [],
+        loadedEstimates: [],
         loaded: false,
         selectedEstimateLoaded: false,
         selectedId: null,
@@ -480,7 +547,7 @@ describe('Estimates Reducer', () => {
 
       const result = reducer(state, EstimateActions.selectNextEstimate());
 
-      expect(result.estimateList).toEqual([nextEstimate]);
+      expect(result.loadedEstimates).toEqual([nextEstimate]);
 
       expect(result.nextEstimate).toBeFalsy();
       expect(result.loaded).toBe(true);
@@ -492,7 +559,7 @@ describe('Estimates Reducer', () => {
       const nextEstimate = { id: 'next-id', name: 'Next Name' } as Estimate;
       const state = {
         nextEstimate,
-        estimateList: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
+        loadedEstimates: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
         loaded: false,
         selectedEstimateLoaded: false,
         selectedId: null,
@@ -500,7 +567,7 @@ describe('Estimates Reducer', () => {
 
       const result = reducer(state, EstimateActions.selectNextEstimate());
 
-      expect(result.estimateList).toEqual([anotherEstimate, nextEstimate]);
+      expect(result.loadedEstimates).toEqual([anotherEstimate, nextEstimate]);
 
       expect(result.nextEstimate).toBeFalsy();
       expect(result.loaded).toBe(true);
@@ -516,7 +583,7 @@ describe('Estimates Reducer', () => {
       } as Estimate;
       const state = {
         nextEstimate,
-        estimateList: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
+        loadedEstimates: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
         loaded: false,
         selectedEstimateLoaded: false,
         selectedId: null,
@@ -543,7 +610,7 @@ describe('Estimates Reducer', () => {
       } as Estimate;
       const result = reducer(state, EstimateActions.selectNextEstimate());
 
-      expect(result.estimateList).toEqual([anotherEstimate, expectedNextEstimate]);
+      expect(result.loadedEstimates).toEqual([anotherEstimate, expectedNextEstimate]);
     });
 
     it('should apply pending update to next estimate and insert subJob', () => {
@@ -554,7 +621,7 @@ describe('Estimates Reducer', () => {
       } as Estimate;
       const state = {
         nextEstimate,
-        estimateList: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
+        loadedEstimates: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
         loaded: false,
         selectedEstimateLoaded: false,
         selectedId: null,
@@ -571,7 +638,7 @@ describe('Estimates Reducer', () => {
       } as Estimate;
       const result = reducer(state, EstimateActions.selectNextEstimate());
 
-      expect(result.estimateList).toEqual([anotherEstimate, expectedNextEstimate]);
+      expect(result.loadedEstimates).toEqual([anotherEstimate, expectedNextEstimate]);
     });
   });
 
@@ -585,9 +652,19 @@ describe('Estimates Reducer', () => {
     expect(result.estimateLaborChangeSaving).toBeFalsy();
   });
 
+  it('should set estimateLaborChangeSaving to false on loadEstimatesInfo', () => {
+    const state = {
+      estimateLaborChangeSaving: true,
+    };
+
+    const result = reducer(<any>state, EstimateActions.loadEstimatesInfo());
+
+    expect(result.estimateLaborChangeSaving).toBeFalsy();
+  });
+
   it('should set selectedId to null on deleteEstimateSuccess', () => {
     const state = {
-      estimateList: [
+      loadedEstimates: [
         { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour },
         { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour },
       ],

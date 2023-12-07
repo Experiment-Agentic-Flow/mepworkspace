@@ -1,6 +1,6 @@
-import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, INIT, createReducer, on, select } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
@@ -10,8 +10,7 @@ export interface ContentListManagementState {
   selectedList: ContentList;
   listsLoaded?: boolean;
   categories: string[];
-  items: ListItem[];
-  itemsLoaded?: boolean;
+  isSpinnerVisible: boolean;
 }
 
 export interface ContentListManagementPartialState {
@@ -23,8 +22,7 @@ export const initialState: ContentListManagementState = {
   selectedList: undefined,
   listsLoaded: false,
   categories: [],
-  items: [],
-  itemsLoaded: false,
+  isSpinnerVisible: false,
 };
 
 const contentListManagementReducer = createReducer(
@@ -35,18 +33,29 @@ const contentListManagementReducer = createReducer(
     lists: [],
     listsLoaded: false,
     selectedList: undefined,
-    items: [],
-    itemsLoaded: false,
+    isSpinnerVisible: true,
   })),
   on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
-    itemsLoaded: false,
+  })),
+  on(ContentListManagementActions.listsLoaded, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(ContentListManagementActions.listsLoadedSuccess, (state, action) => ({
     ...state,
     lists: [...state.lists, ...action.loadedLists],
     listsLoaded: true,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listsLoadedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listAdded, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(ContentListManagementActions.listAddedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.lists) as ContentList[];
@@ -60,20 +69,66 @@ const contentListManagementReducer = createReducer(
     return {
       ...state,
       lists: updatedLists,
+      isSpinnerVisible: false,
     };
   }),
-  on(ContentListManagementActions.listDeletedSuccess, (state, action) => ({
+  on(ContentListManagementActions.listAddedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listDeleted, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(ContentListManagementActions.listDeletedSuccess, (state) => ({
     ...state,
     selectedList: undefined,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listDeletedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listMoved, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(ContentListManagementActions.listMovedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listMovedDuplicateNameFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listRenamed, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(ContentListManagementActions.listRenamedSuccess, (state, action) => {
+    const updatedLists = cloneDeep(state.lists) as ContentList[];
+    const selectedList = updatedLists.find((list) => list.id === action.listId);
+    selectedList.description = action.newDescription;
+
+    return {
+      ...state,
+      lists: updatedLists,
+      selectedList: selectedList,
+      isSpinnerVisible: false,
+    };
+  }),
+  on(ContentListManagementActions.listRenamedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(ContentListManagementActions.listsReloadedSuccess, (state, action) => ({
     ...state,
     lists: action.loadedLists,
+    isSpinnerVisible: false,
   })),
-  on(ContentListManagementActions.itemsLoadedSuccess, (state, action) => ({
+  on(ContentListManagementActions.listsReloadedFailure, (state) => ({
     ...state,
-    items: action.loadedItems,
-    itemsLoaded: true,
+    isSpinnerVisible: false,
   }))
 );
 

@@ -1,23 +1,21 @@
-import { ContractorService } from './../../../../../data-access/src/lib/services/contractor.service';
-import { AfterContentChecked, Component, OnDestroy, OnInit } from '@angular/core';
+import { ContractorService, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  AssignPopupRequest,
   ContactResponseItem,
   Contractor,
   DistributorResponse,
-  Relationship,
+  Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable, Subject } from 'rxjs';
-import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { ChangeDetectorRef } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
   templateUrl: './contractors-list-grid.component.html',
-  styleUrls: ['./contractors-list-grid.component.scss'],
+  styleUrls: ['./contractors-list-grid.component.scss']
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
   isBusy = false;
@@ -33,13 +31,14 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   isUploadPopupVisible$: Observable<boolean>;
   isEditPopupVisible$: Observable<boolean>;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private manageContractorsFacade: ManageContractorsFacade,
     private contractorService: ContractorService,
     private cdref: ChangeDetectorRef
-  ) {}
+  ) {
+  }
 
   ngOnInit() {
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
@@ -53,14 +52,30 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
           contractorDetails.contractorDetails,
           this.distributorsBranches,
           this.relationships
-        ),
+        )
       ];
-
     });
   }
 
   ngAfterContentChecked() {
     this.cdref.detectChanges();
+  }
+
+  onUpdate(data): void {
+    const { updatedData, relationshipId } = data;
+
+    this.contractors = this.contractors.map((contractor: Contractor) => {
+
+      if (contractor.relationshipId === relationshipId) {
+        if (updatedData?.branch) {
+          updatedData.branch = this.distributorsBranches.find((branch) => branch?.id === updatedData?.branch)?.branchName;
+        }
+
+        contractor = { ...contractor, ...updatedData };
+      }
+
+      return contractor;
+    });
   }
 
   onCellClick = (e: CellClickEvent) => {
@@ -83,7 +98,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   onAssignPopUpClose() {
     const assignPopupRequest: AssignPopupRequest = {
       flag: false,
-      data: null,
+      data: null
     };
     this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
@@ -109,7 +124,10 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     }
   }
 
-  async loadRelationshipsByPage(pageNumber = 1): Promise<{ relationships: Relationship[]; totalPages: number }> {
+  async loadRelationshipsByPage(pageNumber = 1): Promise<{
+    relationships: Relationship[];
+    totalPages: number
+  }> {
     return new Promise((resolve) => {
       var distributorIds = [];
       this.distributorsBranches.forEach((distributor) => {
@@ -117,12 +135,12 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
       });
       this.manageContractorsFacade.loadAllRelationships(pageNumber, distributorIds, 100);
       this.manageContractorsFacade.getAllRelationships$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((response) => {
-        if (response !== null && response.items.length > 0) {
-          resolve({ relationships: response.items, totalPages: response.totalPages });
-        }
-      });
-    })
+        .subscribe((response) => {
+          if (response !== null && response.items.length > 0) {
+            resolve({ relationships: response.items, totalPages: response.totalPages });
+          }
+        });
+    });
   }
 
   ngOnDestroy(): void {
@@ -131,7 +149,10 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
 
   async loadDistributorBranchesByPage(
     pageNumber = 1
-  ): Promise<{ distributors: DistributorResponse[]; totalPages: number }> {
+  ): Promise<{
+    distributors: DistributorResponse[];
+    totalPages: number
+  }> {
     return new Promise((resolve) => {
       this.manageContractorsFacade.loadDistributorBranches(pageNumber);
       this.manageContractorsFacade.getDistributorBranches$
@@ -144,7 +165,9 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     });
   }
 
-  async loadContractorDetails(): Promise<{ contractorDetails: ContactResponseItem[] }> {
+  async loadContractorDetails(): Promise<{
+    contractorDetails: ContactResponseItem[]
+  }> {
     return new Promise((resolve) => {
       var contractorUserIds = [];
       this.relationships.forEach((element) => {

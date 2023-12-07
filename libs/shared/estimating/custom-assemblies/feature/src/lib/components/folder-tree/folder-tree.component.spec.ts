@@ -1,22 +1,35 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, ProviderScope } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
+import { FormsModule } from '@angular/forms';
+
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: true
+})
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+  @Input() mepSpinnerPosition;
+}
+@Directive({
+  selector: '[dxTemplate]',
+  standalone: true
+})
+class DxTemplateStubDirective {
+  @Input() dxTemplateOf: any;
+}
 
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
@@ -36,32 +49,52 @@ describe('FolderTreeComponent', () => {
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
 
+    const translocoServiceStub: TranslocoService = <any>{
+      selectTranslate(key: string, params: any, scope: ProviderScope) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en.'+ key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+
+      langChanges$: of(),
+    };
+
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
 
     TestBed.configureTestingModule({
-      declarations: [
+      imports: [
+        FormsModule,
+        TranslocoTestingModule,
         FolderTreeComponent,
-        MockComponent(MepToolbarComponent),
-        MockComponent(ManageFolderComponent),
-        MockDirective(SpinnerDirective),
       ],
-      imports: [HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
         },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: MepDialogService, useValue: mepDialogService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+    TestBed.overrideComponent(FolderTreeComponent, {
+      set: {
+        imports: [ 
+          DxTemplateStubDirective,
+          MepSpinnerDirectiveStub
+        ],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initializeComponent() {
@@ -535,12 +568,12 @@ describe('FolderTreeComponent', () => {
 
     it('should call translate for add tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('add'));
       initializeComponent();
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.addAssembliesFolder');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.addAssembliesFolder', jasmine.anything(), jasmine.anything());
     });
     [0, 1].forEach((value) => {
       it('should set disabledItem$ to true when folder selected', () => {
@@ -580,24 +613,24 @@ describe('FolderTreeComponent', () => {
         hasItems: true,
       };
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('delete'));
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should call translate for delete disabled tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('delete'));
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonDisabledTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should call translate for edit enabled tooltip text', () => {
@@ -609,24 +642,24 @@ describe('FolderTreeComponent', () => {
         hasItems: true,
       };
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('edit'));
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.editAssembliesFolderTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should call translate for edit disabled tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('select'));
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.selectAssembliesFolderToEditTooltip', jasmine.anything(), jasmine.anything());
     });
 
     it('should set isManageFolderPopUpVisible to true when create item clicked', () => {
@@ -664,10 +697,10 @@ describe('FolderTreeComponent', () => {
   describe('ngOnInit', () => {
     it('should call translate for no data text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('No Data'));
       initializeComponent();
 
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.noData');
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.noData', jasmine.anything(), jasmine.anything());
     });
 
     it(`should call loadFolders when selectedRootFolderId$ emits and no folders are loaded`, () => {
@@ -875,13 +908,13 @@ describe('FolderTreeComponent', () => {
       await fixture.whenStable();
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith({
-        message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
-        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
-        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
+        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
+        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
       } as MEPDialogOptions);
     });
   });

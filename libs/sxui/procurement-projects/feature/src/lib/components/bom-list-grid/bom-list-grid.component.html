@@ -1,4 +1,5 @@
-<div class="container-fluid h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid.bomName'"
+<div class="h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid.name'"
+  [ngClass]="{ 'container-fluid': tableBuffering }"
   [mepSpinner]="isLoading"
 	mepSpinnerPosition="centre"
   mepSpinnerSize="large">
@@ -6,3 +7,14 @@
     <mep-grid id="bomGrid" (selectedRowEvent)="onRowSelect($event)" [gridOptions]="gridOptions"></mep-grid>
   </div>
 </div>
+
+<ng-template #dividerLine>
+  <div class="vertical-line"></div>
+</ng-template>
+
+<ng-template #count>
+  <div class="count-container" *transloco="let t; read: 'procurementProjects'">
+    <span id="labelBoms" class="count-label">{{ t('boms') }}:</span>
+    <span id="totalBoms" class="count-value">{{ totalBoms }}</span>
+  </div>
+</ng-template>

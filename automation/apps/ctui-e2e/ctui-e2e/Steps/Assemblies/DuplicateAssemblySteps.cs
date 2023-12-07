@@ -1,6 +1,6 @@
-using ctui_e2e.Helpers;
-using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.Helpers;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -12,7 +12,7 @@ namespace ctui_e2e.Steps.Assemblies
     private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
 
     public DuplicateAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
@@ -30,7 +30,7 @@ namespace ctui_e2e.Steps.Assemblies
     [Then(@"the assembly is duplicated")]
     public void ThenTheAssemblyIsDuplicated()
     {
-      _assertHelper.AssertHelper_NoOfAssemblies(_assembliesData.noOfAssemblies);
+      _assertHelper.AssertHelper_NoOfAssemblies(_assemblyLibraryData.noOfAssemblies);
     }
   }
 }

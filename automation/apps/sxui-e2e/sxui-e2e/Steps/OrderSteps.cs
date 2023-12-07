@@ -31,10 +31,10 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
+    private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
-    private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
 
     public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
                       BOMDetailPage bomdetailPage, ProjectHelper projectHelper, PricingAssertHelper pricingAssertHelper,
@@ -47,9 +47,9 @@ namespace sxui_e2e.Steps
       _orderHelper = orderHelper;
       _pricingHelper = pricingHelper;
       _bomdetailPage = bomdetailPage;
-      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOM Data/BOMCreation.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOM Data/BOMResults.json"))[0];
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"))[0];
       _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
       _projectFields = _projectFieldsDataAll[0];
       _scenarioContext = scenarioContext;
@@ -69,8 +69,8 @@ namespace sxui_e2e.Steps
 
     [Then(@"BOM greater quantities are accurate")]
     public void ThenBOMGreaterQuantitiesAreAccurate()
-    {     
-      _bomdetailPage.MoveScrollbarToRight(xyCoords);     
+    {
+      _bomdetailPage.MoveScrollbarToRight(xyCoords);
       Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
       Assert.Equal(_bOMCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
@@ -81,7 +81,7 @@ namespace sxui_e2e.Steps
 
     [Then(@"BOM lesser quantities are accurate")]
     public void ThenBOMLesserQuantitiesAreAccurate()
-    {       
+    {
       _bomdetailPage.MoveScrollbarToRight(xyCoords);
       Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
       Assert.Equal(_bOMCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
@@ -166,16 +166,8 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title + " Project");     
+      CreateOrder(_scenarioContext.ScenarioInfo.Title + " Project");
     }
-
-    [When(@"the user saves and reopens order")]
-    public void WhenTheUserSavesAndReopensOrder()
-    {      
-      expectedOrder = _orderDetailPage.ReturnOrderNumber();
-      _orderHelper.SaveAndReopenOrder(expectedOrder);
-    }
-
 
     [When(@"the user deletes all items from the order")]
     public void WhenTheUserDeletesAlltemsFromTheOrder()
@@ -210,6 +202,13 @@ namespace sxui_e2e.Steps
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
       _orderHelper.EditOrder();
+      _orderHelper.SaveAndReopenOrder(expectedOrder);
+    }
+
+    [When(@"the user saves and reopens order")]
+    public void WhenTheUserSavesAndReopensOrder()
+    {
+      expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
 

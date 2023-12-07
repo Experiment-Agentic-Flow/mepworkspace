@@ -1,0 +1,27 @@
+<div class="cable-type-container" *ngIf="{typeId: cableTypeId$ | async , opt: cableTypeIdOpts$ | async} as cblType">
+    <label class="cable-type-label cable-type-label-text" style="flex: none;">Cable Type</label>
+    <div class="cable-type-input-and-button-container" *ngIf="cblType !== undefined && cblType.typeId !== undefined">
+        <!--*NgIf here can cause delays in loading CableType field-->
+        <div class="cable-type-input-and-button-frame">
+            <!-- <div class="cable-type-text-input modus-text-input">
+                <div class="input-container medium">
+                    <input class="cable-type-text-input-content" disabled="true" name="cableType" inputmode="text"
+                        value="{{getCableTypeIdText(cblType.typeId, cblType.opt)}}" />
+                </div>
+            </div> -->
+            <div class="cable-type-text-input"
+                style="flex-direction: row ;padding-top: 10px; padding-left: 10px; padding-right: 10px; background: aliceblue; width: 700px;">
+                <mat-select class=" cable-type-text-input-content mat-select-type dropdown-icon-24" [(ngModel)]="cblType.typeId"
+                    (selectionChange)="onUpdateCableType($event)">
+                    <mat-option class="cable-type-text-input-content mat-option-type"
+                        *ngFor="let item of cblType.opt!.id.availableOptions" [value]="item.value"
+                        [disabled]="!item.available">
+                        {{item.description}}
+                    </mat-option>
+
+                </mat-select>
+            </div>
+            <modus-button button-style="outline" color="primary" style="padding-bottom: 4px;">Change</modus-button>
+        </div>
+    </div>
+</div>

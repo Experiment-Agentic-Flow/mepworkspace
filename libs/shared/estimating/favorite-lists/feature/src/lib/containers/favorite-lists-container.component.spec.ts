@@ -1,34 +1,43 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
-import { EMPTY, Observable, Subject, of } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
+import { IndustryToolbarComponent } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { By } from '@angular/platform-browser';
+import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
   let fixture: ComponentFixture<FavoriteListsContainerComponent>;
-  let stateService: StateService;
-  let favoriteListsFacade: FavoriteListsFacade;
 
   beforeEach(waitForAsync(() => {
-    stateService = MockService(StateService, {
-      applicationSettings$: EMPTY,
+    const stateService = MockService(StateService, {
+      componentProviders$: of([]),
+      applicationSettings$: of({} as any),
       hvacFeatureEnabled$: of(false),
-      getProviders() : Observable<ContentSearchProviderConfig[]> {
+      getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
         return of([]);
-      }
+      },
     });
 
-    favoriteListsFacade = MockService(FavoriteListsFacade);
+    const favoriteListsFacade = MockService(FavoriteListsFacade);
     spyOnAllFunctions(favoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = new Subject<string>();
 
+    const favoriteItemsGridColumnDefinition = MockService(FavoriteItemsGridColumnDefinition, {
+      getColumns(): any {
+        return [{ caption: 'caption', dataField: 'dataField' }];
+      },
+    });
+
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [MockComponent(ContentListContainerComponent), MockComponent(IndustryToolbarComponent)],
       declarations: [FavoriteListsContainerComponent],
       providers: [
         {
@@ -38,6 +47,10 @@ describe('FavoriteListsContainerComponent', () => {
         {
           provide: FavoriteListsFacade,
           useValue: favoriteListsFacade,
+        },
+        {
+          provide: FavoriteItemsGridColumnDefinition,
+          useValue: favoriteItemsGridColumnDefinition,
         },
       ],
     }).compileComponents();
@@ -67,8 +80,8 @@ describe('FavoriteListsContainerComponent', () => {
       hvacFeatureEnabled: false,
       expectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
     },
-  ].forEach(({ hvacFeatureEnabled, expectedIndustries }) =>
-    it('should set availableIndustries and categories', () => {
+  ].forEach(({ hvacFeatureEnabled, expectedIndustries }) => {
+    it('should set the available industries for the toolbar', () => {
       const availableIndustries = [
         DiscriminatorIndustry.Electrical,
         DiscriminatorIndustry.Mechanical,
@@ -76,6 +89,7 @@ describe('FavoriteListsContainerComponent', () => {
       ] as DiscriminatorIndustry[];
       const applicationSettings = new ApplicationSettings();
       applicationSettings.selectedIndustries = availableIndustries;
+      const stateService = TestBed.inject(StateService);
       stateService.applicationSettings$ = of(applicationSettings);
       stateService.hvacFeatureEnabled$ = of(hvacFeatureEnabled);
 
@@ -83,37 +97,85 @@ describe('FavoriteListsContainerComponent', () => {
       favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
       initComponent();
 
-      expect(component.availableIndustries).toEqual(expectedIndustries);
+      const toolbar = fixture.debugElement
+        .query(By.directive(IndustryToolbarComponent))
+        .injector.get(IndustryToolbarComponent);
 
-      const expectedCategories = ['Favorites', 'Electrical'];
-      expect(component.categories).toEqual(expectedCategories);
-    })
-  );
+      expect(toolbar.industries).toEqual(expectedIndustries);
+    });
+  });
 
-  it('should set contentSearchProviderConfigs based on the active industry', () => {
-    const industries = [
+  it('should set the selected industry to the first available industry', () => { 
+    const availableIndustries = [
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
+      DiscriminatorIndustry.HVAC,
     ] as DiscriminatorIndustry[];
     const applicationSettings = new ApplicationSettings();
-    applicationSettings.selectedIndustries = industries;
+    applicationSettings.selectedIndustries = availableIndustries;
+    const stateService = TestBed.inject(StateService);
     stateService.applicationSettings$ = of(applicationSettings);
-    const expectedContentSearchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
-
-    spyOn(stateService, 'getProviders').and.returnValue(of(expectedContentSearchConfigs));
+    stateService.hvacFeatureEnabled$ = of(true);
 
     const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
     initComponent();
 
-    expect(component.contentSearchProviderConfigs).toEqual(expectedContentSearchConfigs);
+    expect(component.selectedIndustry).toEqual(availableIndustries[0]);
   });
 
-  it('should  update the activeIndustry with the selected industry', () => {
+  describe('Content list configuration', () => {
+    it('should configure the list catagories based on the currently active industry and the default category', () => {
+      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+      favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+
+      initComponent();
+
+      const contentListContainer = fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+
+      expect(contentListContainer.options.categories).toEqual(['Favorites', 'Electrical']);
+    });
+
+    it('should configure the add item options with search configurations for the active industry', () => {
+      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+      favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+
+      const stateService = TestBed.inject(StateService);
+      const expectedContentSearchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
+      spyOn(stateService, 'getSearchConfigs').withArgs('Electrical').and.returnValue(of(expectedContentSearchConfigs));
+
+      initComponent();
+
+      const contentListContainer = fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+
+      expect(contentListContainer.options.addListItemOptions).toEqual({
+        searchConfigs: expectedContentSearchConfigs,
+      });
+    });
+
+    it('should configure the column options with the columns from the grid column definition', () => {
+      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+      favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+
+      initComponent();
+
+      const contentListContainer = fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+
+      expect(contentListContainer.options.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
+    });
+  });
+
+  it('should update the activeIndustry with the selected industry', () => {
     const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
     initComponent();
 
-    component.industryTabChanged(DiscriminatorIndustry.Electrical);
+    component.onIndustryTabChanged(DiscriminatorIndustry.Electrical);
 
     expect(favoriteListsFacade.industrySelected).toHaveBeenCalledWith('Electrical');
   });

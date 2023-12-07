@@ -1,7 +1,7 @@
 import { PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -59,10 +59,25 @@ describe('StandardsComponent', () => {
       getAllShopStandards() { }
     };
 
+    const translocoServiceStub = MockService(TranslocoService, <any>{
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         { provide: ShopDcsService, useFactory: () => shopDcsService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
@@ -491,7 +506,7 @@ describe('StandardsComponent', () => {
 
       const expectedBreadcrumbs: Breadcrumb[] = [{
         id: 'landingPageBreadcrumb',
-        name: 'en.hvacStandards.navigation.landing',
+        name: 'hvacStandards.navigation.landing',
         path: '/'
       },
       {
@@ -501,7 +516,7 @@ describe('StandardsComponent', () => {
       },
       {
         id: 'projectStandardsBreadcrumb',
-        name: 'en.hvacStandards.navigation.projectStandards',
+        name: 'hvacStandards.navigation.projectStandards',
       }];
       component.breadcrumbs = [];
       component.defaultBreadcrumbs = [];
@@ -517,12 +532,12 @@ describe('StandardsComponent', () => {
 
       const expectedBreadcrumbs: Breadcrumb[] = [{
         id: 'landingPageBreadcrumb',
-        name: 'en.hvacStandards.navigation.landing',
+        name: 'hvacStandards.navigation.landing',
         path: '/'
       },
       {
         id: 'standardsPageBreadcrumb',
-        name: 'en.hvacStandards.navigation.standards',
+        name: 'hvacStandards.navigation.standards',
       }];
       component.breadcrumbs = [];
       component.defaultBreadcrumbs = [];

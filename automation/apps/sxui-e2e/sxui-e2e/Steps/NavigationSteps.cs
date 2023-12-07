@@ -17,10 +17,12 @@ namespace sxui_e2e.Steps
   [Binding]
   public class NavigationSteps
   {
+    private BOMListPage _bomListPage;
     private JobAnalysisFields _jobAnalysisFields;
     private JobAnalysisPage _jobAnalysisPage;
     private ManageContractorsFields _manageContractorsFields;
     private ManageContractorsPage _manageContractorsPage;
+    private MyBOMFields _myBOMFields;
     private MyQuoteOrderSummaryFields _myQuoteOrderSummaryFields;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private MySuppliersFields _mySuppliersFields;
@@ -40,11 +42,12 @@ namespace sxui_e2e.Steps
     private Spinners _spinners;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public NavigationSteps(MyQuotesOrdersPage myOrdersPage, NavigationPanelPage navigationPanelPage, JobAnalysisPage jobAnalysisPage,
+    public NavigationSteps(BOMListPage bomListPage, MyQuotesOrdersPage myOrdersPage, NavigationPanelPage navigationPanelPage, JobAnalysisPage jobAnalysisPage,
                           ProjectHelper projectHelper, ManageContractorsPage manageContractorsPage, ProjectsPage projectsPage,
                           SearchPage searchPage, Spinners spinners, QuotesOrdersPage quotesOrdersPage, PriceFileProcessingPage priceFileProcessingPage,
                           MyQuotesOrdersPage myQuotesOrdersPage, MySuppliersPage mySuppliersPage, SettingsPage settingsPage)
     {
+      _bomListPage = bomListPage;
       _searchPage = searchPage;
       _navigationPanelPage = navigationPanelPage;
       _spinners = spinners;
@@ -55,13 +58,14 @@ namespace sxui_e2e.Steps
       _jobAnalysisPage = jobAnalysisPage;
       _projectsSummaryFields = JsonConvert.DeserializeObject<List<ProjectsSummaryFields>>(File.ReadAllText(@"TestData/ProjectsSummaryData.json"))[0];
       _myQuoteOrderSummaryFields = JsonConvert.DeserializeObject<List<MyQuoteOrderSummaryFields>>(File.ReadAllText(@"TestData/MyQuoteOrderSummaryData.json"))[0];
-      _searchFields = JsonConvert.DeserializeObject<List<SearchFields>>(File.ReadAllText(@"TestData/Search Data/SearchData.json"))[0];
-      _settingsFields = JsonConvert.DeserializeObject<List<SettingsFields>>(File.ReadAllText(@"TestData/Settings Data/SettingsData.json"))[0];
-      _manageContractorsFields = JsonConvert.DeserializeObject<List<ManageContractorsFields>>(File.ReadAllText(@"TestData/Manage Contractors Data/ManageContractorsData.json"))[0];
-      _jobAnalysisFields = JsonConvert.DeserializeObject<List<JobAnalysisFields>>(File.ReadAllText(@"TestData/Job Analysis Data/JobAnalysisData.json"))[0];
-      _quotesOrdersFields = JsonConvert.DeserializeObject<List<QuotesOrdersFields>>(File.ReadAllText(@"TestData/Quotes Orders Data/QuotesOrdersData.json"))[0];
-      _priceFileProcessingFields = JsonConvert.DeserializeObject<List<PriceFileProcessingFields>>(File.ReadAllText(@"TestData/Price File Processing Data/PriceFileProcessingData.json"))[0];
-      _mySuppliersFields = JsonConvert.DeserializeObject<List<MySuppliersFields>>(File.ReadAllText(@"TestData/My Suppliers Data/MySuppliersData.json"))[0];
+      _searchFields = JsonConvert.DeserializeObject<List<SearchFields>>(File.ReadAllText(@"TestData/SearchData/SearchData.json"))[0];
+      _settingsFields = JsonConvert.DeserializeObject<List<SettingsFields>>(File.ReadAllText(@"TestData/SettingsData/SettingsData.json"))[0];
+      _manageContractorsFields = JsonConvert.DeserializeObject<List<ManageContractorsFields>>(File.ReadAllText(@"TestData/ManageContractorsData/ManageContractorsData.json"))[0];
+      _jobAnalysisFields = JsonConvert.DeserializeObject<List<JobAnalysisFields>>(File.ReadAllText(@"TestData/JobAnalysisData/JobAnalysisData.json"))[0];
+      _quotesOrdersFields = JsonConvert.DeserializeObject<List<QuotesOrdersFields>>(File.ReadAllText(@"TestData/QuotesOrdersData/QuotesOrdersData.json"))[0];
+      _priceFileProcessingFields = JsonConvert.DeserializeObject<List<PriceFileProcessingFields>>(File.ReadAllText(@"TestData/PriceFileProcessingData/PriceFileProcessingData.json"))[0];
+      _myBOMFields = JsonConvert.DeserializeObject<List<MyBOMFields>>(File.ReadAllText(@"TestData/BOMData/MyBOMData.json"))[0];
+      _mySuppliersFields = JsonConvert.DeserializeObject<List<MySuppliersFields>>(File.ReadAllText(@"TestData/MySuppliersData/MySuppliersData.json"))[0];
       _quotesOrdersPage = quotesOrdersPage;
       _priceFileProcessingPage = priceFileProcessingPage;
       _myQuotesOrdersPage = myQuotesOrdersPage;
@@ -104,6 +108,18 @@ namespace sxui_e2e.Steps
       Assert.Equal(_manageContractorsFields.PriceColumnHeader, _manageContractorsPage.ReturnPriceColumnHeader());
       Assert.Equal(_manageContractorsFields.SupplierAddressHeader, _manageContractorsPage.ReturnSupplierAddressHeader());
       Assert.Equal(_manageContractorsFields.SupplierGroupHeader, _manageContractorsPage.ReturnSupplierGroupHeader());
+    }
+
+    [Then(@"the My BOMs page is displayed")]
+    public void ThenTheMyBOMsPageIsDisplayed()
+    {
+      Assert.Equal(_myBOMFields.NameHeader, _bomListPage.ReturnNameHeader());
+      Assert.Equal(_myBOMFields.DescriptionHeader, _bomListPage.ReturnDescriptionHeader());
+      Assert.Equal(_myBOMFields.SourceTypeHeader, _bomListPage.ReturnSourceTypeHeader());
+      Assert.Equal(_myBOMFields.ProjectNameHeader, _bomListPage.ReturnProjectNameHeader());
+      Assert.Equal(_myBOMFields.DateCreatedHeader, _bomListPage.ReturnDateCreatedHeader());
+      Assert.Equal(_myBOMFields.CreatedByHeader, _bomListPage.ReturnCreatedByHeader());
+      Assert.Equal(_myBOMFields.DateLastUpdatedHeader, _bomListPage.ReturnDateLastUpdatedHeader());
     }
 
     [Then(@"the My Quotes and Orders Summary page is displayed")]
@@ -207,6 +223,14 @@ namespace sxui_e2e.Steps
     {
       _projectsPage.IsProjectsPageVisible();
       _navigationPanelPage.ClickManageContractorsLink();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    [When(@"the user clicks the My BOMs link")]
+    public void WhenTheUserClicksTheMyBoMsLink()
+    {
+      _projectsPage.IsProjectsPageVisible();
+      _navigationPanelPage.ClickMyBOMsLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 

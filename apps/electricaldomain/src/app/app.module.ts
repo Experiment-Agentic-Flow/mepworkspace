@@ -7,6 +7,7 @@ import { appRoutes } from './app.routes';
 import { supplyConfig } from './module-configs/supply-data-access.config';
 import { projectConfig } from './module-configs/controlpanel-data-access.config';
 import { cableConfig } from './module-configs/cable-data-access.config';
+import { loadConfig } from './module-configs/load-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
   ElectricalDomainAuthInterceptor
@@ -21,10 +22,15 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as env from '../environments/environment';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ElectricaldomainLoadDataAccessModule } from '@hcworkspace/electricaldomain/load/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, RedirectGuard],
   imports: [
      BrowserModule,
      BrowserAnimationsModule,
@@ -32,6 +38,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
      ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
      ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
      ElectricaldomainCableDataAccessModule.forRoot(cableConfig),
+     ElectricaldomainLoadDataAccessModule.forRoot(loadConfig),
      StoreModule.forRoot(reducers, {
        metaReducers,
        runtimeChecks: {
@@ -41,12 +48,15 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
          strictActionSerializability: false,
        },
      }),
-     EffectsModule.forRoot([OrchestrationEffects]),
+     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
      StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
      !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+
+     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     ],
   providers: [
-       {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true }
+       {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
+       RedirectGuard
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

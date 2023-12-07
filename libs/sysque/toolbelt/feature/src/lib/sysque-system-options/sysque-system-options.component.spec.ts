@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { SysqueSystemOptionsComponent } from './sysque-system-options.component';
+import { SysqueSystemOptionsComponent, SystemOptionsReturnCodes } from './sysque-system-options.component';
 import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
@@ -106,20 +106,6 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component.height).toBe(component.nonAlertHeight);
   });
 
-  it('should call hideAlert and closeWindow when selectedCategory is defined', () => {
-    // Arrange
-    component.selectedCategory = 'Test Category';
-    jest.spyOn(component, 'hideAlert');
-    jest.spyOn(component, 'closeWindow');
-
-    // Act
-    component.createSystem();
-
-    // Assert
-    expect(component.hideAlert).toHaveBeenCalled();
-    expect(component.closeWindow).toHaveBeenCalled();
-  });
-
   it('should call showAlertSelection when selectedCategory is undefined', () => {
     // Arrange
     component.selectedCategory = undefined;
@@ -130,5 +116,86 @@ describe('SysqueSystemOptionsComponent', () => {
 
     // Assert
     expect(component.showAlertSelection).toHaveBeenCalled();
+  });
+  
+  it('should call requestSystemOptions when selectedCategory is defined', () => {
+    // Arrange
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(component, 'requestSystemOptions');
+  
+    // Act
+    component.createSystem();
+  
+    // Assert
+    expect(component.requestSystemOptions).toHaveBeenCalled();
+  });
+  
+  it('should not call requestSystemOptions when selectedCategory is undefined', () => {
+    // Arrange
+    component.selectedCategory = undefined;
+    jest.spyOn(component, 'requestSystemOptions');
+  
+    // Act
+    component.createSystem();
+  
+    // Assert
+    expect(component.requestSystemOptions).not.toHaveBeenCalled();
+  });
+  
+  it('should call showAlertOnSystemExists when response is systemExists', () => {
+    // Arrange
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(component, 'showAlertOnSystemExists');
+    jest.spyOn(component, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.SystemExists);
+  
+    // Act
+    component.createSystem();
+  
+    // Assert
+    expect(component.showAlertOnSystemExists).toHaveBeenCalled();
+  });
+  
+  it('should call closeWindow when response is not null and not systemExists', () => {
+    // Arrange
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(component, 'closeWindow');
+    jest.spyOn(component, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.Success);
+  
+    // Act
+    component.createSystem();
+  
+    // Assert
+    expect(component.closeWindow).toHaveBeenCalled();
+  });
+
+  it('should call sendRequest with correct parameters when buttonLabel is "Create"', () => {
+    // Arrange
+    component.data.buttonLabel = 'Create';
+    component.systemName = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const expectedParams = ['OnCreateSystemDialogClick', ['Test System', 'Test Category']];
+    jest.spyOn(component.messageHandler, 'sendRequest');
+  
+    // Act
+    component.requestSystemOptions();
+  
+    // Assert
+    expect(component.messageHandler.sendRequest).toHaveBeenCalledWith(...expectedParams);
+  });
+  
+  it('should call sendRequest with correct parameters when buttonLabel is "Apply"', () => {
+    // Arrange
+    component.data.buttonLabel = 'Rename';
+    component.systemName = 'Test System';
+    component.oldSystemName = 'Old Test System';
+    component.selectedCategory = 'Test Category';
+    const expectedParams = ['OnRenameSystemDialogClick', ['Test System', 'Old Test System', 'Test Category']];
+    jest.spyOn(component.messageHandler, 'sendRequest');
+  
+    // Act
+    component.requestSystemOptions();
+  
+    // Assert
+    expect(component.messageHandler.sendRequest).toHaveBeenCalledWith(...expectedParams);
   });
 });

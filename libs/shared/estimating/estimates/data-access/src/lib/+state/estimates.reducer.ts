@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as EstimateActions from './estimates.actions';
@@ -7,7 +7,8 @@ import * as EstimateActions from './estimates.actions';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 export interface EstimatesState {
-  estimateList: Estimate[];
+  loadedEstimates: Estimate[];
+  allEstimatesInfo: EstimateInfo[];
   selectedId?: string;
   loaded: boolean;
   selectedEstimateLoaded: boolean;
@@ -32,7 +33,8 @@ export interface EstimatePartialState {
 }
 
 export const initialState: EstimatesState = {
-  estimateList: [],
+  loadedEstimates: [],
+  allEstimatesInfo: [],
   loaded: false,
   selectedId: null,
   selectedEstimateLoaded: false,
@@ -47,10 +49,29 @@ export const initialState: EstimatesState = {
 
 const estimatesReducer = createReducer(
   initialState,
+  on(EstimateActions.estimatesEffectsInit, (state) => {
+    state = { ...state };
+
+    // restore initial values for keys that are not already in state
+    // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
+    Object.keys(initialState).forEach((key) => {
+      if (!(key in state)) {
+        state[key] = initialState[key];
+      }
+    });
+
+    return state;
+  }),
   on(EstimateActions.loadEstimates, (state) => ({ ...state, loaded: false, estimateLaborChangeSaving: false })),
   on(EstimateActions.loadEstimatesSuccess, (state, action) => ({
     ...state,
-    estimateList: action.estimates,
+    loadedEstimates: action.estimates,
+    loaded: true,
+  })),
+  on(EstimateActions.loadEstimatesInfo, (state) => ({ ...state, loaded: false, estimateLaborChangeSaving: false })),
+  on(EstimateActions.loadEstimatesInfoSuccess, (state, action) => ({
+    ...state,
+    allEstimatesInfo: action.estimates.map((estimate) => ({ id: estimate.id, name: estimate.name })),
     loaded: true,
   })),
   on(EstimateActions.loadEstimate, (state, action) => ({
@@ -58,39 +79,39 @@ const estimatesReducer = createReducer(
     selectedEstimateLoaded: false,
   })),
   on(EstimateActions.loadEstimateSuccess, (state, action) => {
-    const index = state.estimateList.findIndex((estimate) => estimate.id === action.estimate.id);
-    const estimateList = [...state.estimateList];
-    estimateList.splice(index, 1, action.estimate);
+    const index = state.loadedEstimates.findIndex((estimate) => estimate.id === action.estimate.id);
+    const loadedEstimates = [...state.loadedEstimates];
+    loadedEstimates.splice(index, 1, action.estimate);
 
     return {
       ...state,
-      estimateList: [...estimateList],
+      loadedEstimates: [...loadedEstimates],
       selectedEstimateLoaded: true,
     };
   }),
-  on(EstimateActions.updateEstimates, (state, action) => ({ ...state, estimateList: action.updatedEstimates })),
+  on(EstimateActions.updateEstimates, (state, action) => ({ ...state, loadedEstimates: action.updatedEstimates })),
   on(EstimateActions.loadEstimateFirstDrawingSuccess, (state, action) => {
-    const index = state.estimateList.findIndex((estimate: Estimate) => estimate.id === action.drawing.estimateId);
-    const estimateList = [...state.estimateList];
-    estimateList[index] = {
-      ...estimateList[index],
+    const index = state.loadedEstimates.findIndex((estimate: Estimate) => estimate.id === action.drawing.estimateId);
+    const loadedEstimates = [...state.loadedEstimates];
+    loadedEstimates[index] = {
+      ...loadedEstimates[index],
       firstDrawingThumbUri: action.drawing.thumbnailPath,
       firstDrawingRotation: action.drawing.rotation,
     };
 
-    return { ...state, estimateList };
+    return { ...state, loadedEstimates };
   }),
   on(EstimateActions.loadThumbNailsSuccess, (state, action) => {
-    const estimateList = cloneDeep(state.estimateList);
+    const loadedEstimates = cloneDeep(state.loadedEstimates);
     action.drawingViews.forEach((a) => {
-      const target = estimateList.find((p) => p.id === a.estimateId);
+      const target = loadedEstimates.find((p) => p.id === a.estimateId);
       if (target) {
         target.firstDrawingThumbUri = a.thumbnailPath;
         target.firstDrawingRotation = a.rotation;
       }
     });
 
-    return { ...state, estimateList };
+    return { ...state, loadedEstimates };
   }),
   on(EstimateActions.createEstimate, (state) => ({
     ...state,
@@ -99,7 +120,7 @@ const estimatesReducer = createReducer(
   })),
   on(EstimateActions.createEstimateSuccess, (state, action) => ({
     ...state,
-    estimateList: [...state.estimateList, action.estimate],
+    loadedEstimates: [...state.loadedEstimates, action.estimate],
     selectedId: action.estimate.id,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
@@ -123,17 +144,17 @@ const estimatesReducer = createReducer(
 
     const estimate = applyPendingUpdate(state.nextEstimate, state.pendingUpdate);
 
-    const estimateList = [...state.estimateList];
-    const indexOfNext = estimateList.findIndex((x) => x.id === estimate.id);
+    const loadedEstimates = [...state.loadedEstimates];
+    const indexOfNext = loadedEstimates.findIndex((x) => x.id === estimate.id);
     if (indexOfNext < 0) {
-      estimateList.push(estimate);
+      loadedEstimates.push(estimate);
     } else {
-      estimateList[indexOfNext] = estimate;
+      loadedEstimates[indexOfNext] = estimate;
     }
 
     return {
       ...state,
-      estimateList,
+      loadedEstimates,
       loaded: true,
       selectedEstimateLoaded: true,
       nextEstimate: null,
@@ -142,14 +163,14 @@ const estimatesReducer = createReducer(
     };
   }),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
-    const index = state.estimateList.findIndex((estimate: Estimate) => estimate.id === action.id);
-    const oldEstimates = [...state.estimateList];
+    const index = state.loadedEstimates.findIndex((estimate: Estimate) => estimate.id === action.id);
+    const oldEstimates = [...state.loadedEstimates];
     oldEstimates.splice(index, 1);
 
     return {
       ...state,
       selectedId: null,
-      estimateList: oldEstimates,
+      loadedEstimates: oldEstimates,
     };
   }),
   on(EstimateActions.editEstimate, (state) => ({
@@ -159,25 +180,25 @@ const estimatesReducer = createReducer(
     isActionResultSuccessfull: false,
   })),
   on(EstimateActions.editEstimateSuccess, (state, action) => {
-    const targetEstimateIndex = state.estimateList.findIndex((x) => x.id === action.estimate.id);
-    const estimate = state.estimateList[targetEstimateIndex];
+    const targetEstimateIndex = state.loadedEstimates.findIndex((x) => x.id === action.estimate.id);
+    const estimate = state.loadedEstimates[targetEstimateIndex];
     const updatedEstimate = {
       ...estimate,
       ...action.estimate,
     };
 
-    const estimateList = [...state.estimateList];
-    if (estimate.projectId !== updatedEstimate.projectId) {
-      estimateList.splice(targetEstimateIndex, 1);
+    const loadedEstimates = [...state.loadedEstimates];
+    if (action.removeFromActiveEstimates) {
+      loadedEstimates.splice(targetEstimateIndex, 1);
     } else {
-      estimateList[targetEstimateIndex] = updatedEstimate;
+      loadedEstimates[targetEstimateIndex] = updatedEstimate;
     }
 
     const pendingUpdate = state.pendingUpdate?.estimateId === action.estimate.id ? null : state.pendingUpdate;
 
     return {
       ...state,
-      estimateList,
+      loadedEstimates,
       isSpinnerVisible: false,
       isActionResultSuccessfull: true,
       pendingUpdate,

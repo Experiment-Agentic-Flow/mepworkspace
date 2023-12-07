@@ -5,7 +5,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { StateService } from '../../application-services/state.service';
@@ -109,7 +109,7 @@ describe('FavoriteListsComponent', () => {
         defaultLang: 'en-US',
         reRenderOnLangChange: false,
       },
-      langChanges$: of(),
+      langChanges$: of({}),
     };
 
     const dialogService: MepDialogService = <any>{
@@ -140,7 +140,7 @@ describe('FavoriteListsComponent', () => {
           useFactory: () => {
             return {
               getTranslation() {
-                return of();
+                return of({});
               },
             };
           },
@@ -1519,7 +1519,10 @@ describe('FavoriteListsComponent', () => {
 
       component.importFavouritesHidden$.next(false);
 
-      expect(component.gridOptions.toolbarOptions.items[2].hideItem$).toEqual(new BehaviorSubject<boolean>(false));
+      component.gridOptions.toolbarOptions.items[2].hideItem$.subscribe((result) => {
+        expect(result).toEqual(false);
+      });
+
     });
 
     it('should hide import toolbar if false', () => {
@@ -1528,7 +1531,9 @@ describe('FavoriteListsComponent', () => {
 
       component.importFavouritesHidden$.next(true);
 
-      expect(component.gridOptions.toolbarOptions.items[2].hideItem$).toEqual(new BehaviorSubject<boolean>(true));
+      component.gridOptions.toolbarOptions.items[2].hideItem$.subscribe((result) => {
+        expect(result).toEqual(true);
+      });
     });
   });
 });

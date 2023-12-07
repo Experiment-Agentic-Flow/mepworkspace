@@ -6,29 +6,27 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  CalculationBaseType,
+  MeasureType,
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { Item } from '@trimble-creator/assembly';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
-import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
-import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { StoreModule } from '@ngrx/store';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -40,7 +38,7 @@ describe('AssemblyBuilderComponent', () => {
   let mepDialogService: MepDialogService;
 
   const router: Router = <any>{
-    navigate() {},
+    navigate() { },
   };
 
   beforeEach(async () => {
@@ -84,6 +82,21 @@ describe('AssemblyBuilderComponent', () => {
       access3DViewer$: EMPTY,
     });
 
+    const translocoServiceStub: TranslocoService = <any>{
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return 'en.'+key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
     spyOnAllFunctions(assemblyItemsUpdateMonitor);
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
@@ -98,17 +111,13 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [
+      imports: [
         AssemblyBuilderComponent,
-        MockComponent(MepBreadcrumbComponent),
-        MockComponent(AssemblyDetailsComponent),
-        MockComponent(AssemblyContentSearchComponent),
-        MockDirective(SpinnerDirective),
-      ],
+        StoreModule.forRoot({}),
+        TranslocoTestingModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
@@ -118,6 +127,12 @@ describe('AssemblyBuilderComponent', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     }).compileComponents();
+    TestBed.overrideComponent(AssemblyBuilderComponent, {
+      set: {
+        imports: [TranslocoTestingModule],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
   });
 
   function initComponent() {
@@ -143,7 +158,7 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
           topazId: '23',
@@ -260,7 +275,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -281,7 +296,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -304,7 +319,7 @@ describe('AssemblyBuilderComponent', () => {
 
         const assemblyItems = [
           {
-            base: 'Count',
+            base: CalculationBaseType.Count,
             quantity: 2,
             id: '1',
           } as AssemblyItem,
@@ -330,7 +345,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
         } as AssemblyItem,
@@ -353,48 +368,49 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyName).toEqual(undefined);
     });
+    [CalculationBaseType.Count, CalculationBaseType.Length].forEach((base) => {
+      it('should subscribe to item update', () => {
+        const item: Item = {
+          id: '1',
+          assemblyItemData: {
+            sourceId: '2',
+            description: 'itemDescription',
+            base: base,
+            size: '2',
+            measureType: MeasureType.Count,
+            quantity: 1,
+          },
+        };
 
-    it('should subscribe to item update', () => {
-      const item: Item = {
-        id: '1',
-        assemblyItemData: {
-          sourceId: '2',
-          description: 'itemDescription',
-          base: 'Count',
-          size: '2',
-          measureType: 'Count',
-          quantity: 1,
-        },
-      };
+        const topazItems = [
+          {
+            id: '55',
+          },
+        ] as TopazItem[];
 
-      const topazItems = [
-        {
-          id: '55',
-        },
-      ] as TopazItem[];
+        assetManagerService.updatedItems$ = new Subject<Item[]>();
 
-      assetManagerService.updatedItems$ = new Subject<Item[]>();
+        initComponent();
 
-      initComponent();
+        (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
+        (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
 
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
-
-      expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
+        expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
+      });
     });
 
-    it('should have 3DViewer when have access to it', () => {
+    it('should have access to 3DViewer', () => {
       stateService.access3DViewer$ = of(true);
 
       initComponent();
-      expect(component.viewerParent).toBeTruthy();
+      expect(component.access3DViewer).toBe(true);
     });
 
-    it('should NOT have 3DViewer when NOT have access to it', () => {
+    it('should NOT have access to3DViewer', () => {
       stateService.access3DViewer$ = of(false);
 
       initComponent();
-      expect(component.viewerParent).toBeFalsy();
+      expect(component.access3DViewer).toBe(false);
     });
 
     it('should not save the assembly when assembly item has been edited with invalid value ', () => {
@@ -435,7 +451,7 @@ describe('AssemblyBuilderComponent', () => {
     beforeEach(() => {
       assemblyItems = [
         {
-          base: 'Count',
+          base: CalculationBaseType.Count,
           quantity: 2,
           id: '1',
           topazId: '23',
@@ -611,14 +627,14 @@ describe('AssemblyBuilderComponent', () => {
       flush();
 
       expect(dialogSpy).toHaveBeenCalledOnceWith({
-        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeFalse();
@@ -638,14 +654,14 @@ describe('AssemblyBuilderComponent', () => {
       flush();
 
       expect(dialogSpy).toHaveBeenCalledOnceWith({
-        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeTrue();

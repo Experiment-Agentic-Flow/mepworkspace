@@ -15,6 +15,8 @@ export interface AssemblyTakeoffState {
   assemblyItems: AssemblyItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
+  annotationGroupId: string;
+  estimateLineItemId: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -23,6 +25,8 @@ export const initialState: AssemblyTakeoffState = {
   assemblyItems: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
+  annotationGroupId: undefined,
+  estimateLineItemId: undefined
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -37,11 +41,15 @@ export const assemblyTakeoffReducer = createReducer(
   })),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
+    assemblyCount: action.assembly.count,
+    assemblyLength: action.assembly.length,
     assemblyType: action.assembly.assemblyType,
+    annotationGroupId: action.assembly.annotationGroupId,
+    estimateLineItemId: action.assembly.estimateLineItemId,
     assemblyItems: action.assembly.items.map((item) => {
       return {
         ...item,
-        totalQuantity: 0,
+        totalQuantity: item.totalQuantity ?? 0,
         priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
         laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
       };
@@ -50,7 +58,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.assemblyCountChanged, (state, action) => ({
     ...state,
     assemblyCount: action.count,
-    assemblyItems: state.assemblyItems.map((item) => {
+    assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
       if (item.measureType === ItemMeasureType.Count) {
         if (typeof action.count === "number" && ! Number.isNaN(action.count)) {
@@ -66,7 +74,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.assemblyLengthChanged, (state, action) => ({
     ...state,
     assemblyLength: action.length,
-    assemblyItems: state.assemblyItems.map((item) => {
+    assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
       if (item.measureType === ItemMeasureType.Length) {
         if (typeof action.length === "number" && ! Number.isNaN(action.length)) {

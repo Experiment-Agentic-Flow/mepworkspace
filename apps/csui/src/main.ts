@@ -30,7 +30,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { reducers, metaReducers } from './app/+state/app.reducer';
 import { StoreModule } from '@ngrx/store';
 import { hvacStandardsConfig } from './app/module-configs/hvacStandards.config';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { HvacProjectsService, SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/standards/data-access';
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
@@ -40,7 +40,7 @@ import { StateService as SharedProjectsStateServiceInterface, ManageProjectServi
 import { HvacSettingsStateService } from './app/module-services/hvac-settings-state.service';
 import { StateService as SharedHvacSettingsFeatureStateServiceInterface } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { HvacStandardsFeatureStateService } from './app/module-services/hvac-standards-feature-state.service';
-import { StateService as SharedHvacStandardsFeatureStateServiceInterface, AdditionalProjectFieldsService, SharedHvacStandardsFeatureModule } from '@hcworkspace/shared/hvac/standards/feature';
+import { StateService as SharedHvacStandardsFeatureStateServiceInterface, AdditionalProjectFieldsService } from '@hcworkspace/shared/hvac/standards/feature';
 import { profilesConfig } from './app/module-configs/profiles.config';
 import { mepEmailConfig } from './app/module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -76,7 +76,8 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
     providers: [RedirectGuard,
-        importProvidersFrom(BrowserModule, BrowserAnimationsModule, CommonModule, SharedHvacStandardsFeatureModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
+        DatePipe,
+        importProvidersFrom(BrowserModule, BrowserAnimationsModule, CommonModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
             metaReducers,
             runtimeChecks: {
                 strictStateImmutability: true,
@@ -85,15 +86,38 @@ bootstrapApplication(AppComponent, {
                 strictActionSerializability: false,
             },
         }),
-            AngularSvgIconModule.forRoot({
-                loader: {
-                    provide: SvgLoader,
-                    useClass: SvgCustomLoader,
-                    deps: [HttpClient],
-                },
-            }),
-            EffectsModule.forFeature([ProjectsEffects]),
-            EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]), SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig), !environment.production ? StoreDevtoolsModule.instrument() : [], SharedMepLicenseFeatureModule, SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig), SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig), SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig), SharedTermsOfServiceDataAccessModule.forRoot(termsConfig), SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig), TranslocoModule, TranslocoLocaleModule.forRoot(), SharedLegacyLoggerModule.forRoot(loggerConfig), TranslocoRootModule, SharedApplicationLoginOrchestrationDataAccessModule, SharedLegacyUiModule, SharedUserInterfaceMepNavigationBreadcrumbsModule, SharedApplicationNavigationFeatureModule, SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig), SharedGainsightDataAccessModule, SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig), SharedLegacyUtilsCommonModule, SharedPlatformProjectsModelModule, SharedPlatformProjectsFeatureModule),
+        AngularSvgIconModule.forRoot({
+            loader: {
+                provide: SvgLoader,
+                useClass: SvgCustomLoader,
+                deps: [HttpClient],
+            },
+        }),
+        EffectsModule.forFeature([ProjectsEffects]),
+        EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
+        SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+        !environment.production ? StoreDevtoolsModule.instrument() : [],
+        SharedMepLicenseFeatureModule,
+        SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+        SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+        SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
+        SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+        SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
+        TranslocoModule,
+        TranslocoLocaleModule.forRoot(),
+        SharedLegacyLoggerModule.forRoot(loggerConfig),
+        TranslocoRootModule,
+        SharedApplicationLoginOrchestrationDataAccessModule,
+        SharedLegacyUiModule,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        SharedApplicationNavigationFeatureModule,
+        SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
+        SharedGainsightDataAccessModule,
+        SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+        SharedLegacyUtilsCommonModule,
+        SharedPlatformProjectsModelModule,
+        SharedPlatformProjectsFeatureModule
+        ),
         {
             provide: HTTP_INTERCEPTORS,
             useClass: HttpInterceptService,

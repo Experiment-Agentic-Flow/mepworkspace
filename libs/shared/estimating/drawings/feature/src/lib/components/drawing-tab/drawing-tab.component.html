@@ -29,11 +29,23 @@
             />
             <button
               *ngIf="drawingSearchText$ | async"
+              #btnClear
               id="btnClear"
               class="theme-input-icon clear ticons ticons-clear"
-              ngbTooltip="{{ tc('clear') }}"
               (click)="clearDrawingSearch()"
-            ></button>
+            >
+              <dx-tooltip
+                id="btnClearTooltip"
+                [target]="btnClear"
+                position="top"
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+              >
+                <div *dxTemplate="let data of 'content'">
+                  {{ tc('clear') }}
+                </div>
+              </dx-tooltip>
+            </button>
           </div>
         </div>
         <div class="drawing-list-container">

@@ -1,5 +1,33 @@
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { createAction, props } from '@ngrx/store';
+
+export const itemSelectedToAdd = createAction(
+  '[Content List Management] Item Selected To Add',
+  props<{ itemProvider: string; itemId: string }>()
+);
+
+export const itemAddedToListSuccess = createAction(
+  '[Content List Management] Add List Item Success',
+  props<{ item: ContentListItem }>()
+);
+
+export const itemAddedToListFailure = createAction('[Content List Management] Add List Item Failure');
+
+export const itemResolveSuccess = createAction(
+  '[Content List Management] Item Resolve Success',
+  props<{ item: ResolvedListItem }>()
+);
+
+export const itemResolveFailure = createAction('[Content List Management] Item Resolve Failure');
+
+export const itemDeleted = createAction(
+  '[Content List Management] Item Deleted',
+  props<{ listId: string; itemId: string }>()
+);
+
+export const itemDeletedSuccess = createAction('[Content List Management] Item Deleted Success');
+
+export const itemDeletedFailure = createAction('[Content List Management] Item Deleted Failure');
 
 export const categoriesUpdated = createAction(
   '[Content List Management] Categories Updated',
@@ -35,11 +63,6 @@ export const listAddedSuccess = createAction(
 
 export const listAddedFailure = createAction('[Content List Management] List Added Failure');
 
-export const itemsLoadedSuccess = createAction(
-  '[Content List Management] Items Loaded Success',
-  props<{ loadedItems: ListItem[] }>()
-);
-
 export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());
 
 export const listDeletedSuccess = createAction('[Content List Management] List Deleted Success');
@@ -51,8 +74,31 @@ export const listsReloadedSuccess = createAction(
   props<{ loadedLists: ContentList[] }>()
 );
 
-export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
+export const listMoved = createAction(
+  '[Content List Management] List Moved',
+  props<{ sourceListId: string; destinationListId: string }>()
+);
 
-export const itemsLoadedFailure = createAction('[Content List Management] Items Loaded Failure');
+export const listMovedSuccess = createAction('[Content List Management] List Moved Success');
+
+export const listMovedFailure = createAction('[Content List Management] List Moved Failure');
+
+export const listMovedDuplicateNameFailure = createAction(
+  '[Content List Management] List Moved Duplicate Name Failure'
+);
+
+export const listRenamed = createAction(
+  '[Content List Management] List Renamed',
+  props<{ listId: string; newDescription: string }>()
+);
+
+export const listRenamedSuccess = createAction(
+  '[Content List Management] List Renamed Success',
+  props<{ listId: string; newDescription: string }>()
+);
+
+export const listRenamedFailure = createAction('[Content List Management] List Renamed Failure');
+
+export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');

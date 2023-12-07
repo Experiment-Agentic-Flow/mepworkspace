@@ -8,16 +8,10 @@
   (onHiding)="closeWindow()"  
 >
   <div class="content-container">
-    <dx-file-uploader class="file-uploader"
-      uploadMode="useForm"
-      multiple="false"
-      readyToUploadMessage=""
-      accept=".xls,.xlsx"
-      selectButtonText="Browse"
-      [labelText]= "selectedFileName"
-      [showFileList]="false"
-      (onValueChanged)="onFileSelected($event)"
-    ></dx-file-uploader>
+    <div class="browse-container" style="margin-top: 20px; margin-left: 10px">
+      <dx-button class="browse-button" (onClick)="onBrowseClick()">Browse</dx-button>
+      <label class="file-name-label">{{validFileName}}</label>
+    </div>
     <div class="schedule-name-container">
       <input type="text" [(ngModel)]="scheduleName" placeholder="{{data.scheduleName}}" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
     </div>
@@ -31,7 +25,7 @@
       id="import-button"
       class="import-button" [ngClass]="{'disabled-import-button': isImportButtonDisabled}"
       text="{{data.buttonName}}"
-      (click)="importSchedule()"
+      (onClick)="importSchedule()"
       [disabled]="isImportButtonDisabled"
     >
     </dx-button>

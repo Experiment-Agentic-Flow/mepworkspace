@@ -19,7 +19,6 @@
 import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
 import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
-import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/components/data-sharing/data-sharing.component';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AboutComponent } from '../home/components/about/about.component';

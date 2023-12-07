@@ -2,6 +2,8 @@
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
+    "origin": "Origin",
+    "documentName": "Document Name",
     "count": "Count",
     "length": "Length",
     "width": "Width",
@@ -19,7 +21,7 @@
     "edgePerimeter": "Edge Perimeter",
     "netBottomSurfaceArea": "Net Bottom Surface Area",
     "netTopSurfaceArea": "Net Top Surface Area",
-    "edgeSurfaceArea": "Edge Surface Area Hole Count",
+    "edgeSurfaceArea": "Edge Surface Area",
     "holeCount": "Hole Count",
     "holePerimeter": "Hole Perimeter",
     "holeSurfaceArea": "Hole Surface Area",
@@ -73,10 +75,36 @@
       "takeoffQuantities":{
         "header": "Takeoff Quantities",
         "count": "Count",
+        "length": "Length",
         "width": "Width",
         "height": "Height",
         "perimeter": "Perimeter",
-        "elementSurfaceArea": "Element surface area"
+        "elementSurfaceArea": "Element surface area",
+        "netVolume": "Net Volume",
+        "grossVolume": "Gross Volume",
+        "bottomSurfaceArea": "Bottom Surface Area",
+        "topSurfaceArea": "Top Surface Area",
+        "endsSurfaceArea": "Ends Surface Area",
+        "netReferenceSideSurfaceArea": "Net Reference Side Surface Area",
+        "netOppositeReferenceSideSurfaceArea": "Net Opposite Reference Side Surface Area",
+        "referenceSideOpeningSurfaceArea": "Reference Side Opening Surface Area",
+        "oppositeReferenceSideOpeningSurfaceArea": "Opposite Reference Side Opening Surface Area",
+        "edgePerimeter": "Edge Perimeter",
+        "netBottomSurfaceArea": "Net Bottom Surface Area",
+        "netTopSurfaceArea": "Net Top Surface Area",
+        "edgeSurfaceArea": "Edge Surface Area",
+        "holeCount": "Hole Count",
+        "holePerimeter": "Hole Perimeter",
+        "holeSurfaceArea": "Hole Surface Area",
+        "referenceSideSurfaceArea": "Reference Side Surface Area",
+        "oppositeReferenceSideSurfaceArea": "Opposite Reference Side Surface Area",
+        "verticalSurfaceArea": "Vertical Surface Area",
+        "surfaceArea": "Surface Area",
+        "floorSurfaceArea": "Floor Surface Area",
+        "treadSurfaceArea": "Tread Surface Area",
+        "sideSurfaceArea": "Side Surface Area",
+        "verticalMullions": "Vertical Mullions (length)",
+        "horizontalMullions": "Horizontal Mullions (length)"
       }
     }
   },
@@ -93,5 +121,10 @@
     "defaultView": "Default",
     "viewSavedSuccessfully": "Your view \"{{viewName}}\" has been saved.",
     "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."
-  }
+  },
+  "origin": {
+    "manual": "Manual",
+    "model3D": "3D Model"
+  },
+  "columnOptions": "Column Options"
 }

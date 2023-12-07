@@ -1,6 +1,6 @@
-using ctui_e2e.Helpers;
-using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.Helpers;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -9,7 +9,8 @@ namespace ctui_e2e.Steps.DragAndDropSteps
   [Binding]
   public class MoveAssemblySteps
   {
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
+    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
     private WebDriverManager _webDriverManager;
@@ -24,13 +25,13 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     [Given(@"the estimator adds an unique folder")]
     public void GivenTheEstimatorAddsAnUniqueFolder()
     {
-      _assembliesHelper.AddFolder(_assembliesData.folderUniqueName);
+      _assembliesHelper.AddFolder(_assemblyLibraryData.folderUniqueName);
     }
 
     [Given(@"the estimator creates an assembly")]
     public void GivenTheEstimatorCreatesAnAssembly()
     {
-      _assembliesHelper.CreateAssembly(_assembliesData.assemblyName, _assembliesData.itemName);
+      _assembliesHelper.CreateAssembly(_assemblyLibraryData.assemblyName, _assemblyBuilderData.itemName);
     }
 
     [Given(@"the estimator selects an assembly")]
@@ -49,7 +50,7 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     public void ThenTheAssemblyIsPresentInTheDestinationFolder()
     {
       _assembliesHelper.SelectFolder(1);
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
+      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
     }
   }
 }

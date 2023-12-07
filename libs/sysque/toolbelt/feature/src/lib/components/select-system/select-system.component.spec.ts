@@ -1,19 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgZone } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
   let fixture: ComponentFixture<SelectSystemComponent>;
   let store: Store;
+  const localStorageService = <LocalStorageService>{};
+  localStorageService.getStorage = jest.fn().mockReturnValue({ selectedSystem: 'test' });
+  localStorageService.updateStorage = jest.fn();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectSystemComponent],
       imports: [StoreModule.forRoot({})],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [       
+         { provide: LocalStorageService, useValue: localStorageService},
+      ]
 
     }).compileComponents();
 
@@ -29,6 +36,7 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should create', () => {
+    const ngZone = TestBed.inject(NgZone);
     expect(component).toBeTruthy();
   });
 
@@ -41,7 +49,7 @@ describe('SelectSystemComponent', () => {
   it('should set systemDef$ observable on init', () => {
     jest.spyOn(store, 'select').mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
     component.ngOnInit();
-    component.systemDef$.subscribe((systems) => {
+    component.systemInfo$.subscribe((systems) => {
       expect(systems.length).toBe(2);
       expect(systems[0].name).toBe('System 1');
       expect(systems[1].name).toBe('System 2');
@@ -49,6 +57,8 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should set default values for component properties', () => {
+    jest.spyOn(store, 'select').mockReturnValue(of(false));
+    component.ngOnInit();
     expect(component.disabled).toBe(false);
     expect(component.key).toBe('name');
     expect(component.showClearButton).toBe(true);
@@ -62,6 +72,12 @@ describe('SelectSystemComponent', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged('test');
     expect(spy).toHaveBeenCalledWith('test');
+  });
+
+  it('should unsubscribe from isManageMode$ when component is destroyed', () => {
+    const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
+    component.ngOnDestroy();
+    expect(spy).toHaveBeenCalled();
   });
 
 });

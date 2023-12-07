@@ -46,6 +46,11 @@ import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared
 import { SxuiOrdersFeatureModule } from '@hcworkspace/sxui/orders/feature';
 import { MyBomsComponent } from "./containers/my-boms/my-boms.component";
 import { BomsAllResolverService } from "./services/boms-all-resolver.service";
+import { BomCellTemplateComponent } from "./components/bom-list-grid/templates/bom-cell-template.component";
+import {
+  ProjectNameCellTemplateComponent
+} from "./components/bom-list-grid/templates/project-name-cell-template.component";
+import { AssignProjectPopupComponent } from "./components/assign-project-dialog/assign-project-popup.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -131,6 +136,7 @@ export const projectRoutes: Route[] = [
     MyBomsComponent,
     BomComponent,
     BomItemGridComponent,
+    AssignProjectPopupComponent,
     ManageProcurementProjectComponent,
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
@@ -138,7 +144,9 @@ export const projectRoutes: Route[] = [
     BomSupplierGroupingTemplateComponent,
     CreateBomComponent,
     EditBomLineDialogComponent,
-    ItemDescriptionCellTemplateComponent
+    ItemDescriptionCellTemplateComponent,
+    BomCellTemplateComponent,
+    ProjectNameCellTemplateComponent
   ],
   providers: [
     {

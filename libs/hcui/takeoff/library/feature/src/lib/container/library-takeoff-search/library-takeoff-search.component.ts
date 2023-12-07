@@ -13,7 +13,7 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
 })
 export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   constructor(

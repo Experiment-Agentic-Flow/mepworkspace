@@ -1,5 +1,5 @@
 <div class="h-100">
-  <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
+  <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragStart)="onDragStart()" (dragEnd)="onDragEnd($event)">
     <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
       <div *ngIf="!show3DViewer">
         <mep-main-graphical-takeoff
@@ -10,8 +10,9 @@
         >
         </mep-main-graphical-takeoff>
       </div>
-      <div *ngIf="show3DViewer">
+      <div id="connectViewer" *ngIf="show3DViewer">
         <connect-viewer> </connect-viewer>
+        <div [hidden]="!showIframeHider" class="iframe-hider"></div>
       </div>
     </as-split-area>
     <as-split-area

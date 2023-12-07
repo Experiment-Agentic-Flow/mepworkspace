@@ -1,12 +1,15 @@
 import { createAction, props } from '@ngrx/store';
 import {
   Estimate,
+  EstimateInfo,
   EstimateWithCustomerId,
   LaborUnits,
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
+
+export const estimatesEffectsInit = createAction('[Estimates] Init');
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
 
@@ -18,6 +21,15 @@ export const loadEstimatesSuccess = createAction(
 );
 
 export const loadEstimatesFailure = createAction('[Estimates] Load Estimates Failure', props<{ error: any }>());
+
+export const loadEstimatesInfo = createAction('[Estimates] Load Estimates Info');
+
+export const loadEstimatesInfoSuccess = createAction(
+  '[Estimates] Load Estimates Info Success',
+  props<{ estimates: EstimateInfo[] }>()
+);
+
+export const loadEstimatesInfoFailure = createAction('[Estimates] Load Estimates InfoInfoFailure', props<{ error: any }>());
 
 export const loadEstimate = createAction('[Estimates] Load Estimate', props<{ id: string }>());
 
@@ -58,9 +70,9 @@ export const deleteEstimateFailure = createAction('[Estimates] Delete Estimate F
 
 export const updateEstimates = createAction('[Estimates] Update Estimates', props<{ updatedEstimates: Estimate[] }>());
 
-export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate }>());
+export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate, removeFromActiveEstimates?: boolean }>());
 
-export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate }>());
+export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate; removeFromActiveEstimates?: boolean }>());
 
 export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
 

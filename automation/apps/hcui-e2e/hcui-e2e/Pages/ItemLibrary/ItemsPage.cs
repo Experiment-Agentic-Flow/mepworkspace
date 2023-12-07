@@ -16,7 +16,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCatalogueNumber = By.Id("txtCatalogNumber");
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
-    private By _byCreateItemButton = By.Id("createButton");
+    private By _byCreateItemButton = By.Id("createItemList");
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
@@ -59,7 +59,19 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickAddNewCustomItemButton() => ActionsHelper.Click(_byCreateNewCustomItembutton);
 
-    public void ClickCreateItemButton() => ActionsHelper.Click(_byCreateItemButton);
+    public void ClickCreateItemButton()
+    {
+      try
+      {
+        // click the button
+        ActionsHelper.Click(_byCreateItemButton);
+      }
+      catch (StaleElementReferenceException)
+      {
+        // Retry clicking
+        ActionsHelper.Click(_byCreateItemButton);
+      }
+    }
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
 

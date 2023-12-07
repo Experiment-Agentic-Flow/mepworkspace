@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { DeletePreventedCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  DeletePreventedCallbackData,
+  SaveAnnotationGroupsCallbackData,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -10,12 +13,14 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
+  LinkedViewAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
   AnnotationSerializer,
+  SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
@@ -30,6 +35,7 @@ describe('CanvasCallbackHandler', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationFiltersService: AnnotationFiltersService;
   let stateService: StateService;
+
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -185,19 +191,19 @@ describe('CanvasCallbackHandler', () => {
 
   describe('handleDataCallback', () => {
     let saveNewIsometricCallback;
-    let saveAnnotationGroupsCallBack;
+    let saveLinkedAnnotationGroupsCallBack;
     let updateLinkedAnnotationsCallback;
     let endRunCallBack;
     let dataHandlerOptions: DataHandlerOptions;
     beforeEach(() => {
       saveNewIsometricCallback = jasmine.createSpy('saveNewIsometricCallback');
-      saveAnnotationGroupsCallBack = jasmine.createSpy('saveAnnotationGroupsCallBack');
+      saveLinkedAnnotationGroupsCallBack = jasmine.createSpy('saveLinkedAnnotationGroupsCallBack');
       updateLinkedAnnotationsCallback = jasmine.createSpy('updateLinkedAnnotationsCallback');
       endRunCallBack = jasmine.createSpy('endRunCallBack');
 
       dataHandlerOptions = {
         saveNewIsometricCallback,
-        saveAnnotationGroupsCallBack,
+        saveLinkedAnnotationGroupsCallBack,
         updateLinkedAnnotationsCallback,
         endRunCallBack,
       };
@@ -211,7 +217,7 @@ describe('CanvasCallbackHandler', () => {
       expect(saveNewIsometricCallback).not.toHaveBeenCalled();
       expect(endRunCallBack).not.toHaveBeenCalled();
       expect(updateLinkedAnnotationsCallback).not.toHaveBeenCalled();
-      expect(saveAnnotationGroupsCallBack).not.toHaveBeenCalled();
+      expect(saveLinkedAnnotationGroupsCallBack).not.toHaveBeenCalled();
 
       expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
       expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
@@ -219,92 +225,10 @@ describe('CanvasCallbackHandler', () => {
       expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
-    describe('on "save" action', () => {
-      it(`should call saveNewIsometricCallback if annotation is new, isometric and type is connectedLine`, () => {
-        const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42' } as Annotation;
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43', isIsometric: true }] as (Annotation & {
-          rawShape: string;
-        })[];
-
-        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
-        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
-        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
-
+    describe('on "deleteLinkedViews" action', () => {
+      it('should delete linked views', () => {
         const fakeEvent = {
-          action: 'save',
-          data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
-        };
-
-        const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
-        canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, '');
-
-        expect(saveNewIsometricCallback).toHaveBeenCalledWith({
-          objects: mockCanvasObjects,
-          options: { runEnded: false, isNew: true },
-        });
-        expect(spySaveAnnotationObjects).not.toHaveBeenCalled();
-        expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
-      });
-
-      [
-        { isIsometric: false, isNew: false, groupType: 'connectedLine' },
-        { isIsometric: true, isNew: false, groupType: 'connectedLine' },
-        { isIsometric: false, isNew: true, groupType: 'connectedLine' },
-        { isIsometric: true, isNew: true, groupType: 'something' },
-      ].forEach((testCase) => {
-        it(`should call saveAnnotationObjects if annotation isNew is ${testCase.isNew}, isometric is ${testCase.isIsometric} and type is ${testCase.groupType}`, () => {
-          const mockObject = { groupType: testCase.groupType, groupId: 'a1', id: 'foo42' } as Annotation;
-          const mockCanvasObjects = [
-            mockObject,
-            { ...mockObject, id: 'foo43', isIsometric: testCase.isIsometric },
-          ] as (UngroupedAnnotation & {
-            rawShape: string;
-          })[];
-
-          (stateService.selectedEstimateId$ as Subject<string>).next('b2');
-          (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
-          (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
-
-          const groupCount = { countedLength: 20, countedCount: 30 };
-          const options = { runEnded: false, isNew: testCase.isNew };
-          const viewport = { zoomValue: 1.5, absolutePanX: 259.43, absolutePanY: -1456.78 };
-          const fakeEvent = {
-            action: 'save',
-            data: { objects: mockCanvasObjects, options, groupCount, viewport: viewport },
-          };
-
-          const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
-
-          canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, 'testId');
-
-          expect(saveNewIsometricCallback).not.toHaveBeenCalled();
-          expect(spySaveAnnotationObjects).toHaveBeenCalledWith(
-            mockCanvasObjects,
-            groupCount,
-            options,
-            undefined,
-            dataHandlerOptions,
-            'testId',
-            viewport
-          );
-          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
-        });
-      });
-    });
-
-    describe('on "saveGroups" action', () => {
-      let takeoffId: string;
-
-      beforeEach(() => {
-        takeoffId = null;
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.callFake((annotation) => {
-          return annotation.takeoffId ? true : false;
-        });
-      });
-
-      it(`should delete linked view annotations when actionType is linkedViewDelete `, () => {
-        const fakeEvent = {
-          action: 'saveGroups',
+          action: 'deleteLinkedViews',
           data: {
             objects: [
               { annotationGroup: { id: '123' }, crudOperation: 'delete' },
@@ -321,8 +245,112 @@ describe('CanvasCallbackHandler', () => {
           { annotationGroup: { id: '456' }, crudOperation: 'delete' },
         ] as AnnotationGroupSaveObject[]);
       });
+    });
 
-      it(`should call the saveAnnotationGroupsCallBack with a new unlinked annotation group and an
+    describe('on "saveGroups" action', () => {
+      describe('if there is a single group to save', () => {
+        [
+          { isAddition: true, isNew: false },
+          { isAddition: false, isNew: true },
+        ].forEach((testCase) => {
+          it(`should call saveNewIsometricCallback if annotation isNew is  ${testCase.isNew}, isAddition is ${testCase.isAddition} and type is connectedLine`, () => {
+            const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42' } as Annotation;
+            const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43', isIsometric: true }] as (Annotation & {
+              rawShape: string;
+            })[];
+
+            (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+            (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+            (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+
+            const data = {
+              objects: [
+                {
+                  command: {
+                    objects: mockCanvasObjects,
+                    options: { runEnded: false, isNew: testCase.isNew, isAddition: testCase.isAddition },
+                  },
+                  crudOperation: CrudOperation.save,
+                },
+              ],
+              options: { actionType: undefined },
+            } as SaveAnnotationGroupsCallbackData;
+            const fakeEvent = {
+              action: 'saveGroups',
+              data,
+            };
+
+            const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
+            canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, '');
+
+            expect(saveNewIsometricCallback).toHaveBeenCalledWith({
+              objects: mockCanvasObjects,
+              options: { runEnded: false, isNew: testCase.isNew, isAddition: testCase.isAddition },
+            });
+            expect(spySaveAnnotationObjects).not.toHaveBeenCalled();
+          });
+        });
+
+        [
+          { isIsometric: false, isNew: false, groupType: 'connectedLine' },
+          { isIsometric: false, isNew: true, groupType: 'connectedLine' },
+          { isIsometric: true, isNew: true, groupType: 'something' },
+        ].forEach((testCase) => {
+          it(`should call saveAnnotationObjects if annotation isNew is ${testCase.isNew}, isometric is ${testCase.isIsometric} and type is ${testCase.groupType}`, () => {
+            const mockObject = { groupType: testCase.groupType, groupId: 'a1', id: 'foo42' } as Annotation;
+            const mockCanvasObjects = [
+              mockObject,
+              { ...mockObject, id: 'foo43', isIsometric: testCase.isIsometric },
+            ] as SerializedAnnotationObject[];
+
+            (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+            (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+            (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+
+            const groupCount = { countedLength: 20, countedCount: 30 };
+            const options = { runEnded: false, isNew: testCase.isNew };
+            const viewport = { zoomValue: 1.5, absolutePanX: 259.43, absolutePanY: -1456.78 };
+            const eventData = {
+              objects: [
+                {
+                  command: { objects: mockCanvasObjects, options, groupCount, viewport: viewport },
+                  crudOperation: CrudOperation.save,
+                },
+              ],
+              options: { actionType: undefined },
+            } as SaveAnnotationGroupsCallbackData;
+            const fakeEvent = {
+              action: 'saveGroups',
+              data: eventData,
+            };
+
+            const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
+
+            canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, 'testId');
+
+            expect(saveNewIsometricCallback).not.toHaveBeenCalled();
+            expect(spySaveAnnotationObjects).toHaveBeenCalledWith(
+              mockCanvasObjects,
+              groupCount,
+              options,
+              dataHandlerOptions,
+              'testId',
+              viewport
+            );
+          });
+        });
+      });
+
+      let takeoffId: string;
+
+      beforeEach(() => {
+        takeoffId = null;
+        (annotationObjectInfo.isLinked as jasmine.Spy).and.callFake((annotation) => {
+          return annotation.takeoffId ? true : false;
+        });
+      });
+
+      it(`should call the saveLinkedAnnotationGroupsCallBack with a new unlinked annotation group and an
           updated linked annotation group when splitting linked annotations`, () => {
         const mockObject = { groupType: 'pointGroup', groupId: 'a1', id: 'test1' } as Annotation;
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1', takeoffId: '12346' }];
@@ -402,9 +430,8 @@ describe('CanvasCallbackHandler', () => {
           actionType: ActionType.split,
         } as AnnotationGroupSaveObject;
 
-        expect(saveAnnotationGroupsCallBack).toHaveBeenCalledWith([saveObject1, saveObject2]);
+        expect(saveLinkedAnnotationGroupsCallBack).toHaveBeenCalledWith([saveObject1, saveObject2]);
         expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
-        expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
       });
 
       it('should append takeoffIds to actual takeoff filters', () => {
@@ -425,7 +452,10 @@ describe('CanvasCallbackHandler', () => {
         const eventData = {
           action: 'saveGroups',
           data: {
-            objects: [{ command: commandObject, crudOperation: 'save' }],
+            objects: [
+              { command: commandObject, crudOperation: 'save' },
+              { command: commandObject, crudOperation: 'save' },
+            ],
             options: { actionType: ActionType.split },
           },
         };
@@ -437,7 +467,7 @@ describe('CanvasCallbackHandler', () => {
 
         canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'activeDrawingId');
 
-        expect(annotationFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId]);
+        expect(annotationFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId, takeoffId]);
       });
 
       [
@@ -461,7 +491,10 @@ describe('CanvasCallbackHandler', () => {
           const eventData = {
             action: 'saveGroups',
             data: {
-              objects: [{ command: commandObject, crudOperation: CrudOperation.save }],
+              objects: [
+                { command: commandObject, crudOperation: CrudOperation.save },
+                { command: commandObject, crudOperation: CrudOperation.save },
+              ],
               options: { runEnded: false, isNew: false, actionType: testCase.action },
             },
           };
@@ -495,8 +528,12 @@ describe('CanvasCallbackHandler', () => {
               crudOperation: CrudOperation.save,
               actionType: testCase.action,
             },
+            {
+              annotationGroup: { ...existingGroup, annotations: mockCanvasObjects },
+              crudOperation: CrudOperation.save,
+              actionType: testCase.action,
+            },
           ] as AnnotationGroupSaveObject[]);
-          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
         });
       });
 
@@ -602,7 +639,6 @@ describe('CanvasCallbackHandler', () => {
             saveObject1,
             saveObject2,
           ] as AnnotationGroupSaveObject[]);
-          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
         });
       });
 
@@ -615,6 +651,7 @@ describe('CanvasCallbackHandler', () => {
         it(`should NOT call saveAnnotationGroups on the facade, when command objects is empty`, () => {
           const commandObject = {
             objects: [],
+            options: {},
           };
           const eventData = {
             action: 'saveGroups',
@@ -637,17 +674,17 @@ describe('CanvasCallbackHandler', () => {
   });
 
   describe('saveAnnotationObjects', () => {
-    let saveAnnotationGroupsCallBack;
+    let saveLinkedAnnotationGroupsCallBack;
     let updateLinkedAnnotationsCallback;
     let endRunCallBack;
     let dataHandlerOptions: DataHandlerOptions;
     beforeEach(() => {
-      saveAnnotationGroupsCallBack = jasmine.createSpy('saveAnnotationGroupsCallBack');
+      saveLinkedAnnotationGroupsCallBack = jasmine.createSpy('saveLinkedAnnotationGroupsCallBack');
       updateLinkedAnnotationsCallback = jasmine.createSpy('updateLinkedAnnotationsCallback');
       endRunCallBack = jasmine.createSpy('endRunCallBack');
 
       dataHandlerOptions = {
-        saveAnnotationGroupsCallBack,
+        saveLinkedAnnotationGroupsCallBack,
         updateLinkedAnnotationsCallback,
         endRunCallBack,
       };
@@ -657,7 +694,7 @@ describe('CanvasCallbackHandler', () => {
       const options = { runEnded: false, isNew: false };
       const groupCount = { countedLength: 5, countedCount: 20 };
 
-      canvasCallbackHandler.saveAnnotationObjects([], groupCount, options, [], dataHandlerOptions, '');
+      canvasCallbackHandler.saveAnnotationObjects([], groupCount, options, dataHandlerOptions, '');
 
       expect(endRunCallBack).not.toHaveBeenCalled();
       expect(updateLinkedAnnotationsCallback).not.toHaveBeenCalled();
@@ -678,9 +715,7 @@ describe('CanvasCallbackHandler', () => {
           groupId: 'a1',
           id: 'foo42',
         } as Annotation;
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
-          rawShape: string;
-        })[];
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as SerializedAnnotationObject[];
 
         const annotationGroup = {
           id: 'a1',
@@ -714,7 +749,6 @@ describe('CanvasCallbackHandler', () => {
           mockCanvasObjects,
           groupCount,
           options,
-          [],
           dataHandlerOptions,
           'c3',
           viewport
@@ -726,7 +760,7 @@ describe('CanvasCallbackHandler', () => {
             drawingId: 'c3',
             estimateId: 'b2',
             estimateLineItemId: null,
-            annotations: mockCanvasObjects,
+            annotations: mockCanvasObjects as LinkedViewAnnotation[],
             multiPageId: null,
             subJobId: undefined,
             totalIsoLength: null,
@@ -743,9 +777,7 @@ describe('CanvasCallbackHandler', () => {
           takeoffId,
           multiPageId: null,
         } as UngroupedAnnotation;
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
-          rawShape: string;
-        })[];
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as SerializedAnnotationObject[];
 
         const annotationGroup = {
           id: 'a1',
@@ -766,21 +798,14 @@ describe('CanvasCallbackHandler', () => {
 
         (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
 
-        canvasCallbackHandler.saveAnnotationObjects(
-          mockCanvasObjects,
-          groupCount,
-          options,
-          [],
-          dataHandlerOptions,
-          'c3'
-        );
+        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
 
         expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
           id: 'a1',
           drawingId: 'c3',
           estimateId: 'b2',
           estimateLineItemId: null,
-          annotations: mockCanvasObjects,
+          annotations: mockCanvasObjects as Annotation[],
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: null,
@@ -800,9 +825,7 @@ describe('CanvasCallbackHandler', () => {
 
       it('should NOT save as non-takeoff', () => {
         const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
-          rawShape: string;
-        })[];
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as SerializedAnnotationObject[];
 
         const annotationGroup = {
           id: 'a1',
@@ -823,21 +846,14 @@ describe('CanvasCallbackHandler', () => {
         const options = { runEnded: false, isNew: false };
         const groupCount = { countedLength: 5, countedCount: 20 };
 
-        canvasCallbackHandler.saveAnnotationObjects(
-          mockCanvasObjects,
-          groupCount,
-          options,
-          [],
-          dataHandlerOptions,
-          'c3'
-        );
+        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
 
         expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
       });
 
       it('should append takeoffId to actual takeoff filters', () => {
         const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
-        const mockCanvasObjects = [mockObject] as (UngroupedAnnotation & { rawShape: string })[];
+        const mockCanvasObjects = [mockObject] as SerializedAnnotationObject[];
 
         const annotationGroup = {
           id: 'a1',
@@ -858,21 +874,14 @@ describe('CanvasCallbackHandler', () => {
         const options = { runEnded: true, isNew: true };
         const groupCount = { countedLength: 5, countedCount: 20 };
 
-        canvasCallbackHandler.saveAnnotationObjects(
-          mockCanvasObjects,
-          groupCount,
-          options,
-          [],
-          dataHandlerOptions,
-          'c3'
-        );
+        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
 
         expect(annotationFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId]);
       });
 
       it('should emit endRun if run ended and is new', () => {
         const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
-        const mockCanvasObjects = [mockObject] as (UngroupedAnnotation & { rawShape: string })[];
+        const mockCanvasObjects = [mockObject] as SerializedAnnotationObject[];
 
         const annotationGroup = {
           id: 'a1',
@@ -893,14 +902,7 @@ describe('CanvasCallbackHandler', () => {
         const options = { runEnded: true, isNew: true };
         const groupCount = { countedLength: 5, countedCount: 20 };
 
-        canvasCallbackHandler.saveAnnotationObjects(
-          mockCanvasObjects,
-          groupCount,
-          options,
-          [],
-          dataHandlerOptions,
-          'c3'
-        );
+        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
 
         expect(endRunCallBack).toHaveBeenCalledWith(annotationGroup);
       });
@@ -912,7 +914,7 @@ describe('CanvasCallbackHandler', () => {
       ].forEach((testCase) => {
         it(`should emit updateLinkedAnnotationsCallback if run ended is ${testCase.runEnded} and is new is ${testCase.isNew}`, () => {
           const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
-          const mockCanvasObjects = [mockObject] as (UngroupedAnnotation & { rawShape: string })[];
+          const mockCanvasObjects = [mockObject] as SerializedAnnotationObject[];
 
           const annotationGroup = {
             id: 'a1',
@@ -933,14 +935,7 @@ describe('CanvasCallbackHandler', () => {
           const options = { runEnded: testCase.runEnded, isNew: testCase.isNew };
           const groupCount = { countedLength: 5, countedCount: 20 };
 
-          canvasCallbackHandler.saveAnnotationObjects(
-            mockCanvasObjects,
-            groupCount,
-            options,
-            [],
-            dataHandlerOptions,
-            'c3'
-          );
+          canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
 
           const args = { annotationGroup, countedCount: 20, countedLength: 5, takeoffIdsToDelete: [] };
           expect(updateLinkedAnnotationsCallback).toHaveBeenCalledWith(args);

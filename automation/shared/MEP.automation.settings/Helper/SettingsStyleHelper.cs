@@ -40,8 +40,9 @@ namespace MEP.automation.settings.Helper
       {
         _settingsStylePage.ClickCompanyStylesLink();
       }
-
+      _waitHelper.PowerNap("large");
       DeleteCustomStyleIfOneExists();
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickCreateNewStyleButton();
       // small sleep to let dialog render
       _waitHelper.PowerNap("large");
@@ -56,6 +57,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.MoveTransparencySlider(customStyleProperties.transparencyTwentyPercent);
       SelectStyleColorProperties();
       CreateCustomStyle();
+      _waitHelper.PowerNap("large");
     }
 
     public void DefineStyleName(string styleName)
@@ -84,6 +86,7 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
       _settingsStylePage.ClickCompanyStylesLink();
       DeleteCustomStyleIfOneExists();
+      _waitHelper.PowerNap("large");
     }
 
     public void DeleteCustomStyleIfOneExists()
@@ -102,6 +105,7 @@ namespace MEP.automation.settings.Helper
         _settingsStylePage.ClickCustomLcnStyle();
         _settingsStylePage.ClickDeleteStyleButton();
         _settingsStylePage.ClickConfirmDeleteStyleButton();
+        _waitHelper.PowerNap("large");
       }
       if (customStyleVisible == false)
       {
@@ -114,6 +118,7 @@ namespace MEP.automation.settings.Helper
           _settingsStylePage.ClickCustomLcnStyle();
           _settingsStylePage.ClickDeleteStyleButton();
           _settingsStylePage.ClickConfirmDeleteStyleButton();
+          _waitHelper.PowerNap("large");
         }
         // when no custom style exists, then move on to to create new custom style
       }
@@ -124,8 +129,10 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClearStylesListSearchField();
       _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
       _settingsStylePage.IsDuplicatedCustomStyleVisible();
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickDuplicatedCustomStyle();
       _settingsStylePage.ClickDeleteStyleButton();
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilDuplicateStyleElementRemoved();
       _settingsStylePage.ClearStylesListSearchField();

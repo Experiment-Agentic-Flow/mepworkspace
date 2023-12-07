@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_OBJECT_GROUP_TYPE, FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CANVAS_OBJECT_GROUP_TYPE,
+  FabricObject,
+  FabricObjectWith,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -227,10 +231,10 @@ describe('AnnotationMergeProcessor', () => {
     it('should get the object group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return [{ id: 'group1' }] as FabricObject[];
+          return [{ id: 'group1' }] as FabricObjectWith<'groupId'>[];
         }
         if (groupId === 'group2') {
-          return [{ id: 'group2' }] as FabricObject[];
+          return [{ id: 'group2' }] as FabricObjectWith<'groupId'>[];
         }
         return null;
       });
@@ -254,10 +258,10 @@ describe('AnnotationMergeProcessor', () => {
     it('should not call mergeGroups if the groups are not valid ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return [{ id: 'group1' }] as FabricObject[];
+          return [{ id: 'group1' }] as FabricObjectWith<'groupId'>[];
         }
         if (groupId === 'group2') {
-          return [{ id: 'group2' }] as FabricObject[];
+          return [{ id: 'group2' }] as FabricObjectWith<'groupId'>[];
         }
         return null;
       });
@@ -325,30 +329,31 @@ describe('AnnotationMergeProcessor', () => {
         { id: 'item6', groupId: 'group2', ordinal: 3, set() {} },
       ];
 
-      const expectedSaveObjects = [
-        {
-          group: [
-            jasmine.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
-            jasmine.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
-            jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
-            jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
-            jasmine.objectContaining({ id: 'item5', ordinal: 6 }),
-            jasmine.objectContaining({ id: 'item6', ordinal: 7 }),
-          ],
-          crudOperation: 'save',
-        },
-        { group: [{ groupId: 'group2' }], crudOperation: 'delete' },
-      ];
-
       annotationMergeProcessor.mergeGroups(firstGroupSelected, secondGroupSelected);
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.merge,
-      });
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        [
+          {
+            group: [
+              jasmine.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
+              jasmine.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
+              jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
+              jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
+              jasmine.objectContaining({ id: 'item5', ordinal: 6 }),
+              jasmine.objectContaining({ id: 'item6', ordinal: 7 }),
+            ],
+            crudOperation: CrudOperation.save,
+          },
+          { group: [{ groupId: 'group2' } as FabricObjectWith<'groupId'>], crudOperation: CrudOperation.delete },
+        ],
+        {
+          isNew: false,
+          unCount: false,
+          notify: true,
+          context: null,
+          actionType: ActionType.merge,
+        }
+      );
     });
 
     it('should connect a new Line To the last point on the first group and the first point on the second group if the group type is a connected line', () => {
@@ -426,31 +431,6 @@ describe('AnnotationMergeProcessor', () => {
         },
       ];
 
-      const expectedSaveObjects = [
-        {
-          group: [
-            jasmine.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
-            jasmine.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
-            jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
-            jasmine.objectContaining({
-              id: 'itemClone',
-              groupId: 'group1',
-              ordinal: 4,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-              type: 'line',
-              counted: false,
-              totalIsoLength: 0,
-              isoText: undefined,
-            }),
-            jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
-            jasmine.objectContaining({ id: 'item5', ordinal: 6 }),
-            jasmine.objectContaining({ id: 'item6', ordinal: 7 }),
-          ],
-          crudOperation: 'save',
-        },
-        { group: [{ groupId: 'group2' }], crudOperation: 'delete' },
-      ];
-
       annotationMergeProcessor.mergeGroups(firstGroupSelected, secondGroupSelected);
 
       expect(canvasSpy).toHaveBeenCalledWith(
@@ -490,13 +470,39 @@ describe('AnnotationMergeProcessor', () => {
         jasmine.objectContaining({ id: 'item4', ordinal: 5 })
       );
 
-      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(expectedSaveObjects, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.merge,
-      });
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        [
+          {
+            group: [
+              jasmine.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
+              jasmine.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
+              jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
+              jasmine.objectContaining({
+                id: 'itemClone',
+                groupId: 'group1',
+                ordinal: 4,
+                groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+                type: 'line',
+                counted: false,
+                totalIsoLength: 0,
+                isoText: undefined,
+              }),
+              jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
+              jasmine.objectContaining({ id: 'item5', ordinal: 6 }),
+              jasmine.objectContaining({ id: 'item6', ordinal: 7 }),
+            ],
+            crudOperation: CrudOperation.save,
+          },
+          { group: [{ groupId: 'group2' } as FabricObjectWith<'groupId'>], crudOperation: CrudOperation.delete },
+        ],
+        {
+          isNew: false,
+          unCount: false,
+          notify: true,
+          context: null,
+          actionType: ActionType.merge,
+        }
+      );
     });
 
     it('should not add the new line to the canvas layer on the last point of the start group if canvas is null', () => {

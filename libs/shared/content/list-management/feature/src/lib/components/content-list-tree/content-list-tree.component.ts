@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -9,12 +9,14 @@ import {
   createToolbarItem,
   defaultAddToolbarItem,
   defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-content-list-tree',
@@ -30,7 +32,9 @@ export class ContentListTreeComponent implements OnChanges {
   selectedList: ContentList;
   toolbarItems = [];
   isManageListPopUpVisible = false;
+  isEditModeEnabled = false;
   expandedRowKeys: string[] = [];
+  isSpinnerVisible$: Observable<boolean>;
   private lists: ContentList[];
 
   constructor(
@@ -39,6 +43,8 @@ export class ContentListTreeComponent implements OnChanges {
     private translocoService: TranslocoService,
     private contentListTreeFacade: ContentListTreeFacade
   ) {
+    this.onAdd = this.onAdd.bind(this);
+
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
 
     this.contentListTreeFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
@@ -54,6 +60,8 @@ export class ContentListTreeComponent implements OnChanges {
     this.contentListTreeFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
+
+    this.isSpinnerVisible$ = this.contentListTreeFacade.isSpinnerVisible$;
 
     this.setupToolbarItems();
   }
@@ -95,6 +103,44 @@ export class ContentListTreeComponent implements OnChanges {
     });
   }
 
+  onListEdited(e: ContentList) {
+    this.contentListTreeFacade.listRenamed(e.id, e.description);
+
+    this.contentListTreeFacade.listRenamedSuccess$.pipe(take(1)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listRenamedSuccess`)
+      );
+    });
+
+    this.contentListTreeFacade.listRenamedFailure$.pipe(take(1)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listRenamedFailure`)
+      );
+    });
+  }
+
+  onAdd(e) {
+    const visibleRows = e.component.getVisibleRows();
+    const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
+    const destinationList = visibleRows[e.toIndex]?.data as ContentList;
+
+    let destinationListId: string;
+
+    if (e.dropInsideItem) {
+      destinationListId = destinationList?.id;
+    } else {
+      destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
+    }
+
+    //cancel drop when destination folder is itself or its parent
+    if (destinationListId === sourceList.id || destinationListId === sourceList.parentId) {
+      e.cancel = true;
+      return;
+    }
+
+    this.moveList(sourceList.id, destinationListId);
+  }
+
   private setupToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
@@ -114,11 +160,28 @@ export class ContentListTreeComponent implements OnChanges {
           this.deleteList();
         },
       }),
+      {
+        ...defaultEditToolbarItem,
+        id: 'editListButton',
+        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list))),
+        tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
+          map((list) =>
+            list
+              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`)
+              : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`)
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.isEditModeEnabled = true;
+          this.isManageListPopUpVisible = true;
+        },
+      },
       createToolbarItem({
         ...defaultAddToolbarItem,
         id: 'addListButton',
         tooltipText: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`),
         itemClicked: (action: MEPToolbarItem) => {
+          this.isEditModeEnabled = false;
           this.isManageListPopUpVisible = true;
         },
       }),
@@ -153,6 +216,27 @@ export class ContentListTreeComponent implements OnChanges {
     this.contentListTreeFacade.listDeletedFailure$.pipe(take(1)).subscribe(() => {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletedFailure`)
+      );
+    });
+  }
+
+  private moveList(listId: string, destinationFolderId: string) {
+    this.contentListTreeFacade.listMoved(listId, destinationFolderId);
+
+    this.contentListTreeFacade.listMovedSuccess$.pipe(take(1)).subscribe(() => {
+      this.expandedRowKeys = [];
+      this.toastService.success(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listMovedSuccess`)
+      );
+    });
+
+    this.contentListTreeFacade.listMovedFailure$.pipe(take(1)).subscribe(() => {
+      this.toastService.error(this.translocoService.translate(`${featureScopeName}.contentListsTree.listMovedFailure`));
+    });
+
+    this.contentListTreeFacade.listMovedDuplicateNameFailure$.pipe(take(1)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listMovedDuplicateNameFailure`)
       );
     });
   }

@@ -8,11 +8,24 @@ import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/con
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  DiscoveryNAElectricalContentProvider,
+  DiscoveryNAMechanicalContentProvider,
+  DiscoveryUKElectricalContentProvider,
+  DiscoveryUKMechanicalContentProvider,
+  ItemLibraryContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
 
 describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
 
   beforeEach(() => {
+    const naElecContentProvider = MockService(DiscoveryNAElectricalContentProvider);
+    const naMechContentProvider = MockService(DiscoveryNAMechanicalContentProvider);
+    const ukElecContentProvider = MockService(DiscoveryUKElectricalContentProvider);
+    const ukMechContentProvider = MockService(DiscoveryUKMechanicalContentProvider);
+    const itemLibraryProvider = MockService(ItemLibraryContentProvider);
+
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
       isCHLicenseFlag$: new BehaviorSubject(false),
@@ -27,15 +40,21 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
 
-    const applicationSettingsFacadeStub = {
+    const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
       get applicationSettings$() {
-        return of({});
+        return of({} as any);
       },
-    } as ApplicationSettingsFacade;
+    });
 
     TestBed.configureTestingModule({
       providers: [
         FavoriteListsFeatureStateService,
+        { provide: DiscoveryNAElectricalContentProvider, useFactory: () => naElecContentProvider },
+        { provide: DiscoveryNAMechanicalContentProvider, useFactory: () => naMechContentProvider },
+        { provide: DiscoveryUKElectricalContentProvider, useFactory: () => ukElecContentProvider },
+        { provide: DiscoveryUKMechanicalContentProvider, useFactory: () => ukMechContentProvider },
+        { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryProvider },
+
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
@@ -58,7 +77,36 @@ describe('FavoriteListsFeatureStateService', () => {
     });
   });
 
-  describe('getProviders()', () => {
+  describe('isUkLicense$', () => {
+    it('should provide the isUkLicense flag', () => {
+      const subject = TestBed.inject(FavoriteListsFeatureStateService);
+      const emits = [];
+      subject.isUkLicense$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(false);
+    });
+  });
+
+  describe('componentProviders$', () => {
+    it('should provide a list of all the available content providers', () => {
+      TestBed.inject(FavoriteListsFeatureStateService);
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+      const expectedProviders = [
+        TestBed.inject(DiscoveryNAElectricalContentProvider),
+        TestBed.inject(DiscoveryNAMechanicalContentProvider),
+        TestBed.inject(DiscoveryUKElectricalContentProvider),
+        TestBed.inject(DiscoveryUKMechanicalContentProvider),
+        TestBed.inject(ItemLibraryContentProvider),
+      ];
+
+      const subject = TestBed.inject(FavoriteListsFeatureStateService);
+      let actualProviders;
+      subject.componentProviders$.subscribe((providers) => (actualProviders = providers));
+
+      expect(actualProviders).toEqual(expectedProviders);
+    });
+  });
+
+  describe('getSearchConfigs()', () => {
     it('should provide Item Library and Topaz UK Electrical configuration when the license is UK, the UK Discovery flag is enabled and the industry is Electrical', () => {
       const componentConfig = { provider: 'TopazComponent' } as any;
       const expectedConfigs = [componentConfig, libraryConfig];
@@ -74,7 +122,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getProviders('Electrical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs('Electrical').subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -95,7 +143,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getProviders('Mechanical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -105,16 +153,16 @@ describe('FavoriteListsFeatureStateService', () => {
       const componentConfig = { provider: 'TopazComponent' } as any;
       const libraryConfig = { providerKey: 'ItemLibrary' } as any;
       const expectedConfigs = [componentConfig, libraryConfig];
-  
+
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.ElectricalNA)
         .and.returnValue(of(componentConfig));
-  
+
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getProviders('Electrical').subscribe((result) => (actualConfigs = result));
-  
+      subject.getSearchConfigs('Electrical').subscribe((result) => (actualConfigs = result));
+
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
     });
@@ -125,7 +173,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const subject = TestBed.inject(FavoriteListsFeatureStateService);
     let actualConfigs: ContentSearchProviderConfig[];
-    subject.getProviders('Mechanical').subscribe((result) => (actualConfigs = result));
+    subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
 
     expect(actualConfigs.length).toEqual(1);
     expect(actualConfigs).toEqual(expectedConfigs);
@@ -145,7 +193,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const subject = TestBed.inject(FavoriteListsFeatureStateService);
     let actualConfigs: ContentSearchProviderConfig[];
-    subject.getProviders('Mechanical').subscribe((result) => (actualConfigs = result));
+    subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
 
     expect(actualConfigs.length).toEqual(2);
     expect(actualConfigs).toEqual(expectedConfigs);
@@ -163,5 +211,4 @@ describe('FavoriteListsFeatureStateService', () => {
       })
     );
   });
-  
 });

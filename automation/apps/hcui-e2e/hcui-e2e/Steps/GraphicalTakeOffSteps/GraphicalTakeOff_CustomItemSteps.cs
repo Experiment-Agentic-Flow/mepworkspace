@@ -21,7 +21,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
+using Xunit.Sdk;
 
 namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 {
@@ -34,7 +36,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasSetupHelper _canvasSetupHelper;
     private CommonHelper _commonHelper;
     private ContentSearchPage _contentsearchPage;
-     private CustomItemHelper _customItemHelper;
+    private CustomItemHelper _customItemHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private DrawingHelper _hcuiDrawingHelper;
     private DrawingsHelper _lcuiDrawingHelper;
@@ -90,13 +92,15 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _commonHelper.CommonStepsTillTakeOffWithDrawings();
       _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.multiPageDrawing3, FileExtension.Png);
       _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.multiPageDrawing3);
-      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.threeSixteenthToOne);
+      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
     }
 
     [Then(@"the Audit Trail contains the count based custom item")]
     public void ThenTheAuditTrailContainsTheCountBasedCustomItem()
     {
       _contentsearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItem, 0);
       _projectHelper.DeleteAllProjects();
@@ -106,6 +110,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void ThenTheAuditTrailContainsTheLengthBasedCustomItem()
     {
       _contentsearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
       _projectHelper.DeleteAllProjects();
@@ -115,6 +121,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheCountBasedCustomItem()
     {
       _contentsearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItemAfterUndo, 0);
       _projectHelper.DeleteAllProjects();
@@ -124,6 +132,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheLengthBasedCustomItem()
     {
       _contentsearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItemAfterUndo, 0);
       _projectHelper.DeleteAllProjects();

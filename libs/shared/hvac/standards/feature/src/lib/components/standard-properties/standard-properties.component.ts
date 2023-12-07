@@ -10,8 +10,9 @@ import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSplitModule } from 'angular-split';
 import { NgIf, NgClass, AsyncPipe } from '@angular/common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
     selector: 'hvac-standards-standard-properties',
@@ -31,9 +32,16 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
         NgClass,
         AsyncPipe,
     ],
+    providers: [
+      {
+        provide: TRANSLOCO_SCOPE,
+        useFactory: featureScopeFactory,
+        multi: true,
+      }
+    ]
 })
 export class StandardPropertiesComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   isPropertiesViewVisible$ = new BehaviorSubject(false);
   activeToolbarItem: ToolbarOptions = ToolbarOptions.GeneralProperties;
   standard: UiStandard;

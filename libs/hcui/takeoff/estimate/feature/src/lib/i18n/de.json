@@ -91,9 +91,13 @@
     "automaticFittingsSuccess": "{{itemDescription}} und {{numberOfFittings}} Formteil(e) erfolgreich zur Stückliste hinzugefügt"
   },
   "updateItem": {
-    "successUpdate": "Successfully updated the Audit Trail",
-    "failedUpdate": "Failed to update the Audit Trail"
+    "successUpdate": "[Successfully updated the Audit Trail]",
+    "failedUpdate": "[Failed to update the Audit Trail]"
   },
+  "updateEditedAssembly": {
+    "successUpdate": "[Your changes were saved successfully]",
+    "failedUpdate": "[Your changes were not saved successfully]"
+  },    
   "replaceItem": {
     "title": "Artikel ersetzen",
     "searchForReplacementTitle": "Suche nach Ersatz",

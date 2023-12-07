@@ -45,6 +45,62 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[24].TotalLaborInFooter, summaryDataList[24].TotalPriceInFooter, false);
     }
 
+    [Then(@"the summary grid grouping is displayed with Supplier")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplier()
+    {
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[37], summaryDataList[38] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(_supplierBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[37].TotalLaborInFooter, summaryDataList[37].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Supplier for graphical")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithSupplierForGraphical()
+    {
+      var _supplierBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[39], summaryDataList[40] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(_supplierBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[39].TotalLaborInFooter, summaryDataList[39].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with WBS")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithWBS()
+    {
+      var _wbsBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[33], summaryDataList[34], summaryDataList[35] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithWBSGrouping(_wbsBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[33].TotalLaborInFooter, summaryDataList[33].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Manufacturer for Graphical")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithManufacturerForGraphical()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[44], summaryDataList[45], summaryDataList[46] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithManufacturerGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[44].TotalLaborInFooter, summaryDataList[44].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Manufacturer")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithManufacturer()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[47], summaryDataList[48], summaryDataList[49] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithManufacturerGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[47].TotalLaborInFooter, summaryDataList[47].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Item Type")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithItemType()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[50], summaryDataList[51], summaryDataList[52] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithItemTypeGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[50].TotalLaborInFooter, summaryDataList[50].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Item Type for Graphical")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithItemTypeForGraphical()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[53], summaryDataList[54], summaryDataList[55] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithItemTypeGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[53].TotalLaborInFooter, summaryDataList[53].TotalPriceInFooter, false);
+    }
+
     [When(@"the estimator clear the applied group by Drawing")]
     public void WhenTheEstimatorClearTheAppliedGroupByDrawing()
     {
@@ -66,6 +122,58 @@ namespace hcui_e2e.Steps.SummarySteps
       _waitHelper.PowerNap("large");
       _summaryPage.ClickColumnGrouping();
       _waitHelper.PowerNap("large");
+    }
+
+    [When(@"the estimator group by WBS")]
+    public void WhenTheEstimatorGroupByWBS()
+    {
+      _summaryHelper.groupItemsBy("Work Breakdown");
+    }
+
+    [When(@"the estimator clear the applied group by WBS")]
+    public void WhenTheEstimatorClearTheAppliedGroupByWBS()
+    {
+      WhenTheEstimatorGroupByWBS();
+      _summaryHelper.clearAppliedGroup();
+    }
+
+    [When(@"the estimator group by Supplier")]
+    public void WhenTheEstimatorGroupBySupplier()
+    {
+      _summaryHelper.groupItemsBy("Supplier");
+    }
+
+    [When(@"the estimator clear the applied group by Supplier")]
+    public void WhenTheEstimatorClearTheAppliedGroupBySupplier()
+    {
+      WhenTheEstimatorGroupBySupplier();
+      _summaryHelper.clearAppliedGroup();
+    }
+
+    [When(@"the estimator group by Manufacturer")]
+    public void WhenTheEstimatorGroupByManufacturer()
+    {
+      _summaryHelper.groupItemsBy("Manufacturer");
+    }
+
+    [When(@"the estimator clear the applied group by Manufacturer")]
+    public void WhenTheEstimatorClearTheAppliedGroupByManufacturer()
+    {
+      WhenTheEstimatorGroupByManufacturer();
+      _summaryHelper.clearAppliedGroup();
+    }
+
+    [When(@"the estimator group by Item Type")]
+    public void WhenTheEstimatorGroupByItemType()
+    {
+      _summaryHelper.groupItemsBy("Item Type");
+    }
+
+    [When(@"the estimator clear the appiled group by Item Type")]
+    public void WhenTheEstimatorClearTheAppiledGroupByItemType()
+    {
+      WhenTheEstimatorGroupByItemType();
+      _summaryHelper.clearAppliedGroup();
     }
   }
 }

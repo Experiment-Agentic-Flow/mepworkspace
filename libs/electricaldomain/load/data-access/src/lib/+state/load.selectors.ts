@@ -1,0 +1,13 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { LOAD_FEATURE_KEY, LoadState, loadAdapter } from './load.reducer';
+
+// Lookup the 'Load' feature state managed by NgRx
+export const getLoadState = createFeatureSelector<LoadState>(LOAD_FEATURE_KEY);
+
+export const fetchedProjectId = createSelector(getLoadState, (state: LoadState) => state.projectId);
+export const fetchedLoadId = createSelector(getLoadState, (state: LoadState) => state.loadId);
+export const isLoaded = createSelector(getLoadState, (state: LoadState) => state.loaded);
+export const fetchedLoad = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState);
+export const fetchedLoadTypeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loadType);
+export const fetchedLoadingSettingsOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loading);
+export const fetchedPhaseOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.phase);

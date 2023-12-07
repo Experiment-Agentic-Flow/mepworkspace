@@ -89,7 +89,8 @@
     "outline-label": "Outline",
     "line-label": "Line",
     "highlighter-label": "Highlighter",
-    "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties."
+    "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties.",
+    "selectSingleAnnotationGroup": "Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties."
   },
   "canvas": {
     "calibratedScaleName": "Calibrated",
@@ -199,6 +200,7 @@
     "quantity": "Quantity",
     "enterQuantity": "Enter Quantity",
     "quantityRequired": "Quantity is required",
+    "previousValue": "Previous Value:",
     "save": "Save",
     "cancel": "Cancel"
   },
