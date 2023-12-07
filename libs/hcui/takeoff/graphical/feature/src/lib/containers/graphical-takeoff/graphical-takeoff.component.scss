@@ -103,13 +103,13 @@
   #drawingCompareSlider,
   #drawingAutoRenameSlider {
     > .side-panel-right {
-      height: calc(100% - 163px) !important;
+      height: calc(100% - 119px) !important;
     }
   }
 
   &.hasBreadcrumbs {
     .side-panel-right {
-      height: calc(100% - 197px) !important;
+      height: calc(100% - 153px) !important;
       margin-top: 153px !important;
     }
 
@@ -123,6 +123,12 @@
     #autoCountSlider,
     #drawingCompareSlider,
     #drawingAutoRenameSlider {
+      > .side-panel-right {
+        height: calc(100% - 153px) !important;
+      }
+    }
+
+    #annotationPropertiesSlider.source-name {
       > .side-panel-right {
         height: calc(100% - 197px) !important;
       }
