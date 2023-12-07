@@ -43,4 +43,14 @@ export class SplitPrimaryDrawingOrchestrationEffects {
       })
     )
   );
+
+  linkLineItemAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.linkLineItemAnnotationFailed),
+        map(() => {
+          return SplitPrimaryDrawingActions.linkLineItemAnnotationFailed();
+        })
+      ),   
+  );
 }
