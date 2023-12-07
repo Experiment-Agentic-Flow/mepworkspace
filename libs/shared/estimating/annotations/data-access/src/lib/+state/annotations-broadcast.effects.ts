@@ -68,7 +68,7 @@ export class AnnotationsBroadcastEffects {
       this.actions$.pipe(
         ofType(AnnotationBroadcastActions.broadcastLinkAnnotationSuccess),
         tap(() => {
-          this.toastService.success(this.translocoService.translate('Link success'));
+          this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink'));                                                                     
         })
       ),
     { dispatch: false }

@@ -574,6 +574,9 @@
     },
     "deleteTakeoff": {
       "successDelete": "Supprimé avec succès"
+    },
+    "linkAnnotation": {
+      "successLink": "L'article a bien été associé à l'annotation"
     }
   },
   "graphicalTakeoff": {
