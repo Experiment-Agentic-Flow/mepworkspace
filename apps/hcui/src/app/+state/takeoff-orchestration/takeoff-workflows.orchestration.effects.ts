@@ -196,15 +196,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
     )
   );
 
-   deleteTakeoffFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
-      map(() => {
-        return AnnotationsActions.deleteTakeoffFailure();
-      })
-    )
-  );
-
   deleteTakeoffCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.deleteTakeoffSuccess),

@@ -76,6 +76,15 @@ export const getSelectedRenameDrawings = createSelector(
   (state: AutoRenameState) => state.selectedRenameDrawings
 );
 
+export const getExtractedDrawings = createSelector(
+  getAutoRenameState,
+  (state: AutoRenameState) => state.extractedDrawings
+);
+
+export const getProgressIndicator = createSelector(
+  getAutoRenameState,
+  (state: AutoRenameState) => state.batchProgressIndicator
+);
 
 export const getSheetNumberSnapshotImageUrl = createSelector(
   getAutoRenameState,

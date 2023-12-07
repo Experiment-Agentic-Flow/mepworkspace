@@ -59,6 +59,7 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
   describe('continueClicked', () => {
     it('should dispatch the drawings selection continue clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
