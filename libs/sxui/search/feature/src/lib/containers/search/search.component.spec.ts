@@ -52,7 +52,7 @@ describe('SearchComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [SearchComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },

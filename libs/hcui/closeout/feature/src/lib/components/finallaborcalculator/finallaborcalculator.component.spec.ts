@@ -33,7 +33,7 @@ describe('FinallaborcalculatorComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot() ],
+      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule ],
       declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},

@@ -46,7 +46,7 @@ describe('WbsSettingsLevelComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), StoreModule.forRoot({})],
+      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule, StoreModule.forRoot({})],
       declarations: [
         WbsSettingsLevelComponent,
         WbsSettingsComponent,

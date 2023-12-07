@@ -357,7 +357,7 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationNavigationFeatureModule,
     SharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     WjGridModule,
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),

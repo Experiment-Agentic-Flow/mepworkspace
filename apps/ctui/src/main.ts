@@ -110,7 +110,7 @@ bootstrapApplication(AppComponent, {
       SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
       SharedApplicationLoginOrchestrationDataAccessModule,
       TranslocoModule,
-      TranslocoLocaleModule.forRoot(),
+      TranslocoLocaleModule,
       SharedLegacyLoggerModule.forRoot(loggerConfig),
       TranslocoRootModule,
       AssemblyItemsUpdateMonitor,

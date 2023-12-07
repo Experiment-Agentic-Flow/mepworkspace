@@ -6,7 +6,7 @@ import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-defin
 describe('OrderItemsGridColumnDefinitions', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         OrderItemsGridColumnDefinitions,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

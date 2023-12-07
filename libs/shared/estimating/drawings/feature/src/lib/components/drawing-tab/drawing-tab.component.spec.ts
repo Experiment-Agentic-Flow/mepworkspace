@@ -45,7 +45,7 @@ describe('DrawingTabComponent', () => {
       imports: [
         MockModule(ScrollingModule),
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         NgSelectModule,
         DevextremeTestDoublesModule,
         FormsModule,

@@ -39,7 +39,7 @@ describe('IndirectlaborComponent', () => {
       TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
       TestBed.configureTestingModule({
         declarations: [IndirectlaborComponent],
-        imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule],
         providers: [
           IndirectlaborComponent,
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

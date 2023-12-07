@@ -17,7 +17,7 @@ describe('SettingsToolbarComponent', () => {
       imports: [
         RouterTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         DevextremeTestDoublesModule,
       ],
       declarations: [SettingsToolbarComponent],

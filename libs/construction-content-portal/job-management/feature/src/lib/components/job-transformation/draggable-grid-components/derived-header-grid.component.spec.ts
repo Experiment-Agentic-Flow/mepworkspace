@@ -19,7 +19,7 @@ describe('DerivedHeaderGridComponent', () => {
         RouterTestingModule,
         ReactiveFormsModule,
         HttpClientTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [DerivedHeaderGridComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

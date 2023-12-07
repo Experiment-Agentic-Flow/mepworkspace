@@ -89,7 +89,7 @@ describe('SettingsManagementComponent', () => {
       imports: [
         RouterTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         DevextremeTestDoublesModule,
       ],
       declarations: [

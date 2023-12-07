@@ -45,7 +45,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule.forRoot(), UiCommonModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule, UiCommonModule],
       declarations: [ManageTotalsPageItemComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

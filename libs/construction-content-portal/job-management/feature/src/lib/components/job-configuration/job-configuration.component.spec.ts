@@ -44,7 +44,7 @@ describe('JobConfigurationComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [JobConfigurationComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],
       providers: [

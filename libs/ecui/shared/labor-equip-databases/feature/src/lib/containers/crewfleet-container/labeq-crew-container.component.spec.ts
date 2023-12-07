@@ -71,7 +71,7 @@ describe(LabEqCrewContainerComponent.name, () => {
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule,
-                TranslocoLocaleModule.forRoot(),
+                TranslocoLocaleModule,
                 RouterTestingModule.withRoutes([{ path: "labor/tables/test-1", component: LabEqCrewContainerComponent }]),
                 StoreModule.forRoot({})
             ],

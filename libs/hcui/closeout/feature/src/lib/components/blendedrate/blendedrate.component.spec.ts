@@ -60,7 +60,7 @@ describe('BlendedrateComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ],
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
     })
       .compileComponents();
   }));

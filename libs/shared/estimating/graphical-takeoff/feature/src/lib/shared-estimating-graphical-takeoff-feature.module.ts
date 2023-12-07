@@ -81,7 +81,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSnackbarModule,
     SharedViewsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,

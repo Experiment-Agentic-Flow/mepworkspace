@@ -121,7 +121,7 @@ import { ConstructionContentPortalContentToolsDataAccessModule } from '@hcworksp
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,

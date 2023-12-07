@@ -27,7 +27,7 @@ describe('JobTransformationComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         DxButtonModule
       ],
       declarations: [

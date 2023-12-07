@@ -8,7 +8,7 @@ import { LabourSection } from './labour-section';
 describe('LabourSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         LabourSection,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

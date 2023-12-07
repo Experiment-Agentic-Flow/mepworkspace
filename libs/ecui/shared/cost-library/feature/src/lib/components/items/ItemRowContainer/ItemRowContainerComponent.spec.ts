@@ -72,7 +72,7 @@ describe(ItemRowContainerComponent.name, () => {
         ItemFormCostRowComponent
       ],
       imports: [
-        FormsModule, HttpClientModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), 
+        FormsModule, HttpClientModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, 
         UtilsCommonModule, UiCommonModule
       ],
       providers: [

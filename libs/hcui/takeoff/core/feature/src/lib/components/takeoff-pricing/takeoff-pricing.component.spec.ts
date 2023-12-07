@@ -25,7 +25,7 @@ describe('TakeoffPricingComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, FormsModule, ReactiveFormsModule],
       declarations: [TakeoffPricingComponent, MockComponent(MEPGridComponent)],
       providers: [
         TakeoffPricingGridColumnDefinition,

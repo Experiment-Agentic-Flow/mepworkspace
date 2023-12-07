@@ -112,7 +112,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       imports: [
         TranslocoTestingModule,
         HttpClientModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         RouterTestingModule,
         FormsModule,
         UiCommonModule,

@@ -8,7 +8,7 @@ import { EstimateDetailsAndTotalsSection } from './estimate-details-and-totals-s
 describe('EstimateDetailsAndTotalsSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         EstimateDetailsAndTotalsSection,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

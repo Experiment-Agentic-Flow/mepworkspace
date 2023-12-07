@@ -33,7 +33,7 @@ describe('EstimateAssembliesGridComponent', () => {
     estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [EstimateAssembliesGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         EstimateAssembliesGridColumnDefinition,

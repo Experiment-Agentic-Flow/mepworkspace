@@ -68,7 +68,7 @@ describe('PropertyValueMappingComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         DxAccordionModule
       ],
       declarations: [ PropertyValueMappingComponent, DxTemplateStubDirective ],

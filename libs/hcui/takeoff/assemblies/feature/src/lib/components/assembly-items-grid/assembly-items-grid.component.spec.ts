@@ -72,7 +72,7 @@ describe('AssemblyItemsGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: AssemblyFacade, useFactory: () => assemblyFacadeStub },

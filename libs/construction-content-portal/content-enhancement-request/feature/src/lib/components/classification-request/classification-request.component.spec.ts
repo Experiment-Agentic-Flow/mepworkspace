@@ -21,7 +21,7 @@ describe('ClassificationRequestComponent', () => {
       imports: [
         DxButtonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ ClassificationRequestComponent, ModusTabsComponentStub ],
       providers: [

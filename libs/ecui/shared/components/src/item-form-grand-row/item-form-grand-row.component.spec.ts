@@ -31,7 +31,7 @@ describe(ItemFormGrandRowComponent.name, () => {
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormGrandRowComponent],
-      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();

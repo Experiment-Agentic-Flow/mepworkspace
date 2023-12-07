@@ -33,7 +33,7 @@ describe('DerivedValueGridComponent', () => {
   ];
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ TranslocoLocaleModule.forRoot()],
+      imports: [ TranslocoLocaleModule],
       declarations: [DerivedValueGridComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       schemas: [NO_ERRORS_SCHEMA]

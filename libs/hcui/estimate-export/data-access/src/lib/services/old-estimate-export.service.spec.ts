@@ -34,7 +34,7 @@ describe('OldEstimateExportService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         OldEstimateExportService,
         { provide: StateService, useValue: estimateExportStateServiceStub },

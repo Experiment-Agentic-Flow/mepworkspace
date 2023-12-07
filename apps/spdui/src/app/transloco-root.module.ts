@@ -1,14 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import {
-  TRANSLOCO_LOADER,
   Translation,
   TranslocoLoader,
-  TRANSLOCO_CONFIG,
   translocoConfig,
-  TranslocoModule,
   getBrowserCultureLang,
 } from '@ngneat/transloco';
-import { Injectable, NgModule } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 import { environment } from '../environments/environment';
 
@@ -38,27 +35,20 @@ switch (browserLang) {
     break;
 }
 
-const avaialbleLanguages = ['en-US', 'en-GB', 'de', 'fr'];
+const availableLanguages = ['en-US', 'en-GB', 'de', 'fr'];
 
-@NgModule({
-  exports: [TranslocoModule],
-  providers: [
-    {
-      provide: TRANSLOCO_CONFIG,
-      useValue: translocoConfig({
-        availableLangs: avaialbleLanguages,
-        defaultLang: avaialbleLanguages.some((language) => language === browserLang) ? browserLang : 'en-US',
-        fallbackLang: avaialbleLanguages.some((language) => language === browserLang) ? browserLang : 'en-US',
-        // Remove this option if your application doesn't support changing language in runtime.
-        reRenderOnLangChange: true,
-        missingHandler: {
-          useFallbackTranslation: true,
-          logMissingKey: true,
-        },
-        prodMode: environment.production,
-      }),
+export function getTranslocoConfig()
+{
+  return translocoConfig({
+    availableLangs: availableLanguages,
+    defaultLang: availableLanguages.some((language) => language === browserLang) ? browserLang : 'en-US',
+    fallbackLang: availableLanguages.some((language) => language === browserLang) ? browserLang : 'en-US',
+    // Remove this option if your application doesn't support changing language in runtime.
+    reRenderOnLangChange: true,
+    missingHandler: {
+      useFallbackTranslation: true,
+      logMissingKey: true,
     },
-    { provide: TRANSLOCO_LOADER, useClass: TranslocoHttpLoader },
-  ],
-})
-export class TranslocoRootModule { }
+    prodMode: environment.production,
+  });
+}

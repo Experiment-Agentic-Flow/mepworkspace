@@ -30,7 +30,7 @@ describe('ProjectsAdminComponent', () => {
               HttpClientTestingModule,
               UiCommonModule,
               TranslocoTestingModule,
-              TranslocoLocaleModule.forRoot()
+              TranslocoLocaleModule
             ],
             declarations: [
                 ProjectsAdminComponent

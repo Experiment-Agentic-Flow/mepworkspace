@@ -18,7 +18,7 @@ describe('GetSuggestionsDataSourceComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [GetSuggestionsDataSourceComponent,SelectedItemDataSourceComponent,KeysDownDirective],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule]
     }).compileComponents();
   });
 

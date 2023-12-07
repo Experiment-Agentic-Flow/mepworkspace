@@ -154,7 +154,7 @@ describe('ItemLibraryComponent', () => {
           DevextremeTestDoublesModule,
           FormsModule,
           UiCommonTestDoublesModule,
-          TranslocoLocaleModule.forRoot(),
+          TranslocoLocaleModule,
         ],
         declarations: [
           ItemLibraryComponent,

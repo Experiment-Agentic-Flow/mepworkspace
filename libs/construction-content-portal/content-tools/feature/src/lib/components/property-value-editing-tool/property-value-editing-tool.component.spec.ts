@@ -16,7 +16,7 @@ describe('PropertyValueEditingToolComponent', () => {
         DxListModule,
         DxButtonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ PropertyValueEditingToolComponent ],
       providers: [

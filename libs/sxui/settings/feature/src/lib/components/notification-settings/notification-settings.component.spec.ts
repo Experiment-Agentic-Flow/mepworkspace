@@ -61,7 +61,7 @@ describe('NotificationSettingsComponent', () => {
         DxDataGridModule,
         DxTemplateModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [NotificationSettingsComponent],
       providers: [

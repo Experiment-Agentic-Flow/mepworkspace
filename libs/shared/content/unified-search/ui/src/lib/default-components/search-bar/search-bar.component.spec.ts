@@ -16,7 +16,7 @@ describe('SearchBarComponent', () => {
       declarations: [SearchBarComponent],
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         FormsModule,
         DevextremeTestDoublesModule,
         NgSelectModule,

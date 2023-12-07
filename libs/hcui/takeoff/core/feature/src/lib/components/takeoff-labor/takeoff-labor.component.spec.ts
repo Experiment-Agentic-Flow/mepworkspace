@@ -22,7 +22,7 @@ describe('TakeoffLaborComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, FormsModule, ReactiveFormsModule],
       declarations: [TakeoffLaborComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

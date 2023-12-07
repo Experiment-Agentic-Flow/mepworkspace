@@ -61,7 +61,7 @@ describe('CrewrateComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule]
     }).compileComponents();
   }));
 

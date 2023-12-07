@@ -55,7 +55,7 @@ describe('EstimateWbsComponent', () => {
         UiCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [EstimateWbsComponent],
       providers: [

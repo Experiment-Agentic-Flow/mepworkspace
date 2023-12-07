@@ -22,7 +22,7 @@ describe(AutoCompleteComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-      imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+      imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule]
     }).compileComponents();
   });
 

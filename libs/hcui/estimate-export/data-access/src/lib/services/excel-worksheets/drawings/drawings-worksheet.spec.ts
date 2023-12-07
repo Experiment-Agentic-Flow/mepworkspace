@@ -11,7 +11,7 @@ import { DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.mod
 describe('DrawingsWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         DrawingsWorksheet,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

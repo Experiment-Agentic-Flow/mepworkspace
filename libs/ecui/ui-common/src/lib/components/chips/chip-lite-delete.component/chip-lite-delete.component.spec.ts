@@ -13,7 +13,7 @@ describe('ChipLiteDeleteComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [ChipLiteDeleteComponent],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule]
     }).compileComponents();
   });
 

@@ -21,7 +21,7 @@ describe('PropertyHeaderRequestComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ PropertyHeaderRequestComponent, DxTemplateStubDirective ],
       providers: [

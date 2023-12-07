@@ -69,7 +69,7 @@ describe(ItemsContainerComponent.name, () => {
       imports: [
         FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),        
+        TranslocoLocaleModule,        
         HttpClientModule,
         ScrollingModule,
         UiCommonModule,

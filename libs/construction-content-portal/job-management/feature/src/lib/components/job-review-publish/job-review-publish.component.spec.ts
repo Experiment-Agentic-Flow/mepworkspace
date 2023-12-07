@@ -31,7 +31,7 @@ describe('JobReviewPublishComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [JobReviewPublishComponent, MockComponent(MepBreadcrumbComponent), DxTemplateStubDirective],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

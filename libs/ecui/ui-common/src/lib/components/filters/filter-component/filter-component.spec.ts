@@ -23,7 +23,7 @@ describe(FilterComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule],
           declarations: [
             CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
             FilterComboBoxComponent, FilterComponent, FilterConditionComponent, InnerFilterComponent

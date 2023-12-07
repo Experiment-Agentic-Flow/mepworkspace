@@ -10,7 +10,7 @@ describe('TrimbleInfoBoxComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
         declarations: [TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();

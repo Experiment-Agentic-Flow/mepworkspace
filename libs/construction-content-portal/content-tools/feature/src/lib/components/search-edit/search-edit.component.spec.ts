@@ -24,7 +24,7 @@ describe('SearchEditComponent', () => {
       imports: [
         DxButtonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [SearchEditComponent],
       providers: [

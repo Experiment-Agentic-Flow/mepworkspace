@@ -14,7 +14,7 @@ describe('EditClassificationComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ EditClassificationComponent ],
       providers: [

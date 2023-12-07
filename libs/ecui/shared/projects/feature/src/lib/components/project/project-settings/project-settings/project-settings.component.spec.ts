@@ -73,7 +73,7 @@ xdescribe('ProjectSettingsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         WjInputModule,
         HttpClientTestingModule,
         FormsModule

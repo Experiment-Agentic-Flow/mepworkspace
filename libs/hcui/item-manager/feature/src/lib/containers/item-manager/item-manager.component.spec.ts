@@ -90,7 +90,7 @@ describe('ItemManagerComponent', () => {
         DxListModule,
         DxTreeViewModule,
         FormsModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [
         ItemManagerComponent,

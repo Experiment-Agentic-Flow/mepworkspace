@@ -7,7 +7,7 @@ import { AssemblyPriceLaborGridColumnDefinition } from './assembly-price-labor-g
 describe('AssemblyPriceLaborGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         AssemblyPriceLaborGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

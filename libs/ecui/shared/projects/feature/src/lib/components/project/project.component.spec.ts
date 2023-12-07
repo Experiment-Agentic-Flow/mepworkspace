@@ -62,7 +62,7 @@ describe('ProjectComponent', () => {
         FormsModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [ProjectComponent, MockComponent(ProjectSettingsComponent), MockComponent(WjInputDate)],
       providers: [

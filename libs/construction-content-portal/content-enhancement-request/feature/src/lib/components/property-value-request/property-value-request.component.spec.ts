@@ -21,7 +21,7 @@ describe('PropertyValueRequestComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ PropertyValueRequestComponent, DxTemplateStubDirective ],
       providers: [

@@ -23,7 +23,7 @@ describe('SearchEditToolComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [SearchEditToolComponent, MockComponent(ContentSearchComponent), MockComponent(SearchEditComponent)],
       providers: [

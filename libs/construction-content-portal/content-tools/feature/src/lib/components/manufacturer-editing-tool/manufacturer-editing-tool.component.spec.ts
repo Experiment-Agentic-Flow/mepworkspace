@@ -21,7 +21,7 @@ describe('ManufacturerEditingToolComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ ManufacturerEditingToolComponent, DxTemplateStubDirective ],
       providers: [

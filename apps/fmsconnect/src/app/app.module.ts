@@ -44,7 +44,7 @@ import { FmsShellStateService } from './module-services/fms-shell-state.service'
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoRootModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
   ],
   providers: [
     {

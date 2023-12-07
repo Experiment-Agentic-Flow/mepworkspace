@@ -16,7 +16,7 @@ describe(SidePanelComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [SidePanelComponent, IconButtonComponent],
-      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   });

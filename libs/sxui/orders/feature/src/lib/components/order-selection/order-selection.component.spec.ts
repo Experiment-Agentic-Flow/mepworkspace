@@ -21,7 +21,7 @@ describe('OrderSelectionComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule],
         declarations: [OrderSelectionComponent],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

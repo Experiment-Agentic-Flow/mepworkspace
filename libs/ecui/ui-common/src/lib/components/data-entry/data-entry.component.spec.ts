@@ -35,7 +35,7 @@ describe(DataEntryComponent.name, () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [
         DataEntryComponent,

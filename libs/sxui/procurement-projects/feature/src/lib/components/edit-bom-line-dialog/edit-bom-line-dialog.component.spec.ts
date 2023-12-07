@@ -33,7 +33,7 @@ describe('EditBomLineDialog', () => {
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()],
+        TranslocoLocaleModule],
       declarations: [MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

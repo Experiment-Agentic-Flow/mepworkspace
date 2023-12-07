@@ -67,7 +67,7 @@ describe('UploadPriceFileComponent', () => {
       imports: [
         DxPopupModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       providers:[
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },

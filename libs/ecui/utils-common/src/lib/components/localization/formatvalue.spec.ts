@@ -8,7 +8,7 @@ import { TranslationLanguageChanged } from './translation-utils';
 describe('FormatValue', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+      imports: [TranslocoTestingModule, TranslocoLocaleModule]
     }).compileComponents();
   });
 

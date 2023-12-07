@@ -43,7 +43,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, FormsModule, ReactiveFormsModule],
       declarations: [TakeoffAutoFittingsPreviewComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -19,7 +19,7 @@ describe('ContentLifecycleToolGridComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ContentLifecycleToolGridComponent, DxTemplateStubDirective ],
       providers: [

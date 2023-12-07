@@ -44,7 +44,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AssemblyPriceLaborGridComponent, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [AssemblyPriceLaborGridComponent, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         {
           provide: AssemblyPriceLaborGridConfig,

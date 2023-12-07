@@ -34,7 +34,7 @@ describe('MappedToCellTemplateComponent', () => {
         DxTemplateModule,
         DevExtremeModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [MappedToCellTemplateComponent, WrapperComponent],
       providers: [

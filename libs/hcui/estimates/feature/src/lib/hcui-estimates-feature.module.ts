@@ -62,7 +62,7 @@ import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.
     SharedLegacyUtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     NgSelectModule,
     DxDateBoxModule,
     SharedLegacyUiModule,

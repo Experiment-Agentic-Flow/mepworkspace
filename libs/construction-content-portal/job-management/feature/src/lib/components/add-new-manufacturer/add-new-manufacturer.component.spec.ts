@@ -28,7 +28,7 @@ describe('AddNewManufacturerComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         DxSelectBoxModule,
         DxTextBoxModule
       ],

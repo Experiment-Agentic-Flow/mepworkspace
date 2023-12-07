@@ -21,7 +21,7 @@ describe('ManufactureRequestComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ ManufacturerRequestComponent, DxTemplateStubDirective ],
       providers: [
