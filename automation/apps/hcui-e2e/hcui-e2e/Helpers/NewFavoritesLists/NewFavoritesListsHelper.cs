@@ -1,9 +1,11 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.NewFavoritesLists;
 using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Xunit;
 
 namespace hcui_e2e.Helpers.NewFavoritesLists
@@ -26,7 +28,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _spinner = Spinner;
     }
 
-    public void AddItemsToAFavoritesList(string regionIndustry, EstimateLineItemData searchItem)
+    public void AddItemsToAFavoritesList(string regionIndustry, EstimateLineItemData searchItem, ToastMessage toastMessage)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       _addItemsPage.EnterItemSearchText(searchItem.CatalogNumber);
@@ -49,15 +51,15 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
         CommonStepsToClickItemToAFavoritesList(searchItem);
       }
 
-      CommonStepsToAddItemToAFavoritesList();
+      CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
-    public void AddItemToFavoritesFromItemLibrary(EstimateLineItemData searchItem)
+    public void AddItemToFavoritesFromItemLibrary(EstimateLineItemData searchItem, ToastMessage toastMessage)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       _addItemsPage.ClickFirstItemListFolder();
       CommonStepsToClickItemToAFavoritesList(searchItem);
-      CommonStepsToAddItemToAFavoritesList();
+      CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
     public bool CheckFavoritesListCreated(string regionIndustry, string favoriteListName, string industry = "default")
@@ -152,14 +154,44 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       SelectAFavoritesList();
     }
 
-    public void CommonStepsToAddItemToAFavoritesList()
+    public void CommonStepsToAddItemToAFavoritesList(ToastMessage toastMessage)
     {
       _addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
       _addItemsPage.ClickAddToListButton();
       _addItemsPage.WaitForToastMessageToBeVisible();
+      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
       _addItemsPage.WaitForToastMessageToNotBeVisible();
       _addItemsPage.clickCloseIcon();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public bool CheckFavoriteItemListIsDeleted(NewFavoritesDataModel newFavoritesDataModel)
+    {
+      _addItemsPage.WaitForInfographicMessageToBeVisible();
+
+      int count = _addItemsPage.CountFavoriteItemListDisplayed();
+
+      bool listDeleted = count == 0;
+
+      if (!listDeleted)
+      {
+        return listDeleted;
+      }
+
+      Assert.Equal(newFavoritesDataModel.NoDataMessage, _addItemsPage.ReturnTextForNoData());
+
+      return listDeleted;
+    }
+
+    public void CommonStepsToDeleteAnItem(ToastMessage toastMessage)
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _addItemsPage.ClickFavoriteListItemRow();
+      _addItemsPage.ClickDeleteButton();
+      _addItemsPage.WaitForCancelButtonToBeVisible();
+      _addItemsPage.ClickModalSubmitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
     public void CreateFavoritesList(string favoriteListName, ToastMessage toastMessage)

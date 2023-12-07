@@ -33,6 +33,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private List<EstimateLineItemData> itemList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private string secondFavoriteListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+    private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
 
     public NewFavoritesListsSteps(
        CommonHelper commonHelper, NewFavoritesListsPage newFavoritesPage,
@@ -66,6 +67,12 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, secondFavoriteListName, 0));
       _newFavoritesPage.ClickOnChevron();
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 1));
+    }
+
+    [Then(@"the favorite Trade service item is removed")]
+    public void ThenTheFavoriteTradeServiceItemIsRemoved()
+    {
+      Assert.True(_newFavoritesListsHelper.CheckFavoriteItemListIsDeleted(favoritesListsData[3]));
     }
 
     [Then(@"the Length based Item Library item  is displayed in the audit trail")]
@@ -105,6 +112,13 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _newFavoritesListsHelper.CreateFavoritesList(secondFavoriteListName, toastMessageDataList[3]);
       _newFavoritesPage.DragAndDropFavoriteList();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    [When(@"the estimator choose to remove a favorite Trade service item")]
+    public void WhenTheEstimatorChooseToRemoveAFavoriteTradeServiceItem()
+    {
+      _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[6]);
+      _newFavoritesListsHelper.CommonStepsToDeleteAnItem(toastMessageDataList[6]);
     }
 
     [When(@"the estimator creates a new favorites list")]
