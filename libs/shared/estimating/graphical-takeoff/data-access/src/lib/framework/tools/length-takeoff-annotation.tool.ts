@@ -19,7 +19,8 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import CallbackInvoker from '../core/callback-invoker';
+import { CancelRunCallBackData } from '../core/callback.data';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -416,6 +417,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
 
       this.dataSerializer.saveObjects([...this.objectsToSave], {
         isNew: !ActiveTool.tool.isAddition,
+        isAddition: ActiveTool.tool.isAddition,
         unCount: false,
         notify: args.notify,
         context: null,
@@ -561,8 +563,10 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     this.checkedDetailScale = true;
 
     this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
-    const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
-    this.decoration.attach(this.lineInProgress, lengthText, false);
+    if (!ActiveCanvas.isIsoMode) {
+      const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+      this.decoration.attach(this.lineInProgress, lengthText, false);
+    }
     this.lines.push(this.lineInProgress);
     this.canvas.add(this.lineInProgress);
 

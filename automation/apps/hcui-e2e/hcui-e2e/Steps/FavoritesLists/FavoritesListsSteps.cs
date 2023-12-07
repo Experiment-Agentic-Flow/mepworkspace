@@ -33,12 +33,14 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     }
 
     [Given(@"the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff")]
+    [When(@"the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInGraphicalTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical();
     }
 
     [Given(@"the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff")]
+    [When(@"the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInGraphicalTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical();
@@ -48,12 +50,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenAllTheFavoritesListsAreDeleted()
     {
       Assert.True(_favoritesListsHelper.CheckFavoritesListDeleted());
-    }
-
-    [Then(@"an Electrical favorites list is created")]
-    public void ThenAnElectricalFavoritesListIsCreated()
-    {
-      Assert.True(_favoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, _favoritesListName, "Electrical"));
     }
 
     [Then(@"a red warning message is displayed just below the Name")]
@@ -125,7 +121,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.EnterNotUniqueName(_favoritesListName);
     }
 
-    [When(@"the estimator adds the item to the favourites list from Trade service")]
     [When(@"the estimator adds items to a Favorites List")]
     public void WhenTheEstimatorAddsItemsToAFavoritesList()
     {
@@ -133,7 +128,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
     }
 
-    [When(@"the estimator adds the item to the favourites list from a count based item")]
+    [When(@"the estimator adds the item to the favourites list from an item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromACountBasedItem()
     {
       EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[2];
@@ -205,13 +200,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListName);
       _favoritesListsHelper.CreateFavoritesListWithDuplicateName(_favoritesListName);
-    }
-
-    [When(@"the estimator creates an Electrical favorites list")]
-    public void WhenTheEstimatorCreatesAnElectricalFavoritesList()
-    {
-      _favoritesListsHelper.DeleteAllFavoritesLists();
-      _favoritesListsHelper.CreateFavoritesList(_favoritesListName);
     }
 
     [When(@"the estimator deletes all favorites lists")]

@@ -2,14 +2,22 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as toolbeltReducer from './tool-belt.reducer';
 import {
+  selectCategories,
+  selectAddFittingMode,
+  selectCurateSearchResult,
   selectElectricalToolBeltState,
   selectHangerSpecifications,
+  selectHideGetMoreCurateSearchResult,
+  selectManageMode,
   selectShowAddFittingResultPanel,
   selectSysquePopup,
-  selectSystemDef,
+  selectSystemInfo,
   selectToolBeltItems,
+  selectFittings,
+  selectFolderPath
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
+import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -22,10 +30,18 @@ describe('toolbelt Selectors', () => {
         provideMockStore({
           initialState: {
             accordionGroups: toolGroupsData,
-            systemDef: [],
+            systemInfo: [],
             hangerSpecifications: [],
             sysquePopup: undefined,
+            addFittingMode: false,
+            manageMode: false,
             showAddFittingResultPanel: false,
+            curateSearchResult: [],
+            lastCurateSearchResult: {},
+            curateSearchLastIndex: 0,
+            hideGetMoreCurateSearchResult: false,
+            folderPath: '',
+            statusCode: ConfigurationLocationReturnCodes.Success
           },
         }),
       ],
@@ -46,13 +62,19 @@ describe('toolbelt Selectors', () => {
   });
 
   it('should select the system definition', () => {
-    const result = selectSystemDef.projector(state);
+    const result = selectSystemInfo.projector(state);
     expect(result).toEqual([]);
   });
 
   it('should select the selectHangerSpecifications', () => {
     const result = selectHangerSpecifications.projector(state);
     expect(result).toEqual([]);
+  });
+
+  it('should select the folder path and status code', () => {
+    const result = selectFolderPath.projector(state);
+    expect(result.folderPath).toEqual('');
+    expect(result.statusCode).toEqual(ConfigurationLocationReturnCodes.Success);
   });
 
   it('should select the selectSysquePopup', () => {
@@ -63,5 +85,45 @@ describe('toolbelt Selectors', () => {
   it('should select the state of showFittingResultPanel', () => {
     const result = selectShowAddFittingResultPanel.projector(state);
     expect(result).toEqual(false);
+  });
+
+  it('should select the addFittingMode state', () => {
+    const result = selectAddFittingMode.projector(state);
+    expect(result).toEqual(false);
+  });
+
+  it('should select the manageMode state', () => {
+    const result = selectManageMode.projector(state);
+    expect(result).toEqual(false);
+  });
+
+  it('should select the HideGetMoreCurateSearchResult state', () => {
+    const result = selectHideGetMoreCurateSearchResult.projector(state);
+    expect(result).toEqual(false);
+  });
+
+  it('should select the CurateSearchResult state', () => {
+    const result = selectCurateSearchResult.projector(state);
+    expect(result).toEqual([]);
+  });
+
+  it('should select the categories', () => {
+    const result = selectCategories.projector(state);
+    expect(result).toEqual(undefined);
+  });
+
+  it('should select the root path', () => {
+    const result = selectCategories.projector(state);
+    expect(result).toEqual(undefined);
+  });
+
+  it('should update the root path', () => {
+    const result = selectCategories.projector(state);
+    expect(result).toEqual(undefined);
+  });
+
+  it('should select the fittings', () => {
+    const result = selectFittings.projector(state);
+    expect(result).toEqual(undefined);
   });
 });

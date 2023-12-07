@@ -5,7 +5,6 @@ import {
   DxButtonModule,
   DxNumberBoxModule,
   DxSwitchModule,
-  DxTemplateHost,
   DxTemplateModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
@@ -63,14 +62,14 @@ describe('ElectricalToolbelComponent', () => {
 
   it('should emit ShiftAction', () => {
     const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-
     component.emitShiftValue(shiftAction);
+    
     expect(component.shiftAction).toBe(shiftAction);
   });
 
   it('should not dispatch the ShowSysquePopupAction when dialog is null', () => {
     jest.spyOn(component.store, 'dispatch');
     component.showSysquePopup({ itemData: { itemName: 'Test Item' } });
-    expect(component.store.dispatch).toHaveBeenCalledWith(sendPopupRoutingAction({ route: 'Test Item' }));
+    expect(component.store.dispatch).toHaveBeenCalledWith(sendPopupRoutingAction({ route: 'Test Item', width: undefined, height: undefined }));
   });
 });

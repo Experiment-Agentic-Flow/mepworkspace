@@ -9,6 +9,8 @@
     [showCloseButton]="showCloseButton"
     (onHiding)="onHiding.emit()"
     [wrapperAttr]="{ id: 'sysque-popup' }"
+    [animation]="{ hide: { duration: 0 }, show: { duration: 0 }}"
+    deferRendering="false"
 >
 
     <div class="component-title">

@@ -1,28 +1,27 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { error } from 'jquery';
 
 @Component({
   selector: 'mep-content-list-container',
   templateUrl: './content-list-container.component.html',
   styleUrls: ['./content-list-container.component.scss'],
 })
-export class ContentListContainerComponent implements OnInit{
-  @Input() categories: string[];
-  @Input() addItemSearchConfigs: ContentSearchProviderConfig[];
-
-  searchOptions = new ContentSearchOptions();
+export class ContentListContainerComponent implements OnInit {
+  @Input() options: ContentListOptions;
   isAddListItemOpened = false;
 
-  ngOnInit(): void {
-    this.searchOptions.providers = this.addItemSearchConfigs;
+  constructor(private scopeService: ScopeService) {}
+
+  ngOnInit() {
+    if (!this.options) {
+      throw error('content list options have not been provided');
+    }
+    this.scopeService.setScope(this.options.scope);
   }
 
-  onOpenAddListItem() {
+  onAddListItemClicked() {
     this.isAddListItemOpened = true;
   }
-
-  onCloseAddListItem() {
-    this.isAddListItemOpened = false;
-  }
-  
 }

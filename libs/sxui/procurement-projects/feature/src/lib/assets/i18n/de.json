@@ -20,13 +20,13 @@
       "deleteYesButton": " Ja, löschen"
     },
     "bomListGrid": {
-      "bomName": "Stücklistenname",
-      "bomDescription": "Stücklistenbezeichnung",
+      "name": "Name",
+      "description": "Description",
       "sourceType": "Quellentyp",
       "createDate": "Erstellt am",
       "dateCreated": "Date Created",
       "createdBy": "Erstellt von",
-      "lastUpdatedDate": "Zuletzt aktualisiert",
+      "lastUpdatedDate": "Date Last Updated",
       "noData": "Keine Daten",
       "dateFormat": "dd.MM.yyyy",
       "deleteBom": "Delete BOM?",
@@ -63,14 +63,14 @@
       "orderButton": {
         "tooltipForNoItemSelected": "To create an order, select item(s) first",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
-        "text": "Bestellung"
+        "text": "Start Order"
       },
       "addNewButton": {
         "text": "Neue Artikel hinzufügen"
       },
       "quoteButton": {
         "tooltipForNoItemSelected": "To create a quote, select item(s) first",
-        "text": "Quote"
+        "text": "Create Quote"
       },
       "editButton": {
         "tooltip": "To edit a BOM line, select item(s) first",
@@ -80,6 +80,7 @@
         "getPrice": "Preise erhalten",
         "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
+        "limitItems" : "To get prices, select 100 items or less",
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
@@ -138,7 +139,20 @@
       },
       "grouping": {
         "noSupplier": "Kein Lieferant"
-      }
+      },
+      "selectedItem": "item selected",
+      "selectedItems": "items selected",
+      "footerTextBeginning": "Click on",
+      "footerTextLink": "Get Prices",
+      "footerTextEnding": "to update supplier and prices"
+    },
+    "assignProjectPopup": {
+      "title": "Assign to Project",
+      "message": "Select an existing project, or create a new one to assign this BOM to.",
+      "selectProject": "Select a Project",
+      "cancel": "Cancel",
+      "save": "Save Changes",
+      "create": "Create New"
     }
   },
   "projects": "Projekte",
@@ -168,6 +182,8 @@
     "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
+  "myBoms": "My BOMs",
+  "search": "Search",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",

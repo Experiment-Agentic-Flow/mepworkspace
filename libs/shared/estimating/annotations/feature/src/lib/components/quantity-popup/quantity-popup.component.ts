@@ -1,5 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { StateService } from '../../application-services/state.service';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-quantity-popup',
@@ -8,13 +10,17 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 })
 export class QuantityPopupComponent implements OnChanges {
   @Input() showQuantityPopup: boolean;
+  @Input() previousQuantity: number;
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityCanceled = new EventEmitter();
 
   submitted = false;
   quantityForm: FormGroup;
+  annotationLengthUom$ = this.stateService.selectedDrawing$.pipe(
+    map((selectedDrawing) => selectedDrawing?.scale?.drawingUoM?.abbreviation)
+  );
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder, private stateService: StateService) {}
 
   ngOnChanges(): void {
     this.submitted = false;

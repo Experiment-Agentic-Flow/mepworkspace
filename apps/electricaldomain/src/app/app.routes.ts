@@ -9,8 +9,22 @@ import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
+import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
+import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
+import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
+
+import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard'
+import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard'
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 export const appRoutes: Route[] = [
+  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+  {
+    path: 'login',
+    component: DesktopAccessTokenLoginGuard,
+    canActivate: [DesktopAccessTokenLoginGuard],
+  },
+  { path: 'login/:code', component: DesktopAccessTokenLoginGuard, canActivate: [DesktopAccessTokenLoginGuard] },
   {
     path: 'supply/:projectId/:supplyId',
     component: SupplyComponentModus,
@@ -22,7 +36,8 @@ export const appRoutes: Route[] = [
       { path: "overview", component: SupplyOverviewComponent },
       { path: "faultconditions", component: SupplyFaultLevelsComponentSd },
       { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
-    ]
+    ],
+    canActivate : [DesktopAccessTokenGuard]
   },
   {
     path: 'supplyold/:projectId/:supplyId',
@@ -37,6 +52,7 @@ export const appRoutes: Route[] = [
       //     menuType: menuType.home,
       //     menuItemIds: ['menuProjects'],
     },
+    canActivate : [DesktopAccessTokenGuard]
   },
   {
     path: 'projectsummary/:projectId',
@@ -51,6 +67,7 @@ export const appRoutes: Route[] = [
       //     menuType: menuType.home,
       //     menuItemIds: ['menuProjects'],
     },
+    canActivate : [DesktopAccessTokenGuard]
   },
   {
     path: 'cableold/:projectId/:cableId',
@@ -59,15 +76,27 @@ export const appRoutes: Route[] = [
       routeTranslationKey: 'cableold',
       component: CableOldComponent
     },
+    canActivate : [DesktopAccessTokenGuard]
   },
   {
     path: 'cable/:projectId/:cableId',
     //loadChildren: () => import('libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component').then((m) => m.CableComponent),
     component: CableComponent,
-    children : [
+    children: [
       { path: "overview", component: CableOverviewComponent },
       { path: "details", component: CableDetailsComponent },
       { path: "grouping", component: CableGroupingComponent },
     ],
+    canActivate : [DesktopAccessTokenGuard]
+  },
+  {
+    path: 'load/:projectId/:loadId',
+    //loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
+    component: LoadComponent,
+    children: [
+      { path: "Details", component: LoadDetailsComponent },
+      { path: "Connection", component: LoadConnectionComponent }
+    ],
+    canActivate : [DesktopAccessTokenGuard]
   }
 ];

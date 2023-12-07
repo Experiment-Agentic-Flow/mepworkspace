@@ -1,5 +1,13 @@
-import { BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse, DistributorResponse, Relationship, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
-import { ManageContractorsPartialState, initialManageContractorsState } from './manage-contractors.reducer';
+import {
+  BatchResponse,
+  ContactResponse,
+  ContactResponseItem,
+  ContractorResponse,
+  DistributorResponse,
+  Relationship,
+  RelationshipResponse
+} from '@hcworkspace/sxui/manage-contractors/model';
+import { initialManageContractorsState, ManageContractorsPartialState } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
@@ -32,9 +40,9 @@ describe('ManageContractors Selectors', () => {
         notificationFlag: true,
         attachmentFlag: true,
         id: 1,
-        imageSrc: '/assets/images/profile.svg',
-      },
-    ],
+        imageSrc: '/assets/images/profile.svg'
+      }
+    ]
   };
 
   let mockDistributorSummary: DistributorSummary;
@@ -44,42 +52,42 @@ describe('ManageContractors Selectors', () => {
   let mockRelationships: Paginated<Relationship>;
   let mockDistributors: Paginated<DistributorResponse>;
   let mockDistributorResponse: DistributorResponse;
-  let mockAddressResponse : AddressResponse;
+  let mockAddressResponse: AddressResponse;
   let mockContactResponse: ContactResponse;
   let mockContractorResponse: ContractorResponse;
   let mockContactResponseItem: ContactResponseItem;
-  let mockContractorDetails : BatchResponse<ContactResponseItem>;
+  let mockContractorDetails: BatchResponse<ContactResponseItem>;
 
-  beforeEach(()=>{
+  beforeEach(() => {
 
     mockDistributorSummary = {
-      id: "1",
-      name: "distributorTestName",
-      url: "distributorTestUrl"
+      id: '1',
+      name: 'distributorTestName',
+      url: 'distributorTestUrl'
     } as DistributorSummary;
     mockContractorSummary = {
-      id: "2",
-      name: "contractorTestName",
-      url: "contractorTestUrl"
+      id: '2',
+      name: 'contractorTestName',
+      url: 'contractorTestUrl'
     } as ContractorSummary;
 
     mockRelationshipResponse = {
-      id: "3",
+      id: '3',
       distributor: mockDistributorSummary,
       contractor: mockContractorSummary,
-      status: "pending",
-      statusUtc: "2020-10-10",
+      status: 'pending',
+      statusUtc: '2020-10-10',
       details: []
     } as RelationshipResponse;
 
     mockRelationship = {
       relationship: mockRelationshipResponse,
       pricingEnabled: true,
-      orderingEnabled : false,
-      accountNumber : 12314,
-      priceColumn: "100",
-      contractorPointOfContact: "12"
-    }as Relationship;
+      orderingEnabled: false,
+      accountNumber: 12314,
+      priceColumn: '100',
+      contractorPointOfContact: '12'
+    } as Relationship;
 
     mockRelationships = {
       items: [mockRelationship],
@@ -88,7 +96,7 @@ describe('ManageContractors Selectors', () => {
       totalItems: 1,
       pageNumber: 1,
       pageSize: 100
-    }as Paginated<Relationship>;
+    } as Paginated<Relationship>;
 
     mockAddressResponse = {
       address1: 'address-1-test',
@@ -97,16 +105,16 @@ describe('ManageContractors Selectors', () => {
       country: 'country-test',
       stateProvince: 'state-test',
       postalCode: 'postal-code-test'
-    }as AddressResponse;
+    } as AddressResponse;
 
     mockDistributorResponse = {
-      id: "4",
-      name: "distributorTestName",
-      branchName: "distributorBranchName",
-      phone: "834848309",
+      id: '4',
+      name: 'distributorTestName',
+      branchName: 'distributorBranchName',
+      phone: '834848309',
       address: mockAddressResponse
 
-    }as DistributorResponse;
+    } as DistributorResponse;
 
     mockDistributors = {
       items: [mockDistributorResponse],
@@ -115,42 +123,42 @@ describe('ManageContractors Selectors', () => {
       totalItems: 1,
       pageNumber: 1,
       pageSize: 100
-    }as Paginated<DistributorResponse>;
+    } as Paginated<DistributorResponse>;
 
     mockContractorResponse = {
-      id: "10",
-      name: "contractorTestName",
-      phone: "2134232-322",
+      id: '10',
+      name: 'contractorTestName',
+      phone: '2134232-322',
       address: mockAddressResponse
-    }as ContractorResponse;
+    } as ContractorResponse;
 
     mockContactResponse = {
-      userId: "10",
-      name: "testUser",
+      userId: '10',
+      name: 'testUser',
       contractor: mockContractorResponse,
-      email : "something@gmail.com"
+      email: 'something@gmail.com'
     } as ContactResponse;
 
     mockContactResponseItem = {
-      identifier: "10",
+      identifier: '10',
       item: mockContactResponse
-    }as ContactResponseItem;
+    } as ContactResponseItem;
 
     mockContractorDetails = {
       requestCount: 1,
       missingCount: 0,
-      itemCount : 1,
+      itemCount: 1,
       items: [mockContactResponseItem]
-    }as BatchResponse<ContactResponseItem>
-  })
+    } as BatchResponse<ContactResponseItem>;
+  });
 
   describe('isAssignPopupVisible', () => {
     it('should return popup visibleflag', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          assignPopupVisible: true,
-        },
+          assignPopupVisible: true
+        }
       };
       const result = ManageContractorsSelectors.isAssignPopupVisible(state);
       expect(result).toEqual(true);
@@ -162,8 +170,8 @@ describe('ManageContractors Selectors', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          assignPopupData: mockData,
-        },
+          assignPopupData: mockData
+        }
       };
       const result = ManageContractorsSelectors.getAssignPopupData(state);
       expect(result).toEqual(mockData);
@@ -176,7 +184,7 @@ describe('ManageContractors Selectors', () => {
           ...initialManageContractorsState,
           uploadPopupVisible: true
         }
-      }
+      };
       const result = ManageContractorsSelectors.isUploadPopupVisible(state);
       expect(result).toEqual(true);
     });
@@ -189,21 +197,21 @@ describe('ManageContractors Selectors', () => {
           ...initialManageContractorsState,
           editPopupVisible: true
         }
-      }
+      };
       const result = ManageContractorsSelectors.isEditPopupVisible(state);
       expect(result).toEqual(true);
     });
   });
 
-  describe('getRelationShipData', () => {
+  describe('getRelationshipData', () => {
     it('should return edit relationship popup data', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          editRelationShipData: mockData,
-        },
+          editRelationshipData: mockData
+        }
       };
-      const result = ManageContractorsSelectors.getRelationShipData(state);
+      const result = ManageContractorsSelectors.getRelationshipData(state);
       expect(result).toEqual(mockData);
     });
   });
@@ -213,8 +221,8 @@ describe('ManageContractors Selectors', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          uploadPriceData: mockData,
-        },
+          uploadPriceData: mockData
+        }
       };
       const result = ManageContractorsSelectors.getUploadPriceData(state);
       expect(result).toEqual(mockData);
@@ -226,8 +234,8 @@ describe('ManageContractors Selectors', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          relationships: mockRelationships,
-        },
+          relationships: mockRelationships
+        }
       };
       const result = ManageContractorsSelectors.getAllRelationships(state);
       expect(result).toEqual(mockRelationships);
@@ -239,8 +247,8 @@ describe('ManageContractors Selectors', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          distributorBranches: mockDistributors,
-        },
+          distributorBranches: mockDistributors
+        }
       };
       const result = ManageContractorsSelectors.getDistributorBranches(state);
       expect(result).toEqual(mockDistributors);
@@ -252,8 +260,8 @@ describe('ManageContractors Selectors', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          contractorDetails: mockContractorDetails,
-        },
+          contractorDetails: mockContractorDetails
+        }
       };
       const result = ManageContractorsSelectors.getContractorDetails(state);
       expect(result).toEqual(mockContractorDetails);

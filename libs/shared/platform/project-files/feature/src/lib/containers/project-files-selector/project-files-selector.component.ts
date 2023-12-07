@@ -44,7 +44,7 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
     })
   );
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   ngOnInit() {
     combineLatest([this.filesOrFolders$, this.selectedFileIds$])

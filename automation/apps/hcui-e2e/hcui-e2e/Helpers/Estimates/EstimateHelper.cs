@@ -1,7 +1,9 @@
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.TestData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -19,13 +21,14 @@ namespace hcui_e2e.Helpers.Estimates
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-
     public string ScenarioRegionIndustry;
     private Spinners _spinner;
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
-
-    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager)
+    private CreateEstimateDataModel _createMechanicalMCAAEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[2];
+    private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[0];
+    private AssertHelper.AssertHelper _assertHelper;
+    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager, AssertHelper.AssertHelper assertHelper)
     {
       _estimatePopUpPage = estimatePopUpPage;
       _estimatesPage = estimatesPage;
@@ -34,6 +37,7 @@ namespace hcui_e2e.Helpers.Estimates
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinner;
       _webDriverManager = webDriverManager;
+      _assertHelper = assertHelper;
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
@@ -77,6 +81,14 @@ namespace hcui_e2e.Helpers.Estimates
     {
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry,_createEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateMechanicalMCAAEstimate()
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createMechanicalMCAAEstimateData);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -136,8 +148,8 @@ namespace hcui_e2e.Helpers.Estimates
     (string regionIndustry,CreateEstimateDataModel createEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
-      _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
@@ -152,8 +164,8 @@ namespace hcui_e2e.Helpers.Estimates
     (string regionIndustry,CreateEstimateDataModel editEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName = "EditEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
-      _estimatePopUpPage.EnterEstimateId(editEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(editEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(editEstimateData.Status);
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
@@ -163,7 +175,31 @@ namespace hcui_e2e.Helpers.Estimates
         _estimatePopUpPage.SelectMeasurementUnits(editEstimateData.MeasurementUnits);
       }
     }
+    public void CreateTemplateEstimate()
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
 
+    public void CopyEstimate(CreateEstimateDataModel copyEstimateData, CreateEstimateDataModel templateEstimateData)
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, copyEstimateData);
+      _estimatePopUpPage.SelectCreateFromEstimate(templateEstimateData.EstimateName);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void VerifyRowInEstimateGrid(CreateEstimateDataModel estimateData)
+    {
+      NavigateToEstimates();
+      _waitHelper.PowerNap("large");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimatesPage.IsCreateEstimateButtonDisplayed();
+      _assertHelper.AssertEstimateGrid(estimateData, 0);
+    }
     #endregion Private Methods
   }
 }

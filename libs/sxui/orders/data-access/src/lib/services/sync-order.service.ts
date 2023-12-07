@@ -1,6 +1,5 @@
 import {
   Billing,
-  CivicAddress,
   Cost,
   CreatedBy,
   CrossReference,
@@ -18,6 +17,7 @@ import { Observable } from "rxjs";
 import { OrdersDataAccessConfig } from "../config/orders-data-access.config";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HttpClient } from '@angular/common/http';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 @Injectable({
   providedIn: 'root',

@@ -21,6 +21,7 @@ import { EstimatesFacade } from './estimates.facade';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
+  let effects: EstimatesEffects;
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
   };
@@ -35,7 +36,7 @@ describe('EstimatesEffects', () => {
 
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
       },
     };
 
@@ -73,6 +74,15 @@ describe('EstimatesEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(EstimatesEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should return an action of projectsEffectsInit type', () => {
+      effects = TestBed.inject(EstimatesEffects);
+      const result = effects.ngrxOnInitEffects();
+
+      expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+    });
   });
 
   describe('loadEstimates$', () => {
@@ -194,6 +204,77 @@ describe('EstimatesEffects', () => {
     });
   });
 
+  describe('loadEstimatesInfo$', () => {
+    it('should emit an error action when there has been error retrieving estimates', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const subject = TestBed.inject(EstimatesEffects);
+
+      const createEstimateResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'getEstimates').and.returnValue(createEstimateResponse);
+
+      actions$ = hot('-a', { a: EstimateActions.loadEstimatesInfo() });
+
+      expect(subject.loadEstimatesInfo$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimatesInfoFailure({ error: 'error' }) })
+      );
+      expect(console.error).toHaveBeenCalledTimes(2);
+    });
+
+    it('should emit an error action when there has been error retrieving estimates', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const subject = TestBed.inject(EstimatesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const createEstimateResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getEstimates').and.returnValue(createEstimateResponse);
+
+      actions$ = hot('-a', { a: EstimateActions.loadEstimatesInfo() });
+
+      expect(subject.loadEstimatesInfo$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimatesInfoFailure({ error: errorResponse }) })
+      );
+      expect(console.error).toHaveBeenCalledTimes(3);
+    });
+
+    it('should emit an LoadEstimatesInfoSuccess action after success retrieving estimates', () => {
+      const subject = TestBed.inject(EstimatesEffects);
+
+      const estimateResponse = of([
+        <any>{
+          id: 'estimate-1',
+          name: 'estimate-name'
+        },
+      ]);
+
+      const createdEstimateResponse = cold('a', { a: estimateResponse });
+
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const serviceSpy = spyOn(serviceStub, 'getEstimates').and.returnValue(createdEstimateResponse);
+
+      actions$ = hot('-a', { a: EstimateActions.loadEstimatesInfo() });
+
+      expect(subject.loadEstimatesInfo$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimatesInfoSuccess({ estimates: <any>estimateResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should call EstimateDataService', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const subject = TestBed.inject(EstimatesEffects);
+      const serviceSpy = spyOn(serviceStub, 'getEstimates').and.returnValue(of([]));
+      actions$ = of(EstimateActions.loadEstimatesInfo());
+
+      subject.loadEstimatesInfo$.subscribe();
+
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('createEstimate$', () => {
     it('should emit actions for estimate created, with the payload of the created estimate', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
@@ -281,7 +362,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -318,6 +399,7 @@ describe('EstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborUnits({
             estimate: <any>{
@@ -337,7 +419,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -380,6 +462,7 @@ describe('EstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
@@ -390,7 +473,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -430,6 +513,7 @@ describe('EstimatesEffects', () => {
             estimate: <any>{
               id: 'estimate-id-1',
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
@@ -440,7 +524,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -480,6 +564,7 @@ describe('EstimatesEffects', () => {
             estimate: <any>{
               id: 'estimate-id-1',
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
@@ -490,7 +575,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -527,6 +612,7 @@ describe('EstimatesEffects', () => {
             estimate: <any>{
               id: 'estimate-id-1',
             },
+            removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })

@@ -137,7 +137,7 @@ describe('TakeoffPanelComponent', () => {
       component.isOpen = true;
       fixture.detectChanges();
 
-      cancelTakeoffSubject.next();
+      cancelTakeoffSubject.next({});
 
       expect(component.isOpen).toEqual(false);
     });
@@ -203,7 +203,7 @@ describe('TakeoffPanelComponent', () => {
   describe('Commit Takeoff', () => {
     const commitActions = [
       (component: TakeoffPanelComponent) => component.onCommitButtonClicked(),
-      (component) => commitTakeoffSubject.next(),
+      (component) => commitTakeoffSubject.next({}),
     ];
     commitActions.forEach((commitAction) => {
       describe('Form valid', () => {
@@ -389,7 +389,7 @@ describe('TakeoffPanelComponent', () => {
       fixture.detectChanges();
 
       // Act
-      takeoffErrorSubject.next();
+      takeoffErrorSubject.next({});
 
       // Assert
       controls.forEach((control) => {

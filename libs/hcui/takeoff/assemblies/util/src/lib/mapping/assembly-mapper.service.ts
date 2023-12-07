@@ -41,13 +41,13 @@ export class AssemblyMapperService {
       quantity: assemblyItemContent.quantity,
       size: assemblyItemContent.size,
       totalQuantity: 0,
-      unitPrice: assemblyItemContent.unitPrice
+      unitPrice: assemblyItemContent.unitPrice,
     };
 
     return item;
   };
 
-  mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>) => {
+  mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>): AssemblyItem => {
     // when choosing a custom item from the custom item tab, you get an array of ids for the possibly multiple
     // custom items that get grouped in that view.  So if we get an array, take the first element as the id
     let estimateLineItemId = Array.isArray(lineItem.id) ? lineItem.id[0] : lineItem.id;
@@ -56,7 +56,7 @@ export class AssemblyMapperService {
       estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
-      frequency: 0,
+      frequency: lineItem.assemblyItemFrequency,
       itemDescription: lineItem.itemDescription,
       itemId: lineItem.itemId,
       itemType: lineItem.itemType,
@@ -66,18 +66,18 @@ export class AssemblyMapperService {
       material: lineItem.material,
       measureType: lineItem.measureType,
       priceQuantity: lineItem.priceQuantity,
-      quantity: 0,
+      quantity: lineItem.assemblyItemQuantity,
       size: lineItem.sizeString,
-      totalQuantity: 0,
+      totalQuantity: lineItem.quantity,
       unitPrice: lineItem.unitPrice,
     };
 
     return assemblyItem;
   };
 
-  mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem) => {
+  mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem): Partial<EstimateLineItem> => {
     const lineItem: Partial<EstimateLineItem> = {
-      id: assemblyItem.estimateLineItemId,
+      id: assemblyItem.assemblyItemId,
       assemblyItemFrequency: assemblyItem.frequency,
       assemblyItemQuantity: assemblyItem.quantity,
       catalog: assemblyItem.catalog as Catalog,
@@ -96,7 +96,7 @@ export class AssemblyMapperService {
       unitPrice: assemblyItem.unitPrice,
     };
 
-    return lineItem
+    return lineItem;
   };
 
 
@@ -111,39 +111,18 @@ export class AssemblyMapperService {
       measureType: item.measureType,
       length: item.assemblyLength,
       count: item.assemblyCount,
+      annotationGroupId: item.annotationGroupId,
+      estimateLineItemId: item.id,
     } as Assembly;
   }
   
   private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
-    let totalQuantity = 0;
-
-    if (! item.assemblyItemFrequency) {
-      // fix up old items
-      let factor = 0;
-      let assemblyQuantity = 0;
-      totalQuantity = 0;
-      if (item.measureType === ItemMeasureType.Count) {
-        factor = item.quantity / assemblyCount;
-        assemblyQuantity = assemblyCount;
-      } else if (item.measureType === ItemMeasureType.Length) {
-        factor = item.quantity / assemblyLength;
-        assemblyQuantity = assemblyLength;
-      }
-
-      if (factor && assemblyQuantity) {
-        item.assemblyItemFrequency = 1;
-        item.quantity = factor;
-        totalQuantity = assemblyQuantity * factor;
-      }
-    }
-
     return {
-      estimateLineItemId: item.id,
-      assemblyItemId: Guid.create().toString(),
+      assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      frequency: item.assemblyItemFrequency, //TODO: howOften
-      frequencyManuallyChanged: false, //???
+      frequency: item.assemblyItemFrequency, //howOften
+      frequencyManuallyChanged: false, 
       itemDescription: item.itemDescription,
       itemId: item.itemId,
       itemType: item.itemType,
@@ -153,10 +132,10 @@ export class AssemblyMapperService {
       material: item.material,
       measureType: item.measureType,
       priceQuantity: item.priceQuantity,
-      quantity: item.quantity, //TODO: howMany
-      quantityManuallyChanged: false, //???
+      quantity: item.assemblyItemQuantity, //howMany
+      quantityManuallyChanged: false,
       size: item.sizeString,
-      totalQuantity: totalQuantity, //??? Gets calculated in the panel, but should it be stored for when it is shown in the summary sheet?
+      totalQuantity: item.quantity,
       unitPrice: item.unitPrice,
     } as AssemblyItem;
   }

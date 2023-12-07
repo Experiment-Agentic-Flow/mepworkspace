@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Material, ReplaceMaterialRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
@@ -21,6 +21,7 @@ import { MaterialDetailsComponent } from '../material-details/material-details.c
 import { NgIf, AsyncPipe } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-hvac-materials',
@@ -40,13 +41,20 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     ManageDialogComponent,
     AsyncPipe,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ]
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   // update this to include non-material materials as necessary
   materialsDataSource: Material[];
   dialogParameters = undefined;
@@ -55,11 +63,15 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
   breadcrumbs: Breadcrumb[] = [];
+  translationScope: ProviderScope;
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
-    private readonly translocoService: TranslocoService
-  ) { }
+    private readonly translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
+  ) { 
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
+  }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedMaterial(undefined);
@@ -84,8 +96,11 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.setupBreadcrumbs();
-    this.setToolbarItems();
+    this.translocoService.selectTranslate('hvacStandards.navigation.landing', {}, this.translationScope).pipe(take(1))
+      .subscribe((payload) => {
+        this.setupBreadcrumbs();
+        this.setToolbarItems();
+      });
   }
 
   setupBreadcrumbs() {

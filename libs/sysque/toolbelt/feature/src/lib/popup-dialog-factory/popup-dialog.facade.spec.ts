@@ -62,6 +62,36 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of PanelDataDialog', () => {
+    const dialogName = GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of PlaceCouplingDialog', () => {
+    const dialogName = GlobalConstants.PLACE_COUPLING_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of ConvertSystemDialog', () => {
+    const dialogName = GlobalConstants.CONVERT_SYSTEM_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of AddFittingsDialog', () => {
+    const dialogName = GlobalConstants.ADD_FITTING_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of ElectricalSettingsDialog', () => {
+    const dialogName = GlobalConstants.ELECTRIC_SETTINGS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
   it('should return null for an unknown dialog name', () => {
     const dialogName = 'Unknown Dialog Name';
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);

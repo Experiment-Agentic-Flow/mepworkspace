@@ -20,13 +20,13 @@
       "deleteYesButton": "Yes, Delete"
     },
     "bomListGrid": {
-      "bomName": "BOM Name",
-      "bomDescription": "BOM Description",
+      "name": "Name",
+      "description": "Description",
       "sourceType": "Source Type",
       "createDate": "Created On",
       "dateCreated": "Date Created",
       "createdBy": "Created By",
-      "lastUpdatedDate": "Last Updated",
+      "lastUpdatedDate": "Date Last Updated",
       "noData": "No data",
       "dateFormat": "MM/dd/yyyy",
       "createNewBom": "Create New BOM",
@@ -64,14 +64,14 @@
       "orderButton": {
         "tooltipForNoItemSelected": "To create an order, select item(s) first",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
-        "text": "Order"
+        "text": "Start Order"
       },
       "addNewButton": {
-        "text": "Add New Item(s)"
+        "text": "Add Items"
       },
       "quoteButton": {
         "tooltipForNoItemSelected": "To create a quote, select item(s) first",
-        "text": "Quote"
+        "text": "Create Quote"
       },
       "editButton": {
         "tooltip": "To edit a BOM line, select item(s) first",
@@ -81,6 +81,7 @@
         "getPrice": "Get Prices",
         "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Failed to send items for pricing",
+        "limitItems" : "To get prices, select 100 items or less",
         "priceUpdateSuccessMessage": "Prices have been updated",
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
@@ -139,7 +140,20 @@
       },
       "grouping": {
         "noSupplier": "No supplier"
-      }
+      },
+      "selectedItem": "item selected",
+      "selectedItems": "items selected",
+      "footerTextBeginning": "Click on",
+      "footerTextLink": "Get Prices",
+      "footerTextEnding": "to update supplier and prices"
+    },
+    "assignProjectPopup": {
+      "title": "Assign to Project",
+      "message": "Select an existing project, or create a new one to assign this BOM to.",
+      "selectProject": "Select a Project",
+      "cancel": "Cancel",
+      "save": "Save Changes",
+      "create": "Create New"
     }
   },
   "projects": "Projects",
@@ -169,6 +183,8 @@
     "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
+  "myBoms": "My BOMs",
+  "search": "Search",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",

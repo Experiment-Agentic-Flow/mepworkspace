@@ -23,34 +23,50 @@ export class SpinnerDirective implements OnChanges {
       renderer.appendChild(this.spinner, child);
     }
 
+    this.spinnerText = renderer.createElement('div');
+    renderer.setAttribute(this.spinnerText, 'data-test', 'mep-spinner-text');
+    renderer.setAttribute(this.spinnerText, 'class', 'mep-spinner-text');
+
     this.setSpinnerSize(this.mepSpinnerSize);
     this.setSpinnerPosition(this.mepSpinnerPosition);
+    this.setSpinnerText(this.mepSpinnerText);
 
     renderer.appendChild(elementRef.nativeElement, this.background);
     renderer.appendChild(elementRef.nativeElement, this.spinner);
+    renderer.appendChild(elementRef.nativeElement, this.spinnerText);
   }
 
   private background: HTMLDivElement;
   private spinner: HTMLDivElement;
   private spinnerChildren: HTMLDivElement[];
+  private spinnerText: HTMLDivElement;
 
   @Input() mepSpinner = false;
   @Input() mepSpinnerSize: 'small' | 'medium' | 'large' = 'small';
   @Input() mepSpinnerPosition: 'centre' | 'top' = 'centre';
+  @Input() mepSpinnerText = '';
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['mepSpinner']) {
       const display = changes['mepSpinner'].currentValue ? 'block' : 'none';
       this.renderer.setStyle(this.background, 'display', display);
       this.renderer.setStyle(this.spinner, 'display', display);
+      this.renderer.setStyle(this.spinnerText, 'display', display);
     }
 
     if (changes['mepSpinnerSize']) {
       this.setSpinnerSize(changes['mepSpinnerSize'].currentValue);
+      this.setSpinnerText(this.mepSpinnerText);
     }
 
     if (changes['mepSpinnerPosition']) {
       this.setSpinnerPosition(changes['mepSpinnerPosition'].currentValue);
+      this.setSpinnerText(this.mepSpinnerText);
+    }
+
+    if (changes['mepSpinnerText']) {
+      this.setSpinnerText(changes['mepSpinnerText'].currentValue);
+      this.setSpinnerPosition(this.mepSpinnerPosition);
     }
   }
 
@@ -79,7 +95,7 @@ export class SpinnerDirective implements OnChanges {
 
   private setSpinnerPosition(position: 'centre' | 'top') {
     let positionY: string;
-    const positionX = '50%';
+    const positionX = this.mepSpinnerText === '' ? '50%' : '35%';
 
     switch (position) {
       case 'centre':
@@ -101,5 +117,46 @@ export class SpinnerDirective implements OnChanges {
 
     // shift the busy element center to align with center parent
     this.renderer.setStyle(this.spinner, 'transform', `translate(-${positionX}, -${positionY})`);
+  }
+
+  private setSpinnerText(text: string) {
+    if (text === '') {
+      this.renderer.setStyle(this.spinnerText, 'display', 'none');
+      return;
+    }
+
+    this.renderer.setProperty(this.spinnerText, 'innerText', text);
+
+    this.renderer.setStyle(this.spinnerText, 'color', 'black');
+    this.renderer.setStyle(this.spinnerText, 'font-weight', 'bold');
+
+    let fontSize: string;
+    switch (this.mepSpinnerSize) {
+      case 'small':
+        fontSize = '12px';
+        break;
+      case 'medium':
+        fontSize = '16px';
+        break;
+      case 'large':
+        fontSize = '24px';
+        break;
+    }
+    this.renderer.setStyle(this.spinnerText, 'font-size', fontSize);
+
+    let positionY: string;
+    const positionX = '40%';
+    switch (this.mepSpinnerPosition) {
+      case 'centre':
+        positionY = '48%';
+        break;
+      case 'top':
+        positionY = '0px';
+        break;
+    }
+
+    this.renderer.setStyle(this.spinnerText, 'position', 'absolute');
+    this.renderer.setStyle(this.spinnerText, 'top', positionY);
+    this.renderer.setStyle(this.spinnerText, 'left', positionX);
   }
 }

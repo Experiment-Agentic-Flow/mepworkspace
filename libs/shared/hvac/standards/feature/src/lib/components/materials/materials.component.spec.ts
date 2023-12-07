@@ -1,7 +1,7 @@
 import { Material } from '@hcworkspace/shared/hvac/standards/model';
-import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MaterialsComponent } from './materials.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -26,16 +26,31 @@ describe('MaterialsComponent', () => {
   let fixture: ComponentFixture<MaterialsComponent>;
   let hvacFacade: HvacStandardsFacade;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
     spyOnAllFunctions(hvacFacade);
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.materials$ = new Observable<Material[]>();
 
+    const translocoServiceStub = MockService(TranslocoService, <any>{
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    });
+
     TestBed.configureTestingModule({
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, MaterialsComponent, MepSpinnerDirectiveStub],
@@ -141,12 +156,12 @@ describe('MaterialsComponent', () => {
     it('should set the breadcrumbs to have two items: landing and materials', () => {
       const expectedBreadcrumbs: Breadcrumb[] = [{
         id: 'landingPageBreadcrumb',
-        name: 'en.hvacStandards.navigation.landing',
+        name: 'hvacStandards.navigation.landing',
         path: '/'
       },
       {
         id: 'materialsPageBreadcrumb',
-        name: 'en.hvacStandards.navigation.materials',
+        name: 'hvacStandards.navigation.materials',
         path: '/materials'
       }];
       component.breadcrumbs = [];
@@ -170,14 +185,14 @@ describe('MaterialsComponent', () => {
 
         const expectedParameters = {
           action: 'edit',
-          title: 'en.hvacStandards.materials.manageMaterialDialog.editMaterial',
-          cancel: 'en.cancelButton',
-          submit: 'en.saveButton',
+          title: 'hvacStandards.materials.manageMaterialDialog.editMaterial',
+          cancel: 'cancelButton',
+          submit: 'saveButton',
           inputField: {
             input: selectedMaterialItemName,
-            label: 'en.hvacStandards.materials.manageMaterialDialog.materialName',
+            label: 'hvacStandards.materials.manageMaterialDialog.materialName',
             maxLength: 50,
-            duplicateNameErrorMessage: 'en.hvacStandards.materials.manageMaterialDialog.duplicateNameMessage',
+            duplicateNameErrorMessage: 'hvacStandards.materials.manageMaterialDialog.duplicateNameMessage',
           }
         };
 

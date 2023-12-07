@@ -718,9 +718,9 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
 
-      facade.setSelectedAnnotations('123', ['456']);
+      facade.setSelectedAnnotations(['456']);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotations('123', ['456']));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotations(['456']));
     });
   });
 

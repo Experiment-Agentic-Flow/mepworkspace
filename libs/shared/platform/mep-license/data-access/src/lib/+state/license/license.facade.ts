@@ -33,6 +33,9 @@ export class LicenseFacade {
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
   featureTruEstCXSupplierPricingUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing_UK));
+  featureTruEstCXSupplierPricingNAMech$ = this.featureFlagData$.pipe(
+    map((data) => data.TruEst_CX_Supplier_Pricing_NAMech)
+  );
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));
   featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
@@ -40,8 +43,10 @@ export class LicenseFacade {
   featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
   featureImproveFinalPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFinalPricing));
   featureOverlaySettings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
-  featureDevAutoRenameDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DEV_RecogniseDrawingNameOCR));
   featureDevTopazDiscoveryNAMech$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazDiscoveryNAMech));
+  featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(
+    map((data) => data.TruEst_DEV_AutomaticFittingsPreview)
+  );
   featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_AutomaticFittingsPreview)
   );
@@ -50,9 +55,14 @@ export class LicenseFacade {
   featureDuplicateEstimate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_DuplicateEstimate));
   featureDevUkAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Assemblies_UK));
   featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(
+
     map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow)
+
   );
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
+  featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly));
+  featureDevEstimatesLandingPage$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EstimatesLandingPage));
+  featureTruEstDevTopazPriceUpdate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazPriceUpdate));
   featureDistributorManagementNAMech$ = this.featureFlagData$.pipe(
     map((data) => data.CX_Distributor_Management_NAMech)
   );

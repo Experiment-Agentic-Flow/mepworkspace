@@ -11,6 +11,7 @@ import { KeyboardShortcuts, SegmentLengths } from '@hcworkspace/shared/estimatin
 import { take } from 'rxjs/operators';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -19,6 +20,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let drawingsServiceStub: DrawingsService;
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
   let canvasStyleMapper: CanvasStyleMapper;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
@@ -44,6 +46,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     spyOnAllFunctions(canvasStyleMapper);
 
     drawingsServiceStub = MockService(DrawingsService);
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    spyOnAllFunctions(mepAuthenticateFacade);
 
     TestBed.configureTestingModule({
       providers: [
@@ -72,6 +76,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           provide: CanvasStyleMapper,
           useValue: canvasStyleMapper,
         },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
       ],
     });
   });
@@ -386,5 +391,18 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
 
     expect(drawingsFacadeStub.editDrawingName).toHaveBeenCalledTimes(1);
+  });
+
+  it('should set userName$ and userId$ from MepAuthenticateFacade', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userName$ = of('user-name');
+    mepAuthenticateFacade.userId$ = of('user-id');
+    const userNameEmits = [];
+    const userIdsEmits = [];
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    subject.userName$.subscribe((e) => userNameEmits.push(e));
+    subject.userId$.subscribe((e) => userIdsEmits.push(e));
+    expect(userNameEmits[0]).toEqual('user-name');
+    expect(userIdsEmits[0]).toEqual('user-id');
   });
 });

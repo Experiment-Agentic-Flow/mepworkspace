@@ -23,4 +23,12 @@
   .dx-datagrid-text-content {
     background-color: $col_gray_light;
   }
+
+  .colored-chip {
+    border-radius: 2px;
+  }
+
+  .chip-text {
+    font-weight: 700;
+  }
 }

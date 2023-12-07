@@ -73,7 +73,6 @@ export class BuildingDataContentProvider implements ContentProvider {
           measureType: this.mapMeasureType(itemDetails),
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnitMeasure: this.mapPriceLaborUnitMeasure(itemDetails),
           size: this.mapSize(itemDetails),
           laborHours,
           unitPrice,
@@ -111,10 +110,6 @@ export class BuildingDataContentProvider implements ContentProvider {
 
   private mapMeasureType(itemDetails: BuildingDataItemDetailsViewModel): ItemMeasureType {
     return itemDetails.product?.toLocaleLowerCase() === 'pipe' ? ItemMeasureType.Length : ItemMeasureType.Count;
-  }
-
-  private mapPriceLaborUnitMeasure(itemDetails: BuildingDataItemDetailsViewModel): string {
-    return this.mapMeasureType(itemDetails) === ItemMeasureType.Count ? 'E' : 'Ft';
   }
 
   private getGridColumns(): Array<MEPColumnOptions> {

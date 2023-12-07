@@ -1,7 +1,7 @@
 import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingImage, DrawingRename, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { DrawingImage, DrawingRename, ExtractedImageText, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 
@@ -22,6 +22,10 @@ export interface AutoRenameState {
   selectedRenameDrawings: Array<DrawingRename>;
   sheetNumberSnapshotCoordinates: PatternSearchArea;
   sheetNumberSnapshotImageUrl: string;
+  extractedDrawings: Array<ExtractedImageText>;
+  batchProgressIndicator: number;
+  totalBatches: number;
+  completedBatches: number;
 }
 
 export interface AutoRenamePartialState {
@@ -43,6 +47,10 @@ export const initialAutoRenameState: AutoRenameState = {
   selectedRenameDrawings: [],
   sheetNumberSnapshotCoordinates: undefined,
   sheetNumberSnapshotImageUrl: undefined,
+  extractedDrawings: [],
+  batchProgressIndicator: 0,
+  totalBatches: 0,
+  completedBatches: 0,
 };
 
 const reducer = createReducer(
@@ -82,11 +90,6 @@ const reducer = createReducer(
     ...state,
     isRenameDrawingsInProgress: true,
   })),
-  on(AutoRenameActions.drawingsSelectionContinueClicked, (state) => ({
-    ...state,
-    isImageTextExtractionInProgress: true,
-    renameDrawings: [],
-  })),
   on(AutoRenameActions.drawingsSelectionCancelClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: false,
@@ -96,7 +99,43 @@ const reducer = createReducer(
     ...state,
     selectedDrawingImages: action.selectedDrawingImages,
   })),
+  on(AutoRenameActions.imageTextExtractionStarted, (state) => ({
+    ...state,
+    isImageTextExtractionInProgress: true,
+    renameDrawings: [],
+    extractedDrawings: [],
+    selectedRenameDrawings: [],
+    batchProgressIndicator: 0,
+    completedBatches: 0,
+    isDrawingsSelectionPopupOpen: false,
+    isDrawingsRenameReviewPopupOpen: true
+  })),
+  on(AutoRenameActions.imageTextExtraction, (state, action) => ({
+    ...state,
+    totalBatches: action.totalBatches,
+  })),
   on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
+    const completedBatches = state.completedBatches + 1;
+    const batchProgress = Math.round((completedBatches / state.totalBatches) * 100);
+
+    return {
+      ...state,
+      batchProgressIndicator: batchProgress,
+      completedBatches: completedBatches,
+      extractedDrawings: [...state.extractedDrawings, ...action.imageTextExtractionResult],
+    };
+  }),
+  on(AutoRenameActions.imageTextExtractionFailure, (state) => {
+    const completedBatches = state.completedBatches + 1;
+    const batchProgress = Math.round((completedBatches / state.totalBatches) * 100);
+
+    return {
+      ...state,
+      batchProgressIndicator: batchProgress,
+      completedBatches: completedBatches,
+    };
+  }),
+  on(AutoRenameActions.imageTextExtractionFinished, (state, action) => {
     const renameDrawings = action.autoRenameResult
       .map((autoRenameResult) => {
         const drawingImage = state.selectedDrawingImages.find(
@@ -123,17 +162,11 @@ const reducer = createReducer(
 
     return {
       ...state,
-      isDrawingsRenameReviewPopupOpen: true,
-      isDrawingsSelectionPopupOpen: false,
       isImageTextExtractionInProgress: false,
-      renameDrawings,
-      selectedRenameDrawings: renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName),
+      renameDrawings: [...state.renameDrawings, ...renameDrawings],
+      selectedRenameDrawings: [...state.selectedRenameDrawings, ...renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName)],
     };
   }),
-  on(AutoRenameActions.imageTextExtractionFailure, (state) => ({
-    ...state,
-    isImageTextExtractionInProgress: false,
-  })),
   on(AutoRenameActions.renameDrawingsFailure, (state, action) => ({
     ...state,
     isRenameDrawingsInProgress: false,

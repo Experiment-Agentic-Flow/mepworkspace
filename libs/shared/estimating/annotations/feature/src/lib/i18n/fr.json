@@ -87,7 +87,8 @@
     "outline-label": "Contour",
     "line-label": "Ligne",
     "highlighter-label": "Surligneur",
-    "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés."
+    "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés.",
+    "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés."
   },
   "canvas": {
     "calibratedScaleName": "Calibré",
@@ -197,6 +198,7 @@
     "quantity": "Quantité",
     "enterQuantity": "Saisir la quantité",
     "quantityRequired": "La quantité est requise",
+    "previousValue": "Valeur précédente:",
     "save": "Enregistrer",
     "cancel": "Annuler"
   },

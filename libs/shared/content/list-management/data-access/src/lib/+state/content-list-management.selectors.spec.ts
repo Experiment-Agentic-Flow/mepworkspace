@@ -1,4 +1,4 @@
-import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementPartialState, initialState } from './content-list-management.reducer';
 import { contentListManagementQuery } from './content-list-management.selectors';
 
@@ -58,23 +58,10 @@ describe('ContentListManagement Selectors', () => {
     expect(result).toBeTruthy();
   });
 
-  it("getItems should return the 'items'", () => {
-    const expectedItems = [
-      {
-        id: '1',
-      },
-    ] as ListItem[];
-    storeState.contentListManagement.items = expectedItems;
+  it("getIsSpinnerVisible should return the 'isSpinnerVisible", () => {
+    storeState.contentListManagement.isSpinnerVisible = true;
 
-    const result = contentListManagementQuery.getItems(storeState);
-
-    expect(result).toEqual(expectedItems);
-  });
-
-  it("getItemsLoadedStatus should return the 'itemsLoadedStatus", () => {
-    storeState.contentListManagement.itemsLoaded = true;
-
-    const result = contentListManagementQuery.getItemsLoadedStatus(storeState);
+    const result = contentListManagementQuery.getIsSpinnerVisible(storeState);
 
     expect(result).toBeTruthy();
   });

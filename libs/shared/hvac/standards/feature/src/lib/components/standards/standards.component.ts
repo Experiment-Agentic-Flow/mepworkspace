@@ -1,4 +1,4 @@
-import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterContentChecked, ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { PressureClass, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
@@ -32,6 +32,7 @@ import { CreatePopoverMenuComponent } from './create-popover-menu/create-popover
 import { NgIf, NgClass, AsyncPipe } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 @Component({
     selector: 'mep-hvac-standards',
@@ -55,6 +56,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
         ManageDialogComponent,
         AsyncPipe,
     ],
+    providers: [
+      {
+        provide: TRANSLOCO_SCOPE,
+        useFactory: featureScopeFactory,
+        multi: true,
+      }
+    ]
 })
 export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -63,7 +71,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   @ViewChild('selectStandard', { static: true }) selectStandard: TemplateRef<any>;
   @ViewChild('pressureClasses') pressureClasses: PressureClassesComponent;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   standardsDataSource: UiStandard[];
   dialogParameters = undefined;
   importDialogParameters = undefined;
@@ -87,6 +95,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   selectedProjectId: string;
   selectedProjectName: string;
   shopStandardDataSource: ShopStandard[];
+  translationScope: ProviderScope;
 
   constructor(
     private readonly shopDcsService: ShopDcsService,
@@ -95,8 +104,10 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
     private cdref: ChangeDetectorRef,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
     this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
   }
@@ -226,8 +237,11 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
         }
       });
 
-    this.setupBreadcrumbs();
-    this.setToolbarItems();
+    this.translocoService.selectTranslate('hvacStandards.navigation.landing', {}, this.translationScope).pipe(take(1))
+      .subscribe((payload) => {
+        this.setupBreadcrumbs();
+        this.setToolbarItems();
+      });
   }
 
   setupBreadcrumbs() {

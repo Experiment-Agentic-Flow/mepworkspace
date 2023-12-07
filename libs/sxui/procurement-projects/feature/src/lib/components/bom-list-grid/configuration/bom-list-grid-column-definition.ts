@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { BomCellTemplateComponent } from "../templates/bom-cell-template.component";
+import { ProjectNameCellTemplateComponent } from "../templates/project-name-cell-template.component";
 
 @Injectable()
 export class BomListGridColumnDefinition {
@@ -8,16 +10,20 @@ export class BomListGridColumnDefinition {
 
   bomName = createColumnOptions({
     allowResizing: false,
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.bomName'),
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.name'),
     dataField: 'name',
     sortOrder: 'asc',
     minWidth: 100,
     cssClass: 'read-only-cell',
+    customCellTemplate: {
+      templateName: 'bomTemplate',
+      component: BomCellTemplateComponent
+    },
   });
 
   bomDescription = createColumnOptions({
     allowResizing: false,
-    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.bomDescription'),
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.description'),
     dataField: 'description',
     cssClass: 'read-only-cell',
     minWidth: 200,
@@ -60,6 +66,10 @@ export class BomListGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.projectName'),
     dataField: 'projectName',
     cssClass: 'read-only-cell',
+    customCellTemplate: {
+      templateName: 'projectNameTemplate',
+      component: ProjectNameCellTemplateComponent
+    },
   });
 
   dateCreated = createColumnOptions({

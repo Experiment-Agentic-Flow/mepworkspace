@@ -49,6 +49,9 @@ describe('EstimatesStateService', () => {
       get selectedProject$() {
         return EMPTY;
       },
+      get connectLicenseId$() {
+        return EMPTY;
+      },
       selectProject() {},
     };
 
@@ -256,5 +259,18 @@ describe('EstimatesStateService', () => {
     stateService.userId$.subscribe((userId) => (result = userId));
 
     expect(result).toEqual(userId);
+  });
+
+  it('should set trimbleConnectLicenseId', () => {
+    const trimbleConnectLicenseId: string = 'trimbleConnectLicenseId1';
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    spyOnProperty(projectsFacade, 'connectLicenseId$').and.returnValue(of(trimbleConnectLicenseId));
+
+    const stateService = TestBed.inject(EstimatesStateService);
+
+    let result: string;
+    stateService.trimbleConnectLicenseId$.subscribe((licenseId) => (result = licenseId));
+
+    expect(result).toEqual(trimbleConnectLicenseId);
   });
 });

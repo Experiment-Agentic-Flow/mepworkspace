@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   AnnotationGroup,
-  AnnotationGroupSaveObject,
+  AnnotationGroupSaveObjectRequest,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -11,6 +11,7 @@ import {
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { AnnotationsConfig } from '../config/annotations.config';
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -44,15 +45,27 @@ export class AnnotationsService {
     );
   }
 
-  saveAnnotationGroups(annotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
+  saveAnnotationGroups(annotationGroupSaveObjectRequests: AnnotationGroupSaveObjectRequest[]) {
     return this.httpClient.post(
       this.annotationsConfig.annotationsURI + '/annotations/annotationgroups',
-      annotationGroupSaveObjects
+      annotationGroupSaveObjectRequests
     );
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
-    return this.httpClient.get<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId);
+    return this.httpClient
+      .get<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId)
+      .pipe(
+        tap((groups) => {
+          // Drawing id should be consistent for annotations in a group.
+          // see HON-24127, HON-24130
+          groups.forEach((group: AnnotationGroup) => {
+            group.annotations.forEach((annotation) => {
+              annotation.drawingId = group.drawingId;
+            });
+          });
+        })
+      );
   }
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
@@ -158,5 +171,4 @@ export class AnnotationsService {
   deleteAnnotationGroupsByItemIds(itemIds: string[]) {
     return this.httpClient.delete(`${this.annotationsConfig.annotationsURI}/annotations/line-items`, { body: itemIds });
   }
-
 }

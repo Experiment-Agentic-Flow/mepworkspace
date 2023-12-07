@@ -24,7 +24,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   ],
 })
 export class MaterialDetailsComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   isGaugesGridVisible$ = new BehaviorSubject(false);
   gauges: Gauge[];

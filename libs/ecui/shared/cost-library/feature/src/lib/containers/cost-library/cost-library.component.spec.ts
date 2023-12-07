@@ -33,7 +33,7 @@ import {
   Cost as CostVM,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   WbsService,
@@ -103,6 +103,7 @@ describe(CostLibraryComponent.name, () => {
   const systemWbsDtos = Array<WbsDto>();
   const systemCostTypes = Array<CostTypeDto>();
   const units = Array<UnitDto>();
+  const translocoService = { translate: () => ""} as unknown as TranslocoService;
 
   const names = [
     { id: '1', name: 'East' },
@@ -427,7 +428,6 @@ describe(CostLibraryComponent.name, () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CostLibraryComponent);
     component = fixture.componentInstance;
-
     const libraryData = new LibraryDataVM();
     libraryData.items = [];
     let item = new ItemVM();
@@ -448,14 +448,14 @@ describe(CostLibraryComponent.name, () => {
     item.costs = {};
     libraryData.items.push(item);
 
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.library = libraryData;
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.panelCostCentersEditor = new TextInputComponent(null);
     localStorage.setItem('selectedFeature', 'libraries');
 
     let assembliesFacade = TestBed.inject(AssembliesFacade);
-    component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, null, null, null);
+    component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, translocoService, null, null);
     fixture.detectChanges();
   });
 
@@ -770,7 +770,7 @@ describe(CostLibraryComponent.name, () => {
 
     const service = TestBed.inject(ChipPanelService);
     const spy = spyOn(service.chipRenamed, 'emit');
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.costCenterInput.value = 'New cost center';
     const costCenterService = TestBed.inject(CostCenterService);
     const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
@@ -789,7 +789,7 @@ describe(CostLibraryComponent.name, () => {
     item.id = '3';
     item.costs = { '1': { costType: new CostType() } as CostVM };
     component.library.items = [item];
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
     component.costCenterInput.value = 'East';
     costCenters[0].name = 'new';
@@ -925,7 +925,7 @@ describe(CostLibraryComponent.name, () => {
     component.onSelectWbsHierarchy(selection);
     expect(component.selectedChipWbsHierarchies.length).toBe(1);
 
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.itemsContainerComponent.expanded = new Expanded();
     component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
       {
@@ -979,12 +979,12 @@ describe(CostLibraryComponent.name, () => {
     component.library.costCenters = [...costCenters];
     selectedChip.selected.push('1');
 
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const spy = spyOn(component.itemsContainerComponent, 'filterCostCenters');
     component.onSelectCostCenter(selectedChip);
     expect(spy).toHaveBeenCalled();
 
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.itemsContainerComponent.expanded = new Expanded();
     component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
       {
@@ -1005,7 +1005,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('Should be able to Delete Cost Center', () => {
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.library.costCenters = [];
     component.library.costCenters = [...costCenters];
     component.removeCostCenter('1');
@@ -1027,7 +1027,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('On Updating Library', () => {
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const library = new LibraryDataDto();
     library.id = '1';
     library.name = 'Lib1';
@@ -1167,7 +1167,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('Should add cost center', () => {
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     component.library = new LibraryDataVM();
     component.library.items = [];
     component.library.costCenters = [];
@@ -1225,7 +1225,7 @@ describe(CostLibraryComponent.name, () => {
   it('Should update Search Result', () => {
     const itemList = new Array<ItemVM>();
     itemList.push(item);
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const spy = spyOn(component.itemsContainerComponent, 'itemsFiltered');
     component.updateSearchResult(itemList);
     expect(spy).toHaveBeenCalled();
@@ -1247,7 +1247,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('should catchError when an error happens - onLibraryUpdated', () => {
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const error = 'Error adding cost center';
     const library = new LibraryDataDto();
     library.id = '1';
@@ -1317,7 +1317,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('should catchError when an error happens when add cc using costCenterService', () => {
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const error = 'Error adding cost center';
     component.costCenterInput.value = 'New cost center';
     const costCenterService = TestBed.inject(CostCenterService);
@@ -1330,7 +1330,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('should catchError when an error happens when remove cc using costCenterService', () => {
-    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
     const error = 'Error deleting cost center';
     component.library.costCenters = costCenters;
     const costCenterService = TestBed.inject(CostCenterService);

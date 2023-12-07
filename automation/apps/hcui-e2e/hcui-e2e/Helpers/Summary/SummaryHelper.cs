@@ -48,7 +48,21 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
     }
 
-    public void ClearEmptyPriceNotification()
+    public void ClearEmptyPriceByClickingShowAllRows()
+    {
+      _summaryPage.ClickMissingPriceButton();
+      _summaryPage.ClickShowOnlyRowsWithNotification();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void ClearEmptyLaborByClickingShowAllRows()
+    {
+      _summaryPage.ClickMissingLaborButton();
+      _summaryPage.ClickShowOnlyRowsWithNotification();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void ClearEmptyPriceOrLaborNotificationByClickingClear()
     {
       _summaryPage.ClickClearEmptyItemLink();
       _waitHelper.PowerNap("large");
@@ -167,6 +181,17 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
+    public void VerifyMultipleRowsInTheSummaryGridWithManufacturerGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertSummaryGridWithManufacturerGrouping(summaryGridDataList[index], index);
+      }
+    }
+
     public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
     {
       _waitHelper.PowerNap("large");
@@ -178,6 +203,82 @@ namespace hcui_e2e.Helpers.Summary
       Assert.Equal(totalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
       Assert.Equal(totalLaborInFooter, _summaryPage.ReturnTotalLaborInFooter());
       _projectHelper.DeleteAllProjects();
+    }
+
+    public void VerifyMultipleRowsInTheSummaryGridWithWBSGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        Assert.Equal(summaryGridDataList[index].WorkBreakdown, _summaryPage.ReturnTextForWBSFilter(index));
+        int totalPriceIndex = index + index;
+        int laborIndex = totalPriceIndex + 1;
+        Assert.Equal(summaryGridDataList[index].TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+        Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      }
+    }
+
+    public void VerifyMultipleRowsInTheSummaryGridWithSupplierGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        Assert.Equal(summaryGridDataList[index].Supplier, _summaryPage.ReturnTextForSupplierFilter(index));
+        int totalPriceIndex = index + index;
+        int laborIndex = totalPriceIndex + 1;
+        Assert.Equal(summaryGridDataList[index].TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+        Assert.Equal(summaryGridDataList[index].TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      }
+    }
+
+    public void EntersSupplierName(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _waitHelper.PowerNap("large");
+        _summaryPage.ClickSupplierTextBox(index);
+        _waitHelper.PowerNap("large");
+        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 16);
+        _waitHelper.PowerNap("large");
+        _waitHelper.PowerNap("large");
+      }
+    }
+
+    public void VerifyMultipleRowsInTheSummaryGridWithItemTypeGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertSummaryGridWithItemTypeGrouping(summaryGridDataList[index], index);
+      }
+    }
+
+    public void groupItemsBy(string groupBy)
+    {
+      _summaryPage.ClickColumnGrouping();
+      _summaryPage.ClickGroupItemSelectorDropdown();
+      _summaryPage.SelectDrawingFromGroupItemSelectorDropdown(groupBy);
+      _waitHelper.PowerNap("large");
+      _summaryPage.ClickColumnGrouping();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void clearAppliedGroup()
+    {
+      _summaryPage.ClickColumnGrouping();
+      _summaryPage.IsIconTrashEnabled();
+      _waitHelper.PowerNap("large");
+      _summaryPage.ClickIconTrash();
+      _waitHelper.PowerNap("large");
+      _summaryPage.ClickColumnGrouping();
     }
   }
 }

@@ -1,16 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  FabricArrowAnnotation,
+  FabricLegend,
+  FabricObjectWith,
+  FabricRectangleAnnotation,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
+import { SaveAnnotationGroupsCallbackData } from './callback.data';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
@@ -42,6 +50,7 @@ describe('DataSerializer', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback');
 
     spyOn(ObjectUtils, 'generateGuid');
 
@@ -92,41 +101,55 @@ describe('DataSerializer', () => {
 
   describe('saveObjects', () => {
     it('should set default options', () => {
-      dataSerializer.saveObjects([{}], {});
+      dataSerializer.saveObjects([{} as FabricArrowAnnotation], {});
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
-      expect(callbackArgs.data).toBeDefined();
-      expect(callbackArgs.data.options).toBeDefined();
-      expect(callbackArgs.data.options.isNew).toBe(false);
-      expect(callbackArgs.data.options.unCount).toBe(false);
-      expect(callbackArgs.data.options.notify).toBe(false);
-      expect(callbackArgs.data.options.context).toBe(null);
-      expect(callbackArgs.data.options.recalcOrdinal).toBe(false);
-      expect(callbackArgs.data.options.runEnded).toBe(false);
+      expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
+      const callbackData: SaveAnnotationGroupsCallbackData = (
+        CallbackInvoker.invokeSaveAnnotationGroupsCallback as jasmine.Spy
+      ).calls.mostRecent().args[0];
+      const options = callbackData?.objects[0]?.command?.options;
+      expect(options).toBeDefined();
+      expect(options.isNew).toBe(false);
+      expect(options.unCount).toBe(false);
+      expect(options.notify).toBe(false);
+      expect(options.context).toBe(null);
+      expect(options.recalcOrdinal).toBe(false);
+      expect(options.runEnded).toBe(false);
     });
 
     it('should set default values for unspecified options', () => {
-      dataSerializer.saveObjects([{}], { notify: true });
+      dataSerializer.saveObjects([{} as FabricRectangleAnnotation], { notify: true });
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
-      expect(callbackArgs.data).toBeDefined();
-      expect(callbackArgs.data.options).toBeDefined();
-      expect(callbackArgs.data.options.isNew).toBe(false);
-      expect(callbackArgs.data.options.unCount).toBe(false);
-      expect(callbackArgs.data.options.notify).toBe(true);
-      expect(callbackArgs.data.options.context).toBe(null);
-      expect(callbackArgs.data.options.recalcOrdinal).toBe(false);
-      expect(callbackArgs.data.options.runEnded).toBe(false);
+      expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
+      const callbackData: SaveAnnotationGroupsCallbackData = (
+        CallbackInvoker.invokeSaveAnnotationGroupsCallback as jasmine.Spy
+      ).calls.mostRecent().args[0];
+      const options = callbackData?.objects[0]?.command?.options;
+      expect(options).toBeDefined();
+      expect(options.isNew).toBe(false);
+      expect(options.unCount).toBe(false);
+      expect(options.notify).toBe(true);
+      expect(options.context).toBe(null);
+      expect(options.recalcOrdinal).toBe(false);
+      expect(options.runEnded).toBe(false);
     });
 
-    it('should invole save legend position callback if object group type is legend', () => {
-      dataSerializer.saveObjects([{ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5, groupType: 'legend' }], {
-        notify: true,
-      });
+    it('should involve save legend position callback if object group type is legend', () => {
+      dataSerializer.saveObjects(
+        [
+          {
+            top: -180,
+            left: -50,
+            angle: 0,
+            scaleX: 2,
+            scaleY: 1.5,
+            groupType: MiscFabricGroupType.legend,
+          } as FabricLegend,
+        ],
+        {
+          notify: true,
+        }
+      );
 
       expect(CallbackInvoker.invoke).toHaveBeenCalled();
       const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
@@ -177,7 +200,7 @@ describe('DataSerializer', () => {
 
     it('should set ordinal if recalcOrdinal is true', () => {
       (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {}, ordinal: 0 };
       spyOn(annotation1, 'set');
@@ -188,7 +211,8 @@ describe('DataSerializer', () => {
         { unCount: true, recalcOrdinal: true }
       );
 
-      expect(returnedCommand.objects[0].ordinal).toEqual(1);
+      const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
+      expect(serialized.ordinal).toEqual(1);
     });
 
     it('should set the multiDrawingLink properties if multiDrawingLink is true', () => {
@@ -197,7 +221,7 @@ describe('DataSerializer', () => {
         countedLength: 10.1,
         countedSegments: 8,
       });
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = {
         id: '1234',
@@ -227,7 +251,8 @@ describe('DataSerializer', () => {
         { unCount: true, recalcOrdinal: true }
       );
 
-      expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
+      const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
+      expect(serialized.multiDrawingLink).toEqual({
         allCounts: {
           test: {
             revisionId: 'draw_1',
@@ -240,13 +265,13 @@ describe('DataSerializer', () => {
       });
     });
 
-    it('should not set allCounts properties if multiDrawingLink is true but the drawingId doesnt match the revisionId', () => {
+    it('should not set allCounts properties if multiDrawingLink is true but the drawingId does not match the revisionId', () => {
       (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
         countedCount: 5,
         countedLength: 10.1,
         countedSegments: 8,
       });
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = {
         id: '1234',
@@ -275,7 +300,8 @@ describe('DataSerializer', () => {
         { unCount: true, recalcOrdinal: true }
       );
 
-      expect(returnedCommand.objects[0].multiDrawingLink).toEqual({
+      const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
+      expect(serialized.multiDrawingLink).toEqual({
         allCounts: {
           test: {
             revisionId: 'not_draw_id',
@@ -391,7 +417,7 @@ describe('DataSerializer', () => {
   });
 
   describe('saveAnnotationGroups', () => {
-    it('should Invoke a saveAnnotations call containing an array of commands to process.', () => {
+    it('should invoke save annotation groups callback', () => {
       spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
@@ -399,27 +425,28 @@ describe('DataSerializer', () => {
 
       const annotationGroupSaveObjects = [
         {
-          group: [{ groupId: 'test1' }, { groupId: 'test1' }],
-          crudOperation: 'save',
+          group: [{ groupId: 'test1' }, { groupId: 'test1' }] as FabricObjectWith<'groupId'>[],
+          crudOperation: CrudOperation.save,
         },
       ];
       const saveOptions = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.split };
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
-      expect(callbackArgs.data.objects).toEqual([
+      expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
+      const callbackData: SaveAnnotationGroupsCallbackData = (
+        CallbackInvoker.invokeSaveAnnotationGroupsCallback as jasmine.Spy
+      ).calls.mostRecent().args[0];
+      expect(callbackData.objects).toEqual([
         {
           command: {
             objects: [{ id: '12345' }],
             options: { test: 'test123' },
-          },
-          crudOperation: 'save',
+          } as any,
+          crudOperation: CrudOperation.save,
         },
       ]);
-      expect(callbackArgs.data.options).toEqual({ actionType: ActionType.split });
+      expect(callbackData.options).toEqual({ actionType: ActionType.split });
     });
   });
 
@@ -427,15 +454,15 @@ describe('DataSerializer', () => {
     it('should update the annotations inside workspace', () => {
       const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
       const collidingObjects = [
-        { type: AnnotationsConstants.TYPE.line },
-        { type: AnnotationsConstants.TYPE.circle },
-        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationType.line },
+        { type: AnnotationType.circle },
+        { type: AnnotationType.circle },
       ];
       const objectsToSave = [
-        { type: AnnotationsConstants.TYPE.line },
-        { type: AnnotationsConstants.TYPE.circle },
-        { type: AnnotationsConstants.TYPE.circle },
-      ];
+        { type: AnnotationType.line },
+        { type: AnnotationType.circle },
+        { type: AnnotationType.circle },
+      ] as FabricObjectWith<'groupId'>[];
       (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
       (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
       spyOn(dataSerializer, 'saveObjects');
@@ -456,15 +483,15 @@ describe('DataSerializer', () => {
     it('should return if no workspace', () => {
       const workspace = null;
       const collidingObjects = [
-        { type: AnnotationsConstants.TYPE.line },
-        { type: AnnotationsConstants.TYPE.circle },
-        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationType.line },
+        { type: AnnotationType.circle },
+        { type: AnnotationType.circle },
       ];
       const objectsToSave = [
-        { type: AnnotationsConstants.TYPE.line },
-        { type: AnnotationsConstants.TYPE.circle },
-        { type: AnnotationsConstants.TYPE.circle },
-      ];
+        { type: AnnotationType.line },
+        { type: AnnotationType.circle },
+        { type: AnnotationType.circle },
+      ] as FabricObjectWith<'groupId'>[];
       (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
       (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
       spyOn(dataSerializer, 'saveObjects');
@@ -506,9 +533,9 @@ describe('DataSerializer', () => {
     it('should return if objects in nullify state', () => {
       const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
       const collidingObjects = [
-        { type: AnnotationsConstants.TYPE.line },
-        { type: AnnotationsConstants.TYPE.circle },
-        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationType.line },
+        { type: AnnotationType.circle },
+        { type: AnnotationType.circle },
       ];
       const objectsToSave = null;
       (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
@@ -525,9 +552,9 @@ describe('DataSerializer', () => {
     it('should return if no objects to save', () => {
       const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
       const collidingObjects = [
-        { type: AnnotationsConstants.TYPE.line },
-        { type: AnnotationsConstants.TYPE.circle },
-        { type: AnnotationsConstants.TYPE.circle },
+        { type: AnnotationType.line },
+        { type: AnnotationType.circle },
+        { type: AnnotationType.circle },
       ];
       const objectsToSave = new Set();
       (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);

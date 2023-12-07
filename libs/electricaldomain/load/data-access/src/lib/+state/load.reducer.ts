@@ -1,0 +1,148 @@
+import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
+import { Action, createReducer, on } from '@ngrx/store';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import * as LoadActions from './load.actions';
+import { LoadEntity } from './load.models';
+
+export const LOAD_FEATURE_KEY = 'load';
+
+export interface LoadState extends LoadEntity, ButtonStatus {
+  loadId?: string | undefined; // which Load record has been selected
+  loaded: boolean; // has the Load list been loaded
+  error?: string | null; // last known error (if any)
+  projectId?: string | undefined;
+  loadEntity?: LoadEntity
+}
+
+export interface LoadPartialState {
+  readonly [LOAD_FEATURE_KEY]: LoadState;
+}
+
+export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEntity>();
+
+export const initialLoadState: LoadState = loadAdapter.getInitialState({
+  // set initial required properties
+  loaded: false,
+  isApplyEnabled: false,
+  isApplying: false
+});
+
+const reducer = createReducer(
+  initialLoadState,
+  on(LoadActions.getLoadOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.getLoadOptionsSuccess, (state, { projectId, loadId, load }) => ({
+    ...state,
+    projectId: projectId,
+    loadId: loadId,
+    loaded: true,
+    loadEntity: load,
+  })),
+  on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.updateLoadOptions, (state) => {
+    return ({
+      ...state, loaded: false, error: null
+    });
+  }),
+
+  on(LoadActions.updateLoadOptionsSuccess, (state, { load }) => ({
+    ...state,
+    loaded: true,
+    loadEntity: load,
+  })),
+  on(LoadActions.updateLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.applyLoadChanges, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.applyLoadChangesSuccess, (state, { applyResponse }) => ({
+    ...state,
+    loaded: true,
+    applySuccess: applyResponse.success,
+    applyErrors: applyResponse.errors
+  })),
+  on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+
+  /* Region Load Type*/
+  
+  on(LoadActions.setLoadType, (state, { loadType }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, loadType: loadType
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeId, (state, { Id }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, id: Id
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeIsDomesticLighting, (state, { isDomesticLighting }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, isDomesticLighting: isDomesticLighting
+        }
+      }
+    }
+  })),
+  /* End of Region Load Type*/
+
+  on(LoadActions.setLoading, (state, { loading }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, loading: loading
+      }
+    }
+  })),
+  on(LoadActions.setLoadName, (state, { loadName }) =>
+  ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        name: loadName,
+      }
+    }
+  })),
+  on(LoadActions.setLoadPhase, (state, { phase }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, phase: phase
+      }
+    }
+  })),
+);
+
+export function loadReducer(state: LoadState | undefined, action: Action) {
+  return reducer(state, action);
+}

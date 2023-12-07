@@ -1,6 +1,6 @@
-using ctui_e2e.Helpers;
-using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.TestData.AssembliesData;
+using MEP.automation.assemblyLibrary.Helpers;
+using MEP.automation.assemblyLibrary.Helpers.Assemblies;
+using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 
@@ -9,7 +9,7 @@ namespace ctui_e2e.Steps.Assemblies
   [Binding]
   public class DeleteAssemblySteps
   {
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
     private WebDriverManager _webDriverManager;
@@ -36,13 +36,13 @@ namespace ctui_e2e.Steps.Assemblies
     [Then(@"the assembly is deleted")]
     public void ThenTheAssemblyIsDeleted()
     {
-      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
+      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assemblyLibraryData.noAssemblyMessage);
     }
 
     [Then(@"the assembly is not deleted")]
     public void ThenTheAssemblyIsNotDeleted()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
+      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
     }
   }
 }
