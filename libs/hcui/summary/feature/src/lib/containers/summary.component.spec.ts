@@ -4,15 +4,27 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('SummaryComponent', () => {
+  let stateServiceStub = MockService(StateService, {
+    selectedEstimate$: EMPTY,
+  });
+
+  let licenseFacadeStub = MockService(LicenseFacade, {
+    featureProcurement$: EMPTY,
+    featureDevTopazDiscoveryNAMech$: EMPTY,
+  });
+
   const summaryFacadeStub = MockService(SummaryFacade, {
     loadSummaryNotifications() {},
   });
@@ -22,26 +34,24 @@ describe('SummaryComponent', () => {
     quitCreatingConfirmation() {},
   };
 
-  const licenseFacadeStub: LicenseFacade = <any> {
-    featureProcurement$: of(true)
-  };
-
   const translocoServiceStub : TranslocoService = <any> {
     translate(key) { return key; }
   };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [SummaryComponent, MockComponent(SummaryGridComponent)],
+      declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub},
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, ],
     }).compileComponents();
+
   }));
 
   it('should display the summary grid component', () => {
@@ -72,9 +82,26 @@ describe('SummaryComponent', () => {
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.updatePricesText',
-        templateCssClass: 'theme-button-secondary btn-sm'
+        templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew'
       })
     );
+  });
+
+  it('should set sendBomHidden$ to true if selected estimate region is not US', () => { 
+    const stateService = TestBed.inject(StateService);
+    const selectedEstimate = { industry: DiscriminatorIndustry.Electrical, region: Discriminator.UK } as Estimate;
+    stateService.selectedEstimate$ = of(selectedEstimate);
+    
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProcurement$ = of(true);
+    licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+    const fixture = TestBed.createComponent(SummaryComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.ngOnInit();
+
+    expect(component.sendBomHidden$.value).toEqual(true);
   });
 
   describe('onSelectionChanged', () => {
