@@ -17,6 +17,7 @@ Scenario: Check titles + text on all Help page tiles for each User role
 		| Contractor        |
     | ManufacturerBasic |
 
+
 @HelpPage
 Scenario: Check button operation - Contact Information
 	Given the user '<UserRole>' has logged in
@@ -32,29 +33,18 @@ Scenario: Check button operation - Contact Information
     | ManufacturerBasic |
 
 
-@Ignore
 @HelpPage
-Scenario: Check button operation - About Info
+Scenario: Check button operation - Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
-  When Click button: Show About Info
+  When Click button: Show Terms
   Then Verify the expected modal opens
 
     Examples:
-		| UserRole        | 
-		| Manufacturer    |
+		| UserRole           | 
+    | Manufacturer       |
+    | ManufacturerBasic  |
 
-@Ignore
-@HelpPage
-Scenario: Check button operation - My Profile
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-	When Click button: Show My Profile
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole        | 
-		| Manufacturer    |
 
 @HelpPage
 Scenario: Check button operation - Manufacturer User Guide PDF
@@ -81,19 +71,6 @@ Scenario: Check button operation - Contractor Overview PDF
 		| InternalUser   |
     | Contractor     |
 
-@Ignore
-@HelpPage
-Scenario: Check button operation - Analytics Score Overview PDF
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-	When Click button: Analytics Score Overview - Open PDF
-	Then Verify the expected PDF file opens
-
-    Examples:
-		| UserRole           | 
-		| InternalUser       |
-    | Manufacturer       |
-    | ManufacturerBasic  |
 
 @HelpPage
 Scenario: Check button operation - Licensing Portal
@@ -123,14 +100,14 @@ Scenario: Check button operation - Manufacturer-Release Notes
 		| Internal       |
     | Manufacturer   | 
 
+@Ignore
 @HelpPage
-Scenario: Check button operation - Terms of Service
+Scenario: Check button operation - About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
-  When Click button: Show Terms
+  When Click button: Show About Info
   Then Verify the expected modal opens
 
     Examples:
-		| UserRole           | 
-    | Manufacturer       |
-    | ManufacturerBasic  |
+		| UserRole        | 
+		| Manufacturer    |

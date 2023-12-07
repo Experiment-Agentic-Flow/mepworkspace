@@ -79,8 +79,6 @@ namespace analyticsPortal_e2e.Helper
           {
             _uiCommon.ClickReportsButton();
             _waitHelper.WaitUntilUrlContains("reports");
-            //_reportsPage.WaitForLoadingDataModalToBeVisible();
-            //_reportsPage.WaitForLoadingDataModalToClose();
             _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
             _uiCommon.WaitForDataLoadingModalToClose();
             _reportsPage.WaitForReportsPageTitleToDisplay();
@@ -167,7 +165,7 @@ namespace analyticsPortal_e2e.Helper
           result = _helpPage.IsContactInformationTileDisplayed();
           break;
         default:
-          _output.WriteLine("~~~~VerifyPageLoaded() Invalid case");
+          _output.WriteLine(" ~~~~~ VerifyPageLoaded() Invalid case");
           break;
       }
       return result;
@@ -179,21 +177,17 @@ namespace analyticsPortal_e2e.Helper
       {
         case "InternalUser":
         case "Contractor":
+        case "ManufacturerBasic":
           _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
-          //_reportsPage.WaitForLoadingDataModalToClose();
           _uiCommon.WaitForDataLoadingModalToClose();
-          _output.WriteLine("~~~ Wait for default page - Reports");
+          _output.WriteLine(" ~~~ Wait for default page - Reports");
           break;
         case "Manufacturer":
           _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
-          _output.WriteLine("~~~ Wait for default page - Home");
-          break;
-        case "ManufacturerBasic":
-          _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
-          _output.WriteLine("~~~ Wait for default page - Reports/ContentHealth tab");
+          _output.WriteLine(" ~~~ Wait for default page - Home");
           break;
         default:
-          _output.WriteLine("~~~ Invalid page");
+          _output.WriteLine(" ~~~ Invalid page");
           break;
       }
     }
@@ -231,8 +225,6 @@ namespace analyticsPortal_e2e.Helper
           case "ContentHealth":
             _reportsPage.ClickReportTab("reportsTabContentHealth");
             _waitHelper.WaitUntilUrlContains("contentHealth");
-            //_reportsPage.WaitForLoadingDataModalToBeVisible();
-            //_reportsPage.WaitForLoadingDataModalToClose();
             _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
             _uiCommon.WaitForDataLoadingModalToClose();
             break;
@@ -342,8 +334,6 @@ namespace analyticsPortal_e2e.Helper
           _waitHelper.WaitUntilUrlContains(nextTab);
           break;
       }
-      //_reportsPage.WaitForLoadingDataModalToBeVisible();
-      //_reportsPage.WaitForLoadingDataModalToClose();
       _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
       _uiCommon.WaitForDataLoadingModalToClose();
       _waitHelper.PowerNap("small");

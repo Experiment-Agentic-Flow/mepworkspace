@@ -46,7 +46,7 @@ namespace analyticsPortal_e2e.Helper
         {
           modalTitle = _myProfilePage.CaptureModalTitle(),
           companyName = _myProfilePage.GetChooseCompanyName(),
-          affiliates = _myProfilePage.GetChooseCompanyAffiliate(),
+          allAffiliates = _myProfilePage.GetChooseCompanyAffiliate(),
           customerNameTopHeader = parsedCustomerName
         };
         return capturedData;
@@ -59,7 +59,7 @@ namespace analyticsPortal_e2e.Helper
           modalTitle = _myProfilePage.CaptureModalTitle(),
           reportType = _myProfilePage.GetChooseCompanyReportType(),
           companyName = _myProfilePage.GetTextChooseCompanyParent(),
-          affiliates = _myProfilePage.GetChooseCompanyAffiliate(),
+          allAffiliates = _myProfilePage.GetChooseCompanyAffiliate(),
           customerNameTopHeader = parsedCustomerName
         };
         return capturedData2;
@@ -96,9 +96,12 @@ namespace analyticsPortal_e2e.Helper
           case "ManufacturerBasic":
             jsonData = _dataHelper.GetProfileData("ChooseCustomerMFGbasic");
             break;
+          case "Contractor":
+            jsonData = _dataHelper.GetProfileData("ChooseCustomerContractor");
+            break;
         }
         Regex regx = new Regex(@"\r\n");
-        string[] profileAffiliates = regx.Split(profileData.affiliates);
+        string[] profileAffiliates = regx.Split(profileData.allAffiliates);
         _output.WriteLine(" ~~~ Choose Customer VALIDATION: {0}", profileData.companyName);
         Assert.True(profileData.modalTitle == "My Profile > business Choose a Company");
         validationDict.Add("Affiliate[0]: " + profileAffiliates[0], profileAffiliates[0] == jsonData[1]);
@@ -107,7 +110,7 @@ namespace analyticsPortal_e2e.Helper
       {
         jsonData = _dataHelper.GetProfileData("ChooseCustomerInternalUser");
         Regex regx = new Regex(@"\r\n");
-        string[] profileAffiliates = regx.Split(profileData.affiliates);
+        string[] profileAffiliates = regx.Split(profileData.allAffiliates);
         string[] reportTypes = regx.Split(profileData.reportType);
         Assert.True(profileData.modalTitle == "My Profile > business Choose a Company");
         validationDict.Add("Affiliate[0]: " + profileAffiliates[0], profileAffiliates[0] == jsonData[1]);
@@ -125,6 +128,9 @@ namespace analyticsPortal_e2e.Helper
             break;
           case "InternalUser":
             jsonData = _dataHelper.GetProfileData("MyProfileInternalUser");
+            break;
+          case "Contractor":
+            jsonData = _dataHelper.GetProfileData("MyProfileContractor");
             break;
         }
         _output.WriteLine(" ~~~ My Profile VALIDATION:  email= {0}", profileData.email);
@@ -153,8 +159,6 @@ namespace analyticsPortal_e2e.Helper
       }
       _myProfilePage.ClickChooseCompanySaveButton();
       if(modalName == "My Profile") _myProfilePage.ClickMyProfileSaveButton();
-      //_reportsPage.WaitForLoadingDataModalToBeVisible();
-      //_reportsPage.WaitForLoadingDataModalToClose();
       _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
       _uiCommon.WaitForDataLoadingModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
@@ -169,12 +173,12 @@ namespace analyticsPortal_e2e.Helper
         _myProfilePage.ClickbyIndexChooseCompanyReportType(0);
         string affiliates = _myProfilePage.GetChooseCompanyAffiliate();
         _myProfilePage.WaitForTrimbleInternalAffiliate();
-        _output.WriteLine("~~~ targetUserrole= InternalUser");
+        _output.WriteLine(" ~~~ targetUserrole= InternalUser");
       }
       else if (targetUserrole == "Manufacturer")
       {
         _myProfilePage.ClickbyIndexChooseCompanyReportType(1);
-        _output.WriteLine("~~~ targetUserrole= Manufacturer");
+        _output.WriteLine(" ~~~ targetUserrole= Manufacturer");
         _myProfilePage.ClickChooseCompanyParentCompanyField();
         _myProfilePage.ParentCompanyDropdownSelectNo4();
       }
@@ -183,12 +187,10 @@ namespace analyticsPortal_e2e.Helper
         _myProfilePage.ClickbyIndexChooseCompanyReportType(2);
         _myProfilePage.ClickChooseCompanyParentCompanyField();
         _myProfilePage.ParentCompanyDropdownSelectNo4();
-        _output.WriteLine("~~~ targetUserrole= Contractor");
+        _output.WriteLine(" ~~~ targetUserrole= Contractor");
       }
       _waitHelper.PowerNap("small");
       _myProfilePage.ClickChooseCompanySaveButton();
-      //_reportsPage.WaitForLoadingDataModalToBeVisible();
-      //_reportsPage.WaitForLoadingDataModalToClose();
       _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
       _uiCommon.WaitForDataLoadingModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
@@ -204,8 +206,6 @@ namespace analyticsPortal_e2e.Helper
       _waitHelper.PowerNap("small");
       _myProfilePage.ClickChooseCompanySaveButton();
       _myProfilePage.ClickMyProfileSaveButton();
-      //_reportsPage.WaitForLoadingDataModalToBeVisible();
-      //_reportsPage.WaitForLoadingDataModalToClose();
       _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
       _uiCommon.WaitForDataLoadingModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
@@ -219,8 +219,6 @@ namespace analyticsPortal_e2e.Helper
       _output.WriteLine("~~~ targetUserrole= Manufacturer");
       _myProfilePage.ParentCompanyDropdownSendText("NIBCO");
       _myProfilePage.ClickChooseCompanySaveButton();
-      //_reportsPage.WaitForLoadingDataModalToBeVisible();
-      //_reportsPage.WaitForLoadingDataModalToClose();
       _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
       _uiCommon.WaitForDataLoadingModalToClose();
       _reportsPage.WaitForReportsPageTitleToDisplay();
@@ -240,6 +238,34 @@ namespace analyticsPortal_e2e.Helper
       Regex regx = new Regex(@"\r\n");
       string[] profileAffiliates = regx.Split(affiliates);
       return profileAffiliates[affiliateIndex];
+    }
+
+    public ProfileData CaptureModalDataAndSelectAffiliate(string modalName, string role)
+    {
+      _myProfilePage.WaitAffiliateElementIsVisible();
+      ProfileData pData = CaptureMyProfileData("Choose Customer", role);      // only data from Choose Customer modal needs to be checked for this test
+      pData.selectedAffiliate = SelectAffiliateCompany(modalName, "second");
+      return pData;
+    }
+
+    public bool SwitchBackToParent(ProfileData profile)
+    {
+      bool switchBackIsSuccess = false;
+      if (profile.userRole == "InternalUser")
+      {
+        _uiCommon.OpenChooseCustomerModalTopHeader();
+        _myProfilePage.WaitChooseCompany2ndSpinnerInVisible();
+        SelectUserRoleAffiliateAndSave("InternalUser", "Internal");
+        _waitHelper.PowerNap("small");
+      }
+      else
+      {
+        _uiCommon.OpenChooseCustomerModalTopHeader();
+        string affiliateNameFromModal = SelectAffiliateCompany("Choose Customer", "first");
+        _output.WriteLine(" ~~~~~ Resetting back to parent customer");
+      }
+      switchBackIsSuccess = profile.companyName == GetCustomerNameTopHeader();
+      return switchBackIsSuccess;
     }
   }
 }

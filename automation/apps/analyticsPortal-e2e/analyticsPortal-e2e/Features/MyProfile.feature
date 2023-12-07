@@ -1,7 +1,6 @@
 Feature: MyProfile Modal
-  Open the MyProfile modal and validate the user information displayed
-  Testing switching customers for parent company users - using Choose Company and MyProfile modals
-  Verify the operation of controls for all User roles
+  Open the MyProfile modal and Choose Company modals and validate the user information displayed
+  Tests for switching to view different customer reports - feature is available to Internal users and parent company users with affiliate companies
 
 
 @MyProfile
@@ -11,11 +10,11 @@ Scenario: Display Choose Customer modal for each User role
  Then Profile information for this User is displayed
 
      Examples:
-	 | UserRole          |
-	 | Manufacturer      |
-	 | ManufacturerBasic |
-	 | InternalUser      |
-	 | Contractor        |  #
+	 | UserRole           |
+	 | Manufacturer       |
+	 | ManufacturerBasic  |
+	 | InternalUser       |
+	 | Contractor         |
 
 
 @MyProfile
@@ -29,7 +28,7 @@ Scenario: Display MyProfile modal for each User role
 	 | Manufacturer       |
    | ManufacturerBasic  |
    | InternalUser       |
-   | Contractor         |   #
+   | Contractor         |
 
 
 @MyProfile
@@ -109,10 +108,10 @@ Scenario: Open My Profile and switch to affiliate customer
 
 
 @MyProfile
- Scenario: Edit MyProfile for each User role
+ Scenario: Edit MyProfile and Save Changes
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
-  And Update the user-editable fields and Save
+  And Update the user editable fields and Save
   Then Updated information is displayed in MyProfile
   
      Examples:
@@ -126,7 +125,7 @@ Scenario: Open My Profile and switch to affiliate customer
  Scenario: Edit MyProfile - Check Cancel/no change operation
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
-  And User makes changes and clicks Cancel/Close buttons
+  And User makes changes and clicks Cancel and Close buttons
   Then Verify no change to user-editable fields in MyProfile
 
     Examples:
