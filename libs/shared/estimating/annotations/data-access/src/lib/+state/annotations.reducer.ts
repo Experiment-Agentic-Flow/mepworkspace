@@ -68,7 +68,7 @@ import {
 import {
   AnnotationBroadcastedActionsUnion,
   broadcastedDeleteTakeoffSuccess,
-  broadcastedLinkAnnotationSuccess,
+  broadcastLinkAnnotationSuccess,
 } from './annotations-broadcasted.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -718,7 +718,7 @@ export function annotationsReducer(
       break;
     }
 
-    case broadcastedLinkAnnotationSuccess.type:
+    case broadcastLinkAnnotationSuccess.type:
     case linkAnnotationSuccess.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(

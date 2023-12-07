@@ -73,7 +73,7 @@ export class AnnotationsBroadcastEffects {
       this.actions$.pipe(
         ofType(AnnotationActions.linkAnnotationSuccess),
         tap((action) => {
-          const bcAction = AnnotationBroadcastedActions.broadcastedLinkAnnotationSuccess(
+          const bcAction = AnnotationBroadcastedActions.broadcastLinkAnnotationSuccess(
             action.estimateLineItemId,
             action.annotationGroupId,
             action.itemDescription
@@ -87,11 +87,9 @@ export class AnnotationsBroadcastEffects {
   broadcastedLinkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationBroadcastedActions.broadcastedLinkAnnotationSuccess),
+        ofType(AnnotationBroadcastedActions.broadcastLinkAnnotationSuccess),
         tap(() => {
-          this.toastService.success(
-            this.translocoService.translate('Link success')
-          );
+          this.toastService.success(this.translocoService.translate('Link success'));
         })
       ),
     { dispatch: false }

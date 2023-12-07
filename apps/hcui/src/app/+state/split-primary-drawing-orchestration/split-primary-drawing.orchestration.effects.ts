@@ -24,7 +24,7 @@ export class SplitPrimaryDrawingOrchestrationEffects {
     )
   );
 
-  broadcastedLinkLineItemAnnotation$ = createEffect(() =>
+  broadcastLinkLineItemAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation),
       map((action) => {
@@ -35,9 +35,9 @@ export class SplitPrimaryDrawingOrchestrationEffects {
     )
   );
 
-  broadcastedLinkAnnotationSuccess$ = createEffect(() =>
+  broadcastLinkAnnotationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationBroadcastActions.broadcastedLinkAnnotationSuccess),
+      ofType(AnnotationBroadcastActions.broadcastLinkAnnotationSuccess),
       map((action) => {
         return SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted();
       })

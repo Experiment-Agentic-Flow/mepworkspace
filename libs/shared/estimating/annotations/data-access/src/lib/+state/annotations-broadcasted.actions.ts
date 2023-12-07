@@ -7,8 +7,8 @@ export const broadcastedDeleteTakeoffSuccess = createAction(
 
 export const broadcastedDeleteTakeoffFailure = createAction('[Broadcasted Annotations] Delete Takeoff Failure');
 
-export const broadcastedLinkAnnotationSuccess = createAction(
-  '[Broadcasted Annotations] Link Annotation Success',
+export const broadcastLinkAnnotationSuccess = createAction(
+  '[Annotations Broadcast] Link Annotation Success',
   (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
     estimateLineItemId,
     annotationGroupId,
@@ -16,11 +16,10 @@ export const broadcastedLinkAnnotationSuccess = createAction(
   })
 );
 
-
 const allAnnotationBroadcastedActions = union({
   broadcastedDeleteTakeoffSuccess,
   broadcastedDeleteTakeoffFailure,
-  broadcastedLinkAnnotationSuccess
+  broadcastLinkAnnotationSuccess,
 });
 
 export type AnnotationBroadcastedActionsUnion = typeof allAnnotationBroadcastedActions;
