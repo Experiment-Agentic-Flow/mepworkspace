@@ -114,7 +114,8 @@ describe('AssemblyBuilderComponent', () => {
       imports: [
         AssemblyBuilderComponent,
         StoreModule.forRoot({}),
-        TranslocoTestingModule],
+        TranslocoTestingModule
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
@@ -181,7 +182,7 @@ describe('AssemblyBuilderComponent', () => {
         } as any,
       } as any;
 
-      component.viewer = new Web3DViewer();
+      component.viewer = MockService(Web3DViewer);
 
       let viewerParentSpy = spyOn(component.viewerParent.nativeElement, 'appendChild');
 

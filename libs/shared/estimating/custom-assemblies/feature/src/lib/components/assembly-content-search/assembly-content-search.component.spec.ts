@@ -47,7 +47,7 @@ describe('AssemblyContentSearchComponent', () => {
         AssemblyContentSearchComponent,
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
-        TranslocoTestingModule],
+      ],
       providers: [
         {
           provide: StateService,

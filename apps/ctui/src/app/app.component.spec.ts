@@ -31,10 +31,23 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, RouterTestingModule],
+      imports: [RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { 
+          provide: TranslocoService, 
+          useFactory: () => MockService(TranslocoService, {
+            missingHandler: { logMissingKey: false },
+            events$: of(EMPTY),
+          } as any),
+        },
+        { 
+          provide: TranslocoLocaleService, 
+          useValue: {
+            getLocale() { return 'en-US' },
+            setLocale() {},
+          }
+        },
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
