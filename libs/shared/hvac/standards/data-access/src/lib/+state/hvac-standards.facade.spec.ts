@@ -3,9 +3,10 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
+import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
 
-import{
+import {
   CreateDimensionRequest, CreateShopRequest,
   Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest,
   ReplacePressureClassRequest, UpdateStandard, UpdateGaugeRequest
@@ -29,40 +30,40 @@ describe('HvacStandardsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  // it('should dispatch an action to initialize the shops', () => {
-  //   const mockStore = TestBed.inject(Store);
-  //   mockStore.dispatch = jasmine.createSpy('dispatch');
-  //   const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
-  //   const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "USD" }
-  //   subject.initializeShop(shopRequest);
+  it('should dispatch an action to initialize the shops', () => {
+    const mockStore = TestBed.inject(Store);
+    jest.spyOn(mockStore, 'dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "USD" }
+    subject.initializeShop(shopRequest);
 
-  //  // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopRequest }));
-  // });
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopRequest }));
+  });
 
-  // it('should return the selected shop id', () => {
-  //   const mockStore = TestBed.inject(Store);
-  //   const selectedShopId = 'DummyShopId';
-  //   jest.spyOn(mockStore, 'select').and.callFake((selector) => {
-  //     if (selector === hvacStandardsQuery.getSelectedShopId) {
-  //       return of(selectedShopId);
-  //     }
-  //     return EMPTY;
-  //   });
+  it('should return the selected shop id', () => {
+    const mockStore = TestBed.inject(Store);
+    const selectedShopId = 'DummyShopId';
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getSelectedShopId.toString()) {
+        return of(selectedShopId);
+      }
+      return EMPTY;
+    });
 
-  //   const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
 
-  //   const emits = [];
-  //   subject.selectedShopId$.subscribe((result) => emits.push(result));
-  //   expect(emits[0]).toEqual(selectedShopId);
-  // });
+    const emits = [];
+    subject.selectedShopId$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(selectedShopId);
+  });
 
   it('should return the selected material id', () => {
     const mockStore = TestBed.inject(Store);
     const selectedMaterialId = 'materialId';
     jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
-      // if (selector === hvacStandardsQuery.getSelectedMaterialId) {
-      //   return of(selectedMaterialId);
-      // }
+      if (selector.toString() === hvacStandardsQuery.getSelectedMaterialId.toString()) {
+        return of(selectedMaterialId);
+      }
       return EMPTY;
     });
 
@@ -70,16 +71,16 @@ describe('HvacStandardsFacade', () => {
 
     const emits = [];
     subject.selectedMaterialId$.subscribe((result) => emits.push(result));
-    //expect(emits[0]).toEqual(selectedMaterialId);
+    expect(emits[0]).toEqual(selectedMaterialId);
   });
 
   it('should return the selected standard id', () => {
     const mockStore = TestBed.inject(Store);
     const selectedStandardId = 'standardId';
     jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
-      // if (selector === hvacStandardsQuery.getSelectedStandardId) {
-      //   return of(selectedStandardId);
-      // }
+      if (selector.toString() === hvacStandardsQuery.getSelectedStandardId.toString()) {
+        return of(selectedStandardId);
+      }
       return EMPTY;
     });
 
@@ -87,7 +88,7 @@ describe('HvacStandardsFacade', () => {
 
     const emits = [];
     subject.selectedStandardId$.subscribe((result) => emits.push(result));
-    //expect(emits[0]).toEqual(selectedStandardId);
+    expect(emits[0]).toEqual(selectedStandardId);
   });
 
   it('should dispatch an action to set the gauges', () => {
@@ -97,7 +98,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.setGauges(gauges);
 
-  //  expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setGauges({ gauges }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setGauges({ gauges }));
   });
 
   it('should dispatch an action to set the selected material', () => {
@@ -108,7 +109,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.setSelectedMaterial(materialId);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedMaterial({ materialId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedMaterial({ materialId }));
   });
 
   it('should dispatch an action to set the selected pressureClass', () => {
@@ -130,7 +131,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.setSelectedStandard(standardId);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedStandard({ standardId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedStandard({ standardId }));
   });
 
   it('should dispatch an action to load the materials', () => {
@@ -141,7 +142,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.loadMaterials(shopId);
 
-    //expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMaterials({ shopId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMaterials({ shopId }));
   });
 
   it('should dispatch an action to load the dimensions', () => {
@@ -152,7 +153,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.loadDimensions(pressureClassId);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadDimensions({ pressureClassId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadDimensions({ pressureClassId }));
   });
 
   it('should dispatch an action to load the standards with a projectId', () => {
@@ -164,7 +165,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.loadStandards(shopId, projectId);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
   });
 
   it('should dispatch an action to load the standards without a projectId', () => {
@@ -175,7 +176,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.loadStandards(shopId);
 
-  //  expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ payload: { shopId, projectId: null } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ payload: { shopId, projectId: null } }));
   });
 
   it('should dispatch an action to import the standards ', () => {
@@ -187,7 +188,7 @@ describe('HvacStandardsFacade', () => {
     const shopStandards = [];
     subject.importShopStandards(shopId, projectId, shopStandards);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandards }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandards }));
   });
 
   it('should dispatch an action to load the standard', () => {
@@ -198,7 +199,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.loadPressureClasses(standardId);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadPressureClasses({ standardId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadPressureClasses({ standardId }));
   });
 
   [
@@ -217,7 +218,7 @@ describe('HvacStandardsFacade', () => {
 
       subject.createStandard(testCase.request);
 
-     // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }));
     }));
 
   it('should dispatch an action to delete the standard', () => {
@@ -229,7 +230,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.deleteStandard(standard);
 
-    //expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteStandard({ standard }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteStandard({ standard }));
   });
 
   it('should dispatch an action to edit the materials', () => {
@@ -253,7 +254,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.editDimension(dimensionId, request);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editDimension({ payload: { dimensionId, request } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editDimension({ payload: { dimensionId, request } }));
   });
 
   it('should dispatch an action to edit the standards', () => {
@@ -269,7 +270,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.editStandard(standardId, updateStandardModel);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel } }));
   });
 
   it('should return the materials', () => {
@@ -280,9 +281,9 @@ describe('HvacStandardsFacade', () => {
     ];
 
     jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
-      // if (selector === hvacStandardsQuery.getMaterials) {
-      //   return of(materials);
-      // }
+      if (selector.toString() === hvacStandardsQuery.getMaterials.toString()) {
+        return of(materials);
+      }
       return EMPTY;
     });
 
@@ -290,7 +291,7 @@ describe('HvacStandardsFacade', () => {
 
     const emits = [];
     subject.materials$.subscribe((result) => emits.push(result));
-   // expect(emits[0]).toEqual(materials);
+    expect(emits[0]).toEqual(materials);
   });
 
   it('should return the dimensions', () => {
@@ -301,9 +302,9 @@ describe('HvacStandardsFacade', () => {
     ];
 
     jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
-      // if (selector === hvacStandardsQuery.getDimensions) {
-      //   return of(dimensions);
-      // }
+      if (selector.toString() === hvacStandardsQuery.getDimensions.toString()) {
+        return of(dimensions);
+      }
       return EMPTY;
     });
 
@@ -311,16 +312,16 @@ describe('HvacStandardsFacade', () => {
 
     const emits = [];
     subject.dimensions$.subscribe((result) => emits.push(result));
-   // expect(emits[0]).toEqual(dimensions);
+    expect(emits[0]).toEqual(dimensions);
   });
 
   it('should return the gauges', () => {
     const mockStore = TestBed.inject(Store);
 
     jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
-      // if (selector === hvacStandardsQuery.getGauges) {
-      //   return of(gauges);
-      // }
+      if (selector.toString() === hvacStandardsQuery.getGauges.toString()) {
+        return of(gauges);
+      }
       return EMPTY;
     });
 
@@ -328,7 +329,7 @@ describe('HvacStandardsFacade', () => {
 
     const emits = [];
     subject.gauges$.subscribe((result) => emits.push(result));
-  //  expect(emits[0]).toEqual(gauges);
+    expect(emits[0]).toEqual(gauges);
   });
 
   it('should return the standards', () => {
@@ -339,9 +340,9 @@ describe('HvacStandardsFacade', () => {
     ];
 
     jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
-      // if (selector === hvacStandardsQuery.getStandards) {
-      //   return of(standards);
-      // }
+      if (selector.toString() === hvacStandardsQuery.getStandards.toString()) {
+        return of(standards);
+      }
       return EMPTY;
     });
 
@@ -349,7 +350,7 @@ describe('HvacStandardsFacade', () => {
 
     const emits = [];
     subject.standards$.subscribe((result) => emits.push(result));
- //   expect(emits[0]).toEqual(standards);
+    expect(emits[0]).toEqual(standards);
   });
 
   it('should return the selected project id', () => {
@@ -357,9 +358,9 @@ describe('HvacStandardsFacade', () => {
     const projectId = 'projectId';
 
     jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
-      // if (selector === hvacStandardsQuery.getSelectedProjectId) {
-      //   return of(projectId);
-      // }
+      if (selector.toString() === hvacStandardsQuery.getSelectedProjectId.toString()) {
+        return of(projectId);
+      }
       return EMPTY;
     });
 
@@ -367,7 +368,7 @@ describe('HvacStandardsFacade', () => {
 
     const emits = [];
     subject.selectedProjectId$.subscribe((result) => emits.push(result));
-   // expect(emits[0]).toEqual(projectId);
+    expect(emits[0]).toEqual(projectId);
   });
 
   it('should dispatch an action to create the pressure class', () => {
@@ -379,7 +380,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.createPressureClass(request);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createPressureClass({ request }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createPressureClass({ request }));
   });
 
   it('should dispatch an action to delete the pressure class', () => {
@@ -390,7 +391,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.deletePressureClass(pressureClassId);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deletePressureClass({ pressureClassId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deletePressureClass({ pressureClassId }));
   });
 
   it('should dispatch an action to edit the pressure class', () => {
@@ -402,7 +403,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.editPressureClass(pressureClassId, request);
 
-  //  expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }));
   });
 
   it('should dispatch an action to delete the dimension', () => {
@@ -413,7 +414,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.deleteDimension(dimensionId);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteDimension({ dimensionId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteDimension({ dimensionId }));
   });
 
   it('should dispatch an action to create the dimension', () => {
@@ -424,7 +425,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.createDimension(request);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createDimension({ request }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createDimension({ request }));
   });
 
   it('should dispatch an action to set the selected project', () => {
@@ -435,7 +436,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.setSelectedProject(projectId);
 
- //   expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedProject({ projectId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedProject({ projectId }));
   });
 
   it('should dispatch an action to edit the gauge', () => {
@@ -447,6 +448,6 @@ describe('HvacStandardsFacade', () => {
 
     subject.editGauge(gaugeId, request);
 
-   // expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editGauge({ payload: { gaugeId, request } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editGauge({ payload: { gaugeId, request } }));
   });
 });
