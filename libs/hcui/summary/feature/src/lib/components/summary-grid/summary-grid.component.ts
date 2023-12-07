@@ -64,6 +64,7 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+import DataSource from 'devextreme/data/data_source';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -88,6 +89,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
   @Output() quoteContactFormChanged = new EventEmitter();
   @Output() gridSelectionChanged = new EventEmitter();
+  @Output() emptyGridStatus = new EventEmitter<boolean>();
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
@@ -362,6 +364,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onContentReady = (event) => {
     this.addNoDataText(event);
+    const dataSources = this.gridOptions.dataSource as DataSource;
+    this.emptyGridStatus.emit(dataSources.items().length === 0);
   };
 
   private onEditorPreparing = (event) => {

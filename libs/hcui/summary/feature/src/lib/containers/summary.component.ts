@@ -12,13 +12,14 @@ import {
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.scss'],
 })
-export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
+export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden$ = new BehaviorSubject(false);
   disableSendBom$ = new BehaviorSubject(true);
   updatePricesHidden$ = new BehaviorSubject(false);
@@ -33,10 +34,48 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
     private stateService: StateService,
     private licenseFacade: LicenseFacade,
     private translocoService: TranslocoService
-  ) {}
+  ) {
+    combineLatest([
+      this.stateService.selectedEstimate$,
+      this.licenseFacade.featureProcurement$,
+      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+    ])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus]) => {
+        var selectedEstimateIndustry = selectedEstimate.industry;
+        var selectedEstimateRegion = selectedEstimate.region;
+        if (
+          selectedEstimateRegion === Discriminator.US &&
+          selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
+          cxProcurementStatus === true
+        ) {
+          this.sendBomHidden$.next(false);
+        } else {
+          this.sendBomHidden$.next(true);
+        }
+
+        if (
+          ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
+            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
+              (devTopazDiscoveryNAMechStatus === true &&
+                selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
+          (selectedEstimateRegion === Discriminator.UK &&
+            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
+              selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
+        ) {
+          this.updatePricesHidden$.next(false);
+        } else {
+          this.updatePricesHidden$.next(true);
+        }
+      });
+  }
 
   onGridSelectionChanged(event: boolean) {
     this.disableSendBom$.next(!event);
+  }
+
+  onGridEmptyStatusCheck(event: boolean) {
+    this.disableUpdatePrices$.next(event);
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -88,50 +127,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
     ] as MEPToolbarItem[];
   }
 
-  ngOnDestroy() {
-    this.isAlive = false;
-  }
-
   ngOnInit() {
-    combineLatest([
-      this.stateService.selectedEstimate$,
-      this.licenseFacade.featureProcurement$,
-      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-    ]).pipe(
-      takeWhile(() => this.isAlive),
-      map(([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus]) => {
-        var selectedEstimateIndustry = selectedEstimate.industry;
-        var selectedEstimateRegion = selectedEstimate.region;
-
-        if (
-          selectedEstimateRegion === Discriminator.US &&
-          selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
-          cxProcurementStatus === true
-        ) {
-          this.sendBomHidden$.next(false);
-        } else {
-          this.sendBomHidden$.next(true);
-        }
-
-        if (
-          ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
-            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-              (devTopazDiscoveryNAMechStatus === true &&
-                selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
-
-
-          (selectedEstimateRegion === Discriminator.UK &&
-            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-              selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
-        ) {
-          this.updatePricesHidden$.next(false);
-        }
-        else {
-          this.updatePricesHidden$.next(true);
-        }
-      })
-    );
-
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
   }

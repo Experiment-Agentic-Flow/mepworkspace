@@ -4,16 +4,15 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import test from 'node:test';
 
 describe('SummaryComponent', () => {
   let stateServiceStub = MockService(StateService, {
@@ -34,8 +33,10 @@ describe('SummaryComponent', () => {
     quitCreatingConfirmation() {},
   };
 
-  const translocoServiceStub : TranslocoService = <any> {
-    translate(key) { return key; }
+  const translocoServiceStub: TranslocoService = <any>{
+    translate(key) {
+      return key;
+    },
   };
 
   beforeEach(waitForAsync(() => {
@@ -49,9 +50,8 @@ describe('SummaryComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, ],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
     }).compileComponents();
-
   }));
 
   it('should display the summary grid component', () => {
@@ -62,7 +62,7 @@ describe('SummaryComponent', () => {
     expect(summaryGrid).toBeTruthy();
   });
 
-  it('should set toolbar items', () => { 
+  it('should set toolbar items', () => {
     const fixture = TestBed.createComponent(SummaryComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
@@ -82,26 +82,36 @@ describe('SummaryComponent', () => {
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.updatePricesText',
-        templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew'
+        templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
     );
   });
 
-  it('should set sendBomHidden$ to true if selected estimate region is not US', () => { 
-    const stateService = TestBed.inject(StateService);
-    const selectedEstimate = { industry: DiscriminatorIndustry.Electrical, region: Discriminator.UK } as Estimate;
-    stateService.selectedEstimate$ = of(selectedEstimate);
-    
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProcurement$ = of(true);
-    licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+  fdescribe('disable send bom button', () => {
+    [
+      { region: 'UK', industry: 'Electrical', cxProcurementStatus: true, expected: true },
+      { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
+      { region: 'US', industry: 'Electrical', cxProcurementStatus: false, expected: true },
+      { region: 'US', industry: 'Electrical', cxProcurementStatus: true, expected: false },
+    ].forEach((testCase) => {
+      it('should set sendBomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        const stateService = TestBed.inject(StateService);
+        const selectedEstimate = {
+          region: testCase.region,
+          industry: testCase.industry,
+        } as any;
+        stateService.selectedEstimate$ = of(selectedEstimate);
+        licenseFacade.featureProcurement$ = of(testCase.cxProcurementStatus);
+        licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
-    const fixture = TestBed.createComponent(SummaryComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.ngOnInit();
+        const fixture = TestBed.createComponent(SummaryComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-    expect(component.sendBomHidden$.value).toEqual(true);
+        expect(component.sendBomHidden$.value).toEqual(testCase.expected);
+      });
+    });
   });
 
   describe('onSelectionChanged', () => {
@@ -110,9 +120,9 @@ describe('SummaryComponent', () => {
       const component = fixture.componentInstance;
       component.disableSendBom$.next(true);
       fixture.detectChanges();
-  
+
       component.onGridSelectionChanged(true);
-  
+
       expect(component.disableSendBom$.value).toEqual(false);
     });
 
@@ -121,9 +131,9 @@ describe('SummaryComponent', () => {
       const component = fixture.componentInstance;
       component.disableSendBom$.next(false);
       fixture.detectChanges();
-  
+
       component.onGridSelectionChanged(false);
-  
+
       expect(component.disableSendBom$.value).toEqual(true);
     });
   });
@@ -208,8 +218,8 @@ describe('SummaryComponent', () => {
       expect(loadNotificationsSpy).toHaveBeenCalledTimes(1);
     });
 
-    const lineItemsProps = ['netPrice','labor', 'discountMultiplier'] as Array<keyof EstimateLineItem>;
-    lineItemsProps.forEach(lineItemProp => {
+    const lineItemsProps = ['netPrice', 'labor', 'discountMultiplier'] as Array<keyof EstimateLineItem>;
+    lineItemsProps.forEach((lineItemProp) => {
       it(`should reload notifications when the ${lineItemProp} value changes from or to 0`, () => {
         const summaryFacade = TestBed.inject(SummaryFacade);
         const fixture = TestBed.createComponent(SummaryComponent);
