@@ -8,12 +8,19 @@ import { TakeoffOrchestratorEffects } from './+state/takeoff-orchestrator.effect
 import { takeoffOrchestratorReducer, TAKEOFFORCHESTRATOR_KEY } from './+state/takeoff-orchestrator.reducer';
 import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config';
 import { EditLineItemOrchestratorEffects } from './+state/edit-lineitem/edit-lineitem-orchestrator.effect';
+import { TakeoffOrchestratorBroadcastEffects } from './+state/takeoff-orchestrator-broadcast.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(TAKEOFFORCHESTRATOR_KEY, takeoffOrchestratorReducer),
-    EffectsModule.forFeature([SignalREffects, TakeoffOrchestratorEffects, GenerateLineItemOrchestratorEffects, EditLineItemOrchestratorEffects]),
+    EffectsModule.forFeature([
+      SignalREffects,
+      TakeoffOrchestratorEffects,
+      TakeoffOrchestratorBroadcastEffects,
+      GenerateLineItemOrchestratorEffects,
+      EditLineItemOrchestratorEffects,
+    ]),
   ],
 })
 export class HcuiTakeoffOrchestratorDataAccessModule {
