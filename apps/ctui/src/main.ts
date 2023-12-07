@@ -8,9 +8,9 @@ import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoRootModule } from './app/transloco-root.module';
+import { provideTransloco } from '@ngneat/transloco';
+import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { AssetManager } from '@trimble-creator/assembly';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import { FeatureFlagsApiService } from './app/module-services/feature-flags-api.service';
@@ -109,10 +109,7 @@ bootstrapApplication(AppComponent, {
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
       SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
       SharedApplicationLoginOrchestrationDataAccessModule,
-      TranslocoModule,
-      TranslocoLocaleModule,
       SharedLegacyLoggerModule.forRoot(loggerConfig),
-      TranslocoRootModule,
       AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,
@@ -131,6 +128,11 @@ bootstrapApplication(AppComponent, {
         useClass: HttpInterceptService,
         multi: true,
       },
+      provideTransloco({
+        config: getTranslocoConfig(),
+        loader: TranslocoHttpLoader
+      }),
+      provideTranslocoLocale(),
       { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
       { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
       {

@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -15,7 +15,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrls: ['./assembly-content-search.component.scss'],
   standalone: true,
   imports: [
-    TranslocoModule,
+    TranslocoDirective,
     AngularSvgIconModule,
     DxToolbarModule,
     SharedContentUnifiedSearchFeatureModule

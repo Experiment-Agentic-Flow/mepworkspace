@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
@@ -12,7 +12,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
   styleUrls: ['./assembly-details.component.scss'],
   standalone: true,
   imports: [
-    TranslocoModule,
+    TranslocoDirective,
     FormsModule,
     ReactiveFormsModule,
     SharedLegacyUiModule,
