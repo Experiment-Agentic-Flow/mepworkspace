@@ -574,6 +574,9 @@
     },
     "deleteTakeoff": {
       "successDelete": "Successfully deleted"
+    },
+    "linkAnnotation": {
+      "successLink": "Successfully linked item to annotation"
     }
   },
   "graphicalTakeoff": {
