@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.NewFavoritesLists
@@ -30,9 +31,36 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     private By _byUSCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClosePanel = By.Id("closePanel");
 
+    private By _byFavoriteListItemRow = By.CssSelector("[data-test-field='itemProps.catalogNumber']");
+    private By _byDeleteButton = By.Id("deleteContentListItem");
+    private By _byModalSubmit = By.Id("modalSubmit");
+    private By _byModalCancel = By.Id("modalCancel");
+    private By _byInfographicMessage = By.CssSelector(".infographic-message");
+
+    //[data-test-field="itemProps.catalogNumber"] => to select the fav item row
+    // deleteContentListItem = > delete btton
+    // modalSubmit => Click on 'Yes,Remove' btn
+    // modalCancel => to check its present / not Cancel btn
+    // The item was successfully removed from the list - toast success
+    // classname - .infographic-message // sad smiley is present
+
     #endregion By locators
 
     #region Methods
+
+    public int CountFavoriteItemListDisplayed() => ActionsHelper.ReturnCount(_byFavoriteListItemRow, Times.FIVE_SECONDS);
+
+    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byInfographicMessage, index: 0, Times.FIVE_SECONDS);
+
+    public void ClickFavoriteListItemRow() => ActionsHelper.Click(_byFavoriteListItemRow);
+
+    public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
+
+    public void ClickModalSubmitButton() => ActionsHelper.Click(_byModalSubmit);
+
+    public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
+
+    public void WaitForInfographicMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byInfographicMessage);
 
     public void WaitForClosePanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byClosePanel);
 

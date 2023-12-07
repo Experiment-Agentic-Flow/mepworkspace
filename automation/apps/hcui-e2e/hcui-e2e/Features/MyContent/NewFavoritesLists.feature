@@ -1,4 +1,4 @@
-@ignore
+#@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
@@ -100,6 +100,15 @@ Scenario: Move a List
   Given the estimator for <regionIndustry> has logged in
   When the estimator choose to move the favorite lists
   Then the favorite list is moved
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Remove a Trade service Item list
+ Given the estimator for <regionIndustry> has logged in
+ When the estimator choose to remove a favorite Trade service item
+ Then the favorite Trade service item is removed
 
 Examples:
   | regionIndustry |
