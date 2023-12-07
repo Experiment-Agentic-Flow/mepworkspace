@@ -132,5 +132,75 @@ describe('BuildingDataApiService', () => {
 
   });
 
+  
+  it('should return the correct sizes when fittingSize.decSizes is not null', async () => {
+    const fittingEntryId = 123;
+    const mockResponse = {
+      sizes: [
+        { decSizes: [{ widthOrDiameter: 1.234 }, { widthOrDiameter: 5.678 }] },
+        { decSizes: [{ widthOrDiameter: 9.012 }, { widthOrDiameter: 3.456 }] },
+      ],
+    };
+    const expectedSizes = ['1.234x5.678', '9.012x3.456'];
+
+    jest.spyOn(service, 'get').mockReturnValue(Promise.resolve(mockResponse));
+
+    const result = await service.getSizeData(fittingEntryId);
+
+    expect(result).toEqual(expectedSizes);
+  });
+
+
+
+  it('should return the correct sizes when fittingSize.decSizes is not null', async () => {
+    const fittingEntryId = 123;
+    const mockResponse = {
+      sizes: [
+        { decSizes: null },
+        { decSizes: null},
+      ],
+    };
+    const expectedSizes:any[] = [];
+
+    jest.spyOn(service, 'get').mockReturnValue(Promise.resolve(mockResponse));
+
+    const result = await service.getSizeData(fittingEntryId);
+
+    expect(result).toEqual(expectedSizes);
+  });
+
+
+  it('should remove the specified character from the end of the string', () => {
+    const inputString = 'helloooo';
+    const charToRemove = 'o';
+    const expectedString = 'hell';
+
+    const result = service.trimEnd(inputString, charToRemove);
+
+    expect(result).toEqual(expectedString);
+  });
+
+  it('should return the original string when it does not end with the specified character', () => {
+    const inputString = 'hello';
+    const charToRemove = 'a';
+    const expectedString = 'hello';
+
+    const result = service.trimEnd(inputString, charToRemove);
+
+    expect(result).toEqual(expectedString);
+  });
+
+
+
+  it('should return an empty string when the input string is an empty string', () => {
+    const inputString = '';
+    const charToRemove = 'o';
+    const expectedString = '';
+
+    const result = service.trimEnd(inputString, charToRemove);
+
+    expect(result).toEqual(expectedString);
+  });
+
 
 });

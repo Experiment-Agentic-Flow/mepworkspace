@@ -14,9 +14,9 @@ import { selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/
 export class BuildingDataApiService extends BaseApiService {
   apiDomain = '';
   version = 'v1';
- // curateSearchLastIndex: number = 0;
-  curateSearchLastIndexMap: Map<number, number> =  new Map()
-  lastCurateSearchQuery!: CurateSearchVm ;
+  // curateSearchLastIndex: number = 0;
+  curateSearchLastIndexMap: Map<number, number> = new Map();
+  lastCurateSearchQuery!: CurateSearchVm;
 
   constructor(store: Store = inject(Store)) {
     super();
@@ -40,95 +40,67 @@ export class BuildingDataApiService extends BaseApiService {
     this.apiDomain = Configuration.getBuildingDataServiceUrl(Environments.prod);
   }
 
-
-  public async GetFittingDataByQuery(fittingDataQuery: QueryParams,queryIndex:number, resetIndex:boolean, isFirstIteration:boolean): Promise<DocumentResult[]> {
+  public async GetFittingDataByQuery(
+    fittingDataQuery: QueryParams,
+    queryIndex: number,
+    resetIndex: boolean,
+    isFirstIteration: boolean
+  ): Promise<DocumentResult[]> {
     const key = queryIndex;
-    if(isFirstIteration){
+    if (isFirstIteration) {
       this.curateSearchLastIndexMap.set(key, 0);
     }
     console.log(`resetIndex: ${resetIndex}`);
     var documents: DocumentResult[] = [];
-    fittingDataQuery.StartRecordIndex = this.curateSearchLastIndexMap.get(key)??0; // resetIndex?0:this.curateSearchLastIndex;
+    fittingDataQuery.StartRecordIndex = this.curateSearchLastIndexMap.get(key) ?? 0; // resetIndex?0:this.curateSearchLastIndex;
     fittingDataQuery.RecordCount = 100;
 
     const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.PostFittingDataByQueryUrl()}`;
     const body = JSON.stringify(fittingDataQuery);
     let result = await this.post<any, any>(url, body);
     var index = this.curateSearchLastIndexMap.get(key);
-    index = index !==undefined? index+1000:0;
+    index = index !== undefined ? index + 1000 : 0;
 
-    if(result.data.documents.length>0){
-      this.curateSearchLastIndexMap.set(key, index)
+    if (result.data.documents.length > 0) {
+      this.curateSearchLastIndexMap.set(key, index);
     }
-      
+
     (result.data.documents as []).forEach(async (doc) => {
       documents.push(doc);
-    });      
+    });
     return documents;
   }
 
+  public async getSizeData(fittingEntryId: number) {
+    const sizes: string[] = [];
+    const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.GetFittingDataByFittingEntryId(
+      fittingEntryId
+    )}`;
 
+    let dataDocument: any = await this.get(url, null);
+    const fSizes = dataDocument['sizes'];
 
-  public  async getSizeData(fittingEntryId:number)
-  {
-      const sizes:string[] = [];
-      const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.GetFittingDataByFittingEntryId(fittingEntryId)}`;
-      let dataDocument:any = await this.get(url, null);
-      const fSizes = dataDocument['sizes'];
-      fSizes.forEach((fittingSize:any) => {
-        let size = '';
-        if (fittingSize.decSizes == null) {
-          return;
-        }
-        size = fittingSize.decSizes.reduce((current:any, dSize:any) => current + ( dSize.widthOrDiameter.toFixed(3) + 'x'), '');
-        if (fittingSize.decSizes.length > 0) {
-          size= this.trimEnd(size, 'x');
-        }
-        sizes.push(size);
-      });
-      return sizes;
-    }
-       // if (ConsumerApi.GetFittingDataDocumentByFittingEntryId(fittingEntryId, out FittingDataDocument dataDocument))
-  //         {
-  //            // List<FittingDataDocument_Size> fSizes = dataDocument.Sizes;
-  //             foreach (FittingDataDocument_Size fittingSize in fSizes)
-  //             {
-  //                 string size = string.Empty;
-  //                 if (fittingSize.DecSizes == null)
-  //                 {
-  //                     continue;
-  //                 }
+    fSizes.forEach((fittingSize: any) => {
+      let size = '';
+      if (fittingSize.decSizes == null) {
+        return;
+      }
+      size = fittingSize.decSizes.reduce(
+        (current: any, dSize: any) => current + (dSize.widthOrDiameter.toFixed(3) + 'x'),
+        ''
+      );
+      if (fittingSize.decSizes.length > 0) {
+        size = this.trimEnd(size, 'x');
+      }
+      sizes.push(size);
+    });
+    return sizes;
+  }
 
-  //                 size = fittingSize.DecSizes.Aggregate(size, (current, dSize) => current + (dSize.WidthOrDiameter.ToString("0.###") + "x"));
-
-  //                 if (fittingSize.DecSizes.Any())
-  //                 {
-  //                     size = size.TrimEnd('x');
-  //                 }
-
-  //                 // We want to save both the size and BDID.
-  //                 fittingSizeInfo.Add((size, fittingSize.BDID));
-  //             }
-  //         }
-  //     }
-  //     catch (Exception ex)
-  //     {
-  //         Validate.LogException(ex);
-  //     }
-
-  //     // We match the fittingEntryId with corresponding size data.
-  //     if (!SizeData.ContainsKey(fittingEntryId))
-  //     {
-  //         SizeData.Add(fittingEntryId, fittingSizeInfo);
-  //     }
-  // }
-
-
-   trimEnd(inputString: string, charToRemove: string): string {
+  trimEnd(inputString: string, charToRemove: string): string {
     while (inputString.endsWith(charToRemove)) {
-        inputString = inputString.slice(0, -charToRemove.length);
+      inputString = inputString.slice(0, -charToRemove.length);
     }
     return inputString;
-}
-
+  }
 }

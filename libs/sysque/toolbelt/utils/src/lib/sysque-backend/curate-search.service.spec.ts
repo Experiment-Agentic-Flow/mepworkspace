@@ -228,7 +228,20 @@ describe('CurateSearchService', () => {
       service.getFittingDataByQuery(mockQuery, true).then((result) => {
         expect(result.length).toEqual(2);
       });
-  
-    
     });
+
+
+
+    it('should return the correct data source when sizes are provided', () => {
+      const sizes = ['size1', 'size2', 'size3'];
+      const expectedDataSource = [
+        { text: 'Add to System' },
+        { text: 'Sizes', items: [{ text: 'size1' }, { text: 'size2' }, { text: 'size3' }] }
+      ];
+  
+      const result = service.getDataSource(sizes);
+  
+      expect(result).toEqual(expectedDataSource);
+    });
+  
 });
