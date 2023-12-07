@@ -46,16 +46,16 @@
           />
         </div>
       </div>
-      <div class="row" *ngIf="canApplyAnnotationTag$ | async">
+      <div class="row" *ngIf="canApplySourceName$ | async">
         <div class="annotation-details col">
-          <label class="theme-input-label">{{ t('annotationTag') }}</label>
+          <label class="theme-input-label">{{ t('sourceName') }}</label>
           <input
             id="annotation-tag-input"
             type="text"
             class="theme-input"
-            [value]="annotationTag"
-            (keyup)="onChangeAnnotationTagText($event.target.value)"
-            placeholder="{{ t('enterAnnotationTag') }}"
+            [value]="sourceName"
+            (keyup)="onChangeSourceNameText($event.target.value)"
+            placeholder="{{ t('enterSourceName') }}"
           />
         </div>
       </div>

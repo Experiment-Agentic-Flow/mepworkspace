@@ -123,5 +123,5 @@ export interface AnnotationPropertiesToUpdate {
   fontFamily?: string;
   fontSize?: string;
   fontWeight?: string;
-  annotationTag?: string;
+  sourceName?: string;
 }

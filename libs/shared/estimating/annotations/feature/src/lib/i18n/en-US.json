@@ -80,8 +80,8 @@
     "stylePresetLabel": "Style Preset",
     "customDescription": "Description",
     "enterDescription": "Enter description",
-    "annotationTag": "Annotation Tag",
-    "enterAnnotationTag": "Enter annotation tag"
+    "sourceName": "Source Name",
+    "enterSourceName": "Enter source name"
   },
   "sidebar": {
     "annotationDetails": "Annotation Details",

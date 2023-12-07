@@ -57,7 +57,7 @@ export class FabricExtensionsObject {
           'subJobId',
           'description',
           'customDescription',
-          'annotationTag',
+          'sourceName',
         ]);
         return toObject.apply(this, [propertiesToInclude]);
       };
