@@ -23,6 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
     private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
+    private By _byEstimatingFiltersEnabledWarning = By.Id("estimating-filters-enabled-warning");
     private By _byFitToWindowButton = By.Id("canvasToolFitToWindow");
     private By _byLeftDrawingRotationButton = By.Id("btnRotateLeft");
     private By _byLeftHandDrawingsList = By.Id("drawing-list-panel");
@@ -32,6 +33,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNamedViewsTextField = By.Id("view-name");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
     private By _bySecondaryDrawingWindowButton = By.Id("detachedWindow");
+    private By _byFilterAnnotationsPanelButton = By.Id("filterAnnotations");
 
 
     #endregion
@@ -69,7 +71,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void SendKeysNamedViewsTextField(string namedView) => ActionsHelper.SendKeys(_byNamedViewsTextField, namedView);
     public void WaitUntilInvisibilityOfDisabledLeftHandToolBar() => WaitHelper.WaitUntilElementIsInvisible(_byDisabledLeftHandNavigationToolBar);
     public void WaitUntilVisibilityOfLeftHandDrawingList() => WaitHelper.WaitUntilElementIsVisible(_byLeftHandDrawingsList);
+    public void ClickFilterAnnotationsPanelButton() => ActionsHelper.Click(_byFilterAnnotationsPanelButton);
 
+    public string ReturnTextEstimatingFiltersEnabledWarning() => ActionsHelper.ReturnText(_byEstimatingFiltersEnabledWarning);
     #endregion
   }
 }

@@ -50,6 +50,7 @@ describe('DistributorsGuard', () => {
             MockService(LicenseFacade, {
               featureDistributorManagement$: of(false),
               featureDistributorManagementUK$: of(false),
+              featureDistributorManagementNAMech$: of(false),
             }),
         },
         {
@@ -76,88 +77,91 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-    },
-    {
-      region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
-      featureDistributorManagementUK: false
+      featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
-      featureDistributorManagementUK: false
+      featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: true,
     },
     {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      
+      featureDistributorManagementNAMech: true,
     },
     {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
     },
   ].forEach((testCase) => {
     describe('canActivate', () => {
@@ -165,10 +169,13 @@ describe('DistributorsGuard', () => {
         testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
       }, CX_Distributor_Management_UK feature flag is ${
         testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
+      }, CX_Distributor_Management_NAMech feature flag is ${
+        testCase.featureDistributorManagementNAMech ? 'enabled' : 'not enabled'
       } for ${testCase.region} ${ testCase.industry }`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
         licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
+        licenseFacade.featureDistributorManagementNAMech$ = of(testCase.featureDistributorManagementNAMech);
 
         const next: ActivatedRouteSnapshot = <any>{
           data: {
@@ -194,10 +201,13 @@ describe('DistributorsGuard', () => {
           testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
         }, CX_Distributor_Management_UK feature flag is ${
           testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
+        }, CX_Distributor_Management_NAMech feature flag is ${
+          testCase.featureDistributorManagementNAMech ? 'enabled' : 'not enabled'
         } for ${testCase.region} ${testCase.industry}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
           licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
           licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
+          licenseFacade.featureDistributorManagementNAMech$ = of(testCase.featureDistributorManagementNAMech);
 
           const next: ActivatedRouteSnapshot = <any>{
             data: {
@@ -226,24 +236,28 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
+      featureDistributorManagementNAMech: false,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: true,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: true,
+      featureDistributorManagementNAMech: false,
     },
   ].forEach((testCase) => {
     describe('canActivate', () => {
@@ -251,10 +265,13 @@ describe('DistributorsGuard', () => {
         testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
       }, CX_Distributor_Management_UK feature flag is ${
         testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
+      }, CX_Distributor_Management_NAMech feature flag is ${
+        testCase.featureDistributorManagementNAMech ? 'enabled' : 'not enabled'
       } for ${testCase.region} ${testCase.industry}`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
         licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
+        licenseFacade.featureDistributorManagementNAMech$ = of(testCase.featureDistributorManagementNAMech);
 
         const next: ActivatedRouteSnapshot = <any>{
           data: {
@@ -282,10 +299,13 @@ describe('DistributorsGuard', () => {
           testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
         }, CX_Distributor_Management_UK feature flag is ${
           testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
+        }, CX_Distributor_Management_NAMech feature flag is ${
+          testCase.featureDistributorManagementNAMech ? 'enabled' : 'not enabled'
         } for ${testCase.region} ${testCase.industry}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
           licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
           licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
+          licenseFacade.featureDistributorManagementNAMech$ = of(testCase.featureDistributorManagementNAMech);
 
           const next: ActivatedRouteSnapshot = <any>{
             data: {

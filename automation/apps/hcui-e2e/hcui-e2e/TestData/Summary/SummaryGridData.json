@@ -682,45 +682,45 @@
   // Summary Group by Manufacturer - Count only assembly Graphical Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "1,584.96",
+    "TotalPrice": "863.52",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$8,318.56",
     "TotalLaborInFooter": "24.640"
   },
   {
     "Manufacturer": "GE",
-    "TotalPrice": "10,820.32",
+    "TotalPrice": "7,434.24",
     "TotalLabor": "17.600",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$8,318.56",
     "TotalLaborInFooter": "24.640"
   },
   {
     "Manufacturer": "Powers Fasteners",
-    "TotalPrice": "24.55",
+    "TotalPrice": "20.80",
     "TotalLabor": "5.120",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$8,318.56",
     "TotalLaborInFooter": "24.640"
   },
   // Summary Group by Manufacturer - Count only assembly Fullscreen Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "990.60",
+    "TotalPrice": "539.70",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$5,199.10",
     "TotalLaborInFooter": "15.400"
   },
   {
     "Manufacturer": "GE",
-    "TotalPrice": "6,762.70",
+    "TotalPrice": "4,646.40",
     "TotalLabor": "11.000",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$5,199.10",
     "TotalLaborInFooter": "15.400"
   },
   {
     "Manufacturer": "Powers Fasteners",
-    "TotalPrice": "15.34",
+    "TotalPrice": "13.00",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$5,199.10",
     "TotalLaborInFooter": "15.400"
   },
   // Summarry Group by Item Type - Count only assembly Fullscreen Takeoff

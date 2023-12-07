@@ -52,12 +52,17 @@ export class LicenseFacade {
   featureDuplicateEstimate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_DuplicateEstimate));
   featureDevUkAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Assemblies_UK));
   featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(
+
     map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow)
+
   );
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
   featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly));
   featureDevEstimatesLandingPage$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EstimatesLandingPage));
   featureTruEstDevTopazPriceUpdate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazPriceUpdate));
+  featureDistributorManagementNAMech$ = this.featureFlagData$.pipe(
+    map((data) => data.CX_Distributor_Management_NAMech)
+  );
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
