@@ -63,6 +63,7 @@ export class SharedAnnotationStateService extends StateService {
   }
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;
+  featureRecommendedProducts$: Observable<boolean>;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -105,6 +106,7 @@ export class SharedAnnotationStateService extends StateService {
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
     this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
+    this.featureRecommendedProducts$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
