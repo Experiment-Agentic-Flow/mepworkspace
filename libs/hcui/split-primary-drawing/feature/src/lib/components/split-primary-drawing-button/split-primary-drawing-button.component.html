@@ -1,4 +1,4 @@
-<div id="splitPrimaryDwg" *transloco="let t">
+<div class="split-primary-drawing-container" *transloco="let t">
   <button
     *ngIf="(isPrimaryDrawingDetachable$ | async) && !isPrimaryDrawingDetached"
     (click)="splitPrimaryDrawingWindow()"
@@ -16,7 +16,7 @@
   <button
     *ngIf="(isPrimaryDrawingDetachable$ | async) && isPrimaryDrawingDetached"
     (click)="combinePrimaryDrawingWindow()"
-    class="theme-button-primary-outline-small"
+    class="theme-button-primary-outline-small btn-action-primary-dwg"
     id="btnCombinePrimaryDwg"
     type="button"
   >
