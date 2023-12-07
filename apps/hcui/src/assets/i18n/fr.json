@@ -271,7 +271,7 @@
       "sendToProcurementDisabled": "Pour envoyer à Supplier Xchange, aucun article ne doit être sélectionné car tous les articles sont envoyés"
     },
     "pricing": {
-      "getPrice": "Obtenir des prix",
+      "getPrice": "Obtenez les prix des fournisseurs",
       "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
       "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
       "getPriceTrialUserTooltip": "«Obtenir les prix» n'est pas disponible pour les utilisateurs de la version de test"
