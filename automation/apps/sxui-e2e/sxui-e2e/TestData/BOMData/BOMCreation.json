@@ -52,5 +52,23 @@
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
     "FileName": "Sysque_Fabrication_Nine_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Excel Estimate Template",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Excel_Estimate_Template_Nine_Items.xlsx"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Excel Model Template",
+    "CostCode": "none",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Excel_Model_Nine_Items.xlsx"
   }
 ]

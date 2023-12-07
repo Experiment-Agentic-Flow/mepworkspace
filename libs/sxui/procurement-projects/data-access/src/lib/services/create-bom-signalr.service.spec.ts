@@ -44,7 +44,7 @@ describe('CreateBomSignalrBuilderService', () => {
       spyOn(hubConnectionBuilder, 'configureLogging').and.returnValue(hubConnectionBuilder);
       spyOn(hubConnectionBuilder, 'build').and.returnValue(hubConnection);
       const config = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'contentPricingSignalrURI';
+      config.contentProcurementManagerSignalrURI = 'contentPricingSignalrURI';
       subject = TestBed.inject(CreateBomSignalrBuilderService);
       result = subject.createHubConnection('group-id-1');
     });

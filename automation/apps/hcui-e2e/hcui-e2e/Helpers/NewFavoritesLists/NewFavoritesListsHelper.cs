@@ -90,6 +90,43 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       }
     }
 
+    public bool CheckFavoritesListCreated(string regionIndustry, string favoriteListName, int nestedListIndex, string industry = "default")
+    {
+      if (nestedListIndex > 0)
+      {
+        _newFavoritesListsPage.ClickNameDisplayed(nestedListIndex);
+        Assert.Equal(_newFavoritesListsPage.NestedFavoriteNameDisplayed(), favoriteListName);
+      }
+      else
+      {
+        _newFavoritesListsPage.ClickTitleName();
+        Assert.Equal(_newFavoritesListsPage.NameDisplayedValue(), favoriteListName);
+      }
+
+      if (industry == "default")
+      {
+        industry = GetDefaultIndustry(regionIndustry);
+      }
+
+      try
+      {
+        if (industry == "Electrical")
+        {
+          Assert.Equal(_newFavoritesListsPage.ElectricalIndustryDisplayed(), industry);
+        }
+        else
+        {
+          Assert.Equal(_newFavoritesListsPage.MechanicalIndustryDisplayed(), industry);
+        }
+
+        return true;
+      }
+      catch
+      {
+        return false;
+      }
+    }
+
     public bool CheckFavoritesListDeleted(NewFavoritesDataModel newFavoritesDataModel)
     {
       NavigateToFavoritesHelper();
