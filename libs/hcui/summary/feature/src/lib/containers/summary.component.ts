@@ -19,9 +19,10 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
   styleUrls: ['./summary.component.scss'],
 })
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
-  sendBomHidden$ = new BehaviorSubject(true);
+  sendBomHidden$ = new BehaviorSubject(false);
   disableSendBom$ = new BehaviorSubject(true);
-  updatePricesHidden$ = new BehaviorSubject(true);
+  updatePricesHidden$ = new BehaviorSubject(false);
+  disableUpdatePrices$ = new BehaviorSubject(true);
   isAlive = true;
   cannotDeactivate = false;
   toolbarItems = [];
@@ -81,7 +82,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
         hideItem$: this.updatePricesHidden$,
-        //disableItem$: of(false),
+        disableItem$: this.disableUpdatePrices$,
         tooltipText: this.translocoService.translate('summaryFeature.updatePricesTooltip'),
       }),
     ] as MEPToolbarItem[];
@@ -108,6 +109,8 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
           cxProcurementStatus === true
         ) {
           this.sendBomHidden$.next(false);
+        } else {
+          this.sendBomHidden$.next(true);
         }
 
         if (
@@ -122,6 +125,9 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
               selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
         ) {
           this.updatePricesHidden$.next(false);
+        }
+        else {
+          this.updatePricesHidden$.next(true);
         }
       })
     );
