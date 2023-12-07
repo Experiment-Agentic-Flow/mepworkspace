@@ -13,9 +13,7 @@ import {
   DxSwitchModule,
   DxTemplateModule,
   DxScrollViewModule,
-  DxTreeViewModule,
-  DxTreeListModule,
-  DxContextMenuModule,
+  DxTreeViewModule
 
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
@@ -78,9 +76,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     DxMenuModule,
     DxTreeViewModule,
     MatTabsModule,
-    DxSwitchModule,
-    DxContextMenuModule,
-
+    DxSwitchModule
   ],
   declarations: [
     ShiftSegmentComponent,
