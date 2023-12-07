@@ -193,10 +193,22 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length only Assembly Item", _lengthOnlyAssemblyItem);
     }
 
-    [When(@"the estimator clears out the applied filter")]
-    public void WhenTheEstimatorClearsOutTheAppliedFilter()
+    [When(@"the estimator clears out the applied filter by clicking Clear")]
+    public void WhenTheEstimatorClearsOutTheAppliedFilterByClickingClear()
     {
-      _summaryHelper.ClearEmptyPriceNotification();
+      _summaryHelper.ClearEmptyPriceOrLaborNotificationByClickingClear();
+    }
+
+    [When(@"the estimator clears out the applied filter for empty price by clicking Show All Rows")]
+    public void WhenTheEstimatorClearsOutTheAppliedFilterForEmptyPriceByClickingShowAllRows()
+    {
+      _summaryHelper.ClearEmptyPriceByClickingShowAllRows();
+    }
+
+    [When(@"the estimator clears out the applied filter for empty labor by clicking Show All Rows")]
+    public void WhenTheEstimatorClearsOutTheAppliedFilterForEmptyLaborByClickingShowAllRows()
+    {
+      _summaryHelper.ClearEmptyLaborByClickingShowAllRows();
     }
 
     [Given(@"the estimator navigates to Summary")]
@@ -371,6 +383,17 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       var _tradeserviceItemsInSummaryGrid = new List<EstimateLineItemData>() { tradeserviceItemDataList[1], tradeserviceItemDataList[9] };
       _summaryHelper.EntersSupplierName(_tradeserviceItemsInSummaryGrid);
+    }
+
+    [Then(@"the summary grid is displayed with no Item Type grouping header")]
+    public void ThenTheSummaryGridIsDisplayedWithNoItemTypeGroupingHeader()
+    {
+      {
+        Assert.True(_summaryPage.IsItemTypeFilterInvisible());
+        Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+        var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
+        _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
+      }
     }
   }
 }

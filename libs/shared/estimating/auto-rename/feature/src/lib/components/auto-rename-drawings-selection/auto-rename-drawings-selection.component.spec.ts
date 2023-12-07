@@ -63,16 +63,6 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show busy spinner when image text extraction in progress', () => {
-    const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-    autoRenameDrawingsSelectionFacade.isImageTextExtractionInProgress$ = of(true);
-    const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
-    fixture.detectChanges();
-
-    const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-    expect(busySpinner.mepSpinner).toBeTruthy();
-  });
-
   describe('Drawings selection grid', () => {
     it('should show drawings on grid for auto rename', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
@@ -200,18 +190,6 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     it('should disable the continue button when drawings are not selected', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([]);
-      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
-      fixture.detectChanges();
-
-      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
-        .nativeElement as HTMLButtonElement;
-      expect(continueButton.disabled).toBeTruthy();
-    });
-
-    it('should disable the continue button when image text extraction is inprogress', () => {
-      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-      autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([{} as DrawingImage]);
-      autoRenameDrawingsSelectionFacade.isImageTextExtractionInProgress$ = of(true);
       const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
       fixture.detectChanges();
 

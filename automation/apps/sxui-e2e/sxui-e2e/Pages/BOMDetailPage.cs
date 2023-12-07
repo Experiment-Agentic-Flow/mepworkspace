@@ -23,7 +23,7 @@ namespace sxui_e2e.Pages
     private By _byItemDescription = By.CssSelector("[data-test-field='description']");
     private By _byManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
-    private By _byOrderButton = By.Id("bom-open-order-page");
+    private By _byOrderButton = By.Id("bomOpenOrderPage");
     private By _byOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
     private By _byOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
     private By _byProjectName = By.Id("projectName");
