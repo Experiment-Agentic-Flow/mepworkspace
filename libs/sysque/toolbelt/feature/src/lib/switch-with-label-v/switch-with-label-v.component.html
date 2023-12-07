@@ -2,7 +2,7 @@
   <label class="label-title">{{ label }}</label>
   <div class="shift-container">
     <modus-switch 
-     checked
+     checked="{{value?true:false}}"
      (switchClick)="switchClick($event)" 
      label="{{value?'On':'Off'}}">
   </modus-switch>
