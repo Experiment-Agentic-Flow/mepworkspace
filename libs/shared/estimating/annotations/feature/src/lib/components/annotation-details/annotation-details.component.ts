@@ -41,14 +41,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateNoteTextValue$ = this.updateNoteTextValue.asObservable();
   private updateCustomDescriptionTextValue: Subject<string> = new Subject();
   private updateCustomDescriptionTextValue$ = this.updateCustomDescriptionTextValue.asObservable();
-  private updateAnnotationTagValue: Subject<string> = new Subject();
-  private updateAnnotationTagValue$ = this.updateAnnotationTagValue.asObservable();
+  private updateSourceNameValue: Subject<string> = new Subject();
+  private updateSourceNameValue$ = this.updateSourceNameValue.asObservable();
   unsubscribe = new Subject<void>();
   selectedAnnotationSegment: Annotation;
   includeInLength: boolean;
   groupId: string;
   customDescription: string = '';
-  annotationTag: string = '';
+  sourceName: string = '';
   canDisplayAreaAndPerimeter = false;
 
   get detailScale() {
@@ -67,7 +67,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     })
   );
 
-  canApplyAnnotationTag$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureRecommendedProducts$]).pipe(
+  canApplySourceName$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureRecommendedProducts$]).pipe(
     map(([annotationGroup, featureRecommendedProducts]) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureRecommendedProducts;
     })
@@ -110,7 +110,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
           this.previousNoteTextValue = firstAnnotation.text;
           this.text.setValue(firstAnnotation.text);
         }
-        this.annotationTag = this.annotationGroupDetails.annotationTag;
+        this.sourceName = this.annotationGroupDetails.sourceName || "";
       }
     });
 
@@ -155,16 +155,16 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         });
       });
 
-      this.updateAnnotationTagValue$
+      this.updateSourceNameValue$
       .pipe(
         takeWhile(() => this.alive),
         distinctUntilChanged(),
         debounceTime(1000)
       )
-      .subscribe((annotationTag: string) => {
+      .subscribe((sourceName: string) => {
         this.annotationsFacade.updateAnnotationProperties({
           groupId: this.groupId,
-          annotationTag: annotationTag,
+          sourceName: sourceName,
         });
       });
 
@@ -233,8 +233,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.updateCustomDescriptionTextValue.next(description);
   }
 
-  onChangeAnnotationTagText(annotationTag: string) {
-    this.updateAnnotationTagValue.next(annotationTag);
+  onChangeSourceNameText(sourceName: string) {
+    this.updateSourceNameValue.next(sourceName);
   }
 
   private setCanDisplayAreaAndPerimeter() {

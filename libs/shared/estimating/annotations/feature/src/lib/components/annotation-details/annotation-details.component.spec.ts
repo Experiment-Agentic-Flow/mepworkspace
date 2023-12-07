@@ -318,38 +318,38 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('selectedAnnotationGroup$ should set annotationTag if user types an input', (done) => {
+  it('selectedAnnotationGroup$ should set sourceName if user types an input', (done) => {
     const stateService = TestBed.inject(StateService);
     stateService.featureRecommendedProducts$ = of(true);
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
       annotations: [{}],
-      annotationTag: 'inputTestAnnotationGroup',
+      sourceName: 'inputTestAnnotationGroup',
     } as AnnotationGroup);
 
     createComponent();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
-      expect(component.annotationTag).toEqual('inputTestAnnotationGroup');
+      expect(component.sourceName).toEqual('inputTestAnnotationGroup');
       done();
     });
   });
 
-  it('selectedAnnotationGroup$ should NOT set annotationTag if user does NOT types an input', (done) => {
+  it('selectedAnnotationGroup$ should NOT set sourceName if user does NOT types an input', (done) => {
     const stateService = TestBed.inject(StateService);
     stateService.featureRecommendedProducts$ = of(true);
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
       annotations: [{}],
-      annotationTag: "",
+      sourceName: "",
     } as AnnotationGroup);
 
     createComponent();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
-      expect(component.annotationTag).toEqual('');
+      expect(component.sourceName).toEqual('');
       done();
     });
   });
@@ -411,24 +411,24 @@ describe('AnnotationDetailsComponent', () => {
     }));
   });
 
-  describe('updateAnnotationTagValue$', () => {
+  describe('updateSourceNameValue$', () => {
     it('should update the value from annotation tag section after 1000ms if user types an input', fakeAsync(() => {
-      const annotationTag = 'tagTest';
+      const sourceName = 'tagTest';
 
       createComponent();
 
-      component.onChangeAnnotationTagText(annotationTag);
+      component.onChangeSourceNameText(sourceName);
 
       tick(1);
 
       expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalledWith(
-        jasmine.objectContaining({ annotationTag: annotationTag })
+        jasmine.objectContaining({ sourceName: sourceName })
       );
 
       tick(1000);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
-        jasmine.objectContaining({ annotationTag: annotationTag })
+        jasmine.objectContaining({ sourceName: sourceName })
       );
     }));
   });
@@ -667,7 +667,7 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  describe('canApplyAnnotationTag$', () => {
+  describe('canApplySourceName$', () => {
     [true, false].forEach((isTakeoff) => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} annotation tag section in side panel`, (done) => {
       const stateService = TestBed.inject(StateService);
@@ -680,7 +680,7 @@ describe('AnnotationDetailsComponent', () => {
 
         createComponent();
 
-        component.canApplyAnnotationTag$.subscribe((allowed) => {
+        component.canApplySourceName$.subscribe((allowed) => {
           expect(allowed).toEqual(isTakeoff);
           done();
         });
@@ -700,7 +700,7 @@ describe('AnnotationDetailsComponent', () => {
 
         createComponent();
 
-        component.canApplyAnnotationTag$.subscribe((allowed) => {
+        component.canApplySourceName$.subscribe((allowed) => {
           expect(allowed).toEqual(hasFeatureFlag);
           done();
         });

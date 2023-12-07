@@ -78,8 +78,8 @@
     "stylePresetLabel": "Voreingestellter Stil",
     "customDescription": "Bezeichnung",
     "enterDescription": "Beschreibung eingeben",
-    "annotationTag": "[Annotation Tag]",
-    "enterAnnotationTag": "[Enter annotation tag]"
+    "sourceName": "[Source Name]",
+    "enterSourceName": "[Enter source name]"
   },
   "sidebar": {
     "annotationDetails": "Details zur Kommentierung",

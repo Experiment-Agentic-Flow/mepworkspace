@@ -626,7 +626,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       baseVertexStroke: lastCircle.baseVertexStroke,
       circleStyle: lastCircle.circleStyle,
       customDescription: lastCircle.customDescription,
-      annotationTag: lastCircle.annotationTag,
+      sourceName: lastCircle.sourceName,
       description: lastCircle.description,
       detailScaleMultiplier: lastCircle.detailScaleMultiplier,
       elevation: lastCircle.elevation,
