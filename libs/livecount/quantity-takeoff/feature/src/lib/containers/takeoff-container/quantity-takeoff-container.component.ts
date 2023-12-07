@@ -34,7 +34,7 @@ export class TakeoffContainerComponent implements OnInit {
   isSplitDisabled = false;
   isBottomPanelOpen = false;
   isNewTakeoffInProgress = false;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   selectedEstimateId = null;
   selectedDrawingId = null;
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
@@ -45,6 +45,7 @@ export class TakeoffContainerComponent implements OnInit {
   quantitiesResolvedWithAnnotation = false;
   show3DViewer = false;
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
+  showIframeHider: boolean;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -202,7 +203,12 @@ export class TakeoffContainerComponent implements OnInit {
     }
   }
 
+  onDragStart() {
+    this.showIframeHider = true;
+  };
+
   onDragEnd(e: { sizes: number[] }) {
+    this.showIframeHider = false;
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
   }
 

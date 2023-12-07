@@ -14,7 +14,7 @@ import { PropertiesConfigurationService } from '../../../services/properties-con
 @Injectable()
 export class GaugesGridColumnDefinition implements OnDestroy {
   private currency: string;
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<boolean>();
   gridComponent: MEPGridComponent;
 
   constructor(

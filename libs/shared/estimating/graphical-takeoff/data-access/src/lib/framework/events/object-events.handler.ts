@@ -34,13 +34,13 @@ export default class ObjectEventsHandler {
       processor.onObjectAdded(e);
     });
     ActiveCanvas.canvas.on('selection:updated', function (e) {
-      processor.onObjectSelected(e);
+      processor.onObjectSelected(e as any);
     });
     ActiveCanvas.canvas.on('selection:cleared', function () {
       processor.onSelectionCleared();
     });
     ActiveCanvas.canvas.on('selection:created', function (e) {
-      processor.onObjectSelected(e);
+      processor.onObjectSelected(e as any);
     });
     ActiveCanvas.canvas.on('mouse:down', function (e) {
       processor.onMouseDown(e);

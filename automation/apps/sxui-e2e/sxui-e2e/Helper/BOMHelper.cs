@@ -47,6 +47,7 @@ namespace sxui_e2e.Helper
     {
       CreateBOM(_bOMCreation);
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
+      _bOMDetailPage.WaitUntilCheckBoxVisible();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.WaitUntilButtonDisabledInvisible();
       _bOMDetailPage.ClickGetPricesButton();

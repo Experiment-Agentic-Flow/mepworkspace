@@ -16,7 +16,7 @@ import { map, takeUntil } from 'rxjs/operators';
 export class McaaUserSettingComponent implements OnDestroy {
   mcaaDetails$ = this.mcaaFacade.mcaaAuthDetails$;
   showMcaa$: Observable<boolean>;
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
 
   constructor(
     private router: Router,

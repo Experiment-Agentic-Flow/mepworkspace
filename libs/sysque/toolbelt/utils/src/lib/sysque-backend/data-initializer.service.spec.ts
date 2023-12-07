@@ -5,21 +5,20 @@ import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool
 import { systemSpecification } from '../../../../data-access/src/lib/domain/data/system-spec';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { of } from 'rxjs';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 describe('DataInitializerService', () => {
   let service: DataInitializerService;
-  
+  let dotNetRequestMessageService: DotNetRequestMessageService;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [DataInitializerService],
     });
     service = TestBed.inject(DataInitializerService);
-
-    service.InitializeSystemInfo = ()=>of([]);
+    dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
+    service.InitializeSystemInfo = () => of([]);
   });
-
-
 
   it('should be created', () => {
     expect(service).toBeTruthy();
@@ -30,25 +29,45 @@ describe('DataInitializerService', () => {
       expect(data).toEqual(toolGroupsData);
     });
   })
-    it('should InitializeSystemInfo', () => {
-        service.InitializeSystemInfo().subscribe((data) => {
-          expect(data).toEqual([]);
-        });
-   
+
+  it('should InitializeSystemInfo', () => {
+    service.InitializeSystemInfo().subscribe((data) => {
+      expect(data).toEqual([]);
+    });
+
+  })
+
+  it('should UpdateSystemInfo', () => {
+    service.UpdateSystemInfo().subscribe((data) => {
+      expect(data).toEqual([]);
+    });
   })
 
   it('should InitializeHangerSpecificationFromJson', () => {
-    service. InitializeHangerSpecificationFromJson().subscribe((data) => {
+    service.InitializeHangerSpecificationFromJson().subscribe((data) => {
       expect(data).toEqual(systemSpecification['hangerSpecifications'] as HangerSpecification[]);
     });
 
-})
+  })
 
-it('should send request and return category list', (done) => {
-  service.InitializeCategoryList("").subscribe((data) => {
-    expect(data).toEqual(null);
+  it('should send request and return category list', (done) => {
+    service.InitializeCategoryList("").subscribe((data) => {
+      expect(data).toEqual(null);
+      done();
+    });
+  });
+
+  it('should send request and return fittings list', (done) => {
+    service.InitializeFittingsList("", "").subscribe((data) => {
+      expect(data).toEqual(null);
+      done();
+    });
+  });
+
+  it('should send request and return root path', (done) => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.InitializeRootPath();
+    expect(spy).toHaveBeenCalledWith('GetRootPath');
     done();
   });
-});
-
 })

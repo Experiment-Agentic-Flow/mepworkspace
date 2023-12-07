@@ -22,7 +22,7 @@ import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacad
 export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
@@ -55,9 +55,9 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
      this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
-      this.gridOptions.columns.forEach((column) => {
-        column.allowEditing = !this.isGridEditingDisabled;
-      });
+     const descriptionColumn = this.gridOptions.columns.find(c => c.dataField == 'itemDescription');
+     if (descriptionColumn)
+      descriptionColumn.allowEditing = !this.isGridEditingDisabled;
     });
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.toolbarOptions.visible = this.isToolbarVisible;

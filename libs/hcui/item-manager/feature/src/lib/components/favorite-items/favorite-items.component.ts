@@ -45,7 +45,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   improveFavoritesFeatureEnabled: boolean;
   showAssemblies$ = new BehaviorSubject(false);
   activeToolbarOption: FavoriteToolbarOptions;
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   selectedRows = new BehaviorSubject<FavoriteViewModel[]>([]);
 
   constructor(

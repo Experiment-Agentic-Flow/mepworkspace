@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { CustomItemsConfig } from '../config/custom-items.config';
 import { CustomItemValidationService } from './custom-item-validation.service';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 describe('CustomItemValidationService', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('CustomItemValidationService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [CustomItemValidationService, { provide: CustomItemsConfig, useFactory: () => configStub }],
+      providers: [CustomItemValidationService, { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },],
     });
   });
 
@@ -20,9 +20,6 @@ describe('CustomItemValidationService', () => {
 
   describe('customItemExists', () => {
     it('should check for duplicate custom item description', () => {
-      const config = TestBed.inject(CustomItemsConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: CustomItemValidationService = TestBed.inject(CustomItemValidationService);
 
@@ -31,8 +28,9 @@ describe('CustomItemValidationService', () => {
         .customItemExists('item-id', 'estimate-id', 'item-description', 'size-string')
         .subscribe((result) => (emittedResult = result));
 
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
-        config.estimateLineItemURI +
+        estimateLineItemURI +
         '/customlineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description&sizeString=size-string';
 
       const request = httpTestingController.expectOne(expectedUrl);

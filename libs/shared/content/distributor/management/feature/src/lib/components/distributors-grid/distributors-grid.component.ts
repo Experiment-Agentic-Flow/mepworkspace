@@ -26,7 +26,7 @@ export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
   showBusy = false;
   erpVendors: ErpVendorResponse[] = [];
   displayEditDialog: boolean = false;

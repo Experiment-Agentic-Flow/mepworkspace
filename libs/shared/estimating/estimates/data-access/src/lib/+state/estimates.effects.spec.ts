@@ -36,7 +36,7 @@ describe('EstimatesEffects', () => {
 
     const initialState = {
       estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
+        loadedEstimates: [<any>{ id: 'id112', status: 'Pending' }],
       },
     };
 
@@ -362,7 +362,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -419,7 +419,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -473,7 +473,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -524,7 +524,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
@@ -575,7 +575,7 @@ describe('EstimatesEffects', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         estimates: {
-          estimateList: [
+          loadedEstimates: [
             {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,

@@ -1,17 +1,17 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
-import { CivicAddress } from "@hcworkspace/sxui/orders/model";
 import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
+import { CivicAddress } from "./model/civic-address.model";
 
 @Component({
   selector: 'mep-civic-address',
   templateUrl: './civic-address.component.html',
   styleUrls: ['./civic-address.component.scss']
 })
-export class CivicAddressComponent implements OnInit, OnDestroy {
+export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   @Output() civicAddressChanged = new EventEmitter();
 
@@ -28,7 +28,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   @Input() sendEvent: EventEmitter<any> = new EventEmitter<any>();
   @Input() saveEvent: EventEmitter<any> = new EventEmitter<any>();
   @Input() syncEvent: EventEmitter<any> = new EventEmitter<any>();
-  @Input() loadEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
+  @Input() loadedAddress: CivicAddress;
 
   civicAddress: CivicAddress;
   civicAddressForm: FormGroup;
@@ -41,7 +41,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   isSubmitted = false;
   translationBaseSelector = "mepCivicAddress";
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   get countryControl() {
     return this.civicAddressForm?.get('country');
@@ -69,21 +69,28 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
 
   constructor(
     private formBuilder: FormBuilder,
-    private translocoService: TranslocoService) { }
+    private translocoService: TranslocoService) {
+    this.setupForm();
+  }
 
   ngOnInit(): void {
-    this.setupForm();
     this.setupFormStatus();
 
     this.capitalizeFirstLetter();
 
-    this.loadCiviAddressEvent();
     this.submitSendEvent();
     this.emailToSupplierEvent();
     this.submitSyncEvent();
     this.submitSaveEvent();
 
     this.formValueChanges();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.loadedAddress?.currentValue) {
+      this.civicAddress = changes.loadedAddress.currentValue;
+      this.loadInformations();
+    }
   }
 
   ngOnDestroy(): void {
@@ -113,13 +120,6 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   submitSaveEvent() {
     this.saveEvent.subscribe((event) => {
       this.isSubmitted = event;
-    });
-  }
-
-  loadCiviAddressEvent() {
-    this.loadEvent.subscribe((civicAddress) => {
-      this.civicAddress = civicAddress;
-      this.loadInformations();
     });
   }
 
