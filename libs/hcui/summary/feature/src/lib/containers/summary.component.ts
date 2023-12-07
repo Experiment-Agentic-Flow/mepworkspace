@@ -1,16 +1,17 @@
 import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, map, of, takeWhile } from 'rxjs';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, of, switchMap, takeWhile } from 'rxjs';
+import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   MEPToolbarItem,
   createToolbarItem,
-  defaultCustomButtonToolbarItem
+  defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-summary',
@@ -20,6 +21,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   sendBomHidden$ = new BehaviorSubject(true);
   disableSendBom$ = new BehaviorSubject(true);
+  updatePricesHidden$ = new BehaviorSubject(true);
   isAlive = true;
   cannotDeactivate = false;
   toolbarItems = [];
@@ -27,7 +29,8 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   constructor(
     private summaryFacade: SummaryFacade,
     private dialogService: MepDialogService,
-    private licenseFacade: LicenseFacade, 
+    private stateService: StateService,
+    private licenseFacade: LicenseFacade,
     private translocoService: TranslocoService
   ) {}
 
@@ -70,15 +73,17 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
         hideItem$: this.sendBomHidden$,
         disableItem$: this.disableSendBom$,
         tooltipText: this.translocoService.translate('summaryFeature.sendBomTooltip'),
-        
       }),
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
         id: 'updatePricesButtonToolbarItem',
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
-        templateCssClass: 'theme-button-secondary btn-sm'
-      })
+        templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
+        hideItem$: this.updatePricesHidden$,
+        //disableItem$: of(false),
+        tooltipText: this.translocoService.translate('summaryFeature.updatePricesTooltip'),
+      }),
     ] as MEPToolbarItem[];
   }
 
@@ -87,11 +92,39 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   }
 
   ngOnInit() {
-    this.licenseFacade.featureProcurement$.pipe(takeWhile(() => this.isAlive)).subscribe((hasAccess) => {
-      if (hasAccess) {
-        this.sendBomHidden$.next(false);
-      }
-    });
+    combineLatest([
+      this.stateService.selectedEstimate$,
+      this.licenseFacade.featureProcurement$,
+      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+    ]).pipe(
+      takeWhile(() => this.isAlive),
+      map(([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus]) => {
+        var selectedEstimateIndustry = selectedEstimate.industry;
+        var selectedEstimateRegion = selectedEstimate.region;
+
+        if (
+          selectedEstimateRegion === Discriminator.US &&
+          selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
+          cxProcurementStatus === true
+        ) {
+          this.sendBomHidden$.next(false);
+        }
+
+        if (
+          ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
+            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
+              (devTopazDiscoveryNAMechStatus === true &&
+                selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
+
+
+          (selectedEstimateRegion === Discriminator.UK &&
+            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
+              selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
+        ) {
+          this.updatePricesHidden$.next(false);
+        }
+      })
+    );
 
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
