@@ -200,15 +200,4 @@ describe('SharedDrawingsStateService', () => {
     expect(estimateIdEmits[0]).toEqual(estimate.id);
     expect(estimateEmits[0]).toEqual(estimate);
   });
-
-  describe('setProjectOnEstimateRoute', () => {
-    [null, 'set-project'].forEach((value) => {
-      it(`should return ${value} if ${value ? 'has' : 'has NOT'} redirect route to set project page`, () => {
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        subject.setProjectOnEstimateRoute = value;
-
-        expect(subject.setProjectOnEstimateRoute).toEqual(value);
-      });
-    });
-  });
 });

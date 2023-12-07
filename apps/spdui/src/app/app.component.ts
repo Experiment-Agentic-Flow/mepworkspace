@@ -11,7 +11,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'Projects Desktop';
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,

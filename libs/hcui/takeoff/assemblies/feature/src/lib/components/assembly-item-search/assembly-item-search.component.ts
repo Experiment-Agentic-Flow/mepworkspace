@@ -3,7 +3,7 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -14,13 +14,14 @@ import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util
   selector: 'mep-assembly-item-search',
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
-  providers: [AssemblyItemsFacade]
+  providers: [AssemblyItemsFacade],
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
   isSpinnerVisible = false;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
+  isSaveEditedAssembliesEnabled: boolean;
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
@@ -29,6 +30,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   shouldDeselectRow = new BehaviorSubject(false);
   libraryContentSearchOptions = new ContentSearchOptions();
   favoritesContentSearchOptions = new ContentSearchOptions();
+  isFavoritesNewUXEnabled: boolean;
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -54,6 +56,14 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
+
+    this.stateService.featureSaveEditedAssembly$
+      .pipe(take(1))
+      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
+
+    this.stateService.isFavoritesNewUXEnabled$
+      .pipe(take(1))
+      .subscribe((isEnabled) => (this.isFavoritesNewUXEnabled = isEnabled));
   }
 
   onCloseAssemblyItemSearch() {
@@ -73,7 +83,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
-      this.isSpinnerVisible = true; 
+      this.isSpinnerVisible = true;
       const content = e.data[0] as any;
       const catalog = e.providerKey;
       this.assemblyItemsFacade.libraryItemAdded(content.id, catalog);
@@ -87,22 +97,22 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {   
-      this.isSpinnerVisible = true; 
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
+      this.isSpinnerVisible = true;
       const content = e.data[0] as any;
-      const itemId = content?.sourceId; // Not source.id, source.sourceId is the id of the item the favorite references
-      const catalog = content?.source;  // The catalog of the favorite item
+      const itemId = this.isFavoritesNewUXEnabled ? content?.sourceIdentifier : content?.sourceId; // Not source.id, source.sourceId is the id of the item the favorite references
+      const catalog = content?.source; // The catalog of the favorite item
       this.assemblyItemsFacade.favoriteItemAdded(itemId, catalog);
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );
-      
+
       options.api.clearSelectedResults();
       this.isSpinnerVisible = false;
     });
   }
 
-  addCustomItemToAssembly() { 
+  addCustomItemToAssembly() {
     if (this.selectedCustomItems.length) {
       const assemblyCustomItem = this.assemblyMapper.mapLineItemToAssemblyItem(this.selectedCustomItems[0]);
       this.assemblyItemsFacade.customItemAdded(assemblyCustomItem);

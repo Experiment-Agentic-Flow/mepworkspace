@@ -17,6 +17,10 @@ export class GlobalConstants {
     public static APPLY_CONDUIT_ID_DIALOG: string = "Apply Conduit ID";
     public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";    
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
+    public static ELECTRIC_SETTINGS_DIALOG: string = "Electrical Settings";
+
+    //local storage keys
+    public static SYSTEM_STATE: string = "systemState";
 
 }
 
@@ -36,6 +40,7 @@ export const dialogMap = new Map<string, string>([
     ["place-coupling-dialog", GlobalConstants.PLACE_COUPLING_DIALOG],
     ["convert-system-dialog", GlobalConstants.CONVERT_SYSTEM_DIALOG],
     ["apply-conduit-id", GlobalConstants.APPLY_CONDUIT_ID_DIALOG],
-    ["apply-equipment-Device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
+    ["apply-equipment-device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
+    ["electrical-settings-dialog", GlobalConstants.ELECTRIC_SETTINGS_DIALOG]
 ])

@@ -26,14 +26,17 @@ namespace hcui_e2e.Pages.Summary
     private By _byIconTrash = By.Id("iconTrash");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemType = By.CssSelector("[data-test-field='itemType']");
+    private By _byItemTypeGroupHeader = By.CssSelector("[data-test-group-header='itemType']");
     private By _byLabor = By.CssSelector("[data-test-field='labor']");
     private By _byLaborQuantity = By.CssSelector("[data-test-field='laborQuantity']");
     private By _byLaborTotal = By.CssSelector("[data-test-field='laborTotal']");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byManufacturerGroupHeader = By.CssSelector("[data-test-group-header='manufacturer']");
     private By _byMissingLaborButton = By.Id("missingLaborViewBtn");
     private By _byMissingPriceButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
+    private By _bySupplierGroupHeader = By.CssSelector("[data-test-group-header='supplier']");
     private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-item");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
@@ -86,6 +89,8 @@ namespace hcui_e2e.Pages.Summary
 
     public void ClickDiscountMultiplierTextbox(int index) => ActionsHelper.Click(_byDiscountMuliplier, index: index);
 
+    public void ClickSupplierTextBox(int index) => ActionsHelper.Click(_bySupplier, index: index);
+
     public void ClickGroupItemSelectorDropdown() => ActionsHelper.Click(_byGroupItemSelectorDropdown);
 
     public void ClickIconTrash() => ActionsHelper.Click(_byIconTrash);
@@ -120,6 +125,8 @@ namespace hcui_e2e.Pages.Summary
 
     public void EnterDataInDiscountMultiplierTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
 
+    public void EnterDataInSupplierTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+
     public void EnterDataInLaborTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
 
     public void EnterDataInNetPriceTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
@@ -142,14 +149,37 @@ namespace hcui_e2e.Pages.Summary
       return text;
     }
 
+    public string ReturnTextForManufacturerFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byManufacturerGroupHeader, index: i).Trim();
+      return text;
+    }
+
     public string ReturnTextForWBSFilter(int i)
     {
       string text = ActionsHelper.ReturnText(_byWBSGroupHeader, index: i);
       return text;
     }
 
+    public string ReturnTextForSupplierFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_bySupplierGroupHeader, index: i);
+      return text;
+    }
+
+    public string ReturnTextForItemTypeFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byItemTypeGroupHeader, index: i);
+      return text;
+    }
+
     public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
+
     public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
+
+    public bool IsSupplierFilterInvisible() => ActionsHelper.IsElementInvisible(_bySupplierGroupHeader);
+
+    public bool IsItemTypeFilterInvisible() => ActionsHelper.IsElementInvisible(_byItemTypeGroupHeader);
 
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 

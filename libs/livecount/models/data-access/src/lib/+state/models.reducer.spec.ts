@@ -128,5 +128,14 @@ describe('Models Reducer', () => {
       expect(result.model3DTakeoffItemsAdded).toBe(false);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
     });
+
+    it('should update model', () => {
+      const state = { modelsList: models };
+      const model = <any>{ id: '123', name: 'model', estimateId: 'estimateId' };
+      const action = ModelsActions.updateModelSuccess({ model });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList.length).toBe(1);
+    });
   });
 });

@@ -50,7 +50,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   showBusy = false;
   itemChange$ = new ReplaySubject<EstimateLineItem>(1);
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   isFormDisabled = false;
   selectedItems: WbsNode[];
   countQuantity = 0;
@@ -94,7 +94,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       .pipe(
         tap((item) => (this.showBusy = !item.children)),
         switchMap((item) => (!item.children ? this.loadAssemblyContents(item) : of(item))),
-        switchMap((item: EstimateLineItem) => this.calculateAssemblyTotals(item, true)),
+        switchMap((item: EstimateLineItem) => this.calculateAssemblyTotals(item)),
         map((item) => this.mapItemPriceLabor(item)),
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
@@ -169,9 +169,9 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     );
   }
 
-  calculateAssemblyTotals(assembly: EstimateLineItem, isDuplicate: boolean) {
+  calculateAssemblyTotals(assembly: EstimateLineItem) {
     const assemblyPriceLabor$ = this.estimateLineItemService
-      .calculateLengthCountAssemblyPriceLabor(assembly, isDuplicate)
+      .calculateLengthCountAssemblyPriceLabor(assembly)
       .pipe(
         map((totals) => {
           assembly.labor = totals.unitLabor;

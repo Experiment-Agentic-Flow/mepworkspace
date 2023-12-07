@@ -11,14 +11,12 @@ import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-m
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { EventEmitter } from '@angular/core';
-import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
-import { MockProfilesService } from 'libs/shared/data-sharing/util/src/lib/mocks/mock-profiles-service';
-import { GetUserRelationsResponseModel } from 'libs/shared/data-sharing/util/src/lib/models/get-user-relations-response-model';
 import { BehaviorSubject } from 'rxjs';
 import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
 import { MockStorageService } from 'apps/analytics-portal/src/testing/mocks/mock-storage.service';
 import { MockCustomerService } from '../../../testing/mocks/mock-customer.service';
 import { CustomerService } from '../../services/customer.service';
+import { GetUserRelationsResponseModel, MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 describe('AuthGuard', () => {
     let authenticationGuard: AuthenticationGuard;

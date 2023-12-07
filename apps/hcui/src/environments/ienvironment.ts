@@ -40,6 +40,7 @@ export interface IEnvironment {
   readonly copyJobOrchestratorURI: string;
   readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorManagementURI: string;
+  readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
@@ -54,8 +55,6 @@ export interface IEnvironment {
   };
   readonly estimateDataURI: string;
   readonly estimateDataURIV2: string;
-  readonly estimateLineItemURI: string;
-  readonly estimateLineItemURIV2: string;
   readonly extendedProjectsURI: string;
   readonly profilesURI: string;
   readonly favoriteURI: string;
@@ -78,7 +77,6 @@ export interface IEnvironment {
   readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
-  readonly pricingUpdateURI: string;
   readonly scalesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
@@ -162,6 +160,7 @@ export class IEnvironmentTest implements IEnvironment {
   copyJobOrchestratorURI = null;
   copyJobSagaHubConfig = null;
   distributorManagementURI = null;
+  relationshipManagerURI = null;
   contractorIntegrationURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
@@ -171,8 +170,6 @@ export class IEnvironmentTest implements IEnvironment {
   drawingCompareSettings = null;
   estimateDataURI = null;
   estimateDataURIV2 = null;
-  estimateLineItemURI = null;
-  estimateLineItemURIV2 = null;
   extendedProjectsURI = null;
   profilesURI = null;
   favoriteURI = null;
@@ -195,7 +192,6 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   nodesolverURI = null;
   organizerURI = null;
-  pricingUpdateURI = null;
   scalesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;

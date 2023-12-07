@@ -4,3 +4,17 @@
     <mep-grid id="orderGrid" [gridOptions]="gridOptions"></mep-grid>
   </div>
 </div>
+
+<ng-template #dividerLine>
+  <div class="vertical-line"></div>
+</ng-template>
+
+<ng-template #counts>
+  <div class="count-container" *transloco="let t; read: 'orders'">
+    <span id="labelQuotes" class="count-label">{{ t('quotes') }}:</span>
+    <span id="totalQuotes" class="count-value">{{ totalQuotes }}</span>
+
+    <span id="labelOrders" class="count-label">{{ t('orders') }}:</span>
+    <span id="totalOrders" class="count-value">{{ totalOrders }}</span>
+  </div>
+</ng-template>

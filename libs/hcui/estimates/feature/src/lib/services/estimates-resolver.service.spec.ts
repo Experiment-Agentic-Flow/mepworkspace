@@ -1,48 +1,37 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { NEVER, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { EstimatesResolverService } from './estimates-resolver.service';
+import { hot } from 'jasmine-marbles';
+import { StateService } from '../application-services/state.service';
 
 describe('EstimatesResolverService', () => {
   let subject: EstimatesResolverService;
   let actions$: Observable<any> = <any>{};
 
+  const stateServiceStub = {
+    isUkLicense$: EMPTY,
+    isCHLicense$: EMPTY,
+    companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+    featureFlagData$: of({ TruEst_DEV_DuplicateEstimate: true }),
+    estimateWbsReferenceTrees$: EMPTY,
+    featureMCAALabor$: EMPTY,
+    mcaaAuthDetails$: of({}),
+    applicationId$: of(),
+  };
+
   beforeEach(() => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
-    spyOnAllFunctions(estimatesFacade);
-    estimatesFacade.loaded$ = NEVER;
-    estimatesFacade.nextEstimate$ = NEVER;
-
-    const stylesFacadeStub = MockService(StylesFacade);
-    const layersFacadeStub = MockService(LayersFacade);
-    spyOnAllFunctions(stylesFacadeStub);
-    spyOnAllFunctions(layersFacadeStub);
-
-    const drawingsFacadeStub = MockService(DrawingsFacade);
-    spyOnAllFunctions(drawingsFacadeStub);
-
-    const activatedRouteMock = <any>{
-      paramMap: {
-        get() {},
-      },
-    };
+    spyOnAllFunctions(estimatesFacade)
 
     TestBed.configureTestingModule({
       providers: [
         EstimatesResolverService,
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: LayersFacade, useFactory: () => layersFacadeStub },
-        { provide: ActivatedRouteSnapshot, useValue: activatedRouteMock },
         provideMockActions(() => actions$),
       ],
     });
@@ -50,82 +39,34 @@ describe('EstimatesResolverService', () => {
     subject = TestBed.inject(EstimatesResolverService);
   });
 
-  it('should load the list of estimates by project id', () => {
+  it('should call loadEstimatesInfo on the estimate facade when feature flag is true', () => {
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    subject.resolve();
+    stateServiceStub.featureFlagData$ = of({ TruEst_DEV_DuplicateEstimate: true });
+
+    expect(estimateFacade.loadEstimatesInfo).toHaveBeenCalled();
+  });
+
+  it('should emit success if load estimates info successful', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
-    activatedRouteSub.paramMap.get = () => {
-        return 'projectId';
-    };
+    actions$ = hot('-a', { a: EstimateActions.loadEstimatesInfoSuccess({ estimates: [] })});
 
-    const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
-    actions$ = hot('a', { a: estimatesLoaded });
+    const expected$ = hot('-(b|)', { b: true });
 
-    estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
-    estimatesFacade.nextEstimate$ = of(null);
-
-    const expected$ = hot('--(d|))', { d: true });
-
-    expect(subject.resolve(activatedRouteSub, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadByProjectId).toHaveBeenCalled();
+    expect(subject.resolve()).toBeObservable(expected$);
+    expect(estimatesFacade.loadEstimatesInfo).toHaveBeenCalled();
   });
 
-  it('should emit an error if there is an error loading estimates', () => {
+  it('should emit an error if there is an error loading all estimates info', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
-    activatedRouteSub.paramMap.get = () => {
-        return 'projectId';
-    };
 
-    const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });
-    actions$ = hot('a', { a: estimatesLoadError });
+    const loadEstimatesInfoError = EstimateActions.loadEstimatesInfoFailure({ error: Error('error') });
+    actions$ = hot('a', { a: loadEstimatesInfoError });
 
-    estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
-    estimatesFacade.nextEstimate$ = of(null);
+    const expected$ = hot('#', null, loadEstimatesInfoError);
 
-    const expected$ = hot('#', null, estimatesLoadError);
-
-    expect(subject.resolve(activatedRouteSub, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadByProjectId).toHaveBeenCalled();
-  });
-
-  it('should reset the selected style to default', () => {
-    const stylesFacade = TestBed.inject(StylesFacade);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
-    activatedRouteSub.paramMap.get = () => {
-        return 'projectId';
-    };
-    subject.resolve(activatedRouteSub, <any>{});
-    expect(stylesFacade.resetActiveStyle).toHaveBeenCalled();
-  });
-
-  it('should clear the job styles', () => {
-    const stylesFacade = TestBed.inject(StylesFacade);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
-    activatedRouteSub.paramMap.get = () => {
-        return 'projectId';
-    };
-    subject.resolve(activatedRouteSub, <any>{});
-    expect(stylesFacade.clearJobStyles).toHaveBeenCalled();
-  });
-
-  it('should call sort drawings to reset activeSort to name and asc', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
-    activatedRouteSub.paramMap.get = () => {
-        return 'projectId';
-    };
-    subject.resolve(activatedRouteSub, <any>{});
-    expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
-  });
-
-  it('should reset the selected layer to default', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
-    activatedRouteSub.paramMap.get = () => {
-        return 'projectId';
-    };
-    subject.resolve(activatedRouteSub, <any>{});
-    expect(layersFacade.resetActiveLayer).toHaveBeenCalled();
+    expect(subject.resolve()).toBeObservable(expected$);
+    expect(estimatesFacade.loadEstimatesInfo).toHaveBeenCalled();
   });
 });

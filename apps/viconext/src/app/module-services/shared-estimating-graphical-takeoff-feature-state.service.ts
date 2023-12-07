@@ -19,6 +19,7 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { MockService } from '../services/mock.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +32,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = of(this.mockService.loadDrawings());
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
-  autoRenameDrawingEnabled$ = of(true);
   canBranchLengthTakeoff$ = of(false);
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
@@ -71,6 +71,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
   selectedEstimateId$ = of(this.mockService.loadEstimate().id);
   selectedEstimate$ = of(this.mockService.loadEstimate());
+  userName$ = this.mepAuthenticationFacade.userName$;
+  userId$ = this.mepAuthenticationFacade.userId$;
+
   selectedSearchId$ = of(<string>{});
   selectedSubJob$ = of(<SubJob>{});
   polarSettings$ = of(this.polarSettings());
@@ -78,17 +81,10 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
-  selectedOrDefaultStyle$ = combineLatest([of(<Style>{}), of()]).pipe(
-    map(([style, layerId]) => {
-      layerId = 'default';
-      style = this.mockService.loadStyle();
-      const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-      return {
-        ...canvasStyle,
-        layerId,
-      };
-    })
-  );
+  selectedOrDefaultStyle$ = of({
+    ...this.canvasStyleMapper.mapToCanvasProperties(this.mockService.loadStyle()),
+    layerId: 'default',
+  });
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = () => {};
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {};
@@ -110,7 +106,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private layersFacade: LayersFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private canvasStyleMapper: CanvasStyleMapper,
-    private mockService: MockService
+    private mockService: MockService,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
   ) {
     super();
   }

@@ -10,4 +10,4 @@ export interface TopazItem {
   hasMateria3DImage: boolean;
 }
 
-export type MeasureType = 'Count' | 'Length';
+export enum MeasureType { Count = 'Count', Length = 'Length' };

@@ -5,11 +5,14 @@ import {
   CreateBomDefinitionRequest,
   ErpProjectResponse,
   JobContentsSource,
-  UpdateBomLineRequest
+  UpdateBomLineRequest,
+  BomLineInterface,
+  Paginated,
+  BatchResponse,
+  GetBomLinesRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
-import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 export const loadProjectDistributors = createAction(
   '[Procurement Projects] Load Distributors',
@@ -60,6 +63,21 @@ export const loadBomLinesSuccess = createAction(
 
 export const loadBomLinesFailure = createAction(
   '[Procurement Projects] Load Bom Lines Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const loadBomLinesBatch = createAction(
+  '[Procurement Projects] Load Bom Lines Batch',
+  props<{ request: GetBomLinesRequest; }>()
+);
+
+export const loadBomLinesBatchSuccess = createAction(
+  '[Procurement Projects] Load Bom Lines Batch Success',
+  props<{ batchResponse: BatchResponse<BomLineResponse> }>()
+);
+
+export const loadBomLinesBatchFailure = createAction(
+  '[Procurement Projects] Load Bom Lines Batch Failure',
   props<{ errorMessage: any }>()
 );
 
@@ -165,3 +183,14 @@ export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom 
 
 export const deleteBomFailure = createAction('[Procurement Projects] Delete Bom Failure', props<{ errorMessage: string }>());
 
+export const assignProject = createAction(
+  '[Projects] Assign Project',
+  (bomId: string, projectId: string) => ({ bomId,  projectId })
+);
+
+export const assignProjectSuccess = createAction('[Projects] Assign Project Success');
+
+export const assignProjectFailure = createAction(
+  '[Projects] Assign Project Error',
+  props<{ errorMessage: any }>()
+);
