@@ -40,7 +40,6 @@ Scenario: Edit an assembly by changing the name of the assembly
   And the estimator adds an item
   And the estimator clicks on save button
   And the estimator clicks on close button
-  And the estimator selects an assembly
   And the estimator opens the assembly clicking the edit button
   When the estimator changes the name of the assembly
   And the estimator clicks on save button
