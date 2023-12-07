@@ -167,6 +167,25 @@ export class ContentListManagementEffects {
     )
   );
 
+  listRenamed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.listRenamed),
+      switchMap((action) =>
+        this.contentListManagementService.renameList(action.listId, action.newDescription).pipe(
+          map(() => {
+            return ContentListManagementActions.listRenamedSuccess({
+              listId: action.listId,
+              newDescription: action.newDescription,
+            });
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.listRenamedFailure());
+          })
+        )
+      )
+    )
+  );
+
   listsReloaded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listDeletedSuccess, ContentListManagementActions.listMovedSuccess),

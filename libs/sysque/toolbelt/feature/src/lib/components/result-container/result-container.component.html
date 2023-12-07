@@ -1,16 +1,37 @@
-<div style="display: flex; flex-direction: column;">
-<div class="result-container">
-  <div *ngFor="let item of resultInformation">
-    <modus-button button-style="borderless">
-      <img src="{{item.path}}" class="img-borderless" alt="logo" />
-    </modus-button>
-    <div class="image-label">{{item.ManufacturerResult}}</div>
+<div style="display: flex; flex-direction: column">
+  <div class="result-container">
+    <div *ngFor="let item of resultInformation">
+      <img   id="f_{{ item.FittingId }}" src="assets/img/ItemImage.png" style="transform: rotate(-90deg)" />
+      <dx-context-menu [dataSource]="dataSource" target="#f_{{ item.FittingId }}"   (onItemClick)="itemClick($event)">
+        <div *dxTemplate="let e of 'item'">
+          <div class="item-container">
+            <div>
+            <input
+              *ngIf="e.selectable"
+              type="checkbox"
+              id="vehicle1"
+              name="vehicle1"
+              value="Bike"
+              class="checkbox-round"
+            />
+            </div>
+            <div>
+            {{ e.text }}</div>
+            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto;"></span>
+          </div>
+         
+        </div>
+      </dx-context-menu>
+    </div>
   </div>
-</div>
-<button id="showMoreBnt" [ngClass]="hideGetMoreCurateSearchResult?'show-more-button':'show-more-button-enable'"   [disabled]="hideGetMoreCurateSearchResult" (click)="getNext()">
-  <div [ngClass]="hideGetMoreCurateSearchResult?'show-more-label':'show-more-label-enable'">
-    ({{documentsCount}}) Show More..
-  </div>
-</button>
-
+  <button
+    id="showMoreBnt"
+    [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 1000 > 0 ? 'show-more-button' : 'show-more-button-enable'"
+    [disabled]="resultInformation.length === 0 || resultInformation.length % 1000 > 0"
+    (click)="getNext()"
+  >
+    <div [ngClass]="resultInformation.length ===  0 ||  resultInformation.length % 1000 > 0 ? 'show-more-label' : 'show-more-label-enable'">
+      Show More..
+    </div>
+  </button>
 </div>

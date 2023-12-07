@@ -37,7 +37,7 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   isManageMode$: Observable<boolean>;
   id: string = '';
   addFittingMode = true;
-  isManageMode = false;
+  isManageMode:boolean= false;
   isApplyButtonDisabled: boolean = true;
   isManageModeSubscription: Subscription;
   constructor(private store: Store) {}
@@ -45,9 +45,10 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.store.dispatch(InitializeSystemInfo());
     this.isManageMode$ = this.store.select(selectManageMode);
-    this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
+    this.isManageModeSubscription = this.store.select(selectManageMode).subscribe((data) => {
       this.isManageMode = data;
     });
+
   }
 
   onDoneClick() {

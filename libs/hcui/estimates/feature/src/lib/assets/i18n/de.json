@@ -5,8 +5,6 @@
     "filterEstimates": "Offerten filtern",
     "duplicate": "Duplizieren",
     "duplicateEstimate": "Offerte duplizieren",
-    "copyButtonTooltip": "[Duplicate]",
-    "disabledCopyButtonTooltip": "[To duplicate an item, select a row first]",
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "nameUsed": "Dieser Name ist bereits vergeben. Geben Sie einen anderen Offerten-Name ein.",

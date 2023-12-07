@@ -157,7 +157,10 @@ describe('BomGridComponent', () => {
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedBom$: EMPTY,
       selectedProject$: EMPTY,
+      selectedBomLines$: EMPTY,
       bomLines$: EMPTY,
+      isLoadBomLinesBatchSuccess$: EMPTY,
+      isLoadBomLinesBatchFailure$: EMPTY,
       isLoadBomLinesSuccess$: EMPTY,
       isLoadBomLinesFailure$: EMPTY,
       isUpdatedBomLineSuccess$: EMPTY,
@@ -1668,7 +1671,7 @@ describe('BomGridComponent', () => {
 
       fixture.detectChanges();
       quoteButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'bom-open-quote-page'
+        (i) => i.id === 'bomOpenQuotePage'
       );
     });
 
@@ -2273,7 +2276,7 @@ describe('BomGridComponent', () => {
 
       fixture.detectChanges();
       orderButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'bom-open-order-page'
+        (i) => i.id === 'bomOpenOrderPage'
       );
     });
 
@@ -3067,22 +3070,61 @@ describe('BomGridComponent', () => {
   });
 
   describe('onEditCompleted', () => {
-    it('should load again the bomLines when the update finished', () => {
-      const fixture = TestBed.createComponent(BomItemGridComponent);
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+    let projectsFacade: SxuiProjectsFacade;
+    let toastService: ToastService;
+    let isLoadBomLinesBatchSuccessSubject: Subject<any>;
+    let isLoadBomLinesBatchFailureSubject: Subject<any>;
 
+    beforeEach(() => {
+      isLoadBomLinesBatchSuccessSubject = new Subject();
+      isLoadBomLinesBatchFailureSubject = new Subject();
+
+      toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      spyOn(toastService, 'success');
+
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'loadBomLinesBatch');
+
+      projectsFacade.bomLines$ = of(mockBomLines);
+      projectsFacade.selectedBomLines$ = of(['id-1', 'id-2']);
+      projectsFacade.isLoadBomLinesBatchSuccess$ = isLoadBomLinesBatchSuccessSubject.asObservable();
+      projectsFacade.isLoadBomLinesBatchFailure$ = isLoadBomLinesBatchFailureSubject.asObservable();
+    });
+
+    it('should get bomLines from server and populate grid', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const component = fixture.componentInstance;
 
       component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
-      projectsFacade.bomLines$ = of(mockBomLines);
-      spyOn(projectsFacade, 'loadBomLines');
 
       fixture.detectChanges();
       component.onEditCompleted();
+      isLoadBomLinesBatchSuccessSubject.next(true);
 
-      expect(projectsFacade.loadBomLines).toHaveBeenCalled();
+      expect(component.isBusy).toEqual(false);
       expect(mepGrid.gridOptions.dataSource).not.toBeNull();
+      expect(projectsFacade.loadBomLinesBatch).toHaveBeenCalled();
+    });
+
+    it('should displayed a tost message error when failed to laod bomLines from server', () => {
+      mockTranslateObject('procurementProjects.loadBomLinesFailure', 'Failed to load bomLines');
+
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
+
+      fixture.detectChanges();
+      component.onEditCompleted();
+      isLoadBomLinesBatchFailureSubject.next(true);
+
+      expect(component.isBusy).toEqual(false);
+      expect(mepGrid.gridOptions.dataSource).toEqual([]);
+      expect(projectsFacade.loadBomLinesBatch).toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load bomLines', null, 1000);
     });
   });
 
