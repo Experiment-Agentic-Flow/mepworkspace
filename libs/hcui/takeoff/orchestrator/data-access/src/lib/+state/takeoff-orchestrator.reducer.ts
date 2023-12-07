@@ -1,7 +1,8 @@
-import { createReducer, on } from '@ngrx/store';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { createReducer, on } from '@ngrx/store';
+import * as TakeoffOrchestratorBroadcastActions from './takeoff-orchestrator-broadcast.actions';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 
@@ -28,7 +29,7 @@ export const initialState: TakeoffOrchestratorState = {
   linkInformation: undefined,
   linkErrorInformation: undefined,
   deleteTakeoffInformation: undefined,
-  deleteErrorInformation: undefined
+  deleteErrorInformation: undefined,
 };
 
 export const takeoffOrchestratorReducer = createReducer(
@@ -44,21 +45,21 @@ export const takeoffOrchestratorReducer = createReducer(
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     unlinkInformation: action.unlinkInformation,
-    unlinkErrorInformation: undefined
+    unlinkErrorInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted, (state, _) => ({
     ...state,
     unlinkInformation: undefined,
-    unlinkErrorInformation: undefined
+    unlinkErrorInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.unlinkAnnotationFailed, (state, action) => ({
     ...state,
-    unlinkErrorInformation: action.unlinkErrorInformation
+    unlinkErrorInformation: action.unlinkErrorInformation,
   })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     linkInformation: action.linkInformation,
-    linkErrorInformation: undefined
+    linkErrorInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationFailed, (state, action) => ({
     ...state,
@@ -73,13 +74,17 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     deleteTakeoffInformation: action.deleteInformation,
   })),
-  on(TakeoffOrchestratorActions.deleteTakeoffFailed, (state, action) => ({
-    ...state,
-    deleteErrorInformation: action.deleteErrorInformation,
-  })),
+  on(
+    TakeoffOrchestratorActions.deleteTakeoffFailed,
+    TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed,
+    (state, action) => ({
+      ...state,
+      deleteErrorInformation: action.deleteErrorInformation,
+    })
+  ),
   on(TakeoffOrchestratorActions.deleteTakeoffCompleted, (state, _) => ({
     ...state,
     deleteTakeoffInformation: undefined,
-    deleteErrorInformation: undefined
+    deleteErrorInformation: undefined,
   }))
 );

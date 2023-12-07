@@ -41,10 +41,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
-    <ProjectReference Include="..\..\..\shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingCompare\MEP.automation.drawingCompare.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.quantityTakeoff\MEP.automation.quantityTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.settings\MEP.automation.settings.csproj" />
@@ -71,6 +71,9 @@
     </Compile>
     <Compile Update="Features\QuantityTakeoff\TakeoffManagerViews\HideOrShowColumn.feature.cs">
       <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+    <Compile Update="TestData\AlertMessages\AlertMessages.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\Arrow\BasicDraw\Imperial.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
@@ -323,6 +326,9 @@
     </None>
     <None Update="StgEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\AlertMessages\AlertMessages.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AnnotationProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -652,6 +658,8 @@
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />
+    <Folder Include="Features\EstimatingClient\" />
+    <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />

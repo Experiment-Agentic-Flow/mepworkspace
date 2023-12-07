@@ -110,7 +110,7 @@ export const updateAnnotationScaleFailure = createAction(
 
 export const setSelectedAnnotations = createAction(
   '[Annotations] Set Selected Annotations',
-  (annotationGroupId: string, annotationIds: string[]) => ({ annotationGroupId, annotationIds })
+  (annotationIds: string[]) => ({ annotationIds })
 );
 
 export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({
@@ -390,7 +390,6 @@ export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
-export const deleteTakeoffFailure = createAction('[Annotations] Delete Takeoff Failure');
 
 export const unlinkAnnotationSuccess = createAction(
   '[Annotations] Unlink Annotation Success',
@@ -497,7 +496,6 @@ const allAnnotationActions = union({
   getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
-  deleteTakeoffFailure,
   unlinkAnnotationSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,

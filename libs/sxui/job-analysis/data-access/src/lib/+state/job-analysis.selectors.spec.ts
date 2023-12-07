@@ -1,6 +1,7 @@
 import * as JobAnalysisSelectors from './job-analysis.selectors';
-import { JobAnalysisPartialState, initialJobAnalysisState } from './job-analysis.reducer';
-import { PriceRequestDetails, JobDetails } from '@hcworkspace/sxui/job-analysis/model';
+import { initialJobAnalysisState, JobAnalysisPartialState } from './job-analysis.reducer';
+import { JobDetails, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
+
 describe('JobAnalysis Selectors', () => {
   let state: JobAnalysisPartialState;
   const crossReferenceMockData = {
@@ -16,7 +17,7 @@ describe('JobAnalysis Selectors', () => {
     price: 54,
     uom: 'M',
     matchStatus: 'Main Price',
-    responseStatus: 'Alternate Match',
+    responseStatus: 'Alternate Match'
   } as PriceRequestDetails;
 
   const importCrossReferenceMockupData = {
@@ -35,7 +36,7 @@ describe('JobAnalysis Selectors', () => {
     mainItemPercentage: 0,
     altOnlyPercentage: 0,
     noPricePercentage: 0,
-    noMatchPercentage: 0,
+    noMatchPercentage: 0
   } as JobDetails;
 
   describe('isEditPopupVisible', () => {
@@ -43,21 +44,21 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          crossReferencePopUpVisible: true,
-        },
+          crossReferencePopUpVisible: true
+        }
       };
       const result = JobAnalysisSelectors.iscrossReferencePopUpVisible(state);
       expect(result).toEqual(true);
     });
   });
 
-  describe('getRelationShipData', () => {
+  describe('getRelationshipData', () => {
     it('should return edit relationship popup data', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          crossReferencePopUpData: crossReferenceMockData,
-        },
+          crossReferencePopUpData: crossReferenceMockData
+        }
       };
       const result = JobAnalysisSelectors.getCrossReferenceData(state);
       expect(result).toEqual(crossReferenceMockData);
@@ -69,8 +70,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          importCrossReferencePopUpVisible: true,
-        },
+          importCrossReferencePopUpVisible: true
+        }
       };
       const result = JobAnalysisSelectors.isImportCrossReferencePopUpVisible(state);
       expect(result).toEqual(true);
@@ -82,8 +83,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          importCrossReferencePopUpData: importCrossReferenceMockupData,
-        },
+          importCrossReferencePopUpData: importCrossReferenceMockupData
+        }
       };
       const result = JobAnalysisSelectors.getImportCrossReferenceData(state);
       expect(result).toEqual(importCrossReferenceMockupData);

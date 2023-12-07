@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -177,8 +177,8 @@ export class AnnotationMergeProcessor {
 
     if (mergedObjectGroup.length > 0) {
       const saveObjects = [
-        { group: mergedObjectGroup, crudOperation: 'save' },
-        { group: [{ groupId: groupToDeleteId }], crudOperation: 'delete' },
+        { group: mergedObjectGroup, crudOperation: CrudOperation.save },
+        { group: [{ groupId: groupToDeleteId }], crudOperation: CrudOperation.delete },
       ];
 
       this.dataSerializer.saveAnnotationGroups(saveObjects, {

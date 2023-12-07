@@ -5,7 +5,6 @@ import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import {
   ManageProjectComponent,
-  SetProjectComponent,
   SetProjectsResolverService,
   projectRoutes,
 } from '@hcworkspace/livecount/projects/feature';
@@ -88,21 +87,6 @@ const routes: Routes = [
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
-    },
-  },
-  {
-    path: ROUTE_PATHS.SET_PROJECT,
-    component: SetProjectComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { SetProjectsResolverService },
-    data: {
-      topBarElements: <TopBarElements>{
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true,
-      },
-      isSidebarShown: false,
     },
   },
   {

@@ -573,8 +573,7 @@
       "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     },
     "deleteTakeoff": {
-      "successDelete": "Supprimé avec succès",
-      "failureDelete": "Failed to delete from Estimate"
+      "successDelete": "Supprimé avec succès"
     }
   },
   "graphicalTakeoff": {
@@ -621,6 +620,7 @@
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
+    "EstimateAssemblies": "Assemblages de devis",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblage de devis"
@@ -1310,7 +1310,8 @@
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
     "attachments": "Gestionnaire de documents",
-    "projects": "Projets"
+    "projects": "Projets",
+    "allEstimates": "Toutes les offres"
   },
   "linkedView": {
     "nextStepToast": {

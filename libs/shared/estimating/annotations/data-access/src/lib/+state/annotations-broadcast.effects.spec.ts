@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AnnotationsBroadcastEffects } from './annotations-broadcast.effects';
-import * as AnnotationActions from './annotations.actions';
-import * as AnnotationBroadcastedActions from './annotations-broadcasted.actions';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { provideMockStore } from '@ngrx/store/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { Action } from '@ngrx/store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
-import { Action } from '@ngrx/store';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { AnnotationsBroadcastEffects } from './annotations-broadcast.effects';
+import * as AnnotationActions from './annotations.actions';
+import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
 
 describe('AnnotationsBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -18,17 +19,20 @@ describe('AnnotationsBroadcastEffects', () => {
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
+  let licenseFacadeStub: LicenseFacade;
 
   beforeEach(() => {
-    broadcastServiceStub = MockService(BroadcastService, {
-      onMessage$: new BehaviorSubject<Action>(null),
-    });
+    broadcastServiceStub = MockService(BroadcastService);
     spyOnAllFunctions(broadcastServiceStub);
 
     mepToastServiceStub = MockService(MepToastService);
     spyOnAllFunctions(mepToastServiceStub);
 
     translocoServiceStub = MockService(TranslocoService);
+
+    licenseFacadeStub = <any>{
+      featureSplitPrimaryDrawing$: new BehaviorSubject<boolean>(null),
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -37,6 +41,7 @@ describe('AnnotationsBroadcastEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -46,86 +51,62 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   it('should be created', () => {
-    const effects = TestBed.inject(AnnotationsBroadcastEffects);
     expect(effects).toBeTruthy();
   });
 
-  describe('onMessage$', () => {
-    [
-      { action: AnnotationActions.deleteTakeoffSuccess('test-id'), type: AnnotationActions.deleteTakeoffSuccess.type },
-      { action: AnnotationActions.deleteTakeoffFailure(), type: AnnotationActions.deleteTakeoffFailure.type },
-    ].forEach((testCase) =>
-      it(`should map ${testCase.type} to broadcasted actions`, () => {
-        (broadcastServiceStub.onMessage$ as BehaviorSubject<Action>).next({
-          ...testCase.action,
-          type: testCase.type,
-        });
+  describe('deleteTakeoffSuccess$', () => {
+    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', (done) => {
+      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
-        expect(effects.onMessage$).toBeObservable(
-          hot('a', {
-            a: {
-              ...testCase.action,
-              type: `[Broadcasted ${testCase.type.replace(/\[/g, '')}`,
-            },
-          })
-        );
-      })
-    );
-  });
-
-  describe('broadcastActions$', () => {
-    [AnnotationActions.deleteTakeoffSuccess, AnnotationActions.deleteTakeoffFailure].forEach((testCase) => {
-      it('should publish ${testCase.type} via broadcastService', () => {
-        actions$ = hot('a', {
-          a: testCase,
-        });
-
-        expect(effects.broadcastActions$).toBeObservable(
-          hot('a', {
-            a: testCase,
-          })
-        );
-        expect(broadcastServiceStub.publish).toHaveBeenCalledWith(testCase);
+      const deletedAnnotationGroupId = 'test-id';
+      actions$ = hot('a', {
+        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
       });
+
+      const emissions = [];
+      effects.deleteTakeoffSuccess$.subscribe((result) => {
+        emissions.push(result);
+        done();
+      });
+      getTestScheduler().flush();
+
+      expect(emissions[0]).toEqual([AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId), true]);
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
+      );
+    });
+
+    it('should not publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
+      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
+
+      const deletedAnnotationGroupId = 'test-id';
+      actions$ = hot('a', {
+        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+      });
+
+      effects.deleteTakeoffSuccess$.subscribe();
+
+      expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
     });
   });
 
-  describe('broadcastedDeleteTakeoffSuccess$', () => {
-    it('should show delete success toast message on broadcastedDeleteTakeoffSuccess action', () => {
+  describe('broadcastDeleteTakeoffSuccess$', () => {
+    it('should show delete success toast message on broadcastDeleteTakeoffSuccess action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
-      expect(effects.broadcastedDeleteTakeoffSuccess$).toBeObservable(
+      expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(
         hot('a', {
-          a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffSuccess(deletedAnnotationGroupId),
+          a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
         })
       );
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
-    });
-  });
-
-  describe('broadcastedDeleteTakeoffFailure$', () => {
-    it('should show delete failure toast message on broadcastedDeleteTakeoffFailure action', () => {
-      const errorMessage = 'delete error message';
-      const args = 'sharedAnnotationsDataAccess.deleteTakeoff.failureDelete';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(errorMessage);
-      actions$ = hot('a', {
-        a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure(),
-      });
-
-      expect(effects.broadcastedDeleteTakeoffFailure$).toBeObservable(
-        hot('a', {
-          a: AnnotationBroadcastedActions.broadcastedDeleteTakeoffFailure(),
-        })
-      );
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(errorMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });

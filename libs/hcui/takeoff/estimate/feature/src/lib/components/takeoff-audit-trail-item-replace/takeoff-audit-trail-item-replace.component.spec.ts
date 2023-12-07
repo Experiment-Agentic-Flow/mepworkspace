@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   SliderPanelComponent,
@@ -38,11 +38,8 @@ describe('TakeoffReplaceItemComponent', () => {
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      assemblyFavoritesContentProviders$: of([
-        <ContentProvider>{
-          providerKey: 'noAssemblyFavorites',
-          contentSearchConfig: { providerKey: 'noAssemblyFavorites' },
-        },
+      assemblyFavoritesContentProviderConfigs$: of([
+        { providerKey: 'noAssemblyFavorites' } as ContentSearchProviderConfig,
       ]),
       contentProviders$: of([
         <ContentProvider>{
@@ -67,6 +64,7 @@ describe('TakeoffReplaceItemComponent', () => {
       selectedDrawing$: of(<Drawing>{}),
       featureTopazDiscoveryUK$: of(false),
       featureSaveEditedAssembly$: of(false),
+      isFavoritesNewUXEnabled$: of(false),
     });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
@@ -279,11 +277,9 @@ describe('TakeoffReplaceItemComponent', () => {
 
   it('should call setSelectedLineItem with selected custom item and enable the replace button when a custom item is selected', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const selectedCustomItems: EstimateLineItem[] = [{ id: '1', sizeString:'size' } as EstimateLineItem];
-    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: (selectedCustomItems[0]) });
-    estimateTakeoffFacade.setSelectedLineItem = jasmine
-      .createSpy('setSelectedLineItem');
-
+    const selectedCustomItems: EstimateLineItem[] = [{ id: '1', sizeString: 'size' } as EstimateLineItem];
+    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: selectedCustomItems[0] });
+    estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     fixture.componentInstance.isOpen = true;
@@ -312,10 +308,8 @@ describe('TakeoffReplaceItemComponent', () => {
   it('should call setSelectedLineItem with undefined and disable the replace button when a custom item is deselected', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const selectedCustomItems: EstimateLineItem[] = [];
-    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: (selectedCustomItems[0]) });
-    estimateTakeoffFacade.setSelectedLineItem = jasmine
-      .createSpy('setSelectedLineItem');
-
+    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: selectedCustomItems[0] });
+    estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     fixture.componentInstance.isOpen = true;
@@ -510,6 +504,55 @@ describe('TakeoffReplaceItemComponent', () => {
         fixture.detectChanges();
 
         expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceId, element.sourceCatalog);
+      });
+
+      [
+        { sourceCatalog: Catalog.Assemblies },
+        { sourceCatalog: Catalog.BuildingData },
+        { sourceCatalog: Catalog.ItemLibrary },
+        { sourceCatalog: Catalog.Luckins },
+        { sourceCatalog: Catalog.LuckinsIGH },
+        { sourceCatalog: Catalog.TopazNaElectrical },
+      ].forEach((element) => {
+        it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined and the current provider key is Favorites with new UX Favorites Enabled', () => {
+          const contentProviders: ContentProvider[] = [
+            <any>{ providerKey: Catalog.Assemblies },
+            <any>{ providerKey: Catalog.BuildingData },
+            <any>{ providerKey: Catalog.ItemLibrary },
+            <any>{ providerKey: Catalog.Luckins },
+            <any>{ providerKey: Catalog.LuckinsIGH },
+            <any>{ providerKey: Catalog.TopazNaElectrical },
+          ];
+          const stateService: StateService = TestBed.inject(StateService);
+          stateService.contentProviders$ = of(contentProviders);
+          stateService.isFavoritesNewUXEnabled$ = of(true);
+
+          const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
+          contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+
+          const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+          const component = fixture.componentInstance;
+          const selectedItemSubject = new Subject<any>();
+          const searchOptions = <any>{
+            api: {
+              events: {
+                selectedItem$: selectedItemSubject.asObservable(),
+              },
+            },
+          };
+          fixture.detectChanges();
+
+          component.onContentSearchReady(searchOptions);
+          const sourceIdentifier = '1234';
+
+          selectedItemSubject.next({
+            data: <any>{ id: '1', sourceIdentifier, source: element.sourceCatalog },
+            providerKey: 'favorites',
+          });
+          fixture.detectChanges();
+
+          expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceIdentifier, element.sourceCatalog);
+        });
       });
     });
 

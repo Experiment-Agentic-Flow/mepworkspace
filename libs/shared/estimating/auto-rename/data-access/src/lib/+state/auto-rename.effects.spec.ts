@@ -25,6 +25,7 @@ import { AutoRenameService } from '../services/auto-rename.service';
 import { NameFormatterService } from '../services/name-formatter.service';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { BatchService } from '../services/batch.service';
 
 describe('AutoRenameEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -156,10 +157,40 @@ describe('AutoRenameEffects', () => {
     }));
   });
 
+  describe('drawingsSelectionContinueClicked$', () => {
+    it('should dispatch image text extraction started action', () => {
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.drawingsSelectionContinueClicked$.subscribe((action) => emits.push(action));
+
+      actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
+
+      expect(emits[0]).toEqual(AutoRenameActions.imageTextExtractionStarted());
+    });
+  });
+
+  describe('batchImageTextExtraction$', () => {
+    it('should dispatch image text extraction action for each batch', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{}] as DrawingImage[]);
+      const batchService = TestBed.inject(BatchService);
+      spyOn(batchService, 'splitAndDispatchRequests')
+        .withArgs(jasmine.anything(), undefined, jasmine.anything())
+        .and.callThrough();
+      spyOn(store, 'dispatch').and.callThrough();
+
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.batchImageTextExtraction$.subscribe((action) => emits.push(action));
+      actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
+
+      expect(store.dispatch).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('imageTextExtraction$', () => {
     it('should dispatch image text extraction verify status action when image text extraction got success', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
       store.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotCoordinates, {} as PatternSearchArea);
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotCoordinates, {} as PatternSearchArea);
       const autoRenameService = TestBed.inject(AutoRenameService);
@@ -170,7 +201,7 @@ describe('AutoRenameEffects', () => {
       const emits = [];
       effect.imageTextExtraction$.subscribe((action) => emits.push(action));
 
-      actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
+      actions$.next(AutoRenameActions.imageTextExtraction({ drawings: [{} as DrawingImage], totalBatches: 2 }));
 
       expect(emits[0]).toEqual(
         AutoRenameActions.verifyImageTextExtractionStatus({ response: {} as ImageTextExtractionResponse })
@@ -181,7 +212,6 @@ describe('AutoRenameEffects', () => {
       (action) => {
         it('should dispatch image text extraction cancelled action when cancel clicked or navigate away', fakeAsync(() => {
           const store = TestBed.inject(MockStore);
-          store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
           store.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotCoordinates, {} as PatternSearchArea);
           store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotCoordinates, {} as PatternSearchArea);
 
@@ -193,7 +223,7 @@ describe('AutoRenameEffects', () => {
           const emits = [];
           effect.imageTextExtraction$.subscribe((action) => emits.push(action));
 
-          actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
+          actions$.next(AutoRenameActions.imageTextExtraction({ drawings: [{} as DrawingImage], totalBatches: 2 }));
           actions$.next(action);
           tick(500);
 
@@ -204,7 +234,6 @@ describe('AutoRenameEffects', () => {
 
     it('should dispatch failure event when image text extraction got failed', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
       store.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotCoordinates, {} as PatternSearchArea);
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotCoordinates, {} as PatternSearchArea);
       const autoRenameService = TestBed.inject(AutoRenameService);
@@ -215,7 +244,7 @@ describe('AutoRenameEffects', () => {
       const emits = [];
       effect.imageTextExtraction$.subscribe((action) => emits.push(action));
 
-      actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
+      actions$.next(AutoRenameActions.imageTextExtraction({ drawings: [{} as DrawingImage], totalBatches: 2 }));
 
       expect(emits[0]).toEqual(AutoRenameActions.imageTextExtractionFailure());
     });
@@ -359,9 +388,6 @@ describe('AutoRenameEffects', () => {
     });
 
     it('should dispatch success action when image text extraction status is success', () => {
-      const nameFormatterService = TestBed.inject(NameFormatterService);
-      spyOn(nameFormatterService, 'formatOCRDrawingsResults').and.returnValue([{} as AutoRenameResult]);
-
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.verifyImageTextExtractionStatus$.subscribe((action) => emits.push(action));
@@ -373,9 +399,8 @@ describe('AutoRenameEffects', () => {
       );
 
       expect(emits[0]).toEqual(
-        AutoRenameActions.imageTextExtractionSuccess({ autoRenameResult: [{} as AutoRenameResult] })
+        AutoRenameActions.imageTextExtractionSuccess({ imageTextExtractionResult: [{} as ExtractedImageText] })
       );
-      expect(nameFormatterService.formatOCRDrawingsResults).toHaveBeenCalledTimes(1);
     });
 
     it('should retry to verify image extraction status again when image text extraction status is processing', fakeAsync(() => {
@@ -463,5 +488,53 @@ describe('AutoRenameEffects', () => {
 
       expect(emits[0]).toEqual(AutoRenameActions.imageTextExtractionFailure());
     }));
+  });
+
+  describe('drawingsSelectionContinueFinished$', () => {
+    it('should dispatch image Text Extraction Finished action', () => {
+      const nameFormatterService = TestBed.inject(NameFormatterService);
+      spyOn(nameFormatterService, 'formatOCRDrawingsResults').and.returnValue([{} as AutoRenameResult]);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getExtractedDrawings, [{} as ExtractedImageText]);
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.drawingsSelectionContinueFinished$.subscribe((action) => emits.push(action));
+
+      actions$.next(AutoRenameActions.drawingsSelectionContinueFinished());
+
+      expect(emits[0]).toEqual(
+        AutoRenameActions.imageTextExtractionFinished({
+          autoRenameResult: [{} as AutoRenameResult] as AutoRenameResult[],
+        })
+      );
+    });
+  });
+
+  describe('progressIndicator$', () => {
+    it('should dispatch an drawing selection continue finished action when batch progress is finished', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getProgressIndicator, 100);
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.progressIndicator$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AutoRenameActions.imageTextExtractionSuccess({ imageTextExtractionResult: [{} as ExtractedImageText] })
+      );
+
+      expect(emits[0]).toEqual(AutoRenameActions.drawingsSelectionContinueFinished());
+    });
+
+    it('should not dispatch an drawing selection continue finished action when batch progress is not yet finished', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getProgressIndicator, 50);
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.progressIndicator$.subscribe((action) => emits.push(action));
+
+      actions$.next(AutoRenameActions.imageTextExtractionFailure());
+
+      expect(emits.length).toEqual(0);
+    });
   });
 });
