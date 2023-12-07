@@ -6,6 +6,7 @@ import { StateService } from '@hcworkspace/shared/estimating/drawings/data-acces
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -16,12 +17,15 @@ export class DrawingsDataAccessStateService extends StateService {
   sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
+  enableAutomateTakeoff$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
+  );
 
   constructor(
+    private annotationsService: AnnotationsService,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private annotationsService: AnnotationsService,
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
     super();
     // Using location href because data access state service will be invoked before the router renders

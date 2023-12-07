@@ -1,5 +1,11 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  DocumentToConvert,
+  Drawing,
+  DrawingOverlay,
+  Legend,
+  Page,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import {
   BeginConversionError,
   CalibratedScaleSaved,
@@ -106,14 +112,23 @@ describe('Drawings Reducer', () => {
 
     it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
       const state = { convertingList: [] };
-      const result = drawingsReducer(
-        <any>state,
-        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id')
-      );
+      const documentToConvert: DocumentToConvert = {
+        estimateId: 'estimate-id',
+        documentId: 'document-id',
+        connectFileId: 'connect-file-id',
+        runAutoDetection: false,
+        scaleId: 'scale-id',
+      };
+      const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', documentToConvert));
 
       expect(result.convertingList).toEqual(
         jasmine.arrayContaining(<Drawing[]>[
-          { id: 'drawing-id', name: 'file-name', estimateId: 'estimate-id', isConverting: true },
+          {
+            id: documentToConvert.documentId,
+            name: 'file-name',
+            estimateId: documentToConvert.estimateId,
+            isConverting: true,
+          },
         ])
       );
     });
