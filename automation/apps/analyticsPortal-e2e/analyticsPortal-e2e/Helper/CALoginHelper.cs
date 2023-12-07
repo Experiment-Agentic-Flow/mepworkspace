@@ -49,8 +49,6 @@ namespace analyticsPortal_e2e.Helper
       string currentUrl = _webDriverManager.WebDriver.Url;
       if (currentUrl.Contains("reports"))
       {
-        //_reportsPage.WaitForLoadingDataModalToBeVisible();
-        //_reportsPage.WaitForLoadingDataModalToClose();
         _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
         _uiCommon.WaitForDataLoadingModalToClose();
         _reportsPage.WaitForReportsPageTitleToDisplay();
@@ -76,8 +74,6 @@ namespace analyticsPortal_e2e.Helper
 
       if (currentUrl.Contains("reports"))
       {
-        //_reportsPage.WaitForLoadingDataModalToBeVisible();
-        //_reportsPage.WaitForLoadingDataModalToClose();
         _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
         _uiCommon.WaitForDataLoadingModalToClose();
         _reportsPage.WaitForReportsPageTitleToDisplay();
@@ -128,8 +124,6 @@ namespace analyticsPortal_e2e.Helper
       string currentUrl = _webDriverManager.WebDriver.Url;
       if (currentUrl.Contains("reports"))
       {
-        //_reportsPage.WaitForLoadingDataModalToBeVisible();
-        //_reportsPage.WaitForLoadingDataModalToClose();
         _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
         _uiCommon.WaitForDataLoadingModalToClose();
         _reportsPage.WaitForReportsPageTitleToDisplay();

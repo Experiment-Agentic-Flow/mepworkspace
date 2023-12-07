@@ -40,7 +40,7 @@ namespace analyticsPortal_e2e.Helper
         allGridEntireRow = _mfgReportsPage.GetAllGridDataEntireRow()              // table data
       };
 
-      _output.WriteLine(" >>> CaptureDataFromReport():  GridFirstColFirstRow= " + getGridFirstColumnRow);
+      _output.WriteLine(" ~~~ CaptureDataFromReport():  GridFirstColFirstRow= " + getGridFirstColumnRow);
       return capturedData;
     }
 
@@ -106,7 +106,7 @@ namespace analyticsPortal_e2e.Helper
       }
 
       bool testDataIsMatching = summaryStatsData && gridReportData && dataValidation;
-      _output.WriteLine("~~~~ CompareResults():  dataIsMatching= {0}", testDataIsMatching);
+      _output.WriteLine(" ~~~ CompareResults():  dataIsMatching= {0}", testDataIsMatching);
       return testDataIsMatching;
     }
 
@@ -210,7 +210,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void SelectFilters(string reportName)
     {
-      _output.WriteLine(" >>>> SelectFilters to change on the report...");
       switch (reportName)
       {
         case "ItemSearch":

@@ -236,6 +236,9 @@ namespace analyticsPortal_e2e.Helper
         case "ChooseCustomerInternalUser":
           result = profiledata.ChooseCustomer.Internaluser;
           break;
+        case "ChooseCustomerContractor":
+          result = profiledata.ChooseCustomer.Contractor;
+          break;
         case "MyProfileMFG":
           result = profiledata.MyProfile.Manufacturer;
           break;
@@ -244,6 +247,9 @@ namespace analyticsPortal_e2e.Helper
           break;
         case "MyProfileInternalUser":
           result = profiledata.MyProfile.Internaluser;
+          break;
+        case "MyProfileContractor":
+          result = profiledata.MyProfile.Contractor;
           break;
         default:
           _output.WriteLine("~~~~ Invalid request for MyProfile data");

@@ -1,7 +1,6 @@
 using analyticsPortal_e2e.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using Microsoft.Extensions.Azure;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,7 +45,7 @@ namespace analyticsPortal_e2e.Steps
     }
 
     [When(@"User lands on the default page")]
-    public void WhenLandsOnTheDefaultPage() 
+    public void WhenLandsOnTheDefaultPage()
     {
       nextPage = "Default";
       _modusNavHelper.WaitForDefaultPageLoaded(testRole);

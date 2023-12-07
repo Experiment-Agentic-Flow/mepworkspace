@@ -47,7 +47,7 @@ namespace analyticsPortal_e2e.Hooks
         seq = seq + 1;
         scenarioContext.Add("Sequence", seq);             // variable for Test sequence number is available to TEST being executed
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-        outputHelper.WriteLine(" ~~~ Sequence= " + seq);
+        outputHelper.WriteLine(" -- Sequence= " + seq);
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
