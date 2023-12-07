@@ -26,7 +26,7 @@ describe('BusinessRulesCellTemplateComponent', () => {
         DxTemplateModule,
         DevExtremeModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [BusinessRulesCellTemplateComponent, WrapperComponent],
       providers: [ { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

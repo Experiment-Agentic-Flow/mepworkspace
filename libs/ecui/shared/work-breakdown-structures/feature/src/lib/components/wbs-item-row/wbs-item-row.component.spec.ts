@@ -84,7 +84,7 @@ describe('WbsItemsRowComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
       declarations: [

@@ -21,7 +21,7 @@ describe('TakeoffItemsComponent', () => {
         RouterTestingModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
       declarations: [TakeoffItemsComponent]

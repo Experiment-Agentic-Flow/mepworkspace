@@ -68,7 +68,7 @@ describe('BreakdrawingComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [BreakdrawingComponent, SignedDecimalPipe],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },

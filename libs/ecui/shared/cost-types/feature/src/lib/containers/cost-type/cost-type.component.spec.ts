@@ -125,7 +125,7 @@ describe('CostTypeTableComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         StoreModule.forRoot({}),
       ],
       providers: [

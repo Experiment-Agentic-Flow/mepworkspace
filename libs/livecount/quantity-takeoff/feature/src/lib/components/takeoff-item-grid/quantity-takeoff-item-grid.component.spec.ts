@@ -101,7 +101,7 @@ describe('TakeoffItemGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule, RouterTestingModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

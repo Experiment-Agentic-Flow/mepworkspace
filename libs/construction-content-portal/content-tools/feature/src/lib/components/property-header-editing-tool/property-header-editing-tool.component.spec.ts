@@ -20,7 +20,7 @@ describe('PropertyHeaderEditingToolComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ PropertyHeaderEditingToolComponent, DxTemplateStubDirective ],
       providers: [

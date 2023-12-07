@@ -8,7 +8,7 @@ import { ExpensesSection } from './expenses-section';
 describe('ExpensesSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         ExpensesSection,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

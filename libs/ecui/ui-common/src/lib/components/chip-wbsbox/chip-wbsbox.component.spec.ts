@@ -30,7 +30,7 @@ describe(ChipWbsBoxComponent.name, () => {
         ErrorMessagesComponent,
         InputLabelComponent
       ],
-      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: []
     }).compileComponents();
   });

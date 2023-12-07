@@ -14,7 +14,7 @@ describe('SearchFilterTreeComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SearchFilterTreeComponent],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DevextremeTestDoublesModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, DevextremeTestDoublesModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

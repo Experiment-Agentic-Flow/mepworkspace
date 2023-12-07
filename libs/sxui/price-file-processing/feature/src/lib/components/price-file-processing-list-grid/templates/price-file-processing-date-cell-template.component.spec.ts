@@ -58,7 +58,7 @@ describe('DateTemplateComponent', () => {
   ];
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [PriceFileProcessingDateCellTemplateComponent, WrapperComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

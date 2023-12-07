@@ -81,7 +81,7 @@ describe('HvacStandardsEffects', () => {
         EffectsModule.forRoot([]),
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       providers: [
         HvacStandardsEffects,

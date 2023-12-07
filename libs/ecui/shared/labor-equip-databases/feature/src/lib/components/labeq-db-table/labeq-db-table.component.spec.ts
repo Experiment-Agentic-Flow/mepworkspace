@@ -52,7 +52,7 @@ describe('LabEqDbTableComponent', () => {
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule,
-                TranslocoLocaleModule.forRoot(),
+                TranslocoLocaleModule,
                 StoreModule.forRoot({})
             ],
             providers: [

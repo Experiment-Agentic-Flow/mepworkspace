@@ -24,7 +24,7 @@ describe('AutoFittingsComponent', () => {
   beforeEach(waitForAsync(() => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, FormsModule, ReactiveFormsModule],
       declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
       providers: [
         { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },

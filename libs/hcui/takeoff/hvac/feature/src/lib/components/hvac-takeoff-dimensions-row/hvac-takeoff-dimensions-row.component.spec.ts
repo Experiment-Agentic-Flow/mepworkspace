@@ -15,7 +15,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
   beforeEach(waitForAsync(() => {
     
     TestBed.configureTestingModule({      
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [
         HvacTakeoffDimensionsRowComponent, 
         MockComponent(DxNumberBoxComponent),

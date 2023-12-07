@@ -18,7 +18,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedLegacyUiModule,
     HcuiEstimatesFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     BrowserAnimationsModule,
     SharedUserInterfaceMepSpinnerModule,
   ],

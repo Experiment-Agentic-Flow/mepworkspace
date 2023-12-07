@@ -7,7 +7,7 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormsModule } from '@angular/forms';
 
 @NgModule({
-  imports: [CommonModule, FormsModule, UiCommonModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
+  imports: [CommonModule, FormsModule, UiCommonModule, TranslocoModule, TranslocoLocaleModule],
   declarations: [TakeoffCalculatorComponent],
   exports: [TakeoffCalculatorComponent],
 })

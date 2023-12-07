@@ -143,7 +143,7 @@ describe('EditRelationshipComponent', () => {
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [EditRelationshipComponent, DxTemplateStubDirective],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

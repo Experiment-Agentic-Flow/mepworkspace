@@ -32,7 +32,7 @@ import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-r
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
-    TranslocoLocaleModule.forRoot()
+    TranslocoLocaleModule
   ],
   declarations: [
     

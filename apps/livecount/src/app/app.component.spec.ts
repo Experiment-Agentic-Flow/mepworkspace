@@ -62,7 +62,7 @@ describe('AppComponent', () => {
     spyOnAllFunctions(router);
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicService },

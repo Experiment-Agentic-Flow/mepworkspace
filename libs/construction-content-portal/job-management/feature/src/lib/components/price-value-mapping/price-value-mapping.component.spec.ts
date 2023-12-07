@@ -24,7 +24,7 @@ describe('PriceValueMappingComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         DxButtonModule,
         DxDropDownButtonModule
       ],

@@ -30,7 +30,7 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule,
-          TranslocoLocaleModule.forRoot(),],
+          TranslocoLocaleModule,],
         declarations: [DistributorStockCellTemplateComponent],
         providers: [
           {

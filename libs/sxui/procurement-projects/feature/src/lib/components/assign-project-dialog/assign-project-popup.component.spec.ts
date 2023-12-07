@@ -30,7 +30,7 @@ describe('AssignProjectPopupComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AssignProjectPopupComponent],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },

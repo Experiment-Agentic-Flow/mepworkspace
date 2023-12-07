@@ -12,7 +12,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         SharedContentPricingStateService,
         {

@@ -59,7 +59,7 @@ describe(ItemFormItemRowComponent.name, () => {
         UiCommonModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         RouterTestingModule.withRoutes([
           { path: 'estimates', component: EstimateComponent }
         ])

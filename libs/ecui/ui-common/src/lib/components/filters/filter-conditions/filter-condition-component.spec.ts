@@ -13,7 +13,7 @@ describe(FilterConditionComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-          imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+          imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule],
           declarations: [
             FilterConditionComponent
           ]

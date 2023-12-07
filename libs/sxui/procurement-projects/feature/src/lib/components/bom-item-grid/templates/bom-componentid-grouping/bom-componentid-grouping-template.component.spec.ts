@@ -11,7 +11,7 @@ describe('BomComponentIdGroupingTemplateComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [MockModule(DxTemplateModule), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [MockModule(DxTemplateModule), TranslocoTestingModule, TranslocoLocaleModule],
         declarations: [BomComponentIdGroupingTemplateComponent],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }

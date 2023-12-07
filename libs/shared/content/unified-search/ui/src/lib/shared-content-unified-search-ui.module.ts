@@ -29,7 +29,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     DxTooltipModule,
     DxTreeListModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     FormsModule,
     SharedLegacyUiModule,
     NgSelectModule,

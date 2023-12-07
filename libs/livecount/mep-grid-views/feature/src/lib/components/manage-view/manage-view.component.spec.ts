@@ -19,7 +19,7 @@ describe('ManageViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxPopupModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, DxPopupModule],
       declarations: [ManageViewComponent, MockComponent(CreateViewComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

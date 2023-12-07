@@ -35,7 +35,7 @@ describe(LabEqCrewFleetComponent.name, () => {
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule,
-                TranslocoLocaleModule.forRoot(),
+                TranslocoLocaleModule,
                 StoreModule.forRoot({})
             ],
             providers: [

@@ -27,7 +27,7 @@ describe('CommonCellTemplatesComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule],
         declarations: [WrapperComponent, CommonCellTemplatesComponent]
       }).compileComponents();
     })

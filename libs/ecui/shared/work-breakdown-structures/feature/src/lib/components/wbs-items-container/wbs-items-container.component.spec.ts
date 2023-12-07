@@ -54,7 +54,7 @@ describe('WbsItemsContainerComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
       declarations: [

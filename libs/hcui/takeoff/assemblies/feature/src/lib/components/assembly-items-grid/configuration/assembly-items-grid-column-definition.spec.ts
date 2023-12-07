@@ -9,7 +9,7 @@ import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/ta
 describe('AssemblyItemsGridDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         AssemblyItemsGridDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

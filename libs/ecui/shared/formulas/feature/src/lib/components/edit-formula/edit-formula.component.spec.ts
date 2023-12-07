@@ -77,7 +77,7 @@ describe('EditFormulaComponent', () => {
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [
         EditFormulaComponent

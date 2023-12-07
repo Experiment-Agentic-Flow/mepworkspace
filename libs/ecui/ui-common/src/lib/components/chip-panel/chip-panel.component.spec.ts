@@ -29,7 +29,7 @@ describe(ChipPanelComponent.name,
           ChipComponent
         ],
         imports: [RouterTestingModule, FormsModule, HttpClientModule, TranslocoTestingModule, UiCommonModule,
-          TranslocoLocaleModule.forRoot(),],
+          TranslocoLocaleModule,],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ]

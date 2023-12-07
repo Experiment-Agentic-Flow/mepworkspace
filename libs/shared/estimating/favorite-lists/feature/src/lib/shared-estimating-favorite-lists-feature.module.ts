@@ -13,7 +13,7 @@ import { FavoritesListItemResolver } from './services/favorites-list-item.resolv
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
     SharedContentListManagementFeatureModule,
   ],

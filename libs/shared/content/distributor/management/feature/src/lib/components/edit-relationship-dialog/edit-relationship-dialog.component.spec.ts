@@ -35,7 +35,7 @@ describe('EditRelationshipDialog', () => {
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [MockDirective(SpinnerDirective)],
       providers: [

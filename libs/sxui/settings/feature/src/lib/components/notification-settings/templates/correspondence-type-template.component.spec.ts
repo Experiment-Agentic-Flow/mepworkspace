@@ -65,7 +65,7 @@ describe('TypeTemplateComponent', () => {
         DxDataGridModule,
         DxTemplateModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [
         CorrespondenceTypeTemplateComponent, WrapperComponent

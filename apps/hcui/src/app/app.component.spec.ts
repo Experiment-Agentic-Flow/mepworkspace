@@ -77,7 +77,7 @@ describe('AppComponent', () => {
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [LayoutComponent],
       providers: [

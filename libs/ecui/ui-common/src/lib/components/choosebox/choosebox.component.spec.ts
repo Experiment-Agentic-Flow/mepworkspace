@@ -21,7 +21,7 @@ describe('ChooseBoxComponent', () => {
         UiCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ChooseBoxComponent, BsComboBoxComponent],
       providers: [

@@ -28,7 +28,7 @@ describe('PropertyGroupTemplateComponent', () => {
         DxTemplateModule,
         DevExtremeModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [PropertyGroupTemplateComponent, WrapperComponent],
       providers: [ { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

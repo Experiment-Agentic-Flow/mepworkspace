@@ -50,7 +50,7 @@ describe('CorrespondenceContactsWrapperTemplateComponent', () => {
         DxTagBoxModule,
         DevExtremeModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [CorrespondenceContactsTemplateComponent, WrapperComponent],
       providers: [

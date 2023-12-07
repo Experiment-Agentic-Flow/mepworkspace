@@ -21,7 +21,7 @@ describe('ContentLifecycleRequestComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ContentLifecycleRequestComponent, DxTemplateStubDirective],
       providers: [

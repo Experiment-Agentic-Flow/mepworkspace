@@ -19,7 +19,7 @@ describe(PlusMinusTextInputComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),],
+        TranslocoLocaleModule,],
       declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }

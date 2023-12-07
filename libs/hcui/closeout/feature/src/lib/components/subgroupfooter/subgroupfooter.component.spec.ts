@@ -40,7 +40,7 @@ describe('SubgroupfooterComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DevextremeTestDoublesModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [SubgroupfooterComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -21,7 +21,7 @@ describe('SelectedItemDataSourceComponent', () => {
         SelectedItemDataSourceComponent,
         KeysDownDirective
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule]
     }).compileComponents();
   });
 

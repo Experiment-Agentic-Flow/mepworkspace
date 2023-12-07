@@ -25,7 +25,7 @@ describe('FormulasComponent', () => {
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [
         FormulasComponent, FormulaRowComponent

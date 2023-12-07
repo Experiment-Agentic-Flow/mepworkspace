@@ -78,7 +78,7 @@ describe('AddAssembliesHeaderComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [MockComponent(EditAssembliesHeaderComponent), MockComponent(TextInputComponent), MockComponent(CustomCheckBoxComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, RouterTestingModule ],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -94,7 +94,7 @@ describe('SendQuoteComponent', () => {
         FormsModule,
         TranslocoModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         RouterTestingModule,
       ],
       providers: [

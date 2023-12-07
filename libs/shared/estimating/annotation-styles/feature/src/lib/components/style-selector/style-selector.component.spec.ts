@@ -34,7 +34,7 @@ describe('StyleSelectorComponent', () => {
         FormsModule,
         RouterTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [StyleSelectorComponent],
       providers: [

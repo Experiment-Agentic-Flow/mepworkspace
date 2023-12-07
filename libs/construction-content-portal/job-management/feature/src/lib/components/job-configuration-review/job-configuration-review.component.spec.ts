@@ -32,7 +32,7 @@ describe('JobConfigurationReviewComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         DxButtonModule
       ],
       declarations: [JobConfigurationReviewComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],

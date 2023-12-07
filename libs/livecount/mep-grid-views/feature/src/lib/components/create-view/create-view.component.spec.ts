@@ -32,7 +32,7 @@ describe('CreateViewComponent', () => {
         ReactiveFormsModule,
         SharedLegacyUiModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [CreateViewComponent],
       providers: [

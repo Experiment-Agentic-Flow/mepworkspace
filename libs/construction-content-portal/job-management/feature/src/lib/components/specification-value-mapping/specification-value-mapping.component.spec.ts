@@ -107,7 +107,7 @@ describe('specificationValueMappingComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [SpecificationValueMappingComponent],
       providers: [

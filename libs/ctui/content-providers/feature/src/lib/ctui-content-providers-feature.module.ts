@@ -10,7 +10,7 @@ import { ModelSourcesTemplateComponent } from './templates/model-sources-templat
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,
     DxTemplateModule,
   ],

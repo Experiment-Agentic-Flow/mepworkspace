@@ -37,7 +37,7 @@ const routes: Routes = [
     SharedLegacyUiModule,
     SharedApplicationSettingsDataAccessModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     RouterModule.forChild(routes),
     SharedUserInterfaceMepSpinnerModule,
   ],

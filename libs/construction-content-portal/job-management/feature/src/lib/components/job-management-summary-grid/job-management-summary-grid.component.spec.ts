@@ -48,7 +48,7 @@ describe('JobManagementSummaryGridComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [JobManagementSummaryGridComponent, DxTemplateStubDirective],
       providers: [

@@ -28,7 +28,7 @@ describe('NotesCellTemplateComponent', () => {
         DxTemplateModule,
         DevExtremeModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [NotesCellTemplateComponent, WrapperComponent],
       providers: [ { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

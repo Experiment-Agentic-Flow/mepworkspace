@@ -19,7 +19,7 @@ describe('ComponentRequestComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [ComponentRequestComponent, DxTemplateStubDirective],
       providers: [

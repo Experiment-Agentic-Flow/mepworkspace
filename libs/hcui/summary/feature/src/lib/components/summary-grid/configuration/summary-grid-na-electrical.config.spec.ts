@@ -26,7 +26,7 @@ describe('SummaryGridNaElectricalConfig', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         SummaryGridNaElectricalConfig,
         SummaryGridColumnDefinition,

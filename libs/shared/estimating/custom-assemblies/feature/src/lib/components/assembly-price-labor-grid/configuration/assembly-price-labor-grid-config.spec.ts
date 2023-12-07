@@ -10,7 +10,7 @@ describe('AssemblyPriceLaborGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         AssemblyPriceLaborGridConfig,
         AssemblyPriceLaborGridColumnDefinition,

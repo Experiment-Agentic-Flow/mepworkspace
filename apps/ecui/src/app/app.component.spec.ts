@@ -230,7 +230,7 @@ describe('AppComponent', () => {
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
         StoreDevtoolsModule.instrument(),

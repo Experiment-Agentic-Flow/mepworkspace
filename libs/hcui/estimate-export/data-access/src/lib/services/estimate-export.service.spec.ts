@@ -39,7 +39,7 @@ describe('EstimateExportService', () => {
     oldEstimateExportService = MockService(OldEstimateExportService);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         EstimateExportService,
         { provide: StateService, useFactory: () => estimateExportStateServiceStub },

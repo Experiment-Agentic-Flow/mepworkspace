@@ -20,7 +20,7 @@ describe('LayerSelectorComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [NgSelectModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [NgSelectModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [LayerSelectorComponent],
       providers: [
         { provide: LayersFacade, useFactory: () => layersFacadeStub },

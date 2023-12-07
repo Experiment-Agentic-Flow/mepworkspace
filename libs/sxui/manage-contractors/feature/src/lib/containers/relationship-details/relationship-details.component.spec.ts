@@ -39,7 +39,7 @@ describe('RelationshipDetailsComponent', () => {
     });
     TestBed.configureTestingModule({
       declarations: [RelationshipDetailsComponent, MockComponent(ChipComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxScrollViewModule, DxAccordionModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, DxScrollViewModule, DxAccordionModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },

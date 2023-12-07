@@ -26,7 +26,7 @@ describe('FinalrentalequipmentComponent', () => {
         DevextremeTestDoublesModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [FinalrentalequipmentComponent],
       providers: [

@@ -152,7 +152,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     TranslocoRootModule,
     SharedGainsightDataAccessModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),

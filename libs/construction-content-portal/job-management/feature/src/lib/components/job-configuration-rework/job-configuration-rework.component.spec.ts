@@ -40,7 +40,7 @@ describe('JobConfigurationReworkComponent', () => {
         HttpClientTestingModule,
         DxPopupModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [JobConfigurationReworkComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],
       providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

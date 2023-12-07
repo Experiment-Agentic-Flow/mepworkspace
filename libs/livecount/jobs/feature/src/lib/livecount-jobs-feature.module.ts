@@ -47,7 +47,7 @@ export const jobsRoutes: Route[] = [
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     FormsModule,
     ReactiveFormsModule,
     DxPopupModule,

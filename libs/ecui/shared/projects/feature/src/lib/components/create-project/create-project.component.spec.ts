@@ -120,7 +120,7 @@ describe('CreateProjectComponent', () => {
           WjInputModule,
           FormsModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.forRoot(),
+          TranslocoLocaleModule,
         ],
         declarations: [
           CreateProjectComponent,

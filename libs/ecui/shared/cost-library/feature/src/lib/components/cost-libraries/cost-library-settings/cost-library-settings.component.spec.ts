@@ -60,7 +60,7 @@ describe(CostLibrarySettingsComponent.name, () => {
         RouterTestingModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       // Don't declare UiCommonModule's components here
       declarations: [CostLibrarySettingsComponent, FormatDatePipe],

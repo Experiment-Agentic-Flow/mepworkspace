@@ -70,7 +70,7 @@ describe('AddItemToBomDialogComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AddItemToBomPopupComponent],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },

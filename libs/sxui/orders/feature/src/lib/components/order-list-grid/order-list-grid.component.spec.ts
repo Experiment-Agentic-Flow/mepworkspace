@@ -122,7 +122,7 @@ describe('OrderListGridComponent', () => {
     } as ProcurementPage<OrderSummaryResponse>
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MEPAppliedResultFilterComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, MEPAppliedResultFilterComponent],
       declarations: [OrderListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -30,7 +30,7 @@ describe('JobImportComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         NgSelectModule
       ],
       declarations: [JobImportComponent],

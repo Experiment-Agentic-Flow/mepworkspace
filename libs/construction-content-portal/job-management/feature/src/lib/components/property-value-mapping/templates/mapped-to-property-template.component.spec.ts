@@ -37,7 +37,7 @@ describe('MappedToPropertyTemplateComponent', () => {
         DxTemplateModule,
         DevExtremeModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoLocaleModule
       ],
       declarations: [MappedToPropertyTemplateComponent, WrapperComponent],
       providers: [

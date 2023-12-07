@@ -10,7 +10,7 @@ import { featureScopeFactory } from './transloco.scope';
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     HcuiContentProviderBuildingDataDataAccessModule,
     SharedContentProvidersLuckinsDataAccessModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,

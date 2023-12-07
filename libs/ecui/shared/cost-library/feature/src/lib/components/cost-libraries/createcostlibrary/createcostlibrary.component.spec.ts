@@ -68,7 +68,7 @@ describe(CreateCostlibraryComponent.name, () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'libraries/costs/1', component: CostLibraryComponent }

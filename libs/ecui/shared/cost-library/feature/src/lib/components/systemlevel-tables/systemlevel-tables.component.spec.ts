@@ -185,7 +185,7 @@ describe('SystemlevelTablesComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'libraries/wbs/wbsType', component: WbsComponent }

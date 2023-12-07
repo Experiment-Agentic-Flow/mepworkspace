@@ -167,7 +167,7 @@ describe('AlternateListGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxButtonModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, DxButtonModule],
       declarations: [AlternateListGridComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub },
