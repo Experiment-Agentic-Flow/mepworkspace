@@ -1,14 +1,14 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
+  DocumentToConvert,
   Drawing,
   DrawingOverlay,
-  ConnectFileOrFolderItem,
+  DrawingsSelection,
   Legend,
   Page,
   TransformMatrix,
   UploadRequest,
   UploadRequestResponse,
-  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action } from '@ngrx/store';
 
@@ -170,12 +170,7 @@ export class BeginConversionError implements Action {
 
 export class SaveDocumentToConvert implements Action {
   readonly type = DrawingsActionTypes.SaveDocumentToConvert;
-  constructor(
-    public fileName: string,
-    public estimateId: string,
-    public drawingId: string,
-    public connectFileId: string
-  ) {}
+  constructor(public fileName: string, public documentToConvert: DocumentToConvert) {}
 }
 
 export class SaveDocumentToConvertError implements Action {
@@ -522,9 +517,7 @@ export class ClearSelectedDrawingIds implements Action {
 
 export class SetCurrentDrawingsSelection implements Action {
   readonly type = DrawingsActionTypes.SetCurrentDrawingsSelection;
-  constructor(
-    public currentDrawingsSelection: DrawingsSelection
-  ) {}
+  constructor(public currentDrawingsSelection: DrawingsSelection) {}
 }
 
 export class RefreshDrawings implements Action {

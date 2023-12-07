@@ -136,6 +136,18 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.Assemblies);
     });
 
+    it('should set the count when there are no items', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: undefined,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyCountChanged({ count: 8 }));
+      expect(result.assemblyItems).toEqual([]);
+      expect(result.contentCatalog).toEqual(Catalog.Assemblies);
+    });
+
     it('should set assemblyItems with AssemblyType count totalQuantity to zero when count is ${testCase.assemblyCount}', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -182,6 +194,18 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 4.5, frequency: 1 },
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 3, frequency: 2 },
       ]);
+      expect(result.contentCatalog).toEqual(Catalog.Assemblies);
+    });
+
+    it('should set the length when there are no items', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: undefined,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyLengthChanged({ length: 1.5 }));
+      expect(result.assemblyItems).toEqual([]);
       expect(result.contentCatalog).toEqual(Catalog.Assemblies);
     });
 
