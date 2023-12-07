@@ -3,61 +3,57 @@ import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { Dimension, Gauge, Material, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
-  // describe('getSelectedShopId', () => {
-  //   // using
-  //   //   .cases(['DummyShopId1', 'DummyShopId2'])
-  //   //   .it('should return the selected shop id', (expectedResult) => {
-  //   //     const storeState = {
-  //   //       'hvac-standards': {
-  //   //         selectedShopId: expectedResult
-  //   //       }
-  //   //     };
-  //   //     const result: string = hvacStandardsQuery.getSelectedShopId(storeState);
-  //   //     expect(result).toEqual(expectedResult);
-  //   //   });
-  // });
+  describe('getSelectedShopId', () => {
+    ['DummyShopId1', 'DummyShopId2'].forEach((expectedResult) =>
+      it('should return the selected shop id', () => {
+        const storeState = {
+          'hvac-standards': {
+            selectedShopId: expectedResult
+          }
+        };
+        const result: string = hvacStandardsQuery.getSelectedShopId(storeState);
+        expect(result).toEqual(expectedResult);
+      }));
+  });
 
-  // describe('getSelectedMaterialId', () => {
-  //   using
-  //     .cases(['', 'MaterialId2'])
-  //     .it('should return the selected material id', (expectedResult) => {
-  //       const storeState = {
-  //         'hvac-standards': {
-  //           selectedMaterialId: expectedResult
-  //         }
-  //       };
-  //       const result: string = hvacStandardsQuery.getSelectedMaterialId(storeState);
-  //       expect(result).toEqual(expectedResult);
-  //     });
-  // });
+  describe('getSelectedMaterialId', () => {
+    ['', 'MaterialId2'].forEach((expectedResult) =>
+      it('should return the selected material id', () => {
+        const storeState = {
+          'hvac-standards': {
+            selectedMaterialId: expectedResult
+          }
+        };
+        const result: string = hvacStandardsQuery.getSelectedMaterialId(storeState);
+        expect(result).toEqual(expectedResult);
+      }));
+  });
 
-  // describe('getSelectedPressureClassId', () => {
-  //   using
-  //     .cases(['PressureClassId1', 'PressureClassId2'])
-  //     .it('should return the selected pressure class id', (expectedResult) => {
-  //       const storeState = {
-  //         'hvac-standards': {
-  //           selectedPressureClassId: expectedResult
-  //         }
-  //       };
-  //       const result: string = hvacStandardsQuery.getSelectedPressureClassId(storeState);
-  //       expect(result).toEqual(expectedResult);
-  //     });
-  // });
+  describe('getSelectedPressureClassId', () => {
+    ['PressureClassId1', 'PressureClassId2'].forEach((expectedResult) =>
+      it('should return the selected pressure class id', () => {
+        const storeState = {
+          'hvac-standards': {
+            selectedPressureClassId: expectedResult
+          }
+        };
+        const result: string = hvacStandardsQuery.getSelectedPressureClassId(storeState);
+        expect(result).toEqual(expectedResult);
+      }));
+  });
 
-  // describe('getSelectedStandardId', () => {
-  //   using
-  //     .cases(['StandardId1', 'StandardId2'])
-  //     .it('should return the selected standard id', (expectedResult) => {
-  //       const storeState = {
-  //         'hvac-standards': {
-  //           selectedStandardId: expectedResult
-  //         }
-  //       };
-  //       const result: string = hvacStandardsQuery.getSelectedStandardId(storeState);
-  //       expect(result).toEqual(expectedResult);
-  //     });
-  // });
+  describe('getSelectedStandardId', () => {
+    ['StandardId1', 'StandardId2'].forEach((expectedResult) =>
+      it('should return the selected standard id', () => {
+        const storeState = {
+          'hvac-standards': {
+            selectedStandardId: expectedResult
+          }
+        };
+        const result: string = hvacStandardsQuery.getSelectedStandardId(storeState);
+        expect(result).toEqual(expectedResult);
+      }));
+  });
 
   describe('getGauges', () => {
     it('should return the gauges', () => {

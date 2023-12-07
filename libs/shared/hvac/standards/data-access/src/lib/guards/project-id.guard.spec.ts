@@ -4,7 +4,7 @@ import { take } from 'rxjs/operators';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { ProjectIdGuard } from './project-id.guard';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 
 describe('ProjectIdGuard', () => {
   let subject: ProjectIdGuard;
@@ -12,15 +12,13 @@ describe('ProjectIdGuard', () => {
 
   const mockActivatedRouteSnapshot: ActivatedRouteSnapshot = {
     paramMap: {
-      // Spy on the get method and return a specific value
-      get: ()=>{return null} 
+      get: jest.fn().mockReturnValue(null)
     }
   } as unknown as ActivatedRouteSnapshot;
 
   const mockActivatedRouteSnapshotNullResult: ActivatedRouteSnapshot = {
     paramMap: {
-      // Spy on the get method and return a specific value
-      get: ()=>{return null} //jasmine.createSpy('get').and.returnValue(null)
+      get: jest.fn().mockReturnValue(null)
     }
   } as unknown as ActivatedRouteSnapshot;
 
@@ -56,39 +54,42 @@ describe('ProjectIdGuard', () => {
   it('should activate', () => {
     const validProjectsIds$ = hot('a', { a: [{ id: "projectId1" }, { id: "projectId2" }, { id: "projectTestId" }] });
     const expected$ = hot('d', { d: true });
-    // spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(validProjectsIds$);
+    jest.spyOn(projectsFacade, 'allUserProjects$', "get").mockReturnValue(validProjectsIds$);
+    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
-  //  expect(subject.canActivate(mockActivatedRouteSnapshot)).toBeObservable(expected$);
+
+    expect(subject.canActivate(mockActivatedRouteSnapshot)).toBeObservable(expected$);
   });
+
 
   it('should not activate, projectId is not in projects list', () => {
     const validProjectsIds$ = hot('a', { a: [{ id: "proj" }] });
     const expected$ = hot('d', { d: '/projects' });
 
-    //spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(validProjectsIds$);
+    jest.spyOn(projectsFacade, 'allUserProjects$', "get").mockReturnValue(validProjectsIds$);
     jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
-    //expect(subject.canActivate(mockActivatedRouteSnapshot)).toBeObservable(expected$);
+    expect(subject.canActivate(mockActivatedRouteSnapshot)).toBeObservable(expected$);
   });
 
   it('should not activate, projects list is empty', () => {
     const invalidShopId$ = hot('a', { a: [] });
     const expected$ = hot('d', { d: '/projects' });
 
-    // spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(invalidShopId$);
-
+    jest.spyOn(projectsFacade, 'allUserProjects$', "get").mockReturnValue(invalidShopId$);
     jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
-   // expect(subject.canActivate(mockActivatedRouteSnapshot)).toBeObservable(expected$);
+
+    expect(subject.canActivate(mockActivatedRouteSnapshot)).toBeObservable(expected$);
   });
 
   it('should not activate, project is null', () => {
     const validProjectsIds$ = hot('a', { a: [{ id: "projectId1" }, { id: "projectId2" }, { id: "projectTestId" }] });
     const expected$ = hot('d', { d: '/projects' });
 
-    //  spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(validProjectsIds$);
-
+    jest.spyOn(projectsFacade, 'allUserProjects$', "get").mockReturnValue(validProjectsIds$);
     jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
-  //  expect(subject.canActivate(mockActivatedRouteSnapshotNullResult)).toBeObservable(expected$);
+
+    expect(subject.canActivate(mockActivatedRouteSnapshotNullResult)).toBeObservable(expected$);
   });
 
 });
