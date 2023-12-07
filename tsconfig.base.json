@@ -496,6 +496,7 @@
       "@hcworkspace/shared/user-interface/mep-tree": ["libs/shared/user-interface/mep-tree/src/index.ts"],
       "@hcworkspace/shared/user-interface/toggle-button": ["libs/shared/user-interface/toggle-button/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
+      "@hcworkspace/shared/utilities/broadcast-channel": ["libs/shared/utilities/broadcast-channel/src/index.ts"],
       "@hcworkspace/shared/utilities/download": ["libs/shared/utilities/download/src/index.ts"],
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],
       "@hcworkspace/shared/utilities/retry-strategy": ["libs/shared/utilities/retry-strategy/src/index.ts"],
