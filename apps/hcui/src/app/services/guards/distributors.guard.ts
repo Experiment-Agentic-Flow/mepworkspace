@@ -11,7 +11,7 @@ import { switchMap, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class DistributorsGuard  {
+export class DistributorsGuard {
   constructor(
     private licenseFacade: LicenseFacade,
     private applicationSettingsService: ApplicationSettingsService,
@@ -42,25 +42,25 @@ export class DistributorsGuard  {
     return combineLatest([
       this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
-      this.licenseFacade.featureDistributorManagementUK$
+      this.licenseFacade.featureDistributorManagementUK$,
+      this.licenseFacade.featureDistributorManagementNAMech$,
     ]).pipe(
       take(1),
       switchMap(
         ([
           companySettings,
           featureDistributorManagement,
-          featureDistributorManagementUK
+          featureDistributorManagementUK,
+          featureDistributorManagementNAMech,
         ]) => {
           const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
           switch (viewTypeIndustry) {
             case ContentViewType.NAElectrical:
-              return featureDistributorManagement
-                ? of(true)
-                : this.buildTree(redirect);
+              return featureDistributorManagement ? of(true) : this.buildTree(redirect);
             case ContentViewType.UK:
-              return featureDistributorManagementUK
-                ? of(true)
-                : this.buildTree(redirect);
+              return featureDistributorManagementUK ? of(true) : this.buildTree(redirect);
+            case ContentViewType.NAMechanical:
+              return featureDistributorManagementNAMech ? of(true) : this.buildTree(redirect);
             default:
               return this.buildTree(redirect);
           }
