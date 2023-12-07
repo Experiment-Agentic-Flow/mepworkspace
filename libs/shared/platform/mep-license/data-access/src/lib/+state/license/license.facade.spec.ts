@@ -617,4 +617,20 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
+
+  [true, false].forEach((value) => {
+    it('featureDistributorManagementNAMech$ should return CX_Distributor_Management_NAMech FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ CX_Distributor_Management_NAMech: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDistributorManagementNAMech$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });
