@@ -12,7 +12,7 @@ describe('ProjectIdGuard', () => {
 
   const mockActivatedRouteSnapshot: ActivatedRouteSnapshot = {
     paramMap: {
-      get: jest.fn().mockReturnValue(null)
+      get: jest.fn().mockReturnValue("projectTestId")
     }
   } as unknown as ActivatedRouteSnapshot;
 
@@ -55,8 +55,6 @@ describe('ProjectIdGuard', () => {
     const validProjectsIds$ = hot('a', { a: [{ id: "projectId1" }, { id: "projectId2" }, { id: "projectTestId" }] });
     const expected$ = hot('d', { d: true });
     jest.spyOn(projectsFacade, 'allUserProjects$', "get").mockReturnValue(validProjectsIds$);
-    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
-
 
     expect(subject.canActivate(mockActivatedRouteSnapshot)).toBeObservable(expected$);
   });
