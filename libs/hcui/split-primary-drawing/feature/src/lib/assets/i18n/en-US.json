@@ -1,6 +1,6 @@
 {
   "splitWindows": "Separate Windows",
   "combineWindows": "Combine Windows",
-  "splitWindowsPlaceholder": "Separate drawing into a new tab",
-  "combineWindowsPlaceholder": "Combine drawing with Takeoff window"
+  "splitWindowsTooltip": "Separate drawing into a new tab",
+  "combineWindowsTooltip": "Combine drawing with Takeoff window"
 }
