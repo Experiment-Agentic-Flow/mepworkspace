@@ -2,6 +2,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { takeoffOrchestratorReducer, initialState, TakeoffOrchestratorState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import * as TakeoffOrchestratorBroadcastActions from './takeoff-orchestrator-broadcast.actions';
 
 describe('TakeoffOrchestrator Reducer', () => {
   it('should set takeoffResultInformation when takeoffCreated()', () => {
@@ -85,7 +86,12 @@ describe('TakeoffOrchestrator Reducer', () => {
   });
 
   it('should set linkInformation to true and linkErrorInformation to undefined when linkLineItemAnnotationSuccess()', () => {
-    const linkInformation = {  success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1', itemDescription: 'itemDescription' };
+    const linkInformation = {
+      success: true,
+      estimateLineItemId: 'lineItem_id1',
+      annotationGroupId: 'annotationGroup_id1',
+      itemDescription: 'itemDescription',
+    };
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: linkInformation });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
@@ -106,8 +112,10 @@ describe('TakeoffOrchestrator Reducer', () => {
   });
 
   it('should set linkErrorInformation with message error and when linkLineItemAnnotationFailed()', () => {
-    const linkErrorInformation = { errorMessage: "error" };
-    const action = TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation});
+    const linkErrorInformation = { errorMessage: 'error' };
+    const action = TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
+      linkErrorInformation: linkErrorInformation,
+    });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
@@ -120,6 +128,16 @@ describe('TakeoffOrchestrator Reducer', () => {
     const action = TakeoffOrchestratorActions.deleteTakeoffFailed({
       deleteErrorInformation: deleteErrorInformation,
     });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.deleteErrorInformation).toEqual(deleteErrorInformation);
+  });
+
+  it('should set deletedAnnotationGroupId in deleteErrorInformation when broadcastDeleteTakeoffFailed()', () => {
+    const deleteErrorInformation = { errorMessage: 'error on delete', deletedAnnotationGroupId: 'test_id' };
+    const action = TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed({ deleteErrorInformation });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
