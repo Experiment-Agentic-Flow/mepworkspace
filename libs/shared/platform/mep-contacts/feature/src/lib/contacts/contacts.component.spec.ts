@@ -135,7 +135,15 @@ describe('ContactsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule, FeatureToggleModule],
+      imports: [UiCommonTestDoublesModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        RouterTestingModule, FeatureToggleModule
+      ],
       declarations: [
         ContactsComponent,
         ContactsPanelComponentStub,
@@ -143,7 +151,6 @@ describe('ContactsComponent', () => {
         MockComponent(MepToolbarComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContactsConfig, useFactory: () => contactsConfigStub },
         { provide: ContactsFacade, useValue: contactsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },

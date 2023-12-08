@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -97,7 +97,6 @@ describe('ContactsPanelComponent', () => {
       declarations: [ContactsPanelComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
