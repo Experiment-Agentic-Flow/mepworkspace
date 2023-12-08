@@ -6,7 +6,7 @@ import {
   ReplaceMaterialRequest, Shape,
   Dimension, UpdateDimensionRequest, ReplacePressureClassRequest, CreateDimensionRequest,
   CreateShopRequest, UiStandard, CreateStandardRequest, PressureClass, ReplaceStandardRequest, UpdateGaugeRequest
-} from './../../../../model/src/index' 
+} from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
 
 describe('ShopDcsService', () => {
