@@ -54,6 +54,7 @@ import { AssignProjectPopupComponent } from "./components/assign-project-dialog/
 import {
   ProjectDetailsGridComponent
 } from "./components/project-details/project-details-grid/project-details-grid.component";
+import { ShowMoreComponent } from "./components/project-details/show-more/show-more.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -132,6 +133,7 @@ export const projectRoutes: Route[] = [
   declarations: [
     ProjectsComponent,
     ProjectDetailsComponent,
+    ShowMoreComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
     ProjectDetailsGridComponent,
