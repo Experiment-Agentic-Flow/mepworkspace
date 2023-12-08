@@ -23,6 +23,8 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
   groupInfo: string[];
+  hiddenColumnsInfo: string[];
+
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -73,7 +75,9 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
   }
-  onGroupingApplied(event: string[]) {
-    this.groupInfo = event;
+  updateGroupingAndHiddenColumnInfo(event: { groupInfo?: string[]; hiddenColumnInfo?: string[] }) {
+    console.log('updateGroupingAndHiddenColumnInfo', event);
+    this.groupInfo = event.groupInfo;
+    this.hiddenColumnsInfo = event.hiddenColumnInfo;
   }
 }
