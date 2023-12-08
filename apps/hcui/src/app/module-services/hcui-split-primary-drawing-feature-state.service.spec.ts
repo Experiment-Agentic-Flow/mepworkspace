@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -8,21 +6,14 @@ import { HcuiSplitPrimaryDrawingFeatureStateService } from './hcui-split-primary
 
 describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
-  let drawingsFacade: DrawingsFacade;
 
   beforeEach(() => {
     licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY,
     });
-    drawingsFacade = MockService(DrawingsFacade, {
-      selectedDrawing$: EMPTY,
-    });
 
     TestBed.configureTestingModule({
-      providers: [
-        { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: DrawingsFacade, useValue: drawingsFacade },
-      ],
+      providers: [{ provide: LicenseFacade, useValue: licenseFacade }],
     });
   });
 
@@ -44,19 +35,5 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
         expect(result).toEqual(value);
       })
     );
-  });
-
-  describe('activeDrawingId$', () => {
-    it(`should set activeDrawingId value`, () => {
-      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
-      const expectedValue = '2fdcn33947575';
-      drawingsFacadeStub.selectedDrawing$ = of({id: expectedValue } as Drawing);
-      const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
-
-      let result: string;
-      service.activeDrawingId$.subscribe((res) => (result = res));
-
-      expect(result).toEqual(expectedValue);
-    });
   });
 });

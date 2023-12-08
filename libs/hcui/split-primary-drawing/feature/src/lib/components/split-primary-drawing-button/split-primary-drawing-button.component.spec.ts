@@ -21,7 +21,6 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
   beforeEach(() => {
     primaryDrawingStateService = MockService(PrimaryDrawingStateService, {
       isPrimaryDrawingDetachable$: new Subject<boolean>(),
-      activeDrawingId$: new Subject<string>(),
     });
 
     primaryDrawingFacade = MockService(SplitPrimaryDrawingFacade, {
@@ -63,22 +62,12 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
       expect(component.isPrimaryDrawingDetached).toBeTrue();
     });
-
-    it('should subscribe to stateService activeDrawingId$', () => {
-      const expectedDrawingId = 'activeDrawingId';
-      primaryDrawingStateService.activeDrawingId$ = of(expectedDrawingId);
-
-      initComponent();
-
-      expect(component.activeDrawingId).toEqual(expectedDrawingId);
-    });
   });
 
   describe('splitPrimaryDrawingWindow', () => {
     it('should exit function when primary drawing window is already detached', () => {
       initComponent();
       component.isPrimaryDrawingDetached = true;
-      component.activeDrawingId = 'activeDrawingId';
       const windowOpenSpy = spyOn(window, 'open');
 
       component.splitPrimaryDrawingWindow();
@@ -86,24 +75,9 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
       expect(windowOpenSpy).not.toHaveBeenCalled();
     });
 
-    [undefined, null].forEach((testData) => {
-      it(`should exit function when activeDrawingId is null or undefined`, () => {
-        initComponent();
-        component.isPrimaryDrawingDetached = false;
-        component.activeDrawingId = testData;
-        const windowOpenSpy = spyOn(window, 'open');
-
-        component.splitPrimaryDrawingWindow();
-
-        expect(windowOpenSpy).not.toHaveBeenCalled();
-        expect(primaryDrawingFacade.splitPrimaryDrawing).not.toHaveBeenCalled();
-      });
-    });
-
     it('should split primary drawing window', () => {
       initComponent();
       component.isPrimaryDrawingDetached = false;
-      component.activeDrawingId = 'activeDrawingId';
       const primaryDrawingWindow = {} as Window;
       const windowOpenSpy = spyOn(window, 'open').and.returnValue(primaryDrawingWindow);
 
@@ -111,7 +85,6 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
       expect(windowOpenSpy).toHaveBeenCalledTimes(1);
       expect(primaryDrawingWindow['stateOptions']).toEqual({
-        activeDrawingId: 'activeDrawingId',
         isPrimaryDrawingDetached: true,
       });
       expect(primaryDrawingFacade.splitPrimaryDrawing).toHaveBeenCalledTimes(1);
