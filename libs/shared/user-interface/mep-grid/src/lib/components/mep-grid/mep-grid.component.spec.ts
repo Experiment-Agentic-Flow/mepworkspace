@@ -27,11 +27,10 @@ import {
 } from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { createGridOptions } from './options/grid-options';
 import { CellPreparedEvent, EditorPreparingEvent } from "devextreme/ui/data_grid";
-import { DxElement } from "devextreme/core/element";
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -80,7 +79,16 @@ describe('MEPGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [CommonModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [CommonModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        DevextremeTestDoublesModule
+      ],
       declarations: [
         MEPGridComponent,
         GridWrapperComponent,
@@ -93,7 +101,6 @@ describe('MEPGridComponent', () => {
         MockComponent(ToolbarTemplatesComponent),
         MockComponent(MepInfographicComponent),
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
