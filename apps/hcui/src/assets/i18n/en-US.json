@@ -571,6 +571,9 @@
     "failedToSaveAnnotations": "Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    },
+    "deleteTakeoff": {
+      "successDelete": "Successfully deleted"
     }
   },
   "graphicalTakeoff": {
