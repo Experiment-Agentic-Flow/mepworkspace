@@ -1,7 +1,7 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { XngBreadcrumbTemplateComponent } from './xng-breadcrumb-template.component';
 
 describe('XngBreadcrumbTemplateComponent', () => {
@@ -9,7 +9,6 @@ describe('XngBreadcrumbTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [XngBreadcrumbTemplateComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

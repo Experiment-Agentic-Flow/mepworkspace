@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -72,7 +72,6 @@ describe('RegionSelectionComponent', () => {
       declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: StateService,
           useFactory: () =>
