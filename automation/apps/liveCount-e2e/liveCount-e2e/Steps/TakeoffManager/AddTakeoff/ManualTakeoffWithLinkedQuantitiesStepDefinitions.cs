@@ -14,10 +14,10 @@ using TechTalk.SpecFlow;
 using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 using Xunit;
 
-namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
+namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
 {
   [Binding]
-  public class AddTakeoffItemWithQuantitiesLinkedToAnnotationsStepDefinitions
+  public class ManualTakeoffWithLinkedQuantitiesStepDefinitions
   {
     public string TakeoffItemDescription = "VicoNext " + id;
     private readonly bool _isMetric;
@@ -28,18 +28,17 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private ItemTypeQuantitiesMapping _itemTypeQuantitiesMapping = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/ItemTypeQuantitiesMapping.json"));
-    private QuantityTakeoffHelper _quantityTakeoffHelper;
+    private TakeoffManagerHelper _takeoffManagerHelper;
     private TakeoffItemDto _takeoffItemDataProvided;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/AddTakeoffItem/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantitiesDerivedFromAnnotations.json"));
-    private QuantitySpecificCanvasCoordinates quantitySpecificCanvasCoordinates = JsonConvert.DeserializeObject<QuantitySpecificCanvasCoordinates>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/AddTakeoffItem/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantitySpecificCanvasCoordinates.json"));
+    private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithLinkedQuantities/QuantitiesDerivedFromAnnotations.json"));
 
-    public AddTakeoffItemWithQuantitiesLinkedToAnnotationsStepDefinitions(
+    public ManualTakeoffWithLinkedQuantitiesStepDefinitions(
       AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage,
       AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
       TakeoffItemDto takeoffItemDataProvided,
       TakeoffManagerTablePage takeoffManagerTablePage,
-      QuantityTakeoffHelper quantityTakeoffHelper,
+      TakeoffManagerHelper takeoffManagerHelper,
       LC_AssertHelper assertHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
@@ -49,69 +48,11 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _takeoffManagerTablePage = takeoffManagerTablePage;
-      _quantityTakeoffHelper = quantityTakeoffHelper;
+      _takeoffManagerHelper = takeoffManagerHelper;
       _assertHelper = assertHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _isMetric = scenarioContext.IsMetric();
-    }
-
-    public void LinkQuantityToAnnotationHelper(Quantity quantityFieldName)
-    {
-      if (quantitySpecificCanvasCoordinates.Quantities.ContainsKey(quantityFieldName))
-      {
-        int[] canvasCoordinates = quantitySpecificCanvasCoordinates.Quantities[quantityFieldName];
-        _addTakeoffItemSidePanelHelper.LinkQuantityToAnnotation(quantityFieldName, canvasCoordinates);
-      }
-      else
-      {
-        throw new Exception($"Key \"{quantityFieldName}\" not found in the canvas coordinates data");
-      }
-    }
-
-    public void TakeoffAnItemWithTheQuantitiesLinkedToAnnotationsOnTheDrawingHelper(ItemType itemType)
-    {
-      // Create a new job, upload a drawing and set the scale
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-
-      // Select the Quantity Takeoff link from the left hand navigation panel
-      _quantityTakeoffHelper.ClickQuantityTakeoffLink();
-
-      // Open Add Takeoff Item side panel and enter the item description
-      _takeoffManagerTablePage.ClickAddTakeoffButton();
-      _takeoffItemDataProvided.Description = TakeoffItemDescription;
-      _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(_takeoffItemDataProvided.Description);
-
-      // Select the item type
-      _takeoffItemDataProvided.ItemType = itemType;
-      _addTakeoffItemSidePanelPage.SelectItemType(_takeoffItemDataProvided.ItemType);
-
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-
-      // Link the quantities to annotations on the drawing
-      _takeoffItemDataProvided.Quantities = new Dictionary<Quantity, decimal>();
-
-      var derivedQuantities = quantitiesDerivedFromAnnotations.Quantities[UnitOfMeasure.Imperial];
-
-      if (_isMetric)
-      {
-        derivedQuantities = quantitiesDerivedFromAnnotations.Quantities[UnitOfMeasure.Metric];
-      }
-
-      List<Quantity> quantities = _itemTypeQuantitiesMapping.ItemTypeToQuantities[_takeoffItemDataProvided.ItemType];
-      foreach (Quantity quantity in quantities)
-      {
-        LinkQuantityToAnnotationHelper(quantity);
-
-        if (!derivedQuantities.ContainsKey(quantity))
-        {
-          throw new Exception($"Key \"{quantity}\" not found in the expected quantity value derived from the annotations");
-        }
-        _takeoffItemDataProvided.Quantities.Add(quantity, derivedQuantities[quantity]);
-      }
-
-      // Click the Add Takeoff button on the side panel
-      _addTakeoffItemSidePanelHelper.ClickAddTakeoffButton();
     }
 
     [Given(@"opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and linked the Count quantity to an annotation")]
@@ -120,7 +61,7 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _takeoffManagerTablePage.ClickAddTakeoffButton();
       _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(TakeoffItemDescription);
       _addTakeoffItemSidePanelPage.SelectItemType(ItemType.Window);
-      LinkQuantityToAnnotationHelper(Quantity.count);
+      _takeoffManagerHelper.LinkQuantityToAnnotationOnCanvas(Quantity.count);
     }
 
     [Then(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
@@ -152,26 +93,35 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
 
       // Select the Quantity Takeoff link from the left hand navigation panel
-      _quantityTakeoffHelper.ClickQuantityTakeoffLink();
+      _takeoffManagerHelper.ClickQuantityTakeoffLink();
 
       // Adds a Window based Takeoff Item with the Count quantity field linked to an annotation on the drawing
-      Quantity quantityFieldToBeLinked = Quantity.count;
-
-      if (quantitySpecificCanvasCoordinates.Quantities.ContainsKey(quantityFieldToBeLinked))
-      {
-        int[] canvasCoordinates = quantitySpecificCanvasCoordinates.Quantities[quantityFieldToBeLinked];
-        _quantityTakeoffHelper.AddTakeoffItemWithLinkedQuantity(ItemType.Window, quantityFieldToBeLinked, canvasCoordinates);
-      }
-      else
-      {
-        throw new Exception($"Key \"{quantityFieldToBeLinked}\" not found in the canvas coordinates data");
-      }
+      _takeoffManagerHelper.AddTakeoffItemWithLinkedQuantity(TakeoffItemDescription, ItemType.Window, Quantity.count);
     }
 
     [When(@"the estimator performs a takeoff for a Window-based Item with the quantities linked to annotations on the drawing")]
     public void WhenTheEstimatorPerformsATakeoffForAWindow_BasedItemWithTheQuantitiesLinkedToAnnotationsOnTheDrawing()
     {
-      TakeoffAnItemWithTheQuantitiesLinkedToAnnotationsOnTheDrawingHelper(ItemType.Window);
+      // Create a new job, upload a drawing and set the scale
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+
+      // Select the Quantity Takeoff link from the left hand navigation panel
+      _takeoffManagerHelper.ClickQuantityTakeoffLink();
+
+      // Adds a Window based Takeoff Item with the quantities linked to annotations on the drawing
+      _takeoffItemDataProvided.Description = TakeoffItemDescription;
+      _takeoffItemDataProvided.ItemType = ItemType.Window;
+      _takeoffManagerHelper.AddTakeoffItemWithAllQuantitiesLinkedToAnnotations(_takeoffItemDataProvided.Description, _takeoffItemDataProvided.ItemType);
+
+      var quantitiesDerived = quantitiesDerivedFromAnnotations.Quantities[_takeoffItemDataProvided.ItemType][_isMetric ? UnitOfMeasure.Metric : UnitOfMeasure.Imperial];
+      foreach (Quantity key in quantitiesDerived.Keys)
+      {
+        if (!Enum.IsDefined(typeof(Quantity), key))
+        {
+          throw new Exception($"Key \"{key}\" not found in the Quantity enum");
+        }
+      }
+      _takeoffItemDataProvided.Quantities = quantitiesDerived;
     }
   }
 }

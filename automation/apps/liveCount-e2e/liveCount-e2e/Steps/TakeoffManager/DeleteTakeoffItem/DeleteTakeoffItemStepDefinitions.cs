@@ -8,7 +8,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
-namespace liveCount_e2e.Steps.QuantityTakeoff.DeleteTakeoffItem
+namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
 {
   [Binding]
   public class DeleteTakeoffItemStepDefinitions
