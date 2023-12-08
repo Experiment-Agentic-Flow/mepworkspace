@@ -122,14 +122,6 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       });
 
-      
-      // expect(effects.linkAnnotationSuccess$).toBeObservable(
-      //   hot('a', {
-      //     a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
-      //   })
-      // );
-
-    
       const emissions = [];
       effects.linkAnnotationSuccess$.subscribe((result) => {
         emissions.push(result);
