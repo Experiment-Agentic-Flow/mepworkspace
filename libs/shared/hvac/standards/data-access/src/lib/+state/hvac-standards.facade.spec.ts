@@ -11,7 +11,7 @@ import {
   Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest,
   ReplacePressureClassRequest, UpdateStandard, UpdateGaugeRequest
 }
-  from './../../../../model/src/index';
+  from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
