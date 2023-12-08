@@ -135,12 +135,14 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.createStandard$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.createStandardSuccess({ standard: testCase.standard }),
-          })
-        );
-        expect(hvacStandardsEffects.createStandard$).toSatisfyOnFlush(() => { expect(shopDcsService.createStandard).toHaveBeenCalled(); });
+        expect(hvacStandardsEffects.createStandard$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.createStandard$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.createStandardSuccess({ standard: testCase.standard }),
+            })
+          );
+          expect(shopDcsService.createStandard).toHaveBeenCalled();
+        });
       }));
 
     it('should return createStandardFailure with the error message on failure', () => {
@@ -155,13 +157,13 @@ describe('HvacStandardsEffects', () => {
       const expectedError = { message: 'en.en.hvacStandards.standards.createStandardError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-      expect(hvacStandardsEffects.createStandard$).toBeObservable(
-        hot('(a)', {
-          a: hvacStandardsActions.createStandardFailure({ payload: expectedError }),
-        })
-      );
 
       expect(hvacStandardsEffects.createStandard$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.createStandard$).toBeObservable(
+          hot('(a)', {
+            a: hvacStandardsActions.createStandardFailure({ payload: expectedError }),
+          })
+        );
         expect(serviceSpy).toHaveBeenCalled()
         expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
       });
@@ -180,33 +182,32 @@ describe('HvacStandardsEffects', () => {
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-      expect(hvacStandardsEffects.editMaterial$).toBeObservable(
-        hot('a', {
-          a: hvacStandardsActions.editMaterialSuccess({ payload: material }),
-        })
-      );
-      expect(hvacStandardsEffects.editMaterial$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+      expect(hvacStandardsEffects.editMaterial$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.editMaterial$).toBeObservable(
+          hot('a', {
+            a: hvacStandardsActions.editMaterialSuccess({ payload: material }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled()
+      });
     });
 
+
     it('should return editMaterialFailure with the error message on failure', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
-
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'editMaterial').mockReturnValue(cold('#', {}, 'error!'));
-
       const expectedError = { message: 'en.en.hvacStandards.materials.editMaterialError', error: 'error!' };
-
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-      expect(hvacStandardsEffects.editMaterial$).toBeObservable(
-        hot('(a)', {
-          a: hvacStandardsActions.editMaterialFailure({ payload: expectedError }),
-        })
-      );
 
       expect(hvacStandardsEffects.editMaterial$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.editMaterial$).toBeObservable(
+          hot('(a)', {
+            a: hvacStandardsActions.editMaterialFailure({ payload: expectedError }),
+          })
+        );
         expect(serviceSpy).toHaveBeenCalled()
         expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
       });
@@ -231,12 +232,14 @@ describe('HvacStandardsEffects', () => {
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-      expect(hvacStandardsEffects.editDimension$).toBeObservable(
-        hot('a', {
-          a: hvacStandardsActions.editDimensionSuccess({ payload: dimension }),
-        })
-      );
-      expect(hvacStandardsEffects.editDimension$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+      expect(hvacStandardsEffects.editDimension$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.editDimension$).toBeObservable(
+          hot('a', {
+            a: hvacStandardsActions.editDimensionSuccess({ payload: dimension }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     it('should return editDimensionFailure with the error message on failure', () => {
@@ -247,17 +250,15 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'editDimension').mockReturnValue(cold('#', {}, 'error!'));
-
       const expectedError = { message: 'en.en.hvacStandards.dimensions.editDimensionError', error: 'error!' };
-
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-      expect(hvacStandardsEffects.editDimension$).toBeObservable(
-        hot('(a)', {
-          a: hvacStandardsActions.editDimensionFailure({ payload: expectedError }),
-        })
-      );
 
       expect(hvacStandardsEffects.editDimension$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.editDimension$).toBeObservable(
+          hot('(a)', {
+            a: hvacStandardsActions.editDimensionFailure({ payload: expectedError }),
+          })
+        );
         expect(serviceSpy).toHaveBeenCalled();
         expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
       });
@@ -279,15 +280,16 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'editGauge').mockReturnValue(of(gauge));
-
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-      expect(hvacStandardsEffects.editGauge$).toBeObservable(
-        hot('a', {
-          a: hvacStandardsActions.editGaugeSuccess({ payload: gauge }),
-        })
-      );
-      expect(hvacStandardsEffects.editGauge$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+      expect(hvacStandardsEffects.editGauge$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.editGauge$).toBeObservable(
+          hot('a', {
+            a: hvacStandardsActions.editGaugeSuccess({ payload: gauge }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled()
+      });
     });
 
     it('should return editGaugeFailure with the error message on failure', () => {
@@ -298,16 +300,15 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'editGauge').mockReturnValue(cold('#', {}, 'error!'));
-
       const expectedError = { message: 'en.en.hvacStandards.materials.editGaugeError', error: 'error!' };
-
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-      expect(hvacStandardsEffects.editGauge$).toBeObservable(
-        hot('(a)', {
-          a: hvacStandardsActions.editGaugeFailure({ payload: expectedError }),
-        })
-      );
+
       expect(hvacStandardsEffects.editGauge$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.editGauge$).toBeObservable(
+          hot('(a)', {
+            a: hvacStandardsActions.editGaugeFailure({ payload: expectedError }),
+          })
+        );
         expect(serviceSpy).toHaveBeenCalled();
         expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
       });
@@ -320,18 +321,18 @@ describe('HvacStandardsEffects', () => {
     const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'Pressure Class Name 1' };
     it('should return createPressureClassSuccess with the created pressure class on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createPressureClass({ request }) });
-
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'createPressureClass').mockReturnValue(of(pressureClass.id));
-
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-      expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
-        hot('a', {
-          a: hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: request.standardId })
-        })
-      );
-      expect(hvacStandardsEffects.createPressureClass$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+      expect(hvacStandardsEffects.createPressureClass$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
+          hot('a', {
+            a: hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: request.standardId })
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     it('should return createPressureClassFailure with the error message on failure', () => {
@@ -342,20 +343,18 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'createPressureClass').mockReturnValue(cold('#', {}, 'error!'));
-
       const expectedError = {
         message: 'en.en.hvacStandards.standards.pressureClass.createPressureClassError',
         error: 'error!',
       };
-
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-      expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
-        hot('(a)', {
-          a: hvacStandardsActions.createPressureClassFailure({ payload: expectedError }),
-        })
-      );
 
       expect(hvacStandardsEffects.createPressureClass$).toSatisfyOnFlush(() => {
+        expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
+          hot('(a)', {
+            a: hvacStandardsActions.createPressureClassFailure({ payload: expectedError }),
+          })
+        );
         expect(serviceSpy).toHaveBeenCalled();
         expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
       });
@@ -379,15 +378,16 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'editStandard').mockReturnValue(of(standard));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.editStandard$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.editStandardSuccess({ payload: standard }),
-          })
-        );
-        expect(hvacStandardsEffects.editStandard$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.editStandard$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.editStandard$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.editStandardSuccess({ payload: standard }),
+            })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should return editStandardFailure with the error message on failure', () => {
@@ -398,17 +398,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'editStandard').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.standards.editStandardError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.editStandard$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.editStandardFailure({ payload: expectedError }),
-          })
-        );
 
         expect(hvacStandardsEffects.editStandard$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.editStandard$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.editStandardFailure({ payload: expectedError }),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
@@ -428,15 +426,16 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllShops').mockReturnValue(of(shops));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.initializeShop$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'shop1Id', currency: "DummyCurrency" }),
-          })
-        );
-        expect(hvacStandardsEffects.initializeShop$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.initializeShop$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.initializeShop$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'shop1Id', currency: "DummyCurrency" }),
+            })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should call createShop action when getShops does not return a  shop that matches the company name', () => {
@@ -444,17 +443,17 @@ describe('HvacStandardsEffects', () => {
         actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopRequest }) });
 
         const shopDcsService = TestBed.inject(ShopDcsService);
-
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllShops').mockReturnValue(of(shops));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.initializeShop$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.createShop({ createShopRequest: shopRequest }),
-          })
-        );
-        expect(hvacStandardsEffects.initializeShop$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.initializeShop$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.initializeShop$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.createShop({ createShopRequest: shopRequest }),
+            })
+          );
+          expect(serviceSpy).toHaveBeenCalled();
+        });
       });
 
       it('should redirect to /apiError when an error occurs on getShops', () => {
@@ -468,17 +467,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllShops').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.shops.getShopsError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.initializeShop$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.shopSelectedFailure(expectedError),
-          })
-        );
 
         expect(hvacStandardsEffects.initializeShop$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.initializeShop$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.shopSelectedFailure(expectedError),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(routerSpy).toHaveBeenCalledWith(['apiError']);
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
@@ -494,15 +491,16 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         let createShopResponse: CreateShopResponse = { shopId: 'dummyShopId' }
         const serviceSpy = jest.spyOn(shopDcsService, 'createShop').mockReturnValue(of(createShopResponse));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.createShop$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'dummyShopId', currency: "DummyCurrency" }),
-          })
-        );
-        expect(hvacStandardsEffects.createShop$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.createShop$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.createShop$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'dummyShopId', currency: "DummyCurrency" }),
+            })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should redirect to /apiError when an error occurs on createShop', () => {
@@ -519,13 +517,13 @@ describe('HvacStandardsEffects', () => {
         const expectedError = { message: 'en.en.hvacStandards.shops.createShopError', error: 'error!' };
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.createShop$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.shopSelectedFailure(expectedError),
-          })
-        );
 
         expect(hvacStandardsEffects.createShop$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.createShop$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.shopSelectedFailure(expectedError),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(routerSpy).toHaveBeenCalledWith(['apiError']);
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
@@ -545,13 +543,14 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllMaterials').mockReturnValue(of(materials));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.loadMaterials$).toBeObservable(
-          hot('a', { a: hvacStandardsActions.loadMaterialsSuccess({ materials }) })
-        );
-        expect(hvacStandardsEffects.loadMaterials$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.loadMaterials$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadMaterials$).toBeObservable(
+            hot('a', { a: hvacStandardsActions.loadMaterialsSuccess({ materials }) })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should redirect to /apiError when an error occurs on getAllMaterials', () => {
@@ -568,13 +567,13 @@ describe('HvacStandardsEffects', () => {
         const expectedError = { message: 'en.en.hvacStandards.materials.loadMaterialsError', error: 'error!' };
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.loadMaterials$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.loadMaterialsFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.loadMaterials$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadMaterials$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.loadMaterialsFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(routerSpy).toHaveBeenCalledWith(['apiError']);
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
@@ -598,10 +597,12 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.loadDimensions$).toBeObservable(
-          hot('a', { a: hvacStandardsActions.loadDimensionsSuccess({ dimensions }) })
-        );
-        expect(hvacStandardsEffects.loadDimensions$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.loadDimensions$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadDimensions$).toBeObservable(
+            hot('a', { a: hvacStandardsActions.loadDimensionsSuccess({ dimensions }) })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should redirect to /apiError when an error occurs on getAllDimensions', () => {
@@ -614,17 +615,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllDimensions').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.dimensions.loadDimensionsError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.loadDimensions$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.loadDimensionsFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.loadDimensions$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadDimensions$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.loadDimensionsFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(routerSpy).toHaveBeenCalledWith(['apiError']);
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
@@ -664,15 +663,16 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(of(shopStandards));
         const guidSpy = jest.spyOn(Guid, 'create').mockReturnValue(Guid.createEmpty());
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.loadStandards$).toBeObservable(
-          hot('a', { a: hvacStandardsActions.loadStandardsSuccess({ standards }) })
-        );
-        expect(hvacStandardsEffects.loadStandards$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled();
-          expect(guidSpy).toHaveBeenCalled(); });
-        
+        expect(hvacStandardsEffects.loadStandards$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadStandards$).toBeObservable(
+            hot('a', { a: hvacStandardsActions.loadStandardsSuccess({ standards }) })
+          );
+          expect(serviceSpy).toHaveBeenCalled();
+          expect(guidSpy).toHaveBeenCalled();
+        });
+
       });
 
       it('should redirect to /apiError when an error occurs on getAllShopStandards', () => {
@@ -685,17 +685,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.loadStandards$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.loadStandardsFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.loadStandards$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadStandards$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.loadStandardsFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(routerSpy).toHaveBeenCalledWith(['apiError']);
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
@@ -738,10 +736,10 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.loadStandards$).toBeObservable(
-          hot('a', { a: hvacStandardsActions.loadStandardsSuccess({ standards }) })
-        );
         expect(hvacStandardsEffects.loadStandards$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadStandards$).toBeObservable(
+            hot('a', { a: hvacStandardsActions.loadStandardsSuccess({ standards }) })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(guidSpy).toHaveBeenCalled();
         });
@@ -758,17 +756,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllProjectStandards').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.loadStandards$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.loadStandardsFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.loadStandards$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadStandards$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.loadStandardsFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(routerSpy).toHaveBeenCalledWith(['apiError']);
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
@@ -861,14 +857,14 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.importShopStandardsSuccess({
-              standards: testCase.successfullyImported
-            })
-          })
-        );
         expect(hvacStandardsEffects.importShopStandards$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.importShopStandardsSuccess({
+                standards: testCase.successfullyImported
+              })
+            })
+          );
           expect(serviceSpyImportStandards).toHaveBeenCalled();
           expect(toastSuccessSpy).toHaveBeenCalledTimes(testCase.successCalled);
           expect(toastErrorSpy).toHaveBeenCalledTimes(testCase.errorCalled);
@@ -889,17 +885,18 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.importShopStandardsFailure()
-          })
-        );
         expect(hvacStandardsEffects.importShopStandards$).toSatisfyOnFlush(() => {
+
+          expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.importShopStandardsFailure()
+            }));
           expect(serviceSpyImportStandards).toHaveBeenCalled();
-        //  expect(toastErrorSpy).toHaveBeenCalledTimes(1);
+          expect(toastErrorSpy).toHaveBeenCalledTimes(1);
         });
 
-      });
+      })
+
 
       it('should return importStandardsFailure with the error message on failure', () => {
         const toastServiceStub = TestBed.inject(MepToastService);
@@ -913,12 +910,12 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.importShopStandardsFailure(),
-          })
-        );
         expect(hvacStandardsEffects.importShopStandards$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.importShopStandardsFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
@@ -940,10 +937,12 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.loadPressureClasses$).toBeObservable(
-          hot('a', { a: hvacStandardsActions.loadPressureClassesSuccess({ standardId, pressureClasses }) })
-        );
-        expect(hvacStandardsEffects.loadPressureClasses$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.loadPressureClasses$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadPressureClasses$).toBeObservable(
+            hot('a', { a: hvacStandardsActions.loadPressureClassesSuccess({ standardId, pressureClasses }) })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should redirect to /apiError when an error occurs on getAllPressureClasses', () => {
@@ -956,17 +955,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllPressureClasses').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.loadPressureClasses$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.loadPressureClassesFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.loadPressureClasses$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.loadPressureClasses$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.loadPressureClassesFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(routerSpy).toHaveBeenCalledWith(['apiError']);
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
@@ -983,13 +980,14 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'deleteStandard').mockReturnValue(of(standardId));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
-          hot('a', { a: hvacStandardsActions.deleteStandardSuccess({ standardId }) })
-        );
-        expect(hvacStandardsEffects.deleteStandard$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.deleteStandard$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
+            hot('a', { a: hvacStandardsActions.deleteStandardSuccess({ standardId }) })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should return deleteStandardFailure with the error message on failure', () => {
@@ -1002,17 +1000,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'deleteStandard').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.standards.deleteStandardError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.deleteStandardFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.deleteStandard$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.deleteStandardFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
@@ -1027,13 +1023,14 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'deletePressureClass').mockReturnValue(of(pressureClassId));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.deletePressureClass$).toBeObservable(
-          hot('a', { a: hvacStandardsActions.deletePressureClassSuccess({ pressureClassId }) })
-        );
-        expect(hvacStandardsEffects.deletePressureClass$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.deletePressureClass$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.deletePressureClass$).toBeObservable(
+            hot('a', { a: hvacStandardsActions.deletePressureClassSuccess({ pressureClassId }) })
+          );
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should return deletePressureClassFailure with the error message on failure', () => {
@@ -1045,20 +1042,18 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'deletePressureClass').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = {
           message: 'en.en.hvacStandards.standards.pressureClass.deletePressureClassError',
           error: 'error!',
         };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.deletePressureClass$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.deletePressureClassFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.deletePressureClass$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.deletePressureClass$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.deletePressureClassFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
@@ -1075,15 +1070,16 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'editPressureClass').mockReturnValue(of(pressureClass));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.editPressureClass$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass }),
-          })
-        );
-        expect(hvacStandardsEffects.editPressureClass$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        expect(hvacStandardsEffects.editPressureClass$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.editPressureClass$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass }),
+            })
+          );
+          expect(serviceSpy).toHaveBeenCalled();
+        });
       });
 
       it('should return editPressureClassFailure with the error message on failure', () => {
@@ -1094,20 +1090,18 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'editPressureClass').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = {
           message: 'en.en.hvacStandards.standards.pressureClass.editPressureClassError',
           error: 'error!',
         };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.editPressureClass$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.editPressureClassFailure({ payload: expectedError }),
-          })
-        );
 
         expect(hvacStandardsEffects.editPressureClass$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.editPressureClass$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.editPressureClassFailure({ payload: expectedError }),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
@@ -1125,8 +1119,11 @@ describe('HvacStandardsEffects', () => {
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-        expect(hvacStandardsEffects.deleteDimension$).toBeObservable(hot('a', { a: hvacStandardsActions.deleteDimensionSuccess({ dimensionId }) }));
-        expect(hvacStandardsEffects.deleteDimension$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+
+        expect(hvacStandardsEffects.deleteDimension$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.deleteDimension$).toBeObservable(hot('a', { a: hvacStandardsActions.deleteDimensionSuccess({ dimensionId }) }));
+          expect(serviceSpy).toHaveBeenCalled()
+        });
       });
 
       it('should return deleteDimensionFailure with the error message on failure', () => {
@@ -1142,13 +1139,13 @@ describe('HvacStandardsEffects', () => {
         const expectedError = { message: 'en.en.hvacStandards.dimensions.deleteDimensionError', error: 'error!' };
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.deleteDimension$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.deleteDimensionFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.deleteDimension$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.deleteDimension$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.deleteDimensionFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
@@ -1175,15 +1172,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'createDimension').mockReturnValue(of('dimensionId1'));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-
-        expect(hvacStandardsEffects.createDimension$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.createDimensionSuccess({ payload: dimension }),
-          })
-        );
-        expect(hvacStandardsEffects.createDimension$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+    
+        expect(hvacStandardsEffects.createDimension$).toSatisfyOnFlush(() => { 
+          expect(hvacStandardsEffects.createDimension$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.createDimensionSuccess({ payload: dimension }),
+            })
+          );
+          expect(serviceSpy).toHaveBeenCalled() });
       });
 
       it('should return createDimensionFailure with the error message on failure', () => {
@@ -1194,20 +1191,19 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'createDimension').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = {
           message: 'en.en.hvacStandards.dimensions.createDimensionError',
           error: 'error!',
         };
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.createDimension$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.createDimensionFailure({ payload: expectedError }),
-          })
-        );
 
         expect(hvacStandardsEffects.createDimension$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.createDimension$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.createDimensionFailure({ payload: expectedError }),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
@@ -1226,15 +1222,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllGauges').mockReturnValue(of(gauges));
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-
-        expect(hvacStandardsEffects.setSelectedMaterial$).toBeObservable(
-          hot('a', {
-            a: hvacStandardsActions.loadGaugesSuccess({ gauges }),
-          })
-        );
-        expect(hvacStandardsEffects.setSelectedMaterial$).toSatisfyOnFlush(() => { expect(serviceSpy).toHaveBeenCalled() });
+        
+        expect(hvacStandardsEffects.setSelectedMaterial$).toSatisfyOnFlush(() => { 
+          expect(hvacStandardsEffects.setSelectedMaterial$).toBeObservable(
+            hot('a', {
+              a: hvacStandardsActions.loadGaugesSuccess({ gauges }),
+            })
+          );
+          expect(serviceSpy).toHaveBeenCalled() });
       });
 
       it('should do nothing when an undefined material is set', () => {
@@ -1254,17 +1250,15 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllGauges').mockReturnValue(cold('#', {}, 'error!'));
-
         const expectedError = { message: 'en.en.hvacStandards.materials.loadGaugesError', error: 'error!' };
-
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-        expect(hvacStandardsEffects.setSelectedMaterial$).toBeObservable(
-          hot('(a)', {
-            a: hvacStandardsActions.loadGaugesFailure(),
-          })
-        );
 
         expect(hvacStandardsEffects.setSelectedMaterial$).toSatisfyOnFlush(() => {
+          expect(hvacStandardsEffects.setSelectedMaterial$).toBeObservable(
+            hot('(a)', {
+              a: hvacStandardsActions.loadGaugesFailure(),
+            })
+          );
           expect(serviceSpy).toHaveBeenCalled();
           expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
         });
