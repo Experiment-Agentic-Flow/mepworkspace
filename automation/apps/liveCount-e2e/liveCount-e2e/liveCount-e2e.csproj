@@ -641,6 +641,7 @@
     <Folder Include="Features\Annotations\LinkedArea\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
+    <Folder Include="Features\Annotations\LinkedLength\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
