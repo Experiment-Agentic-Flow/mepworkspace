@@ -10,7 +10,7 @@ export abstract class GraphicalTakeoffToolbar {
   modeTools: CanvasCommand[];
   shortcutTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
-
+  
   readonly unsubscribe$ = new Subject<void>();
 
   constructor(
