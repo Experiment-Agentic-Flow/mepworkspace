@@ -79,7 +79,6 @@ describe('GraphicalTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
-  let primaryDrawingFacade: PrimaryDrawingFacade;
   let router: Router;
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
@@ -90,6 +89,7 @@ describe('GraphicalTakeoffComponent', () => {
   const takeoffQtyClearedSubject = new Subject<void>();
   const routerEventsSubject = new Subject<any>();
   const isCanvasDetachedSubject = new Subject<boolean>();
+  const isCanvasDetachableSubject = new Subject<boolean>();
 
   beforeEach(async () => {
     const navigationFacade = MockService(NavigationFacade);
@@ -135,6 +135,7 @@ describe('GraphicalTakeoffComponent', () => {
       },
       featureDevAutomaticFittingsPreview$: of(false),
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
+      isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
@@ -1693,56 +1694,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.selectedLineItemId).toEqual(linkSnackBarDetailsMock.lineItem.id);
       });
     });
-
-    [
-      { selectedAnnotationGroup: null, canGroupBeLinkedWithEstimating: false },
-      { selectedAnnotationGroup: null, canGroupBeLinkedWithEstimating: true },
-      { selectedAnnotationGroup: { id: 'id1', annotations: [{ id: 'id2' }] }, canGroupBeLinkedWithEstimating: false },
-    ].forEach((testCase) => {
-      it('should NOT call selectObjectsByGroupId if the snackbar is open, theere is no annotation selected or the selected annotation group does not have the same type as the selected line item', () => {
-        const lineItem: EstimateLineItem = <any>{ id: 'id', measureType: ItemMeasureType.Count };
-
-        stateService.selectedAnnotationGroup$ = of(<AnnotationGroup>testCase.selectedAnnotationGroup);
-
-        const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
-        spyOn(annotationObjectInfo, 'canGroupBeLinkedWithEstimating').and.returnValue(
-          testCase.canGroupBeLinkedWithEstimating
-        );
-
-        const isOpen = true;
-        const isAnnotationDetailsPanelVisible = false;
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
-
-        expect(canvasManager.selectObjectsByGroupId).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should call selectObjectsByGroupId if the snackbar is open and the selected annotation group has the same type as the selected line item', () => {
-      const lineItem: EstimateLineItem = <any>{ id: 'id', measureType: ItemMeasureType.Count };
-      const selectedAnnotationGroup = <AnnotationGroup>{
-        id: 'id1',
-        annotations: [{ id: 'id2', groupType: 'pointGroup' }],
-      };
-      stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
-
-      const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
-      spyOn(annotationObjectInfo, 'canGroupBeLinkedWithEstimating').and.returnValue(true);
-
-      const isOpen = true;
-      const isAnnotationDetailsPanelVisible = false;
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
-
-      expect(canvasManager.selectObjectsByGroupId).toHaveBeenCalledOnceWith(selectedAnnotationGroup.id, false);
-    });
-
+    
     [
       {
         lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Count, id: 'lineItemId1' },
@@ -1788,6 +1740,61 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledTimes(1);
         expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith(expectedNextTakeoff);
+      });
+    });
+
+    [
+      {
+        lineItem: <EstimateLineItem>{
+          isAssembly: true,
+          itemDescription: 'description',
+          assemblyType: AssemblyType.Count,
+          id: 'lineItemId1',
+        },
+      },
+      {
+        lineItem: <EstimateLineItem>{
+          itemDescription: 'description',
+          measureType: ItemMeasureType.Count,
+          id: 'lineItemId1',
+        },
+      },
+    ].forEach((testCase) => {
+      it('should call showDrawingSnackbarInSplitWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the count measureType', () => {
+        const manualCountTakeoffExpected: CanvasCommand = {
+          id: 'manualCountTakeoff',
+          type: TOOL_TYPE.annotation,
+          category: TOOL_CATEGORY.annotations,
+          command: COMMAND.drawAnnotation,
+          executeImmediately: true,
+          name: 'manualCountTakeoff',
+          tool: {
+            name: AnnotationGroupType.manualCountTakeoff,
+            isAddition: false,
+            groupId: '',
+            takeoffId: null,
+          },
+          svgIcon: '',
+          enabled: true,
+          active: false,
+          hotkey: KEY_BINDING_ACTION.count,
+        };
+
+        const isOpen = true;
+        const isAnnotationDetailsPanelVisible = false;
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.isCanvasVisible = false;
+        fixture.detectChanges();
+
+        component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible });
+
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledTimes(1);
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledWith(
+          testCase.lineItem.id,
+          testCase.lineItem.itemDescription,
+          manualCountTakeoffExpected
+        );
       });
     });
 
@@ -1840,6 +1847,65 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledTimes(1);
         expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith(expectedNextTakeoff);
+      });
+    });
+
+    [
+      {
+        lineItem: <EstimateLineItem>{
+          isAssembly: true,
+          itemDescription: 'description',
+          assemblyType: AssemblyType.Length,
+        },
+      },
+      {
+        lineItem: <EstimateLineItem>{
+          isAssembly: true,
+          itemDescription: 'description',
+          assemblyType: AssemblyType.LengthAndCount,
+        },
+      },
+      {
+        lineItem: <EstimateLineItem>{ itemDescription: 'description', measureType: ItemMeasureType.Length },
+      },
+    ].forEach((testCase) => {
+      it('should call showDrawingSnackbarInSplitWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the length measureType', () => {
+        const lengthTakeoffExpected: CanvasCommand = {
+          id: 'canvasToolLength',
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          executeImmediately: true,
+          name: '',
+          tool: {
+            name: AnnotationGroupType.lengthTakeoff,
+            isAddition: false,
+            groupId: '',
+            takeoffId: null,
+            hoverCursor: 'default',
+          },
+          svgIcon: '',
+          enabled: true,
+          active: false,
+          hotkey: KEY_BINDING_ACTION.length,
+        };
+
+        const isOpen = true;
+        const isAnnotationDetailsPanelVisible = false;
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.isCanvasVisible = false;
+        fixture.detectChanges();
+
+        component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible });
+
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledTimes(1);
+
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledWith(
+          testCase.lineItem.id,
+          testCase.lineItem.itemDescription,
+          lengthTakeoffExpected
+        );
       });
     });
 
@@ -2765,26 +2831,41 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('isCanvasDetached$', () => {
-    it('should hide canvas', () => {
+    it('should hide canvas if canvas is detachable and is detached', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.isCanvasVisible = true;
       fixture.detectChanges();
 
+      isCanvasDetachableSubject.next(true);
       isCanvasDetachedSubject.next(true);
 
       expect(component.isCanvasVisible).toBe(false);
     });
 
-    it('should restore canvas', () => {
+    it('should restore canvas if canvas is detachable and is NOT detached', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.isCanvasVisible = false;
       fixture.detectChanges();
 
+      isCanvasDetachableSubject.next(true);
       isCanvasDetachedSubject.next(false);
 
       expect(component.isCanvasVisible).toBe(true);
+    });
+
+    [true, false].forEach((isCanvasDetach) => {
+      it('should not change the visibility of canvas if canvas is NOT detachable', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        isCanvasDetachableSubject.next(false);
+        isCanvasDetachedSubject.next(isCanvasDetach);
+
+        expect(component.isCanvasVisible).toBe(true);
+      });
     });
   });
 
