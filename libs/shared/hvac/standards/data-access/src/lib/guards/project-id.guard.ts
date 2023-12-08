@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { ProjectsFacade } from './../../../../../../platform/projects/data-access/src/index';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 

@@ -1,8 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 describe('ProjectIdGuard', () => {
 
-
-
   it('should inject the guard', () => {
     expect(true).toBeTruthy();
   });
