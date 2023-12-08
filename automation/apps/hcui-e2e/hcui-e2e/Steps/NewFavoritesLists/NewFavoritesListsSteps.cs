@@ -18,22 +18,22 @@ namespace hcui_e2e.Steps.NewFavoritesLists
   [Binding]
   public class NewFavoritesListsSteps
   {
-    private static List<NewFavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
-    private NewFavoritesListsHelper _newFavoritesListsHelper;
-    private NewFavoritesListsPage _newFavoritesPage;
-    private string _scenarioRegionIndustry;
-    private Spinners _spinner;
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
-    private List<NewFavoritesDataModel> favoritesListsData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
-    private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
-    private List<EstimateLineItemData> itemList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
-    private string secondFavoriteListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private List<EstimateLineItemData> itemLibraryList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
+    private List<NewFavoritesDataModel> favoritesListsData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private NewFavoritesListsHelper _newFavoritesListsHelper;
+    private NewFavoritesListsPage _newFavoritesPage;
+    private Spinners _spinner;
+    private static List<NewFavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
+    private string _scenarioRegionIndustry;
+    private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private string secondFavoriteListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public NewFavoritesListsSteps(
        CommonHelper commonHelper, NewFavoritesListsPage newFavoritesPage,
@@ -61,18 +61,18 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[0], 0);
     }
 
+    [Then(@"the favorite item is removed")]
+    public void ThenTheFavoriteItemIsRemoved()
+    {
+      Assert.True(_newFavoritesListsHelper.CheckFavoriteItemListIsDeleted(favoritesListsData[3]));
+    }
+
     [Then(@"the favorite list is moved")]
     public void ThenTheFavoriteListIsMoved()
     {
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, secondFavoriteListName, 0));
       _newFavoritesPage.ClickOnChevron();
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 1));
-    }
-
-    [Then(@"the favorite Trade service item is removed")]
-    public void ThenTheFavoriteTradeServiceItemIsRemoved()
-    {
-      Assert.True(_newFavoritesListsHelper.CheckFavoriteItemListIsDeleted(favoritesListsData[3]));
     }
 
     [Then(@"the Length based Item Library item  is displayed in the audit trail")]
@@ -112,6 +112,13 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _newFavoritesListsHelper.CreateFavoritesList(secondFavoriteListName, toastMessageDataList[3]);
       _newFavoritesPage.DragAndDropFavoriteList();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    [When(@"the estimator choose to remove a favorite Item Library item")]
+    public void WhenTheEstimatorChooseToRemoveAFavoriteItemLibraryItem()
+    {
+      _commonHelper.NavigateToAppropriateFavoritesPage(itemLibraryList[3]);
+      _newFavoritesListsHelper.CommonStepsToDeleteAnItem(toastMessageDataList[6]);
     }
 
     [When(@"the estimator choose to remove a favorite Trade service item")]
