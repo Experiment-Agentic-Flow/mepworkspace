@@ -25,8 +25,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       selectedScale$: EMPTY,
     });
     
-    stateService = MockService(StateService, {
-    });
+    stateService = MockService(StateService, { });
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
