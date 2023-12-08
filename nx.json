@@ -28,22 +28,6 @@
   },
   "defaultProject": "hcui",
   "generators": {
-    "@nrwl/react": {
-      "application": {
-        "style": "scss",
-        "linter": "eslint",
-        "bundler": "webpack",
-        "babel": true
-      },
-      "component": {
-        "style": "scss"
-      },
-      "library": {
-        "style": "scss",
-        "linter": "eslint",
-        "unitTestRunner": "jest"
-      }
-    },
     "@schematics/angular:component": {
       "style": "scss"
     },
