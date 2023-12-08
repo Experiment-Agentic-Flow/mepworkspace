@@ -28,6 +28,7 @@ describe('CommonCellTemplatesComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule.forRoot({
+            langs: { en: {} },
             translocoConfig: {
               availableLangs: ['en'],
               defaultLang: 'en',

@@ -4,7 +4,7 @@ import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, SimpleChange } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddressComponent } from './civic-address.component';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CivicAddress } from './model/civic-address.model';
 
@@ -45,13 +45,17 @@ describe('CivicAddress', () => {
       imports: [
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: {missingHandler: {logMissingKey: false }}}
-      ]
+      providers: []
     }).compileComponents();
 
     fixture = TestBed.createComponent(CivicAddressComponent);
