@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
+  DocumentToConvert,
   Drawing,
   DrawingOverlay,
   DrawingsSelection,
@@ -129,8 +130,18 @@ export class DrawingsFacade {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string
   ) {
-    return this.trimbleConversionService.uploadFiles(files, async (fileName, drawingId, connectFileId) => {
-      this.saveDocumentToConvert(fileName, estimateId, drawingId, await connectFileId);
+    return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
+      const resolvedConnectFileId = await connectFileId;
+
+      this.stateService.enableAutomateTakeoff$.pipe(take(1)).subscribe((enableAutomateTakeoff) => {
+        this.saveDocumentToConvert(fileName, {
+          estimateId,
+          connectFileId: resolvedConnectFileId,
+          documentId,
+          runAutoDetection: enableAutomateTakeoff,
+          scaleId: NOT_SET_SCALE_ID,
+        });
+      });
     });
   }
 
@@ -163,8 +174,8 @@ export class DrawingsFacade {
   }
 
   /** Begin conversion via Trimble.Conversion */
-  saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string, connectFileId: string) {
-    this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId, connectFileId));
+  saveDocumentToConvert(fileName: string, documentToSave: DocumentToConvert) {
+    this.store.dispatch(new SaveDocumentToConvert(fileName, documentToSave));
   }
 
   selectDrawing(drawingId: string) {
