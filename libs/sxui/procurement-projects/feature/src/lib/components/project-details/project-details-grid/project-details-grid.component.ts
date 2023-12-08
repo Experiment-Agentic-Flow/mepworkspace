@@ -10,9 +10,15 @@ export class ProjectDetailsGridComponent implements OnInit {
 
   @Input() projectDetails: ProcurementProject;
 
+  showMore: boolean = true;
+
   constructor(
   ) {}
 
   ngOnInit(): void {
+  }
+
+  showMoreClick(): void {
+    this.showMore = !this.showMore;
   }
 }

@@ -1,47 +1,57 @@
 <div id="projectDetailsGridContainer" class="mep-grid mep-grid-compact" *transloco="let t; read: 'procurementProjects'">
 
-  <div class="label-pair fx-layout-row fx-layout-align-none">
-    <div class="fx-flex-46">
-      <div id="projectDetailsGridCreatedOnTitle" class="label-text">{{ t('projectDetails.createdOn') }}</div>
-    </div>
-    <div class="fx-flex-54">
-      <div id="projectDetailsGridCreatedOnValue">{{ projectDetails.createdOn | date: t('dateFormat') }}</div>
-    </div>
-  </div>
+  <ng-container *ngIf="showMore">
+    <mep-show-more (click)="showMoreClick()"></mep-show-more>
+  </ng-container>
 
-  <div class="label-pair fx-layout-row fx-layout-align-none">
-    <div class="fx-flex-46">
-      <div id="projectDetailsGridCreatedByTitle" class="label-text">{{ t('projectDetails.createdBy') }}</div>
-    </div>
-    <div class="fx-flex-54">
-      <div id="projectDetailsGridCreatedByValue">{{ projectDetails.createdBy }}</div>
-    </div>
-  </div>
+  <ng-container *ngIf="!showMore">
 
-  <div class="label-pair fx-layout-row fx-layout-align-none">
-    <div class="fx-flex-46">
-      <div id="projectDetailsGridAccountingIdTitle" class="label-text">{{ t('projectDetails.accountingId') }}</div>
+    <div class="label-pair fx-layout-row fx-layout-align-none">
+      <div class="fx-flex-46">
+        <div id="projectDetailsGridCreatedOnTitle" class="label-text">{{ t('projectDetails.createdOn') }}</div>
+      </div>
+      <div class="fx-flex-54">
+        <div id="projectDetailsGridCreatedOnValue">{{ projectDetails.createdOn | date: t('dateFormat') }}</div>
+      </div>
     </div>
-    <div class="fx-flex-54">
-      <div id="projectDetailsGridAccountingIdValue">{{ projectDetails.procurement?.accountProjectId }}</div>
-    </div>
-  </div>
 
-  <div class="label-pair fx-layout-row fx-layout-align-none">
-    <div class="fx-flex-46">
-      <div id="projectDetailsGridLastModifiedTitle" class="label-text">{{ t('projectDetails.lastModified') }}</div>
+    <div class="label-pair fx-layout-row fx-layout-align-none">
+      <div class="fx-flex-46">
+        <div id="projectDetailsGridCreatedByTitle" class="label-text">{{ t('projectDetails.createdBy') }}</div>
+      </div>
+      <div class="fx-flex-54">
+        <div id="projectDetailsGridCreatedByValue">{{ projectDetails.createdBy }}</div>
+      </div>
     </div>
-    <div class="fx-flex-54">
-      <div id="projectDetailsGridLastModifiedValue">{{ projectDetails.createdOn }}</div>
-    </div>
-  </div>
 
-  <div class="label-pair fx-layout-row fx-layout-align-none">
-    <div class="fx-flex-46">
-      <div id="projectDetailsGridCostCenterTitle" class="label-text">{{ t('projectDetails.costCenter') }}</div>
+    <div class="label-pair fx-layout-row fx-layout-align-none">
+      <div class="fx-flex-46">
+        <div id="projectDetailsGridAccountingIdTitle" class="label-text">{{ t('projectDetails.accountingId') }}</div>
+      </div>
+      <div class="fx-flex-54">
+        <div id="projectDetailsGridAccountingIdValue">{{ projectDetails.procurement?.accountProjectId }}</div>
+      </div>
     </div>
-    <div class="fx-flex-54">
-      <div id="projectDetailsGridCostCenterValue">{{ projectDetails.createdBy }}</div>
+
+    <div class="label-pair fx-layout-row fx-layout-align-none">
+      <div class="fx-flex-46">
+        <div id="projectDetailsGridLastModifiedTitle" class="label-text">{{ t('projectDetails.lastModified') }}</div>
+      </div>
+      <div class="fx-flex-54">
+        <div id="projectDetailsGridLastModifiedValue">{{ projectDetails.createdOn }}</div>
+      </div>
     </div>
-  </div>
+
+    <div class="label-pair fx-layout-row fx-layout-align-none">
+      <div class="fx-flex-46">
+        <div id="projectDetailsGridCostCenterTitle" class="label-text">{{ t('projectDetails.costCenter') }}</div>
+      </div>
+      <div class="fx-flex-54">
+        <div id="projectDetailsGridCostCenterValue">{{ projectDetails.createdBy }}</div>
+      </div>
+    </div>
+
+    <mep-show-more [showMore]="false" (click)="showMoreClick()"></mep-show-more>
+
+  </ng-container>
 </div>
