@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { DistributorStockCellTemplateComponent } from './distributor-stock-cell-template.component';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('DistributorStockPriceCellTemplateComponent', () => {
@@ -29,14 +29,17 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
     waitForAsync(() => {
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule,
-          TranslocoLocaleModule,],
-        declarations: [DistributorStockCellTemplateComponent],
-        providers: [
-          {
-            provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }
-          },
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule,
         ],
+        declarations: [DistributorStockCellTemplateComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);

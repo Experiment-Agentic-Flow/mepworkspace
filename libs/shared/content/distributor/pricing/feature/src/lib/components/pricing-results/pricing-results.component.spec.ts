@@ -7,8 +7,8 @@ import {
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of, EMPTY, Subject, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -139,7 +139,13 @@ describe('PriceResultsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         RouterTestingModule.withRoutes(routes),
         MockModule(DxTooltipModule),
@@ -151,12 +157,12 @@ describe('PriceResultsComponent', () => {
         MockComponent(MepToolbarComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
         { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });
@@ -390,8 +396,8 @@ describe('PriceResultsComponent', () => {
           dialogHeight: defaultDialogOptions.dialogHeight,
           dialogMinHeight: defaultDialogOptions.dialogMinHeight,
           dialogWidth: '400px',
-          title: `en.distributorPricing.priceResultsPage.noDistributorPricingFound`,
-          primaryButtonText: `en.distributorPricing.priceResultsPage.ok`,
+          title: `distributorPricing.priceResultsPage.noDistributorPricingFound`,
+          primaryButtonText: `distributorPricing.priceResultsPage.ok`,
         } as MEPDialogOptions);
       });
     });

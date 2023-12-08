@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -33,17 +33,21 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         ContentListItemsGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
       ],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         {
           provide: ContentListGridFacade,
           useFactory: () => contentListGridFacade,
@@ -343,9 +347,9 @@ describe('ContentListItemsGridComponent', () => {
         expect(confirmationDialogSpy).toHaveBeenCalled();
         expect(mepDialogService.customDialog).toHaveBeenCalledWith(
           jasmine.objectContaining({
-            title: `en.${featureScopeName}.contentListsGrid.deleteItemDialogTitle`,
-            message: `en.${featureScopeName}.contentListsGrid.deleteItemDialogDescription`,
-            primaryButtonText: `en.${featureScopeName}.contentListsGrid.deleteItemDialogConfirmButton`,
+            title: `${featureScopeName}.contentListsGrid.deleteItemDialogTitle`,
+            message: `${featureScopeName}.contentListsGrid.deleteItemDialogDescription`,
+            primaryButtonText: `${featureScopeName}.contentListsGrid.deleteItemDialogConfirmButton`,
           } as MEPDialogOptions)
         );
       });

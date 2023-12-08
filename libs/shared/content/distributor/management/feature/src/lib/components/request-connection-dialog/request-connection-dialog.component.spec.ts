@@ -3,7 +3,7 @@ import { EMPTY, of, throwError } from 'rxjs';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
@@ -32,9 +32,17 @@ describe('RequestConnectionDialogComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RequestConnectionDialogComponent, MockDirective(SpinnerDirective)],
-      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -201,7 +209,7 @@ describe('RequestConnectionDialogComponent', () => {
       const accountNumberLabel = fixture.debugElement.query(By.css('#accountNumberLabel'));
       expect(accountNumberLabel).toBeDefined();
       expect(accountNumberLabel.nativeElement.innerText).toEqual(
-        'en.distributorManagement.requestDistributorConnectionDialog.accountNumber'
+        'distributorManagement.requestDistributorConnectionDialog.accountNumber'
       );
 
       const accountNumberInput = fixture.debugElement.query(By.css('#accountNumberInput'));
@@ -225,7 +233,7 @@ describe('RequestConnectionDialogComponent', () => {
 
       const noActiveAccountMessage = fixture.debugElement.query(By.css('#noActiveAccountMessage'));
       expect(noActiveAccountMessage.nativeElement.innerText).toEqual(
-        'en.distributorManagement.requestDistributorConnectionDialog.noActiveAccountMessage'
+        'distributorManagement.requestDistributorConnectionDialog.noActiveAccountMessage'
       );
     });
   });
