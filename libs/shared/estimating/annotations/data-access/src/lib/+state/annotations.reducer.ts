@@ -10,7 +10,11 @@ import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
-import { AnnotationBroadcastActionsUnion, broadcastDeleteTakeoffSuccess, broadcastLinkAnnotationSuccess } from './annotations-broadcast.actions';
+import {
+  AnnotationBroadcastActionsUnion,
+  broadcastDeleteTakeoffSuccess,
+  broadcastLinkAnnotationSuccess,
+} from './annotations-broadcast.actions';
 import {
   AnnotationActionsUnion,
   annotationsError,
@@ -66,7 +70,6 @@ import {
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
 } from './annotations.actions';
-
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -715,8 +718,8 @@ export function annotationsReducer(
       break;
     }
 
-    case broadcastLinkAnnotationSuccess.type:
-    case linkAnnotationSuccess.type: {
+    case linkAnnotationSuccess.type:
+    case broadcastLinkAnnotationSuccess.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId

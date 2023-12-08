@@ -46,12 +46,13 @@ export class AnnotationsBroadcastEffects {
     { dispatch: false }
   );
 
-
   linkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(AnnotationActions.linkAnnotationSuccess),
-        tap((action) => {
+        withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+        filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+        tap(([action, _]) => {
           const bcAction = AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
             action.estimateLineItemId,
             action.annotationGroupId,
@@ -68,7 +69,9 @@ export class AnnotationsBroadcastEffects {
       this.actions$.pipe(
         ofType(AnnotationBroadcastActions.broadcastLinkAnnotationSuccess),
         tap(() => {
-          this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink'));                                                                     
+          this.toastService.success(
+            this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
+          );
         })
       ),
     { dispatch: false }
