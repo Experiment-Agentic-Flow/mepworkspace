@@ -30,29 +30,29 @@
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <div id="projectIdTitle" class="label-text">{{ t('projectDetails.projectIdTitle') }}</div>
-          <div id="projectIdValue" >{{ projectDetails.id }}</div>
+          <div id="projectIdValue" class="project-details-value">{{ projectDetails.id }}</div>
         </div>
         <div class="fx-flex-54">
           <div id="modifiedByTitle" class="label-text">{{ t('projectDetails.modifiedBy') }}</div>
-          <div id="modifiedByValue" >{{ projectDetails.createdBy }}</div>
+          <div id="modifiedByValue" class="project-details-value">{{ projectDetails.createdBy }}</div>
         </div>
       </div>
 
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-100">
           <div id="projectDescriptionTitle" class="label-text">{{ t('projectDetails.projectDescription') }}</div>
-          <div id="projectDescriptionValue" >{{ projectDetails.description }}</div>
+          <div id="projectDescriptionValue" class="project-details-value">{{ projectDetails.description }}</div>
         </div>
       </div>
 
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <div id="startDateTitle" class="label-text">{{ t('projectDetails.startDate') }}</div>
-          <div id="startDateValue" >{{ projectDetails.startDate | date: t('dateFormat') }}</div>
+          <div id="startDateValue" class="project-details-value">{{ projectDetails.startDate | date: t('dateFormat') }}</div>
         </div>
         <div class="fx-flex-54">
           <div id="completionDateTitle" class="label-text">{{ t('projectDetails.completionDate') }}</div>
-          <div id="completionDateValue">{{ projectDetails.completionDate | date: t('dateFormat') }}</div>
+          <div id="completionDateValue" class="project-details-value">{{ projectDetails.completionDate | date: t('dateFormat') }}</div>
         </div>
       </div>
 
