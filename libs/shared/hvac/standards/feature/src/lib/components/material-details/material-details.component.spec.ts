@@ -1,6 +1,6 @@
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MaterialDetailsComponent } from './material-details.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -85,7 +85,6 @@ describe('MaterialDetailsComponent', () => {
             provide: UnitConversionService,
             useFactory: () => unitConversionServiceStub,
           },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AdditionalProjectFieldsComponent } from './additional-project-fields.component';
 import { AdditionalProjectFieldsService } from '../../../services/additional-project-fields.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 describe('AdditionalProjectFieldsComponent', () => {
@@ -11,7 +11,15 @@ describe('AdditionalProjectFieldsComponent', () => {
   beforeEach(async () => {
     const formBuilder:FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
-    imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule, AdditionalProjectFieldsComponent],
+      imports: [TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+          defaultLang: 'en',
+        }
+      }), 
+      ReactiveFormsModule, FormsModule, AdditionalProjectFieldsComponent
+    ],
     providers: [
         {
             provide: AdditionalProjectFieldsService,
@@ -27,7 +35,6 @@ describe('AdditionalProjectFieldsComponent', () => {
                 },
             }),
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
     ],
 }).compileComponents();
   });

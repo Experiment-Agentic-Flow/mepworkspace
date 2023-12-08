@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { UnderConstructionComponent } from './under-construction.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -9,12 +9,17 @@ describe('UnderConstructionComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-    providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-    ],
-    imports: [TranslocoTestingModule, TranslocoLocaleModule, UnderConstructionComponent]
-})
-    .compileComponents();
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        TranslocoLocaleModule, UnderConstructionComponent
+      ]
+    }).compileComponents();
   }));
 
   function initComponent() {
