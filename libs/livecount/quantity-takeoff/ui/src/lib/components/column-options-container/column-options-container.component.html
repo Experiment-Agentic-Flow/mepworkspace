@@ -7,7 +7,12 @@
           <h4 id="hiddenSectionHeader">{{ t('hiddenSectionHeader') }}</h4>
           <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
             <div class="column-options-rows-section" *ngFor="let column of hiddenColumnsList">
-              <mep-column-options-row [column]="column"></mep-column-options-row>
+              <mep-column-options-row
+                [id]="hiddenColumnRow"
+                [column]="column.caption"
+                [imageSrc]="'assets/images/plus-icon.svg'"
+                (onItemButtonClick)="addColumnNameToVisibleList($event)"
+              ></mep-column-options-row>
             </div>
           </dx-scroll-view>
         </div>
@@ -17,7 +22,12 @@
           <h4 id="visibleSectionHeader">{{ t('visibleSectionHeader') }}</h4>
           <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
             <div class="column-options-rows-section" *ngFor="let column of visibleColumnsList">
-              <mep-column-options-row [column]="column"></mep-column-options-row>
+              <mep-column-options-row
+                [id]="visibleColumnRow"
+                [column]="column.caption"
+                [imageSrc]="'assets/images/minus-icon.svg'"
+                (onItemButtonClick)="addColumnNameToHiddenList($event)"
+              ></mep-column-options-row>
             </div>
           </dx-scroll-view>
         </div>
@@ -33,7 +43,7 @@
     >
       {{ t('cancel') }}
     </button>
-    <button id="submitButton" type="submit" class="theme-button-primary submit-button">
+    <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="onApplyChanges()">
       {{ t('applyChanges') }}
     </button>
   </div>
