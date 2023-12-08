@@ -45,17 +45,6 @@ module.exports = {
         includeFailureMsg: true,
         includeSuiteFailure: true
       }
-    ],
-    [
-      'jest-junit',
-      {
-        suiteName: 'jest tests',
-        outputDirectory: '<rootDir>../../testreports/hvac-standards-data-access',
-        outputName: 'hvac-standards-data-access.xml',
-        uniqueOutputName: 'false',
-        classNameTemplate: '{classname}-{title}',
-        titleTemplate: '{classname}-{title}'
-      }
     ]
   ]
 };
