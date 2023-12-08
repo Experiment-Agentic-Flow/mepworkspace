@@ -7,7 +7,7 @@ using TechTalk.SpecFlow;
 using vnui_e2e.TestData.TakeoffManagerGridColumns;
 using Xunit;
 
-namespace liveCount_e2e.Steps.QuantityTakeoff.TakeoffManagerViews
+namespace liveCount_e2e.Steps.TakeoffManager.TakeoffManagerViews
 {
   [Binding]
   public class HideOrShowColumnStepDefinitions

@@ -11,32 +11,32 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
-namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
+namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
 {
   [Binding]
-  public class AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions
+  public class ManualTakeoffWithHardcodedQuantitiesStepDefinitions
   {
     private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
     private LC_AssertHelper _assertHelper;
     private CanvasSetupHelper _canvasSetupHelper;
-    private QuantityTakeoffHelper _quantityTakeoffHelper;
+    private TakeoffManagerHelper _takeoffManagerHelper;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private TakeoffItemDto _windowBasedTakeoffItemDataJson;
     private ItemTypeQuantitiesMapping itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/ItemTypeQuantitiesMapping.json"));
 
-    public AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions(
+    public ManualTakeoffWithHardcodedQuantitiesStepDefinitions(
       TakeoffManagerTablePage takeoffManagerTablePage,
       AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
       LC_AssertHelper assertHelper,
       CanvasSetupHelper canvasSetupHelper,
-      QuantityTakeoffHelper quantityTakeoffHelper)
+      TakeoffManagerHelper takeoffManagerHelper)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
       _assertHelper = assertHelper;
       _canvasSetupHelper = canvasSetupHelper;
-      _quantityTakeoffHelper = quantityTakeoffHelper;
-      _windowBasedTakeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/AddTakeoffItem/AddTakeoffItemWithManuallyEnteredQuantityValues/NewTakeoffItemData.json"));
+      _takeoffManagerHelper = takeoffManagerHelper;
+      _windowBasedTakeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithHardcodedQuantities/TakeoffItemData.json"));
     }
 
     [Given(@"created a new job, uploaded the drawing and the scale has been set")]
@@ -53,19 +53,19 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
 
       // Select the Quantity Takeoff link from the left hand navigation panel
-      _quantityTakeoffHelper.ClickQuantityTakeoffLink();
+      _takeoffManagerHelper.ClickQuantityTakeoffLink();
 
       // Add a new takeoff item with manually entered quantity values
       if (_windowBasedTakeoffItemDataJson != null)
       {
-        _quantityTakeoffHelper.AddTakeoffItemWithManualQuantities(_windowBasedTakeoffItemDataJson);
+        _takeoffManagerHelper.AddTakeoffItemWithManualQuantities(_windowBasedTakeoffItemDataJson);
       }
     }
 
     [Given(@"the estimator navigated to the Quantity Takeoff page")]
     public void GivenTheEstimatorNavigatedToTheQuantityTakeoffPage()
     {
-      _quantityTakeoffHelper.ClickQuantityTakeoffLink();
+      _takeoffManagerHelper.ClickQuantityTakeoffLink();
     }
 
     [Then(@"the Takeoff Item should be added to the Takeoff Manager Table")]
