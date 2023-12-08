@@ -1,7 +1,7 @@
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { EMPTY, of, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -67,15 +67,22 @@ describe('DistributorsSelectComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
+        ],
         declarations: [
           DistributorsSelectComponent,
           MockComponent(MEPGridComponent),
           MockDirective(SpinnerDirective),
         ],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: DistributorManagementConfig, useFactory: () => config },
+            { provide: DistributorManagementConfig, useFactory: () => config },
           { provide: DistributorsSelectGridConfig, useFactory: () => gridConfigStub },
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade }
         ],

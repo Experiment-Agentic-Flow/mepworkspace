@@ -6,7 +6,7 @@ import {
   SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -32,10 +32,17 @@ describe('ActionPanelComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [ActionPanelComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SearchFacade, useValue: searchFacadeStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },

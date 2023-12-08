@@ -6,7 +6,7 @@ import { EMPTY, Subject, of } from "rxjs";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { DevExtremeModule } from "devextreme-angular";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { SpinnerDirective } from "@hcworkspace/shared/user-interface/mep-spinner";
 import { UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
@@ -34,12 +34,17 @@ describe('EditRelationshipDialog', () => {
         DevExtremeModule,
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [MockDirective(SpinnerDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorManagementFacade, useFactory: () => distributorFacade },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],

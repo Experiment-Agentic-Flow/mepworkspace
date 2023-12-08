@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -108,11 +108,18 @@ describe('DistributorsGridComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
+        ],
         declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent), MockComponent(EditRelationshipComponent), MockDirective(SpinnerDirective)],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
+            { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
           { provide: Router, useFactory: () => routerStub },
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
