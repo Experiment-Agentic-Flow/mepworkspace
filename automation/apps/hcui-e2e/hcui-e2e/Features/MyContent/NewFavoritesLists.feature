@@ -1,4 +1,4 @@
-#@ignore
+@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
@@ -105,10 +105,19 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-Scenario: Remove a Trade service Item list
- Given the estimator for <regionIndustry> has logged in
- When the estimator choose to remove a favorite Trade service item
- Then the favorite Trade service item is removed
+Scenario: Remove a Favorite Trade service Item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator choose to remove a favorite Trade service item
+  Then the favorite item is removed
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Remove a Favorite Item Library Item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator choose to remove a favorite Item Library item
+  Then the favorite item is removed
 
 Examples:
   | regionIndustry |
