@@ -1,6 +1,6 @@
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
 
@@ -44,9 +44,9 @@ export abstract class GraphicalTakeoffToolbar {
       });
     });
 
-    combineLatest([this.activeCanvasService.drawingCompareMode$])
+    this.activeCanvasService.drawingCompareMode$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([value]) => {
+      .subscribe((value) => {
         this.drawingTools.forEach((tool) => {
           if (tool.command === COMMAND.drawingCompare) {
             tool.state = value;

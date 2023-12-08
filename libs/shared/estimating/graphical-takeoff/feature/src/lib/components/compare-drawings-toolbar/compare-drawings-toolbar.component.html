@@ -39,9 +39,8 @@
     <button
       id="manualAlignButton"
       *ngIf="!isInManualAlignMode"
-      class="theme-button-primary "
+      class="theme-button-primary tertiary-color"
       (click)="beginManualAlignment()"
-      [ngClass]="'tertiary-color'"
       [disabled]="!isAutoAlignComplete$ | async"
     >
       <span *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</span>
