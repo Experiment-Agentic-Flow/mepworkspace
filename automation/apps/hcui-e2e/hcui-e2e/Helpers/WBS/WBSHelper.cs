@@ -36,9 +36,11 @@ namespace hcui_e2e.Helpers.WBS
       _wbsComboAndSliderPage.ClickWbsDropDownList();
       _wbsComboAndSliderPage.ClickManageWbsButton();
       var count = _wbsComboAndSliderPage.ReturnCountOfWbsName();
-      for (int i = count - 1; i >= 0; i--) {
+      for (int i = count - 1; i >= 0; i--)
+      {
         _wbsComboAndSliderPage.ClickWbsName(i);
         _wbsComboAndSliderPage.ClickDeleteWbsIcon();
+        _spinner.WaitForWhiteBlueSpinnerToBeVisible();
         _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       }
       _wbsComboAndSliderPage.CloseManageWbsPanel();
