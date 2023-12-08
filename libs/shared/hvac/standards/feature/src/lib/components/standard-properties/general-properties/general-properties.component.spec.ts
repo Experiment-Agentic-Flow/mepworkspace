@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { GeneralPropertiesComponent } from './general-properties.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -32,10 +32,18 @@ describe('GeneralPropertiesComponent', () => {
 
       TestBed.configureTestingModule({
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }), 
+          TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub
+        ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
     })

@@ -32,7 +32,7 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Guid } from 'guid-typescript';
 import { HvacStandardsFacade } from './hvac-standards.facade';
@@ -80,7 +80,13 @@ describe('HvacStandardsEffects', () => {
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         RouterTestingModule.withRoutes(routes),
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
       ],
       providers: [
@@ -89,7 +95,6 @@ describe('HvacStandardsEffects', () => {
         { provide: HvacStandardsConfig, useValue: {} },
         { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: MepToastService, useFactory: () => toastService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });
@@ -152,7 +157,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'createStandard').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.createStandardError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.createStandardError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.createStandard$).toBeObservable(
@@ -195,7 +200,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'editMaterial').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.materials.editMaterialError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.materials.editMaterialError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.editMaterial$).toBeObservable(
@@ -243,7 +248,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'editDimension').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.dimensions.editDimensionError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.dimensions.editDimensionError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.editDimension$).toBeObservable(
@@ -291,7 +296,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.materials.editGaugeError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.materials.editGaugeError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.editGauge$).toBeObservable(
@@ -334,7 +339,7 @@ describe('HvacStandardsEffects', () => {
       const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
-        message: 'en.en.hvacStandards.standards.pressureClass.createPressureClassError',
+        message: 'hvacStandards.standards.pressureClass.createPressureClassError',
         error: 'error!',
       };
 
@@ -388,7 +393,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'editStandard').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.editStandardError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.editStandardError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.editStandard$).toBeObservable(
@@ -455,7 +460,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllShops').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.shops.getShopsError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.shops.getShopsError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.initializeShop$).toBeObservable(
@@ -499,7 +504,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.shops.createShopError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.shops.createShopError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.createShop$).toBeObservable(
@@ -545,7 +550,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllMaterials').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.materials.loadMaterialsError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.materials.loadMaterialsError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.loadMaterials$).toBeObservable(
@@ -592,7 +597,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllDimensions').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.dimensions.loadDimensionsError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.dimensions.loadDimensionsError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.loadDimensions$).toBeObservable(
@@ -659,7 +664,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.loadStandardsError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.loadStandards$).toBeObservable(
@@ -726,7 +731,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllProjectStandards').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.loadStandardsError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.loadStandards$).toBeObservable(
@@ -865,7 +870,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandardsRequests }) });
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'importShopStandards').and.returnValue(cold('#', {}, 'error!'));
-      const expectedError = { message: 'en.en.hvacStandards.standards.importStandardsError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.importStandardsError', error: 'error!' };
       const facade = TestBed.inject(HvacStandardsFacade);
       facade.standards$ = of([]);
 
@@ -912,7 +917,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllPressureClasses').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.loadStandardError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.loadPressureClasses$).toBeObservable(
@@ -955,7 +960,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'deleteStandard').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.deleteStandardError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.deleteStandardError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
@@ -996,7 +1001,7 @@ describe('HvacStandardsEffects', () => {
       const serviceSpy = spyOn(shopDcsService, 'deletePressureClass').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
-        message: 'en.en.hvacStandards.standards.pressureClass.deletePressureClassError',
+        message: 'hvacStandards.standards.pressureClass.deletePressureClassError',
         error: 'error!',
       };
 
@@ -1042,7 +1047,7 @@ describe('HvacStandardsEffects', () => {
       const serviceSpy = spyOn(shopDcsService, 'editPressureClass').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
-        message: 'en.en.hvacStandards.standards.pressureClass.editPressureClassError',
+        message: 'hvacStandards.standards.pressureClass.editPressureClassError',
         error: 'error!',
       };
 
@@ -1082,7 +1087,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'deleteDimension').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.dimensions.deleteDimensionError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.dimensions.deleteDimensionError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.deleteDimension$).toBeObservable(
@@ -1135,7 +1140,7 @@ describe('HvacStandardsEffects', () => {
       const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = {
-        message: 'en.en.hvacStandards.dimensions.createDimensionError',
+        message: 'hvacStandards.dimensions.createDimensionError',
         error: 'error!',
       };
 
@@ -1191,7 +1196,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.materials.loadGaugesError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.materials.loadGaugesError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.setSelectedMaterial$).toBeObservable(
