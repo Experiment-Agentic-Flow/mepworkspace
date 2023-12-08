@@ -15,7 +15,6 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 export class SplitPrimaryDrawingButtonComponent {
   isPrimaryDrawingDetachable$ = this.stateService.isPrimaryDrawingDetachable$;
   isPrimaryDrawingDetached: boolean;
-  activeDrawingId: string;
 
   constructor(
     public stateService: PrimaryDrawingStateService,
@@ -25,29 +24,17 @@ export class SplitPrimaryDrawingButtonComponent {
     this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
       this.isPrimaryDrawingDetached = isDetached;
     });
-    this.stateService.activeDrawingId$.pipe(takeUntilDestroyed()).subscribe((activeDrawingId) => {
-      this.activeDrawingId = activeDrawingId;
-    });
   }
 
   splitPrimaryDrawingWindow() {
     if (this.isPrimaryDrawingDetached) {
       return;
     }
-    if (!this.activeDrawingId) {
-      return;
-    }
-    const url = this.router.serializeUrl(
-      this.router.createUrlTree(['primary-drawing'], {
-        queryParams: {
-          activeDrawingId: this.activeDrawingId,
-        },
-      })
-    );
+    const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
 
     window.name = PRIMARY_APPLICATION_WINDOW_NAME;
     const primaryDrawingWindow = window.open(url, '_blank');
-    primaryDrawingWindow['stateOptions'] = { activeDrawingId: this.activeDrawingId, isPrimaryDrawingDetached: true };
+    primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true };
 
     this.primaryDrawingFacade.splitPrimaryDrawing();
   }
