@@ -20,14 +20,13 @@ public class QuoteSteps
   private ProjectFields _projectFields;
   private static List<ProjectFields> _projectFieldsDataAll;
   private ProjectHelper _projectHelper;
-  private QuotesAssertHelper _quotesAssertHelper;
   private QuoteDetailPage _quoteDetailPage;
   private QuotesFields _quotesFields;
   private static List<QuotesFields> _quotesFieldsDataAll;
   private ScenarioContext _scenarioContext;
   private WebDriverManager _webDriverManager;
 
-  public QuoteSteps(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, ProjectHelper projectHelper,QuotesAssertHelper quotesAssertHelper,
+  public QuoteSteps(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, ProjectHelper projectHelper,
     QuoteDetailPage quoteDetailPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
   {
     _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
@@ -36,7 +35,6 @@ public class QuoteSteps
     _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
     _projectFields = _projectFieldsDataAll[0];
     _projectHelper = projectHelper;
-    _quotesAssertHelper = quotesAssertHelper;
     _quoteDetailPage = quoteDetailPage;
     _quotesFieldsDataAll = JsonConvert.DeserializeObject<List<QuotesFields>>(File.ReadAllText(@"TestData/QuotesData/QuotesData.json"));
     _quotesFields = _quotesFieldsDataAll[0];
@@ -47,7 +45,7 @@ public class QuoteSteps
   [Then(@"the quote is created")]
   public void ThenTheQuoteIsCreated()
   {
-    _quotesAssertHelper.AssertQuoteDetailPage(_quotesFields);
+    _quoteDetailPage.AssertQuoteDetailPage(_quotesFields);
   }
 
   [When(@"the user creates a quote")]
