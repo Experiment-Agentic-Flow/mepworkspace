@@ -2,7 +2,14 @@
   {
     "BOMName" : "Create Quote",
     "OrderDetailsHeader" : "Quote Details",
-    "ProjectName" : "Create Quote Project"
+    "ProjectName" : "Create Quote Project",
+    "OrderItemsTitle" : "Items in Quote",
+    "DescriptionHeader" : "Description",
+    "SizeHeader" : "Size",
+    "CostCodeHeader" : "Cost Code",
+    "PriceHeader" : "Price ($)",
+    "QuantityHeader" : "Quantity",
+    "TotalQuantityHeader" : "Total Quantity"
   }
 ]
 
