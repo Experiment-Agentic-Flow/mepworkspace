@@ -19,4 +19,14 @@ public class QuotesFields
   public string QuantityHeader { get; set; }
 
   public string TotalQuantityHeader { get; set; }
+
+  public string ComponentName { get; set; }
+
+  public string Size { get; set; }
+
+  public string CostCode { get; set; }
+
+  public string Price { get; set; }
+
+  public string Quantity { get; set; }
 }

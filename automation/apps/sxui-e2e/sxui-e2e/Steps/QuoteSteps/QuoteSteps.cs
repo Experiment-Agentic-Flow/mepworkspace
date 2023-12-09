@@ -6,7 +6,6 @@ using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
-using sxui_e2e.TestData.QuotesData;
 using TechTalk.SpecFlow;
 
 namespace sxui_e2e.Steps.QuoteSteps;
@@ -21,8 +20,6 @@ public class QuoteSteps
   private static List<ProjectFields> _projectFieldsDataAll;
   private ProjectHelper _projectHelper;
   private QuoteDetailPage _quoteDetailPage;
-  private QuotesFields _quotesFields;
-  private static List<QuotesFields> _quotesFieldsDataAll;
   private ScenarioContext _scenarioContext;
   private WebDriverManager _webDriverManager;
 
@@ -36,8 +33,6 @@ public class QuoteSteps
     _projectFields = _projectFieldsDataAll[0];
     _projectHelper = projectHelper;
     _quoteDetailPage = quoteDetailPage;
-    _quotesFieldsDataAll = JsonConvert.DeserializeObject<List<QuotesFields>>(File.ReadAllText(@"TestData/QuotesData/QuotesData.json"));
-    _quotesFields = _quotesFieldsDataAll[0];
     _scenarioContext = scenarioContext;
     _webDriverManager = webDriverManager;
   }
@@ -45,7 +40,7 @@ public class QuoteSteps
   [Then(@"the quote is created")]
   public void ThenTheQuoteIsCreated()
   {
-    _quoteDetailPage.AssertQuoteDetailPage(_quotesFields);
+    _quoteDetailPage.AssertQuoteDetailPage();
   }
 
   [When(@"the user creates a quote")]
@@ -54,7 +49,7 @@ public class QuoteSteps
     CreateQuote(_scenarioContext.ScenarioInfo.Title + " Project");
   }
 
-  private void CreateQuote(string projectName, string type = "manual")
+  private void CreateQuote(string projectName)
   {
     _webDriverManager.WebDriver.Manage().Window.Maximize();
     _projectHelper.CreateProject(projectName, _projectFields);
