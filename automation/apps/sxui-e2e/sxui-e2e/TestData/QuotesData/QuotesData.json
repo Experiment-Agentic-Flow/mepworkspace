@@ -9,7 +9,8 @@
     "CostCodeHeader" : "Cost Code",
     "PriceHeader" : "Price ($)",
     "QuantityHeader" : "Quantity",
-    "TotalQuantityHeader" : "Total Quantity"
+    "TotalQuantityHeader" : "Total Quantity",
+    "TotalQuantityValue" : "2,852.00"
   },
   {
     "ComponentName" : "Self-Tapping Screw Wafer Head Phillips up to 12 Gauge",

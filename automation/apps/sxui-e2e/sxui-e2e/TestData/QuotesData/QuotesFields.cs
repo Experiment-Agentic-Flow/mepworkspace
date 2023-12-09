@@ -20,6 +20,8 @@ public class QuotesFields
 
   public string TotalQuantityHeader { get; set; }
 
+  public string TotalQuantityValue { get; set; }
+
   public string ComponentName { get; set; }
 
   public string Size { get; set; }

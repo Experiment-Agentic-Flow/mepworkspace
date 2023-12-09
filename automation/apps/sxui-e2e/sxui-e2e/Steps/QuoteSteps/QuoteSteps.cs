@@ -7,21 +7,22 @@ using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using TechTalk.SpecFlow;
+// ReSharper disable IdentifierTypo
+// ReSharper disable InconsistentNaming
 
 namespace sxui_e2e.Steps.QuoteSteps;
 
 [Binding]
 public class QuoteSteps
 {
-  private BOMCreation _bOMCreation;
-  private BOMDetailPage _bOMDetailPage;
-  private BOMHelper _bOMHelper;
-  private ProjectFields _projectFields;
-  private static List<ProjectFields> _projectFieldsDataAll;
-  private ProjectHelper _projectHelper;
-  private QuoteDetailPage _quoteDetailPage;
-  private ScenarioContext _scenarioContext;
-  private WebDriverManager _webDriverManager;
+  private readonly BOMCreation _bOMCreation;
+  private readonly BOMDetailPage _bOMDetailPage;
+  private readonly BOMHelper _bOMHelper;
+  private readonly ProjectFields _projectFields;
+  private readonly ProjectHelper _projectHelper;
+  private readonly QuoteDetailPage _quoteDetailPage;
+  private readonly ScenarioContext _scenarioContext;
+  private readonly WebDriverManager _webDriverManager;
 
   public QuoteSteps(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, ProjectHelper projectHelper,
     QuoteDetailPage quoteDetailPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
@@ -29,8 +30,8 @@ public class QuoteSteps
     _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
     _bOMDetailPage = bOMDetailPage;
     _bOMHelper = bOMHelper;
-    _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
-    _projectFields = _projectFieldsDataAll[0];
+    var projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+    _projectFields = projectFieldsDataAll[0];
     _projectHelper = projectHelper;
     _quoteDetailPage = quoteDetailPage;
     _scenarioContext = scenarioContext;
