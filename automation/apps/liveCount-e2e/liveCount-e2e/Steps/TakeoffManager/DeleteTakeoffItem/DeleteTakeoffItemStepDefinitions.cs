@@ -17,7 +17,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
-    private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/AnnotationSelectionCoordinates.json"));
+    private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/TakeoffManager/AnnotationSelectionCoordinates.json"));
 
     public DeleteTakeoffItemStepDefinitions(
       TakeoffManagerTablePage takeoffManagerTablePage,
