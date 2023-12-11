@@ -2,7 +2,7 @@ import { createAction, props, union } from '@ngrx/store';
 
 export const broadcastDeleteTakeoffFailed = createAction(
   '[TakeoffOrchestrator Broadcast] Delete Takeoff Failed',
-  props<{ annotationGroupId?: string }>()
+  props<{ annotationGroupId: string }>()
 );
 
 export const broadcastLinkLineItemAnnotationFailed = createAction(
