@@ -43,6 +43,6 @@
   "customItem": {
     "takeoff": "Ajouter",
     "createItem": "Créer un article",
-    "customItemTitle": "Créer et prendre en compte un élément d'estimation"
+    "customItemTitle": "Créer et ajouter un article d'estimation"
   }
 }

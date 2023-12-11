@@ -552,7 +552,7 @@
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
-    "estimateAssembliesTakeoff": "Assemblages de devis",
+    "estimateAssembliesTakeoff": "Assemblages d’estimation",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
     "estimateItemText": "Articles d’estimation",
@@ -620,10 +620,10 @@
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
-    "EstimateAssemblies": "Assemblages de devis",
+    "EstimateAssemblies": "Assemblages d'estimation",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
-    "EstimateAssembly": "Assemblage de devis"
+    "EstimateAssembly": "Assemblage d'estimation"
   },
   "takeoff": {
     "countBased": "Coût",

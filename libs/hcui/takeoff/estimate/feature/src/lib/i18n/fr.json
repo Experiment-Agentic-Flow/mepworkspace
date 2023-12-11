@@ -68,7 +68,7 @@
     "title": "Pièces jointes"
   },
   "customItem": {
-    "customItemTitle": "Créer et ajouter un article",
+    "customItemTitle": "Créer et ajouter un article d'estimation",
     "commit": "Créer et valider",
     "cancel": "Annuler",
     "itemIs": "L'article est basé sur",
