@@ -1,8 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.QuantityTakeoff.AddTakeoffItem.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Configs;
-using MEP.automation.quantityTakeoff.Helper;
 using MEP.automation.quantityTakeoff.Models;
 using MEP.automation.quantityTakeoff.Pages;
 using MEP.automation.quantityTakeoff.TestData.Mappings;
@@ -20,37 +17,31 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
   public class ManualTakeoffWithLinkedQuantitiesStepDefinitions
   {
     public string TakeoffItemDescription = "VicoNext " + id;
-    private readonly bool _isMetric;
     private static Guid id = Guid.NewGuid();
-    private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
+    private readonly bool _isMetric;
     private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private LC_AssertHelper _assertHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private ItemTypeQuantitiesMapping _itemTypeQuantitiesMapping = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/ItemTypeQuantitiesMapping.json"));
-    private TakeoffManagerHelper _takeoffManagerHelper;
     private TakeoffItemDto _takeoffItemDataProvided;
+    private TakeoffManagerHelper _takeoffManagerHelper;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithLinkedQuantities/QuantitiesDerivedFromAnnotations.json"));
 
     public ManualTakeoffWithLinkedQuantitiesStepDefinitions(
       AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage,
-      AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
       TakeoffItemDto takeoffItemDataProvided,
       TakeoffManagerTablePage takeoffManagerTablePage,
       TakeoffManagerHelper takeoffManagerHelper,
       LC_AssertHelper assertHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       ScenarioContext scenarioContext)
     {
       this._addTakeoffItemSidePanelPage = _addTakeoffItemSidePanelPage;
-      _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _takeoffManagerHelper = takeoffManagerHelper;
       _assertHelper = assertHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _isMetric = scenarioContext.IsMetric();
     }
