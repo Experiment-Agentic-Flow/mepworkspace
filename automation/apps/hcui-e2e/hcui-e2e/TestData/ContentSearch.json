@@ -424,11 +424,11 @@
   },
   //NA Electrical Count based trade service item - Sample Data2
   {
-    "SearchString": "262 Deep Square Box FKO",
+    "SearchString": "262 Deep Square Box FKO_FB",
     "CatalogNumber": "262",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
-    "ItemDescription": "262 Deep Square Box FKO",
+    "ItemDescription": "262 Deep Square Box FKO_FB",
     "Labor": "8.000",
     "MeasureType": "",
     "NetPrice": "9,102.16",
