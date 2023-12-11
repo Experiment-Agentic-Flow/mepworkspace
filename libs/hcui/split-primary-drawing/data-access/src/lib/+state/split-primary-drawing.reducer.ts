@@ -28,7 +28,7 @@ const reducer = createReducer(
   ),
   on(
     SplitPrimaryDrawingActions.combinePrimaryDrawing,
-    SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing,
+    SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing,    
     (state) => ({
       ...state,
       isPrimaryDrawingDetached: false,
