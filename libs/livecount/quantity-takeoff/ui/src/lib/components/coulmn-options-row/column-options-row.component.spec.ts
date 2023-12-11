@@ -21,4 +21,11 @@ describe('ColumnOptionsRowComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  
+  it('on Row Button Click, should emit the column name', () => {
+    let itemClickSpy = spyOn(component.onItemButtonClick, 'emit');
+    component.onRowButtonClick('itemType');
+
+    expect(itemClickSpy).toHaveBeenCalledWith('itemType');
+  });
 });

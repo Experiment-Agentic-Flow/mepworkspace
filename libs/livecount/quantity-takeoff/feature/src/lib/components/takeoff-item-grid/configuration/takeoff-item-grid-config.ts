@@ -22,7 +22,6 @@ export class TakeoffItemGridConfig {
     ValidEditOperations.orderChange,
     ValidEditOperations.resizing,
     ValidEditOperations.sorting,
-    ValidEditOperations.visibility
   ];
 
   constructor(private columnDefinitions: TakeoffItemGridColumnDefinition, private stateService: StateService, private translocoService: TranslocoService) {
@@ -74,5 +73,4 @@ export enum ValidEditOperations {
   filtering = 'filterValue',
   orderChange = 'visibleIndex',
   resizing = 'width',
-  visibility = 'visible'
 }
