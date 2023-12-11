@@ -1,15 +1,15 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { BehaviorSubject, filter } from 'rxjs';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { BehaviorSubject, filter } from 'rxjs';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -29,8 +29,9 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
-    private activeCanvasService: ActiveCanvasService
-  ) {  
+    private activeCanvasService: ActiveCanvasService,
+    private canvasManager: CanvasManager
+  ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
     this.primaryDrawingFacade.isPrimaryDrawingDetached$
@@ -43,6 +44,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
       });
 
     this.prepareAnnotationLink();
+    this.prepareDrawingTakeoff();
 
     this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
@@ -77,6 +79,20 @@ export class SplitPrimaryDrawingComponent implements OnInit {
         });
 
         this.drawingSnackbarService.toggleAnnotationLink(true);
+      });
+  }
+
+  private prepareDrawingTakeoff() {
+    this.primaryDrawingFacade.isDrawingTakeoffStarted$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((isDrawingTakeoffStarted) => !!isDrawingTakeoffStarted)
+      )
+      .subscribe((isDrawingTakeoffStarted) => {
+        this.canvasManager.setTakeoffTool(
+          isDrawingTakeoffStarted.payload.takeoffTool,
+          isDrawingTakeoffStarted.payload.estimateLineItemId
+        );
       });
   }
 
