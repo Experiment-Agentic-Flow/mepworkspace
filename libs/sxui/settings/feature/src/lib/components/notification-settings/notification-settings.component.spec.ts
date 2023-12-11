@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { NotificationSettingsComponent } from './notification-settings.component';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -60,12 +60,17 @@ describe('NotificationSettingsComponent', () => {
       imports: [
         DxDataGridModule,
         DxTemplateModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [NotificationSettingsComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },

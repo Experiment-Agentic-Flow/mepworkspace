@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchEditToolComponent } from './search-edit-tool.component';
 import { ContentToolsFacade } from '@hcworkspace/construction-content-portal/content-tools/data-access';
@@ -22,7 +22,13 @@ describe('SearchEditToolComponent', () => {
     });
     TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [SearchEditToolComponent, MockComponent(ContentSearchComponent), MockComponent(SearchEditComponent)],

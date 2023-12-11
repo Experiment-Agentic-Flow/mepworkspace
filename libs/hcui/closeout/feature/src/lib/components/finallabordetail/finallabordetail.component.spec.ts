@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallabordetailComponent } from './finallabordetail.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { BehaviorSubject } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('FinallabordetailComponent', () => {
@@ -20,11 +20,19 @@ describe('FinallabordetailComponent', () => {
       };
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule
+        ],
         declarations: [FinallabordetailComponent],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+            { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         ],
       }).compileComponents();
     })

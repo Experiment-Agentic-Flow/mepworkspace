@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
@@ -196,7 +196,16 @@ describe('BomGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
 
       declarations: [
         BomItemGridComponent,
@@ -207,7 +216,6 @@ describe('BomGridComponent', () => {
         MockComponent(AssignProjectPopupComponent)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: BomService, useFactory: () => bomServiceStub },

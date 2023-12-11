@@ -5,7 +5,7 @@ import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { WbsExtendedEditCellTemplateComponent } from './wbs-extended-edit-cell-template.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('WbsExtendedEditCellTemplateComponentComponent', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -25,9 +25,16 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
       declarations: [

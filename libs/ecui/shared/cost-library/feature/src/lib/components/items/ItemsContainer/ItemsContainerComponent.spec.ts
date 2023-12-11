@@ -2,7 +2,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsContainerComponent';
@@ -68,7 +68,13 @@ describe(ItemsContainerComponent.name, () => {
       ],
       imports: [
         FormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,        
         HttpClientModule,
         ScrollingModule,
@@ -77,7 +83,6 @@ describe(ItemsContainerComponent.name, () => {
         RouterTestingModule
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryServiceStub },
         { provide: Router, useFactory: () => routerStub },

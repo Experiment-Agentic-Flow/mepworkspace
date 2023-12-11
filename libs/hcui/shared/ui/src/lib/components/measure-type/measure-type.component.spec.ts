@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from './measure-type.component';
 import { Component, Directive, Input } from '@angular/core';
@@ -39,7 +39,15 @@ describe('MeasureTypeComponent', () => {
         NgOptionStubComponent,
         NgModelStubDirective,
         DisabledStubDirective],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })

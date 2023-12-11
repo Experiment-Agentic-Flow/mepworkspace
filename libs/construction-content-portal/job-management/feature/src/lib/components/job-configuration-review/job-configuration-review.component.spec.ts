@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobConfigurationReviewComponent } from './job-configuration-review.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { custom } from 'devextreme/ui/dialog';
@@ -31,12 +31,17 @@ describe('JobConfigurationReviewComponent', () => {
         RouterTestingModule,
         ReactiveFormsModule,
         HttpClientTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         DxButtonModule
       ],
       declarations: [JobConfigurationReviewComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationReviewComponent);

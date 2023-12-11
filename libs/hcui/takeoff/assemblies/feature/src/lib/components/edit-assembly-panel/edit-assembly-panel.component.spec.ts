@@ -6,7 +6,7 @@ import {
   MEPFormTemplateDirective,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { FormGroup } from '@angular/forms';
@@ -25,7 +25,16 @@ describe('EditAssemblyPanelComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({})],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({})
+      ],
       declarations: [
         EditAssemblyPanelComponent,
         MockComponent(TakeoffPanelComponent),
@@ -38,7 +47,6 @@ describe('EditAssemblyPanelComponent', () => {
       ],
       providers: [
         Store,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: TakeoffAssembliesFeatureStateServiceInterface,
           useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),

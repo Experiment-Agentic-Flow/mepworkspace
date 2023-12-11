@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AnnotationsChange,  PassesChange, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorStatus, TakeoffCalculatorMessageKey } from './takeoff-calculator.component';
 import { TakeoffVariable } from './takeoffVariable';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
@@ -106,7 +106,13 @@ describe('TakeoffCalculatorComponent', () => {
         HttpClientModule,
         UiCommonModule,
         StoreModule.forRoot({}),
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
       ],
       declarations: [ TakeoffCalculatorComponent ],
       providers: [

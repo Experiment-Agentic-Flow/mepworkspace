@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ElementRef, Input } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
@@ -203,7 +203,13 @@ describe('AddEstimateItemComponent', () => {
         HttpClientModule,
         UiCommonModule,
         StoreModule.forRoot({}),
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         RouterTestingModule.withRoutes([
           { path: 'estimates', component: EstimateComponent }
         ])
@@ -217,7 +223,6 @@ describe('AddEstimateItemComponent', () => {
         EstimateWbsItemContainerComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         {
           provide: SystemwbsesFacade,

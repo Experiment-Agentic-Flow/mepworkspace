@@ -9,7 +9,7 @@ import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
@@ -53,7 +53,13 @@ describe('WbsItemsContainerComponent', () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
@@ -67,7 +73,6 @@ describe('WbsItemsContainerComponent', () => {
         TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         WbsServiceStub.provide(),

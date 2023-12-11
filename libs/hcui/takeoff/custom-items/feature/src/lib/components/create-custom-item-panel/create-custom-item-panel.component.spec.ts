@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -28,7 +28,15 @@ describe('CreateCustomItemPanelComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [
         CreateCustomItemPanelComponent,
@@ -41,7 +49,6 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(TakeoffPricingAndLaborComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
       ],
     }).compileComponents();

@@ -2,7 +2,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 
@@ -83,7 +83,16 @@ describe('QuoteAndOrderListComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [
         QuoteAndOrderListComponent,
         MockComponent(MepBreadcrumbComponent),
@@ -93,7 +102,6 @@ describe('QuoteAndOrderListComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrderService, useFactory: () => orderServiceStub }
       ],
     }).compileComponents();

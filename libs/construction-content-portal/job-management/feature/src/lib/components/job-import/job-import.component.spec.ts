@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { JobImportComponent } from './job-import.component';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { custom } from 'devextreme/ui/dialog';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -29,14 +29,19 @@ describe('JobImportComponent', () => {
         RouterTestingModule,
         ReactiveFormsModule,
         HttpClientTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         NgSelectModule
       ],
       declarations: [JobImportComponent],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 

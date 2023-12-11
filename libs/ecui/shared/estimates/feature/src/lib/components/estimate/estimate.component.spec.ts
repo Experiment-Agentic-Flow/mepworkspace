@@ -7,7 +7,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -291,7 +291,13 @@ export async function estCompBeforeEachAsync() {
       UiCommonModule,
       TwineSpreadsheetModule,
       StoreModule.forRoot({}),
-      TranslocoTestingModule,
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+           defaultLang: 'en',
+        }
+      }),
       FormulasModule,
       SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
       SharedLabEqDbFeatureModule,

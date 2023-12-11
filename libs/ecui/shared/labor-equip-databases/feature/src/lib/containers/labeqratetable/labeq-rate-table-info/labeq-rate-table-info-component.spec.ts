@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { LabEqRateTableDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TitleBarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
 import { LabEqRateTable } from '../labeqratetable-viewrec-manager';
@@ -25,13 +25,18 @@ describe(LabEqRateTableInfoComponent.name, () => {
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
-                TranslocoTestingModule,
+                TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
                 TranslocoLocaleModule,
                 StoreModule.forRoot({})
             ],
             providers: [
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                { provide: Store },
+                        { provide: Store },
             ],
         })
             .compileComponents();

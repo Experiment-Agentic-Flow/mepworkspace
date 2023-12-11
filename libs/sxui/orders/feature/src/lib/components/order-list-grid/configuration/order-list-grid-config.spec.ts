@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { OrderListGridConfig } from './order-list-grid-config';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 describe('OrderListGridConfig', () => {
   beforeEach(() => {
     const orderListGridColumnDefinition = MockService(OrderListGridColumnDefinition, {
@@ -42,7 +42,15 @@ describe('OrderListGridConfig', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         OrderListGridConfig,
         { provide: OrderListGridColumnDefinition, useFactory: () => orderListGridColumnDefinition },

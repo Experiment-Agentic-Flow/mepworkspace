@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { QuotesAndOrdersListGridComponent } from './quotes-and-orders-list-grid.component';
 import { Router } from '@angular/router';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
@@ -15,10 +15,17 @@ describe('QuotesAndOrdersListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ QuotesAndOrdersListGridComponent, MockComponent(MEPGridComponent) ],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
     .compileComponents();

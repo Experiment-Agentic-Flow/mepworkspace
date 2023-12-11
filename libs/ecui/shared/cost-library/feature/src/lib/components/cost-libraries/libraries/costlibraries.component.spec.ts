@@ -47,7 +47,13 @@ describe(CostLibrariesComponent.name, () => {
         UiCommonModule,
         FormsModule,
         BrowserModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
       ],

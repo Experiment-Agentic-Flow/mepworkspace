@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ToggleButtonComponent } from 'libs/shared/user-interface/toggle-button/src/lib/components/toggle-button/toggle-button.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -19,11 +19,18 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     };
     
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [TakeoffAutoFittingsToggleComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: CoreTakeoffFacade,
           useFactory: () => coreTakeoffFacadeStub,

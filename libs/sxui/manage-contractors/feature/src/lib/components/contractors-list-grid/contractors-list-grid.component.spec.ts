@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { config, of } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
@@ -184,7 +184,13 @@ describe('ContractorsListGridComponent', () => {
       imports: [
         BrowserTestingModule,
         TranslocoModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         HttpClientTestingModule,
         DxTemplateModule,
         DxDrawerModule,
@@ -205,7 +211,6 @@ describe('ContractorsListGridComponent', () => {
         MockDirective(SpinnerDirective)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
         { provide : ContractorService ,  useFactory: () => contractorServiceStub},
         [ContractorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],

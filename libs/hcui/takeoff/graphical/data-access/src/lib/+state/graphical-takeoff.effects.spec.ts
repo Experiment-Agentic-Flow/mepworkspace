@@ -10,7 +10,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { StateService } from 'libs/hcui/takeoff/graphical/application-services/state.service';
@@ -80,7 +80,15 @@ describe('GraphicalTakeoffEffects', () => {
     spyOnAllFunctions(canvasManager);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         GraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
@@ -91,7 +99,6 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });

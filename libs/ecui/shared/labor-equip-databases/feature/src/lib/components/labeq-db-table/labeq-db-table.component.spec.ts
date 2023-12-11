@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BsConfirmModalComponent, ConfirmModalData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
@@ -51,7 +51,13 @@ describe('LabEqDbTableComponent', () => {
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
-                TranslocoTestingModule,
+                TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
                 TranslocoLocaleModule,
                 StoreModule.forRoot({})
             ],

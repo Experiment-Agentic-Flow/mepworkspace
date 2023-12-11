@@ -23,7 +23,7 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DialogService } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
@@ -133,7 +133,16 @@ describe('SummaryGridComponent', () => {
     const procurementServiceStub = { publishItemsForContentProcurement() {} };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [
         SummaryGridComponent,
         MockDirective(SpinnerDirective),
@@ -143,7 +152,6 @@ describe('SummaryGridComponent', () => {
         MockComponent(SendToProcurementComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },

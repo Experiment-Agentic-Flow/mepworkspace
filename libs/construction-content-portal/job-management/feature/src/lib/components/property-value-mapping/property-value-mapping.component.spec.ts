@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { PropertyValueMappingComponent } from './property-value-mapping.component';
 import { MockService } from 'ng-mocks';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxAccordionModule } from 'devextreme-angular';
@@ -67,7 +67,13 @@ describe('PropertyValueMappingComponent', () => {
         RouterTestingModule,
         ReactiveFormsModule,
         HttpClientTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         DxAccordionModule
       ],

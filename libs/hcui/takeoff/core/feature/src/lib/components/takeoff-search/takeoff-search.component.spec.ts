@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffSearchComponent } from './takeoff-search.component';
@@ -10,11 +10,16 @@ describe('TakeoffSearchComponent', () => {
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [TakeoffSearchComponent, MockComponent(ContentSearchComponent)],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
       ],
+      declarations: [TakeoffSearchComponent, MockComponent(ContentSearchComponent)],
     }).compileComponents();
   }));
 

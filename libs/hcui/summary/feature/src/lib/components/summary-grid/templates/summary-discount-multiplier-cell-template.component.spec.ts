@@ -34,7 +34,16 @@ describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule],
+        imports: [DxDataGridModule, DxTemplateModule, 
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule
+        ],
         declarations: [WrapperComponent, SummaryDiscountMultiplierCellTemplateComponent],
       }).compileComponents();
     })

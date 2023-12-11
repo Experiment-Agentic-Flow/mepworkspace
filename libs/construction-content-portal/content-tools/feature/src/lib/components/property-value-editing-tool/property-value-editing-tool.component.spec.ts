@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { PropertyValueEditingToolComponent } from './property-value-editing-tool.component';
 import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { DxButtonModule, DxListModule } from 'devextreme-angular';
@@ -15,13 +15,16 @@ describe('PropertyValueEditingToolComponent', () => {
       imports: [
         DxListModule,
         DxButtonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [ PropertyValueEditingToolComponent ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
     .compileComponents();

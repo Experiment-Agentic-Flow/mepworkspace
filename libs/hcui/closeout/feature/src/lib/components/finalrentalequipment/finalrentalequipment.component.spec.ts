@@ -6,7 +6,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('FinalrentalequipmentComponent', () => {
   let component: FinalrentalequipmentComponent;
@@ -25,12 +25,17 @@ describe('FinalrentalequipmentComponent', () => {
       imports: [
         DevextremeTestDoublesModule,
         HttpClientTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
       ],
       declarations: [FinalrentalequipmentComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
       ],
     }).compileComponents();

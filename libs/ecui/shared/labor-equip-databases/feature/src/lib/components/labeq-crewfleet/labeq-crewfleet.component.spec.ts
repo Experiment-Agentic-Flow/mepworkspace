@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { StoreModule } from "@ngrx/store";
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { BreadcrumbItem, ISearchType, MoreKeys, NameSearchProvider, NameSearchType, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, SuggestionSelection, UiCommonModule, ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
@@ -34,7 +34,13 @@ describe(LabEqCrewFleetComponent.name, () => {
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
-                TranslocoTestingModule,
+                TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
                 TranslocoLocaleModule,
                 StoreModule.forRoot({})
             ],

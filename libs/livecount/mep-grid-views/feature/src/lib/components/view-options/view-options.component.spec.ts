@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ViewOptionsComponent } from './view-options.component';
 import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
@@ -40,10 +40,18 @@ describe('ViewOptionsComponent', () => {
     spyOnAllFunctions(mepGridViewsFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxMenuModule, DxButtonModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxMenuModule, DxButtonModule
+      ],
       declarations: [ViewOptionsComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
         { provide: MepDialogService, useValue: mepDialogService },

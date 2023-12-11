@@ -9,7 +9,7 @@ import { BomBreadcrumbsService } from '../../../services/bom-breadcrumbs.service
 import { RouterTestingModule } from '@angular/router/testing';
 import { QuoteAndOrderNotificationCellTemplateComponent } from './quote-and-order-notification-cell-template.component';
 import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -45,7 +45,16 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, TranslocoTestingModule, DxTooltipModule],
+        imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, 
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          DxTooltipModule
+        ],
         declarations: [WrapperComponent, QuoteAndOrderNotificationCellTemplateComponent],
         providers: [
           { provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub },

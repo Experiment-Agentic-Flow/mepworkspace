@@ -14,7 +14,7 @@ import {
   ViewInfoType,
   ViewOperationData,
 } from '@hcworkspace/ecui/ui-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { of } from 'rxjs';
@@ -63,13 +63,18 @@ describe(ViewManagerComponent.name, () => {
         FormsModule,
         RouterTestingModule,
         TranslocoLocaleModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         UiCommonModule,
         //FormulasModule
       ],
       declarations: [ViewManagerComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         //{ provide: FormulaService, useFactory: () => formulaServiceStub },
         //{ provide: FormulaRepository, useFactory: () => formulaRepositoryStub },

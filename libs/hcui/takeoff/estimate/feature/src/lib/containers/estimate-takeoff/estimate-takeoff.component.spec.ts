@@ -5,7 +5,7 @@ import { NavigationEnd, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -42,7 +42,6 @@ describe('EstimateTakeoffComponent', () => {
       imports: [UiCommonTestDoublesModule, RouterTestingModule, HttpClientTestingModule, TranslocoModule],
       declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent), MockComponent(TakeoffReplaceItemComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateService },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },

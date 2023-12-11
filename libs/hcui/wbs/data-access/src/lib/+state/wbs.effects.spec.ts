@@ -5,7 +5,7 @@ import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-mod
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
@@ -88,7 +88,15 @@ describe('WbsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         WbsEffects,
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
@@ -98,7 +106,6 @@ describe('WbsEffects', () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: WbsStateService, useFactory: () => wbsStateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });

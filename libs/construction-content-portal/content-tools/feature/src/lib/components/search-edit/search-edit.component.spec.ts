@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchEditComponent } from './search-edit.component';
 import { SearchEditTabs } from '@hcworkspace/construction-content-portal/content-tools/model';
@@ -23,7 +23,14 @@ describe('SearchEditComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         DxButtonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+       
         TranslocoLocaleModule
       ],
       declarations: [SearchEditComponent],

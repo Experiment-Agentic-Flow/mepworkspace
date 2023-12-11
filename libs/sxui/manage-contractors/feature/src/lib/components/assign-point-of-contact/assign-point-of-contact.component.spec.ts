@@ -71,7 +71,15 @@ describe('AssignPointOfContactComponent', () => {
       assignPopupData$: EMPTY,
     });
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [AssignPointOfContactComponent],
       providers: [{ provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }],
     }).compileComponents();

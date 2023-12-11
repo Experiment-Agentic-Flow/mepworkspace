@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { JobConfigurationReworkComponent } from './job-configuration-rework.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -39,7 +39,13 @@ describe('JobConfigurationReworkComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         DxPopupModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [JobConfigurationReworkComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],

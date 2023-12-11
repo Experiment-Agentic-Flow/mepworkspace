@@ -10,7 +10,7 @@ import {
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -142,7 +142,13 @@ describe('EditRelationshipComponent', () => {
       imports: [
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [EditRelationshipComponent, DxTemplateStubDirective],
@@ -150,7 +156,6 @@ describe('EditRelationshipComponent', () => {
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepToastService, useFactory: () => toastServiceStub }
       ]
     }).compileComponents();

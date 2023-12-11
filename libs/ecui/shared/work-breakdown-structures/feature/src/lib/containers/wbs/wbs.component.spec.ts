@@ -9,7 +9,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsComponent } from './wbs.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   WbsDto,
@@ -323,7 +323,13 @@ describe('WbsComponent', () => {
         FormsModule,
         HttpClientModule,
         UiCommonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
@@ -336,7 +342,6 @@ describe('WbsComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },

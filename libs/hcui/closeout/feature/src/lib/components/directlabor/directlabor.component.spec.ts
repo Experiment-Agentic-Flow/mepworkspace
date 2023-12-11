@@ -75,7 +75,14 @@ describe('DirectlaborComponent', () => {
       imports: [CommonModule,
         FormsModule,
         NgSelectModule,
-        TranslocoTestingModule],
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [DirectlaborComponent,
         BlendedRateMockComponent,
         CrewRateMockComponent

@@ -7,7 +7,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { OrderListGridComponent } from './order-list-grid.component';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -122,10 +122,18 @@ describe('OrderListGridComponent', () => {
     } as ProcurementPage<OrderSummaryResponse>
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, MEPAppliedResultFilterComponent],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, MEPAppliedResultFilterComponent
+      ],
       declarations: [OrderListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrderListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
         { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },

@@ -5,7 +5,7 @@ import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-a
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
@@ -31,12 +31,17 @@ describe('CreateViewComponent', () => {
         FormsModule,
         ReactiveFormsModule,
         SharedLegacyUiModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
       ],
       declarations: [CreateViewComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
       ],

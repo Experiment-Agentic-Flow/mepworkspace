@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DxTemplateModule } from "devextreme-angular";
 import { MockModule } from "ng-mocks";
 import { BomComponentIdGroupingTemplateComponent } from "./bom-componentid-grouping-template.component";
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 describe('BomComponentIdGroupingTemplateComponent', () => {
@@ -11,12 +11,18 @@ describe('BomComponentIdGroupingTemplateComponent', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [MockModule(DxTemplateModule), TranslocoTestingModule, TranslocoLocaleModule],
+        imports: [MockModule(DxTemplateModule), 
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule
+        ],
         declarations: [BomComponentIdGroupingTemplateComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-        ]
-      }).compileComponents();
+              }).compileComponents();
     });
 
     beforeEach(() => {

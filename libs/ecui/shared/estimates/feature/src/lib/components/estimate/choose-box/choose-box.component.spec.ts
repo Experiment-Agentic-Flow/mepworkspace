@@ -4,7 +4,7 @@
 // import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 // import { FormsModule } from '@angular/forms';
 // import { RouterTestingModule } from '@angular/router/testing';
-// import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+// import { TranslocoModule } from '@ngneat/transloco';
 // import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // import { Store, StoreModule } from '@ngrx/store';
 // import { ChoiceSelected, ChooseBoxComponent, ChooseBoxData } from './choose-box.component';
@@ -27,8 +27,7 @@
 //       ],
 //       declarations: [ChooseBoxComponent, BsComboBoxComponent],
 //       providers: [
-//         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-//         { provide: Store }
+// //         { provide: Store }
 //       ]
 //     }).compileComponents();
 //   });

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from  '@hcworkspace/hcui/wbs/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
@@ -26,7 +26,16 @@ describe('SummaryGridNaMechanicalConfig', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         SummaryGridNaMechanicalConfig,
         SummaryGridColumnDefinition,

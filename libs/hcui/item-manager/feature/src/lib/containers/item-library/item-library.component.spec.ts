@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed, tick, fakeAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
@@ -149,7 +149,13 @@ describe('ItemLibraryComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [
-          TranslocoTestingModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
           RouterTestingModule,
           DevextremeTestDoublesModule,
           FormsModule,
@@ -166,8 +172,7 @@ describe('ItemLibraryComponent', () => {
           MepSpinnerDirectiveStub,
         ],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+            { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: Router, useFactory: () => router },
           { provide: ActivatedRoute, useValue: activatedRouteMock },

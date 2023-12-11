@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { CorrespondenceContactsTemplateComponent } from './correspondence-contacts-template.component';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTagBoxModule, DxTemplateModule, DevExtremeModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { Component, Directive, Input } from '@angular/core';
@@ -49,12 +49,17 @@ describe('CorrespondenceContactsWrapperTemplateComponent', () => {
         DxTemplateModule,
         DxTagBoxModule,
         DevExtremeModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
       ],
       declarations: [CorrespondenceContactsTemplateComponent, WrapperComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     }).compileComponents();

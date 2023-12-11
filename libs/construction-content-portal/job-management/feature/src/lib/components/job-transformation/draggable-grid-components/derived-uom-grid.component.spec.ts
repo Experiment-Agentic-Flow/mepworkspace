@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DerivedUomGridComponent } from './derived-uom-grid.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('DerivedUomGridComponent', () => {
@@ -46,7 +46,6 @@ describe('DerivedUomGridComponent', () => {
         TranslocoLocaleModule
       ],
       declarations: [DerivedUomGridComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 

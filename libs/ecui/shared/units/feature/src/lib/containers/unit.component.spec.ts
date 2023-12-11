@@ -10,7 +10,7 @@ import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { ChangeDetectorRef } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/ecui/shared/units/feature';
 import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, PrimaryButtonComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
@@ -166,13 +166,18 @@ describe('UnitComponent', () => {
         FormsModule,
         HttpClientModule,
         UtilsCommonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
       declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, ComboTitleComponent, SectionHeaderComponent,BreadcrumbComponent, PrimaryButtonComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         SnackbarService,
         { provide: Store },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
