@@ -106,6 +106,103 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setLoadTypeLengthToFirstFitting, (state, { lengthToFirstFitting }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, lengthToFirstFitting: lengthToFirstFitting
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeInstalledInLocationWhichRequiresAfdd, (state, { installedInLocationWhichRequiresAfdd }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, installedInLocationWhichRequiresAfdd: installedInLocationWhichRequiresAfdd
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketIsForSpecificEquipment, (state, { socketIsForSpecificEquipment }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketIsForSpecificEquipment: socketIsForSpecificEquipment
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketUsedByInstructedOrSkilledPerson, (state, { socketUsedByInstructedOrSkilledPerson }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketUsedByInstructedOrSkilledPerson: socketUsedByInstructedOrSkilledPerson
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketUsedUnderSupervision, (state, { socketUsedUnderSupervision }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketUsedUnderSupervision: socketUsedUnderSupervision
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketNotInDwelling, (state, { socketNotInDwelling }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketNotInDwelling: socketNotInDwelling
+        }
+      }
+    }
+  })),
+
   /* End of Region Load Type*/
 
   on(LoadActions.setLoading, (state, { loading }) => ({
