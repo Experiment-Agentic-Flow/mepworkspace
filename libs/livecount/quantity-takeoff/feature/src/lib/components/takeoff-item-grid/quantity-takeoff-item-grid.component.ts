@@ -637,7 +637,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (allColumnNames) {
       let hiddenColumnsNameList = allColumnNames
         .filter((column) => this.visibleColumnsList.findIndex((col) => col.name === column) == -1)
-        .filter((column) => groupedColumnNames.findIndex((col) => col.name === column) == -1);
+        .filter((column) => groupedColumnNames?.findIndex((col) => col.name === column) == -1);
 
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col.name === column);

@@ -75,8 +75,8 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
   }
+  
   updateGroupingAndHiddenColumnInfo(event: { groupInfo?: string[]; hiddenColumnInfo?: string[] }) {
-    console.log('updateGroupingAndHiddenColumnInfo', event);
     this.groupInfo = event.groupInfo;
     this.hiddenColumnsInfo = event.hiddenColumnInfo;
   }

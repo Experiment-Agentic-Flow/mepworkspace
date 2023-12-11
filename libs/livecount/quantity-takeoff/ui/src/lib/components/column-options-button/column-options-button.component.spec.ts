@@ -36,4 +36,12 @@ describe('ColumnOptionsButtonComponent', () => {
     component.onColumnOptionsPanelClose();
     expect(component.showColumnOptionsModal).toBeFalsy();
   });
+
+  it('on Apply Changes, should emit the changes done', () => {
+    let applyChangesSpy = spyOn(component.columnOptionsApplyChanges, 'emit');
+    component.onColumnOptionsApplyChanges({visibleList: ['itemType']});
+
+    expect(applyChangesSpy).toHaveBeenCalledWith({ visibleList: ['itemType'] });
+    expect(component.showColumnOptionsModal).toBeFalsy();
+  });
 });
