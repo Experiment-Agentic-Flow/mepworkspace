@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListManagementActions from './content-list-management.actions';
 import * as ContentListSelectors from './content-list-management.selectors';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { of, throwError } from 'rxjs';
+import { Observable, forkJoin, of, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
 import { ErrorMessage, MoveListResponse } from '@hcworkspace/shared/content/list-management/model';
@@ -80,18 +80,28 @@ export class ContentListManagementEffects {
   categoriesUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.categoriesUpdated),
-      switchMap((action) =>
-        this.contentListManagementService.loadLists(action.categories).pipe(
-          map((lists) => {
-            return ContentListManagementActions.listsLoadedSuccess({
-              loadedLists: lists,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.listsLoadedFailure());
-          })
-        )
-      )
+      withLatestFrom(
+        this.store.select(ContentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory)
+      ),
+      switchMap(([action, contentListTreeStatesByCategory]) => {
+        const loadListsCalls: Observable<any>[] = [];
+        loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
+        const expandedListIds = contentListTreeStatesByCategory[action.categories[1]]?.expandedLists;
+        if (expandedListIds) {
+          expandedListIds.map((id) =>
+            loadListsCalls.push(this.contentListManagementService.loadLists(action.categories, id))
+          );
+        }
+        return forkJoin(loadListsCalls);
+      }),
+      map((resultsArray) => {
+        return ContentListManagementActions.expandedListsLoadedSuccess({
+          loadedLists: [].concat(...resultsArray),
+        });
+      }),
+      catchError(() => {
+        return of(ContentListManagementActions.listsLoadedFailure());
+      })
     )
   );
 

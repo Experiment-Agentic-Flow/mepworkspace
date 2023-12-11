@@ -35,7 +35,6 @@ export class ContentListTreeComponent implements OnChanges {
   isEditModeEnabled = false;
   expandedRowKeys: string[] = [];
   isSpinnerVisible$: Observable<boolean>;
-  private lists: ContentList[];
 
   constructor(
     private toastService: MepToastService,
@@ -48,7 +47,6 @@ export class ContentListTreeComponent implements OnChanges {
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
 
     this.contentListTreeFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
-      this.lists = lists;
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -61,6 +59,10 @@ export class ContentListTreeComponent implements OnChanges {
       this.selectedList = selectedList;
     });
 
+    this.contentListTreeFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
+      this.expandedRowKeys = expandedListIds;
+    });
+
     this.isSpinnerVisible$ = this.contentListTreeFacade.isSpinnerVisible$;
 
     this.setupToolbarItems();
@@ -68,8 +70,6 @@ export class ContentListTreeComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     this.contentListTreeFacade.categoriesUpdated(changes.categories.currentValue);
-    //Temporary set the expandedRowKeys empty to fix the issue of tree list having the rows expanded from previous category when switching between categories
-    this.expandedRowKeys = [];
   }
 
   onSelectionChanged(e) {
@@ -81,9 +81,7 @@ export class ContentListTreeComponent implements OnChanges {
   }
 
   onRowExpanded(e) {
-    if (!this.lists.some((list) => list.parentId === e.key)) {
-      this.contentListTreeFacade.listsLoaded(this.categories, e.key);
-    }
+    this.contentListTreeFacade.listsLoaded(this.categories, e.key);
   }
 
   isRowSelected(currentRowKey: string, tree: any) {

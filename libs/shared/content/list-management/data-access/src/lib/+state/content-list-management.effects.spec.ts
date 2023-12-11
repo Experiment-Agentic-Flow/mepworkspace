@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable, ReplaySubject, of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ContentListManagementEffects } from './content-list-management.effects';
@@ -46,9 +46,11 @@ describe('ContentListManagementEffects', () => {
   });
 
   describe('categoriesUpdated$', () => {
-    it('should dispatch an action to listsLoadedSuccess after success retrieving content lists', () => {
+    it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
       const listsResponse = [
         {
           id: '1234',
@@ -60,27 +62,79 @@ describe('ContentListManagementEffects', () => {
         },
       ] as ContentList[];
 
-      const contentListManagementServiceResponse = cold('a', { a: listsResponse });
+      const contentListManagementServiceResponse = cold('(a|)', { a: listsResponse });
       const serviceSpy = spyOn(serviceStub, 'loadLists').and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.categoriesUpdated({
-          categories: ['Electrical'],
+          categories: ['Favorites', 'Electrical'],
         }),
       });
 
       expect(subject.categoriesUpdated$).toBeObservable(
         hot('-a', {
-          a: contentListManagementActions.listsLoadedSuccess({
+          a: contentListManagementActions.expandedListsLoadedSuccess({
             loadedLists: listsResponse,
           }),
         })
       );
+
       expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to expandedListsLoadedSuccess after success retrieving also expanded content lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {
+        Electrical: { selectedList: '1234', expandedLists: ['2345'] },
+      } as any);
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+
+      const expandedListsResponse = [
+        {
+          id: '6789',
+          description: 'test3',
+        },
+      ] as ContentList[];
+
+      const contentListManagementServiceResponse = cold('(a|)', { a: listsResponse });
+      const contentListManagementServiceResponseExpanded = cold('(a|)', { a: expandedListsResponse });
+      const serviceSpy = spyOn(serviceStub, 'loadLists')
+        .withArgs(['Favorites', 'Electrical'])
+        .and.returnValue(contentListManagementServiceResponse)
+        .withArgs(['Favorites', 'Electrical'], '2345')
+        .and.returnValue(contentListManagementServiceResponseExpanded);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.categoriesUpdated({
+          categories: ['Favorites', 'Electrical'],
+        }),
+      });
+
+      expect(subject.categoriesUpdated$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.expandedListsLoadedSuccess({
+            loadedLists: listsResponse.concat(expandedListsResponse),
+          }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
     });
 
     it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -89,14 +143,14 @@ describe('ContentListManagementEffects', () => {
 
       const listsResponse = cold('#', {}, errorResponse);
       spyOn(serviceStub, 'loadLists').and.returnValue(listsResponse);
-      actions$ = hot('-a', {
+      actions$ = hot('(-a|)', {
         a: contentListManagementActions.categoriesUpdated({
-          categories: ['Electrical'],
+          categories: ['Favorites', 'Electrical'],
         }),
       });
 
       expect(subject.categoriesUpdated$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.listsLoadedFailure() })
+        hot('(-a|)', { a: contentListManagementActions.listsLoadedFailure() })
       );
     });
   });
