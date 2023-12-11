@@ -1,0 +1,40 @@
+<div class="manage-addresses-wrapper" *transloco="let t; read: 'procurementProjects.projectDetails'">
+  <p class="manage-addresses-title">
+    <span>
+      <img src="assets/shared/images/address.svg">
+    </span>
+    <span class="manage-addresses-title-text">{{ t('manageAddresses') }}</span>
+  </p>
+  <div class="project-addresses-wrapper">
+    <div class="project-addresses-item">
+      <div class="project-addresses-item-heading">
+        <span class="project-addresses-item-status">
+          Project
+        </span>
+        <span class="project-addresses-item-edit">
+            <button
+              id="editProjectAddressesButton"
+              type="button"
+              class="theme-input-icon ticons ticons-edit action-icon"
+            ></button>
+            <dx-tooltip
+              target="#editProjectAddressesButton"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+              position="bottom"
+            >
+              <span>{{ t('editProjectAddressTooltip') }}</span>
+            </dx-tooltip>
+        </span>
+      </div>
+      <div class="project-addresses-item-content">
+        {{ addressResponse.address }}
+        {{ addressResponse.addressLine2 }},
+        {{ addressResponse.city }},
+        {{ addressResponse.state }}
+        {{ addressResponse.postalCode }},
+        {{ addressResponse.country }}
+      </div>
+    </div>
+  </div>
+</div>

@@ -55,6 +55,9 @@ import {
   ProjectDetailsGridComponent
 } from "./components/project-details/project-details-grid/project-details-grid.component";
 import { ShowMoreComponent } from "./components/project-details/show-more/show-more.component";
+import {
+  ProjectDetailsAddressesComponent
+} from "./components/project-details/project-details-addresses/project-details-addresses.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -134,6 +137,7 @@ export const projectRoutes: Route[] = [
     ProjectsComponent,
     ProjectDetailsComponent,
     ShowMoreComponent,
+    ProjectDetailsAddressesComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
     ProjectDetailsGridComponent,

@@ -15,6 +15,10 @@
     "accountingId": "Accounting ID",
     "lastModified": "Last Modified",
     "costCenter": "Cost Center",
+    "manageAddresses": "Manage addresses",
+    "editProjectAddressTooltip": "Edit address",
+    "showMore": "Show more",
+    "showLess": "Show less",
     "distributorsGrid": {
       "name": "Fournisseur",
       "accountId": "ID de compte",

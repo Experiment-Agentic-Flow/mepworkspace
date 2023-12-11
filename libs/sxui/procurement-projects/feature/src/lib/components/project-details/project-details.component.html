@@ -58,62 +58,11 @@
 
       <mep-sxui-project-details-grid [projectDetails]="projectDetails"></mep-sxui-project-details-grid>
 
+      <mep-sxui-project-details-addresses
+        [projectDetails]="projectDetails"
+        [addressResponse]="addressResponse"
+      ></mep-sxui-project-details-addresses>
     </div>
-    <div class="separator"></div>
-    <div class="label-pair">
-      <div>
-        <label id="addressTitle" class="label-text-address">{{ t('projectDetails.address') }}</label>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="address1Title" class="label-text">{{ t('address.address1') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="address1Value" class="label-text-address-value">{{ addressResponse.address }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="address2Title" class="label-text">{{ t('address.address2') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="address2Value" class="label-text-address-value">{{ addressResponse.addressLine2 }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="cityTitle" class="label-text">{{ t('address.city') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="cityValue" class="label-text-address-value">{{ addressResponse.city }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="countryTitle" class="label-text">{{ t('address.country') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="countryValue" class="label-text-address-value">{{ addressResponse.country }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="postalCodeTitle" class="label-text">{{ t('address.postalCode') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="postalCodeValue" class="label-text-address-value">{{ addressResponse.postalCode }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="stateTitle" class="label-text">{{ t('address.state') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="stateValue" class="label-text-address-value">{{ addressResponse.state }}</label>
-        </div>
-      </div>
-    </div>
-    <div class="separator"></div>
     <div>
       <div id="distributorsTitle">{{ t('projectDetails.suppliers') }}</div>
       <mep-sxui-project-distributors-grid></mep-sxui-project-distributors-grid>
