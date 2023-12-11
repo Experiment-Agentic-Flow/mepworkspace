@@ -122,7 +122,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private takeoffPanelFacade: TakeoffPanelFacade,    
+    private takeoffPanelFacade: TakeoffPanelFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -319,38 +319,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
 
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(
-      (takeoff) => {
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length);
-      }
-    );
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+      this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length);
+    });
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
-      this.shouldGenerateFittings$
+      this.shouldGenerateFittings$,
     ])
       .pipe(
         filter(
-          ([
-            featureDevAutomaticFittingsPreview,
-            isFittingGenerationEnabled,
-            shouldGenerateFittings
-          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) =>
+            featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
-        map(
-          ([
-            featureDevAutomaticFittingsPreview,
-            isFittingGenerationEnabled,
-            shouldGenerateFittings
-          ]) => {
-            //enable/disable AF process
-            return (
-              isFittingGenerationEnabled &&
-              shouldGenerateFittings
-            );
-          }
-        ),
+        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) => {
+          //enable/disable AF process
+          return isFittingGenerationEnabled && shouldGenerateFittings;
+        }),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((enableAutomaticFittings) => {
@@ -423,7 +409,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
 
       if (this.isAutomaticFittings) {
-        const isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+        const isAssemblyItemTakeoff =
+          takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
 
         this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff);
       }
@@ -816,7 +803,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         : this.toolsProvider.manualCountTakeoffAnnotation;
     takeoffTool.tool.itemDescription = itemDescription;
 
-    this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
+    if (this.isCanvasVisible) {
+      this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
+    } else {
+      this.graphicalTakeoffFacade.startDrawingTakeoffInSplitWindow(takeoffTool, estimateLineItemId);
+    }
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
