@@ -33,8 +33,9 @@ import {
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -58,7 +59,6 @@ import { FeatureFlagsApiService } from './module-services/feature-flags-api.serv
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { TranslocoRootModule } from './transloco-root.module';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -78,6 +78,11 @@ import { ConstructionContentPortalContentToolsDataAccessModule } from '@hcworksp
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
@@ -123,7 +128,6 @@ import { ConstructionContentPortalContentToolsDataAccessModule } from '@hcworksp
     TranslocoModule,
     TranslocoLocaleModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
-    TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,

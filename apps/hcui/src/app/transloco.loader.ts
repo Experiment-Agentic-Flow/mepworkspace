@@ -1,22 +1,23 @@
 import { HttpClient } from '@angular/common/http';
-import { Translation, TRANSLOCO_LOADER, TranslocoLoader, getBrowserCultureLang } from '@ngneat/transloco';
+import { Translation, TRANSLOCO_LOADER, TranslocoLoader, getBrowserCultureLang, translocoConfig } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { environment } from '../environments/environment';
+import { EMPTY, Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
-export class HttpLoader implements TranslocoLoader {
-  constructor(private http: HttpClient) {}
+export class TranslocoHttpLoader implements TranslocoLoader {
+  constructor(private readonly http: HttpClient) { }
 
-  getTranslation(langPath: string) {
+  getTranslation(lang: string) : Observable<Translation> {
     try {
-      return this.http.get<Translation>(`/assets/i18n/${langPath}.json`);
+      return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
     } catch (error) {
-      return;
+      return of(EMPTY);
     }
   }
 }
 
-export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: HttpLoader };
+export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: TranslocoHttpLoader };
 
 let browserLang = getBrowserCultureLang();
 
@@ -33,14 +34,16 @@ switch (browserLang) {
 
 const availableLangs = ['en-US', 'en-GB', 'de', 'fr'];
 
-export const defaultsTranslocoConfig = {
-  availableLangs: availableLangs,
-  defaultLang: availableLangs.some(l => l === browserLang) ? browserLang : 'en-US',
-  fallbackLang: 'en-US',
-  missingHandler: {
-    useFallbackTranslation: true,
-    logMissingKey: true
-  },
-  prodMode: environment.production,
-  scopeStrategy: 'shared'
-};
+export function getTranslocoConfig()
+{
+  return translocoConfig({
+    availableLangs: availableLangs,
+    defaultLang: availableLangs.some(l => l === browserLang) ? browserLang : 'en-US',
+    fallbackLang: 'en-US',
+    missingHandler: {
+      useFallbackTranslation: true,
+      logMissingKey: true
+    },
+    prodMode: environment.production,
+  });
+}

@@ -40,7 +40,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { formatDate } from '@angular/common';
-import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { NumberStyles, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { Column } from 'devextreme/ui/data_grid';
 import { FilteringService } from '../../services/filtering.service';
@@ -463,7 +463,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private localizeNumber = (
     value: any,
-    type: NumberTypes,
+    type: NumberStyles,
     minimumFractionDigits: number,
     maximumFractionDigits: number
   ) => {
