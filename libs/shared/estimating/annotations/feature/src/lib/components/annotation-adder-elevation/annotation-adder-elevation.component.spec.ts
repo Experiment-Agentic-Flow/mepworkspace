@@ -24,7 +24,16 @@ describe('AnnotationAdderElevationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [FormsModule, ReactiveFormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [AnnotationAdderElevationComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },

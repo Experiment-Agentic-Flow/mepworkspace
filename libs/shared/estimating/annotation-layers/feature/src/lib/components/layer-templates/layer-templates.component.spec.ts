@@ -63,7 +63,15 @@ describe('LayerTemplatesComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [LayerTemplatesComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: LayerTemplatesGridConfig, useFactory: () => layerTemplatesGridConfigMock },

@@ -34,7 +34,16 @@ describe('CreateWorkspacePopupComponent', () => {
       isCurrentDrawingScaleIsometric$: of(),
     };
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxSelectBoxModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxSelectBoxModule, FormsModule, ReactiveFormsModule
+      ],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
         FormBuilder,

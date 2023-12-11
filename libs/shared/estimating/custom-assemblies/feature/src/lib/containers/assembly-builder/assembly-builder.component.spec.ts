@@ -114,7 +114,14 @@ describe('AssemblyBuilderComponent', () => {
       imports: [
         AssemblyBuilderComponent,
         StoreModule.forRoot({}),
-        TranslocoTestingModule
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

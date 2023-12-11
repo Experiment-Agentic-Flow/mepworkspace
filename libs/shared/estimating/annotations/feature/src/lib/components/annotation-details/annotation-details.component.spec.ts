@@ -60,7 +60,16 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        NgSelectModule, FormsModule, ReactiveFormsModule
+      ],
       declarations: [AnnotationDetailsComponent],
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },

@@ -8,7 +8,15 @@ import { AutoRenameResultCellTemplateComponent } from '../templates/auto-rename-
 describe('DrawingsRenameReviewGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DrawingsRenameReviewGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

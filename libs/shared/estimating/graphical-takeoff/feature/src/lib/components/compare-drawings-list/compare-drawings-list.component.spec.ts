@@ -135,7 +135,15 @@ describe('CompareDrawingsListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoLocaleModule, TranslocoTestingModule],
+      imports: [TranslocoLocaleModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         CompareDrawingsListComponent,
         MockComponent(MEPGridComponent),

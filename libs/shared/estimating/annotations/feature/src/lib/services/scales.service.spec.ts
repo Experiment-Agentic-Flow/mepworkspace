@@ -26,7 +26,15 @@ describe('ScalesService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ScalesService,
         { provide: StateService, useFactory: () => stateServiceStub },

@@ -25,7 +25,16 @@ describe('PerformanceSettingsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxTabPanelModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule, ReactiveFormsModule, DxTabPanelModule
+      ],
       declarations: [PerformanceSettingsComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

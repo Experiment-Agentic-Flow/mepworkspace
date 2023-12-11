@@ -17,7 +17,16 @@ describe('QuantityPopupComponent', () => {
     stateService = MockService(StateService);
     stateService.selectedDrawing$ = of(<any>{ scale: { drawingUoM: { abbreviation: 'mm' } } });
     await TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule, TranslocoTestingModule, MockModule(DxPopupModule)],
+      imports: [FormsModule, ReactiveFormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(DxPopupModule)
+      ],
       declarations: [QuantityPopupComponent],
       providers: [
         FormBuilder,

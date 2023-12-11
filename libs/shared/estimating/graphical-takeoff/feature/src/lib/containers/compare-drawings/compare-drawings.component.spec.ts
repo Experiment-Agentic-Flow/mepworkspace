@@ -79,7 +79,16 @@ describe('CompareDrawingsComponent', () => {
     dialogService = MockService(MepDialogService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DevextremeTestDoublesModule
+      ],
       declarations: [
         CompareDrawingsComponent,
         MockComponent(CompareDrawingsToolbarComponent),

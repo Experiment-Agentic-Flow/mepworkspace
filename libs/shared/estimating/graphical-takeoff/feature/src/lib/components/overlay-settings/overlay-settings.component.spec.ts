@@ -24,7 +24,16 @@ describe('OverlaySettingsComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, MockModule(ColorPickerModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, MockModule(ColorPickerModule)
+      ],
       declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -52,7 +52,16 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(DxPopupModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(DxPopupModule)
+      ],
       declarations: [
         DrawingsRenameReviewPopupComponent,
         MockComponent(DrawingsRenameReviewGridComponent),

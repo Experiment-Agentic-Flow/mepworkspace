@@ -7,7 +7,15 @@ import { LayerTemplatesGridColumnDefinition } from './layer-templates.column.def
 describe('LayerTemplatesGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         LayerTemplatesGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -30,7 +30,16 @@ describe('CanvasNavigationToolbarComponent', () => {
     spyOnAllFunctions(activeCanvasService);
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
+      imports: [FeatureToggleModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(AngularSvgIconModule.forRoot())
+      ],
       declarations: [
         CanvasNavigationToolbarComponent,
         MockComponent(CanvasToolbarComponent),

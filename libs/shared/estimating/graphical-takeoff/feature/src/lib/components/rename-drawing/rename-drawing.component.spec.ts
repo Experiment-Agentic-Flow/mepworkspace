@@ -58,7 +58,16 @@ describe('RenameDrawingComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, TranslocoTestingModule, ReactiveFormsModule],
+      imports: [FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule
+      ],
       declarations: [RenameDrawingComponent, FormGroupStubDirective],
       providers: [
         FormBuilder,

@@ -26,7 +26,13 @@ describe('PolarSettingsComponent', () => {
         DxTabPanelModule,
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
       ],
       declarations: [PolarSettingsComponent],
       providers: [

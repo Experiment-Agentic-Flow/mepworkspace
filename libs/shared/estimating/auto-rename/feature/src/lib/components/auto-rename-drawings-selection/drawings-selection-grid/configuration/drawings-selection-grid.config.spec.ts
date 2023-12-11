@@ -7,7 +7,15 @@ import { DrawingsSelectionGridConfig } from './drawings-selection-grid.config';
 describe('DrawingsSelectionGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DrawingsSelectionGridConfig,
         DrawingsSelectionGridColumnDefinition,

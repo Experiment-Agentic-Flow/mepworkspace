@@ -27,7 +27,15 @@ describe('AnnotationFiltersService', () => {
     annotationsFacade.isEstimatingFilteringEnabled$ = new Subject<boolean>();
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

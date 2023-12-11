@@ -61,7 +61,13 @@ describe('AnnotationStyleInputsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         FormsModule,
         MockModule(DxSelectBoxModule),
         MockModule(DxTextBoxModule),

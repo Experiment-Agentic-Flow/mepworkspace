@@ -161,7 +161,16 @@ describe('DrawingGridComponent', () => {
     spyOnAllFunctions(toastService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         DrawingGridComponent,
         MockComponent(MEPGridComponent),

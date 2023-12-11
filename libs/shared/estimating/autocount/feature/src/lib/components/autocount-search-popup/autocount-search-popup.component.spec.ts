@@ -56,7 +56,16 @@ describe('AutocountSearchPopupComponent', () => {
     spyOn(translocoService, 'translate').and.callFake((key) => `${key}` as any);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        NgSelectModule, FormsModule
+      ],
       declarations: [
         DxPopupTestDoubleComponent,
         DxSliderTestDoubleComponent,

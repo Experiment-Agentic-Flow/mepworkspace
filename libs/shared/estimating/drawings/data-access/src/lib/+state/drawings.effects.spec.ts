@@ -182,7 +182,15 @@ describe('DrawingsEffects', () => {
     );
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DrawingsEffects,
         { provide: DrawingsService, useFactory: () => drawingsService },

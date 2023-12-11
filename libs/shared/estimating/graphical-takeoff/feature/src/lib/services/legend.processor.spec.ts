@@ -59,7 +59,15 @@ describe('LegendProcessor', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager },

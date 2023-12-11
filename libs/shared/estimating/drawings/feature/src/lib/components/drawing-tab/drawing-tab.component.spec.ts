@@ -44,7 +44,13 @@ describe('DrawingTabComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         MockModule(ScrollingModule),
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         NgSelectModule,
         DevextremeTestDoublesModule,

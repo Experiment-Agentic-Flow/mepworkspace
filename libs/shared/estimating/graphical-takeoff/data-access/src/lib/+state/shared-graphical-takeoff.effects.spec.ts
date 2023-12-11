@@ -58,7 +58,15 @@ describe('SharedGraphicalTakeoffEffects', () => {
     spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         SharedGraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useValue: annotationsFacade },

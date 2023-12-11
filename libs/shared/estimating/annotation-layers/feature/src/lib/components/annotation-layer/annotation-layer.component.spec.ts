@@ -26,7 +26,15 @@ describe('AnnotationLayerComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         AnnotationLayerComponent,
         MockComponent(ManageAnnotationLayerComponent),

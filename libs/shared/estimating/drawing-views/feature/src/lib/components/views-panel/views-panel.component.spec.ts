@@ -123,7 +123,15 @@ describe('ViewsPanelComponent', () => {
         { provide: ViewsService, useValue: viewsService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
-      imports: [ReactiveFormsModule, TranslocoTestingModule],
+      imports: [ReactiveFormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     }).compileComponents();
   });
 

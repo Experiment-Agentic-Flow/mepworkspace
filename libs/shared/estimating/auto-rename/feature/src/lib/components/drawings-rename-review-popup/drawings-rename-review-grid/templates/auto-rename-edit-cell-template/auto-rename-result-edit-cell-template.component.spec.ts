@@ -16,7 +16,13 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
       imports: [
         MockModule(DxTemplateModule),
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
       ],
       declarations: [AutoRenameResultEditCellTemplateComponent],
