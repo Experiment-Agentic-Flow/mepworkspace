@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
-import { EMPTY, Subject, async, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,7 +15,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
-import { DxTreeListComponent } from 'devextreme-angular';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
