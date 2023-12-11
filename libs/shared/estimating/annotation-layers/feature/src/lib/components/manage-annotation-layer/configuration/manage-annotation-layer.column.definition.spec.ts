@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -29,7 +29,6 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
       providers: [
         ManageAnnotationLayersGridColumnDefinition,
         { provide: StateService, useFactory: () => stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

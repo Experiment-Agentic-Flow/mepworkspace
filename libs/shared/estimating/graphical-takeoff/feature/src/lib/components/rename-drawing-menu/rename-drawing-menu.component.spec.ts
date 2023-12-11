@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { RenameMenuOptions } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
@@ -19,7 +19,6 @@ describe('RenameDrawingComponent', () => {
         }),
       ],
       declarations: [RenameDrawingMenuComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

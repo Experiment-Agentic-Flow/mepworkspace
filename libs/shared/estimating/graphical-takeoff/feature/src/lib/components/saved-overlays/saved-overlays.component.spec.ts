@@ -2,7 +2,7 @@ import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -41,7 +41,6 @@ describe('SavedOverlaysComponent', () => {
       ],
       declarations: [MockComponent(ExportOverlayPopupComponent), SavedOverlaysComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
       ],
     }).compileComponents();

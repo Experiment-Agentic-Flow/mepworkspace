@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -21,7 +21,6 @@ describe('ColumnFactory', () => {
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

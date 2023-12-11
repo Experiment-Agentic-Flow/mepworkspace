@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
@@ -26,7 +26,6 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [AutoRenameResultEditCellTemplateComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

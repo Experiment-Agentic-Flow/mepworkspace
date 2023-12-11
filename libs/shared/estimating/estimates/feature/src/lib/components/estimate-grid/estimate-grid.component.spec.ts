@@ -5,7 +5,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimateGridComponent } from './estimate-grid.component';
@@ -37,7 +37,6 @@ describe('EstimateGridComponent', () => {
       providers: [
         { provide: MepDialogService, useValue: dialogService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

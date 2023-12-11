@@ -19,7 +19,6 @@ import {
   TranslocoConfig,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -74,7 +73,6 @@ describe('AutocountSearchPopupComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useValue: translocoService },
         {
           provide: AutocountFacade,

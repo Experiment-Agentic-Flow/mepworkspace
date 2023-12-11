@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
@@ -68,7 +68,6 @@ describe('DrawingsRenameReviewPopupComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: DrawingsRenameReviewPopupFacade,
           useFactory: () => drawingsRenameReviewPopupFacadeStub,

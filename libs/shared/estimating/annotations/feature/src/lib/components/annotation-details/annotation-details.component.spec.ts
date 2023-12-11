@@ -11,7 +11,7 @@ import {
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -76,7 +76,6 @@ describe('AnnotationDetailsComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: StateService, useValue: stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 

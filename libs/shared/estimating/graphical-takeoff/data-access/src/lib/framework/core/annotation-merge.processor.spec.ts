@@ -7,7 +7,7 @@ import {
   FabricObjectWith,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
@@ -55,7 +55,6 @@ describe('AnnotationMergeProcessor', () => {
         }),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Utilities, useValue: utilities },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },

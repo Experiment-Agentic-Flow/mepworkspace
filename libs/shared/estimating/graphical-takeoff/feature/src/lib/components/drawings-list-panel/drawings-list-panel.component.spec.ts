@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ConnectDrawingsDropdownFoldersComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
@@ -101,7 +101,6 @@ describe('DrawingsListPanelComponent', () => {
       ],
       declarations: [DrawingsListPanelComponent, MockComponent(ConnectDrawingsDropdownFoldersComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DetachedGraphicalTakeoffStore, useValue: detachedGraphicalTakeOffStore },
         { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },

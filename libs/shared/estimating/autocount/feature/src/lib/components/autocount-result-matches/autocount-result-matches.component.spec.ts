@@ -3,7 +3,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { MatchExtended, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
@@ -32,7 +32,6 @@ describe('AutocountResultMatchesComponent', () => {
       ],
       declarations: [DxScrollViewTestDoubleComponent, AutocountResultMatchesComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,

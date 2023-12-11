@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemTypeComponent } from './item-type.component';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -17,7 +17,6 @@ describe('ItemTypeComponent', () => {
         }),
       ],
       declarations: [ItemTypeComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

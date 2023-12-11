@@ -8,7 +8,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -51,7 +50,6 @@ describe('ComponentSearchConfigFactory', () => {
         { provide: SourceFilterFactory, useFactory: () => sourceFilterFactory },
         { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactory },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

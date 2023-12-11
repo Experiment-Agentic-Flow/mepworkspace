@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ManualCountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import AnnotationsHelper from 'libs/shared/estimating/graphical-takeoff/data-access/test/annotations/annotations-helper.spec';
 import { MockService } from 'ng-mocks';
 import { LegendItemProcessor } from './legend.item.processor';
@@ -36,10 +36,6 @@ describe('LegendItemProcessor', () => {
         }),
       ],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantity },
       ],
     });

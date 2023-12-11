@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
 import { QuantityPopupComponent } from './quantity-popup.component';
@@ -32,7 +32,6 @@ describe('QuantityPopupComponent', () => {
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: StateService, useValue: stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

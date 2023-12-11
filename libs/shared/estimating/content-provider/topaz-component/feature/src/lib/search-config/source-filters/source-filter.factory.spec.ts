@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ContinentCode, TradeDiscipline } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { SourceFilterFactory } from './source-filter.factory';
 
 describe('SourceFilterFactory', () => {
@@ -20,7 +20,6 @@ describe('SourceFilterFactory', () => {
       providers: [
         SourceFilterFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

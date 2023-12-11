@@ -8,7 +8,7 @@ import {
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
@@ -164,10 +164,6 @@ describe('AutocountSidePanelComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,

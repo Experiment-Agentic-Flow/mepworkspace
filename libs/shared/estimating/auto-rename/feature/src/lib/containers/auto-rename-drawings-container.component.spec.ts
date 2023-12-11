@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
@@ -40,7 +40,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
         MockComponent(SnackbarComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: AutoRenameDrawingsContainerFacade,
           useFactory: () => autoRenameDrawingsContainerFacadeStub,

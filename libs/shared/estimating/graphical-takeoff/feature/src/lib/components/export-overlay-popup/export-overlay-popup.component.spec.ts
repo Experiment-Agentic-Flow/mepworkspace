@@ -4,7 +4,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ExportService } from '../../services/export.service';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
@@ -39,7 +39,6 @@ describe('ExportOverlayDialogComponent', () => {
       ],
       providers: [
         { provide: ExportService, useValue: exportService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 

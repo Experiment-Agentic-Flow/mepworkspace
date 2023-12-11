@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { DrawingsSelectionGridColumnDefinition } from './drawings-selection-grid-column-definition';
 import { DrawingsSelectionGridConfig } from './drawings-selection-grid.config';
@@ -19,7 +19,6 @@ describe('DrawingsSelectionGridConfig', () => {
       providers: [
         DrawingsSelectionGridConfig,
         DrawingsSelectionGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

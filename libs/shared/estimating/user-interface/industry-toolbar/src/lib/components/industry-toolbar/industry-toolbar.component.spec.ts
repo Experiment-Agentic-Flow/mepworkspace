@@ -2,7 +2,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { IndustryToolbarComponent } from './industry-toolbar.component';
 
 describe('IndustryToolbarComponent', () => {
@@ -22,10 +22,6 @@ describe('IndustryToolbarComponent', () => {
       ],
       declarations: [IndustryToolbarComponent],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

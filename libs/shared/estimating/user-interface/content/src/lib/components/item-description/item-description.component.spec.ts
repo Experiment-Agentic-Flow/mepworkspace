@@ -8,7 +8,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemDescriptionComponent } from './item-description.component';
 
 describe('ItemDescriptionComponent', () => {
@@ -25,7 +25,6 @@ describe('ItemDescriptionComponent', () => {
         ReactiveFormsModule
       ],
       declarations: [ItemDescriptionComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

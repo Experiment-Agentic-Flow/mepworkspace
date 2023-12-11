@@ -3,7 +3,7 @@ import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimat
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -48,7 +48,6 @@ describe('AnnotationFlyoutComponent', () => {
       ],
       declarations: [AnnotationFlyoutComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: StateService, useValue: stateService },
