@@ -8,7 +8,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

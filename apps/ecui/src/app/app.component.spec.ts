@@ -8,7 +8,7 @@ import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NavigationEnd, Router, Routes, UrlTree } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -229,7 +229,13 @@ describe('AppComponent', () => {
         UiCommonModule,
         HttpClientModule,
         FeatureToggleModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
@@ -250,7 +256,6 @@ describe('AppComponent', () => {
       ],
       providers: [
         Store,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
