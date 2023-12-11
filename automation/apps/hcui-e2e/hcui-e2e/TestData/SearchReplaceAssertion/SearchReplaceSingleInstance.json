@@ -388,7 +388,7 @@
   },
   //After replacing count based trade service item with count based trade service item
   {
-    "ItemDescription": "262 Deep Square Box FKO",
+    "ItemDescription": "262 Deep Square Box FKO_FB",
     "CatalogNumber": "262",
     "MeasureType": "Count Based",
     "Quantity": "10.00",
@@ -437,7 +437,7 @@
   },
   //After replacing length based trade service item with count based trade service item
   {
-    "ItemDescription": "262 Deep Square Box FKO",
+    "ItemDescription": "262 Deep Square Box FKO_FB",
     "CatalogNumber": "262",
     "MeasureType": "Length Based",
     "Quantity": "10.00",

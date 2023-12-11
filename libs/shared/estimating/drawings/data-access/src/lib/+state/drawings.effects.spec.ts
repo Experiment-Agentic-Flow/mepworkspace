@@ -2,6 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
+  DocumentToConvert,
   Drawing,
   DrawingOverlay,
   DrawingsSelectionOptions,
@@ -21,7 +22,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingsService, UploadDocument } from '../services/drawings.service';
+import { DrawingsService } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
@@ -523,32 +524,54 @@ describe('DrawingsEffects', () => {
   describe('saveDocumentToConvert$', () => {
     it('should dispatch BeginConversion on success', () => {
       spyOn(drawingsService, 'saveDocumentToConvert').and.callFake(() => {
-        return of({} as UploadDocument);
+        return of({} as DocumentToConvert);
       });
+
+      const documentToConvert: DocumentToConvert = {
+        estimateId: 'estimate-id',
+        documentId: 'document-id',
+        connectFileId: 'connect-file-id',
+        runAutoDetection: false,
+        scaleId: 'scale-id',
+      };
+
       actions$ = hot('-a-|', {
-        a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id'),
+        a: new SaveDocumentToConvert('file-name', documentToConvert),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.saveDocumentToConvert$).toBeObservable(
         hot('-a-|', {
-          a: new BeginConversion('file-name', 'estimate-id', 'drawing-id'),
+          a: new BeginConversion('file-name', documentToConvert.estimateId, documentToConvert.documentId),
         })
       );
     });
 
     it('should dispatch SaveDocumentToConvertError on error', () => {
       spyOn(drawingsService, 'saveDocumentToConvert').and.returnValue(cold('#', {}, 'sad thing'));
+      const documentToConvert: DocumentToConvert = {
+        estimateId: 'estimate-id',
+        documentId: 'document-id',
+        connectFileId: 'connect-file-id',
+        runAutoDetection: false,
+        scaleId: 'scale-id',
+      };
+
       actions$ = hot('-a-|', {
-        a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id'),
+        a: new SaveDocumentToConvert('file-name', documentToConvert),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.saveDocumentToConvert$).toBeObservable(
         hot('-a-|', {
-          a: new SaveDocumentToConvertError('sad thing', 'file-name', 'estimate-id', 'drawing-id'),
+          a: new SaveDocumentToConvertError(
+            'sad thing',
+            'file-name',
+            documentToConvert.estimateId,
+            documentToConvert.documentId
+          ),
         })
       );
     });

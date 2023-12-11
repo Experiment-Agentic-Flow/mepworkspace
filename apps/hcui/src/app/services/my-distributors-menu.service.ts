@@ -3,11 +3,10 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { MenuDefinition } from '../menu/menu-definition';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { environment } from '../../environments/environment';
-import { ApplicationSettingsService } from 'libs/shared/application-settings/data-access/src/lib/services/application-settings.service';
+import { ApplicationSettingsService } from '@hcworkspace/shared/application-settings/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class MyDistributorsMenuService {
@@ -16,29 +15,29 @@ export class MyDistributorsMenuService {
   constructor(
     private menuDefinition: MenuDefinition,
     private licenseFacade: LicenseFacade,
-    private applicationSettingsService: ApplicationSettingsService,
+    private applicationSettingsService: ApplicationSettingsService
   ) {
     this.distributorManagement$ = combineLatest([
       this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
-      this.licenseFacade.featureDistributorManagementUK$
+      this.licenseFacade.featureDistributorManagementUK$,
+      this.licenseFacade.featureDistributorManagementNAMech$,
     ]).pipe(
       map(
         ([
           companySettings,
           featureDistributorManagement,
           featureDistributorManagementUK,
+          featureDistributorManagementNAMech,
         ]) => {
           const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
           switch (viewTypeIndustry) {
             case ContentViewType.NAElectrical:
-              return featureDistributorManagement
-                ? [this.menuDefinition.myDistributors()]
-                : [];
+              return featureDistributorManagement ? [this.menuDefinition.myDistributors()] : [];
             case ContentViewType.UK:
-              return featureDistributorManagementUK
-                ? [this.menuDefinition.myDistributors()]
-                : [];
+              return featureDistributorManagementUK ? [this.menuDefinition.myDistributors()] : [];
+            case ContentViewType.NAMechanical:
+              return featureDistributorManagementNAMech ? [this.menuDefinition.myDistributors()] : [];
             default:
               return [];
           }
