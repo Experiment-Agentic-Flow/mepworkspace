@@ -9,7 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
@@ -62,7 +62,16 @@ describe('AppComponent', () => {
     spyOnAllFunctions(router);
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicService },
@@ -80,7 +89,6 @@ describe('AppComponent', () => {
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: Router, useValue: router },
         { provide: Store, useFactory: () => storeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
