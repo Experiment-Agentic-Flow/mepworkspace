@@ -1,6 +1,10 @@
-#btn-split-primary-dwg, #btn-combine-primary-dwg {
-  position: absolute;
-  right: 0px;
-  font-size: 30px;
-  line-height: 30px;
+.split-primary-drawing-container {
+   display: inline;
+
+   & button.btn-action-primary-dwg {
+    position: absolute;
+    right: 0;
+    margin: 2px 16px;
+    width: max-content;
+  }
 }
