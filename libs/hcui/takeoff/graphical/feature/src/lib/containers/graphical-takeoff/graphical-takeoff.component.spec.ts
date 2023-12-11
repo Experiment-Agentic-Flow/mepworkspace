@@ -102,7 +102,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
-
+   
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
       currentAnnotation$: of(<any>{ id: '12345' }),
@@ -267,7 +267,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },        
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
