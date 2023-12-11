@@ -30,9 +30,8 @@ describe('AnnotationsBroadcastEffects', () => {
 
     translocoServiceStub = MockService(TranslocoService);
 
-    licenseFacadeStub = <any>{
-      featureSplitPrimaryDrawing$: new BehaviorSubject<boolean>(null),
-    };
+    licenseFacadeStub = MockService(LicenseFacade);
+    licenseFacadeStub.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -41,7 +40,7 @@ describe('AnnotationsBroadcastEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
