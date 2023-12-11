@@ -35,10 +35,15 @@ describe('SplitPrimaryDrawingComponent', () => {
     initComponent();
 
     expect(component).toBeTruthy();
-    expect(primaryDrawingFacade.setIsPrimaryDrawingDetached).toHaveBeenCalled();
   });
 
   describe('constructor', () => {
+    it('should call setIsPrimaryDrawingDetached', () => {
+      initComponent();
+
+      expect(primaryDrawingFacade.setIsPrimaryDrawingDetached).toHaveBeenCalled();
+    });
+
     it('should call window.self.close when isPrimaryDrawingDetached$ emits false', () => {
       primaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
       const windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
