@@ -10,6 +10,7 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SystemServiceService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-backend/system-service.service';
 @Component({
   selector: 'hcworkspace-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
@@ -60,7 +61,7 @@ export class SystemPanelFrameComponent {
     CheckBoxConfig.create('7', true),
   ];
 
-  constructor(private store: Store<ToolBeltState>) { }
+  constructor(private store: Store<ToolBeltState>,public systemService: SystemServiceService) { }
 
   onValueChanged(e: any) {
     this.fittingsList$ = of([]);
@@ -72,6 +73,8 @@ export class SystemPanelFrameComponent {
     this.menuItems[2].disabled = false;
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
+    this.systemService.setSystemChange(this.system);
+    console.log(this.system);
   }
 
   onCategoryChanged(e: any) {
