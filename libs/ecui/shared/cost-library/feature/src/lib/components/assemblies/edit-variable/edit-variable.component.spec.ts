@@ -66,7 +66,6 @@ describe('EditVariableComponent', () => {
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
   });

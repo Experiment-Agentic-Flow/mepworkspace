@@ -27,7 +27,6 @@ describe('PriceFileProcessingComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
       ]
     })

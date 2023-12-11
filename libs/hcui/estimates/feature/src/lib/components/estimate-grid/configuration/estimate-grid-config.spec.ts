@@ -16,7 +16,6 @@ describe('EstimateGridConfig', () => {
           }
         }),
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     });
     service = TestBed.inject(EstimateGridConfig);
   });

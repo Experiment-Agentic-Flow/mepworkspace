@@ -62,7 +62,6 @@ describe('AddNewHeaderComponent', () => {
       declarations: [AddNewHeaderComponent],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
 

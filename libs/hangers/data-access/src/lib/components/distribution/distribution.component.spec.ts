@@ -111,14 +111,7 @@ describe('DistributionComponent', () => {
   beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState }),
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: {
-            prodMode: true,
-            missingHandler: { logMissingKey: false },
-          },
-        }],
+      providers: [Store, provideMockStore({ initialState: mockedState })],
       imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

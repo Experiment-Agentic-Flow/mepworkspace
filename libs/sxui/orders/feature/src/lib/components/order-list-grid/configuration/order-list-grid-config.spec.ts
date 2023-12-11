@@ -54,7 +54,6 @@ describe('OrderListGridConfig', () => {
       providers: [
         OrderListGridConfig,
         { provide: OrderListGridColumnDefinition, useFactory: () => orderListGridColumnDefinition },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
   });

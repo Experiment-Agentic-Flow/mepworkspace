@@ -45,13 +45,6 @@ describe(LabEqCrewFleetComponent.name, () => {
                 StoreModule.forRoot({})
             ],
             providers: [
-                {
-                    provide: TRANSLOCO_CONFIG,
-                    useValue: {
-                        prodMode: true,
-                        missingHandler: { logMissingKey: false },
-                    },
-                },
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
             ]
         }).compileComponents();

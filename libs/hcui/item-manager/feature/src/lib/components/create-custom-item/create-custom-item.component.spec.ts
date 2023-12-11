@@ -38,7 +38,7 @@ describe('CreateCustomItemComponent', () => {
         MockComponent(ItemDetailsComponent),
         SliderPanelTestDoubleComponent,
       ],
-      providers: [DecimalPipe, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [DecimalPipe],
     }).compileComponents();
   });
 

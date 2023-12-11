@@ -45,7 +45,6 @@ describe('FinallaborcalculatorComponent', () => {
       ],
       declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();

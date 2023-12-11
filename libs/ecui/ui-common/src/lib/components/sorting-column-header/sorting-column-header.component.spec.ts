@@ -35,7 +35,6 @@ describe('SortingColumnHeaderComponent', () => {
       declarations: [SortingColumnHeaderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
   });

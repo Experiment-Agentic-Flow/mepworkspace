@@ -40,7 +40,6 @@ describe('SummaryGridSwissConfig', () => {
         SummaryGridSwissConfig,
         SummaryGridColumnDefinition,
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
   });

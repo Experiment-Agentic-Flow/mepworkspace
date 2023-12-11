@@ -36,7 +36,6 @@ describe('FinalmaterialdetailComponent', () => {
       ],
       declarations: [ FinalmaterialdetailComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
         { provide: Router, useValue: mockRouter }
       ],

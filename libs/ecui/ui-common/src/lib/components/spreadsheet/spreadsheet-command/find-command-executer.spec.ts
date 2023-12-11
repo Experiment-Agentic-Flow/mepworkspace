@@ -36,17 +36,16 @@ describe('FindCommandExecuter', () => {
    TestBed.configureTestingModule({
     imports: [
       // 
-      TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-           defaultLang: 'en',
-        }
-      }),
+      // TranslocoTestingModule.forRoot({
+      //   langs: { en: {} },
+      //   translocoConfig: {
+      //     availableLangs: ['en'],
+      //      defaultLang: 'en',
+      //   }
+      // }),
       // TranslocoLocaleModule, 
     ],
     providers: [
-    // { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
     // { provide: TranslocoService, useFactory: () => translocoServiceStub },
     //     { provide: SnackbarService, useFactory: () => snackBarServiceStub }
     ]

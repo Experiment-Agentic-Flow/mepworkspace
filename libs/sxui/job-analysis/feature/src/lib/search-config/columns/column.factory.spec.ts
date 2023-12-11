@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
   TranslocoTestingModule,
   TranslocoService,

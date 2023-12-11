@@ -90,15 +90,6 @@ describe('FooterComponent', () => {
           }
         }),
       ],
-      providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: {
-            prodMode: true,
-            missingHandler: { logMissingKey: false },
-          },
-        },
-      ],
     });
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
     store.setState({

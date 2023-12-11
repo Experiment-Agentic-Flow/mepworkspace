@@ -62,13 +62,6 @@ describe('LabEqDbTableComponent', () => {
                 StoreModule.forRoot({})
             ],
             providers: [
-                {
-                    provide: TRANSLOCO_CONFIG,
-                    useValue: {
-                        prodMode: true,
-                        missingHandler: { logMissingKey: false },
-                    },
-                },
                 { provide: StateService, useFactory: () => stateServiceStub },
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
                 { provide: LabEqService, useFactory: ()=> labeqServiceStub},

@@ -72,7 +72,6 @@ describe('AddNewPropertyMapComponent', () => {
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
 

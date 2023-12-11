@@ -48,7 +48,6 @@ describe('MappedToPropertyTemplateComponent', () => {
       declarations: [MappedToPropertyTemplateComponent, WrapperComponent],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();

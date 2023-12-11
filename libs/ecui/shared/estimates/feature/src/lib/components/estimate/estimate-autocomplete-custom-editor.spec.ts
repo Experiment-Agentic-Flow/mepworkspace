@@ -25,8 +25,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
               }),
             ],
             providers: [
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-            ]
+                    ]
         });
     });
 

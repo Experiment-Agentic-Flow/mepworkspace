@@ -44,7 +44,6 @@ describe('FinalmaterialcalculatorComponent', () => {
       ],
       declarations: [FinalmaterialcalculatorComponent, FinalmaterialdetailMockComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
