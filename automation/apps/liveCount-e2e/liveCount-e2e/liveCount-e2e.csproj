@@ -72,6 +72,9 @@
     <Compile Update="Features\QuantityTakeoff\TakeoffManagerViews\HideOrShowColumn.feature.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
+    <Compile Update="TestData\AlertMessages\AlertMessages.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\Arrow\BasicDraw\Imperial.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
@@ -323,6 +326,9 @@
     </None>
     <None Update="StgEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\AlertMessages\AlertMessages.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AnnotationProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -652,6 +658,7 @@
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />
+    <Folder Include="Features\EstimatingClient\" />
     <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
