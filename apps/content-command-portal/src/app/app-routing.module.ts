@@ -6,6 +6,7 @@ const routes: Routes = [];
 const routerOptions: ExtraOptions = {
 };
 
+
 @NgModule({
   imports: [RouterModule.forRoot(routes, routerOptions)],
   exports: [RouterModule]
