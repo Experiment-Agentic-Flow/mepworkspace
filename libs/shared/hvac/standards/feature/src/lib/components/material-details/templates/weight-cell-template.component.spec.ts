@@ -34,7 +34,7 @@ describe('WeightCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(WeightCellTemplateComponent);
 
       const unitConversionService = TestBed.inject(UnitConversionService);
-      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
+      jest.spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
 
       component.formatWeight(100);

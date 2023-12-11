@@ -32,14 +32,14 @@ describe('PressureClassesComponent', () => {
   describe('onPanelOpened', () => {
     it('should set isSelectShapeDisabled to true', () => {
       component.onPanelOpened();
-      expect(component.isSelectShapeDisabled).toBeTrue();
+      expect(component.isSelectShapeDisabled).toBeTruthy();
     });
   });
 
   describe('onPanelClosed', () => {
     it('should set isSelectShapeDisabled to false', () => {
       component.onPanelClosed();
-      expect(component.isSelectShapeDisabled).toBeFalse();
+      expect(component.isSelectShapeDisabled).toBeFalsy();
     });
   });
 

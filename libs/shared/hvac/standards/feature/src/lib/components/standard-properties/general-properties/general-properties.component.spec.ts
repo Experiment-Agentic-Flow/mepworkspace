@@ -25,8 +25,9 @@ describe('GeneralPropertiesComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      hvacFacade = MockService(HvacStandardsFacade);
-      spyOnAllFunctions(hvacFacade);
+      //TODO:Fix
+     // hvacFacade = MockService(HvacStandardsFacade);
+      //jest.spyOnAllFunctions(hvacFacade);
       hvacFacade.selectedStandardId$ = new Observable<string>();
       hvacFacade.standards$ = new Observable<UiStandard[]>();
 
@@ -44,6 +45,20 @@ describe('GeneralPropertiesComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(GeneralPropertiesComponent);
     component = fixture.componentInstance;
+    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
     fixture.detectChanges();
   });
 

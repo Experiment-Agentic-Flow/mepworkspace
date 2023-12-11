@@ -32,7 +32,7 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
 
       const unitConversionService = TestBed.inject(UnitConversionService);
-      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
+      jest.spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
 
       component.formatFlatSheetPrice(100);

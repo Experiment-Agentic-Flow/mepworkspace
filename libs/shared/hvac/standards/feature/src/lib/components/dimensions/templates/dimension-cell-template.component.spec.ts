@@ -39,7 +39,7 @@ describe('DimensionCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(DimensionCellTemplateComponent);
 
       const unitConversionService = TestBed.inject(UnitConversionService);
-      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
+      jest.spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
 
       component.formatDimension(100);
