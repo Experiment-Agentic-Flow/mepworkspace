@@ -22,6 +22,7 @@ namespace analyticsPortal_e2e.Steps
     string testRole;
     string nextPage;
     List<bool> pageLoaded;
+    List<string> allPages;
     private WaitHelper _waitHelper;
 
     public VisitEachPageSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
@@ -34,22 +35,23 @@ namespace analyticsPortal_e2e.Steps
       _output = output;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       pageLoaded = new List<bool>();
+      allPages = new List<string>();
     }
 
     [Given(@"the user '(.*)' has logged in")]
     public void GivenLoggedInAsUser(string role) 
     {
       _webDriverManager.SwitchWebDriver(role);
-      _output.WriteLine("--testRole= " + testRole);
     }
 
     [When(@"User lands on the default page")]
-    public void WhenLandsOnTheDefaultPage() 
+    public void WhenLandsOnTheDefaultPage()
     {
       nextPage = "Default";
       _modusNavHelper.WaitForDefaultPageLoaded(testRole);
       string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(defaultpage));
+      allPages.Add(defaultpage);
     }
 
     [When(@"User navigates to (.*) page in CA")]
@@ -60,15 +62,16 @@ namespace analyticsPortal_e2e.Steps
       _modusNavHelper.NavigateToPage(targetPage);
       _waitHelper.PowerNap("large");
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(targetPage));
+      allPages.Add(targetPage);
     }
 
     [Then(@"Assert all expected pages are displayed")]
     public void ThenAllExpectedPagesAreDisplayed() 
     {
-      foreach(bool prime in pageLoaded)
+      for (int x= 0; x < pageLoaded.Count(); x++)
       {
-        _output.WriteLine("--value= " + prime);             // verify 'testRole' has landed on the specified page
-        Assert.True(prime);
+        _output.WriteLine(" --- Page name: {0},  result: {1}", allPages[x], pageLoaded[x].ToString()); 
+        Assert.True(pageLoaded[x]);                                                 // validate the result for visiting each target page
       }
     }
   }
