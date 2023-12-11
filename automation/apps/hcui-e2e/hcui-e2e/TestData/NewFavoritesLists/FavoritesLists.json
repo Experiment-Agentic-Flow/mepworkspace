@@ -10,6 +10,10 @@
   //Favorite list name for creating the second Favorite List
   {
     "FavoriteListName": "SecondFavoritesListName"
+  },
+  //Message after deleting the Favorite List
+  {
+    "NoDataMessage": "Select another folder to see your items"
   }
 
 ]
