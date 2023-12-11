@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of, throwError } from 'rxjs';
 
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -113,13 +113,18 @@ describe('EstimatesComponent', () => {
           FormsModule,
           UiCommonModule,
           UtilsCommonModule,
-          TranslocoTestingModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
           TranslocoLocaleModule,
         ],
         declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+            { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
           //{ provide: EstimateService, useFactory: () => estimateServiceStub },
           EstimatesFacadeStub.provide(),
           { provide: ProjectService, useFactory: () => projectServiceStub },

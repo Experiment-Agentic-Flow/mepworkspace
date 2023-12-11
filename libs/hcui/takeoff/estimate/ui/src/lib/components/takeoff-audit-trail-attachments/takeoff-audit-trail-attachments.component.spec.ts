@@ -2,7 +2,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoPipe, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockDirective, MockPipe } from 'ng-mocks';
 import { TakeoffAuditTrailAttachmentsComponent } from './takeoff-audit-trail-attachments.component';
@@ -15,7 +15,16 @@ describe('TakeoffAuditTrailAttachmentsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [
         TakeoffAuditTrailAttachmentsComponent,
         SliderPanelComponent,
@@ -25,7 +34,6 @@ describe('TakeoffAuditTrailAttachmentsComponent', () => {
       ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

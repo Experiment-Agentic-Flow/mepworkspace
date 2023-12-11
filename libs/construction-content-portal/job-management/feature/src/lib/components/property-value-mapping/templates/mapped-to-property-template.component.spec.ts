@@ -4,7 +4,7 @@ import { JobManagementFacade } from "@hcworkspace/construction-content-portal/jo
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockService } from "ng-mocks";
 import { MappedToPropertyTemplateComponent } from "./mapped-to-property-template.component";
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { NgSelectModule } from "@ng-select/ng-select";
 
@@ -36,7 +36,13 @@ describe('MappedToPropertyTemplateComponent', () => {
         DxDataGridModule,
         DxTemplateModule,
         DevExtremeModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [MappedToPropertyTemplateComponent, WrapperComponent],

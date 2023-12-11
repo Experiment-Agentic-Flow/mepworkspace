@@ -20,7 +20,13 @@ describe('TakeoffItemsComponent', () => {
       imports: [
         RouterTestingModule,
         UiCommonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],

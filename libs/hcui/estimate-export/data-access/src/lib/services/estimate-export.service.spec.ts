@@ -1,5 +1,5 @@
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Workbook } from 'exceljs';
@@ -39,11 +39,19 @@ describe('EstimateExportService', () => {
     oldEstimateExportService = MockService(OldEstimateExportService);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         EstimateExportService,
         { provide: StateService, useFactory: () => estimateExportStateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OldEstimateExportService, useFactory: () => oldEstimateExportService },
         { provide: FinalPricingWorksheet, useFactory: () => finalPricingWorksheet },
         { provide: DrawingsWorksheet, useFactory: () => drawingsWorksheet },

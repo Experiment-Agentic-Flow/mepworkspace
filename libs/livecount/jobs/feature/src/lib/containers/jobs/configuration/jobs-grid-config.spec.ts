@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { JobsGridConfig } from './jobs-grid-config';
 
 describe('JobsGridConfig', () => {
@@ -8,7 +8,15 @@ describe('JobsGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         EstimateGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

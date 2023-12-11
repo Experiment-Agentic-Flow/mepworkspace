@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -18,7 +18,15 @@ describe('AssemblyTakeoffSearchComponent', () => {
     const assemblyFacade = MockService(AssemblyFacade);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         AssemblyTakeoffSearchComponent,
         MockComponent(TakeoffSearchComponent),
@@ -26,7 +34,6 @@ describe('AssemblyTakeoffSearchComponent', () => {
       ],
       providers: [
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
       ],
     })

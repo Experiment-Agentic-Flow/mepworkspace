@@ -5,7 +5,7 @@ import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule, DxTemplateDirective } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -56,7 +56,16 @@ describe('WbsExtendedSelectionComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, DxDropDownBoxModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, DxDropDownBoxModule
+      ],
       declarations: [
         MockComponent(WbsSelectedTagsViewComponent),
         MockDirective(DxTemplateDirective),
@@ -69,7 +78,6 @@ describe('WbsExtendedSelectionComponent', () => {
           useFactory: () => wbsFacadeStub,
         },
         { provide: WbsStateService, useFactory: () => wbsStateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 

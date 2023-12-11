@@ -20,7 +20,16 @@ describe(TextInputComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-      imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule]
+      imports: [FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ]
     }).compileComponents();;
   });
 

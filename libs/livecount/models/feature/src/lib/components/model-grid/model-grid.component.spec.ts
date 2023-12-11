@@ -87,7 +87,16 @@ describe('ModelGridComponent', () => {
     mepDialogService = MockService(MepDialogService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         ModelGridComponent,
         MockComponent(MEPGridComponent),

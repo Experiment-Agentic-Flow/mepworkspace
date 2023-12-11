@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ProjectsComponent } from './projects.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
@@ -62,7 +62,13 @@ describe('ProjectsComponent', () => {
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
-          TranslocoTestingModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
           TranslocoLocaleModule,
         ],
         declarations: [
@@ -78,8 +84,7 @@ describe('ProjectsComponent', () => {
           MockComponent(BsConfirmModalComponent),
         ],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+            { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           {
             provide: ProjectConfig,

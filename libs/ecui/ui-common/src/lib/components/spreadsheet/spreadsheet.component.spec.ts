@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StoreModule, Store } from '@ngrx/store';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common';
 import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow } from '@grapecity/wijmo.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
@@ -126,7 +126,13 @@ describe(SpreadsheetComponent.name, () => {
         UiCommonModule,
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         HttpClientModule,
         FormulasModule
       ],
@@ -149,7 +155,6 @@ describe(SpreadsheetComponent.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },

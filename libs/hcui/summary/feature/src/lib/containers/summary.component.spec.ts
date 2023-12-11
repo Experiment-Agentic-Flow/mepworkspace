@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
@@ -33,10 +33,18 @@ describe('SummaryComponent', () => {
       providers: [
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
     }).compileComponents();
   }));
 

@@ -58,7 +58,13 @@ describe(ItemFormItemRowComponent.name, () => {
         FormsModule,
         UiCommonModule,
         HttpClientTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         RouterTestingModule.withRoutes([
           { path: 'estimates', component: EstimateComponent }

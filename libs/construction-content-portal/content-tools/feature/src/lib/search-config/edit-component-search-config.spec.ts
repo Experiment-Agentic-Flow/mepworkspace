@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EditComponentSearchConfig } from './edit-component-search.config';
@@ -27,7 +27,15 @@ describe('EditComponentSearchConfig', () => {
 
     editComponentSearchConfig = new EditComponentSearchConfig('', '', null, mockColumns, contentToolsFacadeStub );
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         EditComponentSearchConfig,
         {
@@ -37,7 +45,6 @@ describe('EditComponentSearchConfig', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub }
       ],
     });

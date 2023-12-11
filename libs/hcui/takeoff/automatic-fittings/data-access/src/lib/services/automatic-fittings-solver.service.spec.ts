@@ -7,7 +7,7 @@ import {
   LengthTakeoffCircleAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
@@ -27,9 +27,16 @@ describe('AutomaticFittingsSolverService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         AutomaticFittingsSolverService,
       ],

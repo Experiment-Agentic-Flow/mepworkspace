@@ -11,7 +11,16 @@ xdescribe(ErrorStringFromTemplate.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule],
+          imports: [RouterTestingModule, FormsModule, 
+            TranslocoTestingModule.forRoot({
+              langs: { en: {} },
+              translocoConfig: {
+                availableLangs: ['en'],
+                 defaultLang: 'en',
+              }
+            }),
+            TranslocoLocaleModule
+          ],
           declarations: [
             ErrorStringFromTemplate
             ]

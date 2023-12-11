@@ -21,7 +21,16 @@ describe('SelectedItemDataSourceComponent', () => {
         SelectedItemDataSourceComponent,
         KeysDownDirective
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule]
+      imports: [FormsModule, RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ]
     }).compileComponents();
   });
 

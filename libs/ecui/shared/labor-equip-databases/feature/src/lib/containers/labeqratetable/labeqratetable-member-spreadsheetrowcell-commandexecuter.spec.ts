@@ -23,7 +23,16 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule, TranslocoLocaleModule],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              TranslocoLocaleModule
+            ],
         }).compileComponents();
     });
 

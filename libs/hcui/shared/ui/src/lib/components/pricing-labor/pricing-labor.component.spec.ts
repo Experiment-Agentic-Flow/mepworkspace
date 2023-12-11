@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { PricingLaborComponent } from './pricing-labor.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('PricingLaborComponent', () => {
@@ -14,13 +14,18 @@ describe('PricingLaborComponent', () => {
       TestBed.configureTestingModule({
         declarations: [PricingLaborComponent],
         imports: [
-          TranslocoTestingModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
           DevextremeTestDoublesModule,
           TranslocoTestingModule,
           TranslocoLocaleModule,
         ],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      }).compileComponents();
+        }).compileComponents();
     })
   );
 

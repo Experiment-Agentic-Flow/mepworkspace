@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HvacTakeoffDimensionsRowComponent } from './hvac-takeoff-dimensions-row.component';
 import { MockComponent } from 'ng-mocks';
 import { DxNumberBoxComponent } from 'devextreme-angular';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('HvacTakeoffDimensionsRowComponent', () => {
@@ -15,13 +15,21 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
   beforeEach(waitForAsync(() => {
     
     TestBed.configureTestingModule({      
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [
         HvacTakeoffDimensionsRowComponent, 
         MockComponent(DxNumberBoxComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

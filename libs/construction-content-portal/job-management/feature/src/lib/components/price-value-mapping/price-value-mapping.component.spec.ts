@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PriceValueMappingComponent } from './price-value-mapping.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -23,7 +23,13 @@ describe('PriceValueMappingComponent', () => {
         RouterTestingModule,
         ReactiveFormsModule,
         HttpClientTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         DxButtonModule,
         DxDropDownButtonModule
@@ -33,7 +39,6 @@ describe('PriceValueMappingComponent', () => {
         MockComponent(PropertyValueMappingComponent),
         MockComponent(MepBreadcrumbComponent)
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       })
     .compileComponents();
 

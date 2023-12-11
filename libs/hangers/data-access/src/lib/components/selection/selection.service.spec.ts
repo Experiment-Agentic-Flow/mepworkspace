@@ -10,7 +10,15 @@ import { SelectionOptions, SelectionService } from './selection.service';
 describe('SelectionService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule]
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ]
     })
   );
 

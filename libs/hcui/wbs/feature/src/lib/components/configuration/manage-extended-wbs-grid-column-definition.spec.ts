@@ -1,6 +1,6 @@
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from './manage-extended-wbs-grid-column-definition';
@@ -17,10 +17,18 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         ManageExtendedWbsGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
       ],
     });

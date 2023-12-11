@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -240,7 +240,16 @@ describe('OrderItemsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [
         OrderItemsComponent,
         MockComponent(MEPGridComponent),
@@ -248,7 +257,6 @@ describe('OrderItemsComponent', () => {
         MockComponent(DxTooltipComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
         { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },

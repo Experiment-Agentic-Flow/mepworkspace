@@ -3,7 +3,7 @@ import { EditFormulaComponent } from './edit-formula.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 //import { FormulaService } from '../../services/formula.service';
@@ -76,14 +76,19 @@ describe('EditFormulaComponent', () => {
         FormsModule,
         HttpClientModule,
         UiCommonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [
         EditFormulaComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/formulas' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },

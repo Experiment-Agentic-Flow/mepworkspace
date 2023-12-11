@@ -59,7 +59,13 @@ describe(CostLibrarySettingsComponent.name, () => {
         HttpClientTestingModule,
         RouterTestingModule,
         UiCommonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       // Don't declare UiCommonModule's components here

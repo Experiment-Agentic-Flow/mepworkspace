@@ -6,7 +6,7 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewHeaderComponent } from './add-new-header.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxButtonModule } from 'devextreme-angular';
 
@@ -46,7 +46,13 @@ describe('AddNewHeaderComponent', () => {
       imports: [
         NgSelectModule,
         DxButtonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         RouterTestingModule,
         FormsModule,
         RouterTestingModule,

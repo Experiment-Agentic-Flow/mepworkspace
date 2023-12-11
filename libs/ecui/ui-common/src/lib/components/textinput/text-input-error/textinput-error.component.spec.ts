@@ -20,7 +20,16 @@
 //   beforeEach(async(() => {
 //       TestBed.configureTestingModule({
 //           declarations: [TextInputErrorComponent,TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-//           imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule]
+//           imports: [FormsModule, 
+  TranslocoTestingModule.forRoot({
+    langs: { en: {} },
+    translocoConfig: {
+      availableLangs: ['en'],
+       defaultLang: 'en',
+    }
+  }),
+  TranslocoLocaleModule
+]
 //       });
 //   }));
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { CorrespondenceFrequencyTemplateComponent } from './correspondence-frequency-template.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Component } from '@angular/core';
@@ -48,7 +48,16 @@ describe('CorrespondenceFrequencyTemplateComponent', () => {
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, DxSelectBoxModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule, DxTemplateModule, DxSelectBoxModule
+      ],
       declarations: [
         CorrespondenceFrequencyTemplateComponent,WrapperComponent
       ],
@@ -57,7 +66,6 @@ describe('CorrespondenceFrequencyTemplateComponent', () => {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     })
     .compileComponents();

@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from './breakglobal.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 
 describe('BreakglobalComponent', () => {
@@ -31,9 +31,16 @@ describe('BreakglobalComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [BreakglobalComponent, SignedDecimalPipe],
-      imports: [DevextremeTestDoublesModule, TranslocoLocaleModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, TranslocoLocaleModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })

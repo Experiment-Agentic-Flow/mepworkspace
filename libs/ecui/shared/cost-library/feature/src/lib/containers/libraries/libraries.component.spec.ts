@@ -8,7 +8,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { CostLibrariesComponent } from '../../components/cost-libraries/libraries/costlibraries.component';
 import { Store, StoreModule } from '@ngrx/store';
 import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { ViewCostLibrariesComponent } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component';
@@ -76,12 +76,17 @@ describe(LibrariesComponent.name, () => {
         BrowserModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         CreateCostlibraryComponent,
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },

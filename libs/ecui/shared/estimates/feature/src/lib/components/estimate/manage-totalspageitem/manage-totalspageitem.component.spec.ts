@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageTotalsPageItemComponent, PopupActionTypes, TotalsPageEditItem, BreadcrumbAction } from './manage-totalspageitem.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
@@ -45,10 +45,18 @@ describe('ManageTotalsPageItemComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule, UiCommonModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        HttpClientModule, TranslocoLocaleModule, UiCommonModule
+      ],
       declarations: [ManageTotalsPageItemComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: UnitService, useFactory: () => unitServiceStub },
         {
           provide: EstimatesConfig,

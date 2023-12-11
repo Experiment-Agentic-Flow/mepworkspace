@@ -11,7 +11,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -80,7 +80,16 @@ describe('ManageEstimateComponent', () => {
 
   TestBed.configureTestingModule({
     declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
-    imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
+    imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, 
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+           defaultLang: 'en',
+        }
+      }),
+      NgSelectModule
+    ],
     providers: [
       {
         provide: TRANSLOCO_CONFIG,

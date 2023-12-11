@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ClassificationRequestComponent } from './classification-request.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import { Component, Input } from '@angular/core';
 import { DxButtonModule } from 'devextreme-angular';
@@ -20,13 +20,16 @@ describe('ClassificationRequestComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         DxButtonModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       declarations: [ ClassificationRequestComponent, ModusTabsComponentStub ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ],
     })
     .compileComponents();
 

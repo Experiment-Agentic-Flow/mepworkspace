@@ -12,7 +12,7 @@ import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/c
 import { of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { WbsTypeDto, HierarchyLevel, WbsItemsFacade, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../../containers/wbs/wbs.component';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
@@ -46,7 +46,16 @@ describe('WbsSettingsLevelComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule, StoreModule.forRoot({})],
+      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, StoreModule.forRoot({})
+      ],
       declarations: [
         WbsSettingsLevelComponent,
         WbsSettingsComponent,
@@ -60,7 +69,6 @@ describe('WbsSettingsLevelComponent', () => {
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: CostLibraryConfig, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: {} },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
   });

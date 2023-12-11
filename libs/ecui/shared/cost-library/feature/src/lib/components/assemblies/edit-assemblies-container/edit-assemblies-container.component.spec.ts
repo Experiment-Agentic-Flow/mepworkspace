@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { EditAssembliesContainerComponent } from './edit-assemblies-container.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
 import {
@@ -110,7 +110,13 @@ describe(EditAssembliesContainerComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         HttpClientModule,
         TranslocoLocaleModule,
         RouterTestingModule,
@@ -122,7 +128,6 @@ describe(EditAssembliesContainerComponent.name, () => {
         EditAssembliesContainerComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         //        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
