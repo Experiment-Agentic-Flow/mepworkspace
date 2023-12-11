@@ -15,7 +15,14 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule, DxScrollViewModule, DxPopupModule } from 'devextreme-angular';
+import {
+  DxTooltipModule,
+  DxSelectBoxModule,
+  DxFileUploaderModule,
+  DxScrollViewModule,
+  DxPopupModule,
+  DxDateBoxModule
+} from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
@@ -131,7 +138,8 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepAlternateDialogModule,
-    SxuiOrdersFeatureModule
+    SxuiOrdersFeatureModule,
+    DxDateBoxModule
   ],
   declarations: [
     ProjectsComponent,
