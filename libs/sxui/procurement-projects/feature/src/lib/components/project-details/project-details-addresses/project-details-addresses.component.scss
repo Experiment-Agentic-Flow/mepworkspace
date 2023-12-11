@@ -1,0 +1,40 @@
+@import 'trimbleThemes/theme.scss';
+
+.manage-addresses-wrapper {
+
+  .manage-addresses-title {
+    font-size: $font-size-regular;
+    line-height: 21px;
+    &-text {
+      margin-left: 10px;
+    }
+  }
+
+  .project-addresses-wrapper {
+    .project-addresses-item {
+      &-heading {
+        display: flex;
+        justify-content: space-between;
+        .project-addresses-item-status {
+          display: inline-block;
+          margin-top: 5px;
+          width: 44px;
+          height: 14px;
+          color: $col_black;
+          border-radius: 3px;
+          background-color: $col_gray_1;
+          font-size: 10px;
+          font-weight: 700;
+          line-height: 14px;
+          text-align: center;
+        }
+        .project-addresses-item-edit {
+          .theme-input-icon {
+            position: relative;
+          }
+        }
+      }
+
+    }
+  }
+}
