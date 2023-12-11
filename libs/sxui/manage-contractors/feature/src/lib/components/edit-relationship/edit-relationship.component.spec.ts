@@ -7,6 +7,7 @@ import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/da
 import {
   Contractor,
   DistributorResponse,
+  Price,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -16,7 +17,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { AddressResponse } from '../../../../../model/src/lib/models/address-response.model';
-
 
 describe('EditRelationshipComponent', () => {
   let component: EditRelationshipComponent;
@@ -101,6 +101,16 @@ describe('EditRelationshipComponent', () => {
     pageNumber: 1,
     pageSize: 1
   } as Paginated<DistributorResponse>;
+
+
+  const mockPriceColumns = {
+    items: [],
+    itemCount: 1,
+    totalPages: 2,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 1
+  } as Paginated<Price>;
 
   const checkBoxStatus = [true, false];
 
@@ -250,6 +260,7 @@ describe('EditRelationshipComponent', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
       manageContractorsFacade.editRelationshipData$ = of(mockData);
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
+      manageContractorsFacade.getPriceColumns$ = of(mockPriceColumns);
 
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       fixture.detectChanges();
