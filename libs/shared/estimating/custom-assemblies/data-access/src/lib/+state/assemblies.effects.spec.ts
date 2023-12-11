@@ -26,6 +26,7 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -58,7 +59,16 @@ describe('AssembliesEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [
+          HttpClientTestingModule,         
+          TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssembliesEffects,
         provideMockActions(() => actions$),
@@ -604,7 +614,7 @@ describe('AssembliesEffects', () => {
       expect(effect.deleteAssemblyItem$).toBeObservable(
         hot('-a-|', { a: AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: 'idToDelete' }) })
       );
-      expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.successDeleteItem');
+      expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.successDeleteItem');
     });
 
     it('should dispatch deleteAssemblyItemFailure on error', () => {
@@ -619,7 +629,7 @@ describe('AssembliesEffects', () => {
       expect(effect.deleteAssemblyItem$).toBeObservable(
         hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
       );
-      expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
+      expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.failureDeleteItem');
     });
   });
 
@@ -1001,7 +1011,7 @@ describe('AssembliesEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
-      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedSuccess');
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
     });
 
     it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
@@ -1022,7 +1032,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
     });
   });
 
@@ -1054,7 +1064,7 @@ describe('AssembliesEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
-      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedSuccess');
     });
 
     it('should dispatch an action to moveFolderFailure after move folder to other location has failed due to error from server', () => {
@@ -1075,7 +1085,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedFailure');
     });
   });
 

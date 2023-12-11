@@ -37,14 +37,8 @@ describe('AssemblyPriceLaborComponent', () => {
     TestBed.overrideComponent(AssemblyPriceLaborComponent, {
       set: {
         imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        }),
-      ],
+          TranslocoTestingModule
+        ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
