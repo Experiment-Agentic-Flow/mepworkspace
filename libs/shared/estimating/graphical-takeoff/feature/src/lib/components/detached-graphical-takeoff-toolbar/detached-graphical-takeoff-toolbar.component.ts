@@ -16,7 +16,7 @@ export class DetachedGraphicalTakeoffToolbarComponent extends GraphicalTakeoffTo
   @Input() disableScaledTools = false;
   @Input() selectedDrawing: Drawing;
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
-
+  
   constructor(activeCanvasService: ActiveCanvasService, toolsService: ToolsService) {
     super(activeCanvasService, true, toolsService);
   }
