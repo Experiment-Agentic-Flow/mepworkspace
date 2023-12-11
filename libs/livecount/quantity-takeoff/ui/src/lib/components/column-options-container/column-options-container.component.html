@@ -10,7 +10,7 @@
               <mep-column-options-row
                 [id]="hiddenColumnRow"
                 [column]="column.caption"
-                [imageSrc]="'assets/images/plus-icon.svg'"
+                [imageSrc]="'add_circle'"
                 (onItemButtonClick)="addColumnNameToVisibleList($event)"
               ></mep-column-options-row>
             </div>
@@ -25,7 +25,7 @@
               <mep-column-options-row
                 [id]="visibleColumnRow"
                 [column]="column.caption"
-                [imageSrc]="'assets/images/minus-icon.svg'"
+                [imageSrc]="'remove_circle'"
                 (onItemButtonClick)="addColumnNameToHiddenList($event)"
               ></mep-column-options-row>
             </div>
