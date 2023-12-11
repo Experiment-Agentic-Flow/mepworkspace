@@ -27,8 +27,14 @@ describe('MaterialsComponent', () => {
   let hvacFacade: HvacStandardsFacade;
 
   beforeEach(waitForAsync(() => {
-    hvacFacade = MockService(HvacStandardsFacade);
-    spyOnAllFunctions(hvacFacade);
+   // hvacFacade = MockService(HvacStandardsFacade);
+  // hvacFacade = jest.mock('../../../../../data-access/src/lib/+state/hvac-standards.facade')
+    // jest.mocked(HvacStandardsFacade).mockImplementation(() => {
+    //   return {
+       
+    //   };
+    // });
+   // jest.spyOnAllFunctions(hvacFacade);
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.materials$ = new Observable<Material[]>();
@@ -62,6 +68,20 @@ describe('MaterialsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialsComponent);
     component = fixture.componentInstance;
+    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
     fixture.detectChanges();
   });
 
@@ -74,7 +94,7 @@ describe('MaterialsComponent', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.setSelectedMaterial = (materialId) => { };
-      spyOn(hvacFacade, 'setSelectedMaterial');
+      jest.spyOn(hvacFacade, 'setSelectedMaterial');
 
       component.ngOnInit();
 
@@ -86,7 +106,7 @@ describe('MaterialsComponent', () => {
       const testShopId = 'shopId';
       hvacFacade.selectedShopId$ = of(testShopId);
       hvacFacade.loadMaterials = (shopId) => { };
-      spyOn(hvacFacade, 'loadMaterials');
+      jest.spyOn(hvacFacade, 'loadMaterials');
 
       component.ngOnInit();
 
@@ -95,7 +115,7 @@ describe('MaterialsComponent', () => {
     });
 
     it('should call setupBreadcrumbs once', () => {
-      const breadcrumbSpy = spyOn(component, 'setupBreadcrumbs');
+      const breadcrumbSpy = jest.spyOn(component, 'setupBreadcrumbs');
 
       component.ngOnInit();
 
@@ -103,7 +123,7 @@ describe('MaterialsComponent', () => {
     });
 
     it('should call setToolbarItems once', () => {
-      const toolbarSpy = spyOn(component, 'setToolbarItems');
+      const toolbarSpy = jest.spyOn(component, 'setToolbarItems');
 
       component.ngOnInit();
 
@@ -122,7 +142,7 @@ describe('MaterialsComponent', () => {
 
     it(`should set the selectedMaterialItem when the materials list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
       component.mepTree = { treeView: { instance: { selectItem(materialId) { } } } } as any;
-      const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
+      const selectItemSpy = jest.spyOn(component.mepTree.treeView.instance, 'selectItem');
       const testId = 'testId';
       const testName = 'testName';
       const testValue = [{ id: testId, name: testName }, { id: 'testId2', name: 'testName2' }] as Material[];
@@ -141,7 +161,7 @@ describe('MaterialsComponent', () => {
   describe('setToolbarItems', () => {
     describe('edit', () => {
       it('should call openManageDialog on item clicked', () => {
-        const openDialogSpy = spyOn(component, 'openManageDialog');
+        const openDialogSpy = jest.spyOn(component, 'openManageDialog');
         component.setToolbarItems();
         fixture.detectChanges();
 
@@ -179,7 +199,7 @@ describe('MaterialsComponent', () => {
 
     describe('openManageDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
-        const showSpy = spyOn(component.dialog.instance, 'show');
+        const showSpy = jest.spyOn(component.dialog.instance, 'show');
         const selectedMaterialItemName = 'selectedMaterialItemName';
         component.selectedMaterialItem = { name: selectedMaterialItemName, id: "DummyId" };
 
@@ -225,8 +245,8 @@ describe('MaterialsComponent', () => {
 
     describe('dialogCallback', () => {
       it('should call editMaterial with the input string and call dialogHide', () => {
-        const editSpy = spyOn(component, 'editMaterial');
-        const hideSpy = spyOn(component, 'dialogHide');
+        const editSpy = jest.spyOn(component, 'editMaterial');
+        const hideSpy = jest.spyOn(component, 'dialogHide');
         const data = {
           inputField: {
             input: 'materialName'
@@ -242,7 +262,7 @@ describe('MaterialsComponent', () => {
 
     describe('dialogHide', () => {
       it('should hide the dialog', () => {
-        const hideSpy = spyOn(component.dialog.instance, 'hide');
+        const hideSpy = jest.spyOn(component.dialog.instance, 'hide');
 
         component.dialogHide();
 
@@ -303,8 +323,8 @@ describe('MaterialsComponent', () => {
       it('should re-select the item', fakeAsync(() => {
         let event = { itemData: { id: 'materialId' }, component: componentStub };
 
-        const unselectSpy = spyOn(event.component, 'unselectAll');
-        const selectSpy = spyOn(event.component, 'selectItem');
+        const unselectSpy = jest.spyOn(event.component, 'unselectAll');
+        const selectSpy = jest.spyOn(event.component, 'selectItem');
 
         component.onItemClick(event);
         tick();
@@ -373,7 +393,7 @@ describe('MaterialsComponent', () => {
         component.onItemClick(event);
         tick();
 
-        expect(component.isEditDisabled$.value).toBeFalse();
+        expect(component.isEditDisabled$.value).toBeFalsy();
       }));
     });
   });
@@ -383,7 +403,7 @@ describe('MaterialsComponent', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.setSelectedMaterial = (materialId) => { };
-      spyOn(hvacFacade, 'setSelectedMaterial');
+      jest.spyOn(hvacFacade, 'setSelectedMaterial');
 
       component.ngOnDestroy();
 

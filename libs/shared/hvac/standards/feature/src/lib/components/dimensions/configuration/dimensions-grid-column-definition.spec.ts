@@ -70,7 +70,7 @@ describe('DimensionsGridColumnDefinition', () => {
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      spyOn(propertiesConfigS, 'keyDownValidator');
+      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => {});
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
@@ -81,7 +81,7 @@ describe('DimensionsGridColumnDefinition', () => {
     it('should call pasteEvent when onPaste is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      spyOn(propertiesConfigS, 'pasteEvent');
+      jest.spyOn(propertiesConfigS, 'pasteEvent').mockImplementation(() => {});
 
       const options = definitions.getDimensionEditorOptions();
       options.onPaste(event);
@@ -106,7 +106,7 @@ describe('DimensionsGridColumnDefinition', () => {
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      spyOn(propertiesConfigS, 'keyDownValidator');
+      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => {});
 
       const options = definitions.getLookupEditorOptions();
       options.onKeyDown(event);

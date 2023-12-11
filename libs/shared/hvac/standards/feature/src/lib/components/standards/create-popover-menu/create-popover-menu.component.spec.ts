@@ -30,7 +30,7 @@ describe('CreatePopoverMenuComponent', () => {
 
   describe('clickInside and clickout', () => {
     it('should not call onOutsideClick if clickInside is called in between clickout', ()=>{
-      const spy_onOutsideClick = spyOn(component.onOutsideClick, 'emit');
+      const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.clickout();
       component.clickInside();
@@ -40,7 +40,7 @@ describe('CreatePopoverMenuComponent', () => {
     });
 
     it('should call onOutsideClick if clickout is called twice', ()=>{
-      const spy_onOutsideClick = spyOn(component.onOutsideClick, 'emit');
+      const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.clickout();
       component.clickout();
@@ -50,7 +50,7 @@ describe('CreatePopoverMenuComponent', () => {
 
     
     it('should call onOutsideClick if clickInside is called and clickout is called twice', ()=>{
-      const spy_onOutsideClick = spyOn(component.onOutsideClick, 'emit');
+      const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.clickInside();
       component.clickout();
@@ -62,8 +62,8 @@ describe('CreatePopoverMenuComponent', () => {
 
   describe('openAddStandardDialog', () => {
     it('should trigger onAddStandardClick and onOutsideClick', ()=>{
-      const spy_onAddStandardClick = spyOn(component.onAddStandardClick, 'emit');
-      const spy_onOutsideClick = spyOn(component.onOutsideClick, 'emit');
+      const spy_onAddStandardClick = jest.spyOn(component.onAddStandardClick, 'emit');
+      const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.openAddStandardDialog();
 
@@ -74,9 +74,8 @@ describe('CreatePopoverMenuComponent', () => {
 
   describe('openAddPressureDialog', () => {
     it('should trigger onAddPressureClick and onOutsideClick', ()=>{
-      const spy_onAddPressureClick = spyOn(component.onAddPressureClick, 'emit');
-      const spy_onOutsideClick = spyOn(component.onOutsideClick, 'emit');
-      spyOn(component, 'openAddPressureDialog').and.callThrough();
+      const spy_onAddPressureClick = jest.spyOn(component.onAddPressureClick, 'emit');
+      const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.openAddPressureDialog();
       

@@ -52,8 +52,9 @@ describe('MaterialDetailsComponent', () => {
   };
   beforeEach(
     waitForAsync(() => {
-      hvacFacade = MockService(HvacStandardsFacade);
-      spyOnAllFunctions(hvacFacade);
+   //   hvacFacade = MockService(HvacStandardsFacade);
+
+   
       hvacFacade.selectedMaterialId$ = new Observable<string>();
       hvacFacade.gauges$ = new Observable<Gauge[]>();
 
@@ -93,6 +94,20 @@ describe('MaterialDetailsComponent', () => {
 
       fixture = TestBed.createComponent(MaterialDetailsComponent);
       component = fixture.componentInstance;
+      jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
+      jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
       fixture.detectChanges();
     })
   );
@@ -115,7 +130,7 @@ describe('MaterialDetailsComponent', () => {
       hvacFacade.selectedMaterialId$ = of(materialId);
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
@@ -126,7 +141,7 @@ describe('MaterialDetailsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeTrue();
+      expect(component.isGaugesGridVisible$.value).toBeTruthy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
@@ -139,7 +154,7 @@ describe('MaterialDetailsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
@@ -149,7 +164,7 @@ describe('MaterialDetailsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
@@ -160,15 +175,15 @@ describe('MaterialDetailsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
       gaugesSubject$.next(gauges);
 
-      expect(component.isGaugesGridVisible$.value).toBeTrue();
+      expect(component.isGaugesGridVisible$.value).toBeTruthy();
     });
 
     it('should use gridConfig to configure the gridOptions', () => {
-      const gridConfigSpy = spyOn(gridConfigStub, 'getGridOptions').and.returnValue(mockGridOptions);
+      const gridConfigSpy = jest.spyOn(gridConfigStub, 'getGridOptions').mockReturnValue(mockGridOptions);
       component.ngOnInit();
 
       expect(gridConfigSpy).toHaveBeenCalled();
@@ -177,7 +192,7 @@ describe('MaterialDetailsComponent', () => {
 
     it('should define gridOptions.onSaved', () => {
       component.gridOptions.onSaved = null;
-      spyOn(component, 'onSaved');
+      jest.spyOn(component, 'onSaved');
 
       component.ngOnInit();
       component.gridOptions.onSaved(null);
@@ -192,7 +207,7 @@ describe('MaterialDetailsComponent', () => {
     it('should not do anything if there are no changes', () => {
       component.gauges = [];
       const event = null;
-      const findSpy = spyOn(component.gauges, 'find');
+      const findSpy = jest.spyOn(component.gauges, 'find');
 
       component.onSaved(event);
 
@@ -205,7 +220,7 @@ describe('MaterialDetailsComponent', () => {
       const event = { changes: [{ data: { weight: 16.001, id, cost: 12.0013 } }] };
       component.gauges = [{ id, weight: '10', cost: '12' }] as any;
 
-      spyOn(unitConversionServiceStub, 'convertToSave').and.returnValue(5);
+      jest.spyOn(unitConversionServiceStub, 'convertToSave').mockReturnValue(5);
 
       const expectedRequest: UpdateGaugeRequest = {
         label: undefined,

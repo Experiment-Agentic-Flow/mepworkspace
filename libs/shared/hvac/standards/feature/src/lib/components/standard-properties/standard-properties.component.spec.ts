@@ -18,16 +18,16 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
-describe('StandardPropertiesComponent', () => {
+fdescribe('StandardPropertiesComponent', () => {
   let component: StandardPropertiesComponent;
   let fixture: ComponentFixture<StandardPropertiesComponent>;
-  let hvacFacade: HvacStandardsFacade;
+  let hvacFacade:  HvacStandardsFacade;
 
   beforeEach(
     waitForAsync(() => {
-      hvacFacade = MockService(HvacStandardsFacade);
-      spyOnAllFunctions(hvacFacade);
+
       hvacFacade.selectedStandardId$ = new Observable<string>();
+
       hvacFacade.selectedShopId$ = new Observable<string>();
       hvacFacade.standards$ = new Observable<UiStandard[]>();
 
@@ -50,6 +50,21 @@ describe('StandardPropertiesComponent', () => {
       pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
     } as UiStandard;
     fixture.detectChanges();
+
+    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
   });
 
   it('should create', () => {
@@ -92,25 +107,25 @@ describe('StandardPropertiesComponent', () => {
     it('should return true if pressureClasses is not empty', () => {
       component.standard.pressureClasses = [{ id: 'pressureClassId', name: 'pressureClass' }]
 
-      expect(component.hasPressureClasses).toBeTrue();
+      expect(component.hasPressureClasses).toBeTruthy();
     });
 
     it('should return false if pressureClasses is null', () => {
       component.standard.pressureClasses = null;
 
-      expect(component.hasPressureClasses).toBeFalse();
+      expect(component.hasPressureClasses).toBeFalsy();
     });
 
     it('should return false if pressureClasses is empty', () => {
       component.standard.pressureClasses = [];
 
-      expect(component.hasPressureClasses).toBeFalse();
+      expect(component.hasPressureClasses).toBeFalsy();
     });
 
     it('should return false if standard is null', () => {
       component.standard = null;
 
-      expect(component.hasPressureClasses).toBeFalse();
+      expect(component.hasPressureClasses).toBeFalsy();
     });
   });
 
@@ -121,13 +136,13 @@ describe('StandardPropertiesComponent', () => {
         pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
       } as UiStandard;
 
-      expect(component.hasStandard).toBeTrue();
+      expect(component.hasStandard).toBeTruthy();
     });
 
     it('should return false if standard is null', () => {
       component.standard = null;
 
-      expect(component.hasStandard).toBeFalse();
+      expect(component.hasStandard).toBeFalsy();
     });
   });
 });

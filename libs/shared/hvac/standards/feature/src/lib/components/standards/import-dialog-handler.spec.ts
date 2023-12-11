@@ -63,7 +63,22 @@ describe('ImportDialogHandler', () => {
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
-    spyOnAllFunctions(hvacFacade);
+    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
+    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
+    
+    jest.spyOn(hvacFacade, 'importShopStandards').mockImplementation(() => { });
 
     hvacFacade.selectedShopId$ = of(dummyShopId);
     hvacFacade.selectedProjectId$ = of(dummyProjectId);
@@ -123,7 +138,7 @@ describe('ImportDialogHandler', () => {
     [{ shopStandards, requests: standardRequests }, { shopStandards: shopStandardsDuplicateNames, requests: standardDuplicatesRequests }].forEach(testCase => {
       it('should prepare data and call import shop standard from facade', () => {
         const shopStandardIds = ['ShopStandard 1', 'AShopStandard 2', 'UiStandard 3']
-        spyOn(importDialogHandler, "dialogHide");
+        jest.spyOn(importDialogHandler, "dialogHide");
         const data: any = {};
         importDialogHandler.standardsDataSource = testCase.shopStandards;
         importDialogHandler.projectStandars = projectStandardsDuplicates;
@@ -137,7 +152,7 @@ describe('ImportDialogHandler', () => {
 
     it('empty shop standards ids to import', () => {
       const shopStandardIds = []
-      spyOn(importDialogHandler, "dialogHide");
+      jest.spyOn(importDialogHandler, "dialogHide");
       const data: any = {};
       importDialogHandler.standardsDataSource = shopStandards;
       importDialogHandler.projectStandars = projectStandardsDuplicates;

@@ -100,7 +100,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+          jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
@@ -113,7 +113,7 @@ describe('GaugesGridColumnDefinition', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
         
-        spyOn(propertiesConfigS, 'keyDownValidator');
+        jest.spyOn(propertiesConfigS, 'keyDownValidator');
 
         const options = definitions.weight.editorOptions;
         options.onKeyDown(event);
@@ -126,7 +126,7 @@ describe('GaugesGridColumnDefinition', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
 
-        spyOn(propertiesConfigS, 'pasteEvent');
+        jest.spyOn(propertiesConfigS, 'pasteEvent');
 
         const options = definitions.weight.editorOptions;
         options.onPaste(event);
@@ -220,7 +220,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+          jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
@@ -233,7 +233,7 @@ describe('GaugesGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-        spyOn(propertiesConfigS, 'keyDownValidator');
+        jest.spyOn(propertiesConfigS, 'keyDownValidator');
 
         const options = definitions.flatSheetPrice.editorOptions;
         options.onKeyDown(event);
@@ -245,7 +245,7 @@ describe('GaugesGridColumnDefinition', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const event = {};
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-        spyOn(propertiesConfigS, 'pasteEvent');
+        jest.spyOn(propertiesConfigS, 'pasteEvent');
 
         const options = definitions.flatSheetPrice.editorOptions;
         options.onPaste(event);
