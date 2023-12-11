@@ -1,6 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
+import * as PrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as BroadcastedSplitPrimaryDrawingActions from './split-primary-drawing-broadcasted.actions';
 
 export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
@@ -28,7 +28,7 @@ const reducer = createReducer(
   ),
   on(
     SplitPrimaryDrawingActions.combinePrimaryDrawing,
-    BroadcastedSplitPrimaryDrawingActions.broadcastedCombinePrimaryDrawing,
+    PrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing,
     (state) => ({
       ...state,
       isPrimaryDrawingDetached: false,
