@@ -1,23 +1,53 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Subject } from 'rxjs';
+import { FormBuilder, FormGroup } from "@angular/forms";
 
 @Component({
   selector: 'mep-project-details',
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
 })
-export class ProjectDetailsComponent implements OnInit, OnDestroy {
+export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() projectDetails: ProcurementProject;
   @Input() addressResponse: AddressResponse;
   @Output() editProjectClicked = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor() {}
+  startDate: any;
+  projectDateForm: FormGroup;
+
+  constructor(private formBuilder: FormBuilder) {
+    this.createProjectForm();
+  }
 
   ngOnInit(): void {
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.projectDetails?.currentValue && this.startDateControl && this.completionDateControl) {
+      this.startDateControl.patchValue(this.projectDetails.startDate);
+      this.startDateControl.disable();
+      this.completionDateControl.patchValue(this.projectDetails.completionDate);
+      this.completionDateControl.disable();
+    }
+  }
+
+  get startDateControl() {
+    return this.projectDateForm?.get('startDate');
+  }
+
+  get completionDateControl() {
+    return this.projectDateForm?.get('completionDate');
+  }
+
+  createProjectForm() {
+    this.projectDateForm = this.formBuilder.group({
+      startDate: [],
+      completionDate: [],
+    });
   }
 
   onEditClicked() {

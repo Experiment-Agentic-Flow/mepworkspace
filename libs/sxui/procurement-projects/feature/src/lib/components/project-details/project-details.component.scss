@@ -70,6 +70,10 @@
     width: 32px;
     height: 32px;
   }
+
+  #projectDateForm {
+    justify-content: space-between;
+  }
 }
 
 .fx-flex-90{
@@ -78,6 +82,10 @@
 
 .fx-flex-46{
   @include  fx-flex-width(46%);
+}
+
+.fx-flex-47 {
+  @include  fx-flex-width(47%);
 }
 
 .fx-flex-54{
