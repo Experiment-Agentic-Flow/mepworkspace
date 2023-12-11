@@ -7,6 +7,8 @@ import { Store } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 
+export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
+
 @Injectable({
   providedIn: 'root',
 })

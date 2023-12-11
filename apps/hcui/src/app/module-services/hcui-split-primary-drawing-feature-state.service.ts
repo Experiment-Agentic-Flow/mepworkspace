@@ -5,15 +5,14 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
+  activeDrawingId$: Observable<string>;
   selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
   isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
-  activeDrawingId$: Observable<string>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -21,7 +20,5 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     private annotationsFacade: AnnotationsFacade
   ) {
     super();
-
-    this.activeDrawingId$ = this.drawingsFacade.selectedDrawing$.pipe(map((drawing) => drawing?.id));
   }
 }

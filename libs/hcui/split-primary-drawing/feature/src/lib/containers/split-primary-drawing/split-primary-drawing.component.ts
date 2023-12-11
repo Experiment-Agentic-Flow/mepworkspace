@@ -1,12 +1,15 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { BehaviorSubject, filter } from 'rxjs';
+import {
+  PRIMARY_APPLICATION_WINDOW_NAME,
+  SplitPrimaryDrawingFacade,
+} from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -27,15 +30,15 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
     private activeCanvasService: ActiveCanvasService
-  ) {
+  ) {  
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
     this.primaryDrawingFacade.isPrimaryDrawingDetached$
       .pipe(takeUntilDestroyed())
       .subscribe((isPrimaryDrawingDetached) => {
-        if (!isPrimaryDrawingDetached && this.isSplitWindow()) {
-          this.shouldSendCombineMessage = false;
+        if (!isPrimaryDrawingDetached) {
           window.self.close();
+          window.open('', PRIMARY_APPLICATION_WINDOW_NAME).focus();
         }
       });
 
@@ -79,15 +82,9 @@ export class SplitPrimaryDrawingComponent implements OnInit {
 
   ngOnInit() {}
 
-  private isSplitWindow() {
-    return window.opener && window.opener !== window;
-  }
-
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler() {
-    if (this.isSplitWindow() && this.shouldSendCombineMessage) {
-      this.primaryDrawingFacade.combinePrimaryDrawing();
-    }
+    this.primaryDrawingFacade.combinePrimaryDrawing();
   }
 
   onAnnotationLinkBtnClicked() {
