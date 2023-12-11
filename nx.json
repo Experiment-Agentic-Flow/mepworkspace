@@ -73,9 +73,6 @@
     },
     "test": {
       "inputs": ["default", "^production", "{workspaceRoot}/karma.conf.js", "{workspaceRoot}/jest.preset.js"]
-    },
-    "e2e": {
-      "inputs": ["default", "^production"]
     }
   }
 }
