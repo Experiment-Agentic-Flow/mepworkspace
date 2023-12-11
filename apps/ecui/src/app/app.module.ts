@@ -17,14 +17,13 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 
 //Translation
 import {
-  TRANSLOCO_CONFIG,
-  TranslocoConfig,
   TranslocoModule,
   TranslocoService,
   getBrowserCultureLang,
+  provideTransloco,
 } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
@@ -227,11 +226,11 @@ const env = browserWindow['__environment'] || {};
       multi: true,
     },
     { provide: WindowToken, useFactory: windowProvider },
-    {
-      provide: TRANSLOCO_CONFIG,
-      useValue: defaultsTranslocoConfig as TranslocoConfig,
-    },
-    translocoLoader,
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
     OrchestrationFacade,
     ApplicationSettingsFacade,
     { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },

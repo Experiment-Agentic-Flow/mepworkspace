@@ -8,16 +8,17 @@ import {
 import { Injectable } from '@angular/core';
 
 import { environment } from '../environments/environment';
+import { EMPTY, Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
   constructor(private readonly http: HttpClient) { }
 
-  getTranslation(lang: string) {
+  getTranslation(lang: string) : Observable<Translation> {
     try {
       return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
     } catch (error) {
-      return;
+      return of(EMPTY);
     }
   }
 }
