@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, Subject, async, of } from 'rxjs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,6 +15,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
+import { DxTreeListComponent } from 'devextreme-angular';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
@@ -385,7 +386,7 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
-  describe('onDragEnd', () => {
+  describe('onAdd', () => {
     it('should not allow to drag a list into itself', () => {
       initComponent();
       const componentStub = {
@@ -971,6 +972,45 @@ describe('ContentListTreeComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('error');
       expect(component.expandedRowKeys).toEqual([]);
+    });
+  });
+
+  describe('setCellDescription', () => {
+    it('should return the cell text if the list description is not Trimble Recommendations', () => {
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'test',
+        } as ContentList,
+        text: 'test',
+      });
+
+      expect(result).toEqual('test');
+    });
+
+    it('should return the translated text if the list description is Trimble Recommendations', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.trimbleRecommendations`) {
+          return 'Trimble Recommendations Translation';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'Trimble Recommendations',
+        } as ContentList,
+        text: 'Trimble Recommendations',
+      });
+
+      expect(result).toEqual('Trimble Recommendations Translation');
     });
   });
 });
