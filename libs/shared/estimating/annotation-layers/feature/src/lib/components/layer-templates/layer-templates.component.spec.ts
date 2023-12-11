@@ -4,7 +4,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -75,7 +75,6 @@ describe('LayerTemplatesComponent', () => {
       declarations: [LayerTemplatesComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: LayerTemplatesGridConfig, useFactory: () => layerTemplatesGridConfigMock },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: MepDialogService, useValue: dialogService },

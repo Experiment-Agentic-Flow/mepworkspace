@@ -4,7 +4,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -116,7 +116,6 @@ describe('AddCompanyStylesComponent', () => {
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

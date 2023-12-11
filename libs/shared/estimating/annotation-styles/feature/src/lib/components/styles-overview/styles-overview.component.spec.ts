@@ -8,7 +8,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -121,7 +121,6 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: StateService, useFactory: () => stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useValue: dialogService },
       ],
     }).compileComponents();

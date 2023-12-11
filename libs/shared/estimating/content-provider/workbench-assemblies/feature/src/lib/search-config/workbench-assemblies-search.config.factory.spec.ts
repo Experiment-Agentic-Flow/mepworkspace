@@ -3,7 +3,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -44,7 +43,6 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

@@ -3,7 +3,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -76,7 +76,6 @@ describe('AddDrawingsComponent', () => {
         }),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: StateService, useValue: stateService },

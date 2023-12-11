@@ -8,7 +8,7 @@ import {
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
@@ -38,7 +38,6 @@ describe('AnnotationFiltersService', () => {
       ],
       providers: [
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],
     });

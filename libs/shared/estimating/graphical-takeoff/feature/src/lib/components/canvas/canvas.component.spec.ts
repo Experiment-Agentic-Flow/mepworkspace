@@ -22,7 +22,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
@@ -113,7 +113,6 @@ describe('CanvasComponent', () => {
         }),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },

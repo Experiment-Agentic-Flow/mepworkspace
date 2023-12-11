@@ -4,7 +4,7 @@ import {
   DxSliderTestDoubleComponent,
   DxoTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MaximumZoomLevelComponent } from './maximum-zoom-level.component';
 
 describe('MaximumZoomLevelComponent', () => {
@@ -23,7 +23,6 @@ describe('MaximumZoomLevelComponent', () => {
         }),
       ],
       declarations: [DxSliderTestDoubleComponent, DxoTooltipTestDoubleComponent, MaximumZoomLevelComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MaximumZoomLevelComponent);

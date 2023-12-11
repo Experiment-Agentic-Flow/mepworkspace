@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
@@ -34,7 +34,6 @@ describe('DrawingGridColumnDefinition', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CompareDrawingsListGridConfig } from './compare-drawings-list-grid-config';
 
 describe('CompareDrawingsListGridConfig', () => {
@@ -31,7 +31,6 @@ describe('CompareDrawingsListGridConfig', () => {
         }),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
       ],
     });

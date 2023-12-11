@@ -8,7 +8,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -100,7 +100,6 @@ describe('ManageAnnotationLayerComponent', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
         { provide: StateService, useValue: stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useValue: dialogServiceStub },
       ],
     }).compileComponents();

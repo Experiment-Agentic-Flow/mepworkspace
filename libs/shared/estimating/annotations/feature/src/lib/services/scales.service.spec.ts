@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ScalesService } from './scales.service';
@@ -38,7 +38,6 @@ describe('ScalesService', () => {
       providers: [
         ScalesService,
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
       ],
     });

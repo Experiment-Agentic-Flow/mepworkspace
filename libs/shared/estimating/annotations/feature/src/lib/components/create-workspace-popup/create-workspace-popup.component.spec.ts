@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { StateService } from '../../application-services/state.service';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -49,7 +49,6 @@ describe('CreateWorkspacePopupComponent', () => {
         FormBuilder,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();

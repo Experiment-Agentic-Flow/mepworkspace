@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { DrawingsRenameReviewGridConfig } from './drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridColumnDefinition } from './drawings-rename-review-grid-column-definition';
@@ -19,7 +19,6 @@ describe('DrawingsRenameReviewGridConfig', () => {
       providers: [
         DrawingsRenameReviewGridConfig,
         DrawingsRenameReviewGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

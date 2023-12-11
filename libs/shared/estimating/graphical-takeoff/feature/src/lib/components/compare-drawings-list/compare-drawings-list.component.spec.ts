@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CompareDrawingsListComponent } from './compare-drawings-list.component';
 import { TranslocoService } from '@ngneat/transloco';
@@ -150,7 +150,6 @@ describe('CompareDrawingsListComponent', () => {
         MockDirective(MEPTemplateDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         TranslocoService,
         { provide: CompareDrawingsListGridConfig, useFactory: () => compareDrawingsListGridConfigStub },
       ],

@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FavoriteItemsGridColumnDefinition } from './favorite-list-items-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
@@ -23,10 +23,6 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
       ],
       providers: [
         FavoriteItemsGridColumnDefinition,
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: StateService, useValue: stateService },
       ],
     });

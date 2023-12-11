@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { hot } from 'jasmine-marbles';
 import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
@@ -75,7 +75,6 @@ describe('AnnotationStyleInputsComponent', () => {
       ],
       declarations: [AnnotationStyleInputsComponent, FormGroupStubDirective, MockComponent(PointStyleViewerComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
       ],

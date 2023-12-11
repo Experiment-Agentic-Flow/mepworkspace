@@ -9,7 +9,7 @@ import {
   DxCheckBoxTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Input, Directive } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MockModule } from 'ng-mocks';
@@ -56,7 +56,6 @@ describe('DrawingRotationComponent', () => {
         DxButtonTestDoubleComponent,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
       ],
     }).compileComponents();

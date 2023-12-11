@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -98,7 +98,6 @@ describe('CompareDrawingsComponent', () => {
       ],
       providers: [
         DrawingCompareSnackbarService,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },

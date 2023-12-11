@@ -11,7 +11,7 @@ import {
   Page,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -199,7 +199,6 @@ describe('DrawingsEffects', () => {
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
         { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
         { provide: StateService, useFactory: () => stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore(),
         provideMockActions(() => actions$),
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },

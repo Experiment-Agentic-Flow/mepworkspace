@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
 import { LayerTemplatesGridColumnDefinition } from './layer-templates.column.definition';
 
@@ -18,7 +18,6 @@ describe('LayerTemplatesGridColumnDefinition', () => {
       ],
       providers: [
         LayerTemplatesGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
