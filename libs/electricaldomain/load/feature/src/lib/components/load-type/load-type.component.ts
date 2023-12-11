@@ -68,7 +68,7 @@ export class LoadTypeComponent implements OnInit {
   onUpdateLoadTypeId(): void {
     //console.log("Entered the \"onUpdateLoadType\" function");
     //console.log("Called the \"setLoadType\" action");
-    this.store.dispatch(setLoadTypeId({ Id: this.loadType!.id }));
+    this.store.dispatch(setLoadTypeId({ id: this.loadType!.id }));
   }
 
   getStringType(): string {

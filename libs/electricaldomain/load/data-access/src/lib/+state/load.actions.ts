@@ -15,8 +15,7 @@ export const applyLoadChanges = createAction('[Apply Load Changes]', props<{ pro
 export const applyLoadChangesSuccess = createAction('[Apply Load Changes] Success', props<{ applyResponse: ApplyResponse }>());
 export const applyLoadChangesFailure = createAction('[Apply Load Changes] Failure', props<{ error: any }>());
 
-export const setLoadType = createAction('[Set Load Type]', props<{ loadType: LoadType }>());
-export const setLoadTypeId = createAction('[Set Load Type Id]', props<{ Id: number }>());
+export const setLoadTypeId = createAction('[Set Load Type Id]', props<{ id: number }>());
 export const setLoadTypeIsDomesticLighting = createAction('[Set Load Type IsDomesticLighting]', props<{ isDomesticLighting: boolean }>());
 export const setLoadTypeLengthToFirstFitting = createAction('[Set Load Type LengthToFirstFitting]', props<{ lengthToFirstFitting: number }>());
 export const setLoadTypeInstalledInLocationWhichRequiresAfdd = createAction('[Set Load Type InstalledInLocationWhichRequiresAfdd]', props<{ installedInLocationWhichRequiresAfdd: boolean }>());
