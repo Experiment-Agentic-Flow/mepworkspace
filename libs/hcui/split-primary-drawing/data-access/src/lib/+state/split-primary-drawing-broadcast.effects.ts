@@ -27,23 +27,6 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  showSnackbarToLinkAnnotation$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitPrimaryDrawingActions.showSnackbarToLinkAnnotation),
-        tap((action) =>
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation({
-              selectedLineItemId: action.payload.selectedLineItemId,
-              itemDescription: action.payload.itemDescription,
-              takeoffTool: action.payload.takeoffTool,
-            })
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
   linkLineItemAnnotation$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -55,17 +38,6 @@ export class SplitPrimaryDrawingBroadcastEffects {
             })
           )
         )
-      ),
-    { dispatch: false }
-  );
-
-  linkLineItemAnnotationFailed$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitPrimaryDrawingActions.linkLineItemAnnotationFailed),
-        tap(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed());
-        })
       ),
     { dispatch: false }
   );

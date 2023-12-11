@@ -36,12 +36,6 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingDetached());
   }
 
-  showSnackbarForLinkAnnotation(selectedLineItemId: string, itemDescription: string, takeoffTool: CanvasCommand) {
-    this.store.dispatch(
-      SplitPrimaryDrawingActions.showSnackbarToLinkAnnotation({ selectedLineItemId, itemDescription, takeoffTool })
-    );
-  }
-
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
     annotationGroupId: string;
