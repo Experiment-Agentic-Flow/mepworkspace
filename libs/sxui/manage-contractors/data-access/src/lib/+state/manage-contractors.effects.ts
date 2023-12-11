@@ -8,6 +8,7 @@ import {
   BatchResponse,
   ContactResponseItem,
   DistributorResponse,
+  Price,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorService } from '../services/distributor.service';
@@ -53,6 +54,28 @@ export class ManageContractorsEffects {
           map((distributorBranches: Paginated<DistributorResponse>) => ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches })),
           catchError(() => {
             return of(ManageContractorsActions.loadDistributorBranchesFailure());
+          })
+        )
+      )
+    )
+  );
+
+  triggerLoadGetPrices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.openEditPopUp),
+      map(() => ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 })
+      )
+    )
+  );
+
+  getPriceColumns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadPriceColumns),
+      mergeMap((action) =>
+        this.distributorService.getPriceColumns(action.pageNumber, action.pageSize).pipe(
+          map((priceColumns: Paginated<Price>) => ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns })),
+          catchError(() => {
+            return of(ManageContractorsActions.loadPriceColumnsFailure());
           })
         )
       )

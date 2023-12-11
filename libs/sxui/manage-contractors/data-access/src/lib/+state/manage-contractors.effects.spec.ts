@@ -6,6 +6,8 @@ import {
   ContactResponseItem,
   ContractorResponse,
   DistributorResponse,
+  EditPopupRequest,
+  Price,
   Relationship,
   RelationshipResponse,
   RelationshipStatusEnum,
@@ -40,6 +42,7 @@ describe('ManageContractorsEffects', () => {
   let mockContractorResponse: ContractorResponse;
   let mockContactResponseItem: ContactResponseItem;
   let mockContractorDetails: BatchResponse<ContactResponseItem>;
+  let mockPriceColumns: Paginated<Price>;
 
   const testRelationshipId = 'test1';
   const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
@@ -87,6 +90,15 @@ describe('ManageContractorsEffects', () => {
       pageNumber: 1,
       pageSize: 100
     } as Paginated<Relationship>;
+
+    mockPriceColumns = {
+      items: [{ id: 100, name: '100' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 100
+    } as Paginated<Price>;
 
     mockAddressResponse = {
       address1: 'address-1-test',
@@ -346,6 +358,63 @@ describe('ManageContractorsEffects', () => {
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsFailure());
+    });
+  });
+
+  describe('getPriceColumns$', () => {
+    it('should return price columns with success', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const distributorService = TestBed.inject(DistributorService);
+      spyOn(distributorService, 'getPriceColumns').and.returnValue(of(mockPriceColumns));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getPriceColumns$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.loadPriceColumns(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns }));
+      expect(distributorService.getPriceColumns).toHaveBeenCalledWith(request.pageNumber, request.pageSize);
+    });
+
+    it('should get price columns, but fails', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const distributorService = TestBed.inject(DistributorService);
+      spyOn(distributorService, 'getPriceColumns').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getPriceColumns$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.loadPriceColumns(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsFailure());
+    });
+  });
+
+  describe('triggerLoadGetPrices$', () => {
+    it('should trigger load get prices on edit relationship dialog open', () => {
+      const editPopupRequest = <EditPopupRequest>{
+        flag: true
+      };
+      const request = { pageNumber: 1, pageSize: 100 };
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.triggerLoadGetPrices$.subscribe((result) => emits.push(result));
+      actions$.next(
+        ManageContractorsActions.openEditPopUp({ editPopupRequest })
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumns({
+        pageNumber: request.pageNumber,
+        pageSize: request.pageSize
+      }));
     });
   });
 });

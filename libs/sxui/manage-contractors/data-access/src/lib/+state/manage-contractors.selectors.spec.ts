@@ -4,11 +4,13 @@ import {
   ContactResponseItem,
   ContractorResponse,
   DistributorResponse,
+  Price,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { initialManageContractorsState, ManageContractorsPartialState } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
+import { getPriceColumns } from './manage-contractors.selectors';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
@@ -57,6 +59,7 @@ describe('ManageContractors Selectors', () => {
   let mockContractorResponse: ContractorResponse;
   let mockContactResponseItem: ContactResponseItem;
   let mockContractorDetails: BatchResponse<ContactResponseItem>;
+  let mockPriceColumns: Paginated<Price>;
 
   beforeEach(() => {
 
@@ -150,6 +153,15 @@ describe('ManageContractors Selectors', () => {
       itemCount: 1,
       items: [mockContactResponseItem]
     } as BatchResponse<ContactResponseItem>;
+
+    mockPriceColumns = {
+      items: [{ id: 100, name: '100' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 100
+    } as Paginated<Price>;
   });
 
   describe('isAssignPopupVisible', () => {
@@ -265,6 +277,19 @@ describe('ManageContractors Selectors', () => {
       };
       const result = ManageContractorsSelectors.getContractorDetails(state);
       expect(result).toEqual(mockContractorDetails);
+    });
+  });
+
+  describe('getPriceColumns', () => {
+    it('should return price columns', () => {
+      state = {
+        manageContractors: {
+          ...initialManageContractorsState,
+          priceColumns: mockPriceColumns
+        }
+      };
+      const result = ManageContractorsSelectors.getPriceColumns(state);
+      expect(result).toEqual(mockPriceColumns);
     });
   });
 });

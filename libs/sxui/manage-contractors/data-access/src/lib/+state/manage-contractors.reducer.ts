@@ -3,6 +3,7 @@ import {
   ContactResponseItem,
   Contractor,
   DistributorResponse,
+  Price,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -20,6 +21,7 @@ export interface ManageContractorsState {
   relationships: Paginated<Relationship>;
   contractorDetails: BatchResponse<ContactResponseItem>;
   distributorBranches: Paginated<DistributorResponse>;
+  priceColumns: Paginated<Price>;
   assignPopupData: Contractor;
   editRelationshipData: Contractor;
   uploadPopupVisible: boolean;
@@ -39,6 +41,7 @@ export const initialManageContractorsState: ManageContractorsState = {
   relationships: null,
   contractorDetails: null,
   distributorBranches: null,
+  priceColumns: null,
   uploadPopupVisible: false,
   editPopupVisible: false,
   editRelationshipData: null,
@@ -102,6 +105,12 @@ const reducer = createReducer(
   on(ManageContractorsActions.loadDistributorBranchesSuccess, (state, action) => ({
     ...state,
     distributorBranches: action.distributorBranches
+  })),
+
+  on(ManageContractorsActions.loadPriceColumns, (state) => ({ ...state, undefined })),
+  on(ManageContractorsActions.loadPriceColumnsSuccess, (state, action) => ({
+    ...state,
+    priceColumns: action.priceColumns
   })),
 
   on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined })),
