@@ -21,12 +21,11 @@ export class SplitPrimaryDrawingComponent implements OnInit {
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
-  private isSpinnerVisible = new BehaviorSubject<boolean>(false);
-  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
+  isSpinnerVisible = false;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
-    private drawingSnackbarService: DrawingCanvasSnackbarService,
+    public drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
     private activeCanvasService: ActiveCanvasService,
@@ -49,11 +48,11 @@ export class SplitPrimaryDrawingComponent implements OnInit {
     this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
       this.drawingSnackbarService.toggleAnnotationLink(false);
-      this.isSpinnerVisible.next(false);
+      this.isSpinnerVisible = false;
     });
 
     this.primaryDrawingFacade.linkLineItemAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.isSpinnerVisible.next(false);
+      this.isSpinnerVisible = false;
     });
 
     this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
@@ -104,7 +103,7 @@ export class SplitPrimaryDrawingComponent implements OnInit {
   }
 
   onAnnotationLinkBtnClicked() {
-    this.isSpinnerVisible.next(true);
+    this.isSpinnerVisible = true;
 
     let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
     this.primaryDrawingFacade.linkLineItemAnnotation({

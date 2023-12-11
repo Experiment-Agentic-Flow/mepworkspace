@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { tap } from 'rxjs/operators';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastEffects {
@@ -21,7 +21,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingActions.combinePrimaryDrawing),
         tap((action) =>
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastedActions.broadcastCombinePrimaryDrawing())
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing())
         )
       ),
     { dispatch: false }
@@ -33,7 +33,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
         ofType(SplitPrimaryDrawingActions.linkLineItemAnnotation),
         tap((action) =>
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotation({
+            SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({
               linkItem: action.payload.linkItem,
             })
           )
@@ -45,7 +45,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
   broadcastLinkLineItemAnnotationFailed$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed),
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed),
         tap(() => {
           this.toastService.error(this.translocoService.translate('linkAnnotation.failedLink'));
         })
