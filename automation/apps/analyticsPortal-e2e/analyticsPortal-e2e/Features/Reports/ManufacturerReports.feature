@@ -48,4 +48,3 @@ Scenario: Manufacturer Content Health - select filters and load report data
 	 | UserRole           |
    | Manufacturer       |
    | ManufacturerBasic  |
-
