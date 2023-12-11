@@ -16,7 +16,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxTooltipModule,
     HcuiSplitPrimaryDrawingDataAccessModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,

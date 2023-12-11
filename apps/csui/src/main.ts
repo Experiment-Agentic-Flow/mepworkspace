@@ -10,11 +10,11 @@ import { navigationConfig } from './app/module-configs/navigation.config';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { TranslocoRootModule } from './app/transloco-root.module';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { userSettingsConfig } from './app/module-configs/user-settings.config';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { termsConfig } from './app/module-configs/terms.config';
@@ -77,47 +77,52 @@ if (environment.production) {
 bootstrapApplication(AppComponent, {
     providers: [RedirectGuard,
         DatePipe,
-        importProvidersFrom(BrowserModule, BrowserAnimationsModule, CommonModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
-            metaReducers,
-            runtimeChecks: {
-                strictStateImmutability: true,
-                strictActionImmutability: true,
-                strictStateSerializability: false,
-                strictActionSerializability: false,
-            },
-        }),
-        AngularSvgIconModule.forRoot({
-            loader: {
-                provide: SvgLoader,
-                useClass: SvgCustomLoader,
-                deps: [HttpClient],
-            },
-        }),
-        EffectsModule.forFeature([ProjectsEffects]),
-        EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
-        SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-        !environment.production ? StoreDevtoolsModule.instrument() : [],
-        SharedMepLicenseFeatureModule,
-        SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-        SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-        SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-        SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-        SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-        TranslocoModule,
-        TranslocoLocaleModule,
-        SharedLegacyLoggerModule.forRoot(loggerConfig),
-        TranslocoRootModule,
-        SharedApplicationLoginOrchestrationDataAccessModule,
-        SharedLegacyUiModule,
-        SharedUserInterfaceMepNavigationBreadcrumbsModule,
-        SharedApplicationNavigationFeatureModule,
-        SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
-        SharedGainsightDataAccessModule,
-        SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-        SharedLegacyUtilsCommonModule,
-        SharedPlatformProjectsModelModule,
-        SharedPlatformProjectsFeatureModule
+        importProvidersFrom(
+            BrowserModule, BrowserAnimationsModule, CommonModule, SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig), RouterModule.forRoot(routes, {}), StoreModule.forRoot(reducers, {
+              metaReducers,
+              runtimeChecks: {
+                  strictStateImmutability: true,
+                  strictActionImmutability: true,
+                  strictStateSerializability: false,
+                  strictActionSerializability: false,
+              },
+            }),
+            AngularSvgIconModule.forRoot({
+                loader: {
+                    provide: SvgLoader,
+                    useClass: SvgCustomLoader,
+                    deps: [HttpClient],
+                },
+            }),
+            EffectsModule.forFeature([ProjectsEffects]),
+            EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
+            SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+            !environment.production ? StoreDevtoolsModule.instrument() : [],
+            SharedMepLicenseFeatureModule,
+            SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+            SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+            SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
+            SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+            SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
+            TranslocoModule,
+            TranslocoLocaleModule,
+            SharedLegacyLoggerModule.forRoot(loggerConfig),
+            SharedApplicationLoginOrchestrationDataAccessModule,
+            SharedLegacyUiModule,
+            SharedUserInterfaceMepNavigationBreadcrumbsModule,
+            SharedApplicationNavigationFeatureModule,
+            SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
+            SharedGainsightDataAccessModule,
+            SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+            SharedLegacyUtilsCommonModule,
+            SharedPlatformProjectsModelModule,
+            SharedPlatformProjectsFeatureModule
         ),
+        provideTransloco({
+            config: getTranslocoConfig(),
+            loader: TranslocoHttpLoader
+          }),
+        provideTranslocoLocale(),
         {
             provide: HTTP_INTERCEPTORS,
             useClass: HttpInterceptService,
@@ -157,5 +162,4 @@ bootstrapApplication(AppComponent, {
         { provide: ManageProjectServiceInterface, useExisting: AdditionalProjectFieldsService },
         provideHttpClient(withInterceptorsFromDi()),
     ]
-})
-    .catch((err) => console.error(err));
+}).catch((err) => console.error(err));
