@@ -68,7 +68,16 @@ describe('AutoCountSearchResultComponent', () => {
     spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['__test__']));
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule
+      ],
       declarations: [
         AutoCountSearchResultComponent,
         MockComponent(AutocountResultMatchesComponent),

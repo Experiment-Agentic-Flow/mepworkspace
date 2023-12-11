@@ -40,7 +40,15 @@ describe('DrawingRotationComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), FormsModule, DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         DrawingRotationComponent,
         DxTemplateStubDirective,

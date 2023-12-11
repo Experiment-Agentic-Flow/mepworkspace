@@ -49,7 +49,15 @@ describe('AddDrawingsWithoutConnectComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [AddDrawingsWithoutConnectComponent],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DrawingsFacade, useValue: drawingsFacade },

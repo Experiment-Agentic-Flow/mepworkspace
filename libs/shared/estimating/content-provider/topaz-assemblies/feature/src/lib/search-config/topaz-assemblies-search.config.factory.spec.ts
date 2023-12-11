@@ -18,7 +18,15 @@ import { TopazAssembliesSearchConfigFactory } from './topaz-assemblies-search-co
 describe('TopazAssembliesSearchConfigFactory', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TopazAssembliesSearchConfigFactory,
         { provide: AssemblySearchAdapterFactory, useFactory: () => MockService(AssemblySearchAdapterFactory) },

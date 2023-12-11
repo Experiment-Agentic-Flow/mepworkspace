@@ -44,7 +44,16 @@ describe('NewLayerComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxSelectBoxModule), TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
+      imports: [MockModule(DxSelectBoxModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(AngularSvgIconModule.forRoot())
+      ],
       declarations: [NewLayerComponent, FormGroupStubDirective, UniqueItemNameStubDirective],
       providers: [
         { provide: StateService, useValue: stateService },

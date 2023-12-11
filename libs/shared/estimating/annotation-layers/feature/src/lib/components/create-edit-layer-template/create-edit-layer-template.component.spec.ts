@@ -31,7 +31,13 @@ describe('CreateEditLayerTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],

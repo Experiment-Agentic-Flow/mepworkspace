@@ -77,7 +77,15 @@ describe('ManageAnnotationLayerComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         ManageAnnotationLayerComponent,
         SliderPanelComponent,

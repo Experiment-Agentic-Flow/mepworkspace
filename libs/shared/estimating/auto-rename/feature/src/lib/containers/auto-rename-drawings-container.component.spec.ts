@@ -22,7 +22,16 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(DxPopupModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(DxPopupModule)
+      ],
       declarations: [
         AutoRenameDrawingsContainerComponent,
         MockComponent(AutoRenameSnapshotSelectionPanelComponent),

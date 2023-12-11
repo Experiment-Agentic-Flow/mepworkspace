@@ -57,7 +57,16 @@ describe('CanvasToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [CanvasToolbarComponent],
-      imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxTooltipModule, HotkeyModule
+      ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: HotkeysService, useValue: hotkeysService },

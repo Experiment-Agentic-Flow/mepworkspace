@@ -88,7 +88,13 @@ describe('DrawingsListPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         FeatureToggleModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         RouterTestingModule,
         FormsModule,
         MockModule(ScrollingModule),

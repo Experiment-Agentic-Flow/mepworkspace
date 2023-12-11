@@ -40,7 +40,15 @@ describe('AssemblyDetailsComponent', () => {
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsComponent, {
       set: {
-        imports: [TranslocoTestingModule],
+        imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });

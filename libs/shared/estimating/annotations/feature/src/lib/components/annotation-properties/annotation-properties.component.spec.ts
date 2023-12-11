@@ -30,7 +30,16 @@ describe('AnnotationPropertiesComponent', () => {
     spyOnAllFunctions(annotationsFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        AngularSvgIconModule.forRoot(), HttpClientTestingModule
+      ],
       declarations: [
         AnnotationPropertiesComponent,
         SliderPanelTestDoubleComponent,

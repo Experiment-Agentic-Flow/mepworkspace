@@ -22,7 +22,15 @@ describe('FavoriteListsSearchConfigFactory', () => {
     const stateService = MockService(StateService, { isUKLicense$: of(false) });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         FavoriteListsSearchConfigFactory,
         {

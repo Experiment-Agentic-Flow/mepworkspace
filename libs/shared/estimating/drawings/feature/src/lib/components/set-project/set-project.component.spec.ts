@@ -40,7 +40,16 @@ describe('SetProjectComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SetProjectComponent, MockComponent(ManageProjectComponent)],
-      imports: [RouterTestingModule, TranslocoTestingModule, DxPopupModule, ScrollingModule, FormsModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxPopupModule, ScrollingModule, FormsModule
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useValue: projectsFacade },

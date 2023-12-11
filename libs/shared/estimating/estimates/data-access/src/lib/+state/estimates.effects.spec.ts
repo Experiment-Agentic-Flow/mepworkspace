@@ -51,7 +51,15 @@ describe('EstimatesEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         EstimatesEffects,
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },

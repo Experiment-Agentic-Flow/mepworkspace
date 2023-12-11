@@ -232,7 +232,13 @@ describe('NewStyleComponent', () => {
       imports: [
         MockModule(ColorPickerModule),
         DevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],

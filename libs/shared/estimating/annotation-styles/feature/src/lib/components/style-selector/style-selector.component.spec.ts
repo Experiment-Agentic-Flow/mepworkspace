@@ -33,7 +33,13 @@ describe('StyleSelectorComponent', () => {
         NgSelectModule,
         FormsModule,
         RouterTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule,
       ],
       declarations: [StyleSelectorComponent],

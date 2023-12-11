@@ -22,7 +22,15 @@ describe('ExportOverlayDialogComponent', () => {
     (exportService.exportMultipleOverlays as jasmine.Spy).and.callFake(() => Promise.resolve());
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         ExportOverlayPopupComponent,
         DxPopupTestDoubleComponent,

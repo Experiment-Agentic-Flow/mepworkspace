@@ -20,7 +20,15 @@ describe('DrawingGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DrawingGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },

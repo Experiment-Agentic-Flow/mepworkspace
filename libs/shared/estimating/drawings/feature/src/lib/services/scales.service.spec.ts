@@ -53,7 +53,15 @@ describe('ScalesService', () => {
     } as DrawingsFacade;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: ScalesFacade, useValue: scalesFacadeStub },
         { provide: EstimatesFacade, useValue: estimatesFacadeStub },

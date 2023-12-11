@@ -81,7 +81,15 @@ describe('LayersEffects', () => {
     const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         LayersEffects,
         { provide: LayersStateService, useFactory: () => stateService },

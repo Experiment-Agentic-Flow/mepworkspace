@@ -20,7 +20,16 @@ describe('LayerSelectorComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [NgSelectModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [NgSelectModule, FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [LayerSelectorComponent],
       providers: [
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
