@@ -36,8 +36,8 @@ div.col {
 }
 
 div.verticalAlignTop {
-    // vertical-align: top; is needed for the div in order for the text in the column to start from the top.
-    // The benefits of this settings are seen when the text has multiple new lines,
+    // vertical-align: top; is needed for the div, in order for the text in the column to start from the top.
+    // The benefits of this setting is seen when the text has multiple new lines,
     // (please see also the label.whiteSpacePreWrap style).
     vertical-align: top
 }
@@ -47,7 +47,7 @@ label.whiteSpacePreWrap {
     font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 0.75rem;
     text-align: left;
-    // white-space: pre-wrap; is needed for the label in order for the text to support multiple new lines,
+    // white-space: pre-wrap; is needed for the label, in order for the text to support multiple new lines,
     // (please see also the div.verticalAlignTop style).
     white-space: pre-wrap;
 }
