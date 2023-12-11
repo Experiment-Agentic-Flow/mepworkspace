@@ -1,4 +1,5 @@
-import * as primaryDrawingActions from './split-primary-drawing.actions';
+import * as PrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
+import * as PrimaryDrawingActions from './split-primary-drawing.actions';
 import { initialState, primaryDrawingReducer } from './split-primary-drawing.reducer';
 
 describe('PrimaryDrawingReducer', () => {
@@ -9,17 +10,23 @@ describe('PrimaryDrawingReducer', () => {
     expect(state).toBe(initialState);
   });
 
-  it('should set isDetached to true on primaryDrawingDetached action', () => {
-    const action = primaryDrawingActions.splitPrimaryDrawing();
-    const state = primaryDrawingReducer(initialState, action);
+  [PrimaryDrawingActions.splitPrimaryDrawing, PrimaryDrawingActions.setIsPrimaryDrawingDetached].forEach(
+    (testAction) => {
+      it(`should set isPrimaryDrawingDetached to true on ${testAction} action`, () => {
+        const state = primaryDrawingReducer(initialState, testAction);
 
-    expect(state.isPrimaryDrawingDetached).toBe(true);
-  });
+        expect(state.isPrimaryDrawingDetached).toBe(true);
+      });
+    }
+  );
 
-  it('should set isDetached to false on primaryDrawingCombined action', () => {
-    const action = primaryDrawingActions.combinePrimaryDrawing();
-    const state = primaryDrawingReducer({ ...initialState, isPrimaryDrawingDetached: true }, action);
+  [PrimaryDrawingActions.combinePrimaryDrawing, PrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing].forEach(
+    (testAction) => {
+      it(`should set isPrimaryDrawingDetached to false on ${testAction} action`, () => {
+        const state = primaryDrawingReducer({ ...initialState, isPrimaryDrawingDetached: true }, testAction);
 
-    expect(state.isPrimaryDrawingDetached).toBe(false);
-  });
+        expect(state.isPrimaryDrawingDetached).toBe(false);
+      });
+    }
+  );
 });
