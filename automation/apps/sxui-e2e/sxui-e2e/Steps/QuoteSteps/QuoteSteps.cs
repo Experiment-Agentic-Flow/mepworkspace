@@ -20,11 +20,12 @@ public class QuoteSteps
   private readonly BOMHelper _bOMHelper;
   private readonly ProjectFields _projectFields;
   private readonly ProjectHelper _projectHelper;
+  private readonly QuoteHelper _quoteHelper;
   private readonly QuoteDetailPage _quoteDetailPage;
   private readonly ScenarioContext _scenarioContext;
   private readonly WebDriverManager _webDriverManager;
 
-  public QuoteSteps(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, ProjectHelper projectHelper,
+  public QuoteSteps(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, ProjectHelper projectHelper, QuoteHelper quoteHelper,
     QuoteDetailPage quoteDetailPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
   {
     _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
@@ -34,6 +35,7 @@ public class QuoteSteps
     _projectFields = projectFieldsDataAll[0];
     _projectHelper = projectHelper;
     _quoteDetailPage = quoteDetailPage;
+    _quoteHelper = quoteHelper;
     _scenarioContext = scenarioContext;
     _webDriverManager = webDriverManager;
   }
@@ -41,7 +43,7 @@ public class QuoteSteps
   [Then(@"the quote is created")]
   public void ThenTheQuoteIsCreated()
   {
-    _quoteDetailPage.AssertQuoteDetailPage();
+    _quoteHelper.AssertQuoteDetailPage();
   }
 
   [When(@"the user creates a quote")]
