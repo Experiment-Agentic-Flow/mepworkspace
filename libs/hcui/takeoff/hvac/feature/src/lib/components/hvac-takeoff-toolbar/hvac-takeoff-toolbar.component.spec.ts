@@ -28,7 +28,6 @@ describe('HvacTakeoffToolbarComponent', () => {
       ],
       declarations: [ HvacTakeoffToolbarComponent ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
     .compileComponents();

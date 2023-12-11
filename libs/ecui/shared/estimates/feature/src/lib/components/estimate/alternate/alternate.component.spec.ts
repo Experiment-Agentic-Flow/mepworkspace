@@ -43,7 +43,6 @@ export async function alterCompBeforeEachAsync() {
     ],
     declarations: [AlternateComponent, ChangeTableComponent],
     providers: [
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
     ]
   }).compileComponents();

@@ -116,7 +116,6 @@ describe('TakeoffCalculatorComponent', () => {
       ],
       declarations: [ TakeoffCalculatorComponent ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }, 
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },

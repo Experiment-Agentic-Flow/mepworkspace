@@ -41,8 +41,7 @@ describe(ItemFormGrandRowComponent.name, () => {
         }),
         TranslocoLocaleModule
       ],
-      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub }]
     }).compileComponents();
   });
 

@@ -29,9 +29,6 @@ describe('UnitsRowExpandedComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
-      ],
       declarations: [UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent]
     }).compileComponents();
   });

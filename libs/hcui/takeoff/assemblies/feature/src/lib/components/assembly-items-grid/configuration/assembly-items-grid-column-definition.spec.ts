@@ -21,7 +21,6 @@ describe('AssemblyItemsGridDefinition', () => {
       ],
       providers: [
         AssemblyItemsGridDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

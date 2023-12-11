@@ -77,7 +77,6 @@ describe('UploadPriceFileComponent', () => {
       ],
       providers:[
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
 

@@ -58,8 +58,7 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
         declarations: [WrapperComponent, QuoteAndOrderNotificationCellTemplateComponent],
         providers: [
           { provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-        ],
+          ],
       }).compileComponents();
     })
   );

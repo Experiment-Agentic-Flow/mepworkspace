@@ -57,14 +57,7 @@ describe('OptionsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [Store, provideMockStore({ initialState: mockedState }),
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: {
-            prodMode: true,
-            missingHandler: { logMissingKey: false },
-          },
-        }],
+      providers: [Store, provideMockStore({ initialState: mockedState })],
       declarations: [OptionsComponent],
       imports: [
         DevextremeTestDoublesModule,

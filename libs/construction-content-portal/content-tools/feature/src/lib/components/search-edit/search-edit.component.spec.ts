@@ -35,7 +35,6 @@ describe('SearchEditComponent', () => {
       ],
       declarations: [SearchEditComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } },},
         { provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]

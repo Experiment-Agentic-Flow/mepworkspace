@@ -44,8 +44,7 @@ describe('SummaryNotificationsComponent', () => {
         providers: [
           { provide: NotificationService, useFactory: () => notificationServiceStub },
           { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        ],
+          ],
       }).compileComponents();
     })
   );

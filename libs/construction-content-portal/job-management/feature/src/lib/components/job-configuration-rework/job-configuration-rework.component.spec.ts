@@ -49,7 +49,7 @@ describe('JobConfigurationReworkComponent', () => {
         TranslocoLocaleModule
       ],
       declarations: [JobConfigurationReworkComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationReworkComponent);

@@ -19,7 +19,6 @@ describe('JobsGridConfig', () => {
       ],
       providers: [
         EstimateGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
     service = TestBed.inject(JobsGridConfig);

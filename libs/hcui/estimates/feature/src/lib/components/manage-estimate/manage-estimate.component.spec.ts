@@ -91,10 +91,6 @@ describe('ManageEstimateComponent', () => {
       NgSelectModule
     ],
     providers: [
-      {
-        provide: TRANSLOCO_CONFIG,
-        useValue: { missingHandler: { logMissingKey: false } },
-      },
       { provide: StateService, useFactory: () => stateServiceStub },
       { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
     ],

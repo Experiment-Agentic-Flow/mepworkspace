@@ -101,7 +101,6 @@ xdescribe('ProjectSettingsComponent', () => {
         { provide: ProjectClientService, useFactory: () => projectClientServiceStub },
         { provide: ProjectArchitectService, useFactory: () => projectArchitectServiceStub },
         { provide: ProjectService, useFactory: () => projectServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
     // For strange reason, it may hang, disconnect and then reconnect

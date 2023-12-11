@@ -41,8 +41,6 @@ describe('AttributeValueMappingComponent', () => {
         MockComponent(PropertyValueMappingComponent),
         MockComponent(MepBreadcrumbComponent)
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
     })
     .compileComponents();
 

@@ -37,7 +37,6 @@ describe('NotesCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [NotesCellTemplateComponent, WrapperComponent],
-      providers: [ { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   }));

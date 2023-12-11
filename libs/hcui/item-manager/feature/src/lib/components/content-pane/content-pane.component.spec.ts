@@ -18,9 +18,6 @@ describe('ContentPaneComponent', () => {
         }),
       ],
       declarations: [ ContentPaneComponent ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
-      ]
     })
     .compileComponents();
   }));

@@ -28,8 +28,7 @@ describe(ChangeHistoryRowComponent.name, () => {
             ], 
             declarations: [ChangeHistoryRowComponent], 
             providers: [ 
-              { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } } 
-            ] 
+                  ] 
           }).compileComponents(); 
     }); 
  

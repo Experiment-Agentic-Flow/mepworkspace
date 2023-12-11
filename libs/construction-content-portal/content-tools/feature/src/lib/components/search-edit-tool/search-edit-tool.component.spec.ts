@@ -34,7 +34,6 @@ describe('SearchEditToolComponent', () => {
       declarations: [SearchEditToolComponent, MockComponent(ContentSearchComponent), MockComponent(SearchEditComponent)],
       providers: [
         { provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     })
       .compileComponents();
