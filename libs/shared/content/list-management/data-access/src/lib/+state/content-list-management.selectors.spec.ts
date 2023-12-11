@@ -1,4 +1,4 @@
-import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementPartialState, initialState } from './content-list-management.reducer';
 import { contentListManagementQuery } from './content-list-management.selectors';
 
@@ -50,6 +50,15 @@ describe('ContentListManagement Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
+  it("getExpandedListIds should return the 'expandedListIds", () => {
+    const expandedListIds = ['1234', '1235'];
+    storeState.contentListManagement.expandedListIds = expandedListIds;
+
+    const result = contentListManagementQuery.getExpandedListIds(storeState);
+
+    expect(result).toEqual(expandedListIds);
+  });
+
   it("getListsLoadedStatus should return the 'ListsLoadedStatus", () => {
     storeState.contentListManagement.listsLoaded = true;
 
@@ -64,5 +73,14 @@ describe('ContentListManagement Selectors', () => {
     const result = contentListManagementQuery.getIsSpinnerVisible(storeState);
 
     expect(result).toBeTruthy();
+  });
+
+  it("getContentListTreeStatesByCategory should return the 'contentListTreeStatesByCategory", () => {
+    const contentListTreeStatesByCategory = { Electrical: { selectedList: '1234', expandedLists: ['4567', '5678'] } };
+    storeState.contentListManagement.contentListTreeStatesByCategory = contentListTreeStatesByCategory;
+
+    const result = contentListManagementQuery.getContentListTreeStatesByCategory(storeState);
+
+    expect(result).toEqual(contentListTreeStatesByCategory);
   });
 });

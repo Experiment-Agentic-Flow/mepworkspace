@@ -1,7 +1,7 @@
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentListManagementState, clearFeatureState, reducer } from './content-list-management.reducer';
 import cloneDeep from 'lodash/cloneDeep';
-import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagement Reducer', () => {
   let initialState: ContentListManagementState;
@@ -10,15 +10,17 @@ describe('ContentListManagement Reducer', () => {
     initialState = {
       lists: [],
       selectedList: undefined,
+      expandedListIds: [],
       listsLoaded: false,
       categories: [],
       isSpinnerVisible: false,
+      contentListTreeStatesByCategory: {},
     };
   });
 
   describe('categoriesUpdated', () => {
-    it('should set categories with received value from action', () => {
-      initialState.categories = ['Electrical'];
+    it('should set categories with received value from action and contentListTreeStatesByCategory', () => {
+      initialState.categories = ['Favorites', 'Electrical'];
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(state, ContentListManagementActions.categoriesUpdated({ categories: ['Mechanical'] }));
@@ -27,6 +29,7 @@ describe('ContentListManagement Reducer', () => {
         categories: ['Mechanical'],
         listsLoaded: false,
         isSpinnerVisible: true,
+        contentListTreeStatesByCategory: { Electrical: { selectedList: undefined, expandedLists: [] } },
       });
     });
   });
@@ -47,6 +50,20 @@ describe('ContentListManagement Reducer', () => {
 
   describe('listsLoaded', () => {
     it('should set isSpinnerVisible to true', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: ['1234'] });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listsLoaded({ categories: ['Electrical'], parentId: '1234' })
+      );
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+        expandedListIds: ['1234'],
+      });
+    });
+
+    it('should add to expandedListIds the parentId from the action', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
@@ -56,6 +73,70 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: true,
+        expandedListIds: ['1234'],
+      });
+    });
+  });
+
+  describe('expandedListsLoadedSuccess', () => {
+    it('should set lists with received value from action', () => {
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.expandedListsLoadedSuccess({
+          loadedLists: listsResponse,
+        })
+      );
+      expect(newState).toEqual({
+        ...state,
+        lists: listsResponse,
+        listsLoaded: true,
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should add lists to existing lists', () => {
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({
+        ...initialState,
+        listsLoaded: true,
+        lists: [{ id: '3456', description: 'test3' }] as ContentList[],
+        categories: ['Favorites', 'Electrical'],
+        contentListTreeStatesByCategory: { 'Electrical': { selectedList: '3456', expandedLists: ['3456'] } },
+      });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.expandedListsLoadedSuccess({
+          loadedLists: listsResponse,
+        })
+      );
+      expect(newState).toEqual({
+        ...state,
+        lists: [...state.lists, ...listsResponse],
+        isSpinnerVisible: false,
+        selectedList: { id: '3456', description: 'test3' } as ContentList,
+        expandedListIds: ['3456'],
       });
     });
   });

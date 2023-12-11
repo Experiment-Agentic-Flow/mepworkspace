@@ -28,6 +28,7 @@ describe('ContentListTreeComponent', () => {
     contentListTreeFacade.categories$ = new Subject<string[]>();
     contentListTreeFacade.lists$ = new Subject<ContentList[]>();
     contentListTreeFacade.selectedList$ = new Subject<ContentList>();
+    contentListTreeFacade.expandedListIds$ = new Subject<string[]>();
     contentListTreeFacade.isSpinnerVisible$ = new Subject<boolean>();
     contentListTreeFacade.listAddedSuccess$ = EMPTY;
     contentListTreeFacade.listDeletedSuccess$ = EMPTY;
@@ -131,6 +132,16 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       expect(component.selectedList).toEqual(expectedList);
+    });
+
+    it('should set expandedRowKeys', () => {
+      const expectedListIds = ['1234'];
+
+      contentListTreeFacade.expandedListIds$ = of(expectedListIds);
+
+      initComponent();
+
+      expect(component.expandedRowKeys).toEqual(expectedListIds);
     });
 
     describe('setupToolbarItems', () => {

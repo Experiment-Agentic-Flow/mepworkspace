@@ -44,6 +44,11 @@ export const listsLoaded = createAction(
   props<{ categories: string[]; parentId: string }>()
 );
 
+export const expandedListsLoadedSuccess = createAction(
+  '[Content List Management] Expanded Lists Loaded Success',
+  props<{ loadedLists: ContentList[] }>()
+);
+
 export const listsLoadedSuccess = createAction(
   '[Content List Management] Lists Loaded Success',
   props<{ loadedLists: ContentList[] }>()
