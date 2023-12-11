@@ -21,9 +21,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-
 
 describe('SplitPrimaryDrawingComponent', () => {
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
@@ -38,9 +36,15 @@ describe('SplitPrimaryDrawingComponent', () => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     spyOnAllFunctions(splitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(true);
-    splitPrimaryDrawingFacade.linkLineItemAnnotationCompleted$ = new Subject();
-    splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ = new Subject();
-    splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ = new Subject();
+    splitPrimaryDrawingFacade.linkLineItemAnnotationCompleted$ = new Subject<void>();
+    splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ = new Subject<void>();
+    splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ = new Subject<{
+      payload: {
+        selectedLineItemId: string;
+        itemDescription: string;
+        takeoffTool: CanvasCommand;
+      };
+    }>();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -128,16 +132,19 @@ describe('SplitPrimaryDrawingComponent', () => {
 
       initComponent();
 
-      // const selectedLineItemToBeLinked = {
-      //   payload: { selectedLineItemId: 'selectLineItemId', itemDescription: 'description', takeoffTool: canvasCommand },
-      //   type: '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
-      // };
-
       const selectedLineItemToBeLinked = {
         payload: { selectedLineItemId: 'selectLineItemId', itemDescription: 'description', takeoffTool: canvasCommand },
       };
 
-      (splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<any>).next(selectedLineItemToBeLinked);
+      (
+        splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            takeoffTool: CanvasCommand;
+          };
+        }>
+      ).next(selectedLineItemToBeLinked);
 
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
         takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
@@ -154,7 +161,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       component.isSpinnerVisible = true;
       fixture.detectChanges();
 
-      (splitPrimaryDrawingFacade.linkLineItemAnnotationCompleted$ as Subject<any>).next(null);
+      (splitPrimaryDrawingFacade.linkLineItemAnnotationCompleted$ as Subject<void>).next(null);
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
     });
@@ -164,7 +171,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       component.isSpinnerVisible = true;
       fixture.detectChanges();
 
-      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<any>).next(null);
+      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
 
       expect(component.isSpinnerVisible).toEqual(false);
     });
@@ -222,12 +229,19 @@ describe('SplitPrimaryDrawingComponent', () => {
         payload: { selectedLineItemId: 'selectLineItemId', itemDescription: 'description', takeoffTool: canvasCommand },
       };
 
-      (splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<any>).next(selectedLineItemToBeLinked);
+      (
+        splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            takeoffTool: CanvasCommand;
+          };
+        }>
+      ).next(selectedLineItemToBeLinked);
       (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue(groupQuantities);
       (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(annotationGroup);
-
-    })
-    it('should make visible the spinner', () => {      
+    });
+    it('should make visible the spinner', () => {
       component.onAnnotationLinkBtnClicked();
 
       expect(component.isSpinnerVisible).toEqual(true);
@@ -237,7 +251,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       component.onAnnotationLinkBtnClicked();
 
       expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledOnceWith(annotationGroup);
-    })
+    });
 
     it('should call linkLineItemAnnotation from splitPrimaryDrawingFacade', () => {
       component.onAnnotationLinkBtnClicked();
@@ -251,6 +265,5 @@ describe('SplitPrimaryDrawingComponent', () => {
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
       });
     });
-    
   });
 });
