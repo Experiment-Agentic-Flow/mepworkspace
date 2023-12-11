@@ -18,7 +18,7 @@ namespace analyticsPortal_e2e.Helper
     private WebDriverManager _webDriverManager;
     private readonly ScenarioContext _scenarioContext;
     private string testRole;
-    private readonly UICommonPage _uICommonPage;
+    private readonly UICommonPage _uiCommon;
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
     private readonly ReportFiltersAndDataPage _mfgReportsPage;
@@ -37,7 +37,7 @@ namespace analyticsPortal_e2e.Helper
       _scenarioContext = scenarioContext;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _caLoginHelper = new CALoginHelper(_webDriverManager);
-      _uICommonPage = new UICommonPage(_webDriverManager);
+      _uiCommon = new UICommonPage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
       _mfgReportsPage = new ReportFiltersAndDataPage(_webDriverManager);
@@ -52,60 +52,64 @@ namespace analyticsPortal_e2e.Helper
 
     public void NavigateToPage(string nextPage)
     {
-      _uICommonPage.MenuBtnClickableWait();
+      _uiCommon.MenuBtnClickableWait();
+      string url = _webDriverManager.WebDriver.Url;
 
       switch (nextPage)
       {
         case "HomeMFG":
-          _uICommonPage.ClickHomeButton();
+          _uiCommon.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForPowerBILoadingImageToClose();
           break;
         case "HomeMFGbasic":
-          _uICommonPage.ClickHomeButton();
+          _uiCommon.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           break;
         case "HomeINT":
         case "HomeCTR":
-          _uICommonPage.ClickHomeButton();
+          _uiCommon.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForMyProfileCardToDisplay();
           break;
         case "ReportsMFG":
         case "ReportsCTR":
         case "ReportsINT":
-          _uICommonPage.ClickReportsButton();
-          _waitHelper.WaitUntilUrlContains("reports");
-          _reportsPage.WaitForLoadingDataModalToBeVisible();
-          _reportsPage.WaitForLoadingDataModalToClose();
-          _reportsPage.WaitForReportsPageTitleToDisplay();
+          if (!url.Contains("reports"))
+          {
+            _uiCommon.ClickReportsButton();
+            _waitHelper.WaitUntilUrlContains("reports");
+            _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+            _uiCommon.WaitForDataLoadingModalToClose();
+            _reportsPage.WaitForReportsPageTitleToDisplay();
+          }
           break;
         case "Contacts":
-          _uICommonPage.ClickContactsButton();
+          _uiCommon.ClickContactsButton();
           _waitHelper.WaitUntilUrlContains("contacts");
           _contactsPage.WaitForGettingContactsModalToBeVisible();
           _contactsPage.WaitForGettingContactsModalToClose();
           break;
         case "AlertsMFG":
-          _uICommonPage.ClickAlertsButton();
+          _uiCommon.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
           _alertsPage.WaitForGettingAlertsModalToBeVisible();
           _alertsPage.WaitForGettingAlertsModalToClose();
           break;
         case "AlertsMFGbasic":
-          _uICommonPage.ClickAlertsButton();
+          _uiCommon.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
           break;
         case "Forecast":
-          _uICommonPage.ClickForecastButton();
+          _uiCommon.ClickForecastButton();
           _waitHelper.WaitUntilUrlContains("forecast");
           break;
         case "Help":
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
-          _uICommonPage.NavigationButtonsClickableWait("navLinkHelp");
-          _uICommonPage.ClickHelpButton();
+          _uiCommon.NavigationButtonsClickableWait("navLinkHelp");
+          _uiCommon.ClickHelpButton();
           _waitHelper.WaitUntilUrlContains("help");
           _helpPage.AllTilesContainerClickableWait();
           break;
@@ -161,7 +165,7 @@ namespace analyticsPortal_e2e.Helper
           result = _helpPage.IsContactInformationTileDisplayed();
           break;
         default:
-          _output.WriteLine("~~~~VerifyPageLoaded() Invalid case");
+          _output.WriteLine(" ~~~~~ VerifyPageLoaded() Invalid case");
           break;
       }
       return result;
@@ -173,20 +177,17 @@ namespace analyticsPortal_e2e.Helper
       {
         case "InternalUser":
         case "Contractor":
+        case "ManufacturerBasic":
           _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
-          _reportsPage.WaitForLoadingDataModalToClose();
-          _output.WriteLine("~~~ Wait for default page - Reports");
+          _uiCommon.WaitForDataLoadingModalToClose();
+          _output.WriteLine(" ~~~ Wait for default page - Reports");
           break;
         case "Manufacturer":
           _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
-          _output.WriteLine("~~~ Wait for default page - Home");
-          break;
-        case "ManufacturerBasic":
-          _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
-          _output.WriteLine("~~~ Wait for default page - Reports/ContentHealth tab");
+          _output.WriteLine(" ~~~ Wait for default page - Home");
           break;
         default:
-          _output.WriteLine("~~~ Invalid page");
+          _output.WriteLine(" ~~~ Invalid page");
           break;
       }
     }
@@ -194,7 +195,7 @@ namespace analyticsPortal_e2e.Helper
     public void NavigateToDefaultPage(string testRole)
     {
       string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");
-      _uICommonPage.MenuBtnClickableWait();
+      _uiCommon.MenuBtnClickableWait();
       NavigateToPage(defaultpage);
       WaitForDefaultPageLoaded(testRole);
 
@@ -216,7 +217,7 @@ namespace analyticsPortal_e2e.Helper
 
     public void NavigateToReportsTab(string nextTab, string testRole)
     {
-      _uICommonPage.MenuBtnClickableWait();
+      _uiCommon.MenuBtnClickableWait();
       if (testRole == "ManufacturerBasic")
       {
         switch (nextTab)
@@ -224,8 +225,8 @@ namespace analyticsPortal_e2e.Helper
           case "ContentHealth":
             _reportsPage.ClickReportTab("reportsTabContentHealth");
             _waitHelper.WaitUntilUrlContains("contentHealth");
-            _reportsPage.WaitForLoadingDataModalToBeVisible();
-            _reportsPage.WaitForLoadingDataModalToClose();
+            _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+            _uiCommon.WaitForDataLoadingModalToClose();
             break;
           case "Item Search":
             _reportsPage.ClickReportTab("reportsTabItemSearch");
@@ -333,8 +334,8 @@ namespace analyticsPortal_e2e.Helper
           _waitHelper.WaitUntilUrlContains(nextTab);
           break;
       }
-      _reportsPage.WaitForLoadingDataModalToBeVisible();
-      _reportsPage.WaitForLoadingDataModalToClose();
+      _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+      _uiCommon.WaitForDataLoadingModalToClose();
       _waitHelper.PowerNap("small");
     }
 
@@ -367,10 +368,8 @@ namespace analyticsPortal_e2e.Helper
         NavigateToPage("ReportsMFG");
         iFrameIndex = 0;
       }
-
       else
       {
-        _output.WriteLine("^^^^^Nav to REPORTS page, then to correct tab. current URL= {0}, target report= {1}", url, reportName);
         NavigateToPage("ReportsMFG");
         navigateCount = true;
         ClickReportTab(reportName);

@@ -38,7 +38,6 @@ namespace analyticsPortal_e2e.Hooks
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
-
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
         throw new Exception($"The specified role is invalid: { scenarioRegionIndustry }");
@@ -46,9 +45,9 @@ namespace analyticsPortal_e2e.Hooks
       else
       {
         seq = seq + 1;
-        scenarioContext.Add("Sequence", seq);             // makes the variable for Test execution sequence number available to the TEST being executed
+        scenarioContext.Add("Sequence", seq);             // variable for Test sequence number is available to TEST being executed
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-        outputHelper.WriteLine(" ~~~~~ Sequence= " + seq);
+        outputHelper.WriteLine(" -- Sequence= " + seq);
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -67,12 +66,11 @@ namespace analyticsPortal_e2e.Hooks
           outputHelper.WriteLine($"User already logged in, starting this test : {scenarioContext.ScenarioInfo.Title} ");
           if(featureContext.FeatureInfo.Title == "Visit Each CA Page")
           {
-            outputHelper.WriteLine(" >>> For this test - start at Default page");
+            outputHelper.WriteLine(" ~~~ For this test - start at Default page");
             new CANavHelper(webDriverManager, scenarioContext, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
           }
         }
       }
-
       outputHelper.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
@@ -89,7 +87,7 @@ namespace analyticsPortal_e2e.Hooks
         specFlowOutputHelper.AddAttachment(fileName);
       }
       specFlowOutputHelper.WriteLine("Step Status: " + scenarioContext.StepContext.Status);
-      specFlowOutputHelper.WriteLine("Step Title: " + scenarioContext.ScenarioInfo.Title);
+      specFlowOutputHelper.WriteLine("Step Description: " + scenarioContext.ScenarioInfo.Description);
     }
 
     [AfterScenario]
@@ -117,8 +115,6 @@ namespace analyticsPortal_e2e.Hooks
     public static void AfterMain(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
-
     }
-
   }
 }
