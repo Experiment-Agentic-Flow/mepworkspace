@@ -2,10 +2,12 @@
 
 ::ng-deep .dx-overlay-content{
     background-color: #ffffff !important;
+    border-radius: 12px !important;
 }
 
 ::ng-deep .dx-tooltip-wrapper .dx-overlay-content {      
     text-align: left !important;
+    //border: 1px solid $col_valid_blue;
 }
 
 .tooltipLayout {
@@ -24,11 +26,12 @@
 
     /* Subtitle */
     font-family: $primary-font;
-    font-size: 20px;
+    font-size: 16px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 600;
     line-height: 28px;
     color: black;
+    text-wrap: wrap;
     /* 140% */
 }
 
@@ -68,7 +71,7 @@
 
     /* Caption */
     font-family: $primary-font;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 16px;
@@ -77,15 +80,16 @@
 
 .fitItem {
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-    text-align: right;
+    text-align: left;
     font-feature-settings: 'init' on, 'fina' on;
-    overflow-wrap: break-word;
+    text-wrap: wrap;
+    inline-size: 290px;
 
     /* Body Strong */
     font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 600;
     line-height: 20px;
     /* 142.857% */
 }
