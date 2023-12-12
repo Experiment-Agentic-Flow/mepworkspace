@@ -9,7 +9,6 @@ import { selectCategories, selectFittings } from '../../+state/tool-belt.selecto
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemState } from '../../models/system-state';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Item, TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
