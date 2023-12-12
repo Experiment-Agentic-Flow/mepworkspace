@@ -6,14 +6,19 @@ import * as primaryDrawingActions from './split-primary-drawing.actions';
 import { SplitPrimaryDrawingFacade } from './split-primary-drawing.facade';
 import { PrimaryDrawingPartialState, initialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
+import { provideMockActions } from '@ngrx/effects/testing';
+import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('PrimaryDrawingFacade', () => {
   let facade: SplitPrimaryDrawingFacade;
   let store: MockStore<PrimaryDrawingPartialState>;
+  let actions$;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [SplitPrimaryDrawingFacade, provideMockStore({ initialState })],
+      providers: [SplitPrimaryDrawingFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<PrimaryDrawingPartialState>;
@@ -66,5 +71,31 @@ describe('PrimaryDrawingFacade', () => {
     facade.setIsPrimaryDrawingDetached();
 
     expect(spy).toHaveBeenCalledWith(primaryDrawingActions.setIsPrimaryDrawingDetached());
+  });
+
+  it('should listen for broadcastStartDrawingTakeoff action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const takeoffTool: CanvasCommand = {
+      tool: {
+        name: 'test',
+      },
+    } as CanvasCommand;
+    const estimateLineItemId = '1';
+    const expectedAction = SplitPrimaryDrawingBroadcastedActions.broadcastStartDrawingTakeoff({
+      takeoffTool,
+      estimateLineItemId
+    })
+
+    actions$ = hot('a', {
+      a: expectedAction
+    });
+
+    const emits = [];
+    facade.isDrawingTakeoffStarted$.subscribe((action) => {
+      emits.push(action);
+    });
+    getTestScheduler().flush();
+
+    expect(emits[0]).toEqual(expectedAction);
   });
 });
