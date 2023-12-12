@@ -102,7 +102,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
-   
+
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
       currentAnnotation$: of(<any>{ id: '12345' }),
@@ -267,7 +267,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },        
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -379,18 +379,24 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('takeoffStarted$', () => {
-      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group', () => {
+      let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+      let component: GraphicalTakeoffComponent;
+
+      beforeEach(() => {
         stateService.userId$ = of('user123');
         stateService.userName$ = of('Test user');
 
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         stateService.selectedEstimateId$ = of('EST_123');
         spyOn(component, 'closeAndDisableBottomPanel');
         component.activeDrawing = {
           id: 'Draw1',
           isDigitalDrawing: true,
         };
+      });
+      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is visible', () => {
+        component.isCanvasVisible = true;
 
         fixture.detectChanges();
 
@@ -406,6 +412,30 @@ describe('GraphicalTakeoffComponent', () => {
           tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
         };
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'test-takeoff-id');
+        expect(graphicalTakeoffFacade.startDrawingTakeoffInSplitWindow).not.toHaveBeenCalled();
+      });
+
+      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is not visible', () => {
+        component.isCanvasVisible = false;
+
+        fixture.detectChanges();
+
+        takeoffSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+        } as ActiveTakeoff);
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        const expectedTakeoffTool = {
+          ...toolsProvider.manualCountTakeoffAnnotation,
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
+        };
+        expect(graphicalTakeoffFacade.startDrawingTakeoffInSplitWindow).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          'test-takeoff-id'
+        );
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
 
       it(`for non digital drawing - should close the bottom panel but not create a new annotation group`, () => {
@@ -1694,7 +1724,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.selectedLineItemId).toEqual(linkSnackBarDetailsMock.lineItem.id);
       });
     });
-    
+
     [
       {
         lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Count, id: 'lineItemId1' },
