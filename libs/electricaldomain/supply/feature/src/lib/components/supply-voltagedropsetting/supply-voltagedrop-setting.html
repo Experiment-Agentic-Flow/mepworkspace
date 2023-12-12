@@ -8,34 +8,28 @@
         </mat-chip-listbox>
         <div class="voltage-drop-limits-container">
             <div class="voltage-drop-limits-table">
-                <mat-table
+                <table mat-table
                     *ngIf="voltageDropSettings.sup!.voltageDropSettings!.voltageDropMode == VoltageDropMode.Standard"
                     name="LimitPercentTable"
                     [dataSource]="updateLimitsPercentDataSource(voltageDropSettings.sup!.nominalSinglePhaseVoltage!,voltageDropSettings.voltDropSettingsOpts!.supplyType.availableOptions )" >
                     <div matColumnDef="limit">
-                        <mat-header-cell *matHeaderCellDef> Limits </mat-header-cell>
-                        <mat-cell class="table-cell" 
-                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </mat-cell>
+                        <th mat-header-cell *matHeaderCellDef> Limits </th>
+                        <td mat-cell class="table-cell" 
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </td>
                     </div>
                     <div matColumnDef="percentage">
-                        <mat-header-cell *matHeaderCellDef>Percentage (%)</mat-header-cell>
-                        <mat-cell class="table-cell" 
-                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} 
-                        </mat-cell>
-
+                        <th mat-header-cell *matHeaderCellDef>Percentage (%)</th>
+                        <td mat-cell class="table-cell" 
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} </td>
                     </div>
                     <div matColumnDef="voltage">
-                        <mat-header-cell *matHeaderCellDef> Voltage (V) </mat-header-cell>
-                        <mat-cell class="table-cell"
-                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} </mat-cell>
+                        <th mat-header-cell *matHeaderCellDef> Voltage (V) </th>
+                        <td mat-cell class="table-cell"
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} </td>
                     </div>
-                    <mat-header-row 
-                        *matHeaderRowDef="['limit','percentage', 'voltage']"></mat-header-row>
-                    <mat-row 
-                        *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage']"></mat-row>
-                </mat-table>
-
-
+                    <tr mat-header-row *matHeaderRowDef="['limit','percentage', 'voltage']"></tr>
+                    <tr mat-row *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage'];"></tr>
+                </table>
             </div>
 
             <div class="user-defined-limits-container"
