@@ -1,8 +1,8 @@
 import { HttpClientModule } from '@angular/common/http';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
 import { ChoiceSelected, ChooseBoxComponent, ChooseBoxData } from './choosebox.component';
@@ -19,7 +19,13 @@ describe('ChooseBoxComponent', () => {
         FormsModule,
         HttpClientModule,
         UiCommonModule,
-        TranslocoModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         StoreModule.forRoot({}),
         TranslocoLocaleModule
       ],

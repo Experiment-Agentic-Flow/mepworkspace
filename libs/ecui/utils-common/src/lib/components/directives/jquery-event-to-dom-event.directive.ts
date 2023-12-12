@@ -21,7 +21,7 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   constructor(private _host: ElementRef) {}
 
   private eventHandler = (e: any): any => {
-    const evn = this.evtNames.firstOrDefault(en => startsWith(e.type));
+    const evn = this.evtNames.firstOrDefault(en => en.startsWith(e.type));
     if (!evn) return;
 
     const ce = new CustomEvent(evn, {

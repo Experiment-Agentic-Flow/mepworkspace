@@ -21,15 +21,15 @@
 //       TestBed.configureTestingModule({
 //           declarations: [TextInputErrorComponent,TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
 //           imports: [FormsModule, 
-  TranslocoTestingModule.forRoot({
-    langs: { en: {} },
-    translocoConfig: {
-      availableLangs: ['en'],
-       defaultLang: 'en',
-    }
-  }),
-  TranslocoLocaleModule
-]
+//             TranslocoTestingModule.forRoot({
+//               langs: { en: {} },
+//               translocoConfig: {
+//                 availableLangs: ['en'],
+//                  defaultLang: 'en',
+//               }
+//             }),
+//             TranslocoLocaleModule
+//           ]
 //       });
 //   }));
 

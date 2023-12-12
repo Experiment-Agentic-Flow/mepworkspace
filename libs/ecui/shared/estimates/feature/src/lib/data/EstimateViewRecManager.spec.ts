@@ -16,14 +16,14 @@ describe('estimateViewRecManager', () => {
   // beforeEach(async(() => {
   //     TestBed.configureTestingModule({
   //         imports: [
-    TranslocoTestingModule.forRoot({
-      langs: { en: {} },
-      translocoConfig: {
-        availableLangs: ['en'],
-         defaultLang: 'en',
-      }
-    }),
-  ],
+  //           TranslocoTestingModule.forRoot({
+  //             langs: { en: {} },
+  //             translocoConfig: {
+  //               availableLangs: ['en'],
+  //                defaultLang: 'en',
+  //             }
+  //           }),
+  //         ],
   //         providers: [TranslocoHelper.getServiceStub()]
   //     }).compileComponents();
   // }));
