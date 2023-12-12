@@ -1,4 +1,4 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -56,6 +56,7 @@ describe('EstimateExportService', () => {
         { provide: FinalPricingWorksheet, useFactory: () => finalPricingWorksheet },
         { provide: DrawingsWorksheet, useFactory: () => drawingsWorksheet },
         { provide: BomWorksheet, useFactory: () => bomWorksheet },
+        provideTranslocoLocale(),
       ],
     });
   });

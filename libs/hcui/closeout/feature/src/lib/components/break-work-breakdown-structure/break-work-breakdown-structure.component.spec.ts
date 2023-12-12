@@ -183,7 +183,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       const globalAdjHoursValue = 42;
       fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
       component = fixture.componentInstance;
-      component.wbsBreakColumnWidths.globalAdjHours = globalAdjHoursValue;
+      component.wbsBreakColumnWidths.en.globalAdjHours = globalAdjHoursValue;
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('en');
 
       const result = component.determineColumnWidths();

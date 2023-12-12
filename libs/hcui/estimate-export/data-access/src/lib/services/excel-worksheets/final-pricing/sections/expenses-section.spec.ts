@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService, provideTransloco } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -21,6 +21,7 @@ describe('ExpensesSection', () => {
       providers: [
         ExpensesSection,
         TranslocoService,
+        provideTranslocoLocale(),
       ],
     });
   });

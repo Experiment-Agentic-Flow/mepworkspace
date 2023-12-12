@@ -5,7 +5,7 @@ import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/da
 import { BreakdownPayloadModel, Breakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 
 describe('BreaksystemComponent', () => {
   let component: BreaksystemComponent;
@@ -60,7 +60,8 @@ describe('BreaksystemComponent', () => {
         TranslocoLocaleModule
       ],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        provideTranslocoLocale(),
       ]
     })
       .compileComponents();

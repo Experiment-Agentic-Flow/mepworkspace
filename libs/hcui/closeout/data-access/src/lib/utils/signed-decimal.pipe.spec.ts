@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { SignedDecimalPipe } from './signed-decimal.pipe';
 
 describe('SignedDecimalPipe', () => {
@@ -19,7 +19,8 @@ describe('SignedDecimalPipe', () => {
         TranslocoLocaleModule
       ],
       providers: [
-        SignedDecimalPipe
+        SignedDecimalPipe,
+        provideTranslocoLocale(),
       ]
     });
     pipe = TestBed.inject(SignedDecimalPipe);

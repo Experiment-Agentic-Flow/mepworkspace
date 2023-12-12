@@ -1,4 +1,4 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -20,7 +20,8 @@ describe('EstimateDetailsAndTotalsSection', () => {
       ],
       providers: [
         EstimateDetailsAndTotalsSection,
-        TranslocoService
+        TranslocoService,
+        provideTranslocoLocale(),
       ],
     });
   });

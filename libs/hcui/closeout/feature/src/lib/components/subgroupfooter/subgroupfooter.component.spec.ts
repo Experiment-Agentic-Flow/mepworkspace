@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('SubgroupfooterComponent', () => {
@@ -52,7 +52,8 @@ describe('SubgroupfooterComponent', () => {
       ],
       declarations: [SubgroupfooterComponent],
       providers: [
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+        provideTranslocoLocale(),
       ]
     })
       .compileComponents();

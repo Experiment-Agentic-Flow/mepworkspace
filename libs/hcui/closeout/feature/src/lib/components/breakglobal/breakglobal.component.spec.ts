@@ -3,7 +3,7 @@ import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from "@hcwo
 import { of } from 'rxjs';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from './breakglobal.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 
@@ -41,7 +41,8 @@ describe('BreakglobalComponent', () => {
         }),
       ],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        provideTranslocoLocale(),
       ]
     })
       .compileComponents();
@@ -105,7 +106,7 @@ describe('BreakglobalComponent', () => {
 
     it('should set currentColumnWidths.initialHours to 1 if language is English', () => {
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
-      component.globalBreakColumnWidths.initialHours = 1;
+      component.globalBreakColumnWidths.en.initialHours = 1;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
       expect(languageSpy).toHaveBeenCalled();

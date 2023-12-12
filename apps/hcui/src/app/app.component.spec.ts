@@ -3,7 +3,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY, BehaviorSubject } from 'rxjs';
@@ -113,6 +113,7 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });

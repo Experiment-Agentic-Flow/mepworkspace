@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from  '@hcworkspace/hcui/wbs/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
@@ -40,6 +40,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
         SummaryGridNaMechanicalConfig,
         SummaryGridColumnDefinition,
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideTranslocoLocale(),
       ]
     });
   });
