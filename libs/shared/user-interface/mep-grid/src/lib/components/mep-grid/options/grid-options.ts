@@ -11,7 +11,7 @@ import { createStateStoreOptions } from './state-store-options';
 import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash/cloneDeep';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 import { createGroupPanelOptions } from './group-panel-options';
 
@@ -27,7 +27,7 @@ export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'sum
   noDataInfoGraphic?: { imageSrc: string; title?: string; message: string; showOnlyOnInitialLoad?: boolean };
   grouping?: MEPGroupingOptions;
   trimValues?: boolean;
-  showColumnHeaderTooltips?: boolean;  
+  showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;
 }
 
@@ -61,7 +61,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   keyboardNavigation: createKeyboardNavigationOptions(),
   columnMinWidth: 16,
   noDataInfoGraphic: undefined,
-  showColumnHeaderTooltips: false,  
+  showColumnHeaderTooltips: false,
   disableCellEditor: undefined,
   trimValues: false,
   filterRow: createFilterOptions(),

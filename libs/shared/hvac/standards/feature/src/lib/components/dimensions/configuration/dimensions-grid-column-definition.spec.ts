@@ -3,9 +3,15 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+
+}));
 
 describe('DimensionsGridColumnDefinition', () => {
+
   let definitions: DimensionsGridColumnDefinition;
   const unitConversionServiceStub = <any>{
     isMetric: true,
@@ -16,7 +22,7 @@ describe('DimensionsGridColumnDefinition', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, SharedUserInterfaceMepGridModule],
       providers: [
         DimensionsGridColumnDefinition,
         PropertiesConfigurationService,
@@ -25,6 +31,7 @@ describe('DimensionsGridColumnDefinition', () => {
           useFactory: () => unitConversionServiceStub,
         }]
     });
+
     definitions = TestBed.inject(DimensionsGridColumnDefinition);
 
   });
@@ -62,15 +69,15 @@ describe('DimensionsGridColumnDefinition', () => {
         min: 0,
         valueChangeEvent: 'keyup',
         showSpinButtons: false,
-        onKeyDown: jasmine.any(Function),
-        onPaste: jasmine.any(Function)
+        onKeyDown: expect.any(Function),
+        onPaste: expect.any(Function),
       });
     });
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => {});
+      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => { });
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
@@ -81,7 +88,7 @@ describe('DimensionsGridColumnDefinition', () => {
     it('should call pasteEvent when onPaste is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      jest.spyOn(propertiesConfigS, 'pasteEvent').mockImplementation(() => {});
+      jest.spyOn(propertiesConfigS, 'pasteEvent').mockImplementation(() => { });
 
       const options = definitions.getDimensionEditorOptions();
       options.onPaste(event);
@@ -99,14 +106,14 @@ describe('DimensionsGridColumnDefinition', () => {
         showDataBeforeSearch: true,
         searchTimeout: 0,
         placeholder: '',
-        onKeyDown: jasmine.any(Function)
+        onKeyDown: expect.any(Function),
       });
     });
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => {});
+      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => { });
 
       const options = definitions.getLookupEditorOptions();
       options.onKeyDown(event);
