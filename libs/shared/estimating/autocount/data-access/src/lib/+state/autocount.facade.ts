@@ -5,10 +5,12 @@ import {
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
+  ResultsToDraw,
   SearchPatchOption,
   SearchTemplate,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
@@ -20,12 +22,22 @@ import * as AutocountSelectors from './autocount.selectors';
 export class AutocountFacade {
   activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
-  selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
-  isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
+  areAllUncountedMatchesSelected$ = this.store.select(AutocountSelectors.areAllUncountedMatchesSelected);
+  isAnyUncountedMatchSelected$ = this.store.select(AutocountSelectors.isAnyUncountedMatchSelected);
   isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
-  selectedMatches$ = this.store.select(AutocountSelectors.getSelectedMatches);
+  isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
+  matchSelections$ = this.store.select(AutocountSelectors.getMatchSelections);
+  remainingSelectionCount$ = this.store.select(AutocountSelectors.getRemainingSelectionCount);
+  resultsToReviewOnDrawing$ = this.store.select(AutocountSelectors.getResultsToReviewOnDrawing);
+  selectedSearch$ = this.store.select(AutocountSelectors.getSelectedSearch);
+  selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
+  uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
 
-  constructor(private store: Store<AutocountPartialState>) {}
+  drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
+  reviewOnDrawing$ = this.actions$.pipe(ofType(AutocountActions.reviewOnDrawing));
+  reviewSymbolsInGrid$ = this.actions$.pipe(ofType(AutocountActions.reviewSymbolsInGrid));
+
+  constructor(private store: Store<AutocountPartialState>, private actions$: Actions) {}
 
   loadSearchResults(drawingUrl: string) {
     this.store.dispatch(AutocountActions.loadSearches(drawingUrl));
@@ -81,5 +93,21 @@ export class AutocountFacade {
 
   updateSubSearch(subSearchModel: UpdateSubSearchModel) {
     this.store.dispatch(AutocountActions.updateSubSearch({ subSearchModel }));
+  }
+
+  reviewOnDrawing(reviewResults: ResultsToDraw) {
+    this.store.dispatch(AutocountActions.reviewOnDrawing({ reviewResults }));
+  }
+
+  drawResults(resultsToDraw: ResultsToDraw) {
+    this.store.dispatch(AutocountActions.drawResults({ resultsToDraw }));
+  }
+
+  closeBottomPanel() {
+    this.store.dispatch(AutocountActions.closeBottomPanel());
+  }
+
+  reviewSymbolsInGrid() {
+    this.store.dispatch(AutocountActions.reviewSymbolsInGrid());
   }
 }

@@ -89,6 +89,7 @@
   id="takeoffMasterContainer"
   [ngClass]="{
     'livecount-canvas-container': !hasBottomPanel,
+    'livecount-quantity-takeoff-canvas-container': hasBottomPanel,
     'hcui-canvas-container': hasBottomPanel
   }"
 >
@@ -157,7 +158,7 @@
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
       (reviewOnDrawing)="onReviewOnDrawing($event)"
-      (drawAutoCountResults)="onDrawAutoCountResults($event)"
+      (drawResults)="onDrawAutoCountResults($event)"
       (defineSecondarySearchArea)="activateAutoCountTool($event)"
       (editSearch)="onEditPrimarySearch()"
     >
@@ -270,6 +271,13 @@
   >
   </mep-canvas>
 
+  <mep-autocount-review-on-drawing-bottom-panel
+    id="autocountReviewOnDrawingBottomPanel"
+    [hidden]="!(reviewOnDrawingPanelBottomVisibleSubject$ | async)"
+    (close)="onCloseReviewOnDrawing()"
+  >
+  </mep-autocount-review-on-drawing-bottom-panel>
+
   <mep-infographic
     *ngIf="isPhysicalDrawing"
     id="physicalDrawingInfographic"
@@ -368,12 +376,6 @@
   *ngIf="snackbarService.autoCountDrawSecondaryConfig"
   (snackbarCancel)="onAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountDrawSecondaryConfig"
-></mep-snackbar>
-
-<mep-snackbar
-  *ngIf="snackbarService.autoCountReviewConfig"
-  (snackbarCancel)="onAutoCountSnackbarCancelled()"
-  [config]="snackbarService.autoCountReviewConfig"
 ></mep-snackbar>
 
 <mep-snackbar

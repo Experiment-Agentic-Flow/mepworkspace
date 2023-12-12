@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; read: 'autoCount.searchResult'">
+  <div id="autoCountOptions">
+    <div id="searchConfidence">
+      <label id="confidenceLabel"> {{ t('confidenceLabel') }} </label>
+      <dx-slider
+        id="searchConfidenceSlider"
+        [(min)]="currentSearchConfidence"
+        [max]="100"
+        [(value)]="currentConfidence"
+        [rtlEnabled]="false"
+        (onValueChanged)="onChangedSearchConfidence($event.value)"
+      >
+        <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
+      </dx-slider>
+    </div>
+
+    <div id="autoCountStyle">
+      <label id="styleLabel">{{ t('styleLabel') }}</label>
+      <mep-style-selector
+        [selectedStyle]="selectedAutoCountStyleId"
+        (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
+        [dropdownPosition]="'top'"
+      ></mep-style-selector>
+    </div>
+
+    <div id="autoCountLayer">
+      <label id="layerLabel">{{ t('layerLabel') }}</label>
+      <mep-layer-selector
+        [selectedLayer]="selectedAutoCountLayerId"
+        (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
+        [dropdownPosition]="'top'"
+      ></mep-layer-selector>
+    </div>
+  </div>
+
+  <div id="autoCountSearchResultButtons">
+    <button
+      id="autoCountSearchResultCloseButton"
+      type="button"
+      class="theme-button-outline"
+      (click)="onClose()"
+    >
+      {{ t('closeButton') }}
+    </button>
+    <button
+      id="autoCountSearchResultDrawAndContinueButton"
+      type="button"
+      class="theme-button-secondary"
+      (click)="onDrawAndContinue()"
+    >
+      {{ t('drawAndContinue') }}
+    </button>
+    <button
+      id="autoCountSearchDrawAndCloseResultsButton"
+      type="submit"
+      class="theme-button-primary"
+      (click)="onDrawAndClose()"
+    >
+      {{ t('drawAndCloseResults') }}
+    </button>
+  </div>
+</ng-container>

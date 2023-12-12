@@ -32,6 +32,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
@@ -84,7 +85,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AutocountReviewOnDrawingBottomPanelComponent } from 'libs/shared/estimating/autocount/feature/src/lib/components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -96,6 +97,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
+  @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
+  autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingBottomPanelComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
@@ -145,6 +148,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showFiltersPanel = false;
   showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
+  reviewOnDrawingPanelBottomVisibleSubject$ = new BehaviorSubject<boolean>(false);
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
@@ -307,6 +311,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationFiltersService: AnnotationFiltersService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
+    private autocountFacade: AutocountFacade,
     private autoRenameFacade: AutoRenameFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasCommandBuilder: CanvasCommandBuilder,
@@ -325,7 +330,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService,
+    public stateService: StateService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
@@ -461,8 +466,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         const previousDrawing = this.activeDrawing;
         this.activeDrawing = drawing;
 
-        this.removeReviewAnnotations(this.selectedSearchId);
-
         // selectedDrawing$ emits also if one or more properties changed for the same drawing
         this.drawingChanged = previousDrawing?.id !== this.activeDrawing.id;
 
@@ -486,6 +489,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         if (this.drawingChanged) {
           this.resetAnnotations(this.activeDrawing.id);
+          this.autocountFacade.closeBottomPanel();
         }
 
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -695,6 +699,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimate]) => {
         this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
+
+    this.autocountFacade.reviewOnDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
+      this.onReviewOnDrawing(action.reviewResults);
+    });
+
+    this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
+      this.onDrawAutoCountResults(action.resultsToDraw);
+    });
+
+    this.autocountFacade.reviewSymbolsInGrid$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
+      this.isAutoCountSearchResultVisibleSubject.next(true);
+    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -750,11 +767,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isReviewOnDrawing = isReviewOnDrawingInProgress;
         if (isReviewOnDrawingInProgress) {
           this.isAutoCountPanelOpen = false;
-          this.snackbarService.toggleAutoCountReview(true);
+          this.reviewOnDrawingPanelBottomVisibleSubject$.next(true);
         } else {
-          this.snackbarService.toggleAutoCountReview(false);
+          this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
         }
       });
+  }
+
+  onCloseReviewOnDrawing() {
+    this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
+    this.isAutoCountSearchResultVisibleSubject.next(false);
+    this.isAutoCountPanelOpen = true;
   }
 
   streamActiveScale() {
@@ -823,10 +846,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
   get showRenameMenu() {
-    const result =
-      this.isRenameDrawingActive &&
-      !this.showManualRenameDrawing &&
-      !this.showAutoRenameDrawingPanel;
+    const result = this.isRenameDrawingActive && !this.showManualRenameDrawing && !this.showAutoRenameDrawingPanel;
     return result;
   }
   get showManualRename() {
@@ -1540,10 +1560,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
-    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-      this.removeReviewAnnotations(this.selectedSearchId);
-    }
-
     const autoCountSearchTool = this.toolsProvider.autoCountSearch;
     if (secondarySearchArea) {
       autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
@@ -1572,11 +1588,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAutoCountSnackbarCancelled(): void {
-    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-      this.snackbarService.autoCountReviewConfig = null;
-      this.isAutoCountSearchResultVisibleSubject.next(true);
-      this.removeReviewAnnotations(this.selectedSearchId);
-    } else if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
+    if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
       this.snackbarService.autoCountDrawSecondaryConfig = null;
       this.showAutoCountSearchResultPopup(this.selectedSearchId);
     } else {
@@ -1658,6 +1670,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private annotationFilterChange() {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
+      return;
+    }
+
     this.cancelMerge();
     this.cancelSplit();
 
@@ -1712,18 +1728,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private showAutoCountSearchResultPopup(searchId: string, subSearchId?: string) {
-    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-      this.removeReviewAnnotations(this.selectedSearchId);
-    } else {
-      this.resetActiveTool();
-    }
+    this.resetActiveTool();
     this.stateService.setSelectedSearchId(subSearchId || searchId);
     this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
+    this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.isAutoCountSearchResultVisibleSubject.next(true);
-  }
-
-  private removeReviewAnnotations(searchId: string) {
-    this.canvasManager.removeReviewAnnotations(searchId);
   }
 
   onCloseAutoCountSearchResult(): void {

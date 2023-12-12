@@ -1,9 +1,11 @@
 import {
   Count,
+  MatchExtended,
   MatchSelection,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
+  ResultsToDraw,
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
@@ -166,3 +168,17 @@ export const updateSubSearchSuccess = createAction(
   (payload: { subSearchModel: UpdateSubSearchModel }) => payload
 );
 export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch Failure', props<{ error: any }>());
+
+export const reviewOnDrawing = createAction(
+  '[AutoCount] Review On Drawing',
+  (payload: { reviewResults: ResultsToDraw }) => payload
+);
+
+export const drawResults = createAction(
+  '[AutoCount] Draw Results',
+  (payload: { resultsToDraw: ResultsToDraw }) => payload
+);
+
+export const closeBottomPanel = createAction('[AutoCount] Close Bottom Panel');
+
+export const reviewSymbolsInGrid = createAction('[AutoCount] Review Symbols In Grid');

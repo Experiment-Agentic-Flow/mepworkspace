@@ -1831,16 +1831,16 @@ export class CanvasManager {
     this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
-  removeReviewAnnotations(reviewGroupId: string) {
+  removeReviewAnnotations() {
     this.activeCanvasService.setReviewOnDrawingInProgress(false);
 
-    const isValid = reviewGroupId && reviewGroupId.trim() !== '';
+    const allCanvasObjects = ActiveCanvas.canvas.getObjects();
+    allCanvasObjects.forEach((obj) => {
+      if ('groupType' in obj && obj.groupType === AnnotationsConstants.GROUP_TYPE.drawReviewResult) {
+        ObjectUtils.destroy(obj);
+      }
+    });
 
-    if (!isValid) {
-      return;
-    }
-
-    DataSerializer.deleteTemporaryObjects(reviewGroupId);
     Utilities.showAnnotations();
     this.utilities.enableAll();
   }
