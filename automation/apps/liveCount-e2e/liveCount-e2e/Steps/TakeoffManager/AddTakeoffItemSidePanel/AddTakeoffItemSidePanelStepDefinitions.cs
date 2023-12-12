@@ -1,24 +1,24 @@
-using MEP.automation.quantityTakeoff.Configs;
 using MEP.automation.quantityTakeoff.Pages;
 using System;
 using TechTalk.SpecFlow;
+using Xunit;
 
-namespace liveCount_e2e
+namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
 {
-    [Binding]
-    public class AddTakeoffItemSidePanelStepDefinitions
-    {
+  [Binding]
+  public class AddTakeoffItemSidePanelStepDefinitions
+  {
     private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
 
     public AddTakeoffItemSidePanelStepDefinitions(AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage)
     {
-      this._addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
+      _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
     }
 
-        [When(@"the estimator attempts to click the Item Type dropdown")]
-        public void WhenTheEstimatorAttemptsToClickTheItemTypeDropdown()
-        {
-          _addTakeoffItemSidePanelPage.ClickItemTypeComboBox();
-        }
+    [Then(@"the estimator shouldn't be able to change the Item Type in the New Takeoff Item side panel")]
+    public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheNewTakeoffItemSidePanel()
+    {
+      Assert.False(_addTakeoffItemSidePanelPage.IsItemTypeComboBoxEnabled());
     }
+  }
 }

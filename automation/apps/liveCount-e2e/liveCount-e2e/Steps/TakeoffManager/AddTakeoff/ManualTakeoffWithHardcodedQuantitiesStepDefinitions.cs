@@ -39,10 +39,16 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _windowBasedTakeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithHardcodedQuantities/TakeoffItemData.json"));
     }
 
-    [Given(@"created a new job, uploaded the drawing and the scale has been set")]
-    public void GivenCreatedANewJobUsingUploadedTheDrawingAndTheScaleHasBeenSet()
+    [Given(@"created a new job, uploaded the drawing, and set the scale")]
+    public void GivenCreatedANewJobUsingUploadedTheDrawingAndSetTheScale()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+    }
+
+    [Given(@"navigated to the Quantity Takeoff page")]
+    public void GivenNavigatedToTheQuantityTakeoffPage()
+    {
+      _takeoffManagerHelper.ClickQuantityTakeoffLink();
     }
 
     [Given(@"performed a takeoff for a Window-based Item with manually entered quantity values")]
@@ -60,12 +66,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       {
         _takeoffManagerHelper.AddTakeoffItemWithManualQuantities(_windowBasedTakeoffItemDataJson);
       }
-    }
-
-    [Given(@"the estimator navigated to the Quantity Takeoff page")]
-    public void GivenTheEstimatorNavigatedToTheQuantityTakeoffPage()
-    {
-      _takeoffManagerHelper.ClickQuantityTakeoffLink();
     }
 
     [Then(@"the Takeoff Item should be added to the Takeoff Manager Table")]
