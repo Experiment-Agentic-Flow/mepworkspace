@@ -12,6 +12,8 @@ import {
   showAddFittingResultPanelAction,
   getCategoryListActionSuccess,
   getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, GetFolderPathSuccess, getFittingsListActionSuccess,
+   UpdateRootPathSuccess,
+  InitializeRootPathSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -197,8 +199,7 @@ describe('ToolBelt Reducer', () => {
     const action = searchForCurateSearchActionSuccess({
       response: [],
       lastCurateSearchQuery: new CurateSearchVm(),
-      resetIndex: false
-    });
+      resetIndex: false});
 
     const state = toolbeltReducer(initialState, action);
     expect(state.curateSearchLastIndex).toEqual(1000);
@@ -209,5 +210,19 @@ describe('ToolBelt Reducer', () => {
 
     const state = toolbeltReducer(initialState, action);
     expect(state.curateSearchOptions).toEqual([]);
+  });
+
+  it('should get root path', () => {
+    const action = UpdateRootPathSuccess({ updatedRootPath: '' });
+
+    const state = toolbeltReducer(initialState, action);
+    expect(state.updateRootPath).toEqual('');
+  });
+
+  it('should initialize root path', () => {
+    const action = InitializeRootPathSuccess({ filePath: '' });
+
+    const state = toolbeltReducer(initialState, action);
+    expect(state.rootPath).toEqual('');
   });
 });

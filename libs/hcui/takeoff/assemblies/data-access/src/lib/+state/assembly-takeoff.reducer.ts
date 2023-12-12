@@ -58,7 +58,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.assemblyCountChanged, (state, action) => ({
     ...state,
     assemblyCount: action.count,
-    assemblyItems: state.assemblyItems.map((item) => {
+    assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
       if (item.measureType === ItemMeasureType.Count) {
         if (typeof action.count === "number" && ! Number.isNaN(action.count)) {
@@ -74,7 +74,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.assemblyLengthChanged, (state, action) => ({
     ...state,
     assemblyLength: action.length,
-    assemblyItems: state.assemblyItems.map((item) => {
+    assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
       if (item.measureType === ItemMeasureType.Length) {
         if (typeof action.length === "number" && ! Number.isNaN(action.length)) {

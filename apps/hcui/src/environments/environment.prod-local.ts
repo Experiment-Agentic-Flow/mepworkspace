@@ -81,7 +81,7 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
-  distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
+  distributorPricingURI: 'https://cloud.api.trimble.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
@@ -92,8 +92,6 @@ export const environment: IEnvironment = {
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   estimateDataURIV2: 'https://services.trimbleplatform.com/estimatedata/v2/estimate',
-  estimateLineItemURI: 'https://services.trimbleplatform.com/estimatelineitem',
-  estimateLineItemURIV2: 'https://services.trimbleplatform.com/estimatelineitem/v2',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://services.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
@@ -114,7 +112,6 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://my.trimble.com',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
-  pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
   takeoffOrchestratorURI: 'https://services.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
@@ -131,7 +128,7 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-  contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
+  contentProcurementManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 

@@ -26,7 +26,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
-  autoRenameDrawingEnabled$ = this.licenseFacade.featureDevAutoRenameDrawing$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
   activeLayerId$ = this.layersFacade.activeLayerId$;

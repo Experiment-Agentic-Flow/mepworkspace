@@ -110,3 +110,7 @@ export const manufacturerUpdated = createAction(
   '[Core Takeoff] Manufacturer Updated',
   props<{ manufacturer: string }>()
 );
+
+export const generateNewItemId = createAction(
+  '[Core Takeoff] Generate New Id'
+);

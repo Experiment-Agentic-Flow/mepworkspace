@@ -90,4 +90,8 @@ export class CoreTakeoffFacade {
   measureTypeChanged(measureType: ItemMeasureType) {
     this.store.dispatch(CoreTakeoffAction.measureTypeChanged({ measureType }));
   }
+
+  generateNewItemId() {
+    this.store.dispatch(CoreTakeoffAction.generateNewItemId());
+  }
 }

@@ -233,6 +233,16 @@ export class MenuDefinition {
     };
   }
 
+  allEstimates(): Menu {
+    return {
+      id: 'menuAllEstimates',
+      text: this.translocoService.translate('leftNavigation.allEstimates'),
+      link: '/all-estimates',
+      icon: 'icon-all-estimates.svg',
+      items: [],
+    };
+  }
+
   separator(): Menu {
     return <any>{
       isSeparator: true,

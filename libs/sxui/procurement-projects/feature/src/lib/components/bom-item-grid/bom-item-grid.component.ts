@@ -7,6 +7,7 @@ import {
   BomLineResponse,
   BomModel,
   CrossReference,
+  GetBomLinesRequest,
   SourceEnum,
   UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -16,13 +17,17 @@ import {
   createScrollOptions,
   createSelectionOptions,
   MEPGridComponent,
-  MEPGridOptions,
+  MEPGridOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem, defaultCustomHtmlToolbarItem, defaultEditToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
+  defaultEditToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, merge, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, merge, Observable, Subject } from 'rxjs';
 import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -44,6 +49,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('showItemsSelected', { static: true }) showItemsSelected: TemplateRef<any>;
   @ViewChild('divider', { static: true }) divider: TemplateRef<any>;
+  @ViewChild('addItemsButton', { static: true }) addItemsButton: TemplateRef<any>;
   @Input() selectedBom: BomModel;
 
   @Output() createOrdersSuccess = new EventEmitter<string[]>();
@@ -52,7 +58,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   selectedRows$ = new BehaviorSubject<any[]>([]);
   isDigitalOrdersEnabled: boolean;
   phaseType: string;
-  private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
+  readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
   private readonly hideColumnValuesOnGrouping = [
     this.bomGridColumnDefinition.orderedQuantity.dataField,
     this.bomGridColumnDefinition.requiredQuantity.dataField,
@@ -385,6 +391,31 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         htmlTemplateRef: this.divider
       },
       {
+        ...defaultEditToolbarItem,
+        id: 'editBomLineButton',
+        templateCssClass: 'theme-button-secondary',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.editButton.text`),
+        itemClicked: () => {
+          let selectedBomLineIds = this.selectedRows$.value.map((row) => row.id);
+
+          this.projectsFacade.selectedBomLines(selectedBomLineIds);
+          this.displayEditDialog = true;
+          this.selectedBomLinesCount = this.selectedRows$.value.length;
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.length > 0
+                  ? `${this.bomGridTranslationKey}.editButton.text`
+                  : `${this.bomGridTranslationKey}.editButton.tooltip`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
+      },
+      {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-delete-item',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomLinesButton.text`),
@@ -412,29 +443,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
       },
       {
-        ...defaultEditToolbarItem,
-        id: 'editBomLineButton',
-        templateCssClass: 'theme-button-secondary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.editButton.text`),
-        itemClicked: () => {
-          let selectedBomLineIds = this.selectedRows$.value.map((row) => row.id);
-
-          this.projectsFacade.selectedBomLines(selectedBomLineIds);
-          this.displayEditDialog = true;
-          this.selectedBomLinesCount = this.selectedRows$.value.length;
-        },
-        tooltipText$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.translocoService.translate(
-                rows.length > 0
-                  ? `${this.bomGridTranslationKey}.editButton.text`
-                  : `${this.bomGridTranslationKey}.editButton.tooltip`
-              )
-            )
-          ),
-        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
+        ...defaultCustomHtmlToolbarItem,
+        id: 'bomOpenSearchPage',
+        htmlTemplateRef: this.addItemsButton
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'divider',
+        htmlTemplateRef: this.divider
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -478,83 +494,59 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             )
           ),
       },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'bom-open-quote-page',
-        templateCssClass: 'theme-button-tertiary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.quoteButton.text`),
-        itemClicked: () => {
-          this.phaseType = PhaseTypeEnum.Quote;
-          const itemsWithComponentId = this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId));
-
-          if (itemsWithComponentId.length !== this.selectedRows$.value.length) {
-            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
-            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
-            const result = this.displayDialog(title, message);
-
-            result.afterClosed$.subscribe((result: boolean) => {
-              if (result) {
-                this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
-              }
-            });
-          } else {
-            this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
-          }
-        },
-        tooltipText$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.translocoService.translate(
-                rows.filter((item) => !this.isEmpty(item.componentId)).length > 0
-                  ? `${this.bomGridTranslationKey}.quoteButton.text`
-                  : rows.length === 0
-                  ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.operationNotAllowed`
-              )
-            )
-          ),
-        disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((item) => !this.isEmpty(item.componentId)).length === 0)
-        ),
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'bom-open-order-page',
-        templateCssClass: 'theme-button-secondary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
-        itemClicked: () => {
-          this.phaseType = PhaseTypeEnum.Order;
-          this.checkSuppliersName();
-        },
-        tooltipText$: this.selectedRows$
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.translocoService.translate(
-                rows.filter((row) => !!row.supplierName?.trim()).length > 0
-                  ? `${this.bomGridTranslationKey}.orderButton.text`
-                  : rows.length === 0
-                  ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
-              )
-            )
-          ),
-        disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
-        ),
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'bomOpenSearchPage',
-        templateCssClass: 'theme-button-secondary',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.addNewButton.text`),
-        itemClicked: () => {
-          this.openSearchPage();
-        },
-        disableItem$: of(false),
-      },
     ];
+  }
+
+  onQuoteButtonClicked(): void {
+    this.phaseType = PhaseTypeEnum.Quote;
+    const itemsWithComponentId = this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId));
+
+    if (itemsWithComponentId.length !== this.selectedRows$.value.length) {
+      const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
+      const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
+      const result = this.displayDialog(title, message);
+
+      result.afterClosed$.subscribe((result: boolean) => {
+        if (result) {
+          this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
+        }
+      });
+    } else {
+      this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
+    }
+  }
+
+  getQuoteButtonTooltip(): string {
+    return this.translocoService.translate(
+      this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId)).length > 0
+        ? `${this.bomGridTranslationKey}.quoteButton.text`
+        : this.selectedRows$.value.length === 0
+          ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
+          : `${this.bomGridTranslationKey}.operationNotAllowed`
+    );
+  }
+
+  quoteButtonDisabled(): boolean {
+    return this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId)).length === 0;
+  }
+
+  onOrderButtonClicked(): void {
+    this.phaseType = PhaseTypeEnum.Order;
+    this.checkSuppliersName();
+  }
+
+  getOrderButtonTooltip(): string {
+    return this.translocoService.translate(
+      this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).length > 0
+        ? `${this.bomGridTranslationKey}.orderButton.text`
+        : this.selectedRows$.value.length === 0
+          ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
+          : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
+    );
+  }
+
+  orderButtonDisabled(): boolean {
+    return this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0;
   }
 
   private onDeleteBomLineClicked(): void {
@@ -703,14 +695,37 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   onEditCompleted() {
-    this.loadAllBomLines(this.selectedBom.id);
+    this.isBusy = true;
 
-    this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      if (response && response.items) {
-        this.gridOptions.dataSource = this.mapResponse(response.items);
+    this.projectsFacade.selectedBomLines$.pipe(take(1)).subscribe((selectedBomLines) => {
+      for(let index = 0; index < selectedBomLines.length; index = index + 100) {
+        let request: GetBomLinesRequest = {
+          bomLineIds: selectedBomLines.slice(index, index + 100)
+        };
+
+        this.projectsFacade.loadBomLinesBatch(request);
       }
     });
-    this.mepGrid.dxGrid?.instance.deselectAll();
+
+    combineLatest([this.projectsFacade.isLoadBomLinesBatchSuccess$, this.projectsFacade.bomLines$])
+      .pipe(takeUntil(this.unsubscribe$)).subscribe(([_, response]) => {
+        this.isBusy = false;
+
+        if (response && response.items) {
+          this.gridOptions.dataSource = this.mapResponse(response.items);
+        }
+
+        this.mepGrid.dxGrid?.instance.deselectAll();
+      });
+
+    this.projectsFacade.isLoadBomLinesBatchFailure$.pipe(take(1)).subscribe((_) => {
+      this.toastService.error(
+        this.translocoService.translateObject('procurementProjects.loadBomLinesFailure'),
+        null,
+        1000
+      );
+      this.isBusy = false;
+    });
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {

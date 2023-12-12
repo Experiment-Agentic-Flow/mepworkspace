@@ -2,8 +2,10 @@
   <div class="s-pannel-tools">
     <hcworkspace-electrical-toolbelt [toolItems]="toolBeltItems$ | async"></hcworkspace-electrical-toolbelt>
   </div>
-  <div class="s-content c-pos-2">
-    <hcworkspace-system-panel-frame></hcworkspace-system-panel-frame>
-  </div>
+
+
+  <div  class="s-content c-pos-2" >
+    <hcworkspace-system-panel-frame [manageMode]="false"  [showRootPath]="true"  ></hcworkspace-system-panel-frame>
+</div>
 </div>
 <div adPopupDirective></div>

@@ -226,7 +226,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+      _waitHelper.PowerNap("large");
       _userSettingsPage.SelectDeselectPolarModeCountCheckbox("DeselectCheckbox");
+      _waitHelper.PowerNap("large");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _leftHandNavigationPanelPage.ClickTakeoffLink();

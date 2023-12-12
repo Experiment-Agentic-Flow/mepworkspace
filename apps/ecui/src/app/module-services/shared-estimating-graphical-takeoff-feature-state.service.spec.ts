@@ -624,19 +624,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  describe('autoRenameDrawingEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        let result: boolean;
-        service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
-        expect(result).toEqual(value);
-      })
-    );
-  });
-
   describe('deleteDrawingOverlay', () => {
     it('should call deleteDrawingOverlay from DrawingsFacade', () => {
       const estimateId = 'estimateId';

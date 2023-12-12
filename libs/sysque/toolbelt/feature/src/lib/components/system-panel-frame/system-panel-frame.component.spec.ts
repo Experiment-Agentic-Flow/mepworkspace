@@ -5,6 +5,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { GlobalConstants } from '../../constants/global-constants';
 import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { NgZone } from '@angular/core';
 import { Item, TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { Observable, of } from 'rxjs';
 
@@ -12,13 +14,17 @@ describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let store: MockStore;
+  const localStorageService = <LocalStorageService>{};
+  localStorageService.getStorage = jest.fn().mockReturnValue({ selectedSystem: 'test' });
+  localStorageService.updateStorage = jest.fn();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [SystemPanelFrameComponent],
       providers: [
-        provideMockStore()
+        provideMockStore(),
+        { provide: LocalStorageService, useValue: localStorageService}
       ]
     })
       .compileComponents();
@@ -34,6 +40,8 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should create', () => {
+    const ngZone = TestBed.inject(NgZone);
+
     expect(component).toBeTruthy();
   });
 

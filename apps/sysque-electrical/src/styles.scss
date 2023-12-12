@@ -38,3 +38,36 @@ body {
     line-height: 20px !important;
     word-wrap: break-word !important;
 }
+
+.dx-context-menu .dx-menu-item .dx-submenu{
+    max-height: 400px !important;  
+    overflow-y: scroll !important; 
+    padding: 5px;
+}
+.dx-context-menu .dx-menu-item .dx-submenu {
+    position: absolute;
+    z-index: 1003;
+    left: 34px !important;
+}
+
+
+  /* width */
+  ::-webkit-scrollbar {
+    width: 2px;
+    height: 50px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: #bec4c4;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

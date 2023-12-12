@@ -69,7 +69,18 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        quantity: 3,
+        quantity: 2,
+      },
+      assemblyLength: 0,
+      assemblyCount: 10,
+      isDuplicate: true,
+      expectedResult: 20,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,        
+        assemblyItemQuantity: 3,
+        assemblyItemFrequency: 1,
       },
       assemblyLength: 0,
       assemblyCount: 10,
@@ -81,8 +92,7 @@ describe('AssemblyCalculationService', () => {
       const result = service.calculateTotal(
         <any>testcase.estimateLineItem,
         testcase.assemblyLength,
-        testcase.assemblyCount,
-        testcase.isDuplicate
+        testcase.assemblyCount
       );
 
       expect(result).toEqual(testcase.expectedResult);

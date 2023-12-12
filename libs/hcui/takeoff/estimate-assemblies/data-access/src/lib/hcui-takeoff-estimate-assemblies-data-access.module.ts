@@ -8,7 +8,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { EstimateAssembliesTakeoffEffects } from './+state/estimate-assemblies-takeoff.effects';
 import { ESTIMATE_ASSEMBLIES_TAKEOFF_FEATURE_KEY, estimateAssembliesTakeoffReducer } from './+state/estimate-assemblies-takeoff.reducer';
-import { EstimateAssembliesConfig } from './config/estimate-assemblies.config';
 import { EstimateAssembliesDataSourceBuilderService } from './services/estimate-assemblies-datasource-builder.service';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -32,10 +31,4 @@ import { featureScopeFactory } from './transloco.scope';
   ],
 })
 export class HcuiTakeoffEstimateAssembliesDataAccessModule {
-  static forRoot(config: EstimateAssembliesConfig): ModuleWithProviders<HcuiTakeoffEstimateAssembliesDataAccessModule> {
-    return {
-      ngModule: HcuiTakeoffEstimateAssembliesDataAccessModule,
-      providers: [{ provide: EstimateAssembliesConfig, useValue: config }],
-    };
-  }
 }

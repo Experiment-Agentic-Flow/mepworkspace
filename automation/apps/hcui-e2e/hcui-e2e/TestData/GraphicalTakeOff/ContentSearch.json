@@ -186,5 +186,52 @@
     "Origin": "Manual",
     "Source": "Trimble Assemblies",
     "Measure": ""
+  },
+  //count based Trade Service item from new favorites after Graphical Takeoff
+  {
+    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "CatalogNumber": "54C3-1-1/4",
+    "MeasureType": "Count Based",
+    "Quantity": "2.00",
+    "WorkBreakdown": "",
+    "Size": "1-1/4\" D",
+    "Manufacturer": "ABB Steel City",
+    "Price": "19,029.20",
+    "PriceUnit": "100",
+    "Labor": "10.000",
+    "LaborUnit": "100",
+    "Drawing": "SinglePage",
+    "Count": "2.00",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "19,029.20",
+    "TotalPrice": "380.58",
+    "TotalLabor": "0.200",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Measure": "C"
+  },
+  //length based Trade Service item from new favorites after Graphical Takeoff
+  {
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "MeasureType": "Length Based",
+    "Quantity": "15.08",
+    "WorkBreakdown": "",
+    "Size": "#2 Red",
+    "Manufacturer": "Trimble Generic",
+    "Price": "1,252.90",
+    "PriceUnit": "1000",
+    "Labor": "11.200",
+    "LaborUnit": "1000",
+    "Drawing": "SinglePage",
+    "Length": "15.08",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "1,252.90",
+    "TotalPrice": "18.89",
+    "TotalLabor": "0.169",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Measure": "L"
   }
+
 ]
