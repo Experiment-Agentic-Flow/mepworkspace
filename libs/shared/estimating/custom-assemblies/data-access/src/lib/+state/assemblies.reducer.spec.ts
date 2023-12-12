@@ -1488,9 +1488,7 @@ describe('Assemblies Reducer', () => {
         const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
         expect(newState).toEqual({
           ...state,
-          selectedRootFolderId: '123456',
-          assemblies: [],
-          selectedAssembly: null,
+          selectedRootFolderId: '123456'
         });
       });
     });

@@ -15,6 +15,8 @@ export class DrawingsRenameReviewPopupFacade {
   isRenameDrawingsInProgress$ = this.store.select(AutoRenameSelectors.getIsRenameDrawingsInProgress);
   renameDrawings$ = this.store.select(AutoRenameSelectors.getRenameDrawings);
   selectedRenameDrawings$ = this.store.select(AutoRenameSelectors.getSelectedRenameDrawings);
+  isImageTextExtractionInProgress$ = this.store.select(AutoRenameSelectors.getIsImageTextExtractionInProgress);
+  progressIndicator$ = this.store.select(AutoRenameSelectors.getProgressIndicator);
 
   constructor(private actions$: Actions, private store: Store) {}
 
@@ -29,7 +31,7 @@ export class DrawingsRenameReviewPopupFacade {
   renameDrawingsSelected(selectedRenameDrawings: Array<DrawingRename>) {
     this.store.dispatch(AutoRenameActions.renameDrawingsSelected({ selectedRenameDrawings }));
   }
-  
+
   drawingNameOverwritten(drawing: DrawingRename, newDrawingName: string) {
     this.store.dispatch(AutoRenameActions.drawingNameOverwritten({ drawing, newDrawingName }));
   }

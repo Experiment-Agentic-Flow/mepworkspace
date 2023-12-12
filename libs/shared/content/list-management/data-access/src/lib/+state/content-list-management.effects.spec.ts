@@ -14,7 +14,7 @@ import {
   ContentList,
   ContentListItem,
   ResolvedListItem,
-  MoveListResponse,
+  UpdateListResponse,
 } from '@hcworkspace/shared/content/list-management/model';
 import { ScopeService } from '../services/scope.service';
 
@@ -298,7 +298,7 @@ describe('ContentListManagementEffects', () => {
       const errorResponse = new HttpErrorResponse({
         error: {
           error: 'ListWithSameDescriptionAlreadyExists',
-        } as MoveListResponse,
+        } as UpdateListResponse,
         status: 400,
         statusText: 'Bad Request',
       });
@@ -315,6 +315,57 @@ describe('ContentListManagementEffects', () => {
       expect(subject.listMoved$).toBeObservable(
         hot('-a', { a: contentListManagementActions.listMovedDuplicateNameFailure() })
       );
+    });
+  });
+
+  describe('listRenamed$', () => {
+    it('should dispatch an action to listRenamedSuccess after success renaming content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const listResponse = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      const contentListManagementServiceResponse = cold('a', { a: listResponse });
+      const serviceSpy = spyOn(serviceStub, 'renameList').and.returnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listRenamed({
+          listId: '1234',
+          newDescription: 'test',
+        }),
+      });
+
+      expect(subject.listRenamed$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.listRenamedSuccess({
+            listId: '1234',
+            newDescription: 'test',
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to listRenamedFailure when there has been error renaming content list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      spyOn(serviceStub, 'renameList').and.returnValue(listResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.listRenamed({
+          listId: '1234',
+          newDescription: 'test',
+        }),
+      });
+
+      expect(subject.listRenamed$).toBeObservable(hot('-a', { a: contentListManagementActions.listRenamedFailure() }));
     });
   });
 

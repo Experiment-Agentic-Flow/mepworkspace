@@ -10,10 +10,12 @@ import { take } from 'rxjs/operators';
   styleUrls: ['./manage-content-list.component.scss'],
 })
 export class ManageContentListComponent implements OnInit {
+  @Input() isEditModeEnabled: boolean;
   @Input() isPopupVisible: boolean;
-  @Input() parentList: ContentList;
+  @Input() selectedList: ContentList;
   @Output() closePopup: EventEmitter<boolean> = new EventEmitter();
   @Output() addList: EventEmitter<any> = new EventEmitter();
+  @Output() editList: EventEmitter<any> = new EventEmitter();
 
   manageListForm: FormGroup;
   isSubmitted = false;
@@ -37,29 +39,46 @@ export class ManageContentListComponent implements OnInit {
     return null;
   }
 
+  private getEditModeSelectedListParentId(): string | undefined {
+    return this.selectedList?.parentId;
+  }
+
+  private getAddModeSelectedListId(): string | undefined {
+    return this.manageListForm.get('addTopLevelList').value ? undefined : this.selectedList?.id;
+  }
+
   private checkListExists() {
-    const parentId = this.manageListForm.get('addTopLevelList').value ? undefined : this.parentList?.id;
+    const listId = this.isEditModeEnabled ? this.getEditModeSelectedListParentId() : this.getAddModeSelectedListId();
+    const listDescriptionValue = this.manageListForm.get('listDescription').value;
 
     this.contentListManagementService
-      .checkListExists(this.manageListForm.get('listDescription').value, parentId)
+      .checkListExists(listDescriptionValue, listId)
       .pipe(take(1))
       .subscribe((exists) => {
-        if (exists) {
-          this.manageListForm.get('listDescription').setErrors({ listExits: true });
-        } else {
-          this.addNewList(parentId, this.manageListForm.get('listDescription').value.trim());
-        }
+        const listDescriptionControl = this.manageListForm.get('listDescription');
+
+        exists ? listDescriptionControl.setErrors({ listExits: true }) : this.submitRequest();
       });
   }
 
-  private addNewList(parentId: string, description: string) {
+  private addNewList() {
     const newListData = {
-      parentId: parentId,
-      description: description,
+      parentId: this.selectedList?.id,
+      description: this.manageListForm.get('listDescription').value.trim(),
     } as ContentList;
 
     this.addList.emit(newListData);
-    this.closePopUp();
+    this.onClosedPopup();
+  }
+
+  private editSelectedList() {
+    const editListData = {
+      id: this.selectedList.id,
+      description: this.manageListForm.get('listDescription').value.trim(),
+    } as ContentList;
+
+    this.editList.emit(editListData);
+    this.onClosedPopup();
   }
 
   onSubmit(): void {
@@ -69,9 +88,19 @@ export class ManageContentListComponent implements OnInit {
     }
   }
 
-  closePopUp() {
+  private submitRequest() {
+    this.isEditModeEnabled ? this.editSelectedList() : this.addNewList();
+  }
+
+  onClosedPopup() {
     this.isSubmitted = false;
     this.manageListForm.reset();
     this.closePopup.emit();
+  }
+
+  onPopupShown() {
+    if (this.isEditModeEnabled) {
+      this.manageListForm.get('listDescription').setValue(this.selectedList?.description);
+    }
   }
 }

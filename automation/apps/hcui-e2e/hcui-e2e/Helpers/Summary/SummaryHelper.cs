@@ -48,7 +48,21 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
     }
 
-    public void ClearEmptyPriceNotification()
+    public void ClearEmptyPriceByClickingShowAllRows()
+    {
+      _summaryPage.ClickMissingPriceButton();
+      _summaryPage.ClickShowOnlyRowsWithNotification();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void ClearEmptyLaborByClickingShowAllRows()
+    {
+      _summaryPage.ClickMissingLaborButton();
+      _summaryPage.ClickShowOnlyRowsWithNotification();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void ClearEmptyPriceOrLaborNotificationByClickingClear()
     {
       _summaryPage.ClickClearEmptyItemLink();
       _waitHelper.PowerNap("large");
@@ -233,6 +247,17 @@ namespace hcui_e2e.Helpers.Summary
         _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 16);
         _waitHelper.PowerNap("large");
         _waitHelper.PowerNap("large");
+      }
+    }
+
+    public void VerifyMultipleRowsInTheSummaryGridWithItemTypeGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertSummaryGridWithItemTypeGrouping(summaryGridDataList[index], index);
       }
     }
 
