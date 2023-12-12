@@ -1,7 +1,8 @@
 import { HttpClient, HttpEvent, HttpHeaders, HttpRequest } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
+  DocumentToConvert,
   Drawing,
   DrawingOverlay,
   Legend,
@@ -11,16 +12,9 @@ import {
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { FileUploadResponse, PARENT_TYPE, STATUS } from '@hcworkspace/shared/platform/projects/model';
-import { forkJoin, Observable } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-
-export interface UploadDocument {
-  documentId: string;
-  estimateId: string;
-  scaleId: string;
-  connectFileId: string;
-}
 
 @Injectable({
   providedIn: 'root',
@@ -32,13 +26,8 @@ export class DrawingsService {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   }
 
-  saveDocumentToConvert(documentId: string, estimateId: string, connectFileId: string) {
-    return this.httpClient.put<UploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, {
-      documentId,
-      estimateId,
-      scaleId: NOT_SET_SCALE_ID,
-      connectFileId,
-    } as UploadDocument);
+  saveDocumentToConvert(documentToConvert: DocumentToConvert) {
+    return this.httpClient.put<DocumentToConvert>(`${this.drawingsConfig.drawingsURI}/document`, documentToConvert);
   }
 
   deleteDrawing(drawingId: string) {

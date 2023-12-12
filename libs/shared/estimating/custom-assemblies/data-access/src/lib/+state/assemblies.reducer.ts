@@ -479,8 +479,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setRootFolderId, (state, action) => ({
     ...state,
     selectedRootFolderId: action.folderId,
-    assemblies: [],
-    selectedAssembly: null,
   })),
   on(AssembliesActions.duplicateAssemblySuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];
