@@ -2,23 +2,20 @@ import { Injectable } from '@angular/core';
 import { PrimaryDrawingStateService } from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, map, } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
-export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
-  activeDrawingId$: Observable<string>;
-  selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
+export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {  
+  selectedAnnotationGroup$: Observable<AnnotationGroup>;
   isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
 
-  constructor(
-    private licenseFacade: LicenseFacade,
-    private drawingsFacade: DrawingsFacade,
-    private annotationsFacade: AnnotationsFacade
-  ) {
+  constructor(private licenseFacade: LicenseFacade, private annotationsFacade: AnnotationsFacade) {
     super();
+    this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
+      map((selectedAnnotationGroups) => (selectedAnnotationGroups.length > 0 ? selectedAnnotationGroups[0] : undefined))
+    );
   }
 }

@@ -720,6 +720,9 @@ export function annotationsReducer(
 
     case linkAnnotationSuccess.type:
     case broadcastLinkAnnotationSuccess.type: {
+      //the selection of group that should be linked can be in split primary drawing 
+      //by this, the selection is put also in primary application state (used for enabled/disable link button )
+      const selectedAnnotationIds = []; 
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId
@@ -731,6 +734,7 @@ export function annotationsReducer(
 
       linkedAnnotationGroupClone.annotations.forEach((annotation) => {
         annotation.takeoffId = action.estimateLineItemId;
+        selectedAnnotationIds.push(annotation.id);
       });
 
       const existingIndex = annotationGroups.findIndex(
@@ -740,6 +744,7 @@ export function annotationsReducer(
 
       state = {
         ...state,
+        selectedAnnotationIds,
         annotationGroups,
       };
       break;
