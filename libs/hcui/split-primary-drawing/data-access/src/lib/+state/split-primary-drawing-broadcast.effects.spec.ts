@@ -85,7 +85,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   describe('broadcastLinkLineItemAnnotationFailed$', () => {
     it('should show failure toast message on broadcastLinkLineItemAnnotationFailed action', () => {
       const message = 'failed link message';
-      const args = 'linkAnnotation.failedLink';
+      const args = 'splitPrimaryDrawingDataAccess.linkAnnotation.failedLink';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
 
       const action = SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();

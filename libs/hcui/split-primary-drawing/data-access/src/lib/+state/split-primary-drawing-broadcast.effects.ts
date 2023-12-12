@@ -47,7 +47,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed),
         tap(() => {
-          this.toastService.error(this.translocoService.translate('splitPrimaryDrawing.linkAnnotation.failedLink'));
+          this.toastService.error(this.translocoService.translate('splitPrimaryDrawingDataAccess.linkAnnotation.failedLink'));
         })
       ),
     { dispatch: false }
