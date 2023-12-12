@@ -10,7 +10,7 @@ using System;
 using TechTalk.SpecFlow;
 using Xunit;
 
-namespace liveCount_e2e.Steps.QuantityTakeoff.EditTakeoffItem
+namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
 {
   [Binding]
   public class EditTakeoffItemStepDefinitions
