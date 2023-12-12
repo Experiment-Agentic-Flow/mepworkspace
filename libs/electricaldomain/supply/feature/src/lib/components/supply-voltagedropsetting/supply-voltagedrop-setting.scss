@@ -22,35 +22,10 @@
     background: var(--neutral-gray-light, #F1F1F6);
 }
 
-.mat-mdc-table .mat-mdc-header-cell {
-  background: var(--neutral-gray-light, #F1F1F6);
-}
-
-.voltage-drop-limits-table-header-text {
-    color: var(--neutral-gray-8, #464B52);
-    font-feature-settings: 'clig' off, 'liga' off;
-
-    /* Standard/H6 */
-    font-family: Open Sans;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 18px;
-    /* 150% */
-    letter-spacing: 0.15px;
-}
-
-.voltage-drop-limits-table-cell-text {
-    color: var(--neutral-gray-8, #464B52);
-
-    /* Standard/Body */
-    font-family: Open Sans;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 21px;
-    /* 150% */
-    letter-spacing: 0.021px;
+.mat-mdc-row,
+.mat-mdc-header-row {
+    height: 32px;
+    background: var(--neutral-gray-light, #F1F1F6);
 }
 
 /* Used to (kind of) influence the modus-data-table.
@@ -134,9 +109,6 @@ table tr td {
 .mat-column-voltage,
 .mat-column-limit,
 .mat-column-percentage {
-
-    display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     align-self: stretch;
@@ -147,6 +119,7 @@ table tr td {
     height: 32px;
     padding: 0px 16px;
     gap: 8px;
+    min-width: 144px;
 
     color: var(--neutral-gray-8, #464B52);
     font-feature-settings: 'clig' off, 'liga' off;
@@ -159,14 +132,9 @@ table tr td {
     line-height: 18px;
     /* 150% */
     letter-spacing: 0.15px;
-
-    //width: 180px; 
-    min-width: 50%;
 }
 
 .table-cell {
-    display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     align-self: stretch;
