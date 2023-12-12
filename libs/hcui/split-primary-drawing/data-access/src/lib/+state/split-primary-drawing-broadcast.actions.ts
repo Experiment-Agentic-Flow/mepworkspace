@@ -1,5 +1,3 @@
 import { createAction } from '@ngrx/store';
 
-export const broadcastCombinePrimaryDrawing = createAction(
-  '[Broadcast Split Primary Drawing] Combine Primary Drawing'
-);
+export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');

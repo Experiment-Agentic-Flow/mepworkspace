@@ -44,7 +44,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(primaryDrawingFacade.setIsPrimaryDrawingDetached).toHaveBeenCalled();
     });
 
-    it('should call window.self.close when isPrimaryDrawingDetached$ emits false', () => {
+    it('should call window.self.close when isPrimaryDrawingDetached$ emits false and focus window opened with PRIMARY_APPLICATION_WINDOW_NAME', () => {
       primaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
       const windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
       const windowFocusSpy = jasmine.createSpyObj('Window', ['focus']);
@@ -56,7 +56,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(window.open).toHaveBeenCalledWith('', PRIMARY_APPLICATION_WINDOW_NAME);
     });
 
-    it('should not call window.self.close when isPrimaryDrawingDetached$ emits true', () => {
+    it(`should not call window.self.close when isPrimaryDrawingDetached$ emits true and don't call focus window opened with PRIMARY_APPLICATION_WINDOW_NAME`, () => {
       primaryDrawingFacade.isPrimaryDrawingDetached$ = of(true);
       let windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
 
