@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { Store } from '@ngrx/store';
-import { GetTreeViewRootDirectory, UpdateTreeViewNodeOnExpansionChanged } from '../../../+state/toolbelt.actions';
+import { UpdateTreeViewNodeOnExpansionChanged } from '../../../+state/toolbelt.actions';
 import { selectTreeViewItems, selectUpdatedTreeViewItem } from '../../../+state/tool-belt.selector';
 import { Subscription } from 'rxjs';
 
@@ -17,8 +17,6 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   constructor(public store: Store) { }
 
   ngOnInit(): void {
-
-    this.store.dispatch(GetTreeViewRootDirectory());
     this.store.select(selectTreeViewItems).subscribe(
       items => {
         this.dataSource = items;
