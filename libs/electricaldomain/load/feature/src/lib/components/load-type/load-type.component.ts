@@ -139,10 +139,10 @@ export class LoadTypeComponent implements OnInit {
 
   getStringLengthToFirstFittingCircuit(): string {
     // en string
-    return "Length to First Fitting";
+    return "Length to First Fitting (m)";
 
     // nl string
-    //return "Lengte tot aan eerste aansluiting";
+    //return "Lengte tot aan eerste aansluiting (m)";
   }
 
   // 
