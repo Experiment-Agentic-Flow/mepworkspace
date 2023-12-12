@@ -2,5 +2,8 @@
   "splitWindows": "Séparer les fenêtres",
   "combineWindows": "Combiner les fenêtres",
   "splitWindowsTooltip": "Séparer le dessin dans un nouvel onglet",
-  "combineWindowsTooltip": "Combiner le dessin avec la fenêtre de saisie"
+  "combineWindowsTooltip": "Combiner le dessin avec la fenêtre de saisie",
+  "linkAnnotation": {
+    "failedLink": "Erreur lors de l'association de l'article à l'annotation"
+  }
 }
