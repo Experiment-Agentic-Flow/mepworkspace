@@ -145,6 +145,140 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  annotationNoteTextChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationNoteTextChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          if (!selectedAnnotationGroups?.length) {
+            return;
+          }
+          const changes = selectedAnnotationGroups.map((selectedAnnotationGroup) => ({
+            groupId: selectedAnnotationGroup?.id,
+            text: action.text,
+          }));
+          this.canvasManager.updateObjectsNoteText(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  updateAnnotationProperties$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.updateAnnotationProperties),
+        map((action) => {
+          this.canvasManager.updateAnnotationProperties(action.payload);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationWorkspaceLabelChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationWorkspaceLabelChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            label: action.label,
+          };
+          this.canvasManager.updateObjectLabel(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationWorkspaceDetailScaleChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationWorkspaceDetailScaleChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            detailScale: action.detailScale,
+          };
+          this.canvasManager.updateObjectDetailScale(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  includeInCountChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.includeInCount),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$, this.annotationsFacade.selectedAnnotationId$),
+        map(([action, selectedAnnotationGroups, selectedAnnotationId]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            id: selectedAnnotationId,
+            counted: action.counted,
+          };
+          this.canvasManager.updateObjectCountById(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  includeInLengthChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.includeInLength),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$, this.annotationsFacade.selectedAnnotationId$),
+        map(([action, selectedAnnotationGroups, selectedAnnotationId]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            id: selectedAnnotationId,
+            counted: action.counted,
+          };
+          this.canvasManager.updateObjectLengthById(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationLayerChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationLayerChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          const annotation = selectedAnnotationGroups[0].annotations[0];
+          const linkedView = annotation && 'linkedView' in annotation ? annotation.linkedView : undefined;
+
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            layerId: action.selectedLayerId,
+            linkedView,
+          };
+          this.canvasManager.updateObjectLayer(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationAdderElevationValueChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationAdderElevationValueChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$, this.annotationsFacade.selectedAnnotationIds$),
+        map(([action, selectedAnnotationGroups, selectedAnnotationIds]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            selectedAnnotationIds,
+            adderOrElevation: action.adderOrElevation,
+            adderElevationValue: action.value,
+          };
+          this.canvasManager.updateObjectAdderElevationValue(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,

@@ -40,7 +40,7 @@ namespace analyticsPortal_e2e.Helper
         allGridEntireRow = _mfgReportsPage.GetAllGridDataEntireRow()              // table data
       };
 
-      _output.WriteLine(" >>> CaptureDataFromReport():  GridFirstColFirstRow= " + getGridFirstColumnRow);
+      _output.WriteLine(" ~~~ CaptureDataFromReport():  GridFirstColFirstRow= " + getGridFirstColumnRow);
       return capturedData;
     }
 
@@ -94,12 +94,9 @@ namespace analyticsPortal_e2e.Helper
 
     public bool compareResults(ReportMatrix reportData, ReportMatrix reportData2)
     {
-      IDictionary<string, bool> compareDataDict = new Dictionary<string, bool>();
-      bool a = reportData.allSummaryStats != reportData2.allSummaryStats;
-      bool b = reportData.allGridEntireRow != reportData2.allGridEntireRow;
+      bool summaryStatsData = reportData.allSummaryStats.SequenceEqual(reportData2.allSummaryStats);    //  if TRUE, the report data is same after filtering
+      bool gridReportData = reportData.allGridEntireRow.SequenceEqual(reportData2.allGridEntireRow);
       bool dataValidation = true;
-      compareDataDict.Add("SummaryStatsReportData", a);
-      compareDataDict.Add("gridReportData", b);
 
       for (int y = 0; y < 2; y++)                          // validate data from rows captured
       {
@@ -107,7 +104,10 @@ namespace analyticsPortal_e2e.Helper
         bool dataResultGrid = isRowValid(dataGrid);
         if (!dataResultGrid) dataValidation = false;      // Set to FALSE if any false entry for 'dataResultGrid'
       }
-      return a && b && dataValidation;
+
+      bool testDataIsMatching = summaryStatsData && gridReportData && dataValidation;
+      _output.WriteLine(" ~~~ CompareResults():  dataIsMatching= {0}", testDataIsMatching);
+      return testDataIsMatching;
     }
 
     public IDictionary<string, bool> ValidateTCCReport(ReportMatrix reportData, string reportName)
@@ -210,7 +210,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void SelectFilters(string reportName)
     {
-      _output.WriteLine(">>>> SelectFilters to change on the report...");
       switch (reportName)
       {
         case "ItemSearch":

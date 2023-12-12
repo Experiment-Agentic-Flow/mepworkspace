@@ -12,7 +12,7 @@ import {
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade, CanvasCommandBuilder } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
@@ -314,7 +314,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autocountFacade: AutocountFacade,
     private autoRenameFacade: AutoRenameFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private canvasCommandBuilder: CanvasCommandBuilder,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private estimateFacade: EstimatesFacade,
@@ -1115,12 +1114,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCalibrateInputChanged = (knownLengthValue) => {
     this.knownLength.value = knownLengthValue;
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
-      displayName: 'set Scale',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.processCommand(command);
+    this.canvasManager.setCalibrateKnownLength(this.knownLength);
   };
 
   onCalibrateComplete() {
@@ -1170,12 +1164,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private enableCalibrateScaleMode() {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
-      displayName: 'set Scale',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.processCommand(command);
+    this.canvasManager.calibrateScaleMode();
   }
 
   private disableCalibrateScaleMode() {
@@ -1183,12 +1172,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.disableCalibrateCanvasCss();
     this.calculatedScale = null;
 
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
-      displayName: 'set Scale',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.processCommand(command);
+    this.canvasManager.cleanupCalibration();
   }
 
   onNotifyUser(event: CanvasCallback) {
@@ -1599,8 +1583,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private resetActiveTool() {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.resetActiveTool, null);
-    this.processCommand(command);
+    this.canvasManager.resetActiveTool();
   }
 
   onMergeModeActivated(): void {
@@ -1661,8 +1644,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   setElevation(elevation: number): void {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setElevation, elevation);
-    this.processCommand(command);
+    this.canvasManager.setElevation(elevation);
   }
 
   checkFiltersInUse() {
@@ -1776,8 +1758,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onReviewOnDrawing(e: ResultsToDraw): void {
     this.isAutoCountSearchResultVisibleSubject.next(false);
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawReviewResults, e);
-    this.processCommand(command);
+
+    this.canvasManager.drawReviewResults(e);
   }
 
   private cancelRun(): void {
@@ -1787,8 +1769,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawSearchResults, e);
-    this.processCommand(command);
+    this.canvasManager.drawSearchResults(e);
   }
 
   private updateCounted(countableAnnotations: CountTakeoffAnnotation[]) {
