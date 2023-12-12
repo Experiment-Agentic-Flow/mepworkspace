@@ -25,7 +25,6 @@ CODEOWNERS               @@OwnersGroup
 
 apps/analytics-portal/               @@Analytics
 
-apps/construction-content-portal/    @@Clams
 apps/csui/		                     @@Atom
 apps/ctui/                           @@Beethoven
 apps/ecui/                           @@Twine
@@ -54,7 +53,6 @@ libs/ecui/                                                          @@Twine
 libs/sxui/                                                          @@Blaze
 libs/sysque/                                                        @@SysQue
 
-libs/construction-content-portal/                                   @@Clams
 libs/electricaldomain/                                              @@Rocket
 
 
