@@ -21,6 +21,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
+      featureDevEditAssemblyAfterTO$: of(true),      
     };
 
     const columnDefinitionsStub = {
@@ -104,7 +105,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         key: Catalog.BuildingData,
         translation: translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+      { key: Catalog.Custom, translation: translocoService.translate(`source.EstimateItems`) },
       {
         key: Catalog.ItemLibrary,
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
@@ -117,9 +118,14 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         key: Catalog.EstimateAssembly,
         translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
+      {
+        key: Catalog.CustomAssembly,
+        translation: translocoService.translate(`source.EstimateAssemblies`),       
+      },         
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
+    config.isEditAssemblyAfterTOEnabled = true;
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);
