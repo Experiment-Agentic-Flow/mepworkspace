@@ -2,5 +2,8 @@
   "splitWindows": "Separate Windows",
   "combineWindows": "Combine Windows",
   "splitWindowsTooltip": "Separate drawing into a new tab",
-  "combineWindowsTooltip": "Combine drawing with Takeoff window"
+  "combineWindowsTooltip": "Combine drawing with Takeoff window",
+  "linkAnnotation": {
+    "failedLink": "Failed to link item to annotation"
+  }
 }
