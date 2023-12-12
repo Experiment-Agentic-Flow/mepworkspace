@@ -70,31 +70,31 @@ describe('EstimateDetailsAndTotalsSection', () => {
 
       const currentDate = new Date().toLocaleDateString(translocoService.getActiveLang());
       expect(estimateData).toEqual(<any>{
-        estimateExport: { translatedHeader: 'en.estimateExport.finalPricing.estimateExport' },
-        estimateName: { cellValue: 'Test estimate', translatedHeader: 'en.estimateExport.finalPricing.estimateName' },
-        estimateNumber: { cellValue: '123456', translatedHeader: 'en.estimateExport.finalPricing.estimateNumber' },
-        submitByDate: { cellValue: currentDate, translatedHeader: 'en.estimateExport.finalPricing.submitByDate' },
-        exportDate: { cellValue: currentDate, translatedHeader: 'en.estimateExport.finalPricing.exportDate' },
-        companyName: { translatedHeader: 'en.estimateExport.finalPricing.companyName' },
-        companyContact: { translatedHeader: 'en.estimateExport.finalPricing.companyContact' },
-        clientCompany: { translatedHeader: 'en.estimateExport.finalPricing.clientCompany' },
-        clientCompanyContact: { translatedHeader: 'en.estimateExport.finalPricing.clientCompanyContact' },
-        workDescription: { translatedHeader: 'en.estimateExport.finalPricing.workDescription' },
-        contentLanguage: { cellValue: 'english', translatedHeader: 'en.estimateExport.finalPricing.contentLanguage' },
+        estimateExport: { translatedHeader: 'estimateExport.finalPricing.estimateExport' },
+        estimateName: { cellValue: 'Test estimate', translatedHeader: 'estimateExport.finalPricing.estimateName' },
+        estimateNumber: { cellValue: '123456', translatedHeader: 'estimateExport.finalPricing.estimateNumber' },
+        submitByDate: { cellValue: currentDate, translatedHeader: 'estimateExport.finalPricing.submitByDate' },
+        exportDate: { cellValue: currentDate, translatedHeader: 'estimateExport.finalPricing.exportDate' },
+        companyName: { translatedHeader: 'estimateExport.finalPricing.companyName' },
+        companyContact: { translatedHeader: 'estimateExport.finalPricing.companyContact' },
+        clientCompany: { translatedHeader: 'estimateExport.finalPricing.clientCompany' },
+        clientCompanyContact: { translatedHeader: 'estimateExport.finalPricing.clientCompanyContact' },
+        workDescription: { translatedHeader: 'estimateExport.finalPricing.workDescription' },
+        contentLanguage: { cellValue: 'english', translatedHeader: 'estimateExport.finalPricing.contentLanguage' },
         laborUnits: {
           cellValue: undefined,
-          translatedHeader: 'en.estimateExport.finalPricing.laborUnits',
+          translatedHeader: 'estimateExport.finalPricing.laborUnits',
           removableRowForRegion: ['UK', 'CH'],
         },
         measurementUnits: {
           cellValue: undefined,
-          translatedHeader: 'en.estimateExport.finalPricing.measurementUnits',
+          translatedHeader: 'estimateExport.finalPricing.measurementUnits',
           removableRowForRegion: ['UK', 'CH'],
         },
-        globalFinalMarkupsAndTotal: { translatedHeader: 'en.estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
-        projectSubTotal: { cellValue: '60.15', translatedHeader: 'en.estimateExport.finalPricing.projectSubTotal ($):' },
-        totalLabourHours: { cellValue: '43.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
-        projectTotal: { cellValue: '215.65', translatedHeader: 'en.estimateExport.finalPricing.projectTotal ($):' },
+        globalFinalMarkupsAndTotal: { translatedHeader: 'estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
+        projectSubTotal: { cellValue: '60.15', translatedHeader: 'estimateExport.finalPricing.projectSubTotal ($):' },
+        totalLabourHours: { cellValue: '43.000', translatedHeader: 'estimateExport.finalPricing.totalDirectLabourHours' },
+        projectTotal: { cellValue: '215.65', translatedHeader: 'estimateExport.finalPricing.projectTotal ($):' },
       });
     });
   });

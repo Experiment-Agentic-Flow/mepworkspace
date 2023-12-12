@@ -312,7 +312,7 @@ describe('ManageExtendedWbsComponent', () => {
         id: placeholderIdForTree2,
         treeId: wbsTree2.id,
         forestId: forestId,
-        nodeName: 'en.workBreakdownStructure.treeNames.emptyCategory',
+        nodeName: 'workBreakdownStructure.treeNames.emptyCategory',
         color: wbsTree2.color,
         isPlaceholderRow: true,
       };

@@ -24,7 +24,7 @@ import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-in
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FilteringService } from '../../services/filtering.service';
@@ -164,6 +164,7 @@ describe('SummaryGridComponent', () => {
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
+        provideTranslocoLocale(),
       ],
     })
       .overrideComponent(SummaryGridComponent, {

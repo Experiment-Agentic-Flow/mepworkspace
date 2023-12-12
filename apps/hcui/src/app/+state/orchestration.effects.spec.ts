@@ -670,7 +670,7 @@ describe('Orchestration effects', () => {
           getTestScheduler().flush();
 
           expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
-            'en.takeoff.assemblyLibraryUnavailable',
+            'takeoff.assemblyLibraryUnavailable',
           ]);
           expect(router.navigate).toHaveBeenCalledWith(['current url'])
         });

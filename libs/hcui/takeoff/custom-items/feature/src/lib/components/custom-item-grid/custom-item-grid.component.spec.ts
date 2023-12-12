@@ -609,7 +609,7 @@ describe('CustomItemGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 

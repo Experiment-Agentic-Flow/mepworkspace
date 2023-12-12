@@ -406,7 +406,7 @@ describe('StylesOverviewComponent', () => {
 
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
       expect(component.isDuplicateStyle).toBeFalse();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.createStyle');
+      expect(component.styleTitle).toEqual('stylesFeature.style.createStyle');
     });
   });
 
@@ -428,7 +428,7 @@ describe('StylesOverviewComponent', () => {
 
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
       expect(component.isDuplicateStyle).toBeFalse();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.editStyle');
+      expect(component.styleTitle).toEqual('stylesFeature.style.editStyle');
     });
   });
 
@@ -456,7 +456,7 @@ describe('StylesOverviewComponent', () => {
         afterClosed$: of(true),
       });
       component.activeTab = StyleLevel.Company;
-      const expectedMessage = 'en.stylesFeature.style.deleteCompanyStyleDescription';
+      const expectedMessage = 'stylesFeature.style.deleteCompanyStyleDescription';
       fixture.detectChanges();
 
       component.deleteStyle();
@@ -465,7 +465,7 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should present user with delete job style confirmation message when job style is deleted', () => {
-      const DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION = 'en.stylesFeature.style.deleteJobStyleDescription';
+      const DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION = 'stylesFeature.style.deleteJobStyleDescription';
       const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });
@@ -550,7 +550,7 @@ describe('StylesOverviewComponent', () => {
       expect(component.style.name).toEqual('');
       expect(component.style.fillColor).toEqual('fill-color');
       expect(component.isDuplicateStyle).toBeTrue();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
+      expect(component.styleTitle).toEqual('stylesFeature.style.duplicateStyle');
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
     });
   });
@@ -565,7 +565,7 @@ describe('StylesOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(stylesFacade.toggleAddCompanyStylesDialog).toHaveBeenCalled();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.addCompanyStyles');
+      expect(component.styleTitle).toEqual('stylesFeature.style.addCompanyStyles');
     });
   });
 

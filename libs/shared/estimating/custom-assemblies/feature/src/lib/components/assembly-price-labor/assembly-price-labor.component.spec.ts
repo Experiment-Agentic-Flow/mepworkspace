@@ -17,7 +17,7 @@ describe('AssemblyPriceLaborComponent', () => {
         return of(key);
       },
       translate(key) {
-        return 'en.'+key;
+        return key;
       },
       config: {
         availableLangs: ['en-en'],

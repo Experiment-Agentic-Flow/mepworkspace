@@ -479,7 +479,7 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
     });
 
     it('should show a toast warning message if the firstItemSelected point is the same as the second point selected', () => {
@@ -496,7 +496,7 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
     });
 
     it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
@@ -514,8 +514,8 @@ describe('AnnotationSplitProcessor', () => {
         secondItemSelected: { groupId: '12345', id: '4567' },
       });
 
-      expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
-      expect(toastSpy).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastSpy).not.toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastSpy).not.toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
 
       expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith(

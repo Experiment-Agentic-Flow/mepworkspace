@@ -337,8 +337,8 @@ describe('DistributionComponent', () => {
     component.table.distributionDimensionsList.length = component.MaxTableSize;
     component.menuItems(event);
     expect(event.items.length).toBe(2);
-    expect(event.items[0].text).toBe('en.distribution.edit');
-    expect(event.items[1].text).toBe('en.distribution.delete');
+    expect(event.items[0].text).toBe('distribution.edit');
+    expect(event.items[1].text).toBe('distribution.delete');
   });
 
   it('should create edit/insert menu', () => {
@@ -354,7 +354,7 @@ describe('DistributionComponent', () => {
     component.table.distributionDimensionsList.length = component.MinTableSize;
     component.menuItems(event);
     expect(event.items.length).toBe(2);
-    expect(event.items[0].text).toBe('en.distribution.edit');
-    expect(event.items[1].text).toBe('en.distribution.insert');
+    expect(event.items[0].text).toBe('distribution.edit');
+    expect(event.items[1].text).toBe('distribution.insert');
   });
 });

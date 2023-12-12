@@ -826,12 +826,12 @@ describe('AnnotationClipboard', () => {
             annotationClipboard.paste();
 
             expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
-              `en.canvas.${workspaceGroupType}Label`,
+              `canvas.${workspaceGroupType}Label`,
               workspace.groupType,
               workspace.id
             );
 
-            expect(workspace.label).toEqual(`en.canvas.${workspaceGroupType}Label 1`);
+            expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
           });
         }
       );

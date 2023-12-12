@@ -298,7 +298,7 @@ describe('CreateCustomItemDetailComponent', () => {
 
         const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
           .nativeElement as HTMLDivElement;
-        expect(errorElement.innerText).toEqual('en.takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUniqueShort');
+        expect(errorElement.innerText).toEqual('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUniqueShort');
       });
 
       it('should NOT display a message when the assembly description is unique ', () => {

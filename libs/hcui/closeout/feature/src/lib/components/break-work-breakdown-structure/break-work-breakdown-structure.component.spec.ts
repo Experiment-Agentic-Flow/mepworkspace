@@ -183,7 +183,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       const globalAdjHoursValue = 42;
       fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
       component = fixture.componentInstance;
-      component.wbsBreakColumnWidths.en.globalAdjHours = globalAdjHoursValue;
+      component.wbsBreakColumnWidths.globalAdjHours = globalAdjHoursValue;
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('en');
 
       const result = component.determineColumnWidths();
@@ -259,7 +259,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     fixture.detectChanges();
 
     const gridHeader = fixture.debugElement.query(By.css('h4')).nativeElement;
-    expect(gridHeader.textContent).toEqual('en.breakdownFactoring.factorGrids.wbsBreakdown');
+    expect(gridHeader.textContent).toEqual('breakdownFactoring.factorGrids.wbsBreakdown');
   });
 
   using

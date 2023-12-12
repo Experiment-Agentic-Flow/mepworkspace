@@ -92,7 +92,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       fixture.detectChanges();
 
       expect(component.libraryContentSearchOptions.actions.addSearchItem.text).toEqual(
-        'en.assembliesTakeoffFeature.assemblyItemSearch.add'
+        'assembliesTakeoffFeature.assemblyItemSearch.add'
       );
     });
 

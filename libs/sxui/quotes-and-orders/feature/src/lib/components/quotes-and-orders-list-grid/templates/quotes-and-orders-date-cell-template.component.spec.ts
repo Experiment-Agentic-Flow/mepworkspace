@@ -4,7 +4,7 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { QuotesAndOrdersDateCellTemplateComponent } from './quotes-and-orders-date-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 
 @Component({
@@ -80,6 +80,7 @@ describe('DateTemplateComponent', () => {
       declarations: [QuotesAndOrdersDateCellTemplateComponent, WrapperComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   }));

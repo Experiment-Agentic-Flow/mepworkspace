@@ -38,7 +38,7 @@ describe('ItemTypeComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemType']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemType.itemType');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemType.itemType');
   });
 
   it('should display the inputted item type', () => {
@@ -71,7 +71,7 @@ describe('ItemTypeComponent', () => {
     const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemType']`))
       .nativeElement as HTMLTextAreaElement;
 
-    expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemType.placeholder');
+    expect(inputElement.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemType.placeholder');
   });
 
   it('should ONLY display the item type as a label when isEditable is false', () => {

@@ -107,7 +107,7 @@ describe('AutocountEffects', () => {
           a: AutocountActions.loadSearches('test-url'),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.createSearchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
@@ -136,7 +136,7 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSearch$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSearchSuccess('searchId') })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteSearchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.deleteSearchSuccess');
     });
 
     it('should dispatch deletePatternSearchFailure on error', () => {
@@ -172,7 +172,7 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSearchFailure$).toBeObservable(
         hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
       );
-      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
+      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
     });
   });
 
@@ -188,7 +188,7 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSubSearch$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSubSearchSuccess('searchId', 'subSearchId') })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteSearchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.deleteSearchSuccess');
     });
 
     it('should dispatch deletePatternSearchFailure on error', () => {
@@ -226,7 +226,7 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSubSearchFailure$).toBeObservable(
         hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
       );
-      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
+      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
     });
   });
 
@@ -247,7 +247,7 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deletePatternSearchMatchesFailure$).toBeObservable(
         hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
       );
-      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
+      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
     });
   });
 
@@ -263,7 +263,7 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deletePatternSearchMatches$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSearchMatchesSuccess('searchId', ['match23']) })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.oneOrMoreResultsDeleted');
+      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.oneOrMoreResultsDeleted');
     });
 
     it('should dispatch deletePatternSearchMatchesFailure on error', () => {
@@ -424,7 +424,7 @@ describe('AutocountEffects', () => {
           a: AutocountActions.repeatSearchesSuccess(searchIds, targets),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.repeatSearch.repeatSearchesToaster');
+      expect(toastService.success).toHaveBeenCalledWith('autoCount.repeatSearch.repeatSearchesToaster');
     });
 
     it('should dispatch repeatSearchesFailure on error', () => {
@@ -479,7 +479,7 @@ describe('AutocountEffects', () => {
           a: AutocountActions.rerunSearchSuccess(searchId, fileUrl),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.createSearchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
     });
 
     it('should dispatch rerunSearchFailure on error', () => {

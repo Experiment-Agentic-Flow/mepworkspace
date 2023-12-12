@@ -78,7 +78,7 @@ describe('AssemblyItemsGridDefinition', () => {
             {
               type: 'range',
               min: 0.0,
-              message: 'en.assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage',
+              message: 'assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage',
             },
           ],
         },
@@ -99,7 +99,7 @@ describe('AssemblyItemsGridDefinition', () => {
             {
               type: 'range',
               min: 0.01,
-              message: 'en.assembliesTakeoffFeature.assemblyItems.assemblyItemFrequencyValidationRangeMessage',
+              message: 'assembliesTakeoffFeature.assemblyItems.assemblyItemFrequencyValidationRangeMessage',
             },
           ],
         },

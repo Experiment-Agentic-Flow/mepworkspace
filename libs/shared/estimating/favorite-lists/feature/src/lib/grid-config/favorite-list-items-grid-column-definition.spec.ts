@@ -55,7 +55,7 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
       const subject = TestBed.inject(FavoriteItemsGridColumnDefinition);
       const columns = subject.getColumns();
       const itemSourceColumn = columns.find((c) => c.dataField === 'source');
-      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('en.favoriteLists.source.Luckins');
+      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('favoriteLists.source.Luckins');
     });
 
     it('should return TopazComponent when source is TopazComponent and isUkLicense is false', () => {
@@ -64,7 +64,7 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
       const subject = TestBed.inject(FavoriteItemsGridColumnDefinition);
       const columns = subject.getColumns();
       const itemSourceColumn = columns.find((c) => c.dataField === 'source');
-      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('en.favoriteLists.source.TopazComponent');
+      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('favoriteLists.source.TopazComponent');
     });
   });
 });

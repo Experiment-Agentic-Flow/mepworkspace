@@ -70,7 +70,7 @@ describe('CreateCustomItemPanelComponent', () => {
   it('should set the translated panel title', () => {
     initComponent();
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.customItemTitle');
+    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.customItemTitle');
   });
 
   it('should set currency value from stateService', (done) => {

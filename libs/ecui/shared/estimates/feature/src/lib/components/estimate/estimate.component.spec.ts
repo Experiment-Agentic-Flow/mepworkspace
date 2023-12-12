@@ -1079,7 +1079,7 @@ describe('EstimateComponent', () => {
     component.gotEstimate(eid);
     // Somehow, component.spreadsheet.flexGrid.columns.length=component.viewState.columns.length-1
 
-    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: en.fieldDisplayNames.estimateItem.wbsItem_code');
+    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: fieldDisplayNames.estimateItem.wbsItem_code');
     const estimateItems = component.estimate.estimateItems.getAll();
     // Should have 3 wbs items
     const wbsKeys = Object.keys(estimateItems[0].wbsItemsByCode);

@@ -229,7 +229,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`))
             .nativeElement as HTMLDivElement;
           expect(errorElement.innerText).toEqual(
-            'en.assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique'
+            'assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique'
           );
         });
 

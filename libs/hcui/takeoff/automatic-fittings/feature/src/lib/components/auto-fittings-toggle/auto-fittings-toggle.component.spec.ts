@@ -77,7 +77,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     const toggle = fixture.debugElement.query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
       .injector.get(ToggleButtonComponent);
 
-    expect(toggle.labelValue).toEqual('en.takeoffAutomaticFittings.autoFittingsToggle.automaticFittingsLabel');
+    expect(toggle.labelValue).toEqual('takeoffAutomaticFittings.autoFittingsToggle.automaticFittingsLabel');
   });
 
   it('should notify that the toggle value was changed', () => {

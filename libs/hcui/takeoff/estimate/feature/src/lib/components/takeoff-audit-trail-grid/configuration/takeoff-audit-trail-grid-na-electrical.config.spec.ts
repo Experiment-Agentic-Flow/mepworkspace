@@ -107,35 +107,35 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.Assemblies,
-        translation: 'en.source.Assemblies'
+        translation: 'source.Assemblies'
       },
       { 
         key: Catalog.Custom, 
-        translation: 'en.source.Custom',
+        translation: 'source.Custom',
       },
       {
         key: Catalog.ItemLibrary,
-        translation: 'en.source.ItemLibrary',
+        translation: 'source.ItemLibrary',
       },
       {
         key: Catalog.TopazNaElectrical,
-        translation: 'en.source.TopazNaElectrical',
+        translation: 'source.TopazNaElectrical',
       },
       {
         key: Catalog.CustomAssembly,
-        translation: 'en.source.EstimateAssemblies',
+        translation: 'source.EstimateAssemblies',
       },
       {
         key: Catalog.AssemblyLibrary,
-        translation: 'en.source.AssemblyLibrary',
+        translation: 'source.AssemblyLibrary',
       },
       {
         key: Catalog.UpcCode,
-        translation: 'en.source.UPCCODE',
+        translation: 'source.UPCCODE',
       },
       {
         key: Catalog.EstimateAssembly,
-        translation: 'en.source.EstimateAssembly',
+        translation: 'source.EstimateAssembly',
       },
     ];
 
@@ -150,35 +150,35 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.Assemblies,
-        translation: 'en.source.Assemblies'
+        translation: 'source.Assemblies'
       },
       { 
         key: Catalog.Custom, 
-        translation: 'en.source.Custom',
+        translation: 'source.Custom',
       },
       {
         key: Catalog.ItemLibrary,
-        translation: 'en.source.ItemLibrary',
+        translation: 'source.ItemLibrary',
       },
       {
         key: Catalog.TopazNaElectrical,
-        translation: 'en.source.TopazNaElectrical',
+        translation: 'source.TopazNaElectrical',
       },
       {
         key: Catalog.CustomAssembly,
-        translation: 'en.source.CustomAssembly',
+        translation: 'source.CustomAssembly',
       },
       {
         key: Catalog.AssemblyLibrary,
-        translation: 'en.source.AssemblyLibrary',
+        translation: 'source.AssemblyLibrary',
       },
       {
         key: Catalog.UpcCode,
-        translation: 'en.source.UPCCODE',
+        translation: 'source.UPCCODE',
       },
       {
         key: Catalog.EstimateAssembly,
-        translation: 'en.source.EstimateAssembly',
+        translation: 'source.EstimateAssembly',
       },
     ];
 

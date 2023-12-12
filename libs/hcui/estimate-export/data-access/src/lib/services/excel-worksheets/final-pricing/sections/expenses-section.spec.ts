@@ -60,16 +60,16 @@ describe('ExpensesSection', () => {
       };
 
       const expensesData = expensesSection.getData(closeOutState, estimate);
-      const keyExpenses = 'en.estimateExport.finalPricing.generalExpenseHeader';
+      const keyExpenses = 'estimateExport.finalPricing.generalExpenseHeader';
 
       expect(expensesData).toEqual(<any>{
-        expenses: { translatedHeader: 'en.estimateExport.finalPricing.expenses', childRows: [
+        expenses: { translatedHeader: 'estimateExport.finalPricing.expenses', childRows: [
           {cellValue: '100.00', translatedHeader: keyExpenses }, 
           {cellValue: '200.00', translatedHeader: keyExpenses }], 
           deleteRow: false  },
-        expenses_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):', deleteRow: false  },
-        expenses_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):', deleteRow: false  },
-        expenses_adjustment: { cellValue: '11.5%', translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):', deleteRow: false  },
+        expenses_total: { cellValue: '20.15', translatedHeader: 'estimateExport.finalPricing.total ($):', deleteRow: false  },
+        expenses_subtotal: { cellValue: '15.00', translatedHeader: 'estimateExport.finalPricing.subtotal ($):', deleteRow: false  },
+        expenses_adjustment: { cellValue: '11.5%', translatedHeader: 'estimateExport.finalPricing.adjustment (%):', deleteRow: false  },
       });
     });
   });

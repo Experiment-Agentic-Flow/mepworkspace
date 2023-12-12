@@ -626,10 +626,10 @@ describe('NewStyleComponent', () => {
 
       expect(component.industriesDataSource.store().key()).toEqual('key');
       expect(industries).toEqual([
-        { key: 'Mechanical', value: 'en.stylesFeature.style.mechanical' },
-        { key: 'Electrical', value: 'en.stylesFeature.style.electrical' },
-        { key: 'HVAC', value: 'en.stylesFeature.style.hvac' },
-        { key: 'ICT', value: 'en.stylesFeature.style.ict' },
+        { key: 'Mechanical', value: 'stylesFeature.style.mechanical' },
+        { key: 'Electrical', value: 'stylesFeature.style.electrical' },
+        { key: 'HVAC', value: 'stylesFeature.style.hvac' },
+        { key: 'ICT', value: 'stylesFeature.style.ict' },
       ]);
     });
 

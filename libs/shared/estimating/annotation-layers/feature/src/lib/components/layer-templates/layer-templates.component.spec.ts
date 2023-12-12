@@ -271,7 +271,7 @@ describe('LayerTemplatesComponent', () => {
       createButton.itemClicked(undefined);
 
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
-      expect(component.createEditPopupTitle).toEqual('en.layersFeature.layerTemplates.newLayerTemplate');
+      expect(component.createEditPopupTitle).toEqual('layersFeature.layerTemplates.newLayerTemplate');
     });
   });
 
@@ -295,7 +295,7 @@ describe('LayerTemplatesComponent', () => {
       editButton.itemClicked(undefined);
 
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
-      expect(component.createEditPopupTitle).toEqual('en.layersFeature.layerTemplates.editLayerTemplate');
+      expect(component.createEditPopupTitle).toEqual('layersFeature.layerTemplates.editLayerTemplate');
     });
 
     it('should load layer nodes for selected layer template if it does not have any', () => {

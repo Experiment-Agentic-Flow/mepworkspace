@@ -223,7 +223,7 @@ describe('AlternateListGridComponent', () => {
       component.jobRequestDetailsData = mockData[0];
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
-      expect(result).toEqual('0 en.jobAnalysis.jobAnalysisListGrid.itemsFound');
+      expect(result).toEqual('0 jobAnalysis.jobAnalysisListGrid.itemsFound');
     });
 
     it('should get Alternate Items Count value as 1 Items', () => {
@@ -234,7 +234,7 @@ describe('AlternateListGridComponent', () => {
       component.jobRequestDetailsData = alternateListMockData[0];
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
-      expect(result).toEqual('1 en.jobAnalysis.jobAnalysisListGrid.items');
+      expect(result).toEqual('1 jobAnalysis.jobAnalysisListGrid.items');
     });
   });
 
@@ -270,10 +270,10 @@ describe('AlternateListGridComponent', () => {
       component.selectedAlternateItems = [mockData[1].altItems[0]];
       component.onDeleteIconClick();
       expect(dialogService.customDialog).toHaveBeenCalledWith({
-        title: `en.${component.translationBaseSelector}.deleteAlternatesTitle`,
-        message: `en.${component.translationBaseSelector}.deleteAlternateConfirmationText`,
-        primaryButtonText: `en.${component.translationBaseSelector}.yesDelete`,
-        secondaryButtonText: `en.${component.translationBaseSelector}.cancel`,
+        title: `${component.translationBaseSelector}.deleteAlternatesTitle`,
+        message: `${component.translationBaseSelector}.deleteAlternateConfirmationText`,
+        primaryButtonText: `${component.translationBaseSelector}.yesDelete`,
+        secondaryButtonText: `${component.translationBaseSelector}.cancel`,
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,

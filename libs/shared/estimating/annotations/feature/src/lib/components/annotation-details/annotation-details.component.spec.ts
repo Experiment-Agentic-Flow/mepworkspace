@@ -223,7 +223,7 @@ describe('AnnotationDetailsComponent', () => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
         { id: 'noScale', scaleType: ScaleType.NoScale },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
       ]);
       done();
     });
@@ -237,7 +237,7 @@ describe('AnnotationDetailsComponent', () => {
     component.scales$.subscribe((scales) => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
       ]);
       done();
     });

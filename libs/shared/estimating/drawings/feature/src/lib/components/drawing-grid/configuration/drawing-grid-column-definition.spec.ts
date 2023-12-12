@@ -151,7 +151,7 @@ describe('DrawingGridColumnDefinition', () => {
         const subject = TestBed.inject(DrawingGridColumnDefinition);
         const result = subject.scale.customizeText(cellInfo);
 
-        expect(result).toBe('en.drawingsFeature.newDrawingList.noScaleSelected');
+        expect(result).toBe('drawingsFeature.newDrawingList.noScaleSelected');
       });
     });
   });

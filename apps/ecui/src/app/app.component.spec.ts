@@ -57,7 +57,7 @@ const featureToggleData: any = {
 const menuItems: any = [];
 const featureMenuItems: any = [
   {
-    text: 'en.libraries.costLibraries.title',
+    text: 'libraries.costLibraries.title',
     link: '/libraries',
     icon: 'monetization_on',
     selected: false,
@@ -65,7 +65,7 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-cost-library',
   },
   {
-    text: 'en.estimates.title',
+    text: 'estimates.title',
     link: '/estimates',
     icon: 'folder_project',
     selected: false,
@@ -73,7 +73,7 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-estimate',
   },
   {
-    text: 'en.projects.title',
+    text: 'projects.title',
     link: '/projects',
     icon: 'projects',
     selected: false,
@@ -81,7 +81,7 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-project',
   },
   {
-    text: 'en.drawings.title',
+    text: 'drawings.title',
     link: '/drawings',
     icon: 'icon-drawings.svg',
     isMatIcon: true,
@@ -333,7 +333,7 @@ describe('AppComponent', () => {
   });
 
   it('menu onKey press using enter key', () => {
-    let menuText = 'en.estimates.title';
+    let menuText = 'estimates.title';
     let menuLink = 'estimates';
     fixture.detectChanges();
     const router = TestBed.inject(Router);
@@ -351,7 +351,7 @@ describe('AppComponent', () => {
 
     component.menuItems = [
       {
-        text: 'en.libraries.costLibraries.title',
+        text: 'libraries.costLibraries.title',
         selected: false,
       },
     ];
@@ -359,7 +359,7 @@ describe('AppComponent', () => {
     const dataModel = {} as UserDataModelValue;
     dataModel.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
 
-    component.clickMenu('en.libraries.costLibraries.title', menuLink);
+    component.clickMenu('libraries.costLibraries.title', menuLink);
     expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
   });
 
@@ -367,7 +367,7 @@ describe('AppComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
-    component.clickMenu('en.libraries.costLibraries.title', undefined);
+    component.clickMenu('libraries.costLibraries.title', undefined);
     expect(routerSpy).not.toHaveBeenCalled();
   });
 
@@ -401,7 +401,7 @@ describe('AppComponent', () => {
   });
 
   it('should not click menu with invalid key()', () => {
-    let menuText = 'en.estimates.title';
+    let menuText = 'estimates.title';
     let menuLink = 'estimates';
     const clickMenuNavSpy = spyOn(component, 'clickMenu');
     const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
@@ -515,7 +515,7 @@ describe('AppComponent', () => {
 
     component.graphicalTakeoffMenuItems = [
       {
-        text: 'en.drawings.title',
+        text: 'drawings.title',
         link: '/settings',
         icon: 'icon-settings.svg',
         selected: false,
@@ -526,7 +526,7 @@ describe('AppComponent', () => {
     ];
     component.featureMenuItems = [
       {
-        text: 'en.estimates.title',
+        text: 'estimates.title',
         link: '/estimates',
         icon: 'folder_project',
         isSvgIcon: true,
@@ -816,7 +816,7 @@ describe('AppComponent', () => {
     windowsSpy.and.returnValue(of([{ id: '1111', name: '11111', heartbeat: 1, stalled: true, self: false }]));
     spyOn(component.knownWindowsList,'filter').and.returnValue([]);
     component.featureMenuItems =  [{
-      text: 'en.drawings.title',
+      text: 'drawings.title',
       link: '/drawings',
       icon: 'icon-drawings.svg',
       isSvgIcon: true,

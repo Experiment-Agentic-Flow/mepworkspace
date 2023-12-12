@@ -88,19 +88,19 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.price  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.priceUnit',
+          caption: 'coreTakeoffFeature.takeoffPricing.priceUnit',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
         })
       );
 
@@ -120,19 +120,19 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.price  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.priceUnit',
+          caption: 'coreTakeoffFeature.takeoffPricing.priceUnit',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
         })
       );
     });
@@ -164,14 +164,14 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.price  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
           width: '50%',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
           width: '50%',
         })
       );

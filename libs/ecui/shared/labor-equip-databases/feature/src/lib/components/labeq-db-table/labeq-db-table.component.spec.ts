@@ -415,7 +415,7 @@ describe('LabEqDbTableComponent', () => {
             const spy = spyOn(component.table, 'initializeTitles');
             component.table.languageChanged();
             expect(spy).toHaveBeenCalled();
-            expect(component.untitled).toEqual("en.labeq.rateTables.untitled");
+            expect(component.untitled).toEqual("labeq.rateTables.untitled");
         });
     });
 

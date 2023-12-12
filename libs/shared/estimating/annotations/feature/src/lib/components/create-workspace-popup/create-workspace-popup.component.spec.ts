@@ -64,7 +64,7 @@ describe('CreateWorkspacePopupComponent', () => {
     component.scales$.subscribe((scales) => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
       ]);
       done();
     });

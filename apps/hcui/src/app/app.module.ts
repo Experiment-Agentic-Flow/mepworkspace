@@ -379,6 +379,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
+import { HttpinterceptService } from './services/httpintercept.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
@@ -445,6 +446,11 @@ import { AppEndpointModule } from './app-endpoint.module';
       loader: TranslocoHttpLoader
     }),
     provideTranslocoLocale(),
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpinterceptService,
+      multi: true,
+    },
     {
       provide: McaaFeatureStateServiceInterface,
       useExisting: McaaFeatureStateService,

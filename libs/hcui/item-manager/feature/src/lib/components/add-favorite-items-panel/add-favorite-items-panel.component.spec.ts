@@ -85,7 +85,7 @@ describe('AddFavoriteItemsPanelComponent', () => {
   describe('ngOnInit', () => {
     it('should set the content search add buttons text', () => {
       expect(component.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'en.en.itemManagerFeature.favorites.addToListButton'
+        'itemManagerFeature.favorites.addToListButton'
       );
     });
   });

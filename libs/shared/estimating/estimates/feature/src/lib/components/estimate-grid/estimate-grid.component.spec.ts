@@ -61,7 +61,7 @@ describe('EstimateGridComponent', () => {
           showPopupOnClick: false,
           template: 'createAction',
           location: 'after',
-          text: 'en.mepEstimates.estimates.createEstimate',
+          text: 'mepEstimates.estimates.createEstimate',
         } as MEPToolbarItem,
       ];
 
@@ -135,7 +135,7 @@ describe('EstimateGridComponent', () => {
           location: 'after',
           showPopupOnClick: false,
           template: 'createAction',
-          text: 'en.mepEstimates.estimates.createEstimate',
+          text: 'mepEstimates.estimates.createEstimate',
         })
       );
     });
@@ -373,7 +373,7 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('en.mepEstimates.estimates.copyButtonTooltip');
+        expect(tooltip).toEqual('mepEstimates.estimates.copyButtonTooltip');
       });
     });
 
@@ -391,7 +391,7 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged({} as any);
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('en.mepEstimates.estimates.disabledCopyButtonTooltip');
+        expect(tooltip).toEqual('mepEstimates.estimates.disabledCopyButtonTooltip');
       });
     });
   });

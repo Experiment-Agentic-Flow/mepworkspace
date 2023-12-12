@@ -2,8 +2,8 @@ import { Component } from "@angular/core";
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { NgSelectModule } from "@ng-select/ng-select";
-import { TranslocoModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ContractorStatusDateCellTemplateComponent } from "./contractor-status-date-cell-template.component";
 
@@ -25,8 +25,23 @@ class WrapperComponent {
 describe('ContractorStatusDateCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, TranslocoModule, TranslocoLocaleModule, NgSelectModule,FormsModule],
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        NgSelectModule,
+        FormsModule],
       declarations: [ContractorStatusDateCellTemplateComponent, WrapperComponent],
+      providers: [
+        provideTranslocoLocale(),
+      ]
     }).compileComponents();
   }));
 

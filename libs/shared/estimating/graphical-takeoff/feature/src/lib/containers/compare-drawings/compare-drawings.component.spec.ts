@@ -438,7 +438,7 @@ describe('CompareDrawingsComponent', () => {
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: true,
-        message: 'en.sharedAnnotations.drawingCompare.completeMsg',
+        message: 'sharedAnnotations.drawingCompare.completeMsg',
       });
     });
 
@@ -449,7 +449,7 @@ describe('CompareDrawingsComponent', () => {
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: false,
-        message: 'en.sharedAnnotations.drawingCompare.failedMsg',
+        message: 'sharedAnnotations.drawingCompare.failedMsg',
       });
     });
   });
@@ -952,17 +952,17 @@ describe('CompareDrawingsComponent', () => {
               dialogMinHeight: '120px',
               dialogWidth: '400px',
               message:
-                'en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1 ' +
-                '"Revised_drawing" en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2',
-              primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-              secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+                'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1 ' +
+                '"Revised_drawing" sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2',
+              primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
+              secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
             });
 
             expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(expectedOverlay, true);
             expect(stateService.swapDrawings).toHaveBeenCalledWith(
               'orig_1234',
               'rev_5678',
-              'Original_Drawing_en.sharedAnnotations.drawingCompare.old',
+              'Original_Drawing_sharedAnnotations.drawingCompare.old',
               { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }
             );
             expect(annotationsFacade.cloneAndUnlinkAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678');
@@ -1086,7 +1086,7 @@ describe('CompareDrawingsComponent', () => {
       expect(swapDrawingsSpy).toHaveBeenCalledWith(
         'orig_1234',
         'rev_5678',
-        'Original_Drawing_en.sharedAnnotations.drawingCompare.old',
+        'Original_Drawing_sharedAnnotations.drawingCompare.old',
         returnedMatrix
       );
     });
@@ -1408,9 +1408,9 @@ describe('CompareDrawingsComponent', () => {
             dialogHeight: 'auto',
             dialogMinHeight: '120px',
             dialogWidth: 'auto',
-            message: 'en.sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
-            primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-            secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+            message: 'sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
+            primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
+            secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
           });
           expect(stateService.replaceDrawingOverlay).toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();
@@ -1469,9 +1469,9 @@ describe('CompareDrawingsComponent', () => {
             dialogHeight: 'auto',
             dialogMinHeight: '120px',
             dialogWidth: 'auto',
-            message: 'en.sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
-            primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-            secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+            message: 'sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
+            primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
+            secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
           });
           expect(stateService.replaceDrawingOverlay).not.toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();

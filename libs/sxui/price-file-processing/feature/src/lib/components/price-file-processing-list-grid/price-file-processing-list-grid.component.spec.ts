@@ -106,13 +106,13 @@ describe('PriceFileProcessingListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
       expect(component.gridOptions.headerFilter.texts.ok).toEqual(
-        `${'en.priceFileProcessing.priceFileProcessingListGrid.apply'}`
+        `${'priceFileProcessing.priceFileProcessingListGrid.apply'}`
       );
     });
 
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual(`${'en.priceFileProcessing.priceFileProcessingListGrid.noData'}`);
+      expect(mepGrid.gridOptions.noDataText).toEqual(`${'priceFileProcessing.priceFileProcessingListGrid.noData'}`);
     });
 
     it('should update the countPriceFile text with the number of items in the grid', () => {

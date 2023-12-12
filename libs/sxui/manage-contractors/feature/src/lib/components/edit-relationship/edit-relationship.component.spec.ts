@@ -430,7 +430,7 @@ describe('EditRelationshipComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.success).toHaveBeenCalledWith('en.manageContractors.editPopupDialog.updateRelationsDetailsSuccess', null, 1200);
+      expect(toastService.success).toHaveBeenCalledWith('manageContractors.editPopupDialog.updateRelationsDetailsSuccess', null, 1200);
       expect(component.onEditPopUpClose).toHaveBeenCalled();
       expect(editFormEmitSpy).toHaveBeenCalledWith({
         updatedData: component.updatedRowData,
@@ -453,7 +453,7 @@ describe('EditRelationshipComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.error).toHaveBeenCalledWith('en.manageContractors.editPopupDialog.updateRelationsDetailsFailure', null, 1200);
+      expect(toastService.error).toHaveBeenCalledWith('manageContractors.editPopupDialog.updateRelationsDetailsFailure', null, 1200);
     }));
   });
 });

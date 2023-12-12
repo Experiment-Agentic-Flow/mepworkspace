@@ -184,13 +184,13 @@ describe('AppComponent', () => {
       expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
         jasmine.objectContaining({
           id: 'editProjectMenuOpenModal',
-          description: 'en.settingsMenu.inviteOthersToThisProject',
+          description: 'settingsMenu.inviteOthersToThisProject',
           isVisible: true,
         }),
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
-          description: 'en.settingsMenu.companySettings',
+          description: 'settingsMenu.companySettings',
           isVisible: true,
         },
       ]);
@@ -214,7 +214,7 @@ describe('AppComponent', () => {
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
-          description: 'en.settingsMenu.companySettings',
+          description: 'settingsMenu.companySettings',
           isVisible: true,
         },
       ]);
@@ -238,7 +238,7 @@ describe('AppComponent', () => {
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
-          description: 'en.settingsMenu.companySettings',
+          description: 'settingsMenu.companySettings',
           isVisible: true,
         },
       ]);
@@ -262,7 +262,7 @@ describe('AppComponent', () => {
         {
           id: 'companySettingsMenuLink',
           link: '/companysettings',
-          description: 'en.settingsMenu.companySettings',
+          description: 'settingsMenu.companySettings',
           isVisible: true,
         },
       ]);

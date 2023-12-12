@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
 
 describe('OrderItemsGridColumnDefinitions', () => {
@@ -18,6 +18,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
       ],
       providers: [
         OrderItemsGridColumnDefinitions,
+        provideTranslocoLocale(),
       ],
     });
   });
