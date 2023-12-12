@@ -152,7 +152,7 @@ describe('ViewOptionsComponent', () => {
     createComponent();
 
     expect(stateService.setGridEdited).toHaveBeenCalledWith(false);
-    expect(toastService.success).toHaveBeenCalledWith('en.mepGridViewsFeature.deleteDialog.viewDeleted');
+    expect(toastService.success).toHaveBeenCalledWith('mepGridViewsFeature.deleteDialog.viewDeleted');
   });
 
   it('should delete view when user click delete view option', () => {

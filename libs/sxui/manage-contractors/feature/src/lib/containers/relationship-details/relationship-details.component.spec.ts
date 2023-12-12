@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
@@ -51,6 +51,7 @@ describe('RelationshipDetailsComponent', () => {
       ],
       providers: [
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 

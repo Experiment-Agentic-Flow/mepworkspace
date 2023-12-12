@@ -356,7 +356,7 @@ describe('AssemblyItemsGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      expect(emits[0]).toContain('en.assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty');
+      expect(emits[0]).toContain('assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty');
     });
   });
 

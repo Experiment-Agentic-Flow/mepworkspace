@@ -85,12 +85,12 @@ describe('ViewSelectorComponent', () => {
 
     const expectedResult = [
       {
-        headerName: 'en.mepGridViewsFeature.viewSelector.systemViews',
+        headerName: 'mepGridViewsFeature.viewSelector.systemViews',
         childItems: [defaultView],
         expanded: true,
       },
       {
-        headerName: 'en.mepGridViewsFeature.viewSelector.myViews',
+        headerName: 'mepGridViewsFeature.viewSelector.myViews',
         childItems: [view2, view1],
         expanded: true,
       },
@@ -141,7 +141,7 @@ describe('ViewSelectorComponent', () => {
 
   it('should toggle view group', () => {
     const viewGroup = {
-      headerName: 'en.mepGridViewsFeature.viewSelector.myViews',
+      headerName: 'mepGridViewsFeature.viewSelector.myViews',
       childItems: [],
       expanded: true,
     };

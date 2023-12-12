@@ -80,6 +80,6 @@ describe('BomSupplierGroupingTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector(
       '#customBomGroupCellTemplate'
     ) as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('en.procurementProjects.projectDetails.bomGrid.grouping.noSupplier');
+    expect(cellTemplate.innerText).toEqual('procurementProjects.projectDetails.bomGrid.grouping.noSupplier');
   }));
 });

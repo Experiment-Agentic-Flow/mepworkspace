@@ -59,10 +59,10 @@ describe('FinalMarkupSection', () => {
       const finalMarkupData = finalMarkupSection.getData(closeOutState, estimate);
 
       expect(finalMarkupData).toEqual(<any>{
-        finalTotalMarkup: { translatedHeader: 'en.estimateExport.finalPricing.finalTotalMarkup' },
-        footerTax: { cellValue: '15%', translatedHeader: 'en.estimateExport.finalPricing.tax (%):' },
-        footerOverhead: { cellValue: '23.57%', translatedHeader: 'en.estimateExport.finalPricing.overhead (%):' },
-        footerMarkup: { cellValue: '58.97%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' }
+        finalTotalMarkup: { translatedHeader: 'estimateExport.finalPricing.finalTotalMarkup' },
+        footerTax: { cellValue: '15%', translatedHeader: 'estimateExport.finalPricing.tax (%):' },
+        footerOverhead: { cellValue: '23.57%', translatedHeader: 'estimateExport.finalPricing.overhead (%):' },
+        footerMarkup: { cellValue: '58.97%', translatedHeader: 'estimateExport.finalPricing.markup (%):' }
       });
     });
   });

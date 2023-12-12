@@ -92,6 +92,6 @@ describe('OrderListGridConfig', () => {
 
     expect(options.searchPanel.visible).toEqual(true);
     expect(options.searchPanel.width).toEqual(265);
-    expect(options.searchPanel.placeholder).toEqual('en.orders.search');
+    expect(options.searchPanel.placeholder).toEqual('orders.search');
   });
 });

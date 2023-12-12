@@ -302,7 +302,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       component.onShowOverlayClicked({ show: true, overlayId: '456' });
     
       expect(component.activeDrawingName).toEqual("active-drawing");
-      expect(component.overlayDrawingName).toEqual('en.sharedAnnotations.drawingCompare.deletedDrawing');
+      expect(component.overlayDrawingName).toEqual('sharedAnnotations.drawingCompare.deletedDrawing');
     });
   })
 

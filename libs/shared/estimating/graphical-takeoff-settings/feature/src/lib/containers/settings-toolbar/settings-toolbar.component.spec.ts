@@ -74,8 +74,8 @@ describe('SettingsToolbarComponent', () => {
     const sections = fixture.nativeElement.querySelectorAll('.nav-submenu');
 
     expect(sections.length).toBe(2);
-    expect(sections[0].innerText).toEqual('en.settings.canvasSettings.userSettings');
-    expect(sections[1].innerText).toEqual('en.settings.canvasSettings.companySettings');
+    expect(sections[0].innerText).toEqual('settings.canvasSettings.userSettings');
+    expect(sections[1].innerText).toEqual('settings.canvasSettings.companySettings');
   });
 
   it('should populate the menu with all the links', () => {
@@ -85,11 +85,11 @@ describe('SettingsToolbarComponent', () => {
     const links = fixture.nativeElement.querySelectorAll('.navigation-link');
 
     expect(links.length).toBe(5);
-    expect(links[0].innerText).toEqual('en.settings.' + 'takeoff');
-    expect(links[1].innerText).toEqual('en.settings.' + 'scales');
-    expect(links[2].innerText).toEqual('en.settings.' + 'takeoff');
-    expect(links[3].innerText).toEqual('en.settings.' + 'scales');
-    expect(links[4].innerText).toEqual('en.settings.' + 'styles');
+    expect(links[0].innerText).toEqual('settings.' + 'takeoff');
+    expect(links[1].innerText).toEqual('settings.' + 'scales');
+    expect(links[2].innerText).toEqual('settings.' + 'takeoff');
+    expect(links[3].innerText).toEqual('settings.' + 'scales');
+    expect(links[4].innerText).toEqual('settings.' + 'styles');
   });
 
   it('the menu should be empty when there is no data', () => {

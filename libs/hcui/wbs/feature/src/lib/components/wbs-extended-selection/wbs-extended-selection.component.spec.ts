@@ -338,7 +338,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('the placeholder for manage work breakdown button should be translated', () => {
-    let expectedPlaceholder = 'en.workBreakdownStructure.workBreakdownSelection.manageWbsExtendedOption';
+    let expectedPlaceholder = 'workBreakdownStructure.workBreakdownSelection.manageWbsExtendedOption';
 
     fixture.detectChanges();
 
@@ -352,7 +352,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('the header name should be translated', () => {
-    const expectedHeader = 'en.workBreakdownStructure.workBreakdownSelection.workBreakdownSection';
+    const expectedHeader = 'workBreakdownStructure.workBreakdownSelection.workBreakdownSection';
 
     fixture.detectChanges();
 
@@ -1558,7 +1558,7 @@ describe('WbsExtendedSelectionComponent', () => {
     fixture.detectChanges();
 
     const manageWbsEmpty = fixture.debugElement.query(By.css('#manageWbsEmpty')).nativeElement;
-    expect(manageWbsEmpty.innerText).toEqual('en.workBreakdownStructure.workBreakdownSelection.addTag');
+    expect(manageWbsEmpty.innerText).toEqual('workBreakdownStructure.workBreakdownSelection.addTag');
   });
 
   it('should display the manageWbsEmpty if isSimpleMode is false and there are active nodes', () => {

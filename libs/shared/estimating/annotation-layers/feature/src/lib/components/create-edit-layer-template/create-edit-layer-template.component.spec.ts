@@ -72,10 +72,10 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       expect(component.industriesDataSource.store().key()).toEqual('key');
       expect(industries).toEqual([
-        { key: 'Electrical', value: 'en.layersFeature.layerTemplates.electrical' },
-        { key: 'Mechanical', value: 'en.layersFeature.layerTemplates.mechanical' },
-        { key: 'HVAC', value: 'en.layersFeature.layerTemplates.hvac' },
-        { key: 'ICT', value: 'en.layersFeature.layerTemplates.ict' },
+        { key: 'Electrical', value: 'layersFeature.layerTemplates.electrical' },
+        { key: 'Mechanical', value: 'layersFeature.layerTemplates.mechanical' },
+        { key: 'HVAC', value: 'layersFeature.layerTemplates.hvac' },
+        { key: 'ICT', value: 'layersFeature.layerTemplates.ict' },
       ]);
     });
 
@@ -280,7 +280,7 @@ describe('CreateEditLayerTemplateComponent', () => {
         },
         layers: [
           { nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
-          { nodeName: 'en.layersFeature.layerTemplates.layer 2', metadata: { styleReferenceId: 'layerStyle2' } },
+          { nodeName: 'layersFeature.layerTemplates.layer 2', metadata: { styleReferenceId: 'layerStyle2' } },
           { nodeName: 'insertName2', metadata: { styleReferenceId: 'layerStyle3' } },
         ],
       });
@@ -328,7 +328,7 @@ describe('CreateEditLayerTemplateComponent', () => {
           { id: 'layerId1', nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
           {
             id: 'layerId2',
-            nodeName: 'en.layersFeature.layerTemplates.layer 2',
+            nodeName: 'layersFeature.layerTemplates.layer 2',
             metadata: { styleReferenceId: 'layerStyle2' },
           },
           { nodeName: 'insertName2', metadata: { styleReferenceId: null } },

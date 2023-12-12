@@ -81,19 +81,19 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.labor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.laborQuantity',
+          caption: 'coreTakeoffFeature.takeoffLabor.laborQuantity',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.totalLabor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.totalLabor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.dataSource).toBeDefined();
@@ -128,14 +128,14 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.labor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
           width: '50%',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.totalLabor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.totalLabor (coreTakeoffFeature.takeoffLabor.hrs)',
           width: '50%',
         })
       );
@@ -155,7 +155,7 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'new caption (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'new caption (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
     });
@@ -185,13 +185,13 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.labor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.laborQuantity',
+          caption: 'coreTakeoffFeature.takeoffLabor.laborQuantity',
         })
       );
     });

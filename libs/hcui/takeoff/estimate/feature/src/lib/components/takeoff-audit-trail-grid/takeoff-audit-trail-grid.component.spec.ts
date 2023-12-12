@@ -620,7 +620,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
 
       expect(disableEditButton).toEqual(true);
-      expect(tooltip).toEqual('en.estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
+      expect(tooltip).toEqual('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
     });
 
     it('should enable the edit button if the selected row is an assembly', async () => {
@@ -638,7 +638,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: true }] });
 
       expect(disableEditButton).toEqual(false);
-      expect(tooltip).toEqual('en.estimateTakeoffFeature.editAssemblyButtonTooltip');
+      expect(tooltip).toEqual('estimateTakeoffFeature.editAssemblyButtonTooltip');
     });
 
     it('should emit the selected rows when editButton is clicked', () => {   
@@ -1416,7 +1416,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual('' + testcase.tooltip);
       });
     });
 
@@ -1754,7 +1754,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 
@@ -2009,7 +2009,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 

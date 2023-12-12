@@ -227,7 +227,7 @@ describe('FinalPricingWorksheet', () => {
           finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate);
 
           expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('Final Pricing');
-          expect(worksheet.name).toEqual('en.estimateExport.finalPricing.finalPricingSheet');
+          expect(worksheet.name).toEqual('estimateExport.finalPricing.finalPricingSheet');
           expect(worksheet).toBeTruthy();
 
           let i = 0;

@@ -157,7 +157,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
         fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Luckins } });
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith('en.favoriteTakeoffFeature.addItem.luckinsError');
+        expect(toastService.error).toHaveBeenCalledWith('favoriteTakeoffFeature.addItem.luckinsError');
       });
 
       it('should hide the takeoff panel after takeoff is finished', () => {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AllEstimateGridConfig } from './all-estimate-grid-config';
 
 describe('AllEstimateGridConfig', () => {
@@ -7,8 +7,15 @@ describe('AllEstimateGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     });
     service = TestBed.inject(AllEstimateGridConfig);
   });

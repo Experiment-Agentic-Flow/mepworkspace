@@ -237,7 +237,7 @@ describe('EstimateExportService', () => {
 
       const result = estimateExportService.downloadEstimateReport(buffer, 'type', 'project name', 'estimate name');
 
-      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledOnceWith(expectedBlob, 'en.estimateExport.finalPricing.estimateExport');
+      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledOnceWith(expectedBlob, 'estimateExport.finalPricing.estimateExport');
     });
 
     it('should combine projectName and estimateName and strip bad characters before saving if improveFinalPricing FF', () => {

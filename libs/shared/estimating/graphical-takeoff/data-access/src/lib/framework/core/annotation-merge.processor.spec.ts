@@ -152,7 +152,7 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test1' }]
       );
 
-      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSelf');
+      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.cannotBeSelf');
     });
 
     it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
@@ -165,7 +165,7 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine }]
       );
 
-      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.mustBeSameType');
+      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.mustBeSameType');
       expect(mergeValid).toEqual(false);
     });
 
@@ -193,7 +193,7 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', takeoffId: '2' }]
       );
 
-      expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBothBeLinked');
+      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.cannotBothBeLinked');
     });
 
     it('should return false if the first group selected doesnt support the merge', () => {

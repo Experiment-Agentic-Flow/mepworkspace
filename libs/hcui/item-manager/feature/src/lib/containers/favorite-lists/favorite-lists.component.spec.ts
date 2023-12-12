@@ -445,8 +445,8 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.companyIndustry = 'Electrical';
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
 
@@ -480,8 +480,8 @@ describe('FavoriteListsComponent', () => {
       fixture.detectChanges();
 
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
       component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
@@ -494,8 +494,8 @@ describe('FavoriteListsComponent', () => {
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
       fixture.detectChanges();
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
       component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
@@ -508,8 +508,8 @@ describe('FavoriteListsComponent', () => {
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
 
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Another');

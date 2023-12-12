@@ -97,15 +97,15 @@ describe('AnnotationStyleInputsComponent', () => {
       createComponent();
 
       expect(component.allPointStyles).toEqual([
-        { label: 'en.stylesFeature.style.circle', pointStyle: CircleStyle.circle, symbolPointId: null },
-        { label: 'en.stylesFeature.style.circleOutline', pointStyle: CircleStyle.circleOutline, symbolPointId: null },
-        { label: 'en.stylesFeature.style.cross', pointStyle: CircleStyle.cross, symbolPointId: null },
-        { label: 'en.stylesFeature.style.diagonalCross', pointStyle: CircleStyle.crossDiagonal, symbolPointId: null },
-        { label: 'en.stylesFeature.style.square', pointStyle: CircleStyle.square, symbolPointId: null },
-        { label: 'en.stylesFeature.style.squareOutline', pointStyle: CircleStyle.squareOutline, symbolPointId: null },
-        { label: 'en.stylesFeature.style.triangle', pointStyle: CircleStyle.triangle, symbolPointId: null },
+        { label: 'stylesFeature.style.circle', pointStyle: CircleStyle.circle, symbolPointId: null },
+        { label: 'stylesFeature.style.circleOutline', pointStyle: CircleStyle.circleOutline, symbolPointId: null },
+        { label: 'stylesFeature.style.cross', pointStyle: CircleStyle.cross, symbolPointId: null },
+        { label: 'stylesFeature.style.diagonalCross', pointStyle: CircleStyle.crossDiagonal, symbolPointId: null },
+        { label: 'stylesFeature.style.square', pointStyle: CircleStyle.square, symbolPointId: null },
+        { label: 'stylesFeature.style.squareOutline', pointStyle: CircleStyle.squareOutline, symbolPointId: null },
+        { label: 'stylesFeature.style.triangle', pointStyle: CircleStyle.triangle, symbolPointId: null },
         {
-          label: 'en.stylesFeature.style.triangleOutline',
+          label: 'stylesFeature.style.triangleOutline',
           pointStyle: CircleStyle.triangleOutline,
           symbolPointId: null,
         },
@@ -233,7 +233,7 @@ describe('AnnotationStyleInputsComponent', () => {
       component.ngOnInit();
 
       expect(component.selectedPointStyle).toEqual({
-        label: 'en.stylesFeature.style.diagonalCross',
+        label: 'stylesFeature.style.diagonalCross',
         pointStyle: CircleStyle.crossDiagonal,
         symbolPointId: null,
       });
@@ -744,21 +744,21 @@ describe('AnnotationStyleInputsComponent', () => {
 
   describe('getWidthLabel$', () => {
     [
-      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.polygon, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.rectangle, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.arrow, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.dimension, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.circle, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.freehandHighlighter, expected: 'en.stylesFeature.style.highlighterWidth' },
-      { groupType: AnnotationGroupType.lineHighlighter, expected: 'en.stylesFeature.style.highlighterWidth' },
-      { groupType: AnnotationGroupType.linkedView, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.note, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.polygon, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.rectangle, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.arrow, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.dimension, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
+      { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidth' },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'stylesFeature.style.strokeWidth' },
     ].forEach((testCase) => {
       it(`getWidthLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
@@ -772,23 +772,23 @@ describe('AnnotationStyleInputsComponent', () => {
 
   describe('getStrokeWidthRequiredMessage$', () => {
     [
-      { groupType: AnnotationGroupType.rectangle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.polygon, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.rectangle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.arrow, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.dimension, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.circle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.rectangle, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.polygon, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.rectangle, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.arrow, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.dimension, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidthRequired' },
       {
         groupType: AnnotationGroupType.freehandHighlighter,
-        expected: 'en.stylesFeature.style.highlighterWidthRequired',
+        expected: 'stylesFeature.style.highlighterWidthRequired',
       },
-      { groupType: AnnotationGroupType.lineHighlighter, expected: 'en.stylesFeature.style.highlighterWidthRequired' },
-      { groupType: AnnotationGroupType.linkedView, expected: 'en.stylesFeature.style.strokeWidthRequired' },
-      { groupType: AnnotationGroupType.note, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidthRequired' },
+      { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthRequired' },
+      { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthRequired' },
     ].forEach((testCase) => {
       it(`getStrokeWidthRequiredMessage$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
@@ -802,21 +802,21 @@ describe('AnnotationStyleInputsComponent', () => {
 
   describe('getStrokeWidthValidationMessage$', () => {
     [
-      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.polygon, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.rectangle, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.arrow, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.dimension, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.circle, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.freehandHighlighter, expected: 'en.stylesFeature.style.highlighterValidation' },
-      { groupType: AnnotationGroupType.lineHighlighter, expected: 'en.stylesFeature.style.highlighterValidation' },
-      { groupType: AnnotationGroupType.linkedView, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.note, expected: 'en.stylesFeature.style.strokeWidthValidation' },
-      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.polygon, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.rectangle, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.arrow, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.dimension, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
+      { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthValidation' },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'stylesFeature.style.strokeWidthValidation' },
     ].forEach((testCase) => {
       it(`getStrokeWidthValidationMessage$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });

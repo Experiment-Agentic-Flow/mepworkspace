@@ -319,7 +319,7 @@ describe('SearchComponent', () => {
       component.addNewBomLines('1', []);
       isAddNewBomLinesSuccess$.next({});
       tick()
-      expect(toastServiceStub.success).toHaveBeenCalledWith(`en.${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
     }));
   });
 
@@ -364,9 +364,9 @@ describe('SearchComponent', () => {
 
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.isTooltipVisible).toBeTruthy()
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipDisabledText)
-        .toEqual(`en.${component.translationScopeSelector}.search.addTooltipDisabledText`)
+        .toEqual(`${component.translationScopeSelector}.search.addTooltipDisabledText`)
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipEnabledText)
-        .toEqual(`en.${component.translationScopeSelector}.search.addTooltipEnabledText`)
+        .toEqual(`${component.translationScopeSelector}.search.addTooltipEnabledText`)
     });
   });
 });

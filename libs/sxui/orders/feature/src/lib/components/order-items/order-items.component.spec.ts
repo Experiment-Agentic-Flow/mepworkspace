@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
@@ -266,6 +266,7 @@ describe('OrderItemsComponent', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderService, useFactory: () => orderServiceStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 
@@ -738,7 +739,7 @@ describe('OrderItemsComponent', () => {
         });
 
         it('should display a delete confirmation dialog', () => {
-          const translationKey = `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.`;
+          const translationKey = `${component.translationBaseSelector}.delete${phaseType}Confirmation.`;
           expect(dialogService.customDialog).toHaveBeenCalledWith({
             title: translationKey + 'title',
             message: translationKey + 'message',
@@ -755,10 +756,10 @@ describe('OrderItemsComponent', () => {
           component.orderLines = mockOrderLine.items;
           deleteButton.itemClicked({});
           expect(dialogService.customDialog).toHaveBeenCalledWith({
-            title: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.title`,
-            message: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.lastItemWarning`,
-            primaryButtonText: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.continue`,
-            secondaryButtonText: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.cancel`,
+            title: `${component.translationBaseSelector}.delete${phaseType}Confirmation.title`,
+            message: `${component.translationBaseSelector}.delete${phaseType}Confirmation.lastItemWarning`,
+            primaryButtonText: `${component.translationBaseSelector}.delete${phaseType}Confirmation.continue`,
+            secondaryButtonText: `${component.translationBaseSelector}.delete${phaseType}Confirmation.cancel`,
             isCloseDisabled: defaultDialogOptions.isCloseDisabled,
             dialogHeight: defaultDialogOptions.dialogHeight,
             dialogMinHeight: defaultDialogOptions.dialogMinHeight,
@@ -1349,7 +1350,7 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should display a delete confirmation dialog', () => {
-      const translationKey = `en.${component.translationBaseSelector}.syncConfirmation.`;
+      const translationKey = `${component.translationBaseSelector}.syncConfirmation.`;
       expect(dialogService.customDialog).toHaveBeenCalledWith({
         title: translationKey + 'title',
         message: translationKey + 'message',
@@ -2014,12 +2015,12 @@ describe('OrderItemsComponent', () => {
         expect(columnOptionSpy.calls.all()[7].args).toEqual([
           'totalPrice',
           'caption',
-          'en.orders.orderItems.submittedPrice',
+          'orders.orderItems.submittedPrice',
         ]);
         expect(columnOptionSpy.calls.all()[8].args).toEqual([
           'quantity',
           'caption',
-          'en.orders.orderItems.submittedQuantity',
+          'orders.orderItems.submittedQuantity',
         ]);
       });
 
@@ -2098,12 +2099,12 @@ describe('OrderItemsComponent', () => {
             expect(columnOptionSpy.calls.all()[7].args).toEqual([
               'totalPrice',
               'caption',
-              'en.orders.orderItems.price',
+              'orders.orderItems.price',
             ]);
             expect(columnOptionSpy.calls.all()[8].args).toEqual([
               'quantity',
               'caption',
-              'en.orders.orderItems.quantity',
+              'orders.orderItems.quantity',
             ]);
           });
 
@@ -2144,9 +2145,9 @@ describe('OrderItemsComponent', () => {
 
   describe('initializeERPStatus', () => {
     [
-      [ProgressStatusEnum.Completed, 'en.orders.orderItems.erpSyncedCompleted'],
-      [ProgressStatusEnum.Failed, 'en.orders.orderItems.erpSyncedFailed'],
-      [ProgressStatusEnum.InProgress, 'en.orders.orderItems.erpSyncedSubmitted'],
+      [ProgressStatusEnum.Completed, 'orders.orderItems.erpSyncedCompleted'],
+      [ProgressStatusEnum.Failed, 'orders.orderItems.erpSyncedFailed'],
+      [ProgressStatusEnum.InProgress, 'orders.orderItems.erpSyncedSubmitted'],
       [ProgressStatusEnum.Pending, ''],
     ].forEach((status) => {
       it(`should handle the status when = ${status}`, () => {

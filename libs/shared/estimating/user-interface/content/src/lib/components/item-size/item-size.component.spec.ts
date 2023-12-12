@@ -88,7 +88,7 @@ describe('ItemSizeComponent', () => {
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
 
-      expect(fieldHeading.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemSize.size');
+      expect(fieldHeading.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemSize.size');
     });
   });
 
@@ -174,7 +174,7 @@ describe('ItemSizeComponent', () => {
         .query(By.css(`[data-test-select='itemSize']`))
         .injector.get(NgSelectComponent);
 
-      expect(selectPlaceholder.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
+      expect(selectPlaceholder.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
     });
 
     it('should fire the onChange event when the selected size is set', () => {
@@ -232,13 +232,13 @@ describe('ItemSizeComponent', () => {
         .nativeElement as HTMLTextAreaElement;
 
       expect(sizeOnePlaceholder.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
+        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
       );
       expect(sizeTwoPlaceholder.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
+        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
       );
       expect(sizeThreePlaceholder.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
+        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
       );
     });
 

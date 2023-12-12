@@ -79,6 +79,6 @@ describe('SummarySupplierGroupingTemplateComponent', () => {
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('#customSupplierGroupCellTemplate') as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('en.summary.grouping.noSupplier');
+    expect(cellTemplate.innerText).toEqual('summary.grouping.noSupplier');
   }));
 });

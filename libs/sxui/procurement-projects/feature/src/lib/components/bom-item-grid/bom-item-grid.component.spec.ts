@@ -17,7 +17,7 @@ import {
   SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -225,6 +225,7 @@ describe('BomGridComponent', () => {
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: BomOrderCalculationService, useFactory: () => bomOrderCalculationServiceStub },
         provideMockActions(() => actions$),
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   }));

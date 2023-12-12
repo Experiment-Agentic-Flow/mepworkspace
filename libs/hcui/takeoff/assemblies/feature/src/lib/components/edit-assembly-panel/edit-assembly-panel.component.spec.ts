@@ -79,7 +79,7 @@ describe('EditAssemblyPanelComponent', () => {
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.assembliesTakeoffFeature.editAssemblyPanel.editAssembly');
+    expect(panel.title).toEqual('assembliesTakeoffFeature.editAssemblyPanel.editAssembly');
   });
 
   describe('onTakeoffCommitted', () => {
@@ -264,10 +264,10 @@ describe('EditAssemblyPanelComponent', () => {
       expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
       expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
       expect(pricingAndLaborComponent.priceColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
       );
       expect(pricingAndLaborComponent.laborColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
     });
   });
@@ -294,10 +294,10 @@ describe('EditAssemblyPanelComponent', () => {
       expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
       expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
       expect(pricingAndLaborComponent.priceColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
       );
       expect(pricingAndLaborComponent.laborColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
     });
   });

@@ -130,9 +130,9 @@ describe('DrawingsListPanelComponent', () => {
       expect(component.drawingSearchText).toEqual('');
       expect(component.filteredDrawings).toEqual(currentDrawings);
       expect(component.statusItems).toEqual({
-        0: 'en.drawingsFeature.newDrawingList.drawingStatus.none',
-        1: 'en.drawingsFeature.newDrawingList.drawingStatus.inProgress',
-        2: 'en.drawingsFeature.newDrawingList.drawingStatus.complete',
+        0: 'drawingsFeature.newDrawingList.drawingStatus.none',
+        1: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
+        2: 'drawingsFeature.newDrawingList.drawingStatus.complete',
       });
     });
 

@@ -74,7 +74,7 @@ describe('LibraryTakeoffPanelComponent', () => {
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('coreTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
   describe('Takeoff Details', () => {

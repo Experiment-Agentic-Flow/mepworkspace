@@ -92,7 +92,7 @@ describe('ProjectsComponent', () => {
       const expectedToolbarItems: MEPToolbarItem[] = [
         {
           ...defaultLinkToolbarItem,
-          text: 'en.liveCountProjects.jobsWithoutProject',
+          text: 'liveCountProjects.jobsWithoutProject',
           id: 'jobsWithoutProjectsLink',
           url: '/jobs',
           location: 'after',

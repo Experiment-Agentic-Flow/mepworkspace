@@ -46,7 +46,7 @@ describe('TakeoffSearchComponent', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('en.coreTakeoffFeature.takeoffSearch.addTakeoffButton');
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('coreTakeoffFeature.takeoffSearch.addTakeoffButton');
     });
   });
 

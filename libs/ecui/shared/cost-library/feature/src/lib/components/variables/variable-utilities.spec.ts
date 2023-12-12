@@ -38,7 +38,7 @@ describe('VariableUtilities', () => {
 
   it('should create defaultName', () => {
     let defaultName = subject.createDefaultName([]);
-    expect(defaultName).toBe("en.costLibrary.variables.defaultNameFormat1");
+    expect(defaultName).toBe("costLibrary.variables.defaultNameFormat1");
 
     let translation = TestBed.inject(TranslocoService);
     spyOn(translation, "translate").and.returnValue(undefined);

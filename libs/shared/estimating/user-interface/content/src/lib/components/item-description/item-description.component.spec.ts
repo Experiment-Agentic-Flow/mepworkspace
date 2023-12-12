@@ -49,7 +49,7 @@ describe('ItemDescriptionComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemDescription']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.itemDescription ');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemDescription.itemDescription ');
   });
 
   it('should display a required asterisk when configured as required', () => {
@@ -136,7 +136,7 @@ describe('ItemDescriptionComponent', () => {
       const descriptionElement = descriptionElementQuery<HTMLInputElement>(fixture);
 
       expect(descriptionElement.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
+        'sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
       );
     });
 
@@ -206,7 +206,7 @@ describe('ItemDescriptionComponent', () => {
       const descriptionElement = descriptionElementQuery<HTMLTextAreaElement>(fixture);
 
       expect(descriptionElement.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
+        'sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
       );
     });
 

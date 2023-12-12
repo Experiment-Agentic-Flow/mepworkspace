@@ -314,7 +314,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           .args[1] as NotifyHandlerOptions;
         options.cannotDeleteMultiDrawingLinkCallback();
 
-        expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
+        expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
       });
     });
   });
@@ -405,7 +405,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViewsPanel).toBe(true);
       expect(component.showDrawingsPanel).toBe(false);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
     });
   });
 
@@ -423,7 +423,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViewsPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
     });
   });
 

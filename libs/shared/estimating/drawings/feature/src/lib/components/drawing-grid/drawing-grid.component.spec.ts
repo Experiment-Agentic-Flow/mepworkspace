@@ -396,7 +396,7 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('drawings$', () => {
-    const scaleId = 'en.drawingsFeature.newDrawingList.noScaleSelected';
+    const scaleId = 'drawingsFeature.newDrawingList.noScaleSelected';
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -1333,7 +1333,7 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(uploadButton).toBeDefined();
-        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
+        expect(uploadButton.text).toBe('drawingsFeature.newDrawingList.uploadDrawing');
       });
 
       it('should show the "upload drawing" button when organize drawings feature is enabled and  connect projects feature is disabled', () => {
@@ -1347,7 +1347,7 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(uploadButton).toBeDefined();
-        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
+        expect(uploadButton.text).toBe('drawingsFeature.newDrawingList.uploadDrawing');
       });
 
       it('should show the "add drawings" button when organize drawings feature and connect projects feature are enabled', () => {
@@ -1361,7 +1361,7 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(addDrawingsButton).toBeDefined();
-        expect(addDrawingsButton.text).toBe('en.drawingsFeature.newDrawingList.addDrawings');
+        expect(addDrawingsButton.text).toBe('drawingsFeature.newDrawingList.addDrawings');
       });
 
       it('should trigger the Add Drawings modal when click button', () => {
@@ -1578,7 +1578,7 @@ describe('DrawingGridComponent', () => {
 
       // asserting after timeout to let the promise reject
       setTimeout(() => {
-        expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+        expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
         component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
           expect(isBusy).toBe(false);
           done();

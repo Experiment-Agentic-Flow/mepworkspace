@@ -105,7 +105,7 @@ describe('BreakglobalComponent', () => {
 
     it('should set currentColumnWidths.initialHours to 1 if language is English', () => {
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
-      component.globalBreakColumnWidths.en.initialHours = 1;
+      component.globalBreakColumnWidths.initialHours = 1;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
       expect(languageSpy).toHaveBeenCalled();

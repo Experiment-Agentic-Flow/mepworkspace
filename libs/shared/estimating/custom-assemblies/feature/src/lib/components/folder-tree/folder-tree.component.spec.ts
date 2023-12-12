@@ -54,7 +54,7 @@ describe('FolderTreeComponent', () => {
         return of(key);
       },
       translate(key) {
-        return 'en.'+ key;
+        return key;
       },
       config: {
         availableLangs: ['en-en'],
@@ -911,9 +911,9 @@ describe('FolderTreeComponent', () => {
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
-        message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
-        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
-        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
+        message: 'assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
+        primaryButtonText: 'assemblies.deleteConfirmButtonText',
+        secondaryButtonText: 'assemblies.deleteCancelButtonText',
       } as MEPDialogOptions);
     });
   });

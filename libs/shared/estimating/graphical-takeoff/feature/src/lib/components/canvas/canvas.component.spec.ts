@@ -356,9 +356,9 @@ describe('CanvasComponent', () => {
       expect(options.showAdderAndElevation).toBe(undefined);
       expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
-      expect(options.perimeterText).toBe('en.canvas.perimeter');
-      expect(options.areaText).toBe('en.canvas.area');
-      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('canvas.perimeter');
+      expect(options.areaText).toBe('canvas.area');
+      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
       expect(options.subJobId).toBe('test-sub-job-id');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('test-user-name');
@@ -384,9 +384,9 @@ describe('CanvasComponent', () => {
       expect(options.showAdderAndElevation).toBe(undefined);
       expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
-      expect(options.perimeterText).toBe('en.canvas.perimeter');
-      expect(options.areaText).toBe('en.canvas.area');
-      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('canvas.perimeter');
+      expect(options.areaText).toBe('canvas.area');
+      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
       expect(options.subJobId).toBe('');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('');

@@ -173,7 +173,7 @@ describe('OrderListGridComponent', () => {
 
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
+      expect(mepGrid.gridOptions.noDataText).toEqual('orders.orderListGrid.noData');
     });
 
     it('should exclude projectName column from grid when it is configured not to show it', () => {

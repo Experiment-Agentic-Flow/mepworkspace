@@ -114,7 +114,7 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.successInsert');
+        expect(toastService.success).toHaveBeenCalledWith('estimateTakeoffFeature.insertItem.successInsert');
       });
     });
 
@@ -174,7 +174,7 @@ describe('TakeoffOrchestratorEffects', () => {
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
         expect(toastService.success).toHaveBeenCalledWith(
-          'en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
+          'estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
         );
 
         expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);

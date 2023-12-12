@@ -929,7 +929,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
-      expect(toastSpy).toHaveBeenCalledWith('en.drawings.editDrawingScalenew scale');
+      expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
     });
   });
 
@@ -1604,7 +1604,7 @@ describe('DrawingsEffects', () => {
         hot('a', { a: new DeleteDrawingOverlaySuccess('drawing-overlay-id') })
       );
 
-      expect(toastServiceStub.success).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlaySuccess');
+      expect(toastServiceStub.success).toHaveBeenCalledWith('drawings.deleteDrawingOverlaySuccess');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
 
@@ -1619,7 +1619,7 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', { a: new DeleteDrawingOverlayError('error') }));
 
-      expect(toastServiceStub.error).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlayError');
+      expect(toastServiceStub.error).toHaveBeenCalledWith('drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
   });

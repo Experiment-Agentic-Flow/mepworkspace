@@ -565,8 +565,8 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
-      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
@@ -585,8 +585,8 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
-      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -726,8 +726,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
@@ -743,8 +743,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
@@ -801,7 +801,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
@@ -820,7 +820,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -960,7 +960,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
@@ -976,8 +976,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
@@ -1034,7 +1034,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should call saveAnnotationGroups() and dispatch mergeSaveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', () => {
@@ -1053,8 +1053,8 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.success');
-      expect(toastService.success).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
+      expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.success');
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
@@ -1194,7 +1194,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', () => {
@@ -1210,8 +1210,8 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.split.failure');
-      expect(toastService.error).not.toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.merge.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
+      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
@@ -1328,7 +1328,7 @@ describe('AnnotationEffects', () => {
       actionsSubject.next(AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup));
 
       tick(8000);
-      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedToSaveAnnotations');
+      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToSaveAnnotations');
       expect(emittedAction).toEqual(AnnotationsActions.saveNonTakeoffAnnotationsError());
     }));
   });
@@ -2116,7 +2116,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByTakeoffIdError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
+      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
     });
   });
 
@@ -2166,7 +2166,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.setAnnotationsVisibilityByGroupIdsError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
+      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
     });
   });
 
@@ -2201,7 +2201,7 @@ describe('AnnotationEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith(<any>[5, 6, 7, 8]);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(toastService.error).toHaveBeenCalledWith(
-        'en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
+        'sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
       );
     });
   });
@@ -2239,7 +2239,7 @@ describe('AnnotationEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith('a', 'b', 1, 2, null, 0);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(toastService.error).toHaveBeenCalledWith(
-        'en.sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
+        'sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed'
       );
     });
   });

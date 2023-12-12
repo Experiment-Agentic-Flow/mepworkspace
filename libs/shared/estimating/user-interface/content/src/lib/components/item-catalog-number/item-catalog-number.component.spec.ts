@@ -38,7 +38,7 @@ describe('ItemCatalogNumberComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemCatalogNumber']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemCatalogNumber.catalogNumber');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemCatalogNumber.catalogNumber');
   });
 
   it('should display the inputted catalog number', () => {
@@ -71,7 +71,7 @@ describe('ItemCatalogNumberComponent', () => {
     const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemCatalogNumber']`))
       .nativeElement as HTMLTextAreaElement;
 
-    expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemCatalogNumber.placeholder');
+    expect(inputElement.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemCatalogNumber.placeholder');
   });
 
   it('should ONLY display the catalog number as a label when isEditable is false', () => {

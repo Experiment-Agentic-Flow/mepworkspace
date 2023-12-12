@@ -221,7 +221,7 @@ describe('EditAssemblyMemberComponent', () => {
     const spy = spyOn(component.fieldChanged,'emit');
     component.onFormulaDefinitionChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(2);
-    expect(component.warningMessage).toBe("en.costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
+    expect(component.warningMessage).toBe("costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
 
     changes.id = "2";
     component.onFormulaDefinitionChanged(changes, "1");

@@ -79,48 +79,48 @@ describe('LabourSection', () => {
       const labourData = labourSection.getData(closeOutState, estimate);
 
       expect(labourData).toEqual(<any>{
-        directLabour: { translatedHeader: 'en.estimateExport.finalPricing.directLabour' },
+        directLabour: { translatedHeader: 'estimateExport.finalPricing.directLabour' },
         laborPricing_subtotal: {
           cellValue: '15.00',
-          translatedHeader: 'en.estimateExport.finalPricing.labourSubTotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.labourSubTotal ($):',
         },
         laborPricing_tax: {
           cellValue: '20.01%',
-          translatedHeader: 'en.estimateExport.finalPricing.tax (%):',
+          translatedHeader: 'estimateExport.finalPricing.tax (%):',
           removableRowForRegion: ['UK'],
         },
         laborPricing_overhead: {
           cellValue: '23.79%',
-          translatedHeader: 'en.estimateExport.finalPricing.overhead (%):',
+          translatedHeader: 'estimateExport.finalPricing.overhead (%):',
           removableRowForRegion: ['UK'],
         },
-        laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' },
-        laborPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
+        laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'estimateExport.finalPricing.markup (%):' },
+        laborPricing_total: { cellValue: '20.15', translatedHeader: 'estimateExport.finalPricing.total ($):' },
         averageCrewRate: {
           cellValue: '37.45',
-          translatedHeader: 'en.estimateExport.finalPricing.averageCrewRate ($):',
+          translatedHeader: 'estimateExport.finalPricing.averageCrewRate ($):',
           childRows: [],
         },
         directLabourSubTotal: {
           cellValue: '1,427.15',
-          translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.directLabourSubTotal ($):',
         },
         indirectLabour: {
-          translatedHeader: 'en.estimateExport.finalPricing.indirectLabour',
+          translatedHeader: 'estimateExport.finalPricing.indirectLabour',
           childRows: [
             {
-              translatedHeader: 'foreman (10 en.estimateExport.finalPricing.hrs @ 35.25)',
+              translatedHeader: 'foreman (10 estimateExport.finalPricing.hrs @ 35.25)',
               cellValue: '352.50',
             },
             {
-              translatedHeader: 'Project Manager (5 en.estimateExport.finalPricing.hrs @ 49.56)',
+              translatedHeader: 'Project Manager (5 estimateExport.finalPricing.hrs @ 49.56)',
               cellValue: '247.80',
             },
           ],
         },
         indirectLabourSubTotal: {
           cellValue: '600.30',
-          translatedHeader: 'en.estimateExport.finalPricing.indirectLabourSubTotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.indirectLabourSubTotal ($):',
         }
       });
     });
@@ -187,51 +187,51 @@ describe('LabourSection', () => {
       expect(spy.calls.argsFor(0)).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Journeyman', crewItemQuantity: 1 } ]);
       expect(spy.calls.argsFor(1)).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Apprentice', crewItemQuantity: 1 } ]);
       expect(labourData).toEqual(<any>{
-        directLabour: { translatedHeader: 'en.estimateExport.finalPricing.directLabour' },
+        directLabour: { translatedHeader: 'estimateExport.finalPricing.directLabour' },
         laborPricing_subtotal: {
           cellValue: '15.00',
-          translatedHeader: 'en.estimateExport.finalPricing.labourSubTotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.labourSubTotal ($):',
         },
         laborPricing_tax: {
           cellValue: '20.01%',
-          translatedHeader: 'en.estimateExport.finalPricing.tax (%):',
+          translatedHeader: 'estimateExport.finalPricing.tax (%):',
           removableRowForRegion: ['UK'],
         },
         laborPricing_overhead: {
           cellValue: '23.79%',
-          translatedHeader: 'en.estimateExport.finalPricing.overhead (%):',
+          translatedHeader: 'estimateExport.finalPricing.overhead (%):',
           removableRowForRegion: ['UK'],
         },
-        laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' },
-        laborPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
+        laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'estimateExport.finalPricing.markup (%):' },
+        laborPricing_total: { cellValue: '20.15', translatedHeader: 'estimateExport.finalPricing.total ($):' },
         averageCrewRate: {
           cellValue: '37.45',
-          translatedHeader: 'en.estimateExport.finalPricing.calculatedCrewRate ($):',
+          translatedHeader: 'estimateExport.finalPricing.calculatedCrewRate ($):',
           childRows: [
-            { cellValue: '100.00', translatedHeader: 'en.estimateExport.finalPricing.quantityEqualsCrewItemQuantity' },
-            { cellValue: '200.00', translatedHeader: 'en.estimateExport.finalPricing.quantityEqualsCrewItemQuantity' },
+            { cellValue: '100.00', translatedHeader: 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity' },
+            { cellValue: '200.00', translatedHeader: 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity' },
           ]
         },
         directLabourSubTotal: {
           cellValue: '1,427.15',
-          translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.directLabourSubTotal ($):',
         },
         indirectLabour: {
-          translatedHeader: 'en.estimateExport.finalPricing.indirectLabour',
+          translatedHeader: 'estimateExport.finalPricing.indirectLabour',
           childRows: [
             {
-              translatedHeader: 'foreman (10 en.estimateExport.finalPricing.hrs @ 35.25)',
+              translatedHeader: 'foreman (10 estimateExport.finalPricing.hrs @ 35.25)',
               cellValue: '352.50',
             },
             {
-              translatedHeader: 'Project Manager (5 en.estimateExport.finalPricing.hrs @ 49.56)',
+              translatedHeader: 'Project Manager (5 estimateExport.finalPricing.hrs @ 49.56)',
               cellValue: '247.80',
             },
           ],
         },
         indirectLabourSubTotal: {
           cellValue: '600.30',
-          translatedHeader: 'en.estimateExport.finalPricing.indirectLabourSubTotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.indirectLabourSubTotal ($):',
         }
       });
     });

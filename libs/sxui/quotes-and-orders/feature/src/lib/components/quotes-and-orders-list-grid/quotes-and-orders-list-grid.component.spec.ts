@@ -209,13 +209,13 @@ describe('QuotesAndOrdersListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
       expect(component.gridOptions.headerFilter.texts.ok).toEqual(
-        `${'en.quotesAndOrders.quotesAndOrdersListGrid.apply'}`
+        `${'quotesAndOrders.quotesAndOrdersListGrid.apply'}`
       );
     });
 
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual(`${'en.quotesAndOrders.quotesAndOrdersListGrid.noData'}`);
+      expect(mepGrid.gridOptions.noDataText).toEqual(`${'quotesAndOrders.quotesAndOrdersListGrid.noData'}`);
     });
 
     it('should update the countOrders text with the number of items in the grid', () => {

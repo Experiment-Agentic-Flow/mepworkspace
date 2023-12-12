@@ -324,8 +324,8 @@ describe('LaborComponent', () => {
     });
 
     [
-      { directStarted: true, expected: 'en.closeout.laborTab.review' },
-      { directStarted: false, expected: 'en.start' },
+      { directStarted: true, expected: 'closeout.laborTab.review' },
+      { directStarted: false, expected: 'start' },
     ].forEach((testCase: any) => {
       it('should have Start/Review key on Direct Labor section ', () => {
         const fixture = TestBed.createComponent(LaborComponent);
@@ -342,8 +342,8 @@ describe('LaborComponent', () => {
     });
 
     [
-      { breakdownStarted: true, expected: 'en.closeout.laborTab.review' },
-      { breakdownStarted: false, expected: 'en.start' },
+      { breakdownStarted: true, expected: 'closeout.laborTab.review' },
+      { breakdownStarted: false, expected: 'start' },
     ].forEach((testCase: any) => {
       it('should have Start/Review key on Breakdown Factoring section ', () => {
         const fixture = TestBed.createComponent(LaborComponent);
@@ -360,8 +360,8 @@ describe('LaborComponent', () => {
     });
 
     [
-      { indirectStarted: true, expected: 'en.closeout.laborTab.review' },
-      { indirectStarted: false, expected: 'en.start' },
+      { indirectStarted: true, expected: 'closeout.laborTab.review' },
+      { indirectStarted: false, expected: 'start' },
     ].forEach((testCase: any) => {
       it('should have Start/Review key on Indirect Labor section ', () => {
         const fixture = TestBed.createComponent(LaborComponent);

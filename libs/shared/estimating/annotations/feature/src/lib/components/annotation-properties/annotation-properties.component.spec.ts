@@ -281,25 +281,25 @@ describe('AnnotationPropertiesComponent', () => {
 
   describe('getLineLabel$', () => {
     [
-      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.polygon, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.rectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.arrow, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.dimension, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.circle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.note, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.polygon, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.rectangle, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.arrow, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.dimension, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.circle, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.linkedView, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.note, expected: 'sharedAnnotations.sidebar.line-label' },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
 
       {
         groupType: AnnotationGroupType.freehandHighlighter,
-        expected: 'en.sharedAnnotations.sidebar.highlighter-label',
+        expected: 'sharedAnnotations.sidebar.highlighter-label',
       },
-      { groupType: AnnotationGroupType.lineHighlighter, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
+      { groupType: AnnotationGroupType.lineHighlighter, expected: 'sharedAnnotations.sidebar.highlighter-label' },
     ].forEach((testCase) => {
       it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });

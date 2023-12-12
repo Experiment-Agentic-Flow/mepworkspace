@@ -38,7 +38,7 @@ describe('ItemManufacturerComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemManufacturer']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemManufacturer.itemManufacturer');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemManufacturer.itemManufacturer');
   });
 
   it('should display the inputted item manufacturer', () => {
@@ -71,7 +71,7 @@ describe('ItemManufacturerComponent', () => {
     const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemManufacturer']`))
       .nativeElement as HTMLTextAreaElement;
 
-    expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemManufacturer.placeholder');
+    expect(inputElement.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemManufacturer.placeholder');
   });
 
   it('should ONLY display the manufacturer as a label when isEditable is false', () => {

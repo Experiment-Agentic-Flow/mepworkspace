@@ -73,7 +73,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const errors = component.validate(<any>{touched: true})      
       const errorsAsString = JSON.stringify(errors);
       
-      expect(errorsAsString).toEqual('{"validationMessage1":"en.hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
+      expect(errorsAsString).toEqual('{"validationMessage1":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
 
     it('should invalidate the control if validate is called after a value change and dimension1 is greater than the max value', () => {
@@ -85,7 +85,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const errors = component.validate(<any>{touched: true})      
       const errorsAsString = JSON.stringify(errors);
       
-      expect(errorsAsString).toEqual('{"validationMessage1":"en.hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
+      expect(errorsAsString).toEqual('{"validationMessage1":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
 
     it('should invalidate the control if validate is called after a value change and dimension2 is less than the min value', () => {
@@ -97,7 +97,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const errors = component.validate(<any>{touched: true})      
       const errorsAsString = JSON.stringify(errors);
       
-      expect(errorsAsString).toEqual('{"validationMessage2":"en.hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
+      expect(errorsAsString).toEqual('{"validationMessage2":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
 
     it('should invalidate the control if validate is called after a value change and dimension2 is greater than the max value', () => {
@@ -109,7 +109,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const errors = component.validate(<any>{touched: true})      
       const errorsAsString = JSON.stringify(errors);
       
-      expect(errorsAsString).toEqual('{"validationMessage2":"en.hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
+      expect(errorsAsString).toEqual('{"validationMessage2":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
   });
 

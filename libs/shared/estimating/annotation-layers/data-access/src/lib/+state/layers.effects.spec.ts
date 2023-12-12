@@ -554,7 +554,7 @@ describe('LayersEffects', () => {
       actionsSubject.next(LayersActions.loadLayerNodes());
 
       tick(5000);
-      expect(toastService.error).toHaveBeenCalledWith('en.layersDataAccess.loadLayersFailed');
+      expect(toastService.error).toHaveBeenCalledWith('layersDataAccess.loadLayersFailed');
       expect(emittedAction).toEqual(LayersActions.loadLayerNodesFailure({ error: 'failed load layers' }));
     }));
 
