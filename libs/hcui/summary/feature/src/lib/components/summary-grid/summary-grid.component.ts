@@ -365,7 +365,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private onContentReady = (event) => {
     this.addNoDataText(event);
     const dataSources = this.gridOptions.dataSource as DataSource;
-    this.emptyGridStatus.emit(dataSources.items().length === 0);
+    this.emptyGridStatus.emit(dataSources?.items().length === 0);
   };
 
   private onEditorPreparing = (event) => {

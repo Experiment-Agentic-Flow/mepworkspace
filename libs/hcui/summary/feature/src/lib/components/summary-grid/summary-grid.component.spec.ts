@@ -34,6 +34,7 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
+import DataSource from 'devextreme/data/data_source';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -276,6 +277,61 @@ describe('SummaryGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
     });
+
+    it('should emit an emptyGridStatus event with a false value when the content is ready and the grid is not empty', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 10;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const emptyGridStatusSpy = spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.dataSource = new DataSource(['item 1', 'item 2']);
+      mepGrid.gridOptions.dataSource.items = () => ['item 1', 'item 2'];
+      console.log(mepGrid.gridOptions.dataSource.items());
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      tick(100);
+
+      expect(emptyGridStatusSpy).toHaveBeenCalledWith(false);
+    }));
+
+    it('should emit an emptyGridStatus event with a true value when the content is ready and the grid is empty', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 10;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const emptyGridStatusSpy = spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.dataSource = new DataSource([]);
+      mepGrid.gridOptions.dataSource.items = () => [];
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      tick(100);
+
+      expect(emptyGridStatusSpy).toHaveBeenCalledWith(true);
+    }));
   });
 
   describe('Notify Empty Value Change', () => {
@@ -1539,6 +1595,26 @@ describe('SummaryGridComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('translated-partial-success-message');
     });
+
+    it('should emit a gridSelectionChanged event with a true value when there is a selection change in the grid and the number of selected rows is > 0', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: ['1', '2'] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(true);
+    });
+  
+    it('should emit a gridSelectionChanged event with a false value when there is a selection change in the grid and the number of selected rows is === 0', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('Get Supplier Prices', () => {
@@ -1657,6 +1733,22 @@ describe('SummaryGridComponent', () => {
         expect(isGetPriceButtonHidden).toEqual(testCase.expected);
       })
     );
+
+    it('should emit a gridSelectionChanged event with a true value when there is a selection change in the grid and the number of selected rows is > 0', () => {
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: ['1', '2'] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(true);
+    });
+  
+    it('should emit a gridSelectionChanged event with a false value when there is a selection change in the grid and the number of selected rows is === 0', () => {
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(false);
+    });
 
     it('should get grid columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
