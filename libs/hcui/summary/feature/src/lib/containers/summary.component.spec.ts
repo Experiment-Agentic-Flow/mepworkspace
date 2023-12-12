@@ -12,14 +12,13 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import test from 'node:test';
 
 describe('SummaryComponent', () => {
-  let stateServiceStub = MockService(StateService, {
+  const stateServiceStub = MockService(StateService, {
     selectedEstimate$: EMPTY,
   });
 
-  let licenseFacadeStub = MockService(LicenseFacade, {
+  const licenseFacadeStub = MockService(LicenseFacade, {
     featureProcurement$: EMPTY,
     featureDevTopazDiscoveryNAMech$: EMPTY,
   });

@@ -42,31 +42,11 @@ export class SummaryComponent implements CanComponentDeactivate {
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus]) => {
-        var selectedEstimateIndustry = selectedEstimate.industry;
-        var selectedEstimateRegion = selectedEstimate.region;
-        if (
-          selectedEstimateRegion === Discriminator.US &&
-          selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
-          cxProcurementStatus === true
-        ) {
-          this.sendBomHidden$.next(false);
-        } else {
-          this.sendBomHidden$.next(true);
-        }
+        const selectedEstimateIndustry = selectedEstimate.industry;
+        const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
-        if (
-          ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
-            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-              (devTopazDiscoveryNAMechStatus === true &&
-                selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
-          (selectedEstimateRegion === Discriminator.UK &&
-            (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-              selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
-        ) {
-          this.updatePricesHidden$.next(false);
-        } else {
-          this.updatePricesHidden$.next(true);
-        }
+        this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
+        this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion, devTopazDiscoveryNAMechStatus);
       });
   }
 
@@ -100,6 +80,34 @@ export class SummaryComponent implements CanComponentDeactivate {
       navigateAway$.next(dialogResult);
     });
     return navigateAway$;
+  }
+
+  private setSendBomButtonState(selectedEstimateIndustry: DiscriminatorIndustry, selectedEstimateRegion: Discriminator, cxProcurementStatus: boolean) {
+    if (
+      selectedEstimateRegion === Discriminator.US &&
+      selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
+      cxProcurementStatus === true
+    ) {
+      this.sendBomHidden$.next(false);
+    } else {
+      this.sendBomHidden$.next(true);
+    }
+  }
+
+  private setUpdatePricesButtonState(selectedEstimateIndustry: DiscriminatorIndustry, selectedEstimateRegion: Discriminator, devTopazDiscoveryNAMechStatus: boolean, ) {
+    if (
+      ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
+        (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
+          (devTopazDiscoveryNAMechStatus === true &&
+            selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
+      (selectedEstimateRegion === Discriminator.UK &&
+        (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
+          selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
+    ) {
+      this.updatePricesHidden$.next(false);
+    } else {
+      this.updatePricesHidden$.next(true);
+    }
   }
 
   private setupToolbarItems() {
