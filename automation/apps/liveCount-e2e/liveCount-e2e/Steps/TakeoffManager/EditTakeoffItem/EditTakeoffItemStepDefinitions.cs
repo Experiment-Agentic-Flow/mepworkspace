@@ -10,26 +10,22 @@ using System;
 using TechTalk.SpecFlow;
 using Xunit;
 
-namespace liveCount_e2e.Steps.QuantityTakeoff.EditTakeoffItem
+namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
 {
   [Binding]
   public class EditTakeoffItemStepDefinitions
   {
     private static Guid id = Guid.NewGuid();
-    private string TakeoffItemDescription = "VicoNext " + id;
-    private ActionsHelper _actionsHelper;
-    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private Spinners _spinners;
     private TakeoffItemDto _takeoffItemDataProvided;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private WebDriverManager _webDriverManager;
+    private string TakeoffItemDescription = "VicoNext " + id;
 
-    public EditTakeoffItemStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners)
+    public EditTakeoffItemStepDefinitions(WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners)
     {
-      _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
       _takeoffManagerTablePage = takeoffManagerTablePage;
-      _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _spinners = spinners;
     }
@@ -47,21 +43,6 @@ namespace liveCount_e2e.Steps.QuantityTakeoff.EditTakeoffItem
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       decimal actualQuantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(Quantity.width.ToString(), 0);
       Assert.Equal(decimal.Parse("1"), actualQuantityGridCellValue);
-    }
-
-    [Then(@"the estimator shouldn't be able to change the Item Type in the New Takeoff Item side panel")]
-    public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheNewTakeoffItemSidePanel()
-    {
-      try
-      {
-        _addTakeoffItemSidePanelPage.ClickItemTypeComboBox();
-        Assert.False(_addTakeoffItemSidePanelPage.IsItemTypeListBoxDisplayed());
-      }
-      catch (Exception ex)
-      {
-        Console.WriteLine($"An error occured: " + ex.Message);
-      }
-      _addTakeoffItemSidePanelPage.ClickCancelButton();
     }
 
     [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]

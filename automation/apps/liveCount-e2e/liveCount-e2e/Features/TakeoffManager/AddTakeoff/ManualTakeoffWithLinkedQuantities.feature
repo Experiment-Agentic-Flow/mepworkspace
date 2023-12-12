@@ -1,4 +1,4 @@
-Feature: AddTakeoffItemWithQuantitiesLinkedToAnnotations
+Feature: ManualTakeoffWithLinkedQuantities
 
 As an estimator, I want to add new Takeoff Items so that I can link the Takeoff Quantities from these items to annotations on my drawing.
 
