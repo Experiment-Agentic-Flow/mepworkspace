@@ -7,6 +7,7 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 import { Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
+
 @Injectable()
 export class DimensionsGridColumnDefinition {
 
