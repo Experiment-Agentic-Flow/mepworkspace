@@ -46,6 +46,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _isMetric = scenarioContext.IsMetric();
     }
 
+    [When(@"the estimator opens the Add Takeoff Item side panel, enters the Item Description, selects Window from the Item Type dropdown, and links the Count quantity to an annotation")]
     [Given(@"opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and linked the Count quantity to an annotation")]
     public void GivenOpenedTheAddTakeoffItemSidePanelEnteredTheItemDescriptionSelectedWindowFromTheItemTypeDropdownAndLinkedTheCountQuantityToAnAnnotation()
     {

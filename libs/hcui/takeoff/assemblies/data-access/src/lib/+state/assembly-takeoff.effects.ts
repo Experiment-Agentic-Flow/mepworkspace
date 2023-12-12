@@ -63,7 +63,11 @@ export class AssemblyTakeoffEffects {
           .getContentDetails(action.itemId)
           .pipe(
             map((itemContent) => {
-              return AssemblyItemAction.assemblyItemDetailsLoaded({ item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent) });
+              return AssemblyItemAction.assemblyItemDetailsLoaded(
+                { 
+                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent), 
+                  inEditMode: action.inEditMode 
+                });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));
