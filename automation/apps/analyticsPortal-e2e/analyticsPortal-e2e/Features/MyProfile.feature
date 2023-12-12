@@ -1,24 +1,24 @@
 Feature: MyProfile Modal
-  Open the MyProfile modal and validate the user information displayed
-  Testing switching customers for parent company users - using Choose Company and MyProfile modals
-  Verify the operation of controls for all User roles
+  Open the MyProfile modal and Choose Company modals and validate the user information displayed
+  Tests for switching to view different customer reports - feature is available to Internal users and parent company users with affiliate companies
 
 
 @MyProfile
-Scenario: Display Choose Customer information for each User role
+Scenario: Display Choose Customer modal for each User role
  Given the user '<UserRole>' has logged in
  When User opens the Choose Customer modal
  Then Profile information for this User is displayed
 
      Examples:
-	 | UserRole           | 
+	 | UserRole           |
 	 | Manufacturer       |
-   | ManufacturerBasic  |
-   | InternalUser       |
+	 | ManufacturerBasic  |
+	 | InternalUser       |
+	 | Contractor         |
 
 
 @MyProfile
-Scenario: Display MyProfile information for each User role
+Scenario: Display MyProfile modal for each User role
  Given the user '<UserRole>' has logged in
  When User opens the My Profile modal
  Then Profile information for this User is displayed  
@@ -28,6 +28,7 @@ Scenario: Display MyProfile information for each User role
 	 | Manufacturer       |
    | ManufacturerBasic  |
    | InternalUser       |
+   | Contractor         |
 
 
 @MyProfile
@@ -71,7 +72,8 @@ Scenario: Open My Profile and switch to affiliate customer
 @MyProfile
  Scenario: Switch Companies for Internal user - Select a Contractor company
   Given the user '<UserRole>' has logged in
-  When User visits Reports page and opens the Choose Customer modal
+  When User visits Reports page and opens the My Profile modal
+  And User opens the Choose Customer modal
   And User changes Report Type and selects Contractor Company, Affiliate
   Then Reports page displays reports for the selected company
 
@@ -91,27 +93,25 @@ Scenario: Open My Profile and switch to affiliate customer
 	 | UserRole        | 
  	 | InternalUser    |
 
-@Ignore
+
 @MyProfile
  Scenario: Switch Companies for Internal user - Check cancel/no change operation
   Given the user '<UserRole>' has logged in
-  When User opens the MyProfile modal
-  And User clicks Choose Customer button and selects Manufacturer report type
-  And User selects a Manufacturer company and Affiliate
-  And User tests X to clear setting in Company field
-  And User tests Cancel button
+  When User visits Reports page and opens the Choose Customer modal
+  And User selects Manufacturer Report Type and selects Company and Affiliate
+  And User tests clear text and Cancel buttons
   Then Verify no change to Report settings on Choose a Company tab
 
     Examples:
 	 | UserRole        | 
  	 | InternalUser    |
 
-@Ignore
+
 @MyProfile
- Scenario: Edit MyProfile for each User role
+ Scenario: Edit MyProfile and Save Changes
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
-  And Update the user-editable fields and Save
+  And Update the user editable fields and Save
   Then Updated information is displayed in MyProfile
   
      Examples:
@@ -121,16 +121,13 @@ Scenario: Open My Profile and switch to affiliate customer
    | InternalUser       | 
 
 
-@Ignore
 @MyProfile
  Scenario: Edit MyProfile - Check Cancel/no change operation
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
-  And User makes changes and clicks Cancel/Close buttons
+  And User makes changes and clicks Cancel and Close buttons
   Then Verify no change to user-editable fields in MyProfile
 
     Examples:
 	 | UserRole           | 
 	 | Manufacturer       |
-   | ManufacturerBasic  |
-   | InternalUser       |

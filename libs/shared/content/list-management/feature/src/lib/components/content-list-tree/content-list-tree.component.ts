@@ -36,6 +36,7 @@ export class ContentListTreeComponent implements OnChanges {
   expandedRowKeys: string[] = [];
   isSpinnerVisible$: Observable<boolean>;
   private lists: ContentList[];
+  private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
   constructor(
     private toastService: MepToastService,
@@ -139,6 +140,12 @@ export class ContentListTreeComponent implements OnChanges {
     }
 
     this.moveList(sourceList.id, destinationListId);
+  }
+
+  setCellDescription(cell: { data: ContentList; text: string }) {
+    return cell.data.description === this.trimbleRecommendationsListDescription
+      ? this.translocoService.translate(`${featureScopeName}.contentListsTree.trimbleRecommendations`)
+      : cell.text;
   }
 
   private setupToolbarItems() {
