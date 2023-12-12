@@ -6,7 +6,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
-namespace liveCount_e2e.Steps.QuantityTakeoff.CancelTakeoff
+namespace liveCount_e2e.Steps.TakeoffManager.CancelTakeoff
 {
   [Binding]
   public class CancelTakeoffStepDefinitions
