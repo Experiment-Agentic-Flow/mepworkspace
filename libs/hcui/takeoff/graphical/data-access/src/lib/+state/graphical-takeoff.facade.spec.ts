@@ -6,6 +6,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffFacade } from './graphical-takeoff.facade';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 let actions$: ReplaySubject<any>;
 
@@ -120,5 +121,25 @@ describe('ItemManagerFacade', () => {
     subject.initializeStateForCreateLineItemsAnnotation();
 
     expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
+  });
+
+  describe('startDrawingTakeoffInSplitWindow', () => {
+    it('should dispatch an action to start drawing takeoff in split window', () => {
+      const takeoffTool = <CanvasCommand>{ id: 'test-id' };
+      const estimateLineItemId = 'test-id';
+
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      subject.startDrawingTakeoffInSplitWindow(takeoffTool, estimateLineItemId);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.startDrawingTakeoffInSplitWindow({
+          takeoffTool: takeoffTool,
+          estimateLineItemId: estimateLineItemId,
+        })
+      );
+    });
   });
 });
