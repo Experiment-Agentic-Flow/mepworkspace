@@ -97,6 +97,12 @@ describe('AnnotationStyleInputsComponent', () => {
       createComponent();
 
       expect(component.allPointStyles).toEqual([
+        // Previously, because of the 'en' prefix the stylesFeature styles were first in the list
+        ...mockSymbolPoints.map((sb) => ({
+          label: sb.name,
+          pointStyle: CircleStyle.symbolPoint,
+          symbolPointId: sb.id,
+        })),
         { label: 'stylesFeature.style.circle', pointStyle: CircleStyle.circle, symbolPointId: null },
         { label: 'stylesFeature.style.circleOutline', pointStyle: CircleStyle.circleOutline, symbolPointId: null },
         { label: 'stylesFeature.style.cross', pointStyle: CircleStyle.cross, symbolPointId: null },
@@ -109,11 +115,6 @@ describe('AnnotationStyleInputsComponent', () => {
           pointStyle: CircleStyle.triangleOutline,
           symbolPointId: null,
         },
-        ...mockSymbolPoints.map((sb) => ({
-          label: sb.name,
-          pointStyle: CircleStyle.symbolPoint,
-          symbolPointId: sb.id,
-        })),
       ]);
     });
   });
