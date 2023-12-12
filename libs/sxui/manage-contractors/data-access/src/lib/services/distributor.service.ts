@@ -23,11 +23,11 @@ export class DistributorService {
     return this.httpClient.get<Paginated<DistributorResponse>>(url);
   }
 
-  getPriceColumns(pageNumber = 1, pageSize = 100): Observable<Paginated<Price>> {
+  getPriceColumns(pageNumber = 1, pageSize = 100): Observable<Paginated<string>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.distributorURI}/${defaultVersion}/PriceFiles/PriceColumns?${searchParams.toString()}`;
+    const url = `${this.config.distributorURI}/${defaultVersion}/pricefiles/pricecolumns?${searchParams.toString()}`;
     return this.httpClient.get<Paginated<string>>(url);
   }
 }
