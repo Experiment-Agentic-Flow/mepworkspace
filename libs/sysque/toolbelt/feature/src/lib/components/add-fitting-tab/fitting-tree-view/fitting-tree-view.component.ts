@@ -1,38 +1,54 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
+import { Store } from '@ngrx/store';
+import { GetTreeViewRootDirectory, UpdateTreeViewNodeOnExpansionChanged } from '../../../+state/toolbelt.actions';
+import { selectTreeViewItems, selectUpdatedTreeViewItem } from '../../../+state/tool-belt.selector';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-fitting-tree-view',
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
 })
-export class FittingTreeViewComponent implements OnInit {
-  items: FittingTreeView[] = [];
+export class FittingTreeViewComponent implements OnInit, OnDestroy {
+  dataSource: FittingTreeView[] = [];
+  subscription: Subscription;
+
+  constructor(public store: Store) { }
 
   ngOnInit(): void {
 
-    // Mock Data
-    for (let index = 0; index < 20; index++) {
-      let prefix = index < 5 ? 'parent-' : 'child-';
-      let item = new FittingTreeView();
-      item.id = index.toString();
-      item.name = prefix + index;
-      item.expanded = true;
-      item.parentId = index < 5 ? null : this.randomParentId();
-      this.items.push(item);
+    this.store.dispatch(GetTreeViewRootDirectory());
+    this.store.select(selectTreeViewItems).subscribe(
+      items => {
+        this.dataSource = items;
+      }
+    );
+  }
+
+  onItemExpanded(e: any) {
+    if (e.itemData.scheduleID == null) {
+      return;
     }
-     }
-
-  randomParentId(): string {
-    return Math.floor(Math.random() * 5).toString();
+    this.store.dispatch(UpdateTreeViewNodeOnExpansionChanged({ treeViewItem: e.itemData }));
+    this.subscription = this.store.select(selectUpdatedTreeViewItem).subscribe(x => {
+      var currentItem = (e.itemData as FittingTreeView);
+      if (currentItem.id === x.id) {
+      currentItem.items = new Array<FittingTreeView>();
+      for (let index = 0; index < x.items.length; index++) {
+          x.items[index].expanded = true;
+          currentItem.items.push(x.items[index]);
+        }
+      }
+      //this is needed to refresh the treeview
+      e.component.option('items', this.dataSource);
+    });
   }
 
-  selectItem(e: any) {
-    console.log(e);
-    
+  ngOnDestroy(): void {
+    if(this.subscription){
+      this.subscription.unsubscribe();
+    }
   }
 
-  onItemSelectionChanged(e: any) {
-    console.log(e); 
-  }
 }

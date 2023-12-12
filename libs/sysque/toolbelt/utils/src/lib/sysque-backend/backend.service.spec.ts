@@ -121,4 +121,16 @@ describe('BackendService', () => {
     service.importScheduleClick('name');
     expect(spy).toHaveBeenCalledWith('OnImportClick', ['name']);
   });
+
+  it('should send GetTreeViewRootDirectory notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getTreeViewRootDirectory();
+    expect(spy).toHaveBeenCalledWith('GetTreeViewRootDirectory');
+  });
+
+  it('should send UpdateNodeOnExpansionChanged notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.updateTreeViewNodeOnExpansionChanged({} as any);
+    expect(spy).toHaveBeenCalledWith('UpdateNodeOnExpansionChanged', [{}]);
+  });
 });
