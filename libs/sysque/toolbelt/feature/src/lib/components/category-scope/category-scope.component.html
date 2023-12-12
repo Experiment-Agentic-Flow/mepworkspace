@@ -1,15 +1,7 @@
 <div [ngClass]="{ 'category-container': true, 'category-container-manage-mode': manageMode ? true : false }">
   <div *ngIf="!addFittingMode" class="category-opt">
-    <dx-select-box
-      width="185px"
-      [items]="categoryList$ | async"
-      [readOnly]="false"
-      [disabled]="false"
-      placeholder="Category"
-      displayExpr="tabName"
-      valueExpr="tabName"
-      (onValueChanged)="onCategoryChanged($event)"
-    >
+    <dx-select-box width="185px" [items]="categoryList$ | async" [readOnly]="false" [disabled]="false"
+      placeholder="Category" displayExpr="tabName" valueExpr="tabName" (onValueChanged)="onCategoryChanged($event)">
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
       </div>
@@ -17,17 +9,15 @@
   </div>
   <div class="category-img-container">
     <div class="mds-btn-img">
-      <div
-        [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
-      >
-        <div
-          [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
-          *ngFor="let item of fittingsList$ | async"
-        >
+      <div [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }">
+        <div [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
+          *ngFor="let item of fittingsList">
           <modus-button button-style="borderless">
-            <img [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo" />
-          </modus-button>
+            <img id ="s_{{item.displayPosition}}" [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo" />
+          </modus-button>         
           <div class="image-label">{{item.description}}</div>
+          <sysque-tooltip target="#s_{{item.displayPosition}}" [tooltipItems]="item.tooltipItems" [fittingName]="item.description">
+          </sysque-tooltip>     
         </div>
       </div>
     </div>

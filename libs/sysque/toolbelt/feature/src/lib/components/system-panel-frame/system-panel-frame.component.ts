@@ -9,7 +9,8 @@ import { selectCategories, selectFittings } from '../../+state/tool-belt.selecto
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item, TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+
 @Component({
   selector: 'hcworkspace-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
@@ -28,8 +29,10 @@ export class SystemPanelFrameComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
+  fittingsList: Item[];
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
+  tooltipItems: TooltipItem[] = [];
 
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
@@ -64,6 +67,7 @@ export class SystemPanelFrameComponent {
 
   onValueChanged(e: any) {
     this.fittingsList$ = of([]);
+    this.fittingsList = [];
     this.categoryList$ = of([]);
     this.isPanelSystem = !this.isPanelSystem;
     this.showAddFittingBtn = true;
@@ -74,9 +78,32 @@ export class SystemPanelFrameComponent {
     this.categoryList$ = this.store.select(selectCategories);
   }
 
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
+    return this.tooltipItems = [
+      { header: 'FittingType', value: fittingItem.fittingType },
+      { header: 'Angle', value: fittingItem.angle },
+      { header: 'Connectors', value: fittingItem.connectors },
+      { header: 'Position', value: fittingItem.displayPosition },
+      { header: 'Manufacturer', value: fittingItem.manufacturer },
+      { header: 'Sizes', value: fittingItem.sizeRange },
+      { header: 'Service Color', value: fittingItem.serviceColor },
+      { header: 'Shape', value: fittingItem.shape },
+      { header: 'Length', value: fittingItem.lengthTooltip },
+      { header: 'Service Type', value: fittingItem.serviceType },
+      { header: 'Lead Length', value: fittingItem.leadLength },
+      { header: 'Bend Radius', value: fittingItem.bendRadius }
+    ];
+  }
+
   onCategoryChanged(e: any) {
     this.store.dispatch(getFittingsListAction({ systemName: this.system, category: e.value }));
     this.fittingsList$ = this.store.select(selectFittings);
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems= this.getTooltipItemInfo(item);
+        this.fittingsList.push(item);
+      });
+    });
   }
 
   handleContextMenuItem(item: string) {

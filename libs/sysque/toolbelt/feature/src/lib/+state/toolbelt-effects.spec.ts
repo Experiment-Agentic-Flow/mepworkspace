@@ -38,6 +38,7 @@ import {
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -152,6 +153,7 @@ describe('ToolbeltEffects', () => {
         bendRadius: 'test',
         leadLength: 'test',
         angle: 'test',
+        tooltipItems:  [],
       },
     ])
   );
