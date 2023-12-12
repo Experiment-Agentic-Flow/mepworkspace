@@ -86,7 +86,7 @@ describe('ContentListManagementEffects', () => {
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
       store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {
-        Electrical: { selectedList: '1234', expandedLists: ['2345'] },
+        Electrical: { selectedListId: '1234', expandedListIds: ['2345'] },
       } as any);
       const listsResponse = [
         {

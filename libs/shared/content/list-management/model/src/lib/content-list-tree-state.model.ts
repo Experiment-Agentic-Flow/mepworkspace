@@ -1,4 +1,4 @@
 export interface ContentListTreeState {
-  selectedList: string;
-  expandedLists: string[];
+  selectedListId: string;
+  expandedListIds: string[];
 }

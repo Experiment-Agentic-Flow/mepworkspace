@@ -33,8 +33,8 @@ const contentListManagementReducer = createReducer(
   initialState,
   on(ContentListManagementActions.categoriesUpdated, (state, action) => {
     let contentListTreeState = {
-      selectedList: state.selectedList?.id,
-      expandedLists: state.expandedListIds,
+      selectedListId: state.selectedList?.id,
+      expandedListIds: state.expandedListIds,
     };
     let contentListTreeStatesByCategory = { ...state.contentListTreeStatesByCategory };
     contentListTreeStatesByCategory[state.categories[1]] = contentListTreeState;
@@ -65,9 +65,9 @@ const contentListManagementReducer = createReducer(
     const lists = [...state.lists, ...action.loadedLists];
     const contentListTreeState = state.contentListTreeStatesByCategory[state.categories[1]];
     const selectedList = contentListTreeState
-      ? lists.find((list) => list.id === contentListTreeState.selectedList)
+      ? lists.find((list) => list.id === contentListTreeState.selectedListId)
       : state.selectedList;
-    const expandedListIds = contentListTreeState ? contentListTreeState.expandedLists : state.expandedListIds;
+    const expandedListIds = contentListTreeState ? contentListTreeState.expandedListIds : state.expandedListIds;
 
     return {
       ...state,
