@@ -3,7 +3,7 @@
  */
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { InitializeRootPath } from '../../+state/toolbelt.actions';
+import { GetTreeViewRootDirectory, InitializeRootPath } from '../../+state/toolbelt.actions';
 
 @Component({
   selector: 'hcworkspace-add-fitting-tab',
@@ -14,6 +14,7 @@ export class AddFittingTabComponent implements OnInit {
   constructor(private store: Store) {}
   ngOnInit(): void {
     this.store.dispatch(InitializeRootPath());
+    this.store.dispatch(GetTreeViewRootDirectory());
   }
   activeTab = 'Curate Search';
   tabs = [

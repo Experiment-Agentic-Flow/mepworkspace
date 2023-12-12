@@ -6,7 +6,7 @@ import { FittingTreeView } from '../../../feature/src/lib/models/fitting-tree-vi
 export function convertFileForlderItemsToTreeViewItems(
     filesAndFolders: FileOrFolder[]): FittingTreeView[] {
     let items: FittingTreeView[] = [];
-    for (let index = 0; index < filesAndFolders.length; index++) {
+    for (let index = 0; index < filesAndFolders?.length; index++) {
         const item = filesAndFolders[index];
         let itemTreeView = convertFileOrFolderItemToTreeView(item);
         items.push(itemTreeView);
@@ -38,7 +38,7 @@ export function convertFileOrFolderItemToTreeView(fileOrFolder: FileOrFolder): F
 export function convertTreeViewItemsToFileForlderItems(
     treeViewItems: FittingTreeView[]): FileOrFolder[] {
     let items: FileOrFolder[] = [];
-    for (let index = 0; index < treeViewItems.length; index++) {
+    for (let index = 0; index < treeViewItems?.length; index++) {
         const item = treeViewItems[index];
         let itemFileOrFolder = convertTreeViewItemToFileOrFolder(item);
         items.push(itemFileOrFolder);
@@ -50,7 +50,6 @@ export function convertTreeViewItemToFileOrFolder(treeViewItem: FittingTreeView)
     let fileOrFolder = new FileOrFolder();
     fileOrFolder.fullPath = treeViewItem.id;
     fileOrFolder.label = treeViewItem.text;
-    fileOrFolder.isFolder = treeViewItem.isFolder;
     fileOrFolder.isFolder = treeViewItem.isFolder;
     fileOrFolder.scheduleID = treeViewItem.scheduleID;
     fileOrFolder.fittingEntryID = treeViewItem.fittingEntryID;

@@ -41,8 +41,7 @@ describe('CurateSearchComponent', () => {
   });
   
   it('should call GetTreeViewRootDirectory when ngOnInit is called', () => {
-    const spy = jest.spyOn(component.store, 'dispatch');
-    jest.spyOn(component.store, 'select').mockReturnValue(of({
+    const spy = jest.spyOn(component.store, 'select').mockReturnValue(of({
       id: 'test',
       text: 'test',
       expanded: false,
