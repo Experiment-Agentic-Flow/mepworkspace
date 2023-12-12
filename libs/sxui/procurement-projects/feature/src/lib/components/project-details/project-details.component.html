@@ -87,12 +87,18 @@
       <mep-sxui-project-details-grid [projectDetails]="projectDetails"></mep-sxui-project-details-grid>
 
       <mep-sxui-project-details-addresses
+        *ngIf="showProjectDetailsAddresses()"
         [projectDetails]="projectDetails"
         [addressResponse]="addressResponse"
       ></mep-sxui-project-details-addresses>
     </div>
     <div>
-      <div id="distributorsTitle">{{ t('projectDetails.suppliers') }}</div>
+      <div id="distributorsTitle">
+        <span>
+          <img src="assets/shared/images/suppliers.svg">
+        </span>
+        <span class="suppliers-text">{{ t('projectDetails.suppliers') }}</span>
+      </div>
       <mep-sxui-project-distributors-grid></mep-sxui-project-distributors-grid>
     </div>
   </div>

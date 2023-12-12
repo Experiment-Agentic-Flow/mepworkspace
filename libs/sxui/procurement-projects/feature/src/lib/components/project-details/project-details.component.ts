@@ -50,6 +50,15 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  showProjectDetailsAddresses(): boolean {
+    return !!(this.addressResponse.address ||
+      this.addressResponse.addressLine2 ||
+      this.addressResponse.city ||
+      this.addressResponse.state ||
+      this.addressResponse.postalCode ||
+      this.addressResponse.country);
+  }
+
   onEditClicked() {
     this.editProjectClicked.emit();
   }

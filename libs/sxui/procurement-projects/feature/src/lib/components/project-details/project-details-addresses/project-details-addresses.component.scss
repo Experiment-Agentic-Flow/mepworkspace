@@ -7,11 +7,14 @@
     line-height: 21px;
     &-text {
       margin-left: 10px;
+      font-weight: $font-weight-semi-bold;
     }
   }
 
   .project-addresses-wrapper {
     .project-addresses-item {
+      padding: 10px;
+
       &-heading {
         display: flex;
         justify-content: space-between;
@@ -24,7 +27,7 @@
           border-radius: 3px;
           background-color: $col_gray_1;
           font-size: 10px;
-          font-weight: 700;
+          font-weight: $font-weight-bold;
           line-height: 14px;
           text-align: center;
         }
@@ -35,6 +38,9 @@
         }
       }
 
+      &:hover {
+        background-color: $col_gray_17;
+      }
     }
   }
 }
