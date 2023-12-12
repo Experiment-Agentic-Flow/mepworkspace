@@ -14,16 +14,16 @@ export class AssemblyItemsFacade {
     this.assemblyItems$ = this.store.select(AssemblyTakeoffQuery.getAssemblyItems);
   }
 
-  favoriteItemAdded(itemId: string, catalog: string) {
-    this.store.dispatch(AssemblyItemsAction.assemblyFavoriteItemAdded({ itemId: itemId, catalog: catalog }));
+  favoriteItemAdded(itemId: string, catalog: string, inEditMode = false) {
+    this.store.dispatch(AssemblyItemsAction.assemblyFavoriteItemAdded({ itemId: itemId, catalog: catalog, inEditMode: inEditMode }));
   }
 
-  libraryItemAdded(itemId: string, catalog: string) {
-    this.store.dispatch(AssemblyItemsAction.assemblyLibraryItemAdded({ itemId: itemId, catalog: catalog }));
+  libraryItemAdded(itemId: string, catalog: string, inEditMode = false) {
+    this.store.dispatch(AssemblyItemsAction.assemblyLibraryItemAdded({ itemId: itemId, catalog: catalog, inEditMode: inEditMode }));
   }
 
-  customItemAdded(item: AssemblyItem) {
-    this.store.dispatch(AssemblyItemsAction.assemblyCustomItemAdded({ item: item }));
+  customItemAdded(item: AssemblyItem, inEditMode = false) {
+    this.store.dispatch(AssemblyItemsAction.assemblyCustomItemAdded({ item: item, inEditMode: inEditMode }));
   }
 
   itemFrequencyChanged(assemblyItemId: string, howOften: number) {
