@@ -1,22 +1,25 @@
 <div class="root-path-container">
-
   <div class="rp-1">
     <div class="rp-2">
       <div class="rp-3">Root Path</div>
     </div>
   </div>
 
-  <div [ngClass]="{'rp-txt-1': true,
-                   'rp-txt-1-manage-mode': manageMode ? true : false }">
-    <div [ngClass]="{'rp-txt-2': true,
-                     'rp-txt-2-manage-mode': manageMode ? true : false}">
-      <modus-tooltip text={{rootPathValue}} position="top">
-        <modus-text-input label="" value="{{rootPathValue}}" placeholder="C:\ProgramData\Building Data\Support">
-        </modus-text-input>
-      </modus-tooltip>
-    </div>
+  <div [ngClass]="{ 'rp-txt-1': true, 'rp-txt-1-manage-mode': manageMode ? true : false }">
+	  <div [ngClass]="{ 'rp-txt-2': true, 'rp-txt-2-manage-mode': manageMode ? true : false }">
+		  <modus-tooltip text={{ rootPath$ | async }} position="top">
+		  <textarea
+        [disabled]="true"
+        class="root-path-text"
+        label=""
+        value="{{ rootPath$ | async }}"
+        placeholder="C:\ProgramData\Building Data\Support"
+      >
+      </textarea>
+		  </modus-tooltip>
+	  </div>
     <div class="group-btn-container">
-      <modus-button button-style="borderless">
+      <modus-button button-style="borderless" (click)="getRootPath()">
         <img src="assets/img/Group.png" style="transform: rotate(-90deg)" alt="logo" />
       </modus-button>
     </div>

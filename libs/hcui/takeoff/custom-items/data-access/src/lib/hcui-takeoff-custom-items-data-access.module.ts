@@ -9,7 +9,6 @@ import { StoreModule } from '@ngrx/store';
 import { CustomItemsTakeoffCalculationEffects } from './+state/custom-items-takeoff-calculation.effects';
 import { CustomItemsTakeoffEffects } from './+state/custom-items-takeoff.effects';
 import { CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, customItemsTakeoffReducer } from './+state/custom-items-takeoff.reducer';
-import { CustomItemsConfig } from './config/custom-items.config';
 import { CustomItemDataSourceBuilderService } from './services/custom-item-datasource-builder.service';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -33,10 +32,5 @@ import { featureScopeFactory } from './transloco.scope';
   ],
 })
 export class HcuiTakeoffCustomItemsDataAccessModule {
-  static forRoot(config: CustomItemsConfig): ModuleWithProviders<HcuiTakeoffCustomItemsDataAccessModule> {
-    return {
-      ngModule: HcuiTakeoffCustomItemsDataAccessModule,
-      providers: [{ provide: CustomItemsConfig, useValue: config }],
-    };
-  }
+  
 }

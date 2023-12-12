@@ -63,7 +63,11 @@ export class ExportService {
 
   private async exportFromPdfOrPng(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip = undefined) {
     if (this.supportExportPdfVersion(drawing)) {
-      await this.exportFromPdf(drawing, annotations, zipFile);
+      try {
+        await this.exportFromPdf(drawing, annotations, zipFile);
+      } catch {
+        await this.exportFromPng(drawing, annotations, zipFile);
+      }
     } else {
       await this.exportFromPng(drawing, annotations, zipFile);
     }

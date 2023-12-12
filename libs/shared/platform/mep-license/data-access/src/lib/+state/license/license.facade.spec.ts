@@ -92,22 +92,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureAutoRenameDrawing$ should return TruEst_LC_DEV_RecogniseDrawingNameOCR FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_LC_DEV_RecogniseDrawingNameOCR: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureDevAutoRenameDrawing$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureHvacDynamicForms$ should return TruEst_Hvac_Dynamic_Forms FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
@@ -629,6 +613,22 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureTruEstDevTopazPriceUpdate$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDistributorManagementNAMech$ should return CX_Distributor_Management_NAMech FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ CX_Distributor_Management_NAMech: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDistributorManagementNAMech$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

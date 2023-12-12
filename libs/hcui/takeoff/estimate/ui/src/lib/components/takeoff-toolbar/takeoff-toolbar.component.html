@@ -21,7 +21,7 @@
       location="before"
       id="estimateAssembliesTakeoffBtn"
       *ngIf="showEstimateAssembliesTakeoff"
-    ></dxi-item>    
+    ></dxi-item>
     <dxi-item *ngIf="showNextButton" [template]="'nextButtonTemplate'" location="after"></dxi-item>
     <dxi-item
       *ngIf="allowCombinePrimaryDrawing"
@@ -78,7 +78,7 @@
         <i class="ticons ticons-3D_group toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('estimateAssembliesTakeoff') }}</span>
       </a>
-    </div>    
+    </div>
 
     <div *dxTemplate="let data of 'searchTemplate'">
       <a
@@ -102,7 +102,9 @@
         (click)="onTakeoffToolbarItemClick(toolbarOptions.CustomItem)"
       >
         <i class="ticons ticons-add toolbar-icon"></i>
-        <span class="custom-item-icon-text toolbar-tab-text"> {{ isSaveEditedAssembliesEnabled ? t('estimateItemText') : t('customItemText') }}</span>
+        <span class="custom-item-icon-text toolbar-tab-text">
+          {{ isSaveEditedAssembliesEnabled ? t('estimateItemText') : t('customItemText') }}</span
+        >
       </a>
     </div>
 
@@ -127,7 +129,7 @@
       </div>
     </div>
 
-    <div *dxTemplate="let data of 'combinePrimaryDrawingButtonTemplate'">
+    <div id="combinePrimaryDrawingBtn" *dxTemplate="let data of 'combinePrimaryDrawingButtonTemplate'">
       <router-outlet name="mep-split-primary-drawing"></router-outlet>
     </div>
   </dx-toolbar>

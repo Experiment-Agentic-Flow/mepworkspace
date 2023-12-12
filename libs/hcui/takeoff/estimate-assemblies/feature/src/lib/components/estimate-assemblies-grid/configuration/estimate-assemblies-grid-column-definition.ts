@@ -49,7 +49,7 @@ export class EstimateAssembliesGridColumnDefinition {
   
   get createdDate(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'metaData.createdDate',
+      dataField: 'createdDate',
       caption: this.translocoService.translate('takeoffEstimateAssembliesFeature.grid.creationDate'),
       allowResizing: false,
       allowSorting: false,
@@ -58,15 +58,14 @@ export class EstimateAssembliesGridColumnDefinition {
       allowReordering: false,      
       width: '25%',
       cssClass: 'read-only-cell',
-      dataType: 'date',
-      calculateDisplayValue: (rowData) => this.createdDateCalculateDisplayValue(rowData),      
+      dataType: 'date',     
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
       });
   }
 
   get lastUpdatedDate(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'metaData.lastUpdatedDate',
+      dataField: 'lastUpdatedDate',
       caption: this.translocoService.translate('takeoffEstimateAssembliesFeature.grid.modificationDate'),
       allowResizing: false,
       allowSorting: false,
@@ -75,8 +74,7 @@ export class EstimateAssembliesGridColumnDefinition {
       allowReordering: false,      
       width: '25%',
       cssClass: 'read-only-cell',
-      dataType: 'date',
-      calculateDisplayValue: (rowData) => this.lastUpdatedDateCalculateDisplayValue(rowData),      
+      dataType: 'date',    
       format: getDateFormatter(true, this.translocoService.getActiveLang()),
     });
   }
@@ -92,11 +90,5 @@ export class EstimateAssembliesGridColumnDefinition {
       .toPromise();
   }
 
-  createdDateCalculateDisplayValue(lineItem: { metadata: Metadata}) {
-    return lineItem.metadata.createdDate;
-  }
-
-  lastUpdatedDateCalculateDisplayValue(lineItem: { metadata: Metadata}) {
-    return lineItem.metadata.lastUpdatedDate;
-  }  
+  
 }

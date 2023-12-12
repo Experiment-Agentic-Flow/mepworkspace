@@ -1,0 +1,95 @@
+@import '../../../../../../common/styles/common.modus.scss';
+
+.cable-type-container {
+    display: flex;
+    width: 550px;
+    padding: 16px;
+    align-items: center;
+    gap: 16px;
+}
+
+.cable-type-label {
+    display: flex;
+    padding: 7px 0px;
+    align-items: center;
+    gap: 8px;
+}
+
+.cable-type-label-text {
+    color: var(--primary-palette-trimble-gray, #252A2E);
+    /* Button/Button 2 */
+    font-family: Open Sans;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 16px;
+    /* 114.286% */
+    letter-spacing: 0.021px;
+}
+
+.cable-type-input-and-button-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1 0 0;
+}
+
+.cable-type-input-and-button-frame {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    align-self: stretch;
+}
+
+// .cable-type-text-input-container {
+//     display: flex;
+//     align-items: flex-end;
+//     gap: 16px;
+//     align-self: stretch;
+// }
+
+.cable-type-text-input {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1 0 0;
+    height: 32px;
+    align-self: stretch;
+}
+
+.cable-type-text-input-content {
+    color: var(--neutral-gray-8, #464B52);
+    font-family: Open Sans;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 18px;
+    /* 150% */
+    letter-spacing: 0.018px;
+}
+
+.mat-select-type {
+    // Controls the label font of the mat-select element.
+    --mat-select-trigger-text-font: Open Sans;
+    // Controls the label font size of the mat-select element.
+    --mat-select-trigger-text-size: 12px;
+
+    // Controls the color of the downward direction arrow of the mat-select element when in focus.
+    --mat-select-focused-arrow-color: #217CBB;
+    --mat-select-enabled-arrow-color: #217CBB;
+}
+
+.mat-option-type {
+    // Controls the label font of the mat-option element.
+    --mat-option-label-text-font: Open Sans;
+    // Controls the label font size of the mat-option element.
+    --mat-option-label-text-size: 12px;
+
+    // Controls the label color of the selected mat-option element.
+    --mat-option-selected-state-label-text-color: #217CBB;
+}
+
+::ng-deep .mat-pseudo-checkbox-minimal:after{
+    color: #217CBB !important;
+}

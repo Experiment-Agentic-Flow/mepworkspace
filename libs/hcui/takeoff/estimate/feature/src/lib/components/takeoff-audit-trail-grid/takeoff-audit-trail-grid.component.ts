@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, first, map, switchMap, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -24,7 +24,7 @@ import {
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -38,7 +38,6 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -189,8 +188,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.editSelectedRowClicked.emit(this.selectedRows.value[0]);
-          this.assemblyTakeoffFacade.assemblySelectedForEdit(this.selectedRows.value[0]);
+          const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
+          this.editSelectedRowClicked.emit(selectedAssembly);
+          this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
         },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
@@ -398,6 +398,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
+      });
+
+
+      this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$))
+        .subscribe(() => {
+          this.refreshGrid();
       });
 
     combineLatest([

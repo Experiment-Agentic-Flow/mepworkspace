@@ -1,17 +1,15 @@
-import { By } from '@angular/platform-browser';
-import { EstimateAssembliesGridComponent } from './estimate-assemblies-grid.component';
-import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { EstimateAssembliesConfig, EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade, EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade, EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
+import { EstimateAssembliesGridComponent } from './estimate-assemblies-grid.component';
 
 describe('EstimateAssembliesGridComponent', () => {
   let estimateAssembliesDataSourceBuilderService = MockService(EstimateAssembliesDataSourceBuilderService);
@@ -39,7 +37,6 @@ describe('EstimateAssembliesGridComponent', () => {
       declarations: [EstimateAssembliesGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         EstimateAssembliesGridColumnDefinition,
-        EstimateAssembliesConfig,
         { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },

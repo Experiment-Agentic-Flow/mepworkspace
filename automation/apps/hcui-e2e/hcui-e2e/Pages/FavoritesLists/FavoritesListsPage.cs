@@ -38,6 +38,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byModalSubmit = By.Id("modalSubmit");
     private By _byMyContentMenuDownArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_down");
     private By _byName = By.CssSelector("[data-seeded='false']");
+    private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
     private By _byNoItemsMessage = By.Id("noDataInfographic");
     private By _bySize = By.CssSelector("[data-test-field='size']");
     private By _bySource = By.CssSelector("[data-test-field='source']");
@@ -48,6 +49,21 @@ namespace hcui_e2e.Pages.FavoritesLists
     #region Methods
 
     public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_byCatalogNumber, index: elementNo);
+
+    public bool CheckForFavoritesLists()
+    {
+      bool isDisplayed;
+
+      try
+      {
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byFavoritesLists, Times.ONE_SECOND);
+      }
+      catch
+      {
+        isDisplayed = false;
+      }
+      return isDisplayed;
+    }
 
     public void ClearName() => ActionsHelper.Clear(_byFavouriteNameInput);
 
@@ -94,6 +110,8 @@ namespace hcui_e2e.Pages.FavoritesLists
         ActionsHelper.PressDownArrowKey();
       }
     }
+
+    public void ClickNewFavoritesListsLink() => ActionsHelper.Click(_byNewFavoritesMenu);
 
     public void ClickSaveButton() => ActionsHelper.Click(_byModalSubmit);
 
@@ -158,6 +176,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void WaitForMyContentToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMenuMyContent);
 
     public void WaitForNameToExist() => WaitHelper.WaitUntilElementExists(_byName);
+
+    public void WaitForNewFavoritesMenuToBeDisplayed() => WaitHelper.WaitUntilElementIsClickable(_byNewFavoritesMenu);
 
     public void WaitForTitleNameToBeVisible(string title) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + title + "']"));
 

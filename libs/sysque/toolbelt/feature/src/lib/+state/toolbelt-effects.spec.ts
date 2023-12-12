@@ -34,6 +34,7 @@ import {
   GetFolderPath,
   GetFolderPathSuccess,
   UpdateSystemInfo,
+  InitializeRootPath,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -104,35 +105,43 @@ describe('ToolbeltEffects', () => {
       },
     ])
   );
-  dataInitializerService.UpdateSystemInfo = jest.fn(() => of([{
-    name: "test",
-    type: "test",
-    id: "test",
-    inVisibility: "test",
-  }]));
+  dataInitializerService.UpdateSystemInfo = jest.fn(() =>
+    of([
+      {
+        name: 'test',
+        type: 'test',
+        id: 'test',
+        inVisibility: 'test',
+      },
+    ])
+  );
 
-  dataInitializerService.GetFolderPath = jest.fn(() => of(["test", ConfigurationLocationReturnCodes.Success]));
+  dataInitializerService.GetFolderPath = jest.fn(() => of(['test', ConfigurationLocationReturnCodes.Success]));
 
-  dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() => of([{
-    specId: "test",
-    id: "test",
-    type: "test",
-    unit: "test",
-    path: "test",
-    name: "test",
-    systemName: "test",
-    diameter: "test",
-    depth: "test",
-    width: "test",
-    spacing: "test",
-    distFromFittings: "test",
-    distFromCoupling: "test",
-    distFromBeam: "test",
-    errHangRodLen: "test",
-    errHangColor: "test",
-    rodDia: "test",
-    noOverride: "test",
-  }]));
+  dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() =>
+    of([
+      {
+        specId: 'test',
+        id: 'test',
+        type: 'test',
+        unit: 'test',
+        path: 'test',
+        name: 'test',
+        systemName: 'test',
+        diameter: 'test',
+        depth: 'test',
+        width: 'test',
+        spacing: 'test',
+        distFromFittings: 'test',
+        distFromCoupling: 'test',
+        distFromBeam: 'test',
+        errHangRodLen: 'test',
+        errHangColor: 'test',
+        rodDia: 'test',
+        noOverride: 'test',
+      },
+    ])
+  );
 
   dataInitializerService.InitializeFittingsList = jest.fn(() =>
     of([
@@ -171,6 +180,8 @@ describe('ToolbeltEffects', () => {
     })
   );
   curateSearchService.getFittingDataByQuery = jest.fn(async () => []);
+
+  dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -296,6 +307,15 @@ describe('ToolbeltEffects', () => {
           resetIndex: res.resetIndex,
         })
       );
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should send routing', () => {
+    actions$ = of(InitializeRootPath);
+    const spy = jest.spyOn(dataInitializerService, 'InitializeRootPath');
+    effects.RootPath$.subscribe((res) => {
+      expect(res).toEqual(sendPopupRoutingActionSuccess({ response: res.filePath }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

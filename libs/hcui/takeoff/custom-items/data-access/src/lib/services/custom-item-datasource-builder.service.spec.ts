@@ -9,8 +9,8 @@ import CustomStore from 'devextreme/data/custom_store';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { CustomItemsConfig } from '../config/custom-items.config';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 describe('CustomItemDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
@@ -28,7 +28,7 @@ describe('CustomItemDataSourceBuilderService', () => {
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         CustomItemDataSourceBuilderService,
-        { provide: CustomItemsConfig, useFactory: () => configStub },
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
@@ -108,8 +108,6 @@ describe('CustomItemDataSourceBuilderService', () => {
   it('should notify with an update failed message for update request failure', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
-    const config = TestBed.inject(CustomItemsConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
 
     spyOn(toastService, 'error');
     translocoService.translate = jasmine
@@ -140,9 +138,6 @@ describe('CustomItemDataSourceBuilderService', () => {
 
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);
-    const config = TestBed.inject(CustomItemsConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
-
     spyOn(toastService, 'error');
 
     const getMockStore = (options: any) => {

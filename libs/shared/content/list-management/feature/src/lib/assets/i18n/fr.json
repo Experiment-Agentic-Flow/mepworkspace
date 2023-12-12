@@ -4,7 +4,9 @@
     "toolbar": {
       "addListTooltip": "Ajouter une liste",
       "deleteListTooltip": "Supprimer la liste",
-      "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer"
+      "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer",
+      "editListTooltip": "Renommer la liste",
+      "editListTooltipDisabled": "Sélectionnez une liste à renommer"
     },
     "deleteListDialogTitle": "Supprimer la liste?",
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
@@ -13,7 +15,9 @@
     "listDeletedFailure": "Échec de la suppression de la liste",
     "listMovedSuccess": "La liste a bien été déplacée",
     "listMovedFailure": "La liste n'a pas été déplacée",
-    "listMovedDuplicateNameFailure": "La liste n'a pas été déplacée. Deux listes de niveau supérieur ou listes enfants sous le même parent ne sont pas autorisées à porter le même nom."
+    "listMovedDuplicateNameFailure": "La liste n'a pas été déplacée. Deux listes de niveau supérieur ou listes enfants sous le même parent ne sont pas autorisées à porter le même nom.",
+    "listRenamedSuccess": "La liste a été renommée avec succès",
+    "listRenamedFailure": "Impossible de renommer la liste"
   },
   "contentListsGrid": {
     "noItems": "Le dossier sélectionné ne contient aucun élément",
@@ -33,14 +37,16 @@
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",
+    "renameList": "Renommer la liste",
     "closeTooltip": "Fermer",
     "listDescriptionLabel": "Nom de liste",
     "listDescriptionPlaceholder": "Entrez le nom",
     "addTopLevelListLabel": "Ajouter une liste de niveau supérieur",
     "cancelButton": "Annuler",
     "createButton": "Créer",
+    "renameButton": "Sauvegarder",
     "noValueValidationMessage": "Le nom de la liste est obligatoire",
-    "duplicateValueValidationMessage": "Un nom de liste unique est requis"
+    "duplicateValueValidationMessage": "Le nom de la liste doit être unique au même niveau"
   },
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",

@@ -48,7 +48,7 @@ describe('ManageContentListComponent', () => {
 
       spyOn(component.closePopup, 'emit');
 
-      component.closePopUp();
+      component.onClosedPopup();
 
       expect(component.closePopup.emit).toHaveBeenCalled();
     });
@@ -56,7 +56,7 @@ describe('ManageContentListComponent', () => {
     it('should reset the values in the form', () => {
       initializeComponent();
 
-      component.closePopUp();
+      component.onClosedPopup();
 
       expect(component.manageListForm.get('listDescription').value).toBeNull();
       expect(component.manageListForm.get('addTopLevelList').value).toBeFalsy();
@@ -66,7 +66,7 @@ describe('ManageContentListComponent', () => {
       initializeComponent();
 
       component.isSubmitted = true;
-      component.closePopUp();
+      component.onClosedPopup();
 
       expect(component.isSubmitted).toBe(false);
     });
@@ -92,7 +92,7 @@ describe('ManageContentListComponent', () => {
       expect(component.closePopup.emit).not.toHaveBeenCalled();
     });
 
-    it('should emit the value if the form is valid and close the dialog', () => {
+    it('should emit addList event with the list data if the form is valid and edit mode is disabled', () => {
       const mockListData = {
         description: 'listName',
         parentId: undefined,
@@ -108,6 +108,71 @@ describe('ManageContentListComponent', () => {
 
       expect(component.addList.emit).toHaveBeenCalledWith(mockListData);
       expect(component.closePopup.emit).toHaveBeenCalled();
+    });
+
+    it('should emit editList event with the list data if the form is valid and edit mode is enabled', () => {
+      const mockListData = {
+        id: '1',
+        description: 'listName',
+      } as ContentList;
+
+      initializeComponent();
+
+      component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
+      component.isEditModeEnabled = true;
+      component.manageListForm.get('listDescription').setValue('listName');
+      spyOn(component.closePopup, 'emit');
+      spyOn(component.editList, 'emit');
+      component.onSubmit();
+
+      expect(component.editList.emit).toHaveBeenCalledWith(mockListData);
+      expect(component.closePopup.emit).toHaveBeenCalled();
+    });
+
+    it('should not emit editList event if the form is invalid and edit mode is enabled', () => {
+      initializeComponent();
+
+      component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
+      component.isEditModeEnabled = true;
+      spyOn(component.closePopup, 'emit');
+      spyOn(component.editList, 'emit');
+      component.onSubmit();
+
+      expect(component.editList.emit).not.toHaveBeenCalled();
+      expect(component.closePopup.emit).not.toHaveBeenCalled();
+    });
+
+    it('should not emit addList event if the form is invalid and edit mode is disabled', () => {
+      initializeComponent();
+
+      spyOn(component.closePopup, 'emit');
+      spyOn(component.addList, 'emit');
+      component.onSubmit();
+
+      expect(component.addList.emit).not.toHaveBeenCalled();
+      expect(component.closePopup.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onPopupShown', () => {
+    it('should set the list description value to the selected list description if edit mode is enabled', () => {
+      initializeComponent();
+
+      component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
+      component.isEditModeEnabled = true;
+      component.onPopupShown();
+
+      expect(component.manageListForm.get('listDescription').value).toBe('test');
+    });
+
+    it('should set the list description value to null if edit mode is disabled', () => {
+      initializeComponent();
+
+      component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
+      component.isEditModeEnabled = false;
+      component.onPopupShown();
+
+      expect(component.manageListForm.get('listDescription').value).toEqual('');
     });
   });
 

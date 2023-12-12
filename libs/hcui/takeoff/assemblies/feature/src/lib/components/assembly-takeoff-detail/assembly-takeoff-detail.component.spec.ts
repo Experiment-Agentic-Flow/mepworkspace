@@ -254,26 +254,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
       expect(takeoffMeasureComponent.takeoffForm).toEqual(fixture.componentInstance.takeoffForm);
     });
 
-    it('should be configure to have a minimum cout value of 1', () => {
-      const fixture = setupFixture();
-
-      const takeoffMeasureComponent = fixture.debugElement
-        .query(By.directive(TakeoffMeasureComponent))
-        .injector.get(TakeoffMeasureComponent);
-
-      expect(takeoffMeasureComponent.minCountValue).toBe(1);
-    });
-
-    it('should be configure to have a minimum length value of 0.01', () => {
-      const fixture = setupFixture();
-
-      const takeoffMeasureComponent = fixture.debugElement
-        .query(By.directive(TakeoffMeasureComponent))
-        .injector.get(TakeoffMeasureComponent);
-
-      expect(takeoffMeasureComponent.minLengthValue).toBe(0.01);
-    });
-
     it('should be configure to hide the measure type selector', () => {
       const fixture = setupFixture();
 

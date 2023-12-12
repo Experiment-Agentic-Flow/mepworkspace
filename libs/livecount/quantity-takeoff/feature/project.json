@@ -30,5 +30,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:viconext", "type:feature"]
+  "tags": ["scope:viconext", "scope:livecount", "type:feature"]
 }

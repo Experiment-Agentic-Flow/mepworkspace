@@ -11,15 +11,12 @@
             </div>
             <div class="input-container medium" [ngClass]="{'error' : isValidDesignCurrent === false }">
                 <input inputmode="numeric" type="number" maxlength="10" placeholder="Design Current"
-                    name="designCurrent" [(ngModel)]="designCurrent" (change)="onUpdateDesignCurrent()" />
-                <div class="unit-container">
-                    <span class="unit-text" matsuffix>A</span>
-                </div>
+                    name="designCurrent" [(ngModel)]="designCurrent" (change)="onUpdateDesignCurrent()"/>
             </div>
             <label *ngIf="!isValidDesignCurrent" class="sub-text error">Design Current must be a number with
                 a maximum of
                 {{loadingOptions!.current.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.current.minValue | number: '1.2-2'}} A &le;; Design Current &ge;
+                {{loadingOptions!.current.minValue | number: '1.2-2'}} A &le; Design Current &ge;
                 {{loadingOptions!.current.maxValue| number: '1.2-2'}} A.</label>
         </div>
 
@@ -30,12 +27,12 @@
             </div>
             <div class="input-container medium" [ngClass]="{'error' : isValidPowerFactor === false }">
                 <input inputmode="numeric" type="number" maxlength="10" placeholder="Power Factor" name="powerFactor"
-                    [(ngModel)]="powerFactor" (change)="onUpdatePowerFactor()" step="0.1" />
+                    [(ngModel)]="powerFactor" (change)="onUpdatePowerFactor()" step="0.1"/>
             </div>
             <label *ngIf="!isValidPowerFactor" class="sub-text error">Power Factor must be a number with
                 a maximum of
                 {{loadingOptions!.powerFactor.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.powerFactor.minValue | number: '1.2-2'}} &le;; Power Factor &ge;
+                {{loadingOptions!.powerFactor.minValue | number: '1.2-2'}} &le; Power Factor &ge;
                 {{loadingOptions!.powerFactor.maxValue| number: '1.2-2'}}.</label>
         </div>
 
@@ -46,15 +43,12 @@
             </div>
             <div class="input-container medium" [ngClass]="{'error' : isValidThirdHarmonic === false }">
                 <input inputmode="numeric" type="number" maxlength="10" placeholder="Third Harmonic"
-                    name="thirdHarmonic" [(ngModel)]="thirdHarmonic" (change)="onUpdateThirdHarmonic()" step="0.01" />
-                <div class="unit-container">
-                    <span class="unit-text" matsuffix>%</span>
-                </div>
+                    name="thirdHarmonic" [(ngModel)]="thirdHarmonic" (change)="onUpdateThirdHarmonic()" step="0.01"/>
             </div>
             <label *ngIf="!isValidThirdHarmonic" class="sub-text error">Third Harmonic must be a number with
                 a maximum of
                 {{loadingOptions!.thirdHarmonic.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.thirdHarmonic.minValue | number: '1.2-2'}} % &le;; Third Harmonic &ge;
+                {{loadingOptions!.thirdHarmonic.minValue | number: '1.2-2'}} % &le; Third Harmonic &ge;
                 {{loadingOptions!.thirdHarmonic.maxValue| number: '1.2-2'}} %.</label>
         </div>
     </div>

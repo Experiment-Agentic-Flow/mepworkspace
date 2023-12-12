@@ -20,8 +20,6 @@
       [isMeasureTypeVisible]="false"
       [isCountDisabled]="isCountDisabled$ | async"
       [isLengthDisabled]="isLengthDisabled$ | async"
-      [minCountValue]="1"
-      [minLengthValue]="0.01"
       (countChanged)="countChanged($event)"
       (lengthChanged)="lengthChanged($event)"
       [isFocused]="true"

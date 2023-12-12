@@ -1,64 +1,75 @@
-<div
-  [ngClass]="{
-    's-panel-frame': true,
-    'addFitting-mode': addFittingMode ? true : false,
-    'manage-mode': manageMode ? true : false
-  }"
+<div style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%;"
+[ngClass]="{
+  's-panel-frame': true,
+  'addFitting-mode': addFittingMode ? true : false,
+  'manage-mode': manageMode ? true : false
+}"
 >
-  <div style="display: flex; height: 30px">
-    <hcworkspace-select-system (valueChanged)="onValueChanged($event)"></hcworkspace-select-system>
-    <div class="group-context-menu">
+
+    <div style="display: flex; height: 30px">
+      <hcworkspace-select-system (valueChanged)="onValueChanged($event)"></hcworkspace-select-system>
+      <div class="group-context-menu">
+        <div class="group-btn">
+          <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
+            <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+          </modus-button>
+        </div>
+        <hcworkspace-context-menu
+          #contextMenu
+          target="#modus-button"
+          (contextMenuItemSelected)="handleContextMenuItem($event)"
+          [menuItems]="menuItems"
+          [system]="system"
+        ></hcworkspace-context-menu>
+      </div>
+    </div>
+    <modus-checkbox *ngIf="showAddFittingBtn" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
+
+    <div style="display: flex; height: 30px" *ngIf="addFittingMode">
+      <hcworkspace-select-category (valueChanged)="onValueChanged($event)"></hcworkspace-select-category>
       <div class="group-btn">
-        <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
+        <modus-button button-style="borderless">
           <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
         </modus-button>
       </div>
-      <hcworkspace-context-menu
-        #contextMenu
-        target="#modus-button"
-        (contextMenuItemSelected)="handleContextMenuItem($event)"
-        [menuItems]="menuItems"
-        [system]="system"
-      ></hcworkspace-context-menu>
     </div>
-  </div>
+<ng-container style="height:350px">
 
-  <div style="display: flex; height: 30px" *ngIf="addFittingMode">
-    <hcworkspace-select-category (valueChanged)="onValueChanged($event)"></hcworkspace-select-category>
-    <div class="group-btn">
-      <modus-button button-style="borderless">
-        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-      </modus-button>
+    <hcworkspace-panel-system
+      *ngIf="isPanelSystem  && showAddFittingBtn && !manageMode && !addFittingMode"
+      [checkBoxConfigs]="checkBoxConfigs"
+    ></hcworkspace-panel-system>
+
+    <hcworkspace-cable-tray-system
+      *ngIf="!isPanelSystem && !addFittingMode && showAddFittingBtn && !manageMode && !addFittingMode"
+      [addFittingMode]="addFittingMode"
+    ></hcworkspace-cable-tray-system>
+
+    <div class="apply-container" *ngIf="showAddFittingBtn">
+      <div class="apply-section">Apply to Selection</div>
+
+      <div class="h-line"></div>
     </div>
+
+    <hcworkspace-category-scope
+      *ngIf="showAddFittingBtn || addFittingMode"
+      [addFittingMode]="addFittingMode"
+      [manageMode]="manageMode"
+      [categoryList$]="categoryList$"
+      [fittingsList]="fittingsList"
+      (categoryChanged)="onCategoryChanged($event)"
+    >
+    </hcworkspace-category-scope>
+  </ng-container>
+
+<div [ngClass]="{
+  'std-position': addFittingMode ? false : true,
+  'manage-mode-position': addFittingMode ? true : false,
+
+}">
+    <hcworkspace-add-fitting-btn *ngIf="showAddFittingBtn && !addFittingMode"></hcworkspace-add-fitting-btn>
+    <hcworkspace-manage-btn *ngIf=" addFittingMode && !manageMode"></hcworkspace-manage-btn>
+    <hcworkspace-root-path-selector [manageMode]="manageMode" ></hcworkspace-root-path-selector>
   </div>
-
-  <modus-checkbox *ngIf="!addFittingMode" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
-
-  <hcworkspace-panel-system
-    *ngIf="isPanelSystem && !addFittingMode"
-    [checkBoxConfigs]="checkBoxConfigs"
-  ></hcworkspace-panel-system>
-
-  <hcworkspace-cable-tray-system
-    *ngIf="!isPanelSystem && !addFittingMode"
-    [addFittingMode]="addFittingMode"
-  ></hcworkspace-cable-tray-system>
-
-  <div class="apply-container" *ngIf="!addFittingMode">
-    <div class="apply-section">Apply to Selection</div>
-
-    <div class="h-line"></div>
-  </div>
-
-  <hcworkspace-category-scope
-    [addFittingMode]="addFittingMode"
-    [manageMode]="manageMode"
-    [categoryList$]="categoryList$"
-    [fittingsList]="fittingsList"
-    (categoryChanged)="onCategoryChanged($event)"
-  >
-  </hcworkspace-category-scope>
-  <hcworkspace-add-fitting-btn *ngIf="showAddFittingBtn && !addFittingMode"></hcworkspace-add-fitting-btn>
-  <hcworkspace-manage-btn *ngIf="addFittingMode && !manageMode"></hcworkspace-manage-btn>
-  <hcworkspace-root-path-selector *ngIf="showRootPath" [manageMode]="manageMode"></hcworkspace-root-path-selector>
 </div>
+

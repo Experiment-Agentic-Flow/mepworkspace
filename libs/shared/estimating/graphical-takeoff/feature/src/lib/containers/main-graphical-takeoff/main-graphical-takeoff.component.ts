@@ -12,7 +12,7 @@ import {
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade, CanvasCommandBuilder } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
@@ -84,7 +84,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -172,7 +171,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawingPanel = false;
-  isAutoRenameDrawingEnabled = false;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -310,7 +308,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationSerializer: AnnotationSerializer,
     private autoRenameFacade: AutoRenameFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private canvasCommandBuilder: CanvasCommandBuilder,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private estimateFacade: EstimatesFacade,
@@ -326,7 +323,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService,
+    public stateService: StateService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
@@ -696,10 +693,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimate]) => {
         this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
-
-    this.stateService.autoRenameDrawingEnabled$
-      .pipe(take(1))
-      .subscribe((autoRenameDrawingEnabled) => (this.isAutoRenameDrawingEnabled = autoRenameDrawingEnabled));
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -828,15 +821,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
   get showRenameMenu() {
-    const result =
-      this.isRenameDrawingActive &&
-      this.isAutoRenameDrawingEnabled &&
-      !this.showManualRenameDrawing &&
-      !this.showAutoRenameDrawingPanel;
+    const result = this.isRenameDrawingActive && !this.showManualRenameDrawing && !this.showAutoRenameDrawingPanel;
     return result;
   }
   get showManualRename() {
-    return this.isRenameDrawingActive && (this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled);
+    return this.isRenameDrawingActive && this.showManualRenameDrawing;
   }
 
   processCommand(command: CanvasCommand) {
@@ -1101,12 +1090,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCalibrateInputChanged = (knownLengthValue) => {
     this.knownLength.value = knownLengthValue;
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
-      displayName: 'set Scale',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.processCommand(command);
+    this.canvasManager.setCalibrateKnownLength(this.knownLength);
   };
 
   onCalibrateComplete() {
@@ -1156,12 +1140,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private enableCalibrateScaleMode() {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
-      displayName: 'set Scale',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.processCommand(command);
+    this.canvasManager.calibrateScaleMode();
   }
 
   private disableCalibrateScaleMode() {
@@ -1169,12 +1148,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.disableCalibrateCanvasCss();
     this.calculatedScale = null;
 
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
-      displayName: 'set Scale',
-      executeImmediately: true,
-      blocking: false,
-    });
-    this.processCommand(command);
+    this.canvasManager.cleanupCalibration();
   }
 
   onNotifyUser(event: CanvasCallback) {
@@ -1593,8 +1567,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private resetActiveTool() {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.resetActiveTool, null);
-    this.processCommand(command);
+    this.canvasManager.resetActiveTool();
   }
 
   onMergeModeActivated(): void {
@@ -1655,8 +1628,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   setElevation(elevation: number): void {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setElevation, elevation);
-    this.processCommand(command);
+    this.canvasManager.setElevation(elevation);
   }
 
   checkFiltersInUse() {
@@ -1773,8 +1745,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onReviewOnDrawing(e: ResultsToDraw): void {
     this.isAutoCountSearchResultVisibleSubject.next(false);
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawReviewResults, e);
-    this.processCommand(command);
+
+    this.canvasManager.drawReviewResults(e);
   }
 
   private cancelRun(): void {
@@ -1784,8 +1756,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
-    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawSearchResults, e);
-    this.processCommand(command);
+    this.canvasManager.drawSearchResults(e);
   }
 
   private updateCounted(countableAnnotations: CountTakeoffAnnotation[]) {

@@ -633,4 +633,36 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits.length).toEqual(1);
     }));
   });
+
+  describe('generateNewItemId$', () => {
+    const testCases = [
+      { action: AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 5 }) },
+      {
+        action: AssemblyItemsAction.assemblyItemMeasureTypeChanged({
+          assemblyItemId: 'id1',
+          measureType: ItemMeasureType.Count,
+        }),
+      },
+      { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
+      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
+      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null}) },
+      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
+      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1' }) },
+      
+    ];
+    testCases.forEach((testCase) => {
+      it('should dispatch generateNewItemId on assembly item changes', fakeAsync(() => {
+        const effect = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effect.generateNewItemId$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(testCase.action);
+        tick(100);
+
+        // Assert
+        expect(emits[0]).toEqual(CoreTakeoffAction.generateNewItemId());
+      }));
+    });
+  });
 });

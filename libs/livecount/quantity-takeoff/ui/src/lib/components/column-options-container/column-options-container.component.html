@@ -1,0 +1,40 @@
+<div id="column-options-container" class="h-100" *transloco="let t; read: 'quantityTakeoffUi.columnOptions'">
+  <label class="description">{{ t('description') }}</label>
+  <div class="row col-12">
+    <as-split class="hidden-visible-section-container" [disabled]="true">
+      <as-split-area id="hiddenPanelSplit" class="hidden-visible-sections" [size]="50" style="overflow: hidden">
+        <div class="h-100">
+          <h4 id="hiddenSectionHeader">{{ t('hiddenSectionHeader') }}</h4>
+          <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+            <div class="column-options-rows-section" *ngFor="let column of hiddenColumnsList">
+              <mep-column-options-row [column]="column"></mep-column-options-row>
+            </div>
+          </dx-scroll-view>
+        </div>
+      </as-split-area>
+      <as-split-area id="visiblePanelSplit" class="hidden-visible-sections" [size]="50" style="overflow: hidden">
+        <div class="h-100">
+          <h4 id="visibleSectionHeader">{{ t('visibleSectionHeader') }}</h4>
+          <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+            <div class="column-options-rows-section" *ngFor="let column of visibleColumnsList">
+              <mep-column-options-row [column]="column"></mep-column-options-row>
+            </div>
+          </dx-scroll-view>
+        </div>
+      </as-split-area>
+    </as-split>
+  </div>
+  <div class="column-options-footer">
+    <button
+      id="cancelButton"
+      type="button"
+      class="theme-button-secondary cancel-button"
+      (click)="onCancelButtonClick()"
+    >
+      {{ t('cancel') }}
+    </button>
+    <button id="submitButton" type="submit" class="theme-button-primary submit-button">
+      {{ t('applyChanges') }}
+    </button>
+  </div>
+</div>

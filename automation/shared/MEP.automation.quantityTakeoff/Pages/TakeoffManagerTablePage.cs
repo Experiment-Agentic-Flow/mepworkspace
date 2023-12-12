@@ -7,9 +7,8 @@ namespace MEP.automation.quantityTakeoff.Pages
 {
   public class TakeoffManagerTablePage : BasePageModel
   {
-    private WebDriverManager _webDriverManager;
     private Actions _actions;
-
+    private WebDriverManager _webDriverManager;
     public TakeoffManagerTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -18,21 +17,20 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     #region By Elements
 
-    private By _byAddTakeoffButton = By.Id("createButton");
+    private By _byAddTakeoffButton = By.Id("addTakeoffButton");
+    private By _byColumnPickerButton = By.Id("columnPicker");
+    private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
+    private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
     private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[data-test-field='itemDescription']");
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
     private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
+    private By _byScrollableColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
     private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[class*='ng-option ng-option-']");
-    private By _byColumnPickerButton = By.Id("columnPicker");
-    private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
-    private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
-    private By _byScrollableColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
-
     #endregion By Elements
 
     #region Methods
@@ -59,6 +57,7 @@ namespace MEP.automation.quantityTakeoff.Pages
       // so we need to use the Actions class here as it doesn't wait until the element is clickable.
       // For more details, please see the comment section of HON-23572.
 
+      WaitForItemTypeDropDownCellToBeVisible();
       _actions.Click(_webDriverManager.WebDriver.FindElements(_byItemTypeSelected).ElementAt(index)).Perform();
     }
 
@@ -133,12 +132,13 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void WaitForInvisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
 
-    public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
+    public void WaitForItemTypeDropDownCellToBeVisible() => WaitHelper.WaitUntilAllElementsArePresent(_byItemTypeSelected);
 
-    public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
+    public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
 
     public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
 
+    public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
     #endregion Methods
   }
 }

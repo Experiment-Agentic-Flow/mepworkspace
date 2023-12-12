@@ -1,15 +1,20 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { InitializeRootPath } from '../../+state/toolbelt.actions';
 
 @Component({
   selector: 'hcworkspace-add-fitting-tab',
   templateUrl: './add-fitting-tab.component.html',
   styleUrls: ['./add-fitting-tab.component.scss'],
 })
-export class AddFittingTabComponent {
+export class AddFittingTabComponent implements OnInit {
+  constructor(private store: Store) {}
+  ngOnInit(): void {
+    this.store.dispatch(InitializeRootPath());
+  }
   activeTab = 'Curate Search';
   tabs = [
     {

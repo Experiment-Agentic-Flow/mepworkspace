@@ -26,7 +26,9 @@
   width: 200px;
 }
 
-:host ::ng-deep .ng-select div, .ng-select input, .ng-select span {
+:host ::ng-deep .ng-select div,
+.ng-select input,
+.ng-select span {
   gap: 12px;
   min-width: 143px;
   width: 100%;
@@ -35,9 +37,9 @@
 :host ::ng-deep .ng-select .ng-dropdown-panel {
   width: 292px;
   border-radius: 2px;
-  border: 1px solid var(--neutral-gray-2, #B7B9C3);
-  background: var(--neutral-white, #FFF);
-  box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.30);
+  border: 1px solid var(--neutral-gray-2, #b7b9c3);
+  background: var(--neutral-white, #fff);
+  box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.3);
 }
 
 :host ::ng-deep {
@@ -46,3 +48,5 @@
     width: 100px;
   }
 }
+
+

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -13,18 +13,23 @@
 
   <ItemGroup>
     <Compile Remove="Common\**" />
+    <Compile Remove="Features\NewFavoritesLists\**" />
     <Compile Remove="Steps\FavoritesStageTestingSteps\**" />
     <Compile Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <EmbeddedResource Remove="Common\**" />
+    <EmbeddedResource Remove="Features\NewFavoritesLists\**" />
     <EmbeddedResource Remove="Steps\FavoritesStageTestingSteps\**" />
     <EmbeddedResource Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <None Remove="Common\**" />
+    <None Remove="Features\NewFavoritesLists\**" />
     <None Remove="Steps\FavoritesStageTestingSteps\**" />
     <None Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <SpecFlowFeatureFiles Remove="Common\**" />
+    <SpecFlowFeatureFiles Remove="Features\NewFavoritesLists\**" />
     <SpecFlowFeatureFiles Remove="Steps\FavoritesStageTestingSteps\**" />
     <SpecFlowFeatureFiles Remove="Steps\ItemLibraryStageTestingSteps\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Common\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\NewFavoritesLists\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Steps\FavoritesStageTestingSteps\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Steps\ItemLibraryStageTestingSteps\**" />
   </ItemGroup>
@@ -53,7 +58,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.6.3" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Selenium.WebDriver" Version="4.1.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="119.0.6045.10500" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="120.0.6099.7100" />
     <PackageReference Include="SpecFlow" Version="3.9.74" />
     <PackageReference Include="SpecFlow.Assist.Dynamic" Version="1.4.2" />
     <PackageReference Include="SpecFlow.Plus.LivingDocPlugin" Version="3.9.57" />
@@ -72,9 +77,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.assemblyLibrary\MEP.automation.assemblyLibrary.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
-    <ProjectReference Include="..\..\..\shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
     <ProjectReference Include="..\..\liveCount-e2e\liveCount-e2e\liveCount-e2e.csproj" />
   </ItemGroup>
@@ -84,6 +89,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\copyEstimate.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\customAssembly\Assemblies.json">
@@ -102,6 +110,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\EditAuditTrail.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\GraphicalTakeOff\ItemLibrary.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\GraphicalTakeOff\UpdateAuditTrail.json">
@@ -213,10 +224,6 @@
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Features\NewFavoritesLists\" />
   </ItemGroup>
 
 </Project>

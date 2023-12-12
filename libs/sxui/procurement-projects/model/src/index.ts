@@ -22,3 +22,5 @@ export * from './lib/models/update-bom-line-request';
 export * from './lib/models/original-item-model';
 export * from './lib/models/bom-line.interface';
 export * from './lib/models/paginated.model';
+export * from './lib/models/batch-response-model';
+export * from './lib/models/get-bom-lines-request-model';

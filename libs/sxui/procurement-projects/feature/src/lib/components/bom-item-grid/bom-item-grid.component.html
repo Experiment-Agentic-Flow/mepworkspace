@@ -1,44 +1,82 @@
-<div
-  id="bomItemGridContainer"
-  class="mep-grid mep-grid-compact"
-  [mepSpinner]="isBusy"
-  mepSpinnerSize="large"
-  mepSpinnerPosition="centre"
->
-  <mep-grid #bomItemGrid id="bomItemsGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"></mep-grid>
-
-  <mep-pricing-status
-    data-test="pricing-status"
-    (hidden)="onPricingStatusHidden($event)"
+<div class="bom-item-grid-container">
+  <div
+    id="bomItemGridContainer"
+    class="mep-grid mep-grid-compact"
+    [mepSpinner]="isBusy"
+    mepSpinnerSize="large"
+    mepSpinnerPosition="centre"
   >
-  </mep-pricing-status>
+    <mep-grid #bomItemGrid id="bomItemsGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"></mep-grid>
 
-  <mep-edit-bom-line-dialog
-    (close)="onCloseEditDialogPopup()"
-    (editCompleted)="onEditCompleted()"
-    [selectedItems]="selectedBomLinesCount"
-    [isPopUpVisible]="displayEditDialog">
-  </mep-edit-bom-line-dialog>
+    <mep-pricing-status
+      data-test="pricing-status"
+      (hidden)="onPricingStatusHidden($event)"
+    >
+    </mep-pricing-status>
 
-  <mep-assign-project-popup
-    (closePopup)="setAssignProjectPopupVisible(false)"
-    (createProject)="setManageProjectPopupVisible(true)"
-    [popupVisible]="assignProjectPopupVisible"
-    [bomId]="selectedBom.id"
-  ></mep-assign-project-popup>
-  <mep-manage-project
-    manageProjectComponent
-    (close)="setManageProjectPopupVisible(false)"
-    (showPreviousPopup)="openPreviousPopup()"
-    [isPopUpVisible]="manageProjectPopupVisible"
-    *ngIf="manageProjectPopupVisible"
-    [isNewProject]="true"
-  >
-    <mep-manage-procurement-project
-      manageProjectSecondColumnAdditionalFields>
-    </mep-manage-procurement-project>
-  </mep-manage-project>
+    <mep-edit-bom-line-dialog
+      (close)="onCloseEditDialogPopup()"
+      (editCompleted)="onEditCompleted()"
+      [selectedItems]="selectedBomLinesCount"
+      [isPopUpVisible]="displayEditDialog">
+    </mep-edit-bom-line-dialog>
+
+    <mep-assign-project-popup
+      (closePopup)="setAssignProjectPopupVisible(false)"
+      (createProject)="setManageProjectPopupVisible(true)"
+      [popupVisible]="assignProjectPopupVisible"
+      [bomId]="selectedBom.id"
+    ></mep-assign-project-popup>
+    <mep-manage-project
+      manageProjectComponent
+      (close)="setManageProjectPopupVisible(false)"
+      (showPreviousPopup)="openPreviousPopup()"
+      [isPopUpVisible]="manageProjectPopupVisible"
+      *ngIf="manageProjectPopupVisible"
+      [isNewProject]="true"
+    >
+      <mep-manage-procurement-project
+        manageProjectSecondColumnAdditionalFields>
+      </mep-manage-procurement-project>
+    </mep-manage-project>
+  </div>
 </div>
+<footer class="bom-footer" *transloco="let t; read: 'procurementProjects.projectDetails.bomGrid'">
+  <div class="footer-text-wrapper">
+    <img src="assets/shared/images/info-outline-blue.svg" id="footer-text-icon">
+    <span class="bom-footer-txt">
+      {{ t('footerTextBeginning') }}
+      <a>{{ t('footerTextLink') }}</a>
+      {{ t('footerTextEnding') }}
+    </span>
+  </div>
+  <div class="footer-buttons-wrapper">
+    <button id="bomOpenQuotePage"
+            class="theme-button-primary-outline"
+            (click)="onQuoteButtonClicked()"
+            [disabled]="quoteButtonDisabled()"
+    >
+      {{ t('quoteButton.text') }}
+      <dx-tooltip *ngIf="getQuoteButtonTooltip() as tooltip" target="#bomOpenQuotePage" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ tooltip }}</p>
+        </div>
+      </dx-tooltip>
+    </button>
+    <button id="bomOpenOrderPage"
+            class="theme-button-primary-outline"
+            (click)="onOrderButtonClicked()"
+            [disabled]="orderButtonDisabled()"
+    >
+      {{ t('orderButton.text') }}
+      <dx-tooltip *ngIf="getOrderButtonTooltip() as tooltip" target="#bomOpenOrderPage" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ tooltip }}</p>
+        </div>
+      </dx-tooltip>
+    </button>
+  </div>
+</footer>
 <ng-template #showItemsSelected>
     <span
     class="items-count-cell"
@@ -48,4 +86,13 @@
 
 <ng-template #divider>
   <div class="divider"></div>
+</ng-template>
+
+<ng-template #addItemsButton>
+  <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center"
+          (click)="openSearchPage()"
+          *transloco="let t; read: bomGridTranslationKey">
+    <i class="ticons ticons-add small-icon"></i>
+    <span>{{t('addNewButton.text')}}</span>
+  </button>
 </ng-template>

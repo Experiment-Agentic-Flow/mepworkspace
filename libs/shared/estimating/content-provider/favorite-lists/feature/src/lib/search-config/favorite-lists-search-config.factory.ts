@@ -24,7 +24,7 @@ export class FavoriteListsSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(industry: DiscriminatorIndustry): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(industry: DiscriminatorIndustry, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
@@ -34,7 +34,7 @@ export class FavoriteListsSearchConfigFactory {
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
         const listCategories = [this.FAVORITES_CATEGORY, industry];
         const config = {
-          searchAdapter: this.listManagementSearchAdapterFactory.createAdapter(listCategories),
+          searchAdapter: this.listManagementSearchAdapterFactory.createAdapter(listCategories, sourceFilters),
           providerName,
           providerKey: FAVORITE_LISTS_PROVIDER_KEY,
           components: {
