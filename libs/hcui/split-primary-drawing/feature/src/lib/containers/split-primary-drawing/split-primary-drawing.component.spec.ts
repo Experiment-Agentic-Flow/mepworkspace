@@ -11,7 +11,7 @@ import {
   MainGraphicalTakeoffComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -33,6 +33,7 @@ describe('SplitPrimaryDrawingComponent', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let component: SplitPrimaryDrawingComponent;
   let fixture: ComponentFixture<SplitPrimaryDrawingComponent>;
+  let canvasManagerService: CanvasManager;
 
   beforeEach(() => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
@@ -41,6 +42,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     splitPrimaryDrawingFacade.linkLineItemAnnotationCompleted$ = new Subject();
     splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ = new Subject();
     splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ = new Subject();
+    splitPrimaryDrawingFacade.isDrawingTakeoffStarted$ = new Subject();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -55,6 +57,9 @@ describe('SplitPrimaryDrawingComponent', () => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
+    canvasManagerService = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManagerService);
+
     TestBed.configureTestingModule({
       declarations: [
         SplitPrimaryDrawingComponent,
@@ -67,6 +72,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: CanvasManager, useValue: canvasManagerService },
       ],
     }).compileComponents();
   });
@@ -168,6 +174,28 @@ describe('SplitPrimaryDrawingComponent', () => {
 
       expect(component.isSpinnerVisible).toEqual(false);
     });
+
+    it('should call setTakeoffTool from the canvas manager when starting takeoff drawing', () => {
+      const takeoffTool: CanvasCommand = {
+        tool: {
+          name: 'test',
+        },
+      } as CanvasCommand;
+      const estimateLineItemId = '1';
+
+      initComponent();
+
+      const isDrawingTakeoffStarted = {
+        payload: { takeoffTool: takeoffTool, estimateLineItemId: estimateLineItemId },
+      };
+
+      (splitPrimaryDrawingFacade.isDrawingTakeoffStarted$ as Subject<any>).next(isDrawingTakeoffStarted);
+
+      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+        isDrawingTakeoffStarted.payload.takeoffTool,
+        isDrawingTakeoffStarted.payload.estimateLineItemId
+      );
+    });
   });
 
   describe('beforeUnloadHandler', () => {
@@ -227,7 +255,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(annotationGroup);
 
     })
-    it('should make visible the spinner', () => {      
+    it('should make visible the spinner', () => {
       component.onAnnotationLinkBtnClicked();
 
       expect(component.isSpinnerVisible).toEqual(true);
@@ -251,6 +279,6 @@ describe('SplitPrimaryDrawingComponent', () => {
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
       });
     });
-    
+
   });
 });

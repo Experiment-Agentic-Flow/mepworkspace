@@ -177,4 +177,57 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastLinkAnnotationSuccess$).toBeObservable(expected);
     });
   });
+
+  describe('startDrawingTakeoffInSplitWindow$', () => {
+    it('should publish broadcastStartDrawingTakeoff via broadcastService when have featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+
+      const takeoffTool: CanvasCommand = {
+        tool: {
+          name: 'test',
+        },
+      } as CanvasCommand;
+      const estimateLineItemId = '1';
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.startDrawingTakeoffInSplitWindow({
+          takeoffTool,
+          estimateLineItemId
+        }),
+      });
+
+      effects.startDrawingTakeoffInSplitWindow$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastStartDrawingTakeoff({
+          takeoffTool,
+          estimateLineItemId
+        })
+      );
+    });
+
+    it('should NOT publish broadcastStartDrawingTakeoff via broadcastService when do NOT have featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
+
+      const takeoffTool: CanvasCommand = {
+        tool: {
+          name: 'test',
+        },
+      } as CanvasCommand;
+      const estimateLineItemId = '1';
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.startDrawingTakeoffInSplitWindow({
+          takeoffTool,
+          estimateLineItemId
+        }),
+      });
+
+      effects.startDrawingTakeoffInSplitWindow$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).not.toHaveBeenCalled();
+    });
+  });
 });
