@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsComponent } from './estimate-wbs.component';
 import { of } from 'rxjs';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -53,7 +53,13 @@ describe('EstimateWbsComponent', () => {
         FormsModule,
         HttpClientModule,
         UiCommonModule,
-        TranslocoModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         StoreModule.forRoot({}),
         TranslocoLocaleModule
       ],
