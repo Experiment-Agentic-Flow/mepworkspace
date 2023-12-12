@@ -138,6 +138,9 @@
     <Compile Update="TestData\LinkedLength\Merge\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\LinkedLength\MoveLinkedLength\MoveLinkedLengthData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LinkedLength\MultiPage\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -422,6 +425,9 @@
     </None>
     <None Update="TestData\LinkedLength\Merge\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\LinkedLength\MoveLinkedLength\MoveLinkedLengthData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\MultiPage\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
