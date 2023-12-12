@@ -38,7 +38,6 @@ namespace analyticsPortal_e2e.Pages
     private By _byAlertEditButton = By.Id("alertButtonEdit");
     private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");
     private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");
-    private By _byDataLoadingModal = By.Id("dataLoadingModal");
     private By _ByDeleteModalDeleteButton = By.CssSelector("app-confirm-delete button.btn-primary");
     private By _byGettingAlertsModal = By.CssSelector("div.progress-container > img[alt='Loading Animation']");
     private By _byLeftPanelAlertsList = By.Id("list-group");
@@ -122,27 +121,14 @@ namespace analyticsPortal_e2e.Pages
     public void ClickById(string elementId) => ActionsHelper.Click(By.Id(elementId));
 
     public void WaitForAlertCreatedToastMsgToBeVisible() => ActionsHelper.IsElementTextPresent(_byAlertCreatedToastMsg, "Alert successfully created!");
-
     public void WaitForAlertSavedToastMsgToBeVisible() => ActionsHelper.IsElementTextPresent(_byAlertCreatedToastMsg, "Alert changes saved!");
-
-    public void WaitForDataLoadingModalToBeVisible(string text) => ActionsHelper.IsElementTextPresent(_byDataLoadingModal, text);
-
-    public void WaitForDataLoadingModalToClose() => ActionsHelper.IsElementInvisible(_byDataLoadingModal);
-
     public void WaitForGettingAlertsModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementGettingAlertsModal, "Getting Alerts...");
-
     public void WaitForGettingAlertsModalToClose() => ActionsHelper.IsElementInvisible(_byGettingAlertsModal);
-
     public void WaitForGettingFiltersModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementGettingAlertsModal, "Getting Filters...");
-
     public void WaitForGettingFiltersModalToClose() => ActionsHelper.IsElementInvisible(_byTextElementGettingAlertsModal);
-
     public void WaitForSubmittingAlertModalToBeVisible() => ActionsHelper.IsElementTextPresent(_bySubmittingAlertModal, "Submitting Alert...");
-
     public void WaitForSubmittingAlertModalToClose() => ActionsHelper.IsElementInvisible(_bySubmittingAlertModal);
-
     public void WaitForToastMsgToBeVisible(string text) => ActionsHelper.IsElementTextPresent(_byAlertCreatedToastMsg, text);
-
     public void WaitForToastMsgToClose() => ActionsHelper.IsElementInvisible(_byAlertCreatedToastMsg);
 
     #endregion Methods for Modals
@@ -150,41 +136,23 @@ namespace analyticsPortal_e2e.Pages
     #region Methods for Alerts page
 
     public string CaptureAlertAdFilters() => ActionsHelper.ReturnText(_byAlertDetailsAdfilters);
-
     public string CaptureAlertCatalogs() => ActionsHelper.ReturnText(_byAlertDetailsCatalogs);
-
     public string CaptureAlertDateRange() => ActionsHelper.ReturnText(_byAlertDetailsDateRange);
-
     public string CaptureAlertEmails() => ActionsHelper.ReturnText(_byAlertDetailsEmail);
-
     public string CaptureAlertEnddate() => ActionsHelper.ReturnText(_byAlertDetailsEnddate);
-
     public string CaptureAlertMonitor() => ActionsHelper.ReturnText(_byAlertDetailsMonitor);
-
     public string CaptureAlertName() => ActionsHelper.ReturnText(_byRightPanelSelectedAlertName);
-
     public string CaptureAlertRegions() => ActionsHelper.ReturnText(_byAlertDetailsRegions);
-
     public string CaptureAlertsList() => ActionsHelper.ReturnText(_byLeftPanelAlertsList);
-
     public string CaptureAlertTrigger() => ActionsHelper.ReturnText(_byAlertDetailsTrigger);
-
     public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
-
     public void ClickAlertCloseButton() => ActionsHelper.Click(_byAlertCloseButton);
-
     public void ClickAlertDeleteButton() => ActionsHelper.Click(_byAlertDeleteButton);
-
     public void ClickAlertEditButton() => ActionsHelper.Click(_byAlertEditButton);
-
     public void ClickAlertEmailsButton() => ActionsHelper.Click(_byAlertDetailsEmailButton);
-
     public void ClickAlertProductsDropdownBtn() => ActionsHelper.Click(_byAlertDetailsCatalogsButton);
-
     public void ClickAlertSetupDescription() => ActionsHelper.Click(_byAlertSetupDescription);
-
     public void ClickDeleteButtonDeleteModal() => ActionsHelper.Click(_ByDeleteModalDeleteButton);
-
     public string ReturnProductsText() => ActionsHelper.ReturnText(_byAlertDetailProductsDropdown);
 
     #endregion Methods for Alerts page
@@ -192,25 +160,15 @@ namespace analyticsPortal_e2e.Pages
     #region Methods for Page1
 
     public void ClickPage1NextButton() => ActionsHelper.Click(_byPage1NextButton);
-
     public string IsDateRangeDisabled() => ActionsHelper.ReturnAttributeValue(_byTriggerDateRange, "Disabled");
-
     public bool IsElementSelected(string element) => ActionsHelper.ReturnIsElementSelected(By.Id(element));
-
     public string IsTriggerCountDisabled() => ActionsHelper.ReturnAttributeValue(_byTriggerCount, "Disabled");
-
     public void SelectAdClickRadioButton() => ActionsHelper.Click(_byAdClickRadioButton);
-
     public void SelectAdImpressionRadioButton() => ActionsHelper.Click(_byAdImpressionRadioButton);
-
     public void SelectCountRadioButton() => ActionsHelper.Click(_byTriggerCountRadioButton);
-
     public void SelectDailyRadioButton() => ActionsHelper.Click(_byDailyRadioButton);
-
     public void SelectItemSearchRadioButton() => ActionsHelper.Click(_byItemSearchRadioButton);
-
     public void SelectMonthlyRadioButton() => ActionsHelper.Click(_byMonthlyRadioButton);
-
     public void SelectWeeklyRadioButton() => ActionsHelper.Click(_byWeeklyRadioButton);
 
     #endregion Methods for Page1
@@ -218,29 +176,17 @@ namespace analyticsPortal_e2e.Pages
     #region Methods for Page2
 
     public void CatalogsSelectFirstItemCheckbox() => ActionsHelper.Click(_byCatalogFirstItemCheckbox);
-
     public void CatalogsSelectSecondItemCheckbox() => ActionsHelper.Click(_byCatalogSecondItemCheckbox);
-
     public void ClickCatalogFieldClearButton() => ActionsHelper.Click(_byCatalogFieldClearButton);
-
     public void ClickCatalogsSelectAllButton() => ActionsHelper.Click(_byFiltersSelectAllButton);
-
     public void ClickCountiesComboBox() => ActionsHelper.Click(_byFiltersCountiesPage2);
-
     public void ClickFiltersCatalogComboxBox() => ActionsHelper.Click(_byFiltersCatalogComboBox);
-
     public void ClickPage2NextButton() => ActionsHelper.Click(_byPage2NextButton);
-
     public void ClickStatesComboBox() => ActionsHelper.Click(_byFiltersStatePage2);
-
     public bool Page2TextAtTop() => ActionsHelper.IsElementTextPresent(_byPageNumberText, "Step 2 of 4");
-
     public string ReturnCountAllAds() => ActionsHelper.ReturnText(_byAdPageAllAds);
-
     public string ReturnSelectedCatalogItems() => ActionsHelper.ReturnText(_byCatalogFieldAllItems);
-
     public void SelectAdsFirstCheckbox() => ActionsHelper.Click(_byAdsFirstCheckbox);
-
     public void SelectAdsSecondCheckbox() => ActionsHelper.Click(_byAdsSecondCheckbox);
 
     #endregion Methods for Page2
@@ -248,11 +194,8 @@ namespace analyticsPortal_e2e.Pages
     #region Methods for Page3
 
     public void ClickPage3NextButton() => ActionsHelper.Click(_byPage3NextButton);
-
     public bool Page3TextAtTop() => ActionsHelper.IsElementTextPresent(_byPageNumberText, "Step 3 of 4");
-
     public string ReturnNotificationEmailAddresses() => ActionsHelper.ReturnText(_byEmailNotificationTextBox);
-
     public string ReturnNotificationEndDatePg3() => ActionsHelper.ReturnAttributeValue(_byNotificationEnddatePg3, "value");
 
     #endregion Methods for Page3
@@ -260,27 +203,16 @@ namespace analyticsPortal_e2e.Pages
     #region Methods for Page4
 
     public void ClickSubmitBtn() => ActionsHelper.Click(_bySubmitButton);
-
     public string GetSummaryAlertnameText() => ActionsHelper.ReturnAttributeValue(_bySummaryAlertName, "value");
-
     public string GetSummaryCatalogsText() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersCatalogs, "value");
-
     public string GetSummaryCountiesText() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersCounties, "value");
-
     public string GetSummaryEmails() => ActionsHelper.ReturnText(_bySummaryEmail);
-
     public string GetSummaryNotifEndDateText() => ActionsHelper.ReturnAttributeValue(_bySummaryEndDate, "value");
-
     public string GetSummaryNumberOfAds() => ActionsHelper.ReturnAttributeValue(_bySummaryNumberOfAds, "value");
-
     public string GetSummaryStatesText() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersStates, "value");
-
     public void MoveToSubmitBtn() => ActionsHelper.MoveToElement(_bySubmitButton);
-
     public bool Page4TextAtTop() => ActionsHelper.IsElementTextPresent(_byPage4NumberText, "Step 4 of 4");
-
     public bool SummaryMonitorAdImpressions() => ActionsHelper.ReturnIsElementSelected(_bySummaryAdImpressionsRadioButton);
-
     public bool SummaryMonitorItemSearch() => ActionsHelper.ReturnIsElementSelected(_bySummaryItemSearchRadioButton);
 
     #endregion Methods for Page4

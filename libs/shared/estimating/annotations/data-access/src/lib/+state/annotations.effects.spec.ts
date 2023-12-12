@@ -12,9 +12,7 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -26,7 +24,6 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
-import { CanvasCommandBuilder } from '../services/canvas-command.builder';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationsActions from './annotations.actions';
@@ -39,7 +36,6 @@ describe('AnnotationEffects', () => {
   let annotationsService: AnnotationsService;
   let stateService: StateService;
   let toastService: MepToastService;
-  let canvasCommandBuilder: CanvasCommandBuilder;
   let logsFacade: LogsFacade;
   let measurementReportService: MeasurementReportService;
 
@@ -97,8 +93,6 @@ describe('AnnotationEffects', () => {
     stateService.notifyActiveAnnotationsUpdated = () => {};
     spyOnAllFunctions(stateService);
 
-    canvasCommandBuilder = MockService(CanvasCommandBuilder);
-
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
@@ -110,7 +104,6 @@ describe('AnnotationEffects', () => {
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: MepToastService, useValue: toastService },
-        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
         { provide: StateService, useValue: stateService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
@@ -1706,40 +1699,6 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('updateAnnotationProperties$', () => {
-    it('should dispatch setActiveCanvasCommand to updateAnnotationProperties', () => {
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.callFake((commandName, commandArgs) => ({
-        category: TOOL_CATEGORY.commands,
-        type: TOOL_TYPE.custom,
-        name: commandName,
-        commandArgs,
-      }));
-
-      actions$ = hot('a', {
-        a: AnnotationsActions.updateAnnotationProperties({
-          groupId: 'test-group-id',
-          radius: 7,
-        }),
-      });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.updateAnnotationProperties$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand({
-            category: TOOL_CATEGORY.commands,
-            type: TOOL_TYPE.custom,
-            name: COMMAND.updateAnnotationProperties,
-            commandArgs: {
-              groupId: 'test-group-id',
-              radius: 7,
-            },
-            executeImmediately: true,
-          }),
-        })
-      );
-    });
-  });
-
   describe('annotationStyleChanged$', () => {
     it('should dispatch updateAnnotationProperties', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
@@ -1807,240 +1766,6 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(hot('-', {}));
-    });
-  });
-
-  describe('annotationWorkspaceLabelChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const label = 'workspace test';
-
-      const mockCommand = <any>{
-        command: 'updateObjectLabel',
-        commandArgs: {
-          groupId: 'group-id',
-          label: label,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceLabelChanged(label) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationWorkspaceLabelChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-  });
-
-  describe('annotationWorkspaceDetailScaleChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const detailScale = <Scale>{ id: '1', name: '1: 100' };
-
-      const mockCommand = <any>{
-        command: 'updateObjectDetailScale',
-        commandArgs: {
-          groupId: 'group-id',
-          detailScale: detailScale,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceDetailScaleChanged(detailScale) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationWorkspaceDetailScaleChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-  });
-
-  describe('annotationNoteTextChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-
-      const mockCommand = <any>{
-        command: 'updateObjectLabel',
-        commandArgs: {
-          groupId: 'group-id',
-          text: text,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationNoteTextChanged(text) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationNoteTextChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-    it('should dispatch action when selectedAnnotationGroup is null', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const text = 'test';
-
-      const mockCommand = <any>{
-        command: 'updateObjectLabel',
-        commandArgs: {
-          groupId: null,
-          text: text,
-        },
-        executeImmediately: true,
-      };
-
-      annotationFacade.selectedAnnotationGroup$ = of(null);
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationNoteTextChanged(text) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationNoteTextChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-  });
-
- 
-
-  describe('includeInCountChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const mockCommand = <any>{
-        command: 'updateObjectCountById',
-        commandArgs: {
-          groupId: 'group1',
-          counted: true,
-          id: 'test-1',
-        },
-        executeImmediately: true,
-      };
-      annotationFacade.selectedAnnotationId$ = of('test-1');
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.includeInCount(true) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.includeInCountChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
-      );
-    });
-  });
-
-  describe('includeInLengthChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const mockCommand = <any>{
-        command: 'updateObjectLengthById',
-        commandArgs: {
-          groupId: 'group1',
-          counted: true,
-          id: 'test-1',
-        },
-        executeImmediately: true,
-      };
-      annotationFacade.selectedAnnotationId$ = of('test-1');
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.includeInLength(true) });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.includeInLengthChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
-      );
-    });
-  });
-
-  describe('annotationLayerChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const canvasCommandBuilder = TestBed.inject(CanvasCommandBuilder);
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{
-        id: 'group-id',
-        annotations: [{ linkedView: { id: '123' } }],
-      });
-
-      const mockCommand = <any>{
-        command: 'updateObjectLayer',
-        commandArgs: {
-          groupId: 'group-id',
-          layerId: 'new_layer_id',
-          linkedView: { id: '123' },
-        },
-        executeImmediately: true,
-      };
-
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('new_layer_id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.annotationLayerChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
-      );
-      expect(canvasCommandBuilder.buildSimpleCommand).toHaveBeenCalledWith(
-        COMMAND.updateObjectLayer,
-        jasmine.objectContaining(mockCommand.commandArgs)
-      );
-    });
-
-    it('should set linkedView to undefined if annotations is empty', () => {
-      const canvasCommandBuilder = TestBed.inject(CanvasCommandBuilder);
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id', annotations: [] });
-
-      const mockCommand = <any>{
-        command: 'updateObjectLayer',
-        commandArgs: {
-          groupId: 'group-id',
-          layerId: 'new_layer_id',
-          linkedView: undefined,
-        },
-        executeImmediately: true,
-      };
-
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('new_layer_id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.annotationLayerChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
-      );
-      expect(canvasCommandBuilder.buildSimpleCommand).toHaveBeenCalledWith(
-        COMMAND.updateObjectLayer,
-        jasmine.objectContaining(mockCommand.commandArgs)
-      );
-    });
-  });
-
-  describe('annotationAdderElevationValueChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const mockCommand = <any>{
-        command: 'updateObjectAdderElevationValue',
-        commandArgs: {
-          groupId: 'group1',
-          selectedAnnotationIds: ['sa1'],
-          adderElevationValue: 12,
-          isAdder: true,
-        },
-        executeImmediately: true,
-      };
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      annotationFacade.selectedAnnotationIds$ = of(['sa1']);
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationAdderElevationValueChanged(12, 'adder') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationAdderElevationValueChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
-      );
     });
   });
 
@@ -2698,9 +2423,7 @@ describe('AnnotationEffects', () => {
     it('should call deleteAnnotationGroupsByItemIds and dispatch deleteAnnotationGroupsByItemIdsSuccess() action when service result is valid', () => {
       actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIds(['lineItemId']) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(
-        of(true)
-      );
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(of(true));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 

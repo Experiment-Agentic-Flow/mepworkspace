@@ -1257,26 +1257,23 @@ export class CanvasManager {
   }
 
   updateObjectText(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
+    let objectsGroup = [];
+    const objectsToSave = [];
+
     if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
+      objectsGroup = Selector.getObjectGroup(properties.groupId);
     }
-    for (var obj in objectGroup) {
-      if (objectGroup.hasOwnProperty(obj)) {
-        objectGroup[obj as any].set({
-          fontSize: properties.fontSize,
-          fontFamily: properties.fontFamily,
-          text: properties.text,
-        });
 
-        this.utilities.setObjectSpecialStyle(objectGroup[obj as any]);
-
-        objectGroup[obj as any].dirty = true;
-
-        objectsToSave.push(objectGroup[obj as any]);
-      }
-    }
+    objectsGroup.forEach((obj: any) => {
+      obj.set({
+        fontSize: properties.fontSize,
+        fontFamily: properties.fontFamily,
+        text: properties.text,
+      });
+      this.utilities.setObjectSpecialStyle(obj);
+      obj.dirty = true;
+      objectsToSave.push(obj);
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1284,22 +1281,18 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectNoteText(properties: any) {
-    let objectGroup;
+  updateObjectsNoteText(changes: { groupId: string; text: string }[]) {
+    let objectsGroup: any[];
     const objectsToSave = [];
-    if (!properties.groupId) {
-      return;
-    }
-    objectGroup = Selector.getObjectGroup(properties.groupId);
-    objectGroup.forEach((obj: any) => {
-      if (obj) {
-        obj.set({
-          text: properties.text,
-        });
+
+    changes.forEach((change) => {
+      objectsGroup = Selector.getObjectGroup(change.groupId);
+      objectsGroup.forEach((obj) => {
+        obj.set({ text: change.text });
         this.utilities.setObjectSpecialStyle(obj);
         obj.dirty = true;
         objectsToSave.push(obj);
-      }
+      });
     });
 
     ActiveCanvas.canvas.requestRenderAll();
@@ -1466,14 +1459,12 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
     objectGroup.forEach((obj: any) => {
-      if (obj) {
-        obj.set({
-          label: properties.label,
-        });
+      obj.set({
+        label: properties.label,
+      });
 
-        obj.dirty = true;
-        objectsToSave.push(obj);
-      }
+      obj.dirty = true;
+      objectsToSave.push(obj);
     });
 
     ActiveCanvas.canvas.requestRenderAll();
