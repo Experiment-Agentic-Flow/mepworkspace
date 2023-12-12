@@ -3,7 +3,6 @@ import {
   AnnotationsFacade,
   AnnotationsService,
   AnnotationsState,
-  CanvasCommandBuilder,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -74,8 +73,6 @@ describe('GraphicalTakeoffEffects', () => {
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
     };
 
-    const canvasCommandBuilder = MockService(CanvasCommandBuilder);
-
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
@@ -95,7 +92,6 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: CanvasCommandBuilder, useFactory: () => canvasCommandBuilder },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },

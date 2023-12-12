@@ -6,11 +6,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import {
-  AnnotationsFacade,
-  AnnotationsService,
-  CanvasCommandBuilder,
-} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
@@ -131,7 +127,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let autoRenameFacade: AutoRenameFacade;
   let canvasCallbackHandler: CanvasCallbackHandler;
-  let canvasCommandBuilder: CanvasCommandBuilder;
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsFacade: DrawingsFacade;
@@ -161,8 +156,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     multiWindowService = MockService(MultiWindowService);
     spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
-
-    canvasCommandBuilder = MockService(CanvasCommandBuilder);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
@@ -411,7 +404,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutoRenameFacade, useValue: autoRenameFacade },
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
-        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: DrawingsFacade, useValue: drawingsFacade },
@@ -1087,23 +1079,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('onAutoCountSnackbarCancelled', () => {
-        it('should call setActiveCommand with resetActiveTool', () => {
+        it('should resetActiveTool', () => {
           createComponent();
-          const setActiveCommandSpy = spyOn(component, 'processCommand');
-          const expectedValue = <CanvasCommand>{
-            id: 'test-command-id',
-            commandArgs: {},
-            executeImmediately: false,
-            category: TOOL_CATEGORY.annotations,
-          };
-          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
           component.onAutoCountSnackbarCancelled();
 
-          expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
-          expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
+          expect(canvasManager.resetActiveTool).toHaveBeenCalled();
         });
-
         it('should show AutocountPanel when no review on drawing in progress', () => {
           createComponent();
           component.isAutoCountPanelOpen = false;
@@ -1234,11 +1216,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             createComponent();
             spyOn(component.autoCountSearchResultComponent, 'init');
             spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-            const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
 
             component.onShowAutoCountSearchResult(searchResult);
 
-            expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
+            expect(canvasManager.resetActiveTool).toHaveBeenCalled();
           });
 
           it('should setSelectedSearchId as subSearchId when it is defined', () => {
@@ -1547,20 +1528,16 @@ describe('MainGraphicalTakeoffComponent', () => {
           });
         });
 
-        it('should call drawReviewResults command', () => {
-          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
-
+        it('should call canvasManager.drawReviewResults', () => {
           createComponent().onReviewOnDrawing(resultsToDraw);
 
-          expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
+          expect(canvasManager.drawReviewResults).toHaveBeenCalledWith(resultsToDraw);
         });
 
-        it('should call drawSearchResults command', () => {
-          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
-
+        it('should call canvasManager.drawSearchResults', () => {
           createComponent().onDrawAutoCountResults(resultsToDraw);
 
-          expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
+          expect(canvasManager.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
         });
       });
 
@@ -1637,14 +1614,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           createComponent();
           component.isAutoCountRepeatSearchVisible = false;
 
-          const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
-          spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(command);
-          const setActiveCommandSpy = spyOn(component, 'processCommand');
-
           component.onShowRepeatSearch();
 
           expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
-          expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
+          expect(canvasManager.resetActiveTool).toHaveBeenCalled();
         });
 
         it('should hide AutoCountPanel', () => {
@@ -2664,10 +2637,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('onCalibrateInputChanged()', () => {
-      it('should call setActiveCommand with knownValue', () => {
-        const commandSpy = spyOn(component, 'processCommand');
+      it('should call canvasManager.setCalibrateKnownLength with knownValue', () => {
         component.onCalibrateInputChanged(123);
-        expect(commandSpy).toHaveBeenCalled();
+
+        expect(component.knownLength.value).toEqual(123);
+        expect(canvasManager.setCalibrateKnownLength).toHaveBeenCalledWith(component.knownLength);
       });
     });
 
@@ -3279,23 +3253,12 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('setElevation', () => {
-    it('should call setActiveCommand with specified parameters', () => {
-      const expectedValue = <CanvasCommand>{
-        id: 'test-command-id',
-        commandArgs: {},
-        executeImmediately: false,
-        category: TOOL_CATEGORY.annotations,
-      };
-
+    it('should call canvasManager.setElevation with specified parameters', () => {
       const elevation = 10;
-      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
-      createComponent();
-      const processCommandSpy = spyOn(component, 'processCommand');
 
-      component.setElevation(elevation);
+      createComponent().setElevation(elevation);
 
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.setElevation, elevation);
-      expect(processCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
+      expect(canvasManager.setElevation).toHaveBeenCalledWith(elevation);
     });
   });
 
@@ -5338,18 +5301,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         const snapshotSelectionCancelledSubject = new Subject<any>();
         const autoRenameFacade = TestBed.inject(AutoRenameFacade);
         autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
-        const canvasCommandBuilder = TestBed.inject(CanvasCommandBuilder);
-        spyOn(canvasCommandBuilder, 'buildSimpleCommand')
-          .withArgs(COMMAND.resetActiveTool, null)
-          .and.returnValue({ command: COMMAND.resetActiveTool } as CanvasCommand);
+
         createComponent();
-        spyOn(component.canvasComponent, 'processCommand');
 
         snapshotSelectionCancelledSubject.next({});
 
-        expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(
-          jasmine.objectContaining({ command: COMMAND.resetActiveTool })
-        );
+        expect(canvasManager.resetActiveTool).toHaveBeenCalled();
       });
 
       it('should emit action when pattern search for auto rename completes', () => {
