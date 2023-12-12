@@ -10,7 +10,17 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, map, switchMap, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import {
+  distinctUntilChanged,
+  filter,
+  map,
+  switchMap,
+  take,
+  takeUntil,
+  takeWhile,
+  tap,
+  withLatestFrom,
+} from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -359,13 +369,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
     this.prepareGridToolBar();
 
-    combineLatest([this.stateService.isUnlinkedSuccessfully$, this.stateService.isLinkedSuccessfully$])
+    combineLatest([
+      this.stateService.isUnlinkedSuccessfully$,
+      this.stateService.isLinkedSuccessfully$,
+      this.stateService.selectedAnnotationGroup$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([isUnlinkedSuccessfully, isLinkedSuccessfully]) => isUnlinkedSuccessfully || isLinkedSuccessfully),
-        withLatestFrom(this.stateService.selectedAnnotationGroup$)
+        filter(
+          ([isUnlinkedSuccessfully, isLinkedSuccessfully, selectedAnnotationGroup]) =>
+            (isUnlinkedSuccessfully || isLinkedSuccessfully) && selectedAnnotationGroup?.id != null
+        ),
+        distinctUntilChanged((prev, curr) => prev[0] === curr[0] && prev[1] === curr[1] && prev[2]?.id === curr[2]?.id)
       )
-      .subscribe(([[isUnlinkedSuccessfully, isLinkedSuccessfully], selectedAnnotationGroup]) => {
+      .subscribe(([isUnlinkedSuccessfully, isLinkedSuccessfully, selectedAnnotationGroup]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
         if (isUnlinkedSuccessfully) {

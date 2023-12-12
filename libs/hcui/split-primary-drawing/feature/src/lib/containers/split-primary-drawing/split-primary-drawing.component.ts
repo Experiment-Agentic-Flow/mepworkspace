@@ -16,8 +16,7 @@ import {
   templateUrl: './split-primary-drawing.component.html',
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
-export class SplitPrimaryDrawingComponent implements OnInit {
-  private shouldSendCombineMessage = true;
+export class SplitPrimaryDrawingComponent  {  
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
@@ -78,8 +77,6 @@ export class SplitPrimaryDrawingComponent implements OnInit {
         this.drawingSnackbarService.toggleAnnotationLink(true);
       });
   }
-
-  ngOnInit() {}
 
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler() {
