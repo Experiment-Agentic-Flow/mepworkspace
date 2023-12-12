@@ -1,3 +1,4 @@
+@import '../../../../../../common/styles/common.styles.scss';
 .faultlevels-container{
     display: flex;
     padding: 16px 20px;
@@ -6,6 +7,7 @@
     gap: 40px;
     align-self: stretch;
 }
+
 .system-network-container {
     display: flex;
     flex-direction: column;
