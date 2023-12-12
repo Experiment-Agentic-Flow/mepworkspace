@@ -1,21 +1,29 @@
-<a
-  *ngIf="(isPrimaryDrawingDetachable$ | async) && !isPrimaryDrawingDetached"
-  (click)="splitPrimaryDrawingWindow()"
-  target="_blank"
->
-  <i class="ticons ticons-launch_new" id="btn-split-primary-dwg"> </i>
-  <dx-tooltip target="#btn-split-primary-dwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-    <span>'Open canvas in separate window'</span>
+<div class="split-primary-drawing-container" *transloco="let t">
+  <button
+    *ngIf="(isPrimaryDrawingDetachable$ | async) && !isPrimaryDrawingDetached"
+    (click)="splitPrimaryDrawingWindow()"
+    class="theme-button-primary-outline-small btn-action-primary-dwg"
+    id="btnSplitPrimaryDwg"
+    type="button"
+  >
+    <svg-icon src="/assets/estimation/images/separate-windows.svg"></svg-icon>
+    {{ t('splitPrimaryDrawing.splitWindows') }}
+  </button>
+  <dx-tooltip target="#btnSplitPrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+    <span> {{ t('splitPrimaryDrawing.splitWindowsTooltip') }}</span>
   </dx-tooltip>
-</a>
 
-<a
-  *ngIf="(isPrimaryDrawingDetachable$ | async) && isPrimaryDrawingDetached"
-  (click)="combinePrimaryDrawingWindow()"
-  target="_blank"
->
-  <i class="ticons ticons-launch_collapse" id="btn-combine-primary-dwg"> </i>
-  <dx-tooltip target="#btn-combine-primary-dwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-    <span>'Combine with primary drawing window'</span>
+  <button
+    *ngIf="(isPrimaryDrawingDetachable$ | async) && isPrimaryDrawingDetached"
+    (click)="combinePrimaryDrawingWindow()"
+    class="theme-button-primary-outline-small btn-action-primary-dwg"
+    id="btnCombinePrimaryDwg"
+    type="button"
+  >
+    <svg-icon src="/assets/estimation/images/combine-windows.svg"></svg-icon>
+    {{ t('splitPrimaryDrawing.combineWindows') }}
+  </button>
+  <dx-tooltip target="#btnCombinePrimaryDwg" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+    <span> {{ t('splitPrimaryDrawing.combineWindowsTooltip') }}</span>
   </dx-tooltip>
-</a>
+</div>

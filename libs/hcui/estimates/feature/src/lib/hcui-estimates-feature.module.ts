@@ -31,7 +31,6 @@ import {
   DxValidationSummaryModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { HcuiEstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
@@ -40,6 +39,8 @@ import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
 import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
 import { ProjectEstimatesResolverService } from './services/project-estimates-resolver.service';
+import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.component';
+import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all-estimate-grid.component';
 
 @NgModule({
   imports: [
@@ -77,10 +78,11 @@ import { ProjectEstimatesResolverService } from './services/project-estimates-re
     EstimatesComponent,
     ManageEstimateComponent,
     HcuiEstimateGridComponent,
-    DuplicateEstimateComponent,
     SelectEstimateComponent,
+    AllEstimatesComponent,
+    HcuiAllEstimateGridComponent
   ],
-  exports: [EstimatesComponent, ManageEstimateComponent],
+  exports: [EstimatesComponent, ManageEstimateComponent, AllEstimatesComponent, HcuiAllEstimateGridComponent],
   providers: [
     ProjectEstimatesResolverService,
     UserResolverService,
