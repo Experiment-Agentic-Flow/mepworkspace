@@ -8,24 +8,38 @@ import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('SplitPrimaryDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
   let effects: SplitPrimaryDrawingBroadcastEffects;
   let broadcastServiceStub: BroadcastService;
+  let translocoServiceStub: TranslocoService;
+  let mepToastServiceStub: MepToastService;
 
   beforeEach(() => {
     broadcastServiceStub = MockService(BroadcastService);
     spyOnAllFunctions(broadcastServiceStub);
 
+    mepToastServiceStub = MockService(MepToastService);
+    spyOnAllFunctions(mepToastServiceStub);
+
+    translocoServiceStub = MockService(TranslocoService);
+
     TestBed.configureTestingModule({
       providers: [
         SplitPrimaryDrawingBroadcastEffects,
+        provideMockStore({}),
         provideMockActions(() => actions$),
         {
           provide: BroadcastService,
           useValue: broadcastServiceStub,
         },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: MepToastService, useValue: mepToastServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
       ],
     });
 
@@ -36,15 +50,50 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('broadcastActions$', () => {
-    it('should dispatch broadcastCombinePrimaryDrawing action when combinePrimaryDrawing action is dispatched', () => {
+  describe('combinePrimaryDrawing$', () => {
+    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing action when SplitPrimaryDrawingActions.combinePrimaryDrawing action has been dispatched', () => {
       const action = SplitPrimaryDrawingActions.combinePrimaryDrawing();
       actions$ = hot('-a', { a: action });
 
-      expect(effects.broadcastActions$).toBeObservable(hot('-a', { a: action }));
+      expect(effects.combinePrimaryDrawing$).toBeObservable(hot('-a', { a: action }));
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing()
       );
+    });
+  });
+
+  describe('linkLineItemAnnotation$', () => {
+    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation action when SplitPrimaryDrawingActions.linkLineItemAnnotation action has been dispatched', () => {
+      const linkItem = {
+        annotationGroupId: 'annotationGroupId1',
+        count: 3,
+        estimateId: 'estId1',
+        estimateLineItemId: 'estimateLineItemId1',
+        length: 0,
+        itemDescription: 'itemDescription',
+      };
+      const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({linkItem});
+      actions$ = hot('-a', { a: action });
+
+      expect(effects.linkLineItemAnnotation$).toBeObservable(hot('-a', { a: action }));
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({linkItem})
+      );
+    });
+  });
+
+  describe('broadcastLinkLineItemAnnotationFailed$', () => {
+    it('should show failure toast message on broadcastLinkLineItemAnnotationFailed action', () => {
+      const message = 'failed link message';
+      const args = 'linkAnnotation.failedLink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+
+      const action = SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
+      actions$ = hot('-a', { a: action });
+
+      expect(effects.broadcastLinkLineItemAnnotationFailed$).toBeObservable(hot('-a', { a: action }));
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });
 });
