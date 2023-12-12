@@ -95,12 +95,12 @@ export class SystemPanelFrameComponent{
       { header: 'Angle', value: fittingItem.angle },
       { header: 'Connectors', value: fittingItem.connectors },
       { header: 'Position', value: fittingItem.displayPosition },
-      { header: 'Manufacturer', value: fittingItem.manufacturer },
+      { header: 'Manufacturer', value: fittingItem.manufacturer },      
       { header: 'Sizes', value: fittingItem.sizeRange },
-      { header: 'Service Color', value: fittingItem.serviceColor },
-      { header: 'Shape', value: fittingItem.shape },
+      { header: 'Shape', value: fittingItem.shape },           
       { header: 'Length', value: fittingItem.lengthTooltip },
       { header: 'Service Type', value: fittingItem.serviceType },
+      { header: 'Service Color', value: fittingItem.serviceColor }, 
       { header: 'Lead Length', value: fittingItem.leadLength },
       { header: 'Bend Radius', value: fittingItem.bendRadius }
     ];
