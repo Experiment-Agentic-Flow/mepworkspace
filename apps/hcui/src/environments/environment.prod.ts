@@ -67,7 +67,7 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
-  distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
+  distributorPricingURI: 'https://cloud.api.trimble.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
@@ -123,7 +123,7 @@ export const environment: IEnvironment = {
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
   ],
-  contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
+  contentProcurementManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 

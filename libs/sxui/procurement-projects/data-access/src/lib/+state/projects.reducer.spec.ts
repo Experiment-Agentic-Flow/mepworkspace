@@ -8,7 +8,8 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
-  Paginated
+  Paginated,
+  BatchResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
 import { reducer, SxuiProjectsState } from './projects.reducer';
@@ -111,30 +112,19 @@ describe('Projects Reducer', () => {
     totalPages: 1
   } as Paginated<BomModel>;
 
-  const emptyBoms = {...mockBoms, items: []}
+  const mockBomLinesBatch = {
+    requestCount: 1,
+    missingCount: 0,
+    itemCount: 1,
+    items: [
+      {
+        identifier: mockBomLine.id,
+        item: mockBomLine
+      }
+    ]
+  } as BatchResponse<BomLineResponse>;
 
-  const mockedBomList = [
-    {
-      id: 'testID1',
-      projectId: 'project123',
-      name: 'Dummy Name',
-      description: 'Dummy Description',
-      applicationName: 'Dummy App',
-      createDate: new Date(),
-      createdBy: 'Dummy User',
-      lastUpdatedDate: new Date(),
-    },
-    {
-      id: 'testID2',
-      projectId: 'project123',
-      name: 'Dummy Name',
-      description: 'Dummy Description',
-      applicationName: 'Dummy App',
-      createDate: new Date(),
-      createdBy: 'Dummy User',
-      lastUpdatedDate: new Date(),
-    }
-  ];
+  const emptyBoms = {...mockBoms, items: []}
 
   describe('loadProjectMyDistributors ', () => {
     it('Should set myDistributors', () => {
@@ -387,6 +377,63 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('load bomLines batch', () => {
+    it('should not update the existing bomLines from state if were not returned by loadBomLinesBatchSuccess action', () => {
+      const initialState = {
+        bomLines: {
+          itemCount: 1,
+          items: [
+            {
+              id: 'id-1',
+              catalog: '123',
+              quantity: 1
+            } as BomLineResponse
+        ] as BomLineResponse[],
+          pageNumber: 1,
+          pageSize: 1,
+          totalItems: 1,
+          totalPages: 1
+        } as Paginated<BomLineResponse>
+      };
+
+      const action = SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse: mockBomLinesBatch });
+      const result = reducer(initialState as any, action);
+
+      expect(result.bomLines.items.length).toEqual(1);
+      expect(result.bomLines.itemCount).toEqual(1);
+      expect(result.bomLines.pageNumber).toEqual(1);
+      expect(result.bomLines.pageSize).toEqual(1);
+      expect(result.bomLines.totalItems).toEqual(1);
+      expect(result.bomLines.totalPages).toEqual(1);
+      expect(result.bomLines.items).toEqual(initialState.bomLines.items);
+    });
+
+    it('should update the existing bomLines from state on loadBomLinesBatchSuccess action', () => {
+      const initialState = {
+        bomLines: {
+          itemCount: 1,
+          items: [
+            {
+              id: 'id',
+              catalog: '123',
+              quantity: 1
+            } as BomLineResponse
+        ] as BomLineResponse[],
+          pageNumber: 1,
+          pageSize: 1,
+          totalItems: 1,
+          totalPages: 1
+        } as Paginated<BomLineResponse>
+      };
+
+      const action = SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse: mockBomLinesBatch });
+      const result = reducer(initialState as any, action);
+
+      expect(result.bomLines.items[0].id).toEqual('id');
+      expect(result.bomLines.items[0].catalog).toEqual('catalog-1');
+      expect(result.bomLines.items[0].quantity).toEqual(20);
+    });
+  });
 
   describe('delete bom lines', () => {
     const bomLineIds = ['id'];

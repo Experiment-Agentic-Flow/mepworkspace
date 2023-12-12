@@ -2,19 +2,29 @@
   <label class="description">{{ t('description') }}</label>
   <div class="row col-12">
     <as-split class="hidden-visible-section-container" [disabled]="true">
-      <as-split-area class="hidden-visible-sections" [size]="50" style="overflow: hidden">
-        <div>
-          <h4 class="col-12 col-md-10" id="hiddenSectionHeader">{{ t('hiddenSectionHeader') }}</h4>
+      <as-split-area id="hiddenPanelSplit" class="hidden-visible-sections" [size]="50" style="overflow: hidden">
+        <div class="h-100">
+          <h4 id="hiddenSectionHeader">{{ t('hiddenSectionHeader') }}</h4>
+          <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+            <div class="column-options-rows-section" *ngFor="let column of hiddenColumnsList">
+              <mep-column-options-row [column]="column"></mep-column-options-row>
+            </div>
+          </dx-scroll-view>
         </div>
       </as-split-area>
-      <as-split-area id="hiddenPanelSplit" [size]="50"class="hidden-visible-sections">
-        <div>
-          <h4 class="col-12 col-md-10" id="visibleSectionHeader">{{ t('visibleSectionHeader') }}</h4>
+      <as-split-area id="visiblePanelSplit" class="hidden-visible-sections" [size]="50" style="overflow: hidden">
+        <div class="h-100">
+          <h4 id="visibleSectionHeader">{{ t('visibleSectionHeader') }}</h4>
+          <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+            <div class="column-options-rows-section" *ngFor="let column of visibleColumnsList">
+              <mep-column-options-row [column]="column"></mep-column-options-row>
+            </div>
+          </dx-scroll-view>
         </div>
       </as-split-area>
     </as-split>
   </div>
-  <div class="footer">
+  <div class="column-options-footer">
     <button
       id="cancelButton"
       type="button"

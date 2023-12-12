@@ -47,7 +47,8 @@ export class BomBreadcrumbsService {
       },
       {
         id: 'bomName',
-        name: bom.name
+        name: bom.name,
+        path: `${Url.bom}/${bom.id}`
       }
     ]
   }));

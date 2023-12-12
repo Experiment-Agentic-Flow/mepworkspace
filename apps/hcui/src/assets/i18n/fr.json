@@ -571,6 +571,9 @@
     "failedToSaveAnnotations": "Erreur lors de l’enregistrement des annotations",
     "drawingCompare": {
       "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
+    },
+    "deleteTakeoff": {
+      "successDelete": "Supprimé avec succès"
     }
   },
   "graphicalTakeoff": {
@@ -616,7 +619,8 @@
     "LuckinsIGH": "IGH",
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Assemblages de devis",
+    "CustomAssembly": "Assemblage personnalisé",
+    "EstimateAssemblies": "Assemblages de devis",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblage de devis"
