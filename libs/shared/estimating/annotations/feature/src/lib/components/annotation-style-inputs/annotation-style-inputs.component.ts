@@ -275,9 +275,12 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     private symbolPointsFacade: SymbolPointsFacade,
     private linePatternsOptions: LinePatternProvider
   ) {
+    console.log('AnnotationStyleInputsComponent');
     this.symbolPointsFacade.selectedSymbolPoints$
       .pipe(
         map((points) => {
+          console.log('points', points);
+          console.log('this.defaultPointStyles', this.defaultPointStyles);
           return [
             ...this.defaultPointStyles,
             ...points.map((point) => ({
@@ -289,6 +292,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         })
       )
       .subscribe((symbolPoints) => {
+        console.log('symbolPoints', symbolPoints);
         this.allPointStyles = symbolPoints;
       });
 
