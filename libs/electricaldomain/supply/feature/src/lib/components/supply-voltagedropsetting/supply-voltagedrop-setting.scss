@@ -18,8 +18,12 @@
     align-items: flex-start;
     align-self: stretch;
 
-    border: 1px solid var(--neutral-gray-2, #B7B9C3);
+    //border: 1px solid var(--neutral-gray-2, #B7B9C3);
     background: var(--neutral-gray-light, #F1F1F6);
+}
+
+.mat-mdc-table .mat-mdc-header-cell {
+  background: var(--neutral-gray-light, #F1F1F6);
 }
 
 .voltage-drop-limits-table-header-text {
@@ -134,7 +138,7 @@ table tr td {
     display: flex;
     flex-direction: column;
     justify-content: center;
-
+    align-items: flex-start;
     align-self: stretch;
 
     border: 1px solid var(--neutral-gray-2, #B7B9C3);
@@ -142,9 +146,7 @@ table tr td {
 
     height: 32px;
     padding: 0px 16px;
-    align-items: center;
     gap: 8px;
-    align-self: stretch;
 
     color: var(--neutral-gray-8, #464B52);
     font-feature-settings: 'clig' off, 'liga' off;
@@ -157,6 +159,9 @@ table tr td {
     line-height: 18px;
     /* 150% */
     letter-spacing: 0.15px;
+
+    //width: 180px; 
+    min-width: 50%;
 }
 
 .table-cell {
@@ -171,9 +176,7 @@ table tr td {
 
     height: 32px;
     padding: 0px 16px;
-    align-items: center;
     gap: 8px;
-    align-self: stretch;
 
     color: var(--neutral-gray-8, #464B52);
 
@@ -185,6 +188,8 @@ table tr td {
     line-height: 21px;
     /* 150% */
     letter-spacing: 0.021px;
+
+    border-bottom: 1px solid var(--neutral-gray-2, #B7B9C3) !important;
 
 }
 
