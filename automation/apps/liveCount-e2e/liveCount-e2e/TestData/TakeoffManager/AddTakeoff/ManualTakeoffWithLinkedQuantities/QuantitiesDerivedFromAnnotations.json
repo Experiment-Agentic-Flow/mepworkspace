@@ -1,0 +1,20 @@
+{
+  "Quantities": {
+    "Window": {
+      "Imperial": {
+        "count": 5.0,
+        "width": 13.33,
+        "height": 5.33,
+        "perimeter": 22.7,
+        "elementSurfaceArea": 46.93
+      },
+      "Metric": {
+        "count": 5.0,
+        "width": 21.17,
+        "height": 8.47,
+        "perimeter": 36.04,
+        "elementSurfaceArea": 118.28
+      }
+    }
+  }
+}

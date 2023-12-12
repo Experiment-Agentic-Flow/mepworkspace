@@ -1,6 +1,11 @@
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable, OnDestroy } from '@angular/core';
-import { CompanySettings, ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  CompanySettings,
+  ContentProvider,
+  DiscriminatorIndustry,
+} from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -19,13 +24,15 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { filter, map, takeWhile } from 'rxjs/operators';
+import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -33,7 +40,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   allDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
-  assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
+  assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
@@ -74,6 +81,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
+  isFavoritesNewUXEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -89,13 +97,33 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
   ) {
     super();
-    const environmentFeatures = environment.features;
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
-    this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$;
+    this.assemblyFavoritesContentProviderConfigs$ = combineLatest([
+      this.licenseFacade.featureDevFavouritesNewUX$,
+      this.estimatesFacade.selectedEstimate$,
+    ]).pipe(
+      switchMap(([isFavouritesNewUX, selectedEstimate]) => {
+        const searchConfigs = isFavouritesNewUX
+          ? this.favoriteListsSearchConfigFactory
+              .getSearchConfig(
+                selectedEstimate.industry,
+                Object.values(Catalog).filter(
+                  (value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary
+                )
+              )
+              .pipe(map((searchConfig) => [searchConfig]))
+          : this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$.pipe(
+              map((providers) => providers.map((provider) => provider.contentSearchConfig))
+            );
+
+        return searchConfigs;
+      })
+    );
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
 
@@ -164,15 +192,19 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         }
         return (
           (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
-          (isUkLicense && featureData.TruEst_DEV_Assemblies_UK &&
+          (isUkLicense &&
+            featureData.TruEst_DEV_Assemblies_UK &&
             (estimateIndustry === DiscriminatorIndustry.Electrical ||
               estimateIndustry === DiscriminatorIndustry.Mechanical))
         );
       })
     );
 
-    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO));
+    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureFlagData$.pipe(
+      map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO)
+    );
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
+    this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;

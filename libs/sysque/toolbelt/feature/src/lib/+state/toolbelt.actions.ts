@@ -114,10 +114,6 @@ export const getCurateSearchOptionsActionSuccess = createAction(
   props<{ response: any }>()
 );
 
-export const hideShowMoreBtnAction = createAction(
-  ToolbeltActionsNames.hideShowMoreBtnAction(),
-  props<{ mode: boolean }>()
-);
 
 export const getFittingsListAction = createAction(
   ToolbeltActionsNames.getFittingsListAction(),

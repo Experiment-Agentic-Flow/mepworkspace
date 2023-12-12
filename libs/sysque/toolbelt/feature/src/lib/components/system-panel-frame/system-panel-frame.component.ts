@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, HostListener, Input } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
@@ -10,13 +10,15 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { SystemServiceService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-backend/system-service.service';
+import { SystemState } from '../../models/system-state';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+
 @Component({
   selector: 'hcworkspace-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
-export class SystemPanelFrameComponent {
+export class SystemPanelFrameComponent{
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   menuItems: any[] = [
@@ -24,6 +26,7 @@ export class SystemPanelFrameComponent {
     { label: 'Rename System', disabled: () => this.system === '' },
     { label: 'Remove System', disabled: () => this.system === '' },
   ];
+  systemState: SystemState= new SystemState();
   system: string = '';
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
@@ -61,25 +64,35 @@ export class SystemPanelFrameComponent {
     CheckBoxConfig.create('7', true),
   ];
 
-  constructor(private store: Store<ToolBeltState>,public systemService: SystemServiceService) { }
+  constructor(private store: Store<ToolBeltState>, private localStorageService: LocalStorageService) {
+  }
+ 
 
   onValueChanged(e: any) {
     this.fittingsList$ = of([]);
     this.categoryList$ = of([]);
     this.isPanelSystem = !this.isPanelSystem;
-    this.showAddFittingBtn = true;
-    this.system = e.value;
+    if(e.value){
+      this.showAddFittingBtn = true;
+      this.system = e.value;
+      this.systemState.selectedSystem = e.value;
+    this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+
+    }
     this.menuItems[1].disabled = false;
     this.menuItems[2].disabled = false;
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
-    this.systemService.setSystemChange(this.system);
-    console.log(this.system);
+  
   }
 
   onCategoryChanged(e: any) {
     this.store.dispatch(getFittingsListAction({ systemName: this.system, category: e.value }));
     this.fittingsList$ = this.store.select(selectFittings);
+    this.systemState.selectedCategory = e.value;
+    this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+
+   
   }
 
   handleContextMenuItem(item: string) {
@@ -103,5 +116,13 @@ export class SystemPanelFrameComponent {
       default:
         break;
     }
-  }    
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  beforeunloadHandler(event) {
+    console.log('By refreshing this page you may lost all data.');
+    this.showAddFittingBtn = false;
+    this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, new SystemState());
+
+}
 }

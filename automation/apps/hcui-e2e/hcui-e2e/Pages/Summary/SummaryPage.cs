@@ -26,6 +26,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byIconTrash = By.Id("iconTrash");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemType = By.CssSelector("[data-test-field='itemType']");
+    private By _byItemTypeGroupHeader = By.CssSelector("[data-test-group-header='itemType']");
     private By _byLabor = By.CssSelector("[data-test-field='labor']");
     private By _byLaborQuantity = By.CssSelector("[data-test-field='laborQuantity']");
     private By _byLaborTotal = By.CssSelector("[data-test-field='laborTotal']");
@@ -166,11 +167,19 @@ namespace hcui_e2e.Pages.Summary
       return text;
     }
 
+    public string ReturnTextForItemTypeFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byItemTypeGroupHeader, index: i);
+      return text;
+    }
+
     public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
 
     public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
 
     public bool IsSupplierFilterInvisible() => ActionsHelper.IsElementInvisible(_bySupplierGroupHeader);
+
+    public bool IsItemTypeFilterInvisible() => ActionsHelper.IsElementInvisible(_byItemTypeGroupHeader);
 
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 

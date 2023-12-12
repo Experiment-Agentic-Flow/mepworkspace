@@ -18,15 +18,16 @@
     <div class="drawings-rename-review-content">
       <div
         class="h-100"
-        [mepSpinner]="isRenameDrawingsInProgress$ | async"
+        [mepSpinner]="(isRenameDrawingsInProgress$ | async) || (isImageTextExtractionInProgress$ | async)"
         mepSpinnerSize="medium"
         mepSpinnerPosition="centre"
+        [mepSpinnerText]="getProgressIndicatorMessage(progressIndicator$ | async)"
       >
-        <mep-drawings-rename-review-grid></mep-drawings-rename-review-grid>
+        <mep-drawings-rename-review-grid *ngIf="(isImageTextExtractionInProgress$ | async) === false"></mep-drawings-rename-review-grid>
       </div>
     </div>
     <div class="drawings-rename-review-footer">
-      <div class="drawings-rename-review-messages">
+      <div *ngIf="(isImageTextExtractionInProgress$ | async) === false" class="drawings-rename-review-messages">
         <div class="success">{{ getSelectedDrawingsMessage((selectedRenameDrawings$ | async)?.length) }}</div>
         <div class="failed">{{ getFailedMessage() }}</div>
       </div>
