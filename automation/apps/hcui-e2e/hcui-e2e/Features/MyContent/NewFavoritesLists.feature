@@ -1,4 +1,4 @@
-@ignore
+#@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
@@ -118,6 +118,46 @@ Scenario: Remove a Favorite Item Library Item
   Given the estimator for <regionIndustry> has logged in
   When the estimator choose to remove a favorite Item Library item
   Then the favorite item is removed
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Takeoff an assembly item by adding a favorite Trade service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a length based Trade service item to favorite
+  When the estimator choose to take off a Custom Length only assembly and length based Favorites item
+  Then the Custom Length only assembly by adding a Length based Trade Service item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Takeoff an assembly item by adding a favorite Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a length based Item Library item to favorite
+  When the estimator choose to take off a Custom Length only assembly and length based Favorites item
+  Then the custom length only Assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical Takeoff an assembly item by adding a favorite Trade service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a count based Trade service item to favorite
+  When the estimator choose to graphical take off a Length only assembly and a count based Favorites item
+  Then the custom LnC assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical Takeoff an assembly item by adding a favorite Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a count based Item Library item to favorite
+  When the estimator choose to graphical take off a Length only assembly and a count based Favorites item
+  Then the custom length and count assembly is displayed in the audit trail
 
 Examples:
   | regionIndustry |
