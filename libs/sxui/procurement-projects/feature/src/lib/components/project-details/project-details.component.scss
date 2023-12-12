@@ -29,13 +29,13 @@
   }
 
   .label-text {
-    font-weight: 700;
+    font-weight: $font-weight-bold;
     font-size: $font-size-small;
     line-height: 18px;
   }
 
   #startDateTitle, #completionDateTitle {
-    font-weight: 400;
+    font-weight: $font-weight-regular;
   }
 
   .project-details-value {
@@ -58,6 +58,9 @@
     line-height: 21px;
     padding-bottom: 10px;
     padding-top: 6px;
+    .suppliers-text {
+      margin-left: 10px;
+    }
   }
 
   .editProjectDetailsButtonContainer {
