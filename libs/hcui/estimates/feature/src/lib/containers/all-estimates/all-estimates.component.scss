@@ -6,13 +6,34 @@
   background-color: $col_white;
   padding: 16px 16px 0;
 
-  &.hasBreadcrumbs {
-    height: calc(100% - 35px);
-  }
-
   .title {
     font-size: 16px;
     color: $col_gray_8;
     margin: 4px 0 4px 0;
   }
 }
+
+.logout-container {
+  padding: 40px;
+  margin-top: 64px;
+  background-color: $col_white;
+  width: 340px;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 1px 1px 0 rgba(54, 53, 69, 0.26), 0 1px 1px 0 rgba(54, 53, 69, 0.16);
+}
+
+.logout-message {
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+}
+
+#logoutSpinner {
+  display: block;
+  margin: auto;
+  margin-top: 16px;
+  height: 72px;
+  width: 72px;
+}
+

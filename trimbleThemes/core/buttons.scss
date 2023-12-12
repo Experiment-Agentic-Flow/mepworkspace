@@ -1,16 +1,23 @@
 @import './buttons-legacy.scss';
 $tb_button_font_size: 14px;
+$tb_button_small_font_size: 12px;
 $tb_button_font_weight: 600;
 $tb_button_padding_left: 16px;
 $tb_button_padding_right: 16px;
+$tb_button_small_padding_left: 8px;
+$tb_button_small_padding_right: 16px;
 $tb_button_padding_top: 0;
 $tb_button_padding_bottom: 0;
 $tb_button_icon_height: 16px;
+$tb_button_small_icon_height: 14px;
 $tb_button_icon_line_hight: 16px;
+$tb_button_small_icon_line_hight: 14px;
 $tb_button_icon_margin_right: 4px;
 $tb_button_height: 32px;
+$tb_button_small_height: 24px;
 $tb_button_min_width: 48px;
 $tb_button_line_height: 16px;
+$tb_button_small_line_height: 14px;
 
 $tb_button_border_width: 1px;
 $tb_button_border_style: solid;
@@ -191,6 +198,23 @@ $tb_button_delete_active_background_color: $col_red_pale;
   }
 }
 
+.theme-button-small {
+  font-size: $tb_button_small_font_size;
+  font-weight: $tb_button_font_weight;
+  line-height: $tb_button_small_line_height;
+  height: $tb_button_small_height;
+  padding: $tb_button_padding_top $tb_button_small_padding_right $tb_button_padding_bottom $tb_button_small_padding_left;
+  border-radius: $tb_button_border_radius;
+  border-style: $tb_button_border_style;
+  border-width: $tb_button_border_width;
+
+  i {
+    height: $tb_button_small_icon_height;
+    line-height: $tb_button_small_icon_line_hight;
+    margin-right: $tb_button_icon_margin_right;
+  }
+}
+
 //Primary button theme
 .theme-button-primary {
   @extend .theme-button;
@@ -317,6 +341,27 @@ $tb_button_delete_active_background_color: $col_red_pale;
     $active_color_structural,
     $active_background_color_structural,
     $active_border_color_structural
+  );
+}
+
+.theme-button-primary-outline-small {
+  @extend .theme-button-small;
+  @include theme-btn(
+    $color_structural,
+    $background_color_structural,
+    $border_color_structural,
+    $hover_color_structural,
+    $hover_background_color_structural,
+    $hover_border_color_structural,
+    $focused_color_structural,
+    $focused_background_color_structural,
+    $focused_border_color_structural,
+    $disabled_color_structural,
+    $disabled_background_color_structural,
+    $disabled_border_color_structural,
+    null,
+    null,
+    null
   );
   &:focus {
     border-color: $active_color_structural;

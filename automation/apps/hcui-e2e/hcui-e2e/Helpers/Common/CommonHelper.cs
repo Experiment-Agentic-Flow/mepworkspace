@@ -625,7 +625,7 @@ namespace hcui_e2e.Helpers.Common
       else
       {
         _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
-        _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem);
+        _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem, toastMessageDataList[5]);
       }
     }
   }
