@@ -5,6 +5,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { GlobalConstants } from '../../constants/global-constants';
 import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
+import { Item, TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Observable, of } from 'rxjs';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -14,12 +16,12 @@ describe('SystemPanelFrameComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [ SystemPanelFrameComponent ],
+      declarations: [SystemPanelFrameComponent],
       providers: [
         provideMockStore()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -52,15 +54,15 @@ describe('SystemPanelFrameComponent', () => {
     expect(store.dispatch).toHaveBeenCalledWith(getCategoryListAction({ systemName: "test" }));
     expect(store.select).toHaveBeenCalledWith(selectCategories);
   });
-
+  
   it('should handle category changes', () => {
     const event = { value: 'test' };
     component.system = 'system';
-
+  
     component.onCategoryChanged(event);
-
+  
     expect(store.dispatch).toHaveBeenCalledWith(getFittingsListAction({ systemName: 'system', category: 'test' }));
-
+  
     expect(store.select).toHaveBeenCalledWith(selectFittings);
   });
 
@@ -86,5 +88,50 @@ describe('SystemPanelFrameComponent', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Remove System');
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: width, height: height }));
+  });
+
+  describe('getTooltipItemInfo', () => {
+    it('should return an array of TooltipItem objects', () => {
+      // Arrange
+      const fittingItem: Item = {
+        description: 'Test Description',
+        angle: '45',
+        connectors: '2',
+        displayPosition: 'Test Position',
+        manufacturer: 'Test Manufacturer',
+        sizeRange: 'Test Size Range',
+        serviceColor: 'Test Service Color',
+        shape: 'Test Shape',
+        serviceType: 'Test Service Type',
+        leadLength: '5',
+        bendRadius: '2',
+        id: '',
+        isDefault: false,
+        image: '',
+        isEnabled: false,
+        tooltipItems: [],
+        lengthTooltip: ''
+      };
+      const expectedTooltipItems: TooltipItem[] = [
+        { header: 'FittingType', value: 'Test Description' },
+        { header: 'Angle', value: '45' },
+        { header: 'Connectors', value: '2' },
+        { header: 'Position', value: 'Test Position' },
+        { header: 'Manufacturer', value: 'Test Manufacturer' },
+        { header: 'Sizes', value: 'Test Size Range' },
+        { header: 'Service Color', value: 'Test Service Color' },
+        { header: 'Shape', value: 'Test Shape' },
+        { header: 'Length', value: '45' },
+        { header: 'Service Type', value: 'Test Service Type' },
+        { header: 'Lead Length', value: '5' },
+        { header: 'Bend Radius', value: '2' }
+      ];
+
+      // Act
+      const result = component.getTooltipItemInfo(fittingItem);
+
+      // Assert
+      expect(result).toEqual(expectedTooltipItems);
+    });
   });
 });

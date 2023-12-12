@@ -11,10 +11,9 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList$: Observable<Item[]>;
+  @Input() fittingsList: Item[];
   @Input() manageMode: boolean;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
-
   onCategoryChanged(e: any) {
     this.categoryChanged.emit(e);
   }

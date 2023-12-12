@@ -184,6 +184,7 @@ describe('ToolBelt Reducer', () => {
         bendRadius: '',
         leadLength: '',
         angle: '',
+        tooltipItems: [],
       }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
