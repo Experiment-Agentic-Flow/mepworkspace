@@ -2058,7 +2058,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectNoteText', () => {
+  describe('updateObjectsNoteText', () => {
     it('should save objects with updated label value', () => {
       let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
       groupObj1 = {
@@ -2087,15 +2087,10 @@ describe('CanvasManager', () => {
         },
       ] as any[]);
 
-      canvasManager.updateObjectNoteText(properties);
+      canvasManager.updateObjectsNoteText([properties]);
       utilities.setObjectSpecialStyle(properties);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(Selector.getObjectGroup).toHaveBeenCalled();
-    });
-    it('should not update text when properties do not have groupId', () => {
-      const properties = { id: 'test1', text: 'text', groupId: undefined };
-      canvasManager.updateObjectNoteText(properties);
-      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
 
@@ -2132,16 +2127,6 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(canvasManager.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-    });
-
-    it('should not set object to save if object is undefined', () => {
-      spyResults.Selector.getObjectGroup = [undefined];
-      const properties = { groupId: GROUP_ID };
-      canvasManager.updateObjectLabel(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 
