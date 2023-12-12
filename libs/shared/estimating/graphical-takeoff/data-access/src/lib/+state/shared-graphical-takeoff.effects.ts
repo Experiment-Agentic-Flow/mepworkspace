@@ -10,16 +10,18 @@ import {
   SetDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
-import { Action, Store } from '@ngrx/store';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
-import { Observable, of, Subject, zip } from 'rxjs';
+import { Action, Store } from '@ngrx/store';
+import { Observable, Subject, of, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
+import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -138,7 +140,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(StylesActions.createJobStyleSuccess),
       map((action) => {
-        return AnnotationsActions.annotationJobStyleChanged(action.style.id)
+        return AnnotationsActions.annotationJobStyleChanged(action.style.id);
       })
     )
   );
@@ -146,7 +148,9 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
+    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsFacade: AnnotationsFacade,
+    private readonly autocountFacade: AutocountFacade,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
@@ -155,10 +159,28 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   ) {}
 
   ngrxOnInitEffects(): Action {
+    this.drawResultsToReviewOnDrawing();
     this.updateDrawingHasAnnotationsOnAnnotationsSaved();
     this.updateDrawingHasAnnotationsOnAnnotationsDeleted();
 
     return SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff();
+  }
+
+  private drawResultsToReviewOnDrawing() {
+    this.autocountFacade.resultsToReviewOnDrawing$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((resultsToReviewOnDrawing) => {
+        if (!this.activeCanvasService.isInitializedCanvasManager) {
+          return;
+        }
+
+        if (resultsToReviewOnDrawing) {
+          this.canvasManager.removeReviewAnnotations();
+          this.canvasManager.drawReviewResults(resultsToReviewOnDrawing);
+        } else {
+          this.canvasManager.removeReviewAnnotations();
+        }
+      });
   }
 
   private updateDrawingHasAnnotationsOnAnnotationsSaved() {

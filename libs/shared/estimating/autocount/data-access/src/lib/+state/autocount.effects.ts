@@ -161,10 +161,10 @@ export class AutocountEffects {
     this.actions$.pipe(
       ofType(AutocountActions.deleteSelectedMatches),
       concatMap(() => {
-        return this.autoCountFacade.selectedMatches$.pipe(
+        return this.autoCountFacade.matchSelections$.pipe(
           take(1),
-          map((selectedMatches) => {
-            const matchesToDelete = selectedMatches.filter((match) => match.selected);
+          map((matchSelections) => {
+            const matchesToDelete = matchSelections.filter((match) => match.selected);
             if (matchesToDelete.length < 1) {
               return AutocountActions.noSelectedMatchesToDelete();
             }

@@ -2,14 +2,18 @@ import { Match, MatchExtended, MatchSelection, SearchResult } from '@hcworkspace
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import {
+  closeBottomPanel,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
+  drawResults,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  reviewOnDrawing,
+  reviewSymbolsInGrid,
   setSelectedSearchId,
   setTranslationLoaded,
   updateCountsSuccess,
@@ -31,6 +35,7 @@ export interface AutocountState {
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
+  inReviewOnDrawing: boolean;
 }
 
 export interface AutocountPartialState {
@@ -48,6 +53,7 @@ export const initialState: AutocountState = {
 
   isTranslationLoaded: false,
   isCountedUpdated: false,
+  inReviewOnDrawing: false,
 };
 
 const reducer = createReducer(
@@ -116,6 +122,27 @@ const reducer = createReducer(
 
     return state;
   }),
+  on(drawResults, (state, action) => {
+    // optimistically mark the drawn matches as counted so that they are removed from UI
+
+    const activeDrawingSearches = [...state.activeDrawingSearches];
+    const selectedSearchIndex = activeDrawingSearches.findIndex((search) => search.searchId === state.selectedSearchId);
+    const selectedSearch: SearchResult = cloneDeep(activeDrawingSearches[selectedSearchIndex]);
+
+    selectedSearch.matches.forEach((match) => {
+      const isBeingDrawn = action.resultsToDraw.matches.some((m) => m.className === match.className);
+      if (isBeingDrawn) {
+        match.counted = true;
+      }
+    });
+
+    activeDrawingSearches[selectedSearchIndex] = selectedSearch;
+
+    return {
+      ...state,
+      activeDrawingSearches,
+    };
+  }),
   on(deletePatternSubSearch, (state, action) => {
     const deletedSubSearchIdsSet = new Set(state.deletedSubSearchIds);
     deletedSubSearchIdsSet.add(action.subSearchId);
@@ -180,6 +207,18 @@ const reducer = createReducer(
       selectedMatches: selectedMatches,
     };
 
+    return state;
+  }),
+  on(reviewOnDrawing, (state, action) => {
+    state = { ...state, inReviewOnDrawing: true };
+    return state;
+  }),
+  on(closeBottomPanel, (state, action) => {
+    state = { ...state, inReviewOnDrawing: false };
+    return state;
+  }),
+  on(reviewSymbolsInGrid, (state, action) => {
+    state = { ...state, inReviewOnDrawing: false };
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {

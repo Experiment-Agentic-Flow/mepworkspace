@@ -129,6 +129,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
 
     this.setDetailWhenIsLinkToEstimateStep();
+    this.closeAndOpenBottomPanelDuringReviewOnDrawing();
 
     //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff/audit-trail.
     //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
@@ -882,6 +883,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isCanvasToolbarDisabled = isTakeoffInProgress;
         this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
         this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
+      });
+  }
+
+  private closeAndOpenBottomPanelDuringReviewOnDrawing() {
+    this.activeCanvasService.reviewOnDrawingInProgress$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isReviewOnDrawingInProgress) => {
+        if (isReviewOnDrawingInProgress) {
+          this.closeAndDisableBottomPanel();
+        } else {
+          this.openAndEnableBottomPanel();
+        }
       });
   }
 
