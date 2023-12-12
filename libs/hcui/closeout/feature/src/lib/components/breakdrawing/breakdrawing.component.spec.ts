@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Breakdown, BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -81,6 +81,7 @@ describe('BreakdrawingComponent', () => {
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => stateService },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   }));

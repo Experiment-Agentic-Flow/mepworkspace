@@ -1,7 +1,7 @@
 import { AssemblyItemsGridDefinition } from './assembly-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
@@ -21,6 +21,7 @@ describe('AssemblyItemsGridDefinition', () => {
       ],
       providers: [
         AssemblyItemsGridDefinition,
+        provideTranslocoLocale(),
       ],
     });
   });

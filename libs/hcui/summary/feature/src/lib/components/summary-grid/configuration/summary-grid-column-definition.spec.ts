@@ -3,7 +3,7 @@ import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/sum
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
@@ -33,6 +33,7 @@ describe('SummaryGridColumnDefinition', () => {
       providers: [
         SummaryGridColumnDefinition,
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideTranslocoLocale(),
       ],
     });
   });

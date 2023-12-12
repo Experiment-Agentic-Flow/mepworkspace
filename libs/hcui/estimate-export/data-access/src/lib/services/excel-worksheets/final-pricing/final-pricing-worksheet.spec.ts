@@ -1,4 +1,4 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -39,6 +39,7 @@ describe('FinalPricingWorksheet', () => {
       ],
       providers: [
         FinalPricingWorksheet,
+        provideTranslocoLocale(),
       ],
     });
   });

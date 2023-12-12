@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './summary-discount-multiplier-cell-template.component';
 
@@ -45,6 +45,9 @@ describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
           TranslocoLocaleModule
         ],
         declarations: [WrapperComponent, SummaryDiscountMultiplierCellTemplateComponent],
+        providers: [
+          provideTranslocoLocale(),
+        ],
       }).compileComponents();
     })
   );

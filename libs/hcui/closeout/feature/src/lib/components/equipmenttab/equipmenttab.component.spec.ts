@@ -6,7 +6,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('EquipmenttabComponent', () => {
@@ -51,6 +51,7 @@ describe('EquipmenttabComponent', () => {
             { provide: CloseoutFacade, useFactory: () => closeoutFacade },
           { provide: CloseoutStateService, useFactory: () => stateServiceStub },
           { provide: GridRowManagerService, useFactory: () => gridServiceStub },
+          provideTranslocoLocale(),
         ],
       }).compileComponents();
     })
