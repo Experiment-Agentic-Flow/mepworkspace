@@ -86,7 +86,7 @@ export class ContentListManagementEffects {
       switchMap(([action, contentListTreeStatesByCategory]) => {
         const loadListsCalls: Observable<any>[] = [];
         loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
-        const expandedListIds = contentListTreeStatesByCategory[action.categories[1]]?.expandedLists;
+        const expandedListIds = contentListTreeStatesByCategory[action.categories[1]]?.expandedListIds;
         if (expandedListIds) {
           expandedListIds.map((id) =>
             loadListsCalls.push(this.contentListManagementService.loadLists(action.categories, id))

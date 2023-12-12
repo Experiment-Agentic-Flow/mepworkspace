@@ -29,7 +29,7 @@ describe('ContentListManagement Reducer', () => {
         categories: ['Mechanical'],
         listsLoaded: false,
         isSpinnerVisible: true,
-        contentListTreeStatesByCategory: { Electrical: { selectedList: undefined, expandedLists: [] } },
+        contentListTreeStatesByCategory: { Electrical: { selectedListId: undefined, expandedListIds: [] } },
       });
     });
   });
@@ -122,7 +122,7 @@ describe('ContentListManagement Reducer', () => {
         listsLoaded: true,
         lists: [{ id: '3456', description: 'test3' }] as ContentList[],
         categories: ['Favorites', 'Electrical'],
-        contentListTreeStatesByCategory: { 'Electrical': { selectedList: '3456', expandedLists: ['3456'] } },
+        contentListTreeStatesByCategory: { 'Electrical': { selectedListId: '3456', expandedListIds: ['3456'] } },
       });
 
       const newState = reducer(

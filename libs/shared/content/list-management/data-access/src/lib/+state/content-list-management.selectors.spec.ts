@@ -76,7 +76,7 @@ describe('ContentListManagement Selectors', () => {
   });
 
   it("getContentListTreeStatesByCategory should return the 'contentListTreeStatesByCategory", () => {
-    const contentListTreeStatesByCategory = { Electrical: { selectedList: '1234', expandedLists: ['4567', '5678'] } };
+    const contentListTreeStatesByCategory = { Electrical: { selectedListId: '1234', expandedListIds: ['4567', '5678'] } };
     storeState.contentListManagement.contentListTreeStatesByCategory = contentListTreeStatesByCategory;
 
     const result = contentListManagementQuery.getContentListTreeStatesByCategory(storeState);
