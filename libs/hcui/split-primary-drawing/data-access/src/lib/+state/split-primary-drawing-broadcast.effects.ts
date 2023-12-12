@@ -20,7 +20,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingActions.combinePrimaryDrawing),
-        tap((action) =>
+        tap(() =>
           this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing())
         )
       ),
