@@ -92,7 +92,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[1], 0);
     }
 
-    [Then(@"the custom LnC assembly is displayed in the audit trail")]
+    [Then(@"the Audit trail is displayed with the custom length and count assembly")]
     public void ThenTheCustomLnCAssemblyIsDisplayedInTheAuditTrail()
     {
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[0], 0);
@@ -142,7 +142,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 0));
     }
 
-    [When(@"the estimator choose to graphical take off a Length only assembly and a count based Favorites item")]
+    [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
     public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
     {
       _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
