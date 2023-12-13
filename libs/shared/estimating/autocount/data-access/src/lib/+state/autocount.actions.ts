@@ -169,10 +169,7 @@ export const updateSubSearchSuccess = createAction(
 );
 export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch Failure', props<{ error: any }>());
 
-export const reviewOnDrawing = createAction(
-  '[AutoCount] Review On Drawing',
-  (payload: { reviewResults: ResultsToDraw }) => payload
-);
+export const reviewOnDrawing = createAction('[AutoCount] Review On Drawing');
 
 export const drawResults = createAction(
   '[AutoCount] Draw Results',
