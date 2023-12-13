@@ -23,17 +23,6 @@ export class ContextMenuComponent {
     }
   }
 
-  showContextMenu2(event: MouseEvent) {
-    event.stopPropagation();
-  
-    if (this.isContextMenuVisible) {
-      this.hideContextMenu();
-    } else {
-      this.isContextMenuVisible = true;
-      // Do not add a click event listener to the document
-    }
-  }
-
   hideContextMenu() {
     this.isContextMenuVisible = false;
 

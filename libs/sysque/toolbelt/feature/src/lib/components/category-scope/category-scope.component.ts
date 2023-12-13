@@ -14,56 +14,33 @@ export class CategoryScopeComponent {
   @Input() fittingsList$: Observable<Item[]>;
   @Input() manageMode: boolean;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
-  defaultItems: any = [
-      { label: 'Set As Default', disabled: false },
-      { label: 'Download Latest Fitting', disabled: false },
-      { label: 'Take Off', disabled: false, cssClass: 'item-with-icon', icon: 'chevron-right' },
-      { label: 'Disable', disabled: false },
-      { divider : true, disabled: true }, 
-      { label: 'Copy', disabled: false },
-      { label: 'Edit', disabled: false },
-      { label: 'Delete', disabled: false }
-  ];
-  takeOffItems = [ 
-    { label: 'Back', disabled: false },
-    { label: '0.5x0.5', disabled: false },
-    { label: '0.75x0.75', disabled: false },
-    { label: '1x1', disabled: false },
-    { label: '1.25x1.25', disabled: false },
-    { label: '1.5x1.5', disabled: false },
-    { label: '2x2', disabled: false },
-    { label: '2.5x2.5', disabled: false },
-    { label: '3x3', disabled: false },
-    { label: '3.5x3.5', disabled: false },
-    { label: '4x4', disabled: false },
+  takeOffItems = [
+    { text: '0.5x0.5' },
+    { text: '0.75x0.75' },
+    { text: '1x1' },
+    { text: '1.25x1.25' },
+    { text: '1.5x1.5' },
+    { text: '2x2' },
+    { text: '2.5x2.5' },
+    { text: '3x3' },
+    { text: '3.5x3.5' },
+    { text: '4x4' },
    ];
-  menuItems: any[] = this.defaultItems;
-  isContextMenuVisible: boolean = false;
-  isContextMenu2Visible: boolean = false;
+  defaultItems: any = [
+      { text: 'Set As Default' },
+      { text: 'Download Latest Fitting' },
+      { text: 'Take Off', items: this.takeOffItems },
+      { text: 'Disable' },
+      { text: 'Copy' },
+      { text: 'Edit' },
+      { text: 'Delete' }
+  ];
 
   onCategoryChanged(e: any) {
     this.categoryChanged.emit(e);
   }
 
-  handleContextMenuItem(item: string) {
-    console.log(item);
-    
-    switch (item) {
-      case 'Take Off':
-        setTimeout(() => {
-          this.menuItems = this.takeOffItems;
-        }, 0);
-        break;
-
-    case 'Back':
-      setTimeout(() => {
-        this.menuItems = this.defaultItems;
-      }, 0);
-      break;
-
-      default:
-        this.isContextMenuVisible = false;
-        break;
-    }
+  itemClick(e:any){
+    console.log(e.itemData.text);
   }
 }

@@ -1,9 +1,8 @@
 <div class="context-menu" *ngIf="menuItems && menuItems.length > 0 && isContextMenuVisible">
   <dx-context-menu >
-    <dx-context-menu-item *ngFor="let item of menuItems" [class.divider]="item.divider">
+    <dx-context-menu-item *ngFor="let item of menuItems">
       <div class="flex-container">
         <button [disabled]="item.disabled" (click)="emitEvent(item.label)">{{ item.label }}</button>
-        <i *ngIf="item.icon === 'chevron-right'" class="fas fa-chevron-right icon-chevron-right"></i>
       </div>
     </dx-context-menu-item>
   </dx-context-menu>
