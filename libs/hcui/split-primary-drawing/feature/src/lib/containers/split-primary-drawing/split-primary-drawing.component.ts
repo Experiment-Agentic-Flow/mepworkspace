@@ -1,11 +1,11 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { BehaviorSubject, filter } from 'rxjs';
+import { filter } from 'rxjs';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
@@ -36,7 +36,7 @@ export class SplitPrimaryDrawingComponent  {
       .subscribe((isPrimaryDrawingDetached) => {
         if (!isPrimaryDrawingDetached) {
           window.self.close();
-          window.open('', PRIMARY_APPLICATION_WINDOW_NAME).focus();
+          this.focusMainApplicationWindow();
         }
       });
 
@@ -81,6 +81,11 @@ export class SplitPrimaryDrawingComponent  {
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler() {
     this.primaryDrawingFacade.combinePrimaryDrawing();
+    this.focusMainApplicationWindow();
+  }
+
+  private focusMainApplicationWindow() {
+    window.open('', PRIMARY_APPLICATION_WINDOW_NAME).focus();
   }
 
   onAnnotationLinkBtnClicked() {

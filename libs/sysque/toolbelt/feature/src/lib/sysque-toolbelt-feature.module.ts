@@ -79,7 +79,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     DxTreeViewModule,
     MatTabsModule,
     DxSwitchModule,
-    DxContextMenuModule,
+    DxContextMenuModule
 
   ],
   declarations: [
@@ -144,7 +144,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     SelectCategoryComponent,
     NoAccessComponent,
     ResultContainerComponent,
-    ElectricalSettingsComponent
+    ElectricalSettingsComponent,
+    ContextMenuComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

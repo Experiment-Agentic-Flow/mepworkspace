@@ -4,7 +4,7 @@ import {
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { SplitPrimaryDrawingComponent } from './split-primary-drawing.component';
 import {
   DrawingCanvasSnackbarService,
@@ -91,178 +91,198 @@ describe('SplitPrimaryDrawingComponent', () => {
   describe('constructor', () => {
     it('should call window.self.close when isPrimaryDrawingDetached$ emits false', () => {
       splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
-      const windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
-      const windowFocusSpy = jasmine.createSpyObj('Window', ['focus']);
-      spyOn(window, 'open').and.returnValue(windowFocusSpy);
-
-      initComponent();
-
-      expect(windowCloseSpy).toHaveBeenCalled();
-      expect(window.open).toHaveBeenCalledWith('', PRIMARY_APPLICATION_WINDOW_NAME);
     });
 
-    it('should not call window.self.close when isPrimaryDrawingDetached$ emits true', () => {
-      splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(true);
-      let windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
+    describe('constructor', () => {
+      it('should call setIsPrimaryDrawingDetached', () => {
+        initComponent();
 
-      initComponent();
-
-      expect(windowCloseSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink', () => {
-      const canvasCommand: CanvasCommand = {
-        id: 'manualCountTakeoff',
-        type: TOOL_TYPE.annotation,
-        category: TOOL_CATEGORY.annotations,
-        command: COMMAND.drawAnnotation,
-        executeImmediately: true,
-        name: 'manualCountTakeoff',
-        tool: {
-          name: AnnotationGroupType.manualCountTakeoff,
-          isAddition: false,
-          groupId: '',
-          takeoffId: null,
-        },
-        svgIcon: '',
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.count,
-      };
-
-      initComponent();
-
-      const selectedLineItemToBeLinked = {
-        payload: { selectedLineItemId: 'selectLineItemId', itemDescription: 'description', takeoffTool: canvasCommand },
-      };
-
-      (
-        splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
-          payload: {
-            selectedLineItemId: string;
-            itemDescription: string;
-            takeoffTool: CanvasCommand;
-          };
-        }>
-      ).next(selectedLineItemToBeLinked);
-
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
-        takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        command: selectedLineItemToBeLinked.payload.takeoffTool,
-        isLinkToEstimatingStep: true,
-        canDraw: false,
+        expect(splitPrimaryDrawingFacade.setIsPrimaryDrawingDetached).toHaveBeenCalled();
       });
 
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
-    });
+      it('should call window.self.close when isPrimaryDrawingDetached$ emits false and focus window opened with PRIMARY_APPLICATION_WINDOW_NAME', () => {
+        splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
+        const windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
+        const windowFocusSpy = jasmine.createSpyObj('Window', ['focus']);
+        spyOn(window, 'open').and.returnValue(windowFocusSpy);
 
-    it('should close drawingSnackbarService and spinner when linkLineItemAnnotationCompleted$ emits', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
+        initComponent();
 
-      (splitPrimaryDrawingFacade.linkLineItemAnnotationCompleted$ as Subject<void>).next(null);
+        expect(windowCloseSpy).toHaveBeenCalled();
+        expect(window.open).toHaveBeenCalledWith('', PRIMARY_APPLICATION_WINDOW_NAME);
+      });
 
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
-    });
+      it(`should not call window.self.close when isPrimaryDrawingDetached$ emits true and don't call focus window opened with PRIMARY_APPLICATION_WINDOW_NAME`, () => {
+        splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(true);
+        let windowCloseSpy = spyOn(window.self, 'close').and.returnValue(null);
 
-    it('should close the spinner when linkLineItemAnnotationFailed$ emits', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
+        initComponent();
 
-      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
+        expect(windowCloseSpy).not.toHaveBeenCalled();
+      });
 
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-  });
+      it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink', () => {
+        const canvasCommand: CanvasCommand = {
+          id: 'manualCountTakeoff',
+          type: TOOL_TYPE.annotation,
+          category: TOOL_CATEGORY.annotations,
+          command: COMMAND.drawAnnotation,
+          executeImmediately: true,
+          name: 'manualCountTakeoff',
+          tool: {
+            name: AnnotationGroupType.manualCountTakeoff,
+            isAddition: false,
+            groupId: '',
+            takeoffId: null,
+          },
+          svgIcon: '',
+          enabled: true,
+          active: false,
+          hotkey: KEY_BINDING_ACTION.count,
+        };
 
-  describe('beforeUnloadHandler', () => {
-    it('should call primaryDrawingFacade.combinePrimaryDrawing', () => {
-      initComponent();
+        initComponent();
 
-      component.beforeUnloadHandler();
-
-      expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalled();
-    });
-  });
-
-  describe('onAnnotationLinkBtnClicked', () => {
-    let groupQuantities: Quantities;
-    let annotationGroup: AnnotationGroup;
-    let canvasCommand: CanvasCommand;
-    let selectedLineItemToBeLinked;
-
-    beforeEach(() => {
-      initComponent();
-      groupQuantities = {
-        countedCount: 3,
-        countedLength: 3.5,
-      } as Quantities;
-
-      annotationGroup = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
-
-      canvasCommand = {
-        id: 'manualCountTakeoff',
-        type: TOOL_TYPE.annotation,
-        category: TOOL_CATEGORY.annotations,
-        command: COMMAND.drawAnnotation,
-        executeImmediately: true,
-        name: 'manualCountTakeoff',
-        tool: {
-          name: AnnotationGroupType.manualCountTakeoff,
-          isAddition: false,
-          groupId: '',
-          takeoffId: null,
-        },
-        svgIcon: '',
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.count,
-      };
-
-      selectedLineItemToBeLinked = {
-        payload: { selectedLineItemId: 'selectLineItemId', itemDescription: 'description', takeoffTool: canvasCommand },
-      };
-
-      (
-        splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+        const selectedLineItemToBeLinked = {
           payload: {
-            selectedLineItemId: string;
-            itemDescription: string;
-            takeoffTool: CanvasCommand;
-          };
-        }>
-      ).next(selectedLineItemToBeLinked);
-      (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue(groupQuantities);
-      (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(annotationGroup);
+            selectedLineItemId: 'selectLineItemId',
+            itemDescription: 'description',
+            takeoffTool: canvasCommand,
+          },
+        };
+
+        (
+          splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+            payload: {
+              selectedLineItemId: string;
+              itemDescription: string;
+              takeoffTool: CanvasCommand;
+            };
+          }>
+        ).next(selectedLineItemToBeLinked);
+
+        expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
+          takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
+          command: selectedLineItemToBeLinked.payload.takeoffTool,
+          isLinkToEstimatingStep: true,
+          canDraw: false,
+        });
+
+        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
+      });
+
+      it('should close drawingSnackbarService and spinner when linkLineItemAnnotationCompleted$ emits', () => {
+        initComponent();
+        component.isSpinnerVisible = true;
+        fixture.detectChanges();
+
+        (splitPrimaryDrawingFacade.linkLineItemAnnotationCompleted$ as Subject<void>).next(null);
+
+        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
+      });
+
+      it('should close the spinner when linkLineItemAnnotationFailed$ emits', () => {
+        initComponent();
+        component.isSpinnerVisible = true;
+        fixture.detectChanges();
+
+        (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
+
+        expect(component.isSpinnerVisible).toEqual(false);
+      });
     });
-    it('should make visible the spinner', () => {
-      component.onAnnotationLinkBtnClicked();
 
-      expect(component.isSpinnerVisible).toEqual(true);
+    describe('beforeUnloadHandler', () => {
+      it('should call primaryDrawingFacade.combinePrimaryDrawing', () => {
+        initComponent();
+
+        component.beforeUnloadHandler();
+
+        expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalled();
+      });
     });
 
-    it('should call getGroupQuantities with selectedAnnotationGroup', () => {
-      component.onAnnotationLinkBtnClicked();
+    describe('onAnnotationLinkBtnClicked', () => {
+      let groupQuantities: Quantities;
+      let annotationGroup: AnnotationGroup;
+      let canvasCommand: CanvasCommand;
+      let selectedLineItemToBeLinked;
 
-      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledOnceWith(annotationGroup);
-    });
+      beforeEach(() => {
+        initComponent();
+        groupQuantities = {
+          countedCount: 3,
+          countedLength: 3.5,
+        } as Quantities;
 
-    it('should call linkLineItemAnnotation from splitPrimaryDrawingFacade', () => {
-      component.onAnnotationLinkBtnClicked();
+        annotationGroup = {
+          id: 'test-group-id',
+          estimateLineItemId: 'test-takeoff-id',
+          annotations: [],
+        } as AnnotationGroup;
 
-      expect(splitPrimaryDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledOnceWith({
-        estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        annotationGroupId: annotationGroup.id,
-        estimateId: annotationGroup.estimateId,
-        count: groupQuantities.countedCount,
-        length: groupQuantities.countedLength,
-        itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+        canvasCommand = {
+          id: 'manualCountTakeoff',
+          type: TOOL_TYPE.annotation,
+          category: TOOL_CATEGORY.annotations,
+          command: COMMAND.drawAnnotation,
+          executeImmediately: true,
+          name: 'manualCountTakeoff',
+          tool: {
+            name: AnnotationGroupType.manualCountTakeoff,
+            isAddition: false,
+            groupId: '',
+            takeoffId: null,
+          },
+          svgIcon: '',
+          enabled: true,
+          active: false,
+          hotkey: KEY_BINDING_ACTION.count,
+        };
+
+        selectedLineItemToBeLinked = {
+          payload: {
+            selectedLineItemId: 'selectLineItemId',
+            itemDescription: 'description',
+            takeoffTool: canvasCommand,
+          },
+        };
+
+        (
+          splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+            payload: {
+              selectedLineItemId: string;
+              itemDescription: string;
+              takeoffTool: CanvasCommand;
+            };
+          }>
+        ).next(selectedLineItemToBeLinked);
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue(groupQuantities);
+        (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(annotationGroup);
+      });
+      it('should make visible the spinner', () => {
+        component.onAnnotationLinkBtnClicked();
+
+        expect(component.isSpinnerVisible).toEqual(true);
+      });
+
+      it('should call getGroupQuantities with selectedAnnotationGroup', () => {
+        component.onAnnotationLinkBtnClicked();
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledOnceWith(annotationGroup);
+      });
+
+      it('should call linkLineItemAnnotation from splitPrimaryDrawingFacade', () => {
+        component.onAnnotationLinkBtnClicked();
+
+        expect(splitPrimaryDrawingFacade.linkLineItemAnnotation).toHaveBeenCalledOnceWith({
+          estimateLineItemId: selectedLineItemToBeLinked.payload.selectedLineItemId,
+          annotationGroupId: annotationGroup.id,
+          estimateId: annotationGroup.estimateId,
+          count: groupQuantities.countedCount,
+          length: groupQuantities.countedLength,
+          itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+        });
       });
     });
   });

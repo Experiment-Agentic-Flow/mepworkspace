@@ -276,7 +276,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   exportDataGrid(areSelectedRows: boolean) {
-    /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue. 
+    /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue.
     Temporarily disabling remoteOperations for filtering.*/
     (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
 
@@ -676,7 +676,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.estimate?.id,
       <PricingItem[]>(
         this.selectedRows$.value
-          .filter((item) => item.catalog !== Catalog.Custom)
+          .filter((item) => item.catalog !== Catalog.Custom && item.catalog !== Catalog.BuildingData)
           .map(this.mapDistributorPricingItem.bind(this))
       )
     );
@@ -708,13 +708,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       componentInstanceIds: [...item.id],
     };
     switch (item.catalog) {
-      case Catalog.Custom:
-        pricingItem.source = IdentifierSource.CATALOGNUMBER;
-        pricingItem.identifier = item.catalogNumber;
-        break;
-      case Catalog.BuildingData:
-        pricingItem.source = IdentifierSource.BUILDINGDATA;
-        break;
       case Catalog.UpcCode:
         pricingItem.source = IdentifierSource.UPCCODE;
         break;
