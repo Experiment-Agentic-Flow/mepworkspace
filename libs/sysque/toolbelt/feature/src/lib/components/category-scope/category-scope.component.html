@@ -24,11 +24,17 @@
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
           *ngFor="let item of fittingsList$ | async"
         >
-          <modus-button button-style="borderless">
+          <modus-button button-style="borderless" (contextmenu)="contextMenu.showContextMenu2($event); $event.preventDefault()">
             <img [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo" />
           </modus-button>
           <div class="image-label">{{item.description}}</div>
-   
+          <hcworkspace-context-menu 
+            #contextMenu
+            class="first-context-menu"
+            [isContextMenuVisible]="isContextMenuVisible"
+            [menuItems]="menuItems"
+            (contextMenuItemSelected)="handleContextMenuItem($event); $event.stopPropagation()">
+          </hcworkspace-context-menu>
         </div>
       </div>
     </div>

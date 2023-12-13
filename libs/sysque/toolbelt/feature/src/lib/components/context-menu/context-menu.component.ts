@@ -6,10 +6,9 @@ import { Component, EventEmitter, Output, Input } from '@angular/core';
   styleUrls: ['./context-menu.component.scss'],
 })
 export class ContextMenuComponent {
-  @Input() system: string;
   @Input() menuItems: any[];
   @Output() contextMenuItemSelected = new EventEmitter<string>();
-  isContextMenuVisible = false;
+  @Input() isContextMenuVisible: boolean;
 
   constructor() {}
 
@@ -21,6 +20,17 @@ export class ContextMenuComponent {
     } else {
       this.isContextMenuVisible = true;
       document.addEventListener('click', this.hideContextMenu.bind(this));
+    }
+  }
+
+  showContextMenu2(event: MouseEvent) {
+    event.stopPropagation();
+  
+    if (this.isContextMenuVisible) {
+      this.hideContextMenu();
+    } else {
+      this.isContextMenuVisible = true;
+      // Do not add a click event listener to the document
     }
   }
 

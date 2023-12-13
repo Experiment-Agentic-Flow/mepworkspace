@@ -27,6 +27,7 @@ export class SystemPanelFrameComponent{
     { label: 'Rename System', disabled: this.system === '' },
     { label: 'Remove System', disabled: this.system === '' },
   ];
+  isContextMenuVisible: boolean = this.system != '';
   systemState: SystemState= new SystemState();
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
