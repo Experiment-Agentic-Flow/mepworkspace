@@ -1,8 +1,8 @@
-import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, combineLatest, map, of, switchMap, takeWhile } from 'rxjs';
-import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { ProcurementService, StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   MEPToolbarItem,
@@ -13,6 +13,9 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoService } from '@ngneat/transloco';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DialogService } from '@ngneat/dialog';
+import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-summary',
@@ -26,14 +29,21 @@ export class SummaryComponent implements CanComponentDeactivate {
   disableUpdatePrices$ = new BehaviorSubject(true);
   isAlive = true;
   cannotDeactivate = false;
+  isBusy = false;
   toolbarItems = [];
+  estimateId: string;
+  estimateName: string;
 
   constructor(
     private summaryFacade: SummaryFacade,
     private dialogService: MepDialogService,
     private stateService: StateService,
     private licenseFacade: LicenseFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private dialog: DialogService,
+    private procurementService: ProcurementService,
+    private toastService: ToastService,
+    private cd: ChangeDetectorRef,
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
@@ -44,6 +54,9 @@ export class SummaryComponent implements CanComponentDeactivate {
       .subscribe(([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus]) => {
         const selectedEstimateIndustry = selectedEstimate.industry;
         const selectedEstimateRegion = selectedEstimate.region as Discriminator;
+
+        this.estimateId = selectedEstimate.id;
+        this.estimateName = selectedEstimate.name;
 
         this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
         this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion, devTopazDiscoveryNAMechStatus);
@@ -115,6 +128,9 @@ export class SummaryComponent implements CanComponentDeactivate {
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
         id: 'sendBomButtonToolbarItem',
+        itemClicked: () => {
+          this.onSendToBomButtonClicked();
+        },
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
@@ -133,6 +149,42 @@ export class SummaryComponent implements CanComponentDeactivate {
         tooltipText: this.translocoService.translate('summaryFeature.updatePricesTooltip'),
       }),
     ] as MEPToolbarItem[];
+  }
+
+  onSendToBomButtonClicked() {
+    const dialog = this.dialog.open(SendToProcurementComponent, {
+      width: 350,
+      closeButton: false,
+      enableClose: false,
+      windowClass: 'select-project-dialog',
+    });
+    dialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.toggleBusySpinner(true);
+
+        this.procurementService
+          .publishItemsForContentProcurement(dialogResult.projectId, this.estimateId, this.estimateName)
+          .subscribe({
+            next: () => {
+              this.toastService.success(
+                this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
+              );
+              this.toggleBusySpinner(false);
+            },
+            error: () => {
+              this.toastService.error(
+                this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
+              );
+              this.toggleBusySpinner(false);
+            }
+        });
+      }
+    });
+  }
+
+  private toggleBusySpinner(isBusy: boolean) {
+    this.isBusy = isBusy;
+    this.cd.markForCheck();
   }
 
   ngOnInit() {

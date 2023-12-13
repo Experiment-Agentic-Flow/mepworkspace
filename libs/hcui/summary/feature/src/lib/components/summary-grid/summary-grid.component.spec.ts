@@ -2293,44 +2293,6 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Send To Procurement', () => {
-    let fixture: ComponentFixture<SummaryGridComponent>;
-    let sendToProcurementToolbarItem: MEPToolbarItem;
-    beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
-      fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      sendToProcurementToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'summary-send-to-procurement'
-      );
-    });
-
-    it('should disable send to procurement button if any rows are selected from the grid', () => {
-      let emit: boolean;
-      sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
-
-      expect(emit).toEqual(true);
-    });
-
-    it('should not disable send to procurement button if no rows are selected in the grid', () => {
-      let emit: boolean;
-      sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-
-      expect(emit).toEqual(false);
-    });
-
-    it('should handle item click', () => {
-      fixture.componentInstance.onSendToProcurementClicked = jasmine.createSpy('onSendToProcurementClicked');
-      sendToProcurementToolbarItem.itemClicked({});
-      fixture.detectChanges();
-      expect(fixture.componentInstance.onSendToProcurementClicked).toHaveBeenCalled();
-    });
-  });
-
   describe('Notifications', () => {
     it('should not show the notifications toolbar button if there are no notifications', () => {
       const notificationChangeSubject = new BehaviorSubject([]);
