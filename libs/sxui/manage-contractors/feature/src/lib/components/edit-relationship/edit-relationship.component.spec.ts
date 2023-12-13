@@ -45,6 +45,7 @@ describe('EditRelationshipComponent', () => {
     companyAddress: 'Rancho Bernard',
     status: RelationshipStatusEnum.Approved,
     statusDate: '2012-04-30T02:15:12.356Z',
+    relationshipId: '1',
     priceColumn: 'Test YE',
     requestedDate: '2012-04-30T02:15:12.356Z',
     companyCode: 5535,
@@ -430,7 +431,6 @@ describe('EditRelationshipComponent', () => {
 
       component.updatedRowData = { status: RelationshipStatusEnum.Approved };
       component.relationshipData = mockData;
-
       component.ngOnInit();
       isUpdatedRelationshipDetailsSuccess$.next(true);
       tick();
@@ -454,6 +454,7 @@ describe('EditRelationshipComponent', () => {
       manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ = isUpdatedRelationshipDetailsFailure$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
+      component.relationshipData = mockData;
       component.ngOnInit();
       isUpdatedRelationshipDetailsFailure$.next(true);
       tick();
