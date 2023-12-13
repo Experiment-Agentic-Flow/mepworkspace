@@ -39,10 +39,9 @@ export const listSelected = createAction(
   props<{ selectedList: ContentList }>()
 );
 
-export const listsLoaded = createAction(
-  '[Content List Management] Lists Loaded',
-  props<{ categories: string[]; parentId: string }>()
-);
+export const listCollapsed = createAction('[Content List Management] List Collapsed', props<{ listId: string }>());
+
+export const listExpanded = createAction('[Content List Management] List Expanded', props<{ listId: string }>());
 
 export const expandedListsLoadedSuccess = createAction(
   '[Content List Management] Expanded Lists Loaded Success',

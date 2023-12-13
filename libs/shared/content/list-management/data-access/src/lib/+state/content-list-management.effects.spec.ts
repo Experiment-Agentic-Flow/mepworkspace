@@ -155,10 +155,15 @@ describe('ContentListManagementEffects', () => {
     });
   });
 
-  describe('listsLoaded$', () => {
+  describe('listExpanded$', () => {
     it('should dispatch an action to listsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+        'Favorites',
+        'Electrical',
+      ]);
       const listsResponse = [
         {
           id: '1234',
@@ -173,13 +178,12 @@ describe('ContentListManagementEffects', () => {
       const contentListManagementServiceResponse = cold('a', { a: listsResponse });
       const serviceSpy = spyOn(serviceStub, 'loadLists').and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.listsLoaded({
-          categories: ['Electrical'],
-          parentId: '1',
+        a: contentListManagementActions.listExpanded({
+          listId: '1',
         }),
       });
 
-      expect(subject.listsLoaded$).toBeObservable(
+      expect(subject.listExpanded$).toBeObservable(
         hot('-a', {
           a: contentListManagementActions.listsLoadedSuccess({
             loadedLists: listsResponse,
@@ -192,6 +196,11 @@ describe('ContentListManagementEffects', () => {
     it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+        'Favorites',
+        'Electrical',
+      ]);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -201,13 +210,12 @@ describe('ContentListManagementEffects', () => {
       const listsResponse = cold('#', {}, errorResponse);
       spyOn(serviceStub, 'loadLists').and.returnValue(listsResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.listsLoaded({
-          categories: ['Electrical'],
-          parentId: '1',
+        a: contentListManagementActions.listExpanded({
+          listId: '1',
         }),
       });
 
-      expect(subject.listsLoaded$).toBeObservable(hot('-a', { a: contentListManagementActions.listsLoadedFailure() }));
+      expect(subject.listExpanded$).toBeObservable(hot('-a', { a: contentListManagementActions.listsLoadedFailure() }));
     });
   });
 

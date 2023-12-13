@@ -81,7 +81,11 @@ export class ContentListTreeComponent implements OnChanges {
   }
 
   onRowExpanded(e) {
-    this.contentListTreeFacade.listsLoaded(this.categories, e.key);
+    this.contentListTreeFacade.listExpanded(e.key);
+  }
+
+  onRowCollapsed(e) {
+    this.contentListTreeFacade.listCollapsed(e.key);
   }
 
   isRowSelected(currentRowKey: string, tree: any) {

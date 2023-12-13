@@ -35,8 +35,12 @@ export class ContentListTreeFacade {
     this.store.dispatch(ContentListManagementActions.listSelected({ selectedList }));
   }
 
-  listsLoaded(categories: string[], parentId: string) {
-    this.store.dispatch(ContentListManagementActions.listsLoaded({ categories, parentId }));
+  listCollapsed(listId: string) {
+    this.store.dispatch(ContentListManagementActions.listCollapsed({ listId }));
+  }
+
+  listExpanded(listId: string) {
+    this.store.dispatch(ContentListManagementActions.listExpanded({ listId }));
   }
 
   listAdded(categories: string[], list: ContentList) {
