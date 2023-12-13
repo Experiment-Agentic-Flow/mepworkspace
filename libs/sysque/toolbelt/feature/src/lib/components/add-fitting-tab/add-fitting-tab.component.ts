@@ -1,7 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Type } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { GetTreeViewRootDirectory, InitializeRootPath } from '../../+state/toolbelt.actions';
 
@@ -16,21 +16,16 @@ export class AddFittingTabComponent implements OnInit {
     this.store.dispatch(InitializeRootPath());
     this.store.dispatch(GetTreeViewRootDirectory());
   }
-  activeTab = 'Curate Search';
-  tabs = [
+  content:SysqueTabModel[] = [
     {
-      id: 'Curate Search',
-      active: true,
-      label: 'Curate Search',
+      component: CurateSearchComponent,
+      name: 'Curate Search',
+      inputs: null,
     },
     {
-      id: 'Tree View',
-      label: 'Tree View',
-      active: false,
+      component: FittingTreeViewComponent,
+      inputs:null,
+      name: 'Tree View',
     },
-  ];
-
-  onTabChange(e: any) {
-    this.activeTab = e.detail;
-  }
+  ] 
 }
