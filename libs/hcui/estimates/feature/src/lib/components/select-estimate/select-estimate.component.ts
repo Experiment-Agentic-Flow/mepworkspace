@@ -20,7 +20,7 @@ export class SelectEstimateComponent implements OnInit {
   @Output() estimateSelectionChanged: EventEmitter<EstimateInfo> = new EventEmitter();
   allEstimates: EstimateInfo[];
 
-  private ngUnsubscribe$ = new Subject<void>();
+  ngUnsubscribe$ = new Subject<void>();
 
   constructor(private estimateFacade: HcuiEstimatesFacade) { }
   ngOnInit(): void {
