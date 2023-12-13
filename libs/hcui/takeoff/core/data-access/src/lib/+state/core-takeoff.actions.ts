@@ -39,7 +39,7 @@ export const contentLoadingFailure = createAction(
 
 export const contentLoadingForEdit = createAction(
   '[Core Takeoff] Content Loading For Edit',
-  props<{ catalog: string; itemId: string }>()
+  props<{ id: string }>()
 );
 
 export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');

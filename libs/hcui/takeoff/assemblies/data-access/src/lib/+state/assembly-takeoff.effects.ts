@@ -116,7 +116,7 @@ export class AssemblyTakeoffEffects {
   assemblyLoadingForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
-      map((action) => CoreTakeoffAction.contentLoadingForEdit({ catalog: action.assembly.catalog, itemId: action.assembly.itemId }))
+      map((action) => CoreTakeoffAction.contentLoadingForEdit({ id: action.assembly.id }))
     )
   );
 
