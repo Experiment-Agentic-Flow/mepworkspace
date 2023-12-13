@@ -64,13 +64,13 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  showDrawingSnackbarInSplitWindow(
+  showDrawingSnackbarInPrimaryDrawingWindow(
     selectedLineItemId: string,
     itemDescription: string,
     takeoffTool: CanvasCommand
   ) {
     this.store.dispatch(
-      GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId, itemDescription, takeoffTool })
+      GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({ selectedLineItemId, itemDescription, takeoffTool })
     );
   }
 }

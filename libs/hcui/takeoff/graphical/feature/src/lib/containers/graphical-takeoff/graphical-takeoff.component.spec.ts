@@ -102,7 +102,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
-   
+
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
       currentAnnotation$: of(<any>{ id: '12345' }),
@@ -267,7 +267,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },        
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1694,7 +1694,7 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.selectedLineItemId).toEqual(linkSnackBarDetailsMock.lineItem.id);
       });
     });
-    
+
     [
       {
         lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Count, id: 'lineItemId1' },
@@ -1760,7 +1760,7 @@ describe('GraphicalTakeoffComponent', () => {
         },
       },
     ].forEach((testCase) => {
-      it('should call showDrawingSnackbarInSplitWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the count measureType', () => {
+      it('should call showDrawingSnackbarInPrimaryDrawingWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the count measureType', () => {
         const manualCountTakeoffExpected: CanvasCommand = {
           id: 'manualCountTakeoff',
           type: TOOL_TYPE.annotation,
@@ -1789,8 +1789,8 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible });
 
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledTimes(1);
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledWith(
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledTimes(1);
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledWith(
           testCase.lineItem.id,
           testCase.lineItem.itemDescription,
           manualCountTakeoffExpected
@@ -1869,7 +1869,7 @@ describe('GraphicalTakeoffComponent', () => {
         lineItem: <EstimateLineItem>{ itemDescription: 'description', measureType: ItemMeasureType.Length },
       },
     ].forEach((testCase) => {
-      it('should call showDrawingSnackbarInSplitWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the length measureType', () => {
+      it('should call showDrawingSnackbarInPrimaryDrawingWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the length measureType', () => {
         const lengthTakeoffExpected: CanvasCommand = {
           id: 'canvasToolLength',
           type: TOOL_TYPE.annotation,
@@ -1899,9 +1899,9 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible });
 
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledTimes(1);
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledTimes(1);
 
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledWith(
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledWith(
           testCase.lineItem.id,
           testCase.lineItem.itemDescription,
           lengthTakeoffExpected

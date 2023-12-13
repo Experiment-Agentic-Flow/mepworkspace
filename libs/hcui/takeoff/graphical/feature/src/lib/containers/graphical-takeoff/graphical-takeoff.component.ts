@@ -696,7 +696,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           canDraw: false,
         });
       } else {
-        this.graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow(
+        this.graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow(
           this.selectedLineItemId,
           this.itemDescription,
           takeoffTool
