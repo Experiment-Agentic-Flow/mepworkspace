@@ -29,7 +29,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.favoriteItemAdded('abc', 'cat');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyFavoriteItemAdded({itemId: 'abc', catalog: 'cat'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyFavoriteItemAdded({itemId: 'abc', catalog: 'cat', inEditMode: false}));
     });
   });
 
@@ -41,7 +41,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.customItemAdded(<any>{id: 'abc', catalog: 'cat'});
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyCustomItemAdded({item: <any>{id: 'abc', catalog: 'cat'}}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyCustomItemAdded({item: <any>{id: 'abc', catalog: 'cat'}, inEditMode: false}));
     });
   });
 
@@ -53,7 +53,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.libraryItemAdded('abc', 'cat');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyLibraryItemAdded({itemId: 'abc', catalog: 'cat'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyLibraryItemAdded({itemId: 'abc', catalog: 'cat', inEditMode: false}));
     });
   });
 

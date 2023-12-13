@@ -52,7 +52,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   @Output() showPreviousPopup: EventEmitter<boolean> = new EventEmitter();
   @Output() open: EventEmitter<boolean> = new EventEmitter();
 
-  loadAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
+  loadedAddress: CivicAddress;
 
   unsubscribe = new Subject<void>();
   readonly projectForm = this.manageProjectService.createProjectForm();
@@ -361,7 +361,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
         postalCode: response?.postalCode,
       } as CivicAddress;
 
-      this.loadAddressEvent.emit(civicAddress);
+      this.loadedAddress = civicAddress;
     });
   }
 

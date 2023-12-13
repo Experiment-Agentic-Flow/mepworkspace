@@ -1,3 +1,4 @@
+@import '../../../../../../common/styles/common.styles.scss';
 div.validationError {
     color: red;
     font-weight: bold;
@@ -146,20 +147,6 @@ input[type='number'] {
     background-position: center center;
     background-size: cover;
     border-color: #0063A3;
-}
-
-.common-toolbar-text {
-    color: var(--neutral-white, #FFF);
-    font-feature-settings: 'clig' off, 'liga' off;
-    /* Standard/H5 */
-    font-family: Open Sans;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 24px;
-    /* 171.429% */
-    letter-spacing: 0.15px;
-
 }
 
 .common-side-nav {
