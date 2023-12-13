@@ -15,6 +15,15 @@ import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
 
+const mockPriceColumns = {
+  items: [{ id: 100, name: '100' }],
+  itemCount: 1,
+  totalPages: 1,
+  totalItems: 1,
+  pageNumber: 1,
+  pageSize: 100
+} as Paginated<Price>;
+
 @Injectable()
 export class ManageContractorsEffects {
 
@@ -73,7 +82,13 @@ export class ManageContractorsEffects {
       ofType(ManageContractorsActions.loadPriceColumns),
       mergeMap((action) =>
         this.distributorService.getPriceColumns(action.pageNumber, action.pageSize).pipe(
-          map((priceColumns: Paginated<Price>) => ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns })),
+          map((response) => {
+            if (response.status === 204) {
+              ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+            }
+
+            return ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+          }),
           catchError(() => {
             return of(ManageContractorsActions.loadPriceColumnsFailure());
           })

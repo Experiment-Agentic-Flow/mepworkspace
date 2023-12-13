@@ -362,10 +362,16 @@ describe('ManageContractorsEffects', () => {
   });
 
   describe('getPriceColumns$', () => {
-    it('should return price columns with success', () => {
+    it('should return price columns with success, when status 200 ', () => {
       const request = { pageNumber: 1, pageSize: 100 };
       const distributorService = TestBed.inject(DistributorService);
-      spyOn(distributorService, 'getPriceColumns').and.returnValue(of(mockPriceColumns));
+      const response = {
+        status: 200,
+        body: mockPriceColumns
+      } as HttpResponse<Paginated<Price>>;
+
+      spyOn(distributorService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getPriceColumns$.subscribe((result) => emits.push(result));
@@ -377,7 +383,32 @@ describe('ManageContractorsEffects', () => {
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns }));
-      expect(distributorService.getPriceColumns).toHaveBeenCalledWith(request.pageNumber, request.pageSize);
+    });
+
+    it('should return empty price columns with success, when status 204 ', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const distributorService = TestBed.inject(DistributorService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response,
+        body: mockPriceColumns
+      } as HttpResponse<Paginated<Price>>;
+
+      spyOn(distributorService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getPriceColumns$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.loadPriceColumns(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns }));
     });
 
     it('should get price columns, but fails', () => {

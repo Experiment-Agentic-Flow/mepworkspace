@@ -27,7 +27,7 @@ export class DistributorService {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.distributorURI}/${defaultVersion}/pricefiles/pricecolumns?${searchParams.toString()}`;
-    return this.httpClient.get<Paginated<string>>(url);
+    const url = `${this.config.distributorFilesServiceUrl}/${defaultVersion}/pricefiles/pricecolumns?${searchParams.toString()}`;
+    return this.httpClient.get(url, { observe: 'response' });
   }
 }

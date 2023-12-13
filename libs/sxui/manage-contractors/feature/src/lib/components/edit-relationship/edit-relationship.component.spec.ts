@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { EditRelationshipComponent } from './edit-relationship.component';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import {
@@ -139,8 +139,9 @@ describe('EditRelationshipComponent', () => {
       },
       closeEditPopUp: () => {
       },
-      editRelationshipData$: EMPTY,
-      getDistributorBranches$: EMPTY
+      editRelationshipData$: of(),
+      getDistributorBranches$: of(),
+      getPriceColumns$: of(),
     };
     const toastServiceStub = MockService(MepToastService, {
       success: () => {
@@ -174,12 +175,8 @@ describe('EditRelationshipComponent', () => {
 
   describe('isUpdatedRelationshipDetailsSuccess$', () => {
     it('should update showSpinner to true on FormSubmit', () => {
-      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.editRelationshipData$ = of(mockData);
-      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
-
-      component.updatedFormData = [mockUpdateRelationshipOperation];
       component.relationshipData = mockData;
+      component.updatedFormData = [mockUpdateRelationshipOperation];
       component.ngOnInit();
       component.onFormSubmit();
 
