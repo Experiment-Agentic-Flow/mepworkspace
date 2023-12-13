@@ -18,8 +18,6 @@ import {
   take,
   takeUntil,
   takeWhile,
-  tap,
-  withLatestFrom,
 } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
@@ -204,7 +202,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         ...defaultCustomButtonToolbarItem,
         id: 'link',
         disableItem$: this.selectedRows.asObservable().pipe(
-          tap((rows) => console.log('link' + rows[0]?.annotationGroupId)),
           map((rows) => !(rows.length > 0 && rows[0].annotationGroupId == null))
         ),
         tooltipText$: this.selectedRows
@@ -226,7 +223,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         ...defaultCustomButtonToolbarItem,
         id: 'unlink',
         disableItem$: this.selectedRows.asObservable().pipe(
-          tap((rows) => console.log('unlink' + rows[0]?.annotationGroupId)),
           map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))
         ),
         tooltipText$: this.selectedRows
