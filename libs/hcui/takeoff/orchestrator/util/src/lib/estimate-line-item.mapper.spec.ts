@@ -297,7 +297,7 @@ describe('Estimate Line Item Mapper', () => {
     );
   });
 
-  it('should set the drawingId to estimateId id if drawing is null', () => {
+  it('should set the drawingId to estimateId if drawing is null', () => {
     const activeTakeoff = <ActiveTakeoff>{
       catalogNumber: 'catalog-number-1',
       description: 'description',
