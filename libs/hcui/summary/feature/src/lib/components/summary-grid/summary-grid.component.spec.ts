@@ -6,10 +6,8 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
-  ProcurementService,
   QuoteCreateRequestModel,
   StateService,
-  SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -22,7 +20,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -130,9 +127,6 @@ describe('SummaryGridComponent', () => {
 
     const toastServiceStub = MockService(ToastService);
 
-    const dialogServiceStub = <any>{ open() {} };
-    const procurementServiceStub = { publishItemsForContentProcurement() {} };
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
@@ -151,12 +145,9 @@ describe('SummaryGridComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: FilteringService, useFactory: () => filteringServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
-        { provide: DialogService, useFactory: () => dialogServiceStub },
-        { provide: ProcurementService, useFactory: () => procurementServiceStub },
       ],
     })
       .overrideComponent(SummaryGridComponent, {
@@ -298,7 +289,6 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.dataSource = new DataSource(['item 1', 'item 2']);
       mepGrid.gridOptions.dataSource.items = () => ['item 1', 'item 2'];
-      console.log(mepGrid.gridOptions.dataSource.items());
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       tick(100);
