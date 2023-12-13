@@ -8,7 +8,7 @@ import { Component, EventEmitter, Output, Input } from '@angular/core';
 export class ContextMenuComponent {
   @Input() menuItems: any[];
   @Output() contextMenuItemSelected = new EventEmitter<string>();
-  @Input() isContextMenuVisible: boolean;
+  isContextMenuVisible = false;
 
   constructor() {}
 
