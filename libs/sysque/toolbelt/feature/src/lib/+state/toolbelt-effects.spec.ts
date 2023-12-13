@@ -35,10 +35,16 @@ import {
   GetFolderPathSuccess,
   UpdateSystemInfo,
   InitializeRootPath,
+  GetTreeViewRootDirectory,
+  GetTreeViewRootDirectorySucces,
+  UpdateTreeViewNodeOnExpansionChanged,
+  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
+import { FileOrFolder } from "libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder";
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -181,6 +187,50 @@ describe('ToolbeltEffects', () => {
 
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
 
+  backendService.getTreeViewRootDirectory = jest.fn(() => of([{
+    id: '1',
+    text: 'label1',
+    expanded: false,
+    isFolder: true,
+    scheduleID: null,
+    fittingEntryID: 1,
+    manufacturerName: 'manufacturer1',
+    items: [
+      {
+        id: '1_1',
+        text: 'label1_1',
+        expanded: false,
+        isFolder: false,
+        scheduleID: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        items: [],
+      },
+    ],
+  }] as FittingTreeView[]));
+
+  backendService.updateTreeViewNodeOnExpansionChanged = jest.fn(() => of({
+    id: '1',
+    text: 'label1',
+    expanded: false,
+    isFolder: true,
+    scheduleID: null,
+    fittingEntryID: 1,
+    manufacturerName: 'manufacturer1',
+    items: [
+      {
+        id: '1_1',
+        text: 'label1_1',
+        expanded: false,
+        isFolder: false,
+        scheduleID: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        items: [],
+      },
+    ],
+  } as FittingTreeView));
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -317,4 +367,25 @@ describe('ToolbeltEffects', () => {
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('should getTreeViewRootDirectory', () => {
+    actions$ = of(GetTreeViewRootDirectory);
+    const spy = jest.spyOn(backendService, 'getTreeViewRootDirectory');
+    effects.GetTreeViewRootDirectory$.subscribe((res) => {
+      expect(res).toEqual(GetTreeViewRootDirectorySucces({ response: res.response }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+
+  it('should getTreeViewRootDirectory', () => {
+    actions$ = of(UpdateTreeViewNodeOnExpansionChanged);
+    const spy = jest.spyOn(backendService, 'updateTreeViewNodeOnExpansionChanged');
+    effects.UpdateTreeViewNodeOnExpansionChanged$.subscribe((res) => {
+      expect(res).toEqual(UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: res.updatedTreeViewItem }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
 });
+

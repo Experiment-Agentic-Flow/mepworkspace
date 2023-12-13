@@ -1,0 +1,66 @@
+import { FileOrFolder } from '../../../feature/src/lib/models/fileOrFolder';
+import { FittingTreeView } from '../../../feature/src/lib/models/fitting-tree-view-vm';
+
+
+//#region Convert FileOrFolder to FittingTreeView
+export function convertFileForlderItemsToTreeViewItems(
+    filesAndFolders: FileOrFolder[]): FittingTreeView[] {
+    let items: FittingTreeView[] = [];
+    for (let index = 0; index < filesAndFolders?.length; index++) {
+        const item = filesAndFolders[index];
+        let itemTreeView = convertFileOrFolderItemToTreeView(item);
+        items.push(itemTreeView);
+    }
+    return items;
+}
+
+export function convertFileOrFolderItemToTreeView(fileOrFolder: FileOrFolder): FittingTreeView {
+    let itemTreeView = new FittingTreeView();
+    itemTreeView.id = fileOrFolder.fullPath;
+    itemTreeView.text = fileOrFolder.label;
+    itemTreeView.expanded = false;
+    itemTreeView.isFolder = fileOrFolder.isFolder;
+    itemTreeView.scheduleID = fileOrFolder.scheduleID;
+    itemTreeView.fittingEntryID = fileOrFolder.fittingEntryID;
+    itemTreeView.manufacturerName = fileOrFolder.manufacturerName;
+    itemTreeView.items = []; // Initialize items as an empty array
+    if (fileOrFolder.isFolder && fileOrFolder.fileOrDirectory) {
+        var itemTreeViewChild = convertFileForlderItemsToTreeViewItems(fileOrFolder.fileOrDirectory);
+        if (itemTreeView.items) {
+            itemTreeViewChild.forEach(x => itemTreeView.items!.push(x));
+        }
+    }
+    return itemTreeView;
+}
+//#endregion
+
+//#region Convert FittingTreeView to FileOrFolder
+export function convertTreeViewItemsToFileForlderItems(
+    treeViewItems: FittingTreeView[]): FileOrFolder[] {
+    let items: FileOrFolder[] = [];
+    for (let index = 0; index < treeViewItems?.length; index++) {
+        const item = treeViewItems[index];
+        let itemFileOrFolder = convertTreeViewItemToFileOrFolder(item);
+        items.push(itemFileOrFolder);
+    }
+    return items;
+}
+
+export function convertTreeViewItemToFileOrFolder(treeViewItem: FittingTreeView): FileOrFolder {
+    let fileOrFolder = new FileOrFolder();
+    fileOrFolder.fullPath = treeViewItem.id;
+    fileOrFolder.label = treeViewItem.text;
+    fileOrFolder.isFolder = treeViewItem.isFolder;
+    fileOrFolder.scheduleID = treeViewItem.scheduleID;
+    fileOrFolder.fittingEntryID = treeViewItem.fittingEntryID;
+    fileOrFolder.manufacturerName = treeViewItem.manufacturerName;
+    fileOrFolder.fileOrDirectory = [];
+    if (treeViewItem.items) {
+        var itemTreeViewChild = convertTreeViewItemsToFileForlderItems(treeViewItem.items);
+        if (fileOrFolder.fileOrDirectory) {
+            itemTreeViewChild.forEach(x => fileOrFolder.fileOrDirectory!.push(x));
+        }
+    }
+    return fileOrFolder;
+}
+//#endregion

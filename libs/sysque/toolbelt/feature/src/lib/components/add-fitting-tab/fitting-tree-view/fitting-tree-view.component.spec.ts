@@ -2,18 +2,29 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {  DxButtonModule, DxSelectBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FittingTreeViewComponent } from './fitting-tree-view.component';
+import { Store } from '@ngrx/store';
+import { ToolBeltState, initialState } from '../../../+state/tool-belt.reducer';
+import { provideMockStore } from '@ngrx/store/testing';
+import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
+import { of } from 'rxjs';
 
 describe('CurateSearchComponent', () => {
   let component: FittingTreeViewComponent;
   let fixture: ComponentFixture<FittingTreeViewComponent>;
+  let store: Store<ToolBeltState>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FittingTreeViewComponent],
       imports: [DxSelectBoxModule, DxButtonModule, DxTreeViewModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideMockStore({
+          initialState,
+        }),
+      ],
 
     }).compileComponents();
-
+    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(FittingTreeViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -23,31 +34,43 @@ describe('CurateSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should initialize with default values', () => {
+    expect(component.dataSource).toBeDefined();
+    expect(component.onItemExpanded).toBeDefined();
+    expect(component.ngOnInit).toBeDefined();
+  });
   
-  it('should emit a value when onItemSelectionChanged is called', () => {
-    const spy = jest.spyOn(component, 'onItemSelectionChanged');
-    component.onItemSelectionChanged('test');
-    expect(spy).toHaveBeenCalledWith('test');
-  });
-
-  it('should emit a value when selectItem is called', () => {
-    const spy = jest.spyOn(component, 'selectItem');
-    component.selectItem('test');
-    expect(spy).toHaveBeenCalledWith('test');
-  });
-
-
-  it('should generate a mock data', () => {
-    component.items = [];
+  it('should call GetTreeViewRootDirectory when ngOnInit is called', () => {
+    const spy = jest.spyOn(component.store, 'select').mockReturnValue(of({
+      id: 'test',
+      text: 'test',
+      expanded: false,
+      scheduleID: 'test',
+      items: []
+    } as FittingTreeView)); 
     component.ngOnInit();
-    expect(component.items.length).toBe(20);
+    expect(spy).toHaveBeenCalled();
   });
-
-  it('should random  a parentId between 0 and 4 for the mock data', () => {
-    const scope = ['0', '1', '2', '3', '4'];
-    const parentId = component.randomParentId();
-    expect(scope.includes(parentId)).toBeTruthy();
+  
+  it('should call UpdateTreeViewNodeOnExpansionChanged when onItemClick is called', () => {
+    const spy = jest.spyOn(component.store, 'dispatch');
+    jest.spyOn(component.store, 'select').mockReturnValue(of({
+      id: 'test',
+      text: 'test',
+      expanded: false,
+      scheduleID: 'test',
+      items: []
+    } as FittingTreeView));
+    const item = {  
+      itemData: {
+      id: 'test',
+      text: 'test',
+      expanded: false,
+      scheduleID: 'test',
+      items: []
+     } as FittingTreeView};
+    component.onItemExpanded(item);
+    expect(spy).toHaveBeenCalled();
   });
-
 
 });
