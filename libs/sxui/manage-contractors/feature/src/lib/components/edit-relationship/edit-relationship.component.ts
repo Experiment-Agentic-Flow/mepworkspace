@@ -133,7 +133,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       pricingEnabled: new FormControl(this.relationshipData?.pricingEnabled),
       orderingEnabled: new FormControl(this.relationshipData?.orderingEnabled)
     });
-    
+
     this.getAccountNumberStatus();
   }
 
