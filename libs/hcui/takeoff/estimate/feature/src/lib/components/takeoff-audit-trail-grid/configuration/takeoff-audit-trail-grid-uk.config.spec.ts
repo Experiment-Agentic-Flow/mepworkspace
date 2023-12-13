@@ -133,4 +133,41 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
 
     expect(result).toEqual(expectedSourceFilterValues);
   });
+  it('should provide the right source filter values to TakeoffAuditTrail grid for UK with false isEditAssemblyAfterTOEnabled', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate');
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      { 
+        key: Catalog.Custom, 
+        translation: translocoService.translate(`source.${Catalog.Custom}`) 
+      },
+      {
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        key: Catalog.Luckins,
+        translation: translocoService.translate(`source.${Catalog.Luckins}`),
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
+      {
+        key: Catalog.CustomAssembly,
+        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+      },      
+    ];
+
+    const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
+    config.isEditAssemblyAfterTOEnabled = false;    
+    const result = config.getSourceFilterValues();
+
+    expect(result).toEqual(expectedSourceFilterValues);
+  });
+
 });
