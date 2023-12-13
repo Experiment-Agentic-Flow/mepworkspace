@@ -1,7 +1,7 @@
 <mep-takeoff-panel
   id="createCustomItemPanel"
   data-test="createCustomItemPanel"
-  [title]="'takeoffCustomItemsFeature.customItem.customItemTitle' | transloco"
+  [title]="(editAssemblyFF ? 'takeoffCustomItemsFeature.customItem.createAndTakeoffTitle' : 'takeoffCustomItemsFeature.customItem.customItemTitle') | transloco"
   (committed)="onTakeoffCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">

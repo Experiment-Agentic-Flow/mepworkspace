@@ -43,6 +43,7 @@
   "customItem": {
     "takeoff": "Takeoff",
     "createItem": "Create Item",
-    "customItemTitle": "Create and Takeoff Estimate Item"
+    "createAndTakeoffTitle": "Create and Takeoff Estimate Item",
+    "customItemTitle": "Create and Takeoff Item"
   }
 }
