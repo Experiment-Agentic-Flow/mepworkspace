@@ -424,7 +424,7 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
-  describe('onDragEnd', () => {
+  describe('onAdd', () => {
     it('should not allow to drag a list into itself', () => {
       initComponent();
       const componentStub = {
@@ -1010,6 +1010,45 @@ describe('ContentListTreeComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('error');
       expect(component.expandedRowKeys).toEqual([]);
+    });
+  });
+
+  describe('setCellDescription', () => {
+    it('should return the cell text if the list description is not Trimble Recommendations', () => {
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'test',
+        } as ContentList,
+        text: 'test',
+      });
+
+      expect(result).toEqual('test');
+    });
+
+    it('should return the translated text if the list description is Trimble Recommendations', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.trimbleRecommendations`) {
+          return 'Trimble Recommendations Translation';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'Trimble Recommendations',
+        } as ContentList,
+        text: 'Trimble Recommendations',
+      });
+
+      expect(result).toEqual('Trimble Recommendations Translation');
     });
   });
 });
