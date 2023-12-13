@@ -37,5 +37,7 @@ export * from './lib/+state/import-schedule/import-schedule-actions';
 export * from './lib/+state/import-schedule/import-schedule-effects';
 export * from './lib/+state/import-schedule/import-schedule-reducer';
 export * from './lib/+state/import-schedule/import-schedule-selector';
+export * from './lib/models/fileOrFolder';
+export * from './lib/models/fitting-tree-view-vm';
 
 
