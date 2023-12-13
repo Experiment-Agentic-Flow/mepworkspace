@@ -104,3 +104,21 @@ Scenario: Move a List
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Remove a Favorite Trade service Item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator choose to remove a favorite Trade service item
+  Then the favorite item is removed
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Remove a Favorite Item Library Item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator choose to remove a favorite Item Library item
+  Then the favorite item is removed
+
+Examples:
+  | regionIndustry |
+  | USElec         |

@@ -76,7 +76,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     DxMenuModule,
     DxTreeViewModule,
     MatTabsModule,
-    DxSwitchModule
+    DxSwitchModule,
+    DxContextMenuModule
+
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -140,7 +142,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     SelectCategoryComponent,
     NoAccessComponent,
     ResultContainerComponent,
-    ElectricalSettingsComponent
+    ElectricalSettingsComponent,
+    ContextMenuComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

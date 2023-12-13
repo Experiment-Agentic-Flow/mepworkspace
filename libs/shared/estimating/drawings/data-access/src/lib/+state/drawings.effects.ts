@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingsSelectionOptions, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import { DocumentToConvert, DrawingsSelectionOptions, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -20,7 +20,6 @@ import {
 
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
-import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
@@ -111,7 +110,6 @@ import {
   UploadDrawingSuccess,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
-import { DrawingsState } from './drawings.reducer';
 
 @Injectable({
   providedIn: 'root',
@@ -195,18 +193,27 @@ export class DrawingsEffects implements OnInitEffects {
   saveDocumentToConvert$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.SaveDocumentToConvert),
-      mergeMap((action: { fileName: string; estimateId: string; drawingId: string; connectFileId: string }) => {
-        return this.drawingService
-          .saveDocumentToConvert(action.drawingId, action.estimateId, action.connectFileId)
-          .pipe(
-            map(() => {
-              return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
-            }),
-            catchError((error) => {
-              this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-              return of(new SaveDocumentToConvertError(error, action.fileName, action.estimateId, action.drawingId));
-            })
-          );
+      mergeMap((action: { fileName: string; documentToConvert: DocumentToConvert }) => {
+        return this.drawingService.saveDocumentToConvert(action.documentToConvert).pipe(
+          map(() => {
+            return new BeginConversion(
+              action.fileName,
+              action.documentToConvert.estimateId,
+              action.documentToConvert.documentId
+            );
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(
+              new SaveDocumentToConvertError(
+                error,
+                action.fileName,
+                action.documentToConvert.estimateId,
+                action.documentToConvert.documentId
+              )
+            );
+          })
+        );
       })
     )
   );

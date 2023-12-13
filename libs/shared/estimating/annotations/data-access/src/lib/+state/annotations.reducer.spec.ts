@@ -22,6 +22,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import * as annotationsActions from './annotations.actions';
+import * as annotationsBroadcastActions from './annotations-broadcast.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 
 describe('Annotations Reducer', () => {
@@ -2515,6 +2516,45 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('broadcastedDeleteTakeoffSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id', () => {
+      const deletedAnnotationGroupId = '156';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+          },
+          {
+            id: deletedAnnotationGroupId,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+          },
+        ],
+        selectedAnnotationGroupId: deletedAnnotationGroupId,
+      } as AnnotationsState;
+
+      const action = annotationsBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+        },
+      ]);
+    });
+  });
+
   describe('unlinkAnnotationSuccess', () => {
     let state: AnnotationsState;
 
@@ -2654,7 +2694,7 @@ describe('Annotations Reducer', () => {
         id: '111',
         estimateLineItemId: '999',
         annotations: [{ takeoffId: '999' }, { takeoffId: '999' }],
-        itemDescription: 'itemDescription'
+        itemDescription: 'itemDescription',
       };
 
       const action = annotationsActions.linkAnnotationSuccess(

@@ -7,6 +7,7 @@ using Xunit;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.quantityTakeoff.Configs;
 using System.Collections.Generic;
+using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
 
 namespace liveCount_e2e.Helper
 {
@@ -14,10 +15,10 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DrawingsHelper _drawingsHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     #endregion Private Variables
 
@@ -38,6 +39,31 @@ namespace liveCount_e2e.Helper
     }
 
     #endregion Constructor
+
+    public void AssertTakeoffQuantitiesAreEqual(Dictionary<Quantity, decimal> expected, Dictionary<Quantity, decimal> actual)
+    {
+      Assert.Equal(expected.Count, actual.Count);
+      foreach (var key in expected.Keys)
+      {
+        Assert.True(actual.ContainsKey(key));
+        Assert.Equal(expected[key], actual[key]);
+      }
+    }
+
+    public void AutoRenamedDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
+    {
+      Assert.Equal(expectedDrawingsNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
+    }
+
+    public void AutoRenamedDrawingsDropdownDrawingListAssertHelper(string[] expectedDrawingsNames)
+    {
+      Assert.Equal(expectedDrawingsNames, _canvasDrawingDropdownPage.ReturnTextOfAllDropdownDrawingList());
+    }
+
+    public void AutoRenamedDrawingsFromDrawingsPageAssertHelper(string[] expectedDrawingsNames)
+    {
+      Assert.Equal(expectedDrawingsNames, _drawingsHelper.ReturnTextActualDrawingNames());
+    }
 
     public void CircleAssertHelper(CircleAreaPerimeter scaleChangeData)
     {
@@ -90,6 +116,11 @@ namespace liveCount_e2e.Helper
       }
     }
 
+    public void MovedLinkedLengthAssertHelper(MoveLinkedLengthData moveLinkedLengthData)
+    {
+      Assert.Equal(moveLinkedLengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
     public void UnlinkedAreaAssertHelper(UnlinkedAreaData unlinkedAreaData, string area = null, string movedAnnotationArea = null, string perimeter = null, string movedAnnotationPerimeter = null)
     {
       Assert.Equal(unlinkedAreaData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
@@ -119,30 +150,5 @@ namespace liveCount_e2e.Helper
         Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
       }
     }
-    public void AutoRenamedDrawingsDropdownDrawingListAssertHelper(string[] expectedDrawingsNames)
-    {
-      Assert.Equal(expectedDrawingsNames, _canvasDrawingDropdownPage.ReturnTextOfAllDropdownDrawingList());
-    }
-
-    public void AutoRenamedDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
-    {
-      Assert.Equal(expectedDrawingsNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
-    }
-
-    public void AutoRenamedDrawingsFromDrawingsPageAssertHelper(string[] expectedDrawingsNames)
-    {
-      Assert.Equal(expectedDrawingsNames, _drawingsHelper.ReturnTextActualDrawingNames());
-    }
-
-    public void AssertTakeoffQuantitiesAreEqual(Dictionary<Quantity, decimal> expected, Dictionary<Quantity, decimal> actual)
-    {
-      Assert.Equal(expected.Count, actual.Count);
-      foreach (var key in expected.Keys)
-      {
-        Assert.True(actual.ContainsKey(key));
-        Assert.Equal(expected[key], actual[key]);
-      }
-    }
-  } 
+  }
 }
-
