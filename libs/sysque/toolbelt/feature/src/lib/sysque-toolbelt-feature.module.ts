@@ -13,7 +13,8 @@ import {
   DxSwitchModule,
   DxTemplateModule,
   DxScrollViewModule,
-  DxTreeViewModule
+  DxTreeViewModule,
+  DxContextMenuModule
 
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
