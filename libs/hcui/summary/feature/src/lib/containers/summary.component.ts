@@ -43,24 +43,32 @@ export class SummaryComponent implements CanComponentDeactivate {
     private dialog: DialogService,
     private procurementService: ProcurementService,
     private toastService: ToastService,
-    private cd: ChangeDetectorRef,
+    private cd: ChangeDetectorRef
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
       this.licenseFacade.featureProcurement$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+      this.licenseFacade.featureTruEstDevTopazPriceUpdate$,
     ])
       .pipe(takeUntilDestroyed())
-      .subscribe(([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus]) => {
-        const selectedEstimateIndustry = selectedEstimate.industry;
-        const selectedEstimateRegion = selectedEstimate.region as Discriminator;
+      .subscribe(
+        ([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus, devTopazDiscoveryPriceUpdate]) => {
+          const selectedEstimateIndustry = selectedEstimate.industry;
+          const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
-        this.estimateId = selectedEstimate.id;
-        this.estimateName = selectedEstimate.name;
+          this.estimateId = selectedEstimate.id;
+          this.estimateName = selectedEstimate.name;
 
-        this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
-        this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion, devTopazDiscoveryNAMechStatus);
-      });
+          this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
+          this.setUpdatePricesButtonState(
+            selectedEstimateIndustry,
+            selectedEstimateRegion,
+            devTopazDiscoveryNAMechStatus,
+            devTopazDiscoveryPriceUpdate
+          );
+        }
+      );
   }
 
   onGridSelectionChanged(event: boolean) {
@@ -95,7 +103,11 @@ export class SummaryComponent implements CanComponentDeactivate {
     return navigateAway$;
   }
 
-  private setSendBomButtonState(selectedEstimateIndustry: DiscriminatorIndustry, selectedEstimateRegion: Discriminator, cxProcurementStatus: boolean) {
+  private setSendBomButtonState(
+    selectedEstimateIndustry: DiscriminatorIndustry,
+    selectedEstimateRegion: Discriminator,
+    cxProcurementStatus: boolean
+  ) {
     if (
       selectedEstimateRegion === Discriminator.US &&
       selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
@@ -107,12 +119,20 @@ export class SummaryComponent implements CanComponentDeactivate {
     }
   }
 
-  private setUpdatePricesButtonState(selectedEstimateIndustry: DiscriminatorIndustry, selectedEstimateRegion: Discriminator, devTopazDiscoveryNAMechStatus: boolean, ) {
+  private setUpdatePricesButtonState(
+    selectedEstimateIndustry: DiscriminatorIndustry,
+    selectedEstimateRegion: Discriminator,
+    devTopazDiscoveryNAMechStatus: boolean,
+    devTopazDiscoveryPriceUpdate: boolean
+  ) {
+    if (devTopazDiscoveryPriceUpdate === false) {
+      this.updatePricesHidden$.next(true);
+      return;
+    }
     if (
       ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-          (devTopazDiscoveryNAMechStatus === true &&
-            selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
+          (devTopazDiscoveryNAMechStatus === true && selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
       (selectedEstimateRegion === Discriminator.UK &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
           selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
@@ -134,7 +154,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
-        hideItem$: this.sendBomHidden$,
+        hideItem$: of(false),
         disableItem$: this.disableSendBom$,
         tooltipText: this.translocoService.translate('summaryFeature.sendBomTooltip'),
       }),
@@ -176,8 +196,8 @@ export class SummaryComponent implements CanComponentDeactivate {
                 this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
               );
               this.toggleBusySpinner(false);
-            }
-        });
+            },
+          });
       }
     });
   }
