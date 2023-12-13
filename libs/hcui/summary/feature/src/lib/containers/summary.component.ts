@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, map, of, switchMap, takeWhile } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { ProcurementService, StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -42,8 +42,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
-    private toastService: ToastService,
-    private cd: ChangeDetectorRef
+    private toastService: ToastService
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
@@ -180,8 +179,6 @@ export class SummaryComponent implements CanComponentDeactivate {
     });
     dialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.toggleBusySpinner(true);
-
         this.procurementService
           .publishItemsForContentProcurement(dialogResult.projectId, this.estimateId, this.estimateName)
           .subscribe({
@@ -189,22 +186,15 @@ export class SummaryComponent implements CanComponentDeactivate {
               this.toastService.success(
                 this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
               );
-              this.toggleBusySpinner(false);
             },
             error: () => {
               this.toastService.error(
                 this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
               );
-              this.toggleBusySpinner(false);
             },
           });
       }
     });
-  }
-
-  private toggleBusySpinner(isBusy: boolean) {
-    this.isBusy = isBusy;
-    this.cd.markForCheck();
   }
 
   ngOnInit() {
