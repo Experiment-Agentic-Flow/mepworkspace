@@ -4,6 +4,9 @@
 import { Component, OnInit, Type } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { GetTreeViewRootDirectory, InitializeRootPath } from '../../+state/toolbelt.actions';
+import { CurateSearchComponent } from './curate-search/curate-search.component';
+import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.component';
+import { SysqueTabModel } from 'libs/sysque/shared/ui/src/lib/models/sysque-tab-model';
 
 @Component({
   selector: 'hcworkspace-add-fitting-tab',
