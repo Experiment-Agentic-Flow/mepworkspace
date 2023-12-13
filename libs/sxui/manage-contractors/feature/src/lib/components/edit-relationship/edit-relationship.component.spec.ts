@@ -179,6 +179,7 @@ describe('EditRelationshipComponent', () => {
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
 
       component.updatedFormData = [mockUpdateRelationshipOperation];
+      component.relationshipData = mockData;
       component.ngOnInit();
       component.onFormSubmit();
 
