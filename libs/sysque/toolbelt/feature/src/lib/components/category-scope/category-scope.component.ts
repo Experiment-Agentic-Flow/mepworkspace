@@ -48,6 +48,14 @@ export class CategoryScopeComponent {
     });
   }
 
+  onContextMenuShowing(event) {
+    this.contextMenus.forEach((contextMenu) => {
+      if (contextMenu !== event.component) {
+        contextMenu.visible = false;
+      }
+    });
+  }
+
   onCategoryChanged(e: any) {
     this.categoryChanged.emit(e);
   }
