@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, QueryList, ViewChildren } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { DxContextMenuComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'hcworkspace-category-scope',
@@ -35,6 +36,17 @@ export class CategoryScopeComponent {
       { text: 'Edit' },
       { text: 'Delete' }
   ];
+
+  @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    this.contextMenus.forEach((contextMenu) => {
+      if (contextMenu.visible) {
+        contextMenu.visible = false;
+      }
+    });
+  }
 
   onCategoryChanged(e: any) {
     this.categoryChanged.emit(e);
