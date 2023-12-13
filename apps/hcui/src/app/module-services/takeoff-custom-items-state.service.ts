@@ -37,7 +37,7 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;;
+    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
   }
 
   ngOnDestroy() {
