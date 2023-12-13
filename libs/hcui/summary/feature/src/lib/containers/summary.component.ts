@@ -153,7 +153,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
-        hideItem$: of(false),
+        hideItem$: this.sendBomHidden$,
         disableItem$: this.disableSendBom$,
         tooltipText$: this.disableSendBom$.asObservable().pipe(
           map((disabled) => {
