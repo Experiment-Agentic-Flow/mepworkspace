@@ -24,7 +24,6 @@ import {
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
-  ProcurementService,
   QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
@@ -57,7 +56,6 @@ import {
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { DialogService } from '@ngneat/dialog';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { exportDataGrid } from 'devextreme/excel_exporter';

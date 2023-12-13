@@ -1,7 +1,12 @@
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import {
+  StateService,
+  SummaryFacade,
+  ProcurementService,
+  SummaryDataAccessConfig,
+} from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, Observable, of } from 'rxjs';
@@ -30,6 +35,7 @@ describe('SummaryComponent', () => {
   const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {},
     quitCreatingConfirmation() {},
+    open() {}
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -37,6 +43,8 @@ describe('SummaryComponent', () => {
       return key;
     },
   };
+
+  const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -46,6 +54,8 @@ describe('SummaryComponent', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: SummaryDataAccessConfig, useValue: {} },
+        { provide: ProcurementService, useFactory: () => procurementServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
@@ -86,7 +96,21 @@ describe('SummaryComponent', () => {
     );
   });
 
-  describe('hide send bom button', () => {
+  describe('send bom button', () => {
+    it('should handle item click', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const sendToProcurementToolbarItem = fixture.componentInstance.toolbarItems.find(
+        (i) => i.id === 'sendBomButtonToolbarItem'
+      );
+
+      fixture.componentInstance.onSendToBomButtonClicked = jasmine.createSpy('onSendToBomButtonClicked');
+      sendToProcurementToolbarItem.itemClicked({});
+      fixture.detectChanges();
+      expect(fixture.componentInstance.onSendToBomButtonClicked).toHaveBeenCalled();
+    });
+
     [
       { region: 'UK', industry: 'Electrical', cxProcurementStatus: true, expected: true },
       { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
