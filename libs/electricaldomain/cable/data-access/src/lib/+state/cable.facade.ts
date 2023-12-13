@@ -3,6 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
+import { CableEuroClassification } from './cable.models';
 
 @Injectable()
 export class CableFacade {
@@ -35,10 +36,33 @@ export class CableFacade {
   fetchedEarthFaultDisconnectionTimeOptions$ = this.store.pipe(select(CableSelectors.fetchedEarthFaultDisconnectionTimeOptions));
   fetchedParallelCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedParallelCablesSettingsOptions));
 
+  cableTypeId$ = this.store.pipe(select(CableSelectors.cableTypeId));
+
   groupedCablesSettings$ = this.store.pipe(select(CableSelectors.groupedCablesSettings));
   groupedCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.groupedCablesSettingsOptions));
 
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$= this.store.pipe(select(CableSelectors.isApplying));
+
+  cableEuroClass$ = this.store.pipe(select(CableSelectors.cableEuroClass));
+
+  //Dispatch Actions
+  typeIdChanged(typeId: number): void {
+    console.log("Facade dispatching setCableTypeId with value:", typeId);
+    this.store.dispatch(CableActions.setCableTypeId({ cableTypeId: typeId }))
+  }
+
+  euroClassChanged(euroclass: CableEuroClassification, getCblEuroClassOptsReqd: boolean): void {
+    console.log("Called the \"setCableEuroClassification\" action");
+    this.store.dispatch(CableActions.setCableEuroClassification({ cableEuroClassification: euroclass }))
+    
+    //Only get the Cable Euro class options when required i.e. when the actual Euro Class is changed.
+    if(getCblEuroClassOptsReqd) {
+      console.log("Called the \"getCableEuroClassificationOptions\" action");
+      this.store.dispatch(CableActions.getCableEuroClassificationOptions({euroClass: euroclass.euroClass}));
+    }
+
+  }
+ 
 
 }

@@ -8,3 +8,4 @@ export * from './lib/services/project-estimates-resolver.service';
 export * from './lib/services/estimates-without-project-resolver.service';
 export * from './lib/services/estimates.guard';
 export * from './lib/services/user-resolver.service';
+export * from './lib/containers/all-estimates/all-estimates.component';

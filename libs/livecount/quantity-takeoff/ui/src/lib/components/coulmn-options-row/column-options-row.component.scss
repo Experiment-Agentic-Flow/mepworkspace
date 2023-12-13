@@ -1,0 +1,15 @@
+.column-option-row {
+  display: flex;
+  height: 48px;
+  width: 100%;
+  padding: 0px 16px 0px 10px;
+  align-items: center;
+  background: var(--neutral-white, #fff);
+}
+
+.label-style {
+  font-family: Open Sans;
+  font-size: 14px;
+  font-weight: 700;
+  padding-top: 10px;
+}

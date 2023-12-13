@@ -13,6 +13,7 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 
 describe('ListManagementSearchAdapter', () => {
   let listCategories: string[];
+  let sourceFilters: string[];
 
   const contentListManagementServiceStub = MockService(ContentListManagementService, {
     loadLists(categories, parentId) {
@@ -25,6 +26,7 @@ describe('ListManagementSearchAdapter', () => {
 
   beforeEach(() => {
     listCategories = [];
+    sourceFilters = [];
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -32,7 +34,7 @@ describe('ListManagementSearchAdapter', () => {
         {
           provide: ListManagementSearchAdapter,
           useFactory: () =>
-            new ListManagementSearchAdapter(contentListManagementServiceStub, listCategories),
+            new ListManagementSearchAdapter(contentListManagementServiceStub, listCategories, sourceFilters),
         },
         { provide: ContentListManagementService, useFactory: () => contentListManagementServiceStub },
       ],
@@ -71,8 +73,10 @@ describe('ListManagementSearchAdapter', () => {
 
   describe('runSearchQuery', () => {
     it('should return an search results based on selected category', () => {
+      sourceFilters = ['source-1', 'source-2'];
       const subject = TestBed.inject(ListManagementSearchAdapter);
       const listId = 'list-id-1';
+
       const expected = [
         {
           id: 'list-item-id-1',
@@ -86,7 +90,9 @@ describe('ListManagementSearchAdapter', () => {
         } as ContentListItem,
       ];
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadListItems').withArgs(listId).and.returnValue(of(expected));
+      spyOn(contentListManagementService, 'loadListItems')
+        .withArgs(listId, sourceFilters)
+        .and.returnValue(of(expected));
 
       let result: SearchResults;
       const searchParams = {
@@ -105,7 +111,9 @@ describe('ListManagementSearchAdapter', () => {
       spyOn(contentListManagementService, 'loadLists')
         .withArgs(listCategories)
         .and.returnValue(
-          of([{ id: 'list-id-1', description: 'list-description-1', hasChildren: true, parentId: null }])
+          of([
+            { id: 'list-id-1', description: 'list-description-1', hasChildren: true, parentId: null, isSeeded: false },
+          ])
         );
       const subject = TestBed.inject(ListManagementSearchAdapter);
 
@@ -127,7 +135,15 @@ describe('ListManagementSearchAdapter', () => {
       spyOn(contentListManagementService, 'loadLists')
         .withArgs(listCategories, 'list-id-1')
         .and.returnValue(
-          of([{ id: 'list-id-2', description: 'list-description-2', hasChildren: false, parentId: 'list-id-1' }])
+          of([
+            {
+              id: 'list-id-2',
+              description: 'list-description-2',
+              hasChildren: false,
+              parentId: 'list-id-1',
+              isSeeded: false,
+            },
+          ])
         );
       const subject = TestBed.inject(ListManagementSearchAdapter);
 

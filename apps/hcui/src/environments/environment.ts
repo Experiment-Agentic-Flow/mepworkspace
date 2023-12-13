@@ -109,7 +109,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:49791/contacts/contact";
   },
   get contentPricingSignalrURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
+    return 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub';
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
   get copyJobOrchestratorURI() {
@@ -136,7 +136,7 @@ export const environment: IEnvironment = {
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
   },
   get distributorPricingURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing';
     //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
@@ -294,7 +294,7 @@ export const environment: IEnvironment = {
     //return "https://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1';
     // return 'http://localhost:39417/contentprocurementmanager';
   },
 

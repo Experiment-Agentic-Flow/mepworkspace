@@ -200,7 +200,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
       )
     );
   }
-
+  
   private setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({

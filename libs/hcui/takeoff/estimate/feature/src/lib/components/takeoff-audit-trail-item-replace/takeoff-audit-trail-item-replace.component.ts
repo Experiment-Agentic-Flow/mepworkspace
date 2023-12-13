@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, O
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
 import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -42,6 +42,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private featureTopazDiscoveryUK: boolean;
   isSaveEditedAssembliesEnabled: boolean;
+  isFavoritesNewUXEnabled: boolean;
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
@@ -76,7 +77,9 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         this.showMepBusyForSelection.next(false);
         // if the item has the size selected or no size available the replace item button should be enabled
         canReplaceItem = Boolean(
-          selectedLineItem.sizeString || selectedLineItem.sizeString === '' || (selectedLineItem.sizeString === null && selectedLineItem.sizes?.length === 0)
+          selectedLineItem.sizeString ||
+            selectedLineItem.sizeString === '' ||
+            (selectedLineItem.sizeString === null && selectedLineItem.sizes?.length === 0)
         );
       }
       this.enableReplaceItemButton.next(canReplaceItem);
@@ -93,7 +96,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
 
-    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
+    this.stateService.featureSaveEditedAssembly$
+      .pipe(take(1))
+      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
+
+    this.stateService.isFavoritesNewUXEnabled$
+      .pipe(take(1))
+      .subscribe((isEnabled) => (this.isFavoritesNewUXEnabled = isEnabled));
 
     this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
       this.itemToReplace = lineItem;
@@ -135,9 +144,15 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       let itemId: string;
       let catalog: Catalog;
       if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-        const { source, sourceId } = selectedItemEvent.data as any;
-        itemId = sourceId;
-        catalog = source as Catalog;
+        if (this.isFavoritesNewUXEnabled) {
+          const { source, sourceIdentifier } = selectedItemEvent.data as any;
+          itemId = sourceIdentifier;
+          catalog = source as Catalog;
+        } else {
+          const { source, sourceId } = selectedItemEvent.data as any;
+          itemId = sourceId;
+          catalog = source as Catalog;
+        }
       } else {
         itemId = selectedItemEvent.data.id;
         catalog = selectedItemEvent.providerKey as Catalog;
@@ -189,24 +204,28 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.activeToolbarItem$
       .pipe(
         switchMap((activeToolbarItem) => {
-          let contentProviders: Observable<ContentProvider[]> = EMPTY;
+          let contentSearchProviderConfigs: Observable<ContentSearchProviderConfig[]> = EMPTY;
 
           switch (activeToolbarItem) {
             case ToolbarOptions.Favorites:
-              contentProviders = this.stateService.assemblyFavoritesContentProviders$;
+              contentSearchProviderConfigs = this.stateService.assemblyFavoritesContentProviderConfigs$;
               break;
             case ToolbarOptions.Search:
-              contentProviders = this.stateService.contentProviders$;
+              contentSearchProviderConfigs = this.stateService.contentProviders$.pipe(
+                map((providers) =>
+                  providers
+                    .filter((provider) => provider.providerKey !== Catalog.Assemblies)
+                    .map((provider) => provider.contentSearchConfig)
+                )
+              );
               break;
           }
 
-          return contentProviders;
+          return contentSearchProviderConfigs;
         })
       )
-      .subscribe((providers) => {
-        this.contentSearchOptions.providers = providers
-          .filter((provider) => provider.providerKey !== Catalog.Assemblies)
-          .map((provider) => provider.contentSearchConfig);
+      .subscribe((contentSearchProviderConfigs) => {
+        this.contentSearchOptions.providers = contentSearchProviderConfigs;
       });
   }
 

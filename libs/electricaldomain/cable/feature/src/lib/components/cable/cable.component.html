@@ -39,12 +39,12 @@
     <div class="common-footer">
         <div class="common-footer-button-container">
             <button class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId,cableId,cable)"
-                [disabled]="!isLoaded">
-                <span *ngIf="!isLoaded">
+                [disabled]="!(isApplyEnabled$ | async)">
+                <span *ngIf="(isApplying$ | async)">
                     <modus-spinner color="white" size=".5rem"></modus-spinner>
                     &nbsp;Applying...
                 </span>
-                <span *ngIf="isLoaded">Apply</span>
+                <span *ngIf="!(isApplying$ | async)">Apply</span>
             </button>
         </div>
     </div>
