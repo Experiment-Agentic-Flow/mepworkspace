@@ -9,7 +9,7 @@ namespace analyticsPortal_e2e.Helper
   public class CALoginHelper
   {
     private WebDriverManager _webDriverManager;
-    private readonly UICommonPage _uICommonPage;
+    private readonly UICommonPage _uiCommon;
     private readonly PublicHomePage _publicHomePage;
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
@@ -20,7 +20,7 @@ namespace analyticsPortal_e2e.Helper
     public CALoginHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _uICommonPage = new UICommonPage(_webDriverManager);
+      _uiCommon = new UICommonPage(_webDriverManager);
       _publicHomePage = new PublicHomePage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
@@ -31,7 +31,7 @@ namespace analyticsPortal_e2e.Helper
     public CALoginHelper(WebDriverManager webDriverManager, ISpecFlowOutputHelper specFlowOutputHelper) : base()
     {
       _webDriverManager = webDriverManager;
-      _uICommonPage = new UICommonPage(_webDriverManager);
+      _uiCommon = new UICommonPage(_webDriverManager);
       _publicHomePage = new PublicHomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
@@ -44,13 +44,13 @@ namespace analyticsPortal_e2e.Helper
     public void WaitForLoginToFinish()
     {
       _publicHomePage.WaitForSignInLogoToBeInvisible();
-      _uICommonPage.MenuBtnClickableWait();
+      _uiCommon.MenuBtnClickableWait();
 
       string currentUrl = _webDriverManager.WebDriver.Url;
       if (currentUrl.Contains("reports"))
       {
-        _reportsPage.WaitForLoadingDataModalToBeVisible();
-        _reportsPage.WaitForLoadingDataModalToClose();
+        _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+        _uiCommon.WaitForDataLoadingModalToClose();
         _reportsPage.WaitForReportsPageTitleToDisplay();
       }
       else if(currentUrl.Contains("home"))
@@ -74,8 +74,8 @@ namespace analyticsPortal_e2e.Helper
 
       if (currentUrl.Contains("reports"))
       {
-        _reportsPage.WaitForLoadingDataModalToBeVisible();
-        _reportsPage.WaitForLoadingDataModalToClose();
+        _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+        _uiCommon.WaitForDataLoadingModalToClose();
         _reportsPage.WaitForReportsPageTitleToDisplay();
       }
       else if (currentUrl.Contains("home"))
@@ -89,7 +89,7 @@ namespace analyticsPortal_e2e.Helper
         _alertsPage.WaitForGettingAlertsModalToClose();
       }
 
-      _uICommonPage.MenuBtnClickableWait();
+      _uiCommon.MenuBtnClickableWait();
     }
 
     public void WaitForPageRefreshNoModal()
@@ -110,12 +110,12 @@ namespace analyticsPortal_e2e.Helper
         _alertsPage.WaitForGettingAlertsModalToClose();
       }
 
-      _uICommonPage.MenuBtnClickableWait();
+      _uiCommon.MenuBtnClickableWait();
     }
 
     public void ErrorRecoveryRefreshPage()
     {
-      _output.WriteLine("Error page, " + _uICommonPage.ReturnTextUnexpectedError());
+      _output.WriteLine("Error page, " + _uiCommon.ReturnTextUnexpectedError());
       _webDriverManager.WebDriver.Navigate().Back();
       _waitHelper.PowerNap("small");
       _webDriverManager.WebDriver.Navigate().Refresh();
@@ -124,8 +124,8 @@ namespace analyticsPortal_e2e.Helper
       string currentUrl = _webDriverManager.WebDriver.Url;
       if (currentUrl.Contains("reports"))
       {
-        _reportsPage.WaitForLoadingDataModalToBeVisible();
-        _reportsPage.WaitForLoadingDataModalToClose();
+        _uiCommon.WaitForDataLoadingModalToBeVisible("Loading data...");
+        _uiCommon.WaitForDataLoadingModalToClose();
         _reportsPage.WaitForReportsPageTitleToDisplay();
       }
       else if (currentUrl.Contains("alerts"))
@@ -135,7 +135,7 @@ namespace analyticsPortal_e2e.Helper
         _alertsPage.WaitForGettingAlertsModalToClose();
       }
       _output.WriteLine("~~~ current URL= {0}",currentUrl);
-      _uICommonPage.MenuBtnClickableWait();
+      _uiCommon.MenuBtnClickableWait();
     }
   }
 }
