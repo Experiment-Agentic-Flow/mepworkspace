@@ -146,7 +146,7 @@
   </dx-popup>
   <dx-popup
     id="{{ autoCountSearchResultPopupId }}"
-    [visible]="isAutoCountSearchResultVisible$ | async"
+    [visible]="isAutoCountReviewInGrid$ | async"
     [width]="'calc(100% - 56px)'"
     [height]="'calc(100% - 128px)'"
     [showTitle]="false"
@@ -157,7 +157,6 @@
     <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
-      (reviewOnDrawing)="onReviewOnDrawing($event)"
       (drawResults)="onDrawAutoCountResults($event)"
       (defineSecondarySearchArea)="activateAutoCountTool($event)"
       (editSearch)="onEditPrimarySearch()"
