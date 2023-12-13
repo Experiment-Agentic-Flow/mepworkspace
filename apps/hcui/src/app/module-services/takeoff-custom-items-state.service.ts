@@ -7,6 +7,7 @@ import { StateService } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffCustomItemsStateService extends StateService implements OnDestroy {
@@ -14,10 +15,12 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
   contentViewType$: Observable<ContentViewType>;
   userId$: Observable<string>;
   selectedEstimateId$: Observable<string>;
+  featureDevEditAssemblyAfterTO$: Observable<boolean>;    
   private unsubscribe$ = new Subject<void>();
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
+    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService
   ) {
@@ -34,6 +37,7 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;;
   }
 
   ngOnDestroy() {

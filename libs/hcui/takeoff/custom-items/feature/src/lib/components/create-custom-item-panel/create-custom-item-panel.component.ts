@@ -2,6 +2,7 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
@@ -14,8 +15,13 @@ export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
 
   currency$: Observable<string>;
+  editAssemblyFF = false;
 
-  constructor(private takeoffStateService: StateService, private customItemsPanelFacade: CreateCustomItemPanelFacade) {}
+  constructor(private takeoffStateService: StateService, private customItemsPanelFacade: CreateCustomItemPanelFacade) {
+    this.takeoffStateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.editAssemblyFF = enabled;
+    });
+  }
 
   ngOnInit() {
     this.currency$ = this.takeoffStateService.currencySymbol$;
