@@ -33,7 +33,8 @@
             class="context-menu"
             [dataSource]="defaultItems" 
             target="#modus-button-{{i}}"   
-            (onItemClick)="itemClick($event)">
+            (onItemClick)="itemClick($event)"
+            [closeOnOutsideClick]="true">
             <div *dxTemplate="let e of 'item'">
               <div class="item-container" style="display: flex; align-items: center;">
                 <div> 
