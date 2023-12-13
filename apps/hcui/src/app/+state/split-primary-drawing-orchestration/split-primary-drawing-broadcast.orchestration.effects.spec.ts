@@ -43,7 +43,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('showDrawingSnackbarInSplitWindow$', () => {
+  describe('showDrawingSnackbarInPrimaryDrawingWindow$', () => {
     it('should publish broadcastShowSnackbarToLinkAnnotation via broadcastService when have featureSplitPrimaryDrawing', () => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
@@ -56,14 +56,14 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       } as CanvasCommand;
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({
+        a: GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({
           selectedLineItemId,
           itemDescription,
           takeoffTool,
         }),
       });
 
-      effects.showDrawingSnackbarInSplitWindow$.subscribe();
+      effects.showDrawingSnackbarInPrimaryDrawingWindow$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
@@ -87,14 +87,14 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       } as CanvasCommand;
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({
+        a: GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({
           selectedLineItemId,
           itemDescription,
           takeoffTool,
         }),
       });
 
-      effects.showDrawingSnackbarInSplitWindow$.subscribe();
+      effects.showDrawingSnackbarInPrimaryDrawingWindow$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();

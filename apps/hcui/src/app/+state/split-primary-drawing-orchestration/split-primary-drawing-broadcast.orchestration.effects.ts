@@ -17,10 +17,10 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     private licenseFacade: LicenseFacade
   ) {}
 
-  showDrawingSnackbarInSplitWindow$ = createEffect(
+  showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow),
+        ofType(GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
         tap(([action, _]) => {
