@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, of } from 'rxjs';
 import { ProcurementService, StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -155,7 +155,13 @@ export class SummaryComponent implements CanComponentDeactivate {
         templateCssClass: 'theme-button-secondary btn-sm',
         hideItem$: of(false),
         disableItem$: this.disableSendBom$,
-        tooltipText: this.translocoService.translate('summaryFeature.sendBomTooltip'),
+        tooltipText$: this.disableSendBom$.asObservable().pipe(
+          map((disabled) => {
+            return this.translocoService.translate(
+              disabled === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
+            );
+          })
+        ),
       }),
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
@@ -165,7 +171,13 @@ export class SummaryComponent implements CanComponentDeactivate {
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
         hideItem$: this.updatePricesHidden$,
         disableItem$: this.disableUpdatePrices$,
-        tooltipText: this.translocoService.translate('summaryFeature.updatePricesTooltip'),
+        tooltipText$: this.disableUpdatePrices$.asObservable().pipe(
+          map((disabled) => {
+            return this.translocoService.translate(
+              disabled === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
+            );
+          })
+        ),
       }),
     ] as MEPToolbarItem[];
   }
