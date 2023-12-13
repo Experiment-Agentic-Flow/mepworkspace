@@ -23,9 +23,11 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byItemTypeComboBox = By.Id("itemTypeSelect");
     private By _byItemTypeListBox = By.CssSelector("ng-select[id=\"itemTypeSelect\"] ng-dropdown-panel[role=\"listbox\"]");
     private By _byItemTypeOptions = By.CssSelector("div[role='option']");
+    private By _byItemTypeTextInput = By.CssSelector("ng-select[id=\"itemTypeSelect\"] div div div input");
     private By _byPerimeterTextInput = By.Id("perimeter");
     private By _bySidePanel = By.Id("sidePanel");
     private By _byWidthTextInput = By.Id("width");
+
     #endregion // By Locators
 
     #region // Methods
@@ -49,6 +51,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void ClickWidthQuantityField() => ActionsHelper.Click(_byWidthTextInput);
 
     public void EnterTakeoffItemDescription(string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description);
+
+    public bool IsItemTypeComboBoxEnabled() => ActionsHelper.IsElementEnabled(_byItemTypeTextInput, Times.FIVE_SECONDS);
 
     public bool IsItemTypeListBoxDisplayed() => ActionsHelper.IsElementDisplayed(_byItemTypeListBox, Times.FIVE_SECONDS);
 

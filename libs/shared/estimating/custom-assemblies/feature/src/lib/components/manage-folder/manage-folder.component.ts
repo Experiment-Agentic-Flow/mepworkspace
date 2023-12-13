@@ -13,6 +13,7 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { featureScopeFactory } from '../../transloco.scope';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
   selector: 'mep-manage-folder',
@@ -26,6 +27,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     DxTooltipModule,
     FormsModule,
     ReactiveFormsModule,
+    SharedLegacyUiModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingUserInterfaceIndustryToolbarModule,

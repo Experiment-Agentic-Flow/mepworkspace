@@ -4,7 +4,7 @@
     "PricingResultsQuantity": "45.00",
     "PricingResultsDistributorPrice": "176.07",
     "PricingResultsAcceptedPrice": "",
-    "PricingResultsAcceptedPriceWithDollarSign": "$33,256.32",
+    "PricingResultsAcceptedPriceWithoutDollarSign": "647.83",
     "PricingResultsSelectedCount": "0 of 9 Items Selected",
     "PricingResultsDescriptionColumnHeader": "Item Description",
     "PricingResultsSizeColumnHeader": "Size",
@@ -12,7 +12,7 @@
     "PricingResultsQuantityColumnHeader": "Quantity",
     "PricingResultsAcceptedPriceColumnHeader": "Accepted Price ($)",
     "PricingResultsBudgetColumnHeader": "Budget ($)",
-    "PricingResultsTotalBudget": "0.00",
+    "PricingResultsTotalBudget": "4,973,790.08",
     "PricingResultsTotalAcceptedPrice": "0.00"
   },
   {
@@ -28,7 +28,23 @@
     "PricingResultsQuantityColumnHeader": "Quantity",
     "PricingResultsAcceptedPriceColumnHeader": "Accepted Price ($)",
     "PricingResultsBudgetColumnHeader": "Budget ($)",
-    "PricingResultsTotalBudget": "0.00",
-    "PricingResultsTotalAcceptedPrice": "4,211.53"
+    "PricingResultsTotalBudget": "4,973,790.08",
+    "PricingResultsTotalAcceptedPrice": "4,210.16"
+  },
+  {
+    "PricingResultsHeader": "Pricing Results",
+    "PricingResultsQuantity": "65.00",
+    "PricingResultsDistributorPrice": "3.49",
+    "PricingResultsAcceptedPrice": "",
+    "PricingResultsAcceptedPriceWithoutDollarSign": "",
+    "PricingResultsSelectedCount": "0 of 9 Items Selected",
+    "PricingResultsDescriptionColumnHeader": "Item Description",
+    "PricingResultsSizeColumnHeader": "Size",
+    "PricingResultsPriceUnitColumnHeader": "Price Unit",
+    "PricingResultsQuantityColumnHeader": "Quantity",
+    "PricingResultsAcceptedPriceColumnHeader": "Accepted Price ($)",
+    "PricingResultsBudgetColumnHeader": "Budget ($)",
+    "PricingResultsTotalBudget": "4,973,790.08",
+    "PricingResultsTotalAcceptedPrice": "0.00"
   }
 ]

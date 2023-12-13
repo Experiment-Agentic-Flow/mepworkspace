@@ -14,7 +14,11 @@ export class ContentListTreeFacade {
   listDeletedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedFailure));
   listMovedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listMovedSuccess));
   listMovedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listMovedFailure));
-  listMovedDuplicateNameFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listMovedDuplicateNameFailure));
+  listMovedDuplicateNameFailure$ = this.actions$.pipe(
+    ofType(ContentListManagementActions.listMovedDuplicateNameFailure)
+  );
+  listRenamedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedSuccess));
+  listRenamedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedFailure));
 
   lists$ = this.store.select(contentListManagementQuery.getLists);
   selectedList$ = this.store.select(contentListManagementQuery.getSelectedList);
@@ -65,6 +69,15 @@ export class ContentListTreeFacade {
       ContentListManagementActions.listMoved({
         sourceListId: sourceListId,
         destinationListId: destinationListId,
+      })
+    );
+  }
+
+  listRenamed(listId: string, newName: string) {
+    this.store.dispatch(
+      ContentListManagementActions.listRenamed({
+        listId: listId,
+        newDescription: newName,
       })
     );
   }

@@ -8,13 +8,16 @@ import {
   BreakdownsPayload
 } from '../models/index';
 import { CloseoutConfig } from '../config/closeoutConfig';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CloseoutService {
 
-  constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
+  constructor(@Inject(CloseoutConfig) private config: CloseoutConfig,
+  @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
+    private httpClient: HttpClient) { }
 
   duplicateCloseoutData(originalId: string, targetId: string) {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/copycloseout/' + originalId + '/' + targetId, { responseType: 'text' as 'json' });
@@ -35,11 +38,11 @@ export class CloseoutService {
   }
 
   getTotalLaborFromLineItem(estimateId: string): Observable<number> {
-    return this.httpClient.get<number>(`${this.config.estimateLineItemURI}/labor/total/${estimateId}`);
+    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/labor/total/${estimateId}`);
   }
 
   getLaborDetailFromLineItem(estimateId: string): Observable<any> {
-    return this.httpClient.get<any>(`${this.config.estimateLineItemURI}/labor/detail/${estimateId}`);
+    return this.httpClient.get<any>(`${this.estimateLineItemBaseURI}/labor/detail/${estimateId}`);
   }
   //END LABOR
 
@@ -113,7 +116,7 @@ export class CloseoutService {
   }
 
   getTotalPriceFromLineItem(estimateId: string): Observable<number> {
-    return this.httpClient.get<number>(`${this.config.estimateLineItemURI}/price/total/${estimateId}`);
+    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/price/total/${estimateId}`);
   }
   //END FINAL PRICING
 

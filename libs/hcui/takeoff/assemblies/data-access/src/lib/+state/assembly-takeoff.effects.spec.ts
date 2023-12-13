@@ -199,8 +199,8 @@ describe('AssemblyTakeoffEffects', () => {
 
   describe('loadAssemblyItem$', () => {
     const testCases = [
-      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }) },
-      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }) }
+      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1', inEditMode: false }) },
+      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1', inEditMode: false }) }
     ]
     testCases.forEach(testCase => {
       it('should load additional content details from the correct provider and emit an assemblyItemDetailsLoaded action when a library item has been added', () => {
@@ -222,7 +222,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCase.action);
   
         // Assert
-        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem }));
+        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem, inEditMode: false }));
       });
     });
 
@@ -243,7 +243,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadAssemblyItem$.subscribe((action) => emits.push(action))
 
       // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', inEditMode: false };
       actions$.next(AssemblyItemsAction.assemblyLibraryItemAdded(selectedContent));
 
       // Assert
@@ -527,10 +527,10 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
-      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null}) },
-      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null}) },
-      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
-      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1' }) },
+      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null, inEditMode: false}) },
+      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null, inEditMode: false}) },
+      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1', inEditMode: false }) },
+      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1', inEditMode: false }) },
       
     ];
     testCases.forEach((testCase) => {
@@ -633,5 +633,37 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits.length).toEqual(1);
     }));
+  });
+
+  describe('generateNewItemId$', () => {
+    const testCases = [
+      { action: AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 5 }) },
+      {
+        action: AssemblyItemsAction.assemblyItemMeasureTypeChanged({
+          assemblyItemId: 'id1',
+          measureType: ItemMeasureType.Count,
+        }),
+      },
+      { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
+      { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
+      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null, inEditMode: false}) },
+      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' , inEditMode: false}) },
+      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1', inEditMode: false }) },
+      
+    ];
+    testCases.forEach((testCase) => {
+      it('should dispatch generateNewItemId on assembly item changes', fakeAsync(() => {
+        const effect = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = [];
+        effect.generateNewItemId$.subscribe((action) => emits.push(action));
+
+        // Act
+        actions$.next(testCase.action);
+        tick(100);
+
+        // Assert
+        expect(emits[0]).toEqual(CoreTakeoffAction.generateNewItemId());
+      }));
+    });
   });
 });

@@ -29,5 +29,5 @@
       "styleext": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:data-access"]
+  "tags": ["scope:hcui", "scope:livecount", "type:data-access"]
 }

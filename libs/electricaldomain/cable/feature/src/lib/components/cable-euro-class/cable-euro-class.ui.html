@@ -1,0 +1,103 @@
+<div class="euro-class-container" *ngIf="{euroClass: euroClass$ | async, opts: euroClassOpts$ | async} as ec">
+    <div class="euro-class-header-container">
+        <div class="euro-class-label-icon-sub-container">
+            <div class="euro-class-label-icon-container">
+                <label class="euro-class-header-label-text">Euro Class</label>
+                <!--Abandoning modus-tooltip since tooltip text cannot be aligned-->
+                <!-- <modus-tooltip class="euro-class-tooltip" text="{{euroClassTooltipText}}" position="right" 
+                style="white-space: pre-line ; text-align: left !important;"> 
+                    <i class="modus-icons euro-class-help-icon" aria-hidden="true">help</i>
+                </modus-tooltip> -->
+
+                <mat-icon class="modus-icons euro-class-help-icon" matTooltip="{{euroClassTooltipText}}"
+                    matTooltipClass="large-tooltip">help
+                </mat-icon>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="euro-class-dropdown-set-container">
+        <div class="euro-class-dropdown-container" style="flex-direction: column;"
+        *ngIf="ec.opts?.euroClass !== undefined && ec.euroClass?.euroClass !== undefined && ec.opts.euroClass.available">
+            <div class="euro-class-dropdown-header-container">
+                <label class="euro-class-dropdown-header-label-text">Euro Class</label>
+            </div>
+            <div class="dropdown-container">
+                <div class="dropdown-input-container">
+                    <mat-select class="dropdown-input-text dropdown-icon-16" 
+                                [(ngModel)]="ec.euroClass.euroClass"
+                                [ngStyle]="{'color': ec.euroClass.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
+                                (selectionChange)="onUpdateEuroClass($event,ec.euroClass)">
+                        <mat-option class="dropdown-input-text dropdown-option-notick" 
+                                    [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                    *ngFor="let item of ec.opts.euroClass.availableOptions"
+                                    [value]="item.value">{{item.displayValue}}</mat-option>
+                    </mat-select>
+                </div>
+            </div>
+        </div>
+
+        <div class="euro-class-dropdown-container" style="flex-direction: column;" 
+        *ngIf="ec.opts?.smokeProduction !== undefined && ec.euroClass?.smokeProduction !== undefined && ec.opts.smokeProduction.available">
+            <div class="euro-class-dropdown-header-container">
+                <label class="euro-class-dropdown-header-label-text">Smoke Production</label>
+            </div>
+            <div class="dropdown-container">
+                <div class="dropdown-input-container">
+                    <mat-select class="dropdown-input-text dropdown-icon-16" 
+                                [(ngModel)]="ec.euroClass.smokeProduction"
+                                (selectionChange)="onUpdateSmokeProduction($event,ec.euroClass)"
+                                [ngStyle]="{'color': ec.euroClass.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}">
+                        <mat-option class="dropdown-input-text dropdown-option-notick" 
+                                    *ngFor="let item of ec.opts.smokeProduction.availableOptions"
+                                    [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                    [value]="item.value">{{item.displayValue}}</mat-option>
+                    </mat-select>
+                </div>
+            </div>
+        </div>
+
+        <div class="euro-class-dropdown-container" style="flex-direction: column;"
+        *ngIf="ec.opts?.flamingDroplets !== undefined && ec.euroClass?.flamingDroplets !== undefined && ec.opts.flamingDroplets.available">
+            <div class="euro-class-dropdown-header-container">
+                <label class="euro-class-dropdown-header-label-text">Flaming Droplets</label>
+            </div>
+            <div class="dropdown-container">
+                <div class="dropdown-input-container">
+                    <mat-select class="dropdown-input-text dropdown-icon-16" 
+                                [(ngModel)]="ec.euroClass.flamingDroplets"
+                                [ngStyle]="{'color': ec.euroClass.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
+                                (selectionChange)="onUpdateFlamingDroplets($event,ec.euroClass)">
+                        <mat-option class="dropdown-input-text dropdown-option-notick" 
+                                    *ngFor="let item of ec.opts.flamingDroplets.availableOptions"
+                                    [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                    [value]="item.value">{{item.displayValue}}</mat-option>
+                    </mat-select>
+                </div>
+            </div>
+        </div>
+
+        <div class="euro-class-dropdown-container" style="flex-direction: column;"
+        *ngIf="ec.opts?.acidity !== undefined && ec.euroClass?.acidity !== undefined && ec.opts.acidity.available">
+            <div class="euro-class-dropdown-header-container">
+                <label class="euro-class-dropdown-header-label-text">Acidity</label>
+            </div>
+            <div class="dropdown-container">
+                <div class="dropdown-input-container">
+                    <mat-select class="modus-text-input dropdown-input-text dropdown-icon-16" 
+                                [(ngModel)]="ec.euroClass.acidity"
+                                [ngStyle]="{'color': ec.euroClass.acidity === 0 ? '#B7B9C3' : '#464B52'}"
+                                (selectionChange)="onUpdateAcidity($event,ec.euroClass)">
+                        <mat-option class="dropdown-input-text dropdown-option-notick" 
+                                    *ngFor="let item of ec.opts.acidity.availableOptions"
+                                    [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                    [value]="item.value">{{item.displayValue}}</mat-option>
+                    </mat-select>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

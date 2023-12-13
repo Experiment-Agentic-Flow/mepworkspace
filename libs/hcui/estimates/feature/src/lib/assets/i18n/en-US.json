@@ -5,8 +5,6 @@
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate estimate",
-    "copyButtonTooltip": "Duplicate",
-    "disabledCopyButtonTooltip": "To duplicate an item, select a row first",
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
@@ -111,5 +109,6 @@
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
-  "createNewProject": "Create New Project"
+  "createNewProject": "Create New Project",
+  "allEstimates": "All Estimates"
 }

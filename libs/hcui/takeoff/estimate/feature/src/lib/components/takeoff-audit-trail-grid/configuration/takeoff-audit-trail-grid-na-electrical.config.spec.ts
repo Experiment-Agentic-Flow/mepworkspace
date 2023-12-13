@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -11,9 +11,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() {},
-    };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
@@ -22,6 +19,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(true),
+      featureDevEditAssemblyAfterTO$: of(true),
     };
 
     const columnDefinitionsStub = {
@@ -50,11 +48,12 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         TakeoffAuditTrailGridNaElectricalConfig,
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -97,44 +96,89 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     });
   });
 
-  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical', () => {
-    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate');
+  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical when Edit after assembly is enabled', () => {
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.Assemblies,
-        translation: translocoService.translate(`source.${Catalog.Assemblies}`),
+        translation: 'en.source.Assemblies'
       },
-      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+      { 
+        key: Catalog.Custom, 
+        translation: 'en.source.Custom',
+      },
       {
         key: Catalog.ItemLibrary,
-        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        translation: 'en.source.ItemLibrary',
       },
       {
         key: Catalog.TopazNaElectrical,
-        translation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+        translation: 'en.source.TopazNaElectrical',
       },
       {
         key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+        translation: 'en.source.EstimateAssemblies',
       },
       {
         key: Catalog.AssemblyLibrary,
-        translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+        translation: 'en.source.AssemblyLibrary',
       },
       {
         key: Catalog.UpcCode,
-        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
+        translation: 'en.source.UPCCODE',
       },
       {
         key: Catalog.EstimateAssembly,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+        translation: 'en.source.EstimateAssembly',
       },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
+    config.isEditAssemblyAfterTOEnabled = true;
     const result = config.getSourceFilterValues();
+   
+    expect(result).toEqual(expectedSourceFilterValues);
+  });
 
+  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical  when Edit after assembly is not enabled', () => {
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      {
+        key: Catalog.Assemblies,
+        translation: 'en.source.Assemblies'
+      },
+      { 
+        key: Catalog.Custom, 
+        translation: 'en.source.Custom',
+      },
+      {
+        key: Catalog.ItemLibrary,
+        translation: 'en.source.ItemLibrary',
+      },
+      {
+        key: Catalog.TopazNaElectrical,
+        translation: 'en.source.TopazNaElectrical',
+      },
+      {
+        key: Catalog.CustomAssembly,
+        translation: 'en.source.CustomAssembly',
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: 'en.source.AssemblyLibrary',
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: 'en.source.UPCCODE',
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: 'en.source.EstimateAssembly',
+      },
+    ];
+
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
+    config.isEditAssemblyAfterTOEnabled = false;
+    const result = config.getSourceFilterValues();
+   
     expect(result).toEqual(expectedSourceFilterValues);
   });
 });

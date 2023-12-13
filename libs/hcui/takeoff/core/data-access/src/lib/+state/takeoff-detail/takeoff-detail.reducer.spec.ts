@@ -111,4 +111,16 @@ describe('TakeoffDetailReducer', () => {
       expect(result.manufacturer).toEqual(manufacturer);
     });
   });
+
+  describe('generateNewItemId', () => {
+    it('should set generate a new itemId', () => {
+      const id = state.itemId;
+
+      const result = takeoffDetailReducer(
+        state,
+        CoreTakeoffAction.generateNewItemId()
+      );
+      expect(result.itemId).not.toEqual(id);
+    });
+  });
 });

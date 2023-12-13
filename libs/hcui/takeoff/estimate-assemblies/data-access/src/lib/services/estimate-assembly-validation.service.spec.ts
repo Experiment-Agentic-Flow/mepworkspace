@@ -1,15 +1,12 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
 import { EstimateAssemblyValidationService } from './estimate-assembly-validation.service';
 
 describe('EstimateAssemblyValidationService', () => {
   beforeEach(() => {
-    const configStub = {};
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [EstimateAssemblyValidationService, { provide: EstimateAssembliesConfig, useFactory: () => configStub }],
+      providers: [EstimateAssemblyValidationService],
     });
   });
 
@@ -20,10 +17,6 @@ describe('EstimateAssemblyValidationService', () => {
 
   describe('estimateAssemblyExists', () => {
     it('should check for duplicate estimate assembly description', () => {
-      const config = TestBed.inject(EstimateAssembliesConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateAssemblyValidationService = TestBed.inject(EstimateAssemblyValidationService);
 
       let emittedResult = null;

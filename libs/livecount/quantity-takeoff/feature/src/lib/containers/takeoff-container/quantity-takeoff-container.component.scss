@@ -13,3 +13,18 @@
 .bottom-open {
   height: 100%;
 }
+
+#connectViewer {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.iframe-hider {
+  background: rgba(0, 0, 0, .2);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}

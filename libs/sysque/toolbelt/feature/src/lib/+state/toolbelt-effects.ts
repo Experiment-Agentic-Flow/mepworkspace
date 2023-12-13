@@ -24,13 +24,16 @@ import {
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
+  InitializeRootPath,
+  InitializeRootPathSuccess,
+  UpdateRootPath,
+  GetTreeViewRootDirectory,
+  GetTreeViewRootDirectorySucces,
+  UpdateTreeViewNodeOnExpansionChanged,
+  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 
-import {
-  BackendService,
-  CurateSearchService,
-  DataInitializerService,
-} from '../../../../utils/src';
+import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
 import { from } from 'rxjs';
 
 @Injectable()
@@ -39,7 +42,8 @@ export class ToolbeltEffects {
     private readonly actions$: Actions,
     private dataInitializerService: DataInitializerService,
     private backendService: BackendService,
-    private curateSearchService: CurateSearchService) { }
+    private curateSearchService: CurateSearchService
+  ) {}
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -71,7 +75,7 @@ export class ToolbeltEffects {
           .UpdateSystemInfo()
           .pipe(map((data) => UpdateSystemInfoSuccess({ systemInfo: data })))
       )
-    )
+    );
   });
 
   GetFolderPath$ = createEffect(() => {
@@ -82,8 +86,8 @@ export class ToolbeltEffects {
           .GetFolderPath()
           .pipe(map((data) => GetFolderPathSuccess({ folderPath: data[0], statusCode: data[1] })))
       )
-    )
-  })
+    );
+  });
 
   InitializeHangerSpecifications$ = createEffect(() => {
     return this.actions$.pipe(
@@ -159,6 +163,16 @@ export class ToolbeltEffects {
     );
   });
 
+  RootPath$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(InitializeRootPath),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeRootPath()
+          .pipe(map((data) => InitializeRootPathSuccess({ filePath: data })))
+      )
+    );
+  });
   FittingsListAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(getFittingsListAction),
@@ -166,6 +180,28 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeFittingsList(action.systemName, action.category)
           .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
+      )
+    );
+  });
+
+  GetTreeViewRootDirectory$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetTreeViewRootDirectory),
+      concatMap((action) =>
+        this.backendService
+          .getTreeViewRootDirectory()
+          .pipe(map((data) => GetTreeViewRootDirectorySucces({ response: data })))
+      )
+    );
+  });
+
+  UpdateTreeViewNodeOnExpansionChanged$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(UpdateTreeViewNodeOnExpansionChanged),
+      concatMap((action) =>
+        this.backendService
+          .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
+          .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
       )
     );
   });

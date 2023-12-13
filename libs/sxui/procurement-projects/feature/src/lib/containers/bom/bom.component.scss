@@ -10,11 +10,6 @@
   padding: 16px 16px 0 16px;
 }
 
-.bom-item-grid-container{
-  height: calc(100vh - 108px);
-  padding: 3px 16px 16px 16px;
-}
-
 :host ::ng-deep .breadcrumb-inactive {
   color: $col_blue;
 }

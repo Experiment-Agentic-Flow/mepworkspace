@@ -1,23 +1,21 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import CustomStore from 'devextreme/data/custom_store';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { EstimateAssembliesConfig } from '../config/estimate-assemblies.config';
 import { EstimateAssembliesDataSourceBuilderService } from './estimate-assemblies-datasource-builder.service';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import CustomStore from 'devextreme/data/custom_store';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 
 describe('EstimateAssembliesDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
 
   beforeEach(() => {
-    const configStub = {};
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
       selectedEstimateId$: of('testEstimateId'),
@@ -29,7 +27,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         EstimateAssembliesDataSourceBuilderService,
-        { provide: EstimateAssembliesConfig, useFactory: () => configStub },
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
@@ -110,9 +108,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);
-    const config = TestBed.inject(EstimateAssembliesConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
-
     spyOn(toastService, 'error');
 
     const getMockStore = (options: any) => {

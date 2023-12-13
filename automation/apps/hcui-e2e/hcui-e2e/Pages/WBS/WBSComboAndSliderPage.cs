@@ -40,7 +40,17 @@ namespace hcui_e2e.Pages.WBS
 
     public void ClickWbsName(int index) => ActionsHelper.Click(_byWbsName, index);
 
-    public void CloseManageWbsPanel() => ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
+    public void CloseManageWbsPanel()
+    {
+      try
+      {
+        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
+      }
+      catch (StaleElementReferenceException)
+      {
+        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
+      }
+    }
 
     public void EnterWBSTagName(string wbsTagName) => ActionsHelper.SendKeys(_byNewWbsRowInputBox, wbsTagName + Keys.Enter);
 

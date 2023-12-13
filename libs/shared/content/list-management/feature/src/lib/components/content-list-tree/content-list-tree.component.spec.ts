@@ -35,6 +35,8 @@ describe('ContentListTreeComponent', () => {
     contentListTreeFacade.listMovedSuccess$ = EMPTY;
     contentListTreeFacade.listMovedFailure$ = EMPTY;
     contentListTreeFacade.listMovedDuplicateNameFailure$ = EMPTY;
+    contentListTreeFacade.listRenamedSuccess$ = EMPTY;
+    contentListTreeFacade.listRenamedFailure$ = EMPTY;
 
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
@@ -135,7 +137,7 @@ describe('ContentListTreeComponent', () => {
       it('should set toolbarItems', () => {
         initComponent();
 
-        expect(component.toolbarItems.length).toBe(2);
+        expect(component.toolbarItems.length).toBe(3);
         expect(component.toolbarItems[0]).toEqual(
           jasmine.objectContaining({
             template: 'deleteAction',
@@ -143,6 +145,12 @@ describe('ContentListTreeComponent', () => {
           })
         );
         expect(component.toolbarItems[1]).toEqual(
+          jasmine.objectContaining({
+            template: 'editAction',
+            location: 'after',
+          })
+        );
+        expect(component.toolbarItems[2]).toEqual(
           jasmine.objectContaining({
             template: 'addAction',
             location: 'after',
@@ -158,12 +166,13 @@ describe('ContentListTreeComponent', () => {
         expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
       });
 
-      it('should set isManageListPopUpVisible to true when create item clicked', () => {
+      it('should set isManageListPopUpVisible to true and isEditModeEnabled to false when create item clicked', () => {
         initComponent();
 
-        component.toolbarItems[1].itemClicked();
+        component.toolbarItems[2].itemClicked();
 
         expect(component.isManageListPopUpVisible).toBeTruthy();
+        expect(component.isEditModeEnabled).toBeFalsy();
       });
 
       it('should call translate for disabled delete tooltip text when no list is selected', () => {
@@ -214,6 +223,65 @@ describe('ContentListTreeComponent', () => {
         component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
 
         expect(result).toBeFalsy();
+      });
+
+      it('should call translate for disabled edit tooltip text when no list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        component.toolbarItems[1].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(
+          `${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`
+        );
+      });
+
+      it('should call translate for enabled edit tooltip text when a list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+        initComponent();
+
+        component.toolbarItems[1].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`);
+      });
+
+      it('should be disabled the edit button when no list is selected', () => {
+        contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeTruthy();
+      });
+
+      it('should be enabled the edit button when a list is selected', () => {
+        contentListTreeFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeFalsy();
+      });
+
+      it('should set isManageListPopUpVisible to true and isEditModeEnabled to true when edit item clicked', () => {
+        initComponent();
+
+        component.toolbarItems[1].itemClicked();
+
+        expect(component.isManageListPopUpVisible).toBeTruthy();
+        expect(component.isEditModeEnabled).toBeTruthy();
       });
     });
   });
@@ -317,7 +385,7 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
-  describe('onDragEnd', () => {
+  describe('onAdd', () => {
     it('should not allow to drag a list into itself', () => {
       initComponent();
       const componentStub = {
@@ -599,6 +667,75 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
+  describe('onListEdited', () => {
+    it('should call contentListTreeFacade listRenamed', () => {
+      initComponent();
+
+      const expectedList = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      component.onListEdited(expectedList);
+
+      expect(contentListTreeFacade.listRenamed).toHaveBeenCalledWith(expectedList.id, expectedList.description);
+    });
+
+    it('should show success toast when a list has been renamed with success', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.listRenamedSuccess$ = of({} as any);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listRenamedSuccess`) {
+          return 'success';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const expectedList = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      component.onListEdited(expectedList);
+
+      expect(toastService.success).toHaveBeenCalledWith('success');
+    });
+
+    it('should show error toast when a list has not been renamed', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.listRenamedFailure$ = of({} as any);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listRenamedFailure`) {
+          return 'error';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const expectedList = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      component.onListEdited(expectedList);
+
+      expect(toastService.error).toHaveBeenCalledWith('error');
+    });
+  });
+
   describe('isRowSelected', () => {
     [null, undefined].forEach((value) =>
       it('should return false when tree component is ${value}', () => {
@@ -834,6 +971,45 @@ describe('ContentListTreeComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('error');
       expect(component.expandedRowKeys).toEqual([]);
+    });
+  });
+
+  describe('setCellDescription', () => {
+    it('should return the cell text if the list description is not Trimble Recommendations', () => {
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'test',
+        } as ContentList,
+        text: 'test',
+      });
+
+      expect(result).toEqual('test');
+    });
+
+    it('should return the translated text if the list description is Trimble Recommendations', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.trimbleRecommendations`) {
+          return 'Trimble Recommendations Translation';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'Trimble Recommendations',
+        } as ContentList,
+        text: 'Trimble Recommendations',
+      });
+
+      expect(result).toEqual('Trimble Recommendations Translation');
     });
   });
 });

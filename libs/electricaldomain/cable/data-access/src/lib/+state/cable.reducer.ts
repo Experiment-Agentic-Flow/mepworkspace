@@ -8,7 +8,7 @@ export const CABLE_FEATURE_KEY = 'cable';
 
 export interface CableState extends CableEntity, ButtonStatus {
   projectId?: string| undefined;
-  cableId?: string | undefined;
+  cableId?: string;
   loaded: boolean; // has the Cable list been loaded
   error?: string | null; // last known error (if any)
   cableEntity?: CableEntity
@@ -29,11 +29,12 @@ export const initialCableState: CableState = {
 const reducer = createReducer(
 initialCableState,
 
-on(CableActions.getCableOptions, (state) => ({...state, loaded: false, error: null})),
+on(CableActions.getCableOptions, (state) => ({...state, loaded: false, error: null, isApplyEnabled: false })),
 on(CableActions.getCableOptionsSuccess, (state, {projectId, cableId, cable}) => ({...state,
   projectId: projectId, 
   cableId: cableId,  
   loaded: true,
+  isApplyEnabled: true,
   cableEntity: cable,
   calculatedValues:
     {...state.calculatedValues, 
@@ -44,12 +45,13 @@ on(CableActions.getCableOptionsSuccess, (state, {projectId, cableId, cable}) => 
     }
 
   })),
-on(CableActions.getCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+on(CableActions.getCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true, isApplyEnabled: false})),
 
-on(CableActions.updateCableOptions, (state) => ({...state, loaded: false, error: null})),
+on(CableActions.updateCableOptions, (state) => ({...state, loaded: false, error: null, isApplyEnabled: false})),
 on(CableActions.updateCableOptionsSuccess, (state, {cable}) => ({...state,
   loaded: true,
   cableEntity: cable,
+  isApplyEnabled: true,
   calculatedValues:
   {...state.calculatedValues, 
     calculatedCd: cable.options?.inGroundProperties?.calculatedCd,
@@ -59,14 +61,16 @@ on(CableActions.updateCableOptionsSuccess, (state, {cable}) => ({...state,
   }
 
   })),
-on(CableActions.updateCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+on(CableActions.updateCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true, isApplyEnabled: false})),
 
-on(CableActions.applyCableChanges, (state) => ({...state, loaded: false, error: null})),
+on(CableActions.applyCableChanges, (state) => ({...state, loaded: false, error: null, isApplyEnabled: false, isApplying: true})),
 on(CableActions.applyCableChangesSuccess, (state, {applyResponse}) => ({...state, 
   loaded: true, 
+  isApplyEnabled: true,
+  isApplying: false,
   applySuccess: applyResponse.success,
   applyErrors: applyResponse.errors})),
-on(CableActions.applyCableChangesFailure, (state, {error}) => ({...state, error: error, loaded: true})),
+on(CableActions.applyCableChangesFailure, (state, {error}) => ({...state, error: error, loaded: true,   isApplyEnabled: false, isApplying: false})),
 
 
 
@@ -166,6 +170,18 @@ on(CableActions.setCableType, (state, {cableType}) => ({...state,
       }
     }
   })),
+
+on(CableActions.setCableTypeId, (state, {cableTypeId}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+        {...state.cableEntity?.currentState, 
+          cableType: {
+            id: cableTypeId
+          }
+        }
+      }
+})),
 
 on(CableActions.setCableEuroClassification, (state, {cableEuroClassification}) => ({...state, 
   cableEntity: 
