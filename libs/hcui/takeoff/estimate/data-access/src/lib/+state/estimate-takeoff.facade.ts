@@ -5,6 +5,8 @@ import { Store } from '@ngrx/store';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+import { Actions, ofType } from '@ngrx/effects';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +22,11 @@ export class EstimateTakeoffFacade {
   
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
+  editAssemblySuccess$: Observable<void>;
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) { 
+    this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
+  }
 
   clearSelectedLineItem() {
     this.store.dispatch(EstimateTakeoffActions.clearSelectedLineItem());

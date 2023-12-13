@@ -3,6 +3,8 @@
 @import "../../../node_modules/@trimbleinc/modus-bootstrap/scss/components/trimble-colors";
 @import "../../../node_modules/@trimble-oss/modus-web-components/dist/collection/components/modus-text-input/modus-text-input.css";
 @import '../../../assets/shared/icons/trimble-icons.scss';
+
+@import './generic-styles/dropdown.scss';
 .mat-progress-spinner circle, .mat-spinner circle {
     stroke: #2A79FF;
 }

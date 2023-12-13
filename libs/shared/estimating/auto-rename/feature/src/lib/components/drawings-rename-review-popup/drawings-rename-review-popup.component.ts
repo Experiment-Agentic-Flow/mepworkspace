@@ -20,6 +20,8 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   isRenameDrawingsInProgress$: Observable<boolean>;
   selectedRenameDrawings$: Observable<Array<DrawingRename>>;
   renameDrawings: Array<DrawingRename>;
+  isImageTextExtractionInProgress$: Observable<boolean>;
+  progressIndicator$: Observable<number>;
 
   private unsubscribe$ = new Subject<void>();
 
@@ -33,6 +35,8 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
     this.isOpen$ = this.drawingsRenameReviewPopupFacade.isOpen$;
     this.isRenameDrawingsInProgress$ = this.drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$;
     this.selectedRenameDrawings$ = this.drawingsRenameReviewPopupFacade.selectedRenameDrawings$;
+    this.isImageTextExtractionInProgress$ = this.drawingsRenameReviewPopupFacade.isImageTextExtractionInProgress$;
+    this.progressIndicator$ = this.drawingsRenameReviewPopupFacade.progressIndicator$;
 
     this.drawingsRenameReviewPopupFacade.renameDrawings$
       .pipe(takeUntil(this.unsubscribe$))
@@ -63,6 +67,12 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
           this.translocoService.translate(`${featureScopeName}.drawingsRenameReview.renameDrawingsFailure`)
         );
       });
+  }
+
+  getProgressIndicatorMessage(count: number): string {
+    if (this.isImageTextExtractionInProgress$){
+      return this.translate(`progressIndicator`, count);
+    }
   }
 
   getSelectedDrawingsMessage(count: number): string {

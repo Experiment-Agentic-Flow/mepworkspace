@@ -9,7 +9,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
@@ -21,7 +20,6 @@ import { combineLatest, EMPTY, of } from 'rxjs';
 import { catchError, concatMap, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
-import { CanvasCommandBuilder } from '../services/canvas-command.builder';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
@@ -35,7 +33,6 @@ export class AnnotationsEffects {
     private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
-    private canvasCommandBuilder: CanvasCommandBuilder,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
@@ -352,36 +349,6 @@ export class AnnotationsEffects {
     )
   );
 
-  annotationNoteTextChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationNoteTextChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
-      concatMap(([action, selectedAnnotation]) => {
-        const commandArgs = {
-          groupId: selectedAnnotation?.id,
-          text: action.text,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  updateAnnotationProperties$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationProperties),
-      concatMap((action) => {
-        const command = this.canvasCommandBuilder.buildSimpleCommand(
-          COMMAND.updateAnnotationProperties,
-          action.payload
-        );
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
   annotationJobStyleChanged$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.annotationJobStyleChanged),
@@ -422,112 +389,6 @@ export class AnnotationsEffects {
         };
 
         return of(AnnotationActions.updateAnnotationProperties(commandArgs));
-      })
-    )
-  );
-
-  annotationWorkspaceLabelChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationWorkspaceLabelChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
-      concatMap(([action, selectedAnnotation]) => {
-        const commandArgs = {
-          groupId: selectedAnnotation.id,
-          label: action.label,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectLabel, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  annotationWorkspaceDetailScaleChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationWorkspaceDetailScaleChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
-      concatMap(([action, selectedAnnotation]) => {
-        const commandArgs = {
-          groupId: selectedAnnotation.id,
-          detailScale: action.detailScale,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectDetailScale, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  includeInCountChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.includeInCount),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
-      concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
-        const commandArgs = {
-          groupId: selectedAnnotationGroup.id,
-          id: selectedAnnotationId,
-          counted: action.counted,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  includeInLengthChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.includeInLength),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
-      concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
-        const commandArgs = {
-          groupId: selectedAnnotationGroup.id,
-          id: selectedAnnotationId,
-          counted: action.counted,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectLengthById, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  annotationLayerChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationLayerChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
-      concatMap(([action, selectedAnnotationGroup]) => {
-        const annotation = selectedAnnotationGroup.annotations[0];
-        const linkedView = annotation && 'linkedView' in annotation ? annotation.linkedView : undefined;
-        const commandArgs = {
-          groupId: selectedAnnotationGroup.id,
-          layerId: action.selectedLayerId,
-          linkedView,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  annotationAdderElevationValueChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationAdderElevationValueChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
-      concatMap(([action, selectedAnnotationGroup, selectedAnnotationIds]) => {
-        const commandArgs = {
-          groupId: selectedAnnotationGroup.id,
-          selectedAnnotationIds,
-          adderOrElevation: action.adderOrElevation,
-          adderElevationValue: action.value,
-        };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(
-          COMMAND.updateObjectAdderElevationValue,
-          commandArgs
-        );
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
       })
     )
   );

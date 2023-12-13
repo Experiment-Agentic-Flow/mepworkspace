@@ -24,8 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
   </ItemGroup>
 
   <ItemGroup>

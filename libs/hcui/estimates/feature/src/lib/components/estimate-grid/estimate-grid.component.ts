@@ -25,7 +25,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   allEstimates: HcuiEstimateViewModel[] = [];
 
   hideCreateEstimateButton = true;
-  hideCopyEstimateButton = true;
   hideEditEstimateButton = true;
 
   user: string;
@@ -115,8 +114,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
           }
           allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
 
-          this.hideCopyEstimateButton = !ffData.TruEst_DEV_DuplicateEstimate;
-
           this.allEstimates = allEstimates;
         }
 
@@ -195,12 +192,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     this.isCreateEstimatePopUpVisible = true;
   }
 
-  onCopyEstimate(selectedEstimate: HcuiEstimateViewModel) {
-    this.estimateViewModel = { ...selectedEstimate };
-
-    this.isDuplicateEstimatePopUpVisible = true;
-  }
-
   onClosePopup() {
     if (this.autoCreateEstimateMode) {
       window.history.replaceState(undefined, undefined, this.autoCreateBasePath);
@@ -208,7 +199,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     }
 
     this.isCreateEstimatePopUpVisible = false;
-    this.isDuplicateEstimatePopUpVisible = false;
   }
 
   ngOnDestroy() {

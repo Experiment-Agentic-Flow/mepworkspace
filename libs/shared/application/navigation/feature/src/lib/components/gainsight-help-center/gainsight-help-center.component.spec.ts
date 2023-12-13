@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -17,7 +17,6 @@ describe('GainsightHelpCenterComponent', () => {
             MockService(NavigationFacade, {
               isGainsightBotPopoverVisible$: EMPTY,
               isUserSettingsPopoverVisible$: EMPTY,
-              setGainsightPopover() {},
               setUserSettingsPopover() {},
             }),
         },
@@ -40,7 +39,7 @@ describe('GainsightHelpCenterComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should hide the aptrinsic bot if the popup should not be visible', () => {
+  it('should close the aptrinsic bot if the popup should not be visible', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isGainsightBotPopoverVisible$ = of(false);
 
@@ -50,10 +49,10 @@ describe('GainsightHelpCenterComponent', () => {
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     fixture.detectChanges();
 
-    expect(aptrinsicBotSpy).toHaveBeenCalledWith('hide');
+    expect(aptrinsicBotSpy).toHaveBeenCalledWith('close');
   });
 
-  it('should not hide the aptrinsic bot if the popup should be visible', () => {
+  it('should not close the aptrinsic bot if the popup should be visible', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isGainsightBotPopoverVisible$ = of(true);
 
@@ -63,115 +62,28 @@ describe('GainsightHelpCenterComponent', () => {
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     fixture.detectChanges();
 
-    expect(aptrinsicBotSpy).not.toHaveBeenCalledWith('hide');
+    expect(aptrinsicBotSpy).not.toHaveBeenCalledWith('close');
   });
 
-  it('should call aptrinsicBot with parameter start', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
-    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
-
-    const aptrinsicService = TestBed.inject(AptrinsicService);
-    aptrinsicService.aptrinsicBot = jasmine.createSpy('aptrinsicBot', () => {});
-
-    const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.startGainsightBot();
-
-    expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
-
-    expect((aptrinsicService.aptrinsicBot as jasmine.Spy).calls.mostRecent().args[0]).toEqual('start');
-  });
-
-  it('should call aptrinsicBot with parameter get', () => {
-    const aptrinsicService = TestBed.inject(AptrinsicService);
-    aptrinsicService.aptrinsicBot = jasmine.createSpy('aptrinsicBot', () => {});
-
-    const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.getGainsightBot();
-
-    expect((aptrinsicService.aptrinsicBot as jasmine.Spy).calls.mostRecent().args[0]).toEqual('get');
-  });
-
-  it('should start the gainsight bot if it has not already started and should not call getGainsightBot', () => {
-    const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
-    const component = fixture.componentInstance;
-
-    component.isGainsightBotStarted = false;
-
-    const startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {});
-    const getSpy = spyOn(component, 'getGainsightBot').and.callFake(() => {});
-
-    component.toggleGainsightBot();
-
-    fixture.detectChanges();
-
-    expect(startSpy).toHaveBeenCalled();
-    expect(getSpy).not.toHaveBeenCalled();
-  });
-
-  it('should get the gainsight bot if it has already started but not shown and should not call startGainsightBot', () => {
-    const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
-    const component = fixture.componentInstance;
-    component.isGainsightBotStarted = true;
-    component.isGainsightBotPopoverVisible = false;
-
-    const startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {});
-    const getSpy = spyOn(component, 'getGainsightBot').and.callFake(() => {});
-
-    fixture.detectChanges();
-
-    component.toggleGainsightBot();
-
-    expect(component.isGainsightBotStarted).toBeTruthy();
-    expect(startSpy).not.toHaveBeenCalled();
-    expect(getSpy).toHaveBeenCalled();
-  });
-
-  it('should hide the gainsight bot if it is started and shown', () => {
+  it('should close the gainsight bot if it is started and shown', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
     const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     const component = fixture.componentInstance;
-    component.isGainsightBotStarted = true;
     component.isGainsightBotPopoverVisible = true;
-
-    const startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {});
-    const getSpy = spyOn(component, 'getGainsightBot').and.callFake(() => {});
 
     fixture.detectChanges();
 
     component.toggleGainsightBot();
 
-    expect(component.isGainsightBotStarted).toBeTruthy();
-    expect(startSpy).not.toHaveBeenCalled();
-    expect(getSpy).not.toHaveBeenCalled();
     expect(setGainsightPopoverSpy).toHaveBeenCalledWith(false);
   });
 
-  it('startGainsightBotDone should set isGainsightBotStarted, hide user popover and show gainsight popover ', () => {
+  it('should display the gainsight bot if it is not started and shown', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
-    const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
+    navigationFacade.isGainsightBotPopoverVisible$ = of(false);
 
-    const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.startGainsightBotDone();
-
-    expect(component.isGainsightBotStarted).toBeTruthy();
-    expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
-    expect(setGainsightPopoverSpy).toHaveBeenCalledWith(true);
-  });
-
-  it('GetGainsightBotDone should set isGainsightBotShown to true', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
     const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
     const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
 
@@ -180,9 +92,10 @@ describe('GainsightHelpCenterComponent', () => {
 
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     const component = fixture.componentInstance;
+
     fixture.detectChanges();
 
-    component.getGainsightBotDone();
+    component.toggleGainsightBot();
 
     expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
     expect(setGainsightPopoverSpy).toHaveBeenCalledWith(true);

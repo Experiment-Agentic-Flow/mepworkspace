@@ -14,9 +14,10 @@ export class SysqueSelectBoxComponent{
   @Input() width:string;
   @Input!() cssClass:string="";
   @Input() height:string;
+  @Input() value: string;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
 
-  value: string;
+
   
   onValueChanged($event: any){
   this.valueChanged.emit($event);
