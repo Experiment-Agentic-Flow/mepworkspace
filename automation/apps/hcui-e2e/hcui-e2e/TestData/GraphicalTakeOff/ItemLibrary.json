@@ -1,0 +1,48 @@
+[
+  //count based Item Library item in the Audit Trail grid after graphical take off
+  {
+    "ItemDescription": "Aluminum Gray",
+    "CatalogNumber": "TP7102723",
+    "MeasureType": "Count Based",
+    "Quantity": "2.00",
+    "WorkBreakdown": "",
+    "Size": "2xDx1/2",
+    "Manufacturer": "manufacturer",
+    "Price": "2,804.82",
+    "PriceUnit": "100",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "Drawing": "SinglePage",
+    "Count": "2.00",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,804.82",
+    "TotalPrice": "56.10",
+    "TotalLabor": "1.000",
+    "Origin": "Manual",
+    "Source": "Item Library",
+    "Measure": "C"
+  },
+  //length based Item Library item in the Audit Trail grid after graphical take off
+  {
+    "ItemDescription": "Aluminum Gray",
+    "CatalogNumber": "TP7102723",
+    "MeasureType": "Length Based",
+    "Quantity": "2.00",
+    "WorkBreakdown": "",
+    "Size": "2xDx1/2",
+    "Manufacturer": "manufacturer",
+    "Price": "2,804.82",
+    "PriceUnit": "100",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "Drawing": "SinglePage",
+    "Length": "15.08",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,804.82",
+    "TotalPrice": "422.97",
+    "TotalLabor": "7.540",
+    "Origin": "Manual",
+    "Source": "Item Library",
+    "Measure": "L"
+  }
+]

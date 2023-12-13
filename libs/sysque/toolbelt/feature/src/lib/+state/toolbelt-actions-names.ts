@@ -1,7 +1,8 @@
 export class ToolbeltActionsNames {
   static InitializeToolbeltAccordionGroups = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups';
 
-  static InitializeToolbeltAccordionGroupsSuccess = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups Success';
+  static InitializeToolbeltAccordionGroupsSuccess = (): string =>
+    '[Toolbelt] InitializeToolbeltAccordionGroups Success';
 
   static InitializeSystemInfo = (): string => '[Toolbelt] InitializeSystemInfo';
 
@@ -49,9 +50,23 @@ export class ToolbeltActionsNames {
 
   static getCurateSearchOptionsActionSuccess = (): string => '[Curate Search] get curate Search options action success';
 
-  static hideShowMoreBtnAction = (): string => '[Curate Search] hide show more btn action';
-
   static getFittingsListAction = (): string => '[Toolbelt] Get fittings list action';
+  
+  static UpdateRootPath = (): string => '[Toolbelt] UpdateRootPath';
+
+  static UpdateRootPathSuccess = (): string => '[Toolbelt] UpdateRootPath Success';
+
+  static InitializeRootPath = (): string => '[Toolbelt] InitializeRootPath';
+
+  static InitializeRootPathSuccess = (): string => '[Toolbelt] InitializeRootPath Success';
 
   static getFittingsListActionSuccess = (): string => '[Toolbelt] Get fittings list action success';
+
+  static getTreeViewRootDirectory = (): string => '[Tree view] Get tree view root directory action';
+
+  static getTreeViewRootDirectorySuccess = (): string => '[Tree view] Get tree view root directory action success';
+
+  static UpdateTreeViewNodeOnExpansionChanged = (): string => '[Tree view] Update tree view node on expansion changed';
+
+  static UpdateTreeViewNodeOnExpansionChangedSuccess = (): string => '[Tree view] Update tree view node on expansion changed success';
 }

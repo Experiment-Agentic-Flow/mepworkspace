@@ -59,7 +59,7 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://dev-services.trimbleplatform.ninja/contacts/contact',
-  contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
+  contentPricingSignalrURI: 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
   copyJobSagaHubConfig: {
     hubName: 'DuplicateHub',
@@ -68,7 +68,7 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
-  distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
+  distributorPricingURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
@@ -81,8 +81,6 @@ export const environment: IEnvironment = {
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateDataURIV2: 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate',
-  estimateLineItemURI: 'https://dev-services.trimbleplatform.ninja/estimatelineitem',
-  estimateLineItemURIV2: 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   favoriteURI: 'https://dev-services.trimbleplatform.ninja/inventories/favorite',
@@ -105,7 +103,6 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
-  pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
@@ -128,7 +125,7 @@ export const environment: IEnvironment = {
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
-  contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
+  contentProcurementManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
 

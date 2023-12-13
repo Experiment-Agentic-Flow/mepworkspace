@@ -63,7 +63,11 @@ export class AssemblyTakeoffEffects {
           .getContentDetails(action.itemId)
           .pipe(
             map((itemContent) => {
-              return AssemblyItemAction.assemblyItemDetailsLoaded({ item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent) });
+              return AssemblyItemAction.assemblyItemDetailsLoaded(
+                { 
+                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent), 
+                  inEditMode: action.inEditMode 
+                });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));
@@ -214,6 +218,21 @@ export class AssemblyTakeoffEffects {
           })
         );
       })
+    )
+  );
+
+  generateNewItemId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        AssemblyItemAction.assemblyItemHowManyChanged,
+        AssemblyItemAction.assemblyItemHowOftenChanged,
+        AssemblyItemAction.assemblyItemMeasureTypeChanged,
+        AssemblyItemAction.assemblyItemDeleted,
+        AssemblyItemAction.assemblyCustomItemAdded,
+        AssemblyItemAction.assemblyFavoriteItemAdded,
+        AssemblyItemAction.assemblyLibraryItemAdded,
+      ),
+      map((action) => CoreTakeoffAction.generateNewItemId())
     )
   );
 }

@@ -1,11 +1,19 @@
 [
-  //Favorite list name for creating the Favorite List
+  //Favorite list name for creating the first Favorite List
   {
-    "FavoriteListName": "NewFavoritesListName"
+    "FavoriteListName": "FirstFavoritesListName"
   },
   //Message after deleting the Favorite List
   {
     "NoDataMessage": "No data"
+  },
+  //Favorite list name for creating the second Favorite List
+  {
+    "FavoriteListName": "SecondFavoritesListName"
+  },
+  //Message after deleting the Favorite List
+  {
+    "NoDataMessage": "Select another folder to see your items"
   }
 
 ]

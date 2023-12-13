@@ -97,6 +97,18 @@ describe('Projects Actions', () => {
     expect(fromProjects.loadBomLinesFailure.type).toBe('[Procurement Projects] Load Bom Lines Failure');
   });
 
+  it('should return loadBomLinesBatch action', () => {
+    expect(fromProjects.loadBomLinesBatch.type).toBe('[Procurement Projects] Load Bom Lines Batch');
+  });
+
+  it('should return loadBomLinesBatchSuccess action', () => {
+    expect(fromProjects.loadBomLinesBatchSuccess.type).toBe('[Procurement Projects] Load Bom Lines Batch Success');
+  });
+
+  it('should return loadBomLinesBatchFailure action', () => {
+    expect(fromProjects.loadBomLinesBatchFailure.type).toBe('[Procurement Projects] Load Bom Lines Batch Failure');
+  });
+
   it('should return updateBomLine action', () => {
     expect(fromProjects.updateBomLine.type).toBe('[Procurement Projects] Update Bom Line');
   });

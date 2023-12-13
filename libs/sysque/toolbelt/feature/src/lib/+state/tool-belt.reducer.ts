@@ -1,19 +1,23 @@
 import { createReducer, on } from '@ngrx/store';
 import {
   GetFolderPathSuccess,
-  InitializeHangerSpecificationsSuccess,
-  InitializeSystemInfoSuccess,
+  InitializeHangerSpecificationsSuccess, 
+  InitializeRootPathSuccess, 
+  InitializeSystemInfoSuccess, 
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   UpdateSystemInfoSuccess,
+  UpdateRootPath,
+  UpdateRootPathSuccess,
   getCategoryListActionSuccess,
   getCurateSearchOptionsActionSuccess,
-  hideShowMoreBtnAction,
   searchForCurateSearchActionSuccess,
   getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
-  showAddFittingResultPanelAction
+  showAddFittingResultPanelAction,
+  GetTreeViewRootDirectorySucces,
+  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -22,6 +26,7 @@ import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sy
 import { CurateSearchVm } from '../models/curate-search-vm';
 ;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 export const toolBeltFeatureKey = 'ToolBelt';
 
@@ -43,6 +48,10 @@ export interface ToolBeltState {
   lastCurateSearchQuery?: CurateSearchVm;
   folderPath?: string;
   statusCode?: number;
+  updateRootPath: string;
+  rootPath:string;
+  treeViewItems:any;
+  updatedTreeViewItem: FittingTreeView;
 }
 
 export const initialState: ToolBeltState = {
@@ -59,17 +68,23 @@ export const initialState: ToolBeltState = {
   lastCurateSearchResult: {},
   curateSearchLastIndex: 0,
   hideGetMoreCurateSearchResult: true,
-  lastCurateSearchQuery: new CurateSearchVm(),
-  curateSearchOptions: {
-    groups: [],
+  rootPath:"",
+  updateRootPath:"",
+  curateSearchOptions:{
+    groups:[],
     installTypes: [],
     manufacturers: [],
     productTypes: [],
     subProductTypes: [],
   },
   folderPath: '',
-  statusCode: 0
-};
+  statusCode: 0,
+  treeViewItems:[],
+  updatedTreeViewItem: new FittingTreeView(),
+  };
+ 
+ 
+
 
 export const toolbeltReducer = createReducer(
   initialState,
@@ -143,18 +158,37 @@ export const toolbeltReducer = createReducer(
     fittingsList: action.fittingsList,
   })),
 
+
+  on(InitializeRootPathSuccess, (state, action) => ({
+    ...state,
+    rootPath: action.filePath,
+  })),
+
+  on(UpdateRootPathSuccess, (state, action) => {
+    localStorage.setItem('rootPath', JSON.stringify(action.updatedRootPath));
+    return ({
+      ...state,
+      updateRootPath: action.updatedRootPath,
+    });
+  }),
+  
+
+  
   on(getCurateSearchOptionsActionSuccess, (state, action) => ({
     ...state,
     curateSearchOptions: action.response,
 
   })),
 
-  on(hideShowMoreBtnAction, (state, action) => ({
+  on(GetTreeViewRootDirectorySucces, (state, action) => ({
     ...state,
-    hideGetMoreCurateSearchResult: action.mode,
-
+    treeViewItems: action.response,
   })),
 
+  on(UpdateTreeViewNodeOnExpansionChangedSuccess, (state, action) => ({
+    ...state,
+    updatedTreeViewItem: action.updatedTreeViewItem,
+  }))
 
 );
 

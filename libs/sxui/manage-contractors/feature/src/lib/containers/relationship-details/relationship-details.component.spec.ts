@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { ContractorStatusEnum, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 describe('RelationshipDetailsComponent', () => {
@@ -59,19 +59,15 @@ describe('RelationshipDetailsComponent', () => {
   describe('getTranslation', () => {
     const cases = [
       {
-        status: ContractorStatusEnum.Approved,
+        status: RelationshipStatusEnum.Approved,
         expectedTranslation: 'approved',
       },
       {
-        status: ContractorStatusEnum.Pending,
+        status: RelationshipStatusEnum.Pending,
         expectedTranslation: 'pending',
       },
       {
-        status: ContractorStatusEnum.NeedPriceFile,
-        expectedTranslation: 'needPriceFile',
-      },
-      {
-        status: ContractorStatusEnum.Rejected,
+        status: RelationshipStatusEnum.Rejected,
         expectedTranslation: 'rejected',
       },
       {
@@ -155,19 +151,15 @@ describe('RelationshipDetailsComponent', () => {
   describe('getClass', () => {
     const cases = [
       {
-        status: ContractorStatusEnum.Approved,
+        status: RelationshipStatusEnum.Approved,
         expectedClass: 'relationship-details-approved',
       },
       {
-        status: ContractorStatusEnum.Pending,
-        expectedClass: 'relationship-details-pending',
+        status: RelationshipStatusEnum.Pending,
+        expectedClass: 'relationship-details-contractorrequested',
       },
       {
-        status: ContractorStatusEnum.NeedPriceFile,
-        expectedClass: 'relationship-details-needpricefile',
-      },
-      {
-        status: ContractorStatusEnum.Rejected,
+        status: RelationshipStatusEnum.Rejected,
         expectedClass: 'relationship-details-rejected',
       },
     ];

@@ -61,8 +61,16 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickCreateItemButton()
     {
-      ActionsHelper.MoveToElement(_byCreateItemButton);
-      ActionsHelper.Click(_byCreateItemButton);
+      try
+      {
+        // click the button
+        ActionsHelper.Click(_byCreateItemButton);
+      }
+      catch (StaleElementReferenceException)
+      {
+        // Retry clicking
+        ActionsHelper.Click(_byCreateItemButton);
+      }
     }
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);

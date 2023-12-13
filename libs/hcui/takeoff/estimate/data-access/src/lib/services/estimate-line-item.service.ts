@@ -11,14 +11,13 @@ import { take, tap } from 'rxjs/operators';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { StateService } from '../application-services/state.service';
-import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { Observable } from 'rxjs';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
-
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 @Injectable({
   providedIn: 'root',
 })
@@ -26,7 +25,7 @@ export class EstimateLineItemService {
   auditTrailDataSource: DataSource;
 
   constructor(
-    @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private auditTrailLoadService: AuditTrailLoadService,
     private httpClient: HttpClient,
     private toastService: ToastService,
@@ -38,14 +37,14 @@ export class EstimateLineItemService {
 
   createAssembly(assembly: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`,
+      `${this.estimateLineItemBaseURI}/assemblylineitem`,
       assembly
     );
   }
 
   editAssembly(assembly: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/replace`,
+      `${this.estimateLineItemBaseURI}/assemblylineitem/replace`,
       assembly
     );
   }
@@ -53,13 +52,13 @@ export class EstimateLineItemService {
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     if (this.isNewCustomItem(estimateLineItem)) {
       return this.httpClient.post<EstimateLineItem>(
-        `${this.takeoffConfig.estimateLineItemURI}/customlineitem`,
+        `${this.estimateLineItemBaseURI}/customlineitem`,
         estimateLineItem
       );
     }
 
     return this.httpClient.post<EstimateLineItem>(
-      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem`,
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem`,
       estimateLineItem
     );
   }
@@ -83,7 +82,7 @@ export class EstimateLineItemService {
       })),
     };
 
-    const url = `${this.takeoffConfig.estimateLineItemURIV2}/assemblylineitem/calculate-pricelabor`;
+    const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
@@ -100,7 +99,7 @@ export class EstimateLineItemService {
     );
 
     return this.httpClient.post<EstimateLineItem>(
-      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/duplicate`,
+      `${this.estimateLineItemBaseURI}/assemblylineitem/duplicate`,
       assembly
     );
   }
@@ -111,7 +110,7 @@ export class EstimateLineItemService {
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ quantity: quantityNum }));
 
-    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`, formData);
+    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, formData);
   }
 
   updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
@@ -120,22 +119,22 @@ export class EstimateLineItemService {
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ count: count, length: length }));
 
-    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`, formData);
+    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, formData);
   }
 
   replaceEstimateLineItem(request) {
-    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/replace`, request);
+    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request);
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
     if (sizeString != null) {
       const encodedSize = encodeURIComponent(sizeString);
       return this.httpClient.get<number>(
-        `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
+        `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
       );
     }
     return this.httpClient.get<number>(
-      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
     );
   }
 
@@ -146,9 +145,9 @@ export class EstimateLineItemService {
     let loadUrl: string;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl = `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/custom-items`;
+      loadUrl = `${this.estimateLineItemBaseURI}/customlineitem/records/custom-items`;
     } else {
-      loadUrl = `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`;
+      loadUrl = `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`;
     }
 
     let errorHandler: (error) => void;
@@ -164,7 +163,7 @@ export class EstimateLineItemService {
           .toPromise();
       },
       loadUrl: loadUrl,
-      updateUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => errorHandler(error),
     };
 
@@ -193,14 +192,14 @@ export class EstimateLineItemService {
 
   updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
     return this.httpClient.post(
-      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/change-scale/${drawingId}`,
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/change-scale/${drawingId}`,
       scaleMultiplierRatio
     );
   }
 
   duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/duplicate`,
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`,
       estimateLineItem
     );
   }
@@ -214,7 +213,7 @@ export class EstimateLineItemService {
       body: request,
     };
 
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`, httpOptions);
+    return this.httpClient.delete(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, httpOptions);
   }
 
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {

@@ -1,0 +1,32 @@
+<div #columnOptionsButton *transloco="let t">
+  <button
+    id="columnOptionsButton"
+    class="btn image-button"
+    type="button"
+    (click)="showColumnOptionsPopup()"
+    title="{{ t('quantityTakeoffFeature.columnOptions') }}"
+  >
+    <img src="assets/shared/images/column-picker.svg" alt="" />
+  </button>
+
+  <div #columnOptionsPopupSection>
+    <dx-popup
+      *ngIf="showColumnOptionsModal"
+      id="columnOptionsModalId"
+      title="{{ t('quantityTakeoffFeature.columnOptions') }}"
+      [(visible)]="showColumnOptionsModal"
+      [width]="'calc(100vw - 300px)'"
+      [height]="'calc(100vh - 120px)'"
+      [position]="{ offset: { x: 115, y: 30 } }"
+      [dragEnabled]="false"
+      [showCloseButton]="true"
+      [hideOnOutsideClick]="false"
+      [showTitle]="true"
+      [wrapperAttr]="{ class: 'column-options-dialog' }"
+    >
+      <mep-column-options-container [visibleColumnsList]="visibleColumnsList"
+        (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"
+      ></mep-column-options-container>
+    </dx-popup>
+  </div>
+</div>

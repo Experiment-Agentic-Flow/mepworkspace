@@ -1,6 +1,7 @@
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import { createReducer, on } from '@ngrx/store';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
+import { Guid } from 'guid-typescript';
 
 export interface TakeoffDetailState extends TakeoffDetail {}
 
@@ -44,5 +45,9 @@ export const takeoffDetailReducer = createReducer<TakeoffDetailState>(
   on(CoreTakeoffAction.manufacturerUpdated, (state, action) => ({
     ...state,
     manufacturer: action.manufacturer,
+  })),
+  on(CoreTakeoffAction.generateNewItemId, (state, action) => ({
+    ...state,
+    itemId: Guid.create().toString(),
   }))
 );

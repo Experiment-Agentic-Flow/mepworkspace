@@ -109,7 +109,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:49791/contacts/contact";
   },
   get contentPricingSignalrURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
+    return 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub';
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
   get copyJobOrchestratorURI() {
@@ -136,7 +136,7 @@ export const environment: IEnvironment = {
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
   },
   get distributorPricingURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing';
     //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
@@ -169,14 +169,6 @@ export const environment: IEnvironment = {
       drawingCompareFeatureCount: 5000,
       drawingCompareFeaturePercent: 40,
     };
-  },
-  get estimateLineItemURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
-    //return "https://localhost:50649/estimatelineitem";
-  },
-  get estimateLineItemURIV2() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
-    //return "https://localhost:50649/estimatelineitem/v2";
   },
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
@@ -252,10 +244,6 @@ export const environment: IEnvironment = {
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
-  get pricingUpdateURI() {
-    return 'https://dev-services.trimbleplatform.ninja/priceupdates';
-    //return "http://localhost:49769/priceupdates";
-  },
   get scalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
     //return 'http://localhost:29791/drawings/scales';
@@ -306,7 +294,7 @@ export const environment: IEnvironment = {
     //return "https://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1';
     // return 'http://localhost:39417/contentprocurementmanager';
   },
 

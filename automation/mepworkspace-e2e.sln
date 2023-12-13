@@ -16,8 +16,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "shared", "shared", "{1F133B
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.authentication", "shared\MEP.automation.authentication\MEP.automation.authentication.csproj", "{4B68A52C-F108-4F12-B3F6-062408DF4EF3}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.graphicalTakeoff", "shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj", "{BAE051DE-B331-4231-82BA-B2FEE5395C42}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.core", "shared\MEP.automation.core\MEP.automation.core.csproj", "{2D2CCC92-DC58-45C3-8341-5F647B57C1C7}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.drawingUpload", "shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj", "{E9233041-4BD8-427E-B132-A23958932C86}"
@@ -54,6 +52,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.quantityTake
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.assemblyLibrary", "shared\MEP.automation.assemblyLibrary\MEP.automation.assemblyLibrary.csproj", "{9C54F7D7-BCCE-4ED5-B001-5344C4734511}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.graphicalTakeoff", "shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj", "{B3DB1AFE-A59A-49C4-9A88-6AF467A2B91B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -72,10 +72,6 @@ Global
 		{4B68A52C-F108-4F12-B3F6-062408DF4EF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4B68A52C-F108-4F12-B3F6-062408DF4EF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4B68A52C-F108-4F12-B3F6-062408DF4EF3}.Release|Any CPU.Build.0 = Release|Any CPU
-		{BAE051DE-B331-4231-82BA-B2FEE5395C42}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BAE051DE-B331-4231-82BA-B2FEE5395C42}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BAE051DE-B331-4231-82BA-B2FEE5395C42}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{BAE051DE-B331-4231-82BA-B2FEE5395C42}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2D2CCC92-DC58-45C3-8341-5F647B57C1C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2D2CCC92-DC58-45C3-8341-5F647B57C1C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2D2CCC92-DC58-45C3-8341-5F647B57C1C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -136,6 +132,10 @@ Global
 		{9C54F7D7-BCCE-4ED5-B001-5344C4734511}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9C54F7D7-BCCE-4ED5-B001-5344C4734511}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9C54F7D7-BCCE-4ED5-B001-5344C4734511}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B3DB1AFE-A59A-49C4-9A88-6AF467A2B91B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3DB1AFE-A59A-49C4-9A88-6AF467A2B91B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3DB1AFE-A59A-49C4-9A88-6AF467A2B91B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B3DB1AFE-A59A-49C4-9A88-6AF467A2B91B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -144,7 +144,6 @@ Global
 		{1453F6E6-FEC9-424F-A1DA-05C4794C3E71} = {8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}
 		{F06E3CF6-0E81-4836-A66A-44EA303EA980} = {8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}
 		{4B68A52C-F108-4F12-B3F6-062408DF4EF3} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
-		{BAE051DE-B331-4231-82BA-B2FEE5395C42} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
 		{2D2CCC92-DC58-45C3-8341-5F647B57C1C7} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
 		{E9233041-4BD8-427E-B132-A23958932C86} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
 		{1F702760-6343-4844-87E6-8129E1712517} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
@@ -160,6 +159,7 @@ Global
 		{CFD449F4-0DCA-4724-9CF7-2972B47EC6C8} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
 		{382DFDD6-73C0-4DE5-AA6F-43C14BE97BFD} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
 		{9C54F7D7-BCCE-4ED5-B001-5344C4734511} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
+		{B3DB1AFE-A59A-49C4-9A88-6AF467A2B91B} = {1F133BE4-FB53-43AA-9D66-4118E0E4295A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {587BD97A-1278-4A80-8C4E-71D126C7852D}

@@ -4,7 +4,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { take } from 'rxjs';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -13,6 +13,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 @Injectable()
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
+  isEditAssemblyAfterTOEnabled = false;
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
@@ -24,6 +25,10 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
     });
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
+    });
+
+    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.isEditAssemblyAfterTOEnabled = enabled;
     });
   }
 
@@ -67,7 +72,9 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.CustomAssembly}`),
+        translation: !this.isEditAssemblyAfterTOEnabled 
+          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`) 
+          : this.translocoService.translate(`source.EstimateAssemblies`),       
       },
       {
         key: Catalog.AssemblyLibrary,
