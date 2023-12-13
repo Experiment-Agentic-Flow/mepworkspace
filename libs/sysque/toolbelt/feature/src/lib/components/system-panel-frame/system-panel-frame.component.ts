@@ -18,7 +18,7 @@ import { Item, TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/doma
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
-export class SystemPanelFrameComponent{
+export class SystemPanelFrameComponent {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   menuItems: any[] = [
@@ -26,12 +26,12 @@ export class SystemPanelFrameComponent{
     { label: 'Rename System', disabled: () => this.system === '' },
     { label: 'Remove System', disabled: () => this.system === '' },
   ];
-  systemState: SystemState= new SystemState();
+  systemState: SystemState = new SystemState();
   system: string = '';
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
-  @Input() showAddFittingBtn: boolean ;
+  @Input() showAddFittingBtn: boolean;
   fittingsList: Item[];
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
@@ -68,25 +68,25 @@ export class SystemPanelFrameComponent{
 
   constructor(private store: Store<ToolBeltState>, private localStorageService: LocalStorageService) {
   }
- 
+
 
   onValueChanged(e: any) {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
     this.isPanelSystem = !this.isPanelSystem;
-    if(e.value){
+    if (e.value) {
       this.showAddFittingBtn = true;
       this.system = e.value;
       this.systemState.selectedSystem = e.value;
-    this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+      this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
 
     }
     this.menuItems[1].disabled = false;
     this.menuItems[2].disabled = false;
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
-  
+
   }
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
@@ -95,12 +95,12 @@ export class SystemPanelFrameComponent{
       { header: 'Angle', value: fittingItem.angle },
       { header: 'Connectors', value: fittingItem.connectors },
       { header: 'Position', value: fittingItem.displayPosition },
-      { header: 'Manufacturer', value: fittingItem.manufacturer },      
+      { header: 'Manufacturer', value: fittingItem.manufacturer },
       { header: 'Sizes', value: fittingItem.sizeRange },
-      { header: 'Shape', value: fittingItem.shape },           
+      { header: 'Shape', value: fittingItem.shape },
       { header: 'Length', value: fittingItem.lengthTooltip },
-      { header: 'Service Type', value: fittingItem.serviceType },
-      { header: 'Service Color', value: fittingItem.serviceColor }, 
+      { header: 'Service Type', value: fittingItem.serviceType},
+      { header: 'Service Color', value: fittingItem.serviceColor },
       { header: 'Lead Length', value: fittingItem.leadLength },
       { header: 'Bend Radius', value: fittingItem.bendRadius }
     ];
@@ -111,13 +111,13 @@ export class SystemPanelFrameComponent{
     this.fittingsList$ = this.store.select(selectFittings);
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems= this.getTooltipItemInfo(item);
+        item.tooltipItems = this.getTooltipItemInfo(item);
         this.fittingsList.push(item);
       });
     });
     this.systemState.selectedCategory = e.value;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
-   
+
   }
 
   handleContextMenuItem(item: string) {
@@ -148,6 +148,5 @@ export class SystemPanelFrameComponent{
     console.log('By refreshing this page you may lost all data.');
     this.showAddFittingBtn = false;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, new SystemState());
-
-}
+  }
 }

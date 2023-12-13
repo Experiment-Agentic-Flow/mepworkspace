@@ -118,7 +118,22 @@ describe('SystemPanelFrameComponent', () => {
         image: '',
         isEnabled: false,
         tooltipItems: [],
-        lengthTooltip: ''
+        lengthTooltip: '',
+        name: '',
+        fittingType: '',
+        category: '',
+        unit: '',
+        spacing: '',
+        distFromFittings: '',
+        distFromCouplings: '',
+        distFromBeam: '',
+        diameter: '',
+        depth: '',
+        width: '',
+        errorRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '',
+        noOverride: false
       };
       const expectedTooltipItems: TooltipItem[] = [
         { header: 'FittingType', value: 'Test Description' },
