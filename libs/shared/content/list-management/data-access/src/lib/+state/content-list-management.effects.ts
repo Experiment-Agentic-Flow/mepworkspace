@@ -105,11 +105,14 @@ export class ContentListManagementEffects {
     )
   );
 
-  listsLoaded$ = createEffect(() =>
+  listExpanded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.listsLoaded),
-      switchMap((action) =>
-        this.contentListManagementService.loadLists(action.categories, action.parentId).pipe(
+      ofType(ContentListManagementActions.listExpanded),
+      withLatestFrom(
+        this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)
+      ),
+      switchMap(([action, categories]) =>
+        this.contentListManagementService.loadLists(categories, action.listId).pipe(
           map((lists) => {
             return ContentListManagementActions.listsLoadedSuccess({
               loadedLists: lists,

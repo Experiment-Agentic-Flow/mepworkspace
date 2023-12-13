@@ -54,12 +54,26 @@ const contentListManagementReducer = createReducer(
     ...state,
     selectedList: action.selectedList,
   })),
-  on(ContentListManagementActions.listsLoaded, (state, action) => ({
+  on(ContentListManagementActions.listCollapsed, (state, action) => {
+    const descendants = getDescendants(state.lists, action.listId);
+    const expandedListIds = state.expandedListIds.filter(
+      (id) => !descendants.find((descendant) => descendant.id === id) && id !== action.listId
+    );
+    return {
+      ...state,
+      lists: state.lists.filter((list) => !descendants.find((descendant) => descendant.id === list.id)),
+      expandedListIds: expandedListIds,
+      selectedList: descendants.find((list) => list.id === state.selectedList.id)
+        ? state.lists.find((list) => list.id === action.listId)
+        : state.selectedList,
+    };
+  }),
+  on(ContentListManagementActions.listExpanded, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
-    expandedListIds: state.expandedListIds.find((id) => id === action.parentId)
+    expandedListIds: state.expandedListIds.find((id) => id === action.listId)
       ? state.expandedListIds
-      : [...state.expandedListIds, action.parentId],
+      : [...state.expandedListIds, action.listId],
   })),
   on(ContentListManagementActions.expandedListsLoadedSuccess, (state, action) => {
     const lists = [...state.lists, ...action.loadedLists];
@@ -168,6 +182,26 @@ const contentListManagementReducer = createReducer(
     isSpinnerVisible: false,
   }))
 );
+
+export function getDescendants(lists: ContentList[], listId: string) {
+  const descendants: ContentList[] = [];
+  const stack: string[] = [listId];
+
+  while (stack.length > 0) {
+    const currentId = stack.pop();
+    const currentList = lists.find((list) => list.id === currentId);
+
+    if (currentList) {
+      if (currentId !== listId) {
+        descendants.push(currentList);
+      }
+      const children = lists.filter((list) => list.parentId === currentId);
+      stack.push(...children.map((child) => child.id));
+    }
+  }
+
+  return descendants;
+}
 
 export function reducer(state: ContentListManagementState | undefined, action: Action) {
   return contentListManagementReducer(state, action);
