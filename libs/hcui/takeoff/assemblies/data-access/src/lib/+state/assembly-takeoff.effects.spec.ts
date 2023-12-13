@@ -473,13 +473,13 @@ describe('AssemblyTakeoffEffects', () => {
   
   describe('assemblyLoadingForEdit$', () => {
     it('should dispatch CoreTakeoffAction.contentLoadingForEdit action', fakeAsync(() => {
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      const selectedContent = { id: '123' };
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.assemblyLoadingForEdit$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123", catalog: 'test-catalog', itemId: 'item-id-1' } as any }));
+      actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: { estimateId: "abc", id: "123" } as any }));
       tick(100);
 
       // Assert
