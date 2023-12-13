@@ -107,7 +107,7 @@ describe('DistributorServiceTsService', () => {
       it('should get price columns', ()=>{
 
         const config = TestBed.inject(ContractorsManagerDataAccessConfig);
-        config.distributorUrl = 'http://distributorServiceUrl';
+        config.distributorFilesServiceUrl = 'http://distributorServiceUrl';
 
         let expectedUrl = `http://distributorServiceUrl/v1/pricefiles/pricecolumns?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`;
 
