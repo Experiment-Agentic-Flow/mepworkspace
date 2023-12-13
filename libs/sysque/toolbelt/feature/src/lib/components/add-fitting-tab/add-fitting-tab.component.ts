@@ -1,9 +1,13 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Type } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { InitializeRootPath } from '../../+state/toolbelt.actions';
+import { CurateSearchComponent } from './curate-search/curate-search.component';
+import { FittingTreeView } from '../../models/fitting-tree-view-vm';
+import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.component';
+import { SysqueTabModel } from 'libs/sysque/shared/ui/src/lib/models/sysque-tab-model';
 
 @Component({
   selector: 'hcworkspace-add-fitting-tab',
@@ -15,21 +19,16 @@ export class AddFittingTabComponent implements OnInit {
   ngOnInit(): void {
     this.store.dispatch(InitializeRootPath());
   }
-  activeTab = 'Curate Search';
-  tabs = [
+  content:SysqueTabModel[] = [
     {
-      id: 'Curate Search',
-      active: true,
-      label: 'Curate Search',
+      component: CurateSearchComponent,
+      name: 'Curate Search',
+      inputs: null,
     },
     {
-      id: 'Tree View',
-      label: 'Tree View',
-      active: false,
+      component: FittingTreeViewComponent,
+      inputs:null,
+      name: 'Tree View',
     },
-  ];
-
-  onTabChange(e: any) {
-    this.activeTab = e.detail;
-  }
+  ] 
 }
