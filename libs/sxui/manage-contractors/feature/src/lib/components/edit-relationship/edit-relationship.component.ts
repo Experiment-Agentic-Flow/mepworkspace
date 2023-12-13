@@ -28,7 +28,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   priceColumnsList: Price[];
   formOriginalValues: any;
   updatedFormData: UpdateRelationshipDetailsRequest[] = [];
-  showSpinner = false;
+  showSpinner = true;
   updatedRowData = {};
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -85,6 +85,10 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         this.relationshipData = JSON.parse(JSON.stringify(relationshipData));
         this.branchesList = branchesData?.items;
         this.priceColumnsList = priceColumns?.items;
+
+        if (priceColumns) {
+          this.showSpinner = false;
+        }
 
         this.setEditRelationshipForm();
         this.handleFormChange();
@@ -225,7 +229,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   onFormSubmit(): void {
     this.showSpinner = true;
 
-    this.manageContractorsFacade.updateRelationshipDetails(this.relationshipData?.relationshipId, this.updatedFormData);
+    this.manageContractorsFacade.updateRelationshipDetails(this.relationshipData.relationshipId, this.updatedFormData);
   }
 
   isControlStatusDirty(controlName: string): boolean {
