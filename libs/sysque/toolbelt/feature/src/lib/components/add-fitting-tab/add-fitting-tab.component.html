@@ -1,9 +1,3 @@
 <div class="add-f-treeview">
-<modus-tabs class="add-fitt-h" [tabs]="tabs"  size="small" (tabChange)="onTabChange($event) "></modus-tabs>
-<hcworkspace-curate-search *ngIf="activeTab === 'Curate Search'">
-</hcworkspace-curate-search>
-
-<hcworkspace-fitting-tree-view *ngIf="activeTab === 'Tree View'">
-</hcworkspace-fitting-tree-view>
-
+  <hcworkspace-sysque-tab [content]="content"></hcworkspace-sysque-tab>
 </div>
