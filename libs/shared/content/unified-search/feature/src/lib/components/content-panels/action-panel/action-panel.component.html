@@ -32,6 +32,17 @@
     <div id="add-search-item-container">
       <button
         type="button"
+        id="link-product"
+        class="theme-button-primary action-item"
+        (click)="linkToTakeoffClicked()"
+        [ngClass]="{ 'btn-disabled': !(enableAddSearchItemButton$ | async) }"
+        [disabled]="!(enableAddSearchItemButton$ | async)"
+        *ngIf="options?.linkSearchItem.isVisible"
+      >
+      {{ t('linkToTakeoff') }}
+    </button>
+      <button
+        type="button"
         id="add-search-item"
         class="theme-button-primary action-item"
         (click)="addSearchItemClicked()"
