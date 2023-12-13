@@ -3,9 +3,8 @@
  */
 import { Component, OnInit, Type } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { InitializeRootPath } from '../../+state/toolbelt.actions';
+import { GetTreeViewRootDirectory, InitializeRootPath } from '../../+state/toolbelt.actions';
 import { CurateSearchComponent } from './curate-search/curate-search.component';
-import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.component';
 import { SysqueTabModel } from 'libs/sysque/shared/ui/src/lib/models/sysque-tab-model';
 
@@ -18,6 +17,7 @@ export class AddFittingTabComponent implements OnInit {
   constructor(private store: Store) {}
   ngOnInit(): void {
     this.store.dispatch(InitializeRootPath());
+    this.store.dispatch(GetTreeViewRootDirectory());
   }
   content:SysqueTabModel[] = [
     {
