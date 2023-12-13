@@ -1899,10 +1899,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       it(`should call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and isLinkedSuccessfully$ is ${testcase.isLinkedSuccessfully}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const stateService = TestBed.inject(StateService);
-        const selectedAnnotationGroup: AnnotationGroup = <any>{
+        const selectedAnnotationGroup: AnnotationGroup = {
           id: 'id',
           annotations: [],
-        };
+        } as AnnotationGroup;
         spyOnProperty(stateService, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
         spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(testcase.isUnlinkedSuccessfully));
         spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(testcase.isLinkedSuccessfully));
@@ -1993,10 +1993,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should stop the spinner when isUnlinkedSuccessfully$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      const selectedAnnotationGroup: AnnotationGroup = <any>{
+      const selectedAnnotationGroup: AnnotationGroup = {
         id: 'id',
         annotations: [],
-      };
+      } as AnnotationGroup;
       spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
       spyOnProperty(stateService, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
 
