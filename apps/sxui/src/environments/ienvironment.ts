@@ -33,6 +33,7 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly logRocketKey: string;
   readonly distributorURI: string;
+
   readonly contractorURI: string;
   readonly procurementOrderURI: string;
   readonly contractorIntegrationURI: string;
