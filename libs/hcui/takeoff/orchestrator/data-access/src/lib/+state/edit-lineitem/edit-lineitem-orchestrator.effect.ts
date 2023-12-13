@@ -5,7 +5,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
-import {  map, switchMap } from 'rxjs/operators';
+import {  map, switchMap, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
@@ -35,7 +35,7 @@ export class EditLineItemOrchestratorEffects {
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$, 
-        ).pipe(
+        ).pipe(take(1),
           map(([activeTakeoff, drawing, estimateId, selectedNodesExtended]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,

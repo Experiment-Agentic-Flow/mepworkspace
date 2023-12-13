@@ -7,7 +7,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
-import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, withLatestFrom, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
@@ -46,7 +46,7 @@ export class GenerateLineItemOrchestratorEffects {
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
           this.stateService.featureDevAutomaticFittingsPreview$,
           this.automaticFittingsFacade.fittingsSolutions$,
-        ).pipe(
+        ).pipe(take(1),
           map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, isFeatureDevAfPreviewEnabled, fittingsSolutions]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
