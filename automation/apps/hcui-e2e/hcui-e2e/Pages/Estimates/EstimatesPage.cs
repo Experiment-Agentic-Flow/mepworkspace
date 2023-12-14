@@ -23,6 +23,9 @@ namespace hcui_e2e.Pages.Estimates
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
     private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
     private By _byYesDeleteButton = By.Id("modalSubmit");
+    private By _byCreateFromEstimateDropDown = By.Id("copyEstimate");
+    private By _byEstimateId = By.CssSelector("[data-test-field='estimateid']");
+    private By _byEstimateStatus = By.CssSelector("[data-test-field='status']");
 
     #endregion By Elements
 
@@ -75,6 +78,10 @@ namespace hcui_e2e.Pages.Estimates
     public bool IsNoEstimatesTextDisplayed() => ActionsHelper.IsElementDisplayed(_byNoEstimatesTextDisplayed);
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
+    public void ClickCreateFromEstimateDropDown() => ActionsHelper.Click(_byCreateFromEstimateDropDown);
+    public string ReturnTextForEstimateName(int index) => ActionsHelper.ReturnText(_byEstimateName, index: index);
+    public string ReturnTextForEstimateId(int index) => ActionsHelper.ReturnText(_byEstimateId, index: index);
+    public string ReturnTextForEstimateStatus(int index) => ActionsHelper.ReturnText(_byEstimateStatus, index: index);
 
     #endregion Methods
   }

@@ -297,6 +297,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
         drawingsRenameReviewPopupFacade.isOpen$ = of(true);
         drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(testData.selectedRenameDrawings as any);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of(testData.renameDrawings as any);
+        drawingsRenameReviewPopupFacade.isImageTextExtractionInProgress$ = of(false);
 
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.callFake((key) => {

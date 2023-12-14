@@ -19,6 +19,9 @@ export class GlobalConstants {
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ELECTRIC_SETTINGS_DIALOG: string = "Electrical Settings";
 
+    //local storage keys
+    public static SYSTEM_STATE: string = "systemState";
+
 }
 
     // map between routing and the dialog name

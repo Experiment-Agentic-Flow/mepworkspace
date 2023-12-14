@@ -175,6 +175,21 @@ describe('TakeoffItemGridComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    component.mepGrid.dxGrid = <any>{
+      instance: {
+        columnOption: jasmine.createSpy('columnOption'),
+        beginUpdate: jasmine.createSpy('beginUpdate'),
+        endUpdate: jasmine.createSpy('endUpdate'),
+        refresh: jasmine.createSpy('refresh'),
+        on: jasmine.createSpy('on'),
+        state: jasmine.createSpy('state'),
+        getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+          { name: 'itemDescription', caption: 'Item Description' },
+          { name: 'itemType', caption: 'Item Type', groupIndex : 0 },
+        ]),
+      },
+      _setOption: jasmine.createSpy('_setOption'),
+    };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
 
     const expectedRequestOptions = {
@@ -399,15 +414,7 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
 
     component.selectedRow = row1;
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        columnOption: jasmine.createSpy('columnOption'),
-        beginUpdate: jasmine.createSpy('beginUpdate'),
-        endUpdate: jasmine.createSpy('endUpdate'),
-        refresh: jasmine.createSpy('refresh'),
-      },
-    };
-
+   
     component.isGroupingApplied = false;
     component.setUpColumnsByRowsItemType();
 
@@ -466,14 +473,6 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
 
     component.selectedRow = row1;
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        columnOption: jasmine.createSpy('columnOption'),
-        beginUpdate: jasmine.createSpy('beginUpdate'),
-        endUpdate: jasmine.createSpy('endUpdate'),
-        refresh: jasmine.createSpy('refresh'),
-      },
-    };
     component.isGroupingApplied = true;
     component.setUpColumnsByRowsItemType();
 
@@ -510,6 +509,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasAnnotation).toBeFalsy();
     expect(component.isGridLoaded).toBeTruthy();
+    expect(component.visibleColumnsList.length).toEqual(1);
   });
 
   it('should select the row item when the store is updated', () => {
@@ -550,6 +550,15 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+            { name: 'itemDescription', caption: 'Item Description' },
+            { name: 'itemType', caption: 'Item Type' },
+          ]),
+        },
+      };
+
       const optionChangedArgs = <any>{
         fullName: 'columns[13].filterValue',
         value: 100,
@@ -967,6 +976,7 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
+      component.visibleColumnsList = [];
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
@@ -976,6 +986,7 @@ describe('TakeoffItemGridComponent', () => {
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
+      expect(component.visibleColumnsList.length).toEqual(1);
     });
 
     it('should show edited tag on sort order change', () => {

@@ -12,7 +12,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { of, ReplaySubject } from 'rxjs';
+import { BehaviorSubject, of, ReplaySubject } from 'rxjs';
 import { EditLineItemOrchestratorEffects } from './edit-lineitem-orchestrator.effect';
 
 describe('EditLineItemOrchestratorEffects', () => {
@@ -139,6 +139,92 @@ describe('EditLineItemOrchestratorEffects', () => {
           }),
         })
       );
+    });
+
+    it('should only emit once when the action emits regardless of how many times the observables emit', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+      
+      const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
+      coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
+
+      const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();
+
+      const selectedEstimateIdBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
+
+      const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedNodesExtended$ = selectedNodesExtendedBehaviorSubject.asObservable();
+      
+      const activeTakeoff = <any>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'count',
+      };
+
+      const selectedDrawing = <any>{
+        id: 'draw_123456',
+        name: 'test drawing',
+      };
+
+      const selectedEstimateId = 'est_1234';
+
+      activeTakeoffBehaviorSubject.next(activeTakeoff);
+      selectedDrawingBehaviorSubject.next(selectedDrawing);
+      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
+      selectedNodesExtendedBehaviorSubject.next([]);
+
+      const effect = TestBed.inject(EditLineItemOrchestratorEffects);
+      const emits = [];
+      effect.editEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+        isAssembly: true,
+      };
+      actions$.next(TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line }));
+
+      expect(emits[0]).toEqual(
+        EstimateTakeoffAction.editAssembly(<any>{
+          assembly: jasmine.objectContaining(<any>{
+            id: '123456',
+            material: 'copper',
+            sizeString: '1/4',
+            sizes: ['1/4', '1/2'],
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'description',
+            annotationGroupId: undefined,
+            drawingId: 'draw_123456',
+            estimateId: 'est_1234',
+          }),
+        })
+      );
+
+      expect(emits.length).toEqual(1);
+
+      activeTakeoffBehaviorSubject.next(activeTakeoff);
+      selectedDrawingBehaviorSubject.next(selectedDrawing);
+      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
+      selectedNodesExtendedBehaviorSubject.next([]);
+
+      expect(emits.length).toEqual(1);
     });
 
     it('should dispatch an estimateTakeoffError action if not an assembly item', () => {

@@ -63,6 +63,7 @@ export interface IFeatureToggle {
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
+  TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
 }
 
@@ -116,7 +117,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TopazDiscoveryUK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
-  TruEst_LC_SaveOverlays: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
@@ -144,6 +144,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_SaveEditedAssembly: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
+  TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
 }
 
@@ -197,7 +198,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_TopazDiscoveryUK: false,
   TruEst_HCUI_ClearLocalStorage: false,
   CT_Access3DViewer: false,
-  TruEst_LC_SaveOverlays: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
@@ -225,5 +225,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_SaveEditedAssembly: false,
   CX_Distributor_Management_NAMech: false,
   TruEst_CX_Supplier_Pricing_NAMech: false,
+  TruEst_DEV_EstimatesLandingPage: false,
   TruEst_DEV_TopazPriceUpdate: false,
 };
