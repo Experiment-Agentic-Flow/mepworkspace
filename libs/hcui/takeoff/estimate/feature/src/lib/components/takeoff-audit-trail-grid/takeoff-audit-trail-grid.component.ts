@@ -10,15 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  switchMap,
-  take,
-  takeUntil,
-  takeWhile,
-} from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -201,9 +193,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'link',
-        disableItem$: this.selectedRows.asObservable().pipe(
-          map((rows) => !(rows.length > 0 && rows[0].annotationGroupId == null))
-        ),
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId == null))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -222,9 +214,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'unlink',
-        disableItem$: this.selectedRows.asObservable().pipe(
-          map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))
-        ),
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))
+          ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -365,20 +359,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
     this.prepareGridToolBar();
 
-    combineLatest([
-      this.stateService.isUnlinkedSuccessfully$,
-      this.stateService.isLinkedSuccessfully$,
-      this.stateService.selectedAnnotationGroup$,
-    ])
+    combineLatest([this.stateService.isUnlinkedSuccessfully$, this.stateService.linkSuccessResult$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([isUnlinkedSuccessfully, isLinkedSuccessfully, selectedAnnotationGroup]) =>
-            (isUnlinkedSuccessfully || isLinkedSuccessfully) && selectedAnnotationGroup?.id != null
-        ),
-        distinctUntilChanged((prev, curr) => prev[0] === curr[0] && prev[1] === curr[1] && prev[2]?.id === curr[2]?.id)
+          ([isUnlinkedSuccessfully, linkSuccessResult]) =>
+            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.annotationGroupId != null)
+        )
       )
-      .subscribe(([isUnlinkedSuccessfully, isLinkedSuccessfully, selectedAnnotationGroup]) => {
+      .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
         if (isUnlinkedSuccessfully) {
@@ -388,10 +377,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           };
           this.selectedRows.next([unlinkedLineItem]);
         }
-        if (isLinkedSuccessfully) {
+        if (linkSuccessResult?.success) {
           const linkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
-            annotationGroupId: selectedAnnotationGroup.id,
+            annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
           var linkSnackBarDetails = {

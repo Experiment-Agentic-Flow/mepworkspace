@@ -100,7 +100,7 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
-      isLinkedSuccessfully$: of(false),
+      linkSuccessResult$: of(),
       linkLineItemAnnotation() {},
       startDeleteTakeoff() {},
       createTakeoffHubConnection() {},
@@ -529,17 +529,22 @@ describe('GraphicalTakeoffStateService', () => {
     expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set isLinkedSuccessfully$', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      takeoffOrchestratorFacade.isLinkedSuccessfully$ = of(testcase);
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+  it('should set linkSuccessResult$', () => {
+    const linkSuccessResult = {
+      success: true,
+      estimateLineItemId: '',
+      annotationGroupId: 'annotationGroupId',
+      itemDescription: '',
+    };
 
-      const emit = [];
-      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    takeoffOrchestratorFacade.linkSuccessResult$ = of(linkSuccessResult);
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
-      expect(emit[0]).toEqual(testcase);
-    });
+    const emit = [];
+    subject.linkSuccessResult$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(linkSuccessResult);
   });
 
   it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {

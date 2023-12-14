@@ -26,8 +26,8 @@ describe('TakeoffOrchestrator Selectors', () => {
   });
 
   it("getLinkSuccessResult() should return the value of 'linkInformation.success'", () => {
-    const expected = true;
-    const storeState = { takeoffOrchestrator: { linkInformation: { success: expected } } };
+    const expected = { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' };    
+    const storeState = { takeoffOrchestrator: { linkInformation: expected } };
     const result = takeoffOrchestratorQuery.getLinkSuccessResult(storeState);
 
     expect(result).toEqual(expected);
