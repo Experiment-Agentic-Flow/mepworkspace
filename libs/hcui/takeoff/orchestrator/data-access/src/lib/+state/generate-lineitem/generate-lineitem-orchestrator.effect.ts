@@ -72,6 +72,8 @@ export class GenerateLineItemOrchestratorEffects {
 
               const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
               const annotationGroupCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(annotationGroup);
+              annotationGroupCopy.description = estimateLineItem.itemDescription;
+
               this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupCopy, lineItemsFittings);
 
               return TakeoffOrchestratorAction.createLineItemsAnnotations({
@@ -93,9 +95,12 @@ export class GenerateLineItemOrchestratorEffects {
             //When there are annotations associated with the line and auto fittings is DISABLED.
             //Dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action.
             else if (estimateLineItem.annotationGroupId) {
+              const annotationGroupCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(annotationGroup);
+              annotationGroupCopy.description = estimateLineItem.itemDescription;
+
               return TakeoffOrchestratorAction.createLineItemsAnnotations({
                 lineItems: [estimateLineItem],
-                annotationGroup: annotationGroup,
+                annotationGroup: annotationGroupCopy,
               });
             }
 
