@@ -14,8 +14,12 @@ import {
   selectSystemInfo,
   selectToolBeltItems,
   selectFittings,
+  selectTreeViewItems,
+  selectUpdatedTreeViewItem
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
+import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -37,7 +41,13 @@ describe('toolbelt Selectors', () => {
             curateSearchResult: [],
             lastCurateSearchResult: {},
             curateSearchLastIndex: 0,
-            hideGetMoreCurateSearchResult: false
+            hideGetMoreCurateSearchResult: false,
+            folderPath: '',
+            statusCode: ConfigurationLocationReturnCodes.Success,
+            treeViewItems:[
+              {name:"test",children:[{name:"test1",children:[]}]}
+            ],
+            updatedTreeViewItem: new FittingTreeView(),
           },
         }),
       ],
@@ -115,5 +125,15 @@ describe('toolbelt Selectors', () => {
   it('should select the fittings', () => {
     const result = selectFittings.projector(state);
     expect(result).toEqual(undefined);
+  });
+
+  it('should select the tool belt state', () => {
+    const result = selectTreeViewItems.projector(state);
+    expect(result).toEqual(state.treeViewItems);
+  });
+
+  it('should select the expanded nodes', () => {
+    const result = selectUpdatedTreeViewItem.projector(state);
+    expect(result).toEqual(state.updatedTreeViewItem);
   });
 });

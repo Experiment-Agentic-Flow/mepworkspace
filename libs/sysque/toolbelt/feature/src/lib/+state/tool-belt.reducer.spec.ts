@@ -14,6 +14,8 @@ import {
   getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
    UpdateRootPathSuccess,
   InitializeRootPathSuccess,
+  GetTreeViewRootDirectorySucces,
+  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -22,6 +24,7 @@ import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -214,4 +217,19 @@ describe('ToolBelt Reducer', () => {
     const state = toolbeltReducer(initialState, action);
     expect(state.rootPath).toEqual('');
   });
+
+
+    it('should update state with root directory on GetTreeViewRootDirectorySuccess action', () => {
+      const rootDirectory = { id: '1', name: 'root', children: [], text: '', isFolder: false };
+      const action = GetTreeViewRootDirectorySucces({ response: rootDirectory });
+      const state = toolbeltReducer(initialState, action);
+      expect(state.treeViewItems).toEqual(rootDirectory);
+    });
+
+    it('should update state with expanded node on UpdateTreeViewNodeOnExpansionChangedSuccess action', () => {
+      const expandedNode = { id: '1', name: 'node', children: [], text: '', isFolder: false } as FittingTreeView;
+      const action = UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: expandedNode });
+      const state = toolbeltReducer(initialState, action);
+      expect(state.updatedTreeViewItem).toBe(expandedNode);
+    });
 });
