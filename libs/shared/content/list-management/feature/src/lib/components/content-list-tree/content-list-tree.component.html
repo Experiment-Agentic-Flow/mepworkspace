@@ -35,9 +35,13 @@
     [group]="'none'"
   ></dxo-row-dragging>
   <dxo-selection mode="single"></dxo-selection>
-  <dxi-column dataField="id" [visible]="false"></dxi-column>
-  <dxi-column dataField="parentId" [visible]="false"></dxi-column>
-  <dxi-column dataField="description" [visible]="true" cellTemplate="defaultCell"></dxi-column>
+  <dxi-column
+    dataField="description"
+    [visible]="true"
+    cellTemplate="defaultCell"
+    sortOrder="desc"
+    calculateSortValue="isSeeded"
+  ></dxi-column>
   <dxi-column
     dataField="_"
     [visible]="true"
@@ -46,7 +50,6 @@
     width="20"
     cellTemplate="selectedListCheckMarkCellTemplate"
   ></dxi-column>
-  <dxo-load-panel [enabled]="false"> </dxo-load-panel>
 
   <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
     <i
@@ -66,6 +69,6 @@
     [attr.data-test-parentId]="cell.data.parentId"
     [attr.data-test-field]="cell.column.dataField"
   >
-    {{ cell.text }}
+    {{ setCellDescription(cell) }}
   </div>
 </dx-tree-list>
