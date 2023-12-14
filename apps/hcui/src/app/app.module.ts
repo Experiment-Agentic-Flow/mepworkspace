@@ -280,6 +280,7 @@ import { relationshipManagerConfig } from './module-configs/realtionship-manager
 import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
+import { distributorConfig } from './module-configs/disrtibutor.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
@@ -653,6 +654,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
       distributorManagementConfig,
+      distributorConfig,
       relationshipManagerConfig,
       contractorIntegrationConfig
     ),
