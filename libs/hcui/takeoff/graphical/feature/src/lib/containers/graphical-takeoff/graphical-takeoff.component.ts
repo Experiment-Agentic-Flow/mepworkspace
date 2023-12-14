@@ -102,6 +102,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
+  isAssemblyItemTakeoff : boolean = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -321,7 +322,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(
       (takeoff) => {
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length);
+        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff)
       }
     );
 
@@ -415,9 +416,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
 
       if (this.isAutomaticFittings) {
-        const isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+        this.isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
 
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff);
+        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
       }
     });
   }
