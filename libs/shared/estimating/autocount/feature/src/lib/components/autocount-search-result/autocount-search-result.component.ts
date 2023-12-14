@@ -26,8 +26,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() editSearch = new EventEmitter();
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
   dateTimeFormat: string;
-  selectedSearchResult: SearchResult;
-  searchId: string;
+  selectedSearchId: string;
   subSearchId: string;
   uncountedMatches$ = this.autocountFacade.uncountedMatches$;
   remainingSelectionCount: number;
@@ -48,12 +47,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   init(searchId: string, subSearchId?: string, rotation: number = 0) {
     this.autoDrawComponent.init(searchId, subSearchId, rotation);
 
-    this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {
-      this.selectedSearchResult = selectedSearch;
-    });
-
     this.autocountFacade.selectedSearchId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearchId) => {
-      this.searchId = selectedSearchId;
+      this.selectedSearchId = selectedSearchId;
     });
 
     this.subSearchId = subSearchId;
@@ -106,7 +101,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       centerX: match.centerX,
       centerY: match.centerY,
       height: match.height,
-      searchId: this.selectedSearchResult.searchId,
+      searchId: this.selectedSearchId,
       width: match.width,
       orientation: match.orientation,
     });

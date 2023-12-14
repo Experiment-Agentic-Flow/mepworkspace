@@ -22,7 +22,6 @@ import { SearchResultService } from '../../application-services/search-result.se
 })
 export class AutocountDrawComponent implements OnDestroy {
   @Output() close = new EventEmitter();
-  filteredMatches: MatchExtended[] = [];
   matches: MatchExtended[] = [];
   remainingSelectionCount = 0;
   searchResult: SearchResult;
@@ -201,7 +200,7 @@ export class AutocountDrawComponent implements OnDestroy {
     this.updateSelectedMatches(confidence);
   }
 
-  private updateSelectedMatchesTimeoutId: number;
+  private updateSelectedMatchesTimeoutId: ReturnType<typeof setTimeout>;
   onChangedSearchConfidence(confidence: number) {
     // using timeout for a debounce because updating selections and drawing review results is expensive and blocks the UI
     clearTimeout(this.updateSelectedMatchesTimeoutId);
@@ -233,13 +232,7 @@ export class AutocountDrawComponent implements OnDestroy {
   }
 
   onReviewOnDrawing() {
-    this.autocountFacade.uncountedMatches$.pipe(take(1)).subscribe((uncountedMatches) => {
-      const reviewResults: ResultsToDraw = {
-        searchId: this.searchResult.searchId,
-        matches: uncountedMatches,
-      };
-      this.autocountFacade.reviewOnDrawing(reviewResults);
-    });
+    this.autocountFacade.reviewOnDrawing();
   }
 
   getSearchTitle(searchResult: SearchResult) {

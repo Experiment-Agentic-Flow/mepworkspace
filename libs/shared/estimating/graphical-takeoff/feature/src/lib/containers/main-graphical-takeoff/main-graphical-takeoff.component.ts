@@ -239,9 +239,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationGroups: AnnotationGroup[];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
-  isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAutoCountReviewInGridSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
+  isAutoCountReviewInGrid$ = this.isAutoCountReviewInGridSubject.asObservable();
   isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
   isAutoCountRepeatSearchVisible = false;
   allCountableAnnotations: Annotation[] = [];
@@ -608,10 +608,18 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.handleAutoCountSearchInProgressChange();
     this.handleAutoCountDrawingReviewInProgressChange();
 
-    combineLatest([this.isAutoCountSearchPatternVisible$, this.isAutoCountSearchResultVisible$])
+    combineLatest([
+      this.isAutoCountSearchPatternVisible$,
+      this.isAutoCountReviewInGrid$,
+      this.autocountFacade.inReviewOnDrawing$,
+    ])
       .pipe(takeUntil(this.unsubscribe), skip(1))
-      .subscribe(([isAutoCountSearchPatternVisible, isAutoCountSearchResultVisible]) => {
-        this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountSearchResultVisible);
+      .subscribe(([isAutoCountSearchPatternVisible, isAutoCountReviewInGrid, inReviewOnDrawing]) => {
+        this.isAutoCountPanelOpen = !(
+          isAutoCountSearchPatternVisible ||
+          isAutoCountReviewInGrid ||
+          inReviewOnDrawing
+        );
       });
 
     this.stateService.selectedSearchId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchId) => {
@@ -699,8 +707,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
 
-    this.autocountFacade.reviewOnDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
-      this.onReviewOnDrawing(action.reviewResults);
+    this.autocountFacade.reviewOnDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.isAutoCountReviewInGridSubject.next(false);
     });
 
     this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
@@ -709,7 +717,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.autocountFacade.reviewSymbolsInGrid$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
-      this.isAutoCountSearchResultVisibleSubject.next(true);
+      this.isAutoCountReviewInGridSubject.next(true);
     });
   }
 
@@ -765,7 +773,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((isReviewOnDrawingInProgress) => {
         this.isReviewOnDrawing = isReviewOnDrawingInProgress;
         if (isReviewOnDrawingInProgress) {
-          this.isAutoCountPanelOpen = false;
           this.reviewOnDrawingPanelBottomVisibleSubject$.next(true);
         } else {
           this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
@@ -775,7 +782,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCloseReviewOnDrawing() {
     this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
-    this.isAutoCountSearchResultVisibleSubject.next(false);
+    this.isAutoCountReviewInGridSubject.next(false);
     this.isAutoCountPanelOpen = true;
   }
 
@@ -1714,11 +1721,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedSearchId(subSearchId || searchId);
     this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
-    this.isAutoCountSearchResultVisibleSubject.next(true);
+    this.isAutoCountReviewInGridSubject.next(true);
   }
 
   onCloseAutoCountSearchResult(): void {
-    this.isAutoCountSearchResultVisibleSubject.next(false);
+    this.isAutoCountReviewInGridSubject.next(false);
   }
 
   onCloseAutoCountSearchPattern(searchId: string): void {
@@ -1731,7 +1738,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onEditPrimarySearch(): void {
-    this.isAutoCountSearchResultVisibleSubject.next(false);
+    this.isAutoCountReviewInGridSubject.next(false);
     const searchIdex = this.activeDrawingSearches.findIndex((item) => item.searchId === this.selectedSearchId);
     const searchResult = this.activeDrawingSearches[searchIdex];
     const matches = searchResult.matches.map((match) => ({ ...match }));
@@ -1754,12 +1761,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private setDefaultAddersValue(): void {
     this.adderOrElevationValue = this.canvasSettingsAdderValue;
     this.adderCanvasValue = this.canvasSettingsAdderValue;
-  }
-
-  onReviewOnDrawing(e: ResultsToDraw): void {
-    this.isAutoCountSearchResultVisibleSubject.next(false);
-
-    this.canvasManager.drawReviewResults(e);
   }
 
   private cancelRun(): void {
