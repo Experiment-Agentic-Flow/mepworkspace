@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Inject, Injectable } from "@angular/core";
-import { ContractorIntegrationConfig } from "../config/contractor-integration.config";
+import { ContractorIntegrationConfig } from "@hcworkspace/shared/content/distributor/management/data-access";
 import { ErpProjectResponse, Paginated } from "@hcworkspace/sxui/procurement-projects/model";
 import { Observable } from "rxjs";
 
