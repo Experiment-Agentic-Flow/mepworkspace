@@ -22,6 +22,11 @@
     "editProjectAddressTooltip": "Edit address",
     "showMore": "Show more",
     "showLess": "Show less",
+    "editProjectPopup": {
+      "title": "Edit Address",
+      "cancel": "Cancel",
+      "save": "Save Changes"
+    },
     "distributorsGrid": {
       "name": "Supplier",
       "accountId": "Account ID",

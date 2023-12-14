@@ -1,6 +1,6 @@
-import {Component, Input} from "@angular/core";
-import {ProcurementProject} from "@hcworkspace/sxui/procurement-projects/model";
-import {AddressResponse} from "@hcworkspace/shared/platform/projects/model";
+import { Component, Input } from "@angular/core";
+import { ProcurementProject } from "@hcworkspace/sxui/procurement-projects/model";
+import { AddressResponse } from "@hcworkspace/shared/platform/projects/model";
 
 @Component({
   selector: 'mep-sxui-project-details-addresses',
@@ -14,8 +14,13 @@ export class ProjectDetailsAddressesComponent {
 
   showMore: boolean = true;
 
+  editAddressPopupVisible: boolean = false;
+
   showMoreClick(): void {
     this.showMore = !this.showMore;
   }
 
+  setEditAddressPopupVisible(value: boolean) {
+    this.editAddressPopupVisible = value;
+  }
 }

@@ -16,6 +16,7 @@
               id="editProjectAddressesButton"
               type="button"
               class="theme-input-icon ticons ticons-edit action-icon"
+              (click)="setEditAddressPopupVisible(true)"
             ></button>
             <dx-tooltip
               target="#editProjectAddressesButton"
@@ -48,3 +49,9 @@
     <mep-show-more [showMore]="false" (click)="showMoreClick()"></mep-show-more>
   </ng-container>
 </div>
+
+<mep-edit-project-address-popup
+  [addressResponse]="addressResponse"
+  (closePopup)="setEditAddressPopupVisible(false)"
+  [popupVisible]="editAddressPopupVisible"
+></mep-edit-project-address-popup>

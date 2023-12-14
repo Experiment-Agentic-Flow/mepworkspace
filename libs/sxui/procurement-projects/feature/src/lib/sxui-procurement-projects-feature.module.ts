@@ -65,6 +65,10 @@ import { ShowMoreComponent } from "./components/project-details/show-more/show-m
 import {
   ProjectDetailsAddressesComponent
 } from "./components/project-details/project-details-addresses/project-details-addresses.component";
+import {
+  EditProjectAddressPopupComponent
+} from "./components/project-details/project-details-addresses/edit-project-address-popup/edit-project-address-popup.component";
+import {SharedMepCivicAddressModule} from "@hcworkspace/shared/user-interface/mep-civic-address";
 
 export const projectRoutes: Route[] = [
   {
@@ -139,13 +143,15 @@ export const projectRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepAlternateDialogModule,
     SxuiOrdersFeatureModule,
-    DxDateBoxModule
+    DxDateBoxModule,
+    SharedMepCivicAddressModule
   ],
   declarations: [
     ProjectsComponent,
     ProjectDetailsComponent,
     ShowMoreComponent,
     ProjectDetailsAddressesComponent,
+    EditProjectAddressPopupComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
     ProjectDetailsGridComponent,
