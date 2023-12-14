@@ -24,6 +24,10 @@ import {
   sendPopupRoutingActionSuccess,
   InitializeRootPath,
   InitializeRootPathSuccess,
+  GetTreeViewRootDirectory,
+  GetTreeViewRootDirectorySucces,
+  UpdateTreeViewNodeOnExpansionChanged,
+  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
@@ -162,6 +166,28 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeFittingsList(action.systemName, action.category)
           .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
+      )
+    );
+  });
+
+  GetTreeViewRootDirectory$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetTreeViewRootDirectory),
+      concatMap((action) =>
+        this.backendService
+          .getTreeViewRootDirectory()
+          .pipe(map((data) => GetTreeViewRootDirectorySucces({ response: data })))
+      )
+    );
+  });
+
+  UpdateTreeViewNodeOnExpansionChanged$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(UpdateTreeViewNodeOnExpansionChanged),
+      concatMap((action) =>
+        this.backendService
+          .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
+          .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
       )
     );
   });

@@ -13,7 +13,9 @@ import {
   getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
-  showAddFittingResultPanelAction
+  showAddFittingResultPanelAction,
+  GetTreeViewRootDirectorySucces,
+  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -22,6 +24,7 @@ import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sy
 import { CurateSearchVm } from '../models/curate-search-vm';
 ;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 export const toolBeltFeatureKey = 'ToolBelt';
 
@@ -43,6 +46,8 @@ export interface ToolBeltState {
   lastCurateSearchQuery?: CurateSearchVm;
   updateRootPath: string;
   rootPath: string;
+  treeViewItems: any;
+  updatedTreeViewItem: FittingTreeView;
 }
 
 export const initialState: ToolBeltState = {
@@ -67,7 +72,9 @@ export const initialState: ToolBeltState = {
     manufacturers: [],
     productTypes: [],
     subProductTypes: [],
-  }
+  },
+  treeViewItems: [],
+  updatedTreeViewItem: new FittingTreeView(),
 };
 
 export const toolbeltReducer = createReducer(
@@ -153,6 +160,17 @@ export const toolbeltReducer = createReducer(
     curateSearchOptions: action.response,
 
   })),
+
+  on(GetTreeViewRootDirectorySucces, (state, action) => ({
+    ...state,
+    treeViewItems: action.response,
+  })),
+
+  on(UpdateTreeViewNodeOnExpansionChangedSuccess, (state, action) => ({
+    ...state,
+    updatedTreeViewItem: action.updatedTreeViewItem,
+  }))
+
 );
 
 function addCurateSearchResult(state: ToolBeltState, response: ResultInformation[], resetIndex: boolean): ResultInformation[] {

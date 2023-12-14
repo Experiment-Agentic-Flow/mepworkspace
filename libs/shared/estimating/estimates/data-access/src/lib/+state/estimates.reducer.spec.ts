@@ -662,17 +662,26 @@ describe('Estimates Reducer', () => {
     expect(result.estimateLaborChangeSaving).toBeFalsy();
   });
 
-  it('should set selectedId to null on deleteEstimateSuccess', () => {
+  it('should set selectedId to null and delete the selected estimate from loadedEstimates and allEstimatesInfo on deleteEstimateSuccess', () => {
     const state = {
       loadedEstimates: [
         { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour },
         { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour },
       ],
+      allEstimatesInfo: [
+        { id: 'id1', name: 'estimate1' },
+        { id: 'id2', name: 'estimate2' },
+      ],
     };
+
+    const oldEstimates = [{ id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour }];
+    const oldEstimatesInfo = [{ id: 'id2', name: 'estimate2' }];
 
     const result = reducer(<any>state, EstimateActions.deleteEstimateSuccess({ id: 'id1' }));
 
     expect(result.selectedId).toBeNull();
+    expect(result.loadedEstimates).toEqual(<any>oldEstimates);
+    expect(result.allEstimatesInfo).toEqual(<any>oldEstimatesInfo);
   });
 
   it('should set selectedId to null and selectedEstimateLoaded to false on clearSelectedEstimate ', () => {

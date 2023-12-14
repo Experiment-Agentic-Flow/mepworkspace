@@ -11,6 +11,7 @@ export * from './lib/components/system-options/panel-system/panel-system.compone
 export * from './lib/components/system-options/cable-tray-system/cable-tray-system.component';
 export * from './lib/components/system-panel-frame/system-panel-frame.component';
 export * from './lib/components/no-access/no-access.component';
+export * from './lib/components/electrical-parameter-container/electrical-parameter-container.component';
 export * from './lib/models/shift-action';
 export * from './lib/models/about-info';
 export * from './lib/models/tool-item-group';
@@ -37,5 +38,7 @@ export * from './lib/+state/import-schedule/import-schedule-actions';
 export * from './lib/+state/import-schedule/import-schedule-effects';
 export * from './lib/+state/import-schedule/import-schedule-reducer';
 export * from './lib/+state/import-schedule/import-schedule-selector';
+export * from './lib/models/fileOrFolder';
+export * from './lib/models/fitting-tree-view-vm';
 
 
