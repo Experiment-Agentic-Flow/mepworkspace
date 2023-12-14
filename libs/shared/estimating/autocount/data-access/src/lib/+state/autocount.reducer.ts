@@ -126,17 +126,18 @@ const reducer = createReducer(
     // optimistically mark the drawn matches as counted so that they are removed from UI
 
     const activeDrawingSearches = [...state.activeDrawingSearches];
-    const selectedSearchIndex = activeDrawingSearches.findIndex((search) => search.searchId === state.selectedSearchId);
-    const selectedSearch: SearchResult = cloneDeep(activeDrawingSearches[selectedSearchIndex]);
+    const { searchIndex, subSearch, subSearchIndex } = findSearch(activeDrawingSearches, state.selectedSearchId);
+    const selectedSearch: SearchResult = cloneDeep(activeDrawingSearches[searchIndex]);
+    const matches = subSearch ? selectedSearch.subSearches[subSearchIndex].matches : selectedSearch.matches;
 
-    selectedSearch.matches.forEach((match) => {
+    matches.forEach((match) => {
       const isBeingDrawn = action.resultsToDraw.matches.some((m) => m.className === match.className);
       if (isBeingDrawn) {
         match.counted = true;
       }
     });
 
-    activeDrawingSearches[selectedSearchIndex] = selectedSearch;
+    activeDrawingSearches[searchIndex] = selectedSearch;
 
     return {
       ...state,
@@ -176,8 +177,8 @@ const reducer = createReducer(
   }),
   on(setSelectedSearchId, (state, action) => {
     const selectedSearchId = action.searchId;
-    const selectedSearch = state.activeDrawingSearches.find((search) => search.searchId === selectedSearchId);
-    const selectedMatches = getNewSelectedMatches(state.selectedMatches, selectedSearch);
+    const { search, subSearch } = findSearch(state.activeDrawingSearches, action.searchId);
+    const selectedMatches = getNewSelectedMatches(state.selectedMatches, subSearch || search);
 
     return {
       ...state,
@@ -364,4 +365,30 @@ function removeSubSearchesFromSearch(search: SearchResult, subSearchIdsToRemove:
 
 export function autocountReducer(state: AutocountState | undefined, action: Action) {
   return reducer(state, action);
+}
+
+export function findSearch(primarySearches: SearchResult[], id: string) {
+  if (!primarySearches) {
+    return {};
+  }
+
+  const searchIndex = primarySearches.findIndex((search) => search.searchId === id);
+  if (searchIndex >= 0) {
+    return { search: primarySearches[searchIndex], searchIndex };
+  }
+
+  for (let i = 0; i < primarySearches.length; i++) {
+    const search = primarySearches[i];
+    const subSearchIndex = search.subSearches.findIndex((subSearch) => subSearch.searchId === id);
+    if (subSearchIndex >= 0) {
+      return {
+        search: search,
+        searchIndex: i,
+        subSearch: search.subSearches[subSearchIndex],
+        subSearchIndex,
+      };
+    }
+  }
+
+  return {};
 }
