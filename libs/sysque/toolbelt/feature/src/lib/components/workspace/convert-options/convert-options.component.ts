@@ -7,6 +7,10 @@ import { ConvertSystemInfo } from '../../../models/convertsystemInfo';
 import { PlaceCouplingReturnCodes } from '../../../models/placecoupling-return-codes';
 import { PlaceCouplingReceiveController } from '../../../receive-controllers/placecoupling-request-controller';
 
+import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SystemState } from '../../../models/system-state';
+
 @Component({
   selector: 'hcworkspace-convert-options',
   templateUrl: './convert-options.component.html',
@@ -28,23 +32,33 @@ export class ConvertOptionsComponent implements OnInit {
   alertType: string;
   showOrNotShow = false;
   showClose = false;
-  btnContent: string = "";
-  systemName: string = "";
+  btnContent: string = '';
+  systemName: string = '';
   convertSystemInfo: ConvertSystemInfo;
+  systemState: SystemState = new SystemState();
+  alertVisible: boolean = false;
+  componentAlertTitle: string = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 
-  itemList: any[] = ["Service Type Name and Color", "Conduit ID, Conduit Number, and Conduit Filter",
-    "Values of shared project parameters"]
+  itemList: any[] = [
+    'Service Type Name and Color',
+    'Conduit ID, Conduit Number, and Conduit Filter',
+    'Values of shared project parameters',
+  ];
   warningMessage: string;
-  constructor(public messageHandler: DotNetRequestMessageService, public systemService: SystemServiceService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler) {
+  constructor(
+    public messageHandler: DotNetRequestMessageService,
+    private localStorageService: LocalStorageService,
+    private readonly receiveMessageHandler: ReceiveMessageHandler
+  ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController());
   }
   ngOnInit(): void {
     this.getButtonContent();
-    this.showAlert("", "");
-    debugger;
-    this.systemName = this.systemService.getSystemChange();
+    //this.showAlert("", "");
+
+    this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
+    this.systemName = this.systemState?.selectedSystem ?? '';
     this.initializeData();
     console.log(this.systemName);
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
@@ -56,61 +70,66 @@ export class ConvertOptionsComponent implements OnInit {
 
   public handleStorageEvent(event: StorageEvent): void {
     console.log('event', event);
-    debugger;
+
     if (event.key === 'ConvertSystemResponse') {
       if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue);
-      console.log(response);
+      console.log(this.alertVisible);
+      alert('response');
       if (response == PlaceCouplingReturnCodes.Success) {
-       alert(' Conduit ID successfully applied.');
-      }
-      else if (response == PlaceCouplingReturnCodes.NoFittingSupport) {
-        alert(' Some Fittings do not support Convert System functionality.');
-      }
-      else if (response == PlaceCouplingReturnCodes.NoSelection) {
-        alert(' Please Select at least one FabConduit.');
+        this.alertVisible = true;
+        this.componentAlertTitle = ' Conduit ID successfully applied.';
+        alert('response1');
+      } else if (response == PlaceCouplingReturnCodes.NoFittingSupport) {
+        this.alertVisible = true;
+        this.componentAlertTitle = 'Some Fittings do not support Convert System functionality.';
+        alert('response2');
+      } else if (response == PlaceCouplingReturnCodes.NoSelection) {
+        this.alertVisible = true;
+        this.componentAlertTitle = 'Please Select at least one FabConduit.';
+        alert('response3');
       }
     }
+    console.log('savedata22');
   }
 
   closeWindow() {
     debugger;
     this.visible = false;
-    //const response = this.messageHandler.sendRequest('CloseBtnClick');
+    const response = this.messageHandler.sendRequest('CloseBtnClick');
     this.close.emit();
-
   }
   savedata(event) {
-    debugger;
     this.convertSystemInfo = new ConvertSystemInfo();
     this.visible = false;
     this.convertSystemInfo.SystemName = this.systemName;
     this.convertSystemInfo.IsIgnoreChecked = this.isIgnore;
-    this.convertSystemInfo.IsRetainChecked = this.isRetain
-    const response = this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
-    console.log(response);
-    if (response != null) {
+    this.convertSystemInfo.IsRetainChecked = this.isRetain;
+    this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
+    this.alertVisible = false;
 
-    }
+    console.log('savedata');
   }
   showAlert(message: string, alertType: string) {
-    this.warningMessage = "<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>";
+    this.warningMessage =
+      '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
     this.alertType = AlertType.WarningNextLine;
     this.showOrNotShow = true;
     this.showClose = false;
   }
 
   getButtonContent() {
-    if (this.componentTitle == "Convert System") {
-      this.btnContent = "Convert";
-    }
-    else {
-      this.btnContent = "Place";
+    if (this.componentTitle == 'Convert System') {
+      this.btnContent = 'Convert';
+    } else {
+      this.btnContent = 'Place';
     }
   }
-
+  okAlertClick() {
+    this.alertVisible = false;
+  }
   onRetainValueChanged(event: any) {
     this.isRetain = event.detail;
     const response = this.messageHandler.sendRequest('UpdateRetainValue', [this.isRetain]);
@@ -123,7 +142,7 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   initializeData() {
-    debugger;
+    localStorage.setItem('ConvertSystemResponse', '');
     const response = this.messageHandler.sendRequest('InitializeData', [this.systemName]);
     console.log(response);
     if (response != null) {
@@ -131,14 +150,10 @@ export class ConvertOptionsComponent implements OnInit {
       this.convertSystemInfo.IsIgnoreChecked = response.isIgnoreChecked;
       this.convertSystemInfo.IsRetainChecked = response.isRetainChecked;
       this.convertSystemInfo.ShowLabel = response.showLabel;
-      
     }
-    if(!this.convertSystemInfo.ShowLabel)
-    {
-      this.itemList= this.itemList.filter(x=>x!="Conduit ID, Conduit Number, and Conduit Filter");
-      //const response = this.messageHandler.sendRequest('ChangeDialogDimensions', [this.height]);
-      this.height=this.height-20;
-     
+    if (!this.convertSystemInfo.ShowLabel) {
+      this.itemList = this.itemList.filter((x) => x != 'Conduit ID, Conduit Number, and Conduit Filter');
+      this.height = this.height - 20;
     }
   }
 }

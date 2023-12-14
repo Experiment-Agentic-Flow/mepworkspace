@@ -4,6 +4,7 @@ export class PlaceCouplingReceiveController {
 
     public PlaceCouplingResult(response: PlaceCouplingReturnCodes): void {
         debugger;
+        alert('PlaceCouplingResult');
         console.log('PlaceCouplingReturnCodes response', response);
         BaseReceiveController.updateLocalStorage('ConvertSystemResponse', JSON.stringify(response));
         

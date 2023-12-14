@@ -95,4 +95,9 @@ export class BackendService {
     this.messageHandler.sendRequest('OnImportClick', [scheduleName]);
     return of('OK');
   }
+
+  OnPlaceCouplingClick(systemName: string): Observable<any> {
+    this.messageHandler.sendRequest('ApplyBtnClick', [systemName]);
+    return of('OK');
+  }
 }
