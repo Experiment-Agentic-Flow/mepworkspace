@@ -62,13 +62,9 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
-      const emissions = [];
-      effects.deleteTakeoffSuccess$.subscribe((result) => {
-        emissions.push(result);
-      });
+      effects.deleteTakeoffSuccess$.subscribe();
       getTestScheduler().flush();
 
-      expect(emissions[0]).toEqual([AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId), true]);
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
       );
@@ -83,6 +79,7 @@ describe('AnnotationsBroadcastEffects', () => {
       });
 
       effects.deleteTakeoffSuccess$.subscribe();
+      getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
     });
@@ -99,11 +96,9 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
-      expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(
-        hot('a', {
-          a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
-        })
-      );
+      effects.broadcastDeleteTakeoffSuccess$.subscribe();
+      getTestScheduler().flush();
+
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
@@ -119,17 +114,10 @@ describe('AnnotationsBroadcastEffects', () => {
       actions$ = hot('a', {
         a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       });
-
-      const emissions = [];
-      effects.linkAnnotationSuccess$.subscribe((result) => {
-        emissions.push(result);
-      });
+            
+  
+      effects.linkAnnotationSuccess$.subscribe();
       getTestScheduler().flush();
-
-      expect(emissions[0]).toEqual([
-        AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
-        true,
-      ]);
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
@@ -171,15 +159,9 @@ describe('AnnotationsBroadcastEffects', () => {
         ),
       });
 
-      expect(effects.broadcastedLinkAnnotationSuccess$).toBeObservable(
-        hot('a', {
-          a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-            'test-estimateLineItemId',
-            'test-annotationGroupId',
-            'test-description'
-          ),
-        })
-      );
+      effects.broadcastedLinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });

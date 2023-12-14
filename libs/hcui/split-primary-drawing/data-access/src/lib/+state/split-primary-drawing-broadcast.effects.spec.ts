@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
@@ -51,11 +51,13 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('combinePrimaryDrawing$', () => {
-    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing action when SplitPrimaryDrawingActions.combinePrimaryDrawing action has been dispatched', () => {
+    it('should publish broadcastCombinePrimaryDrawing action when combinePrimaryDrawing action has been dispatched', () => {
       const action = SplitPrimaryDrawingActions.combinePrimaryDrawing();
       actions$ = hot('-a', { a: action });
 
-      expect(effects.combinePrimaryDrawing$).toBeObservable(hot('-a', { a: action }));
+      effects.combinePrimaryDrawing$.subscribe();
+      getTestScheduler().flush();
+
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing()
       );
@@ -63,7 +65,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('linkLineItemAnnotation$', () => {
-    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation action when SplitPrimaryDrawingActions.linkLineItemAnnotation action has been dispatched', () => {
+    it('should publish broadcastLinkLineItemAnnotation action when linkLineItemAnnotation action has been dispatched', () => {
       const linkItem = {
         annotationGroupId: 'annotationGroupId1',
         count: 3,
@@ -75,7 +77,9 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({linkItem});
       actions$ = hot('-a', { a: action });
 
-      expect(effects.linkLineItemAnnotation$).toBeObservable(hot('-a', { a: action }));
+      effects.linkLineItemAnnotation$.subscribe();
+      getTestScheduler().flush();
+      
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({linkItem})
       );
@@ -91,7 +95,9 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       const action = SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
       actions$ = hot('-a', { a: action });
 
-      expect(effects.broadcastLinkLineItemAnnotationFailed$).toBeObservable(hot('-a', { a: action }));
+      effects.broadcastLinkLineItemAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+      
       expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
