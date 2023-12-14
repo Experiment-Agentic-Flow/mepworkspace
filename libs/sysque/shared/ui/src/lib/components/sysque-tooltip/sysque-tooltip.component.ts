@@ -19,7 +19,17 @@ export class SysqueTooltipComponent {
         return tooltipItem.header == 'Service Color' && tooltipItem.value != '';
     }
 
+    hasValue(tooltipItem: TooltipItem) {
+        const hasEmptyValue = tooltipItem.value === null || tooltipItem.value === '';
+        const hasEmptyOrUndefined = hasEmptyValue || tooltipItem.value === undefined;
+        if (hasEmptyOrUndefined) {
+            return this.sanitizer.bypassSecurityTrustHtml('');
+        }
+    }
+
     getHtmlContent(tooltipItem: TooltipItem): SafeHtml {
+        this.hasValue(tooltipItem);
+
         const isSizesHeader = tooltipItem.header === 'Sizes';
         const isLeadLengthHeader = tooltipItem.header === 'Lead Length';
         const isBendRadiusHeader = tooltipItem.header === 'Bend Radius';
@@ -42,7 +52,7 @@ export class SysqueTooltipComponent {
             var content = '<div style="background-color:' + tooltipItem.value + '; height: 15px; width: 15px;"></div>';
             return this.sanitizer.bypassSecurityTrustHtml(content);
         }
-        else return this.sanitizer.bypassSecurityTrustHtml('<span>'+tooltipItem.value+'</span>');
+        else return this.sanitizer.bypassSecurityTrustHtml('<span>' + tooltipItem.value + '</span>');
     }
 
     getValue(tooltipItem: TooltipItem) {

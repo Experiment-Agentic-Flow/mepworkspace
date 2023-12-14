@@ -119,12 +119,6 @@ export class SystemPanelFrameComponent {
     });
     this.systemState.selectedCategory = e.value;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
-   
-   
-   
-   
-   
-   
   }
 
   handleContextMenuItem(item: string) {

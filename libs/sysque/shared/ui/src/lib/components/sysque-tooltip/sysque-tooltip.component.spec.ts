@@ -103,4 +103,34 @@ describe('SysqueTooltipComponent', () => {
     const result = component.getValue(tooltipItem);
     expect(result).toEqual(tooltipItem.value);
   });
+
+  it('should have hasValue method that returns sanitized HTML content for tooltipItem with empty value', () => {
+    const tooltipItem = { header: 'Size', value: '' };
+    const expectedHtmlContent = '';
+    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
+    const result = component.hasValue(tooltipItem);
+    expect(result).toEqual(SafeHtmlContent);
+  });
+  
+  it('should have hasValue method that returns sanitized HTML content for tooltipItem with null value', () => {
+    const tooltipItem = { header: 'Size', value: null };
+    const expectedHtmlContent = '';
+    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
+    const result = component.hasValue(tooltipItem);
+    expect(result).toEqual(SafeHtmlContent);
+  });
+  
+  it('should have hasValue method that returns sanitized HTML content for tooltipItem with undefined value', () => {
+    const tooltipItem = { header: 'Size', value: undefined };
+    const expectedHtmlContent = '';
+    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
+    const result = component.hasValue(tooltipItem);
+    expect(result).toEqual(SafeHtmlContent);
+  });
+  
+  it('should have hasValue method that returns undefined for tooltipItem with non-empty value', () => {
+    const tooltipItem = { header: 'Size', value: '10' };
+    const result = component.hasValue(tooltipItem);
+    expect(result).toBeUndefined();
+  });
 })
