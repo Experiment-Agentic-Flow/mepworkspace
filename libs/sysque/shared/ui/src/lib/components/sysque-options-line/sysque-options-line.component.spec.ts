@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { SysqueOptionsLineComponent } from './sysque-options-line.component';
 
 describe('SysqueOptionsLineComponent', () => {
@@ -67,7 +66,7 @@ describe('SysqueOptionsLineComponent', () => {
   });
 
   it('should emit itemToggled event when an item is toggled', () => {
-    spyOn(component.itemToggled, 'emit');
+    jest.spyOn(component.itemToggled, 'emit');
     const item = { enabled: true, expanded: false };
     component.toggleItem(item);
     expect(component.itemToggled.emit).toHaveBeenCalledWith(item);
