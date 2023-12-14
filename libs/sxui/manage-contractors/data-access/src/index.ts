@@ -7,4 +7,3 @@ export * from './lib/sxui-manage-contractors-data-access.module';
 export * from './lib/services/relationship-manager.service';
 export * from './lib/services/distributor.service';
 export * from './lib/services/contractor.service';
-export * from './lib/config/distributor-file-data-access.config';

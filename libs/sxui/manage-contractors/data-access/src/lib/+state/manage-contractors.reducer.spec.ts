@@ -71,7 +71,7 @@ beforeEach(() => {
   } as Paginated<Relationship>;
 
   mockPriceColumns = {
-    items: ['100'],
+    items: ['100', '200'],
     itemCount: 1,
     totalPages: 1,
     totalItems: 1,

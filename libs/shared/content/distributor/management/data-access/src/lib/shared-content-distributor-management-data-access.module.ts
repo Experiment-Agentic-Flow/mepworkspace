@@ -10,6 +10,7 @@ import { DistributorManagementConfig } from './config/distributor-management.con
 import { ContractorIntegrationConfig } from './config/contractor-integration.config';
 import { RelationshipManagerConfig } from './config/relationship-manager.config';
 import { DistributorConfig } from './config/distributor.config';
+import { DistributorFilesConfig } from './config/distributor-files.config';
 
 @NgModule({
   imports: [
@@ -30,6 +31,7 @@ export class SharedContentDistributorManagementDataAccessModule {
     distributorConfig: DistributorConfig,
     relationshipConfig: RelationshipManagerConfig,
     contractorConfig: ContractorIntegrationConfig,
+    distributorFiles: DistributorFilesConfig,
   ): ModuleWithProviders<SharedContentDistributorManagementDataAccessModule> {
     return {
       ngModule: SharedContentDistributorManagementDataAccessModule,
@@ -37,7 +39,8 @@ export class SharedContentDistributorManagementDataAccessModule {
         { provide: DistributorManagementConfig, useValue: distributorManagerConfig },
         { provide: DistributorConfig, useValue: distributorConfig },
         { provide: RelationshipManagerConfig, useValue: relationshipConfig },
-        { provide: ContractorIntegrationConfig, useValue: contractorConfig }
+        { provide: ContractorIntegrationConfig, useValue: contractorConfig },
+        { provide: DistributorFilesConfig, useValue: distributorFiles }
       ],
     };
   }
