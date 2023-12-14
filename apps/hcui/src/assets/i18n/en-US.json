@@ -271,7 +271,7 @@
       "sendToProcurementDisabled": "To send to Supplier Xchange, no items must be selected"
     },
     "pricing": {
-      "getPrice": "Get Prices",
+      "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing",
       "getPriceTrialUserTooltip": "\"Get Prices\" is not available to trial users"
@@ -571,6 +571,9 @@
     "failedToSaveAnnotations": "Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    },
+    "deleteTakeoff": {
+      "successDelete": "Successfully deleted"
     }
   },
   "graphicalTakeoff": {

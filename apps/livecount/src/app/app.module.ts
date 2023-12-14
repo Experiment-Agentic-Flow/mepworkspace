@@ -76,8 +76,8 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import {
-  StateService as DrawingsDataAccessStateServiceInterface,
   SharedDrawingsDataAccessModule,
+  StateService as SharedEstimatingDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
@@ -165,7 +165,6 @@ import { ApplicationSettingsApiService } from './module-services/application-set
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
@@ -182,6 +181,7 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
@@ -289,7 +289,10 @@ import { SetJobComponent } from './set-job/set-job.component';
       multi: true,
     },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
-    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
+    {
+      provide: SharedEstimatingDrawingsDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingDrawingsDataAccessStateService,
+    },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },

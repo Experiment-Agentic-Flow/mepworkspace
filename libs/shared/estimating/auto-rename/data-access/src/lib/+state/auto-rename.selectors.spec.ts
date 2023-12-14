@@ -26,6 +26,8 @@ import {
   getIsImageTextExtractionInProgress,
   getRenameDrawings,
   getSelectedRenameDrawings,
+  getExtractedDrawings,
+  getProgressIndicator,
   getIsRenameDrawingsInProgress,
 } from './auto-rename.selectors';
 
@@ -212,6 +214,30 @@ describe('Auto Rename Selectors', () => {
           originalDrawingName: 'original-drawing-name-2',
         },
       ]);
+    });
+  });
+
+  describe('getExtractedDrawings', () => {
+    it('should return the extracted drawings', () => {
+      featureState.extractedDrawings = [
+        { imageUrl: 'image-url-1', extractedTexts: [''] },
+        { imageUrl: 'image-url-2', extractedTexts: ['test 1'] },
+      ];
+      const result = getExtractedDrawings(storeState);
+
+      expect(result).toEqual([
+        { imageUrl: 'image-url-1', extractedTexts: [''] },
+        { imageUrl: 'image-url-2', extractedTexts: ['test 1'] },
+      ]);
+    });
+  });
+
+  describe('getProgressIndicator', () => {
+    it('should return the progress indicator', () => {
+      featureState.batchProgressIndicator = 50;
+      const result = getProgressIndicator(storeState);
+
+      expect(result).toEqual(50);
     });
   });
 

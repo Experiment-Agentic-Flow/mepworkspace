@@ -1,4 +1,3 @@
-import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
@@ -15,7 +14,6 @@ describe('GraphicalTakeoffToolbar', () => {
   let activeCanvasService: ActiveCanvasService;
   let graphicalTakeoffToolbar: GraphicalTakeoffToolbar;
   let toolsService: ToolsService;
-  let stateService: StateService;
   let modeTools: CanvasCommand[];
   let takeoffTools: CanvasCommand[];
   let nonTakeoffTools: CanvasCommand[];
@@ -115,14 +113,9 @@ describe('GraphicalTakeoffToolbar', () => {
       getDrawingTools: jasmine.createSpy('getDrawingTools').and.returnValue(drawingTools),
     });
 
-    stateService = MockService(StateService, {
-      featureSaveOverlays$: EMPTY,
-    });
-
     graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
       activeCanvasService,
       false,
-      stateService.featureSaveOverlays$,
       toolsService
     );
   });
@@ -167,7 +160,6 @@ describe('GraphicalTakeoffToolbar', () => {
       graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
         activeCanvasService,
         false,
-        stateService.featureSaveOverlays$,
         toolsService
       );
       expect(polarTool.state).toEqual(false);
@@ -176,8 +168,7 @@ describe('GraphicalTakeoffToolbar', () => {
       expect(polarTool.state).toEqual(true);
     });
 
-    it('should change the state for drawingCompare tool when the TruEst_LC_SaveOverlays FF is enabled', () => {
-      stateService.featureSaveOverlays$ = of(true);
+    it('should change the state for drawingCompare tool', () => {
       class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
       const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
 
@@ -187,33 +178,12 @@ describe('GraphicalTakeoffToolbar', () => {
       graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
         activeCanvasService,
         false,
-        stateService.featureSaveOverlays$,
         toolsService
       );
       expect(drawingCompareTool.state).toEqual(false);
 
       drawingCompareSubject.next(true);
       expect(drawingCompareTool.state).toEqual(true);
-    });
-
-    it('should NOT change the state for drawingCompare tool when the TruEst_LC_SaveOverlays FF is not enabled', () => {
-      stateService.featureSaveOverlays$ = of(false);
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
-
-      const drawingCompareSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
-
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-        activeCanvasService,
-        false,
-        stateService.featureSaveOverlays$,
-        toolsService
-      );
-      expect(drawingCompareTool.state).toEqual(false);
-
-      drawingCompareSubject.next(true);
-      expect(drawingCompareTool.state).toEqual(false);
     });
 
     it('should change the state for crosshairTool', () => {
@@ -226,7 +196,6 @@ describe('GraphicalTakeoffToolbar', () => {
       graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
         activeCanvasService,
         false,
-        stateService.featureSaveOverlays$,
         toolsService
       );
       expect(crosshairTool.state).toEqual(false);
@@ -245,7 +214,6 @@ describe('GraphicalTakeoffToolbar', () => {
       graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
         activeCanvasService,
         false,
-        stateService.featureSaveOverlays$,
         toolsService
       );
       expect(toggleAnnotationsTool.state).toEqual(false);
@@ -264,7 +232,6 @@ describe('GraphicalTakeoffToolbar', () => {
       graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
         activeCanvasService,
         false,
-        stateService.featureSaveOverlays$,
         toolsService
       );
       expect(pointTextTool.state).toEqual(false);

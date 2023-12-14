@@ -1,14 +1,14 @@
 <div class="toolbelt-container">
 
-  <hcworkspace-switch-with-label-v [label]="'Processing Enabled'" [value]="'true'"
+  <hcworkspace-switch-with-label-v [label]="'Processing Enabled'" [value]="true"
     >Process</hcworkspace-switch-with-label-v
   >
 
   <hcworkspace-switch-with-label-v [label]="'Process Fittings Only'"
-    [value]="'true'">Process</hcworkspace-switch-with-label-v>
+    [value]="false">Process</hcworkspace-switch-with-label-v>
 
   <hcworkspace-switch-with-label-v [label]="'Show Non Standard'"
-    [value]="'true'">Process</hcworkspace-switch-with-label-v>
+    [value]="false">Process</hcworkspace-switch-with-label-v>
 
   <hcworkspace-shift-segment (emitShiftValue)="emitShiftValue"></hcworkspace-shift-segment>
 
@@ -42,4 +42,5 @@
       </div>
     </dx-accordion>
   </div>
+
 </div>

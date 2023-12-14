@@ -1,0 +1,79 @@
+[
+  {
+    "BOMName" : "Create Quote",
+    "OrderDetailsHeader" : "Quote Details",
+    "ProjectName" : "Create Quote Project",
+    "OrderItemsTitle" : "Items in Quote",
+    "DescriptionHeader" : "Description",
+    "SizeHeader" : "Size",
+    "CostCodeHeader" : "Cost Code",
+    "PriceHeader" : "Price ($)",
+    "QuantityHeader" : "Quantity",
+    "TotalQuantityHeader" : "Total Quantity",
+    "TotalQuantityValue" : "2,852.00"
+  },
+  {
+    "ComponentName" : "Self-Tapping Screw Wafer Head Phillips up to 12 Gauge",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "6.99",
+    "Quantity" : "65.00"
+  },
+  {
+    "ComponentName" : "Flex / AC-90 / MC Connector Saddle Type",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "1,008.05",
+    "Quantity" : "678.00"
+  },
+  {
+    "ComponentName" : "MC Cable (to #10) w/ Steel Armor - Copper Solid",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "0.00",
+    "Quantity" : "44.00"
+  },
+  {
+    "ComponentName" : "Conduit Clip to Rod Hanger",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "95.74",
+    "Quantity" : "111.00"
+  },
+  {
+    "ComponentName" : "Wire THHN / T90 - Copper",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "4,827.80",
+    "Quantity" : "654.00"
+  },
+  {
+    "ComponentName" : "Wire Lug Compression for Copper w/ 1-Hole Standard Barrel & Inspection Window - Copper",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "209.56",
+    "Quantity" : "9.00"
+  },
+  {
+    "ComponentName" : "Wire Lug Compression for Copper w/ 1-Hole Standard Barrel & Inspection Window - Copper",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "132.55",
+    "Quantity" : "12.00"
+  },
+  {
+    "ComponentName" : "Conduit - EMT 10' Lengths",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "0.00",
+    "Quantity" : "45.00"
+  },
+  {
+    "ComponentName" : "Conduit - EMT 10' Lengths",
+    "Size" : "",
+    "CostCode" : "3",
+    "Price" : "0.00",
+    "Quantity" : "1,234.00"
+  }
+]
+
