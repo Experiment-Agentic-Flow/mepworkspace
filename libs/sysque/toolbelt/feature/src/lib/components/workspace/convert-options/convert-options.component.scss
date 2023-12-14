@@ -1,3 +1,6 @@
+@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+
 .title-bar {
   align-self: stretch;
   position: relative;
@@ -492,4 +495,6 @@
     margin-left: 30px;
     font-size: 20px;
   }
+
+  
 }

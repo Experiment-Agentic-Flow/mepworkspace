@@ -1,0 +1,24 @@
+<dx-popup class="sysque-msgpopup" [(visible)]="visible" [animation]="{ hide: { duration: 0 }, show: { duration: 0 }}"
+  [width]="width" [height]="height" [showCloseButton]="false" [showTitle]="false">
+  <div>
+    <div class="dialog-base-fill-stroke">
+      <div class="title-bar"></div>
+      <div class="content-wrapper">
+        <div class="content">
+          <div class="title">Conduit Fill Capacity</div>
+          <div class="body">Conduit fill Does Not Exceed 40% NEC maximum fill capacity.</div>
+        </div>
+        <div class="divider"></div>
+      </div>
+      <div class="button-grid">
+        <div class="button-button">
+          <div class="base">
+            <div class="min-width"></div>
+            <dx-button class="text" (click)="onClick()" text="Ok"></dx-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="min-width-320"></div>
+  </div>
+</dx-popup>
