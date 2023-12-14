@@ -284,6 +284,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description',
           },
         })
       );
@@ -355,6 +356,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description',
           },
         })
       );
@@ -455,6 +457,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description'
           },
         })
       );
@@ -559,6 +562,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description',
           },
         })
       );
@@ -852,6 +856,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
               { id: '444', takeoffId: fittingSolution2.id, type: 'circle' }, //bend 90
             ],
+            description: pipeDescription
           },
         })
       );
