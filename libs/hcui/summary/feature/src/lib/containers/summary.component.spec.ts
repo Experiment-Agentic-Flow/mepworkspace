@@ -17,36 +17,37 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { Subject } from '@microsoft/signalr';
 
 describe('SummaryComponent', () => {
-  const stateServiceStub = MockService(StateService, {
-    selectedEstimate$: EMPTY,
-  });
-
-  const licenseFacadeStub = MockService(LicenseFacade, {
-    featureProcurement$: EMPTY,
-    featureDevTopazDiscoveryNAMech$: EMPTY,
-  });
-
-  const summaryFacadeStub = MockService(SummaryFacade, {
-    loadSummaryNotifications() {},
-  });
-
-  const dialogServiceStub: MepDialogService = <any>{
-    deleteConfirmation() {},
-    quitCreatingConfirmation() {},
-    open() {}
-  };
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translate(key) {
-      return key;
-    },
-  };
-
-  const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
-
   beforeEach(waitForAsync(() => {
+    const stateServiceStub = MockService(StateService, {
+      selectedEstimate$: EMPTY,
+    });
+  
+    const licenseFacadeStub = MockService(LicenseFacade, {
+      featureProcurement$: EMPTY,
+      featureDevTopazDiscoveryNAMech$: EMPTY,
+    });
+  
+    const summaryFacadeStub = MockService(SummaryFacade, {
+      loadSummaryNotifications() {},
+    });
+  
+    const dialogServiceStub: MepDialogService = <any>{
+      deleteConfirmation() {},
+      quitCreatingConfirmation() {},
+      open() {}
+    };
+  
+    const translocoServiceStub: TranslocoService = <any>{
+      translate(key) {
+        return key;
+      },
+    };
+  
+    const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
+  
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
@@ -261,54 +262,45 @@ describe('SummaryComponent', () => {
         expect(result).toEqual(true);
       });
 
-      it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
+      it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         const dialogService = TestBed.inject(MepDialogService);
+        const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
+          afterClosed$: of(true),
+        });
         const component = fixture.componentInstance;
 
         component.onQuoteContactFormChanged(true);
         fixture.detectChanges();
 
-        const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
-          afterClosed$: of(true),
-        });
-
         const result$ = component.canDeactivate() as Observable<boolean>;
-        tick(1000);
         
-
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();
           expect(result).toBeTruthy();
         });
+      });
 
-        flush();
-      }));
-
-      it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
+      it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         const dialogService = TestBed.inject(MepDialogService);
         const component = fixture.componentInstance;
         component.onQuoteContactFormChanged(true);
-        fixture.detectChanges();
-
+        
         const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
           afterClosed$: of(false),
-        });
+        });      
 
         const result$ = component.canDeactivate() as Observable<boolean>;
-        tick(1000);
+        fixture.detectChanges();
         
-
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();
           expect(result).toBeFalsy();
         });
-
-        flush();
-      }));
+      });
     });
   });
 
