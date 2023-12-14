@@ -139,6 +139,7 @@ import {
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ContractorIntegrationConfig,
+  DistributorConfig,
   RelationshipManagerConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
@@ -519,6 +520,10 @@ import { AppEndpointModule } from './app-endpoint.module';
     {
       provide: ContractorIntegrationConfig,
       useValue: contractorIntegrationConfig,
+    },
+    {
+      provide: DistributorConfig,
+      useValue: distributorConfig,
     },
     {
       provide: RelationshipManagerConfig,
