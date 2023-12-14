@@ -23,6 +23,7 @@ export class AutocountFacade {
   activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   areAllUncountedMatchesSelected$ = this.store.select(AutocountSelectors.areAllUncountedMatchesSelected);
+  inReviewOnDrawing$ = this.store.select(AutocountSelectors.getInReviewOnDrawing);
   isAnyUncountedMatchSelected$ = this.store.select(AutocountSelectors.isAnyUncountedMatchSelected);
   isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
   isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
@@ -95,8 +96,8 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.updateSubSearch({ subSearchModel }));
   }
 
-  reviewOnDrawing(reviewResults: ResultsToDraw) {
-    this.store.dispatch(AutocountActions.reviewOnDrawing({ reviewResults }));
+  reviewOnDrawing() {
+    this.store.dispatch(AutocountActions.reviewOnDrawing());
   }
 
   drawResults(resultsToDraw: ResultsToDraw) {

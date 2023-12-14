@@ -1,6 +1,6 @@
 import { MatchExtended, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, AutocountState } from './autocount.reducer';
+import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, AutocountState, findSearch } from './autocount.reducer';
 
 const getAutocountState = createFeatureSelector<AutocountPartialState, AutocountState>(AUTOCOUNT_FEATURE_KEY);
 
@@ -16,7 +16,12 @@ export const getSelectedSearch = createSelector(
   getActiveDrawingSearches,
   getSelectedSearchId,
   (activeDrawingSearches, selectedSearchId) => {
-    return activeDrawingSearches?.find((search) => search.searchId === selectedSearchId);
+    const { search, subSearch } = findSearch(activeDrawingSearches, selectedSearchId);
+    if (subSearch) {
+      return subSearch;
+    }
+
+    return search;
   }
 );
 

@@ -137,6 +137,7 @@ export class AutocountEffects {
     )
   );
 
+  //TODO: this does not work for subSearches
   deletePatternSearchMatches$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.deletePatternSearchMatches),

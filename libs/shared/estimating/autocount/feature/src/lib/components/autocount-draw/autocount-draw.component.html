@@ -14,15 +14,6 @@
       </dx-slider>
     </div>
 
-    <div id="autoCountStyle">
-      <label id="styleLabel">{{ t('styleLabel') }}</label>
-      <mep-style-selector
-        [selectedStyle]="selectedAutoCountStyleId"
-        (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
-        [dropdownPosition]="'top'"
-      ></mep-style-selector>
-    </div>
-
     <div id="autoCountLayer">
       <label id="layerLabel">{{ t('layerLabel') }}</label>
       <mep-layer-selector
@@ -30,6 +21,15 @@
         (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
         [dropdownPosition]="'top'"
       ></mep-layer-selector>
+    </div>
+    
+    <div id="autoCountStyle">
+      <label id="styleLabel">{{ t('styleLabel') }}</label>
+      <mep-style-selector
+        [selectedStyle]="selectedAutoCountStyleId"
+        (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
+        [dropdownPosition]="'top'"
+      ></mep-style-selector>
     </div>
   </div>
 
