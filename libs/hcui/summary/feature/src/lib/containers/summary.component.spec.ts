@@ -83,7 +83,6 @@ describe('SummaryComponent', () => {
         template: 'customAction',
         text: 'summaryFeature.sendBomText',
         templateCssClass: 'theme-button-secondary btn-sm',
-        tooltipText: 'summaryFeature.sendBomTooltip',
       })
     );
     expect(component.toolbarItems[1]).toEqual(
@@ -127,6 +126,7 @@ describe('SummaryComponent', () => {
         stateService.selectedEstimate$ = of(selectedEstimate);
         licenseFacade.featureProcurement$ = of(testCase.cxProcurementStatus);
         licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+        licenseFacade.featureTruEstDevTopazPriceUpdate$ = of(true);
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
