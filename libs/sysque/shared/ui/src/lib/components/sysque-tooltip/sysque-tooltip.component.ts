@@ -19,16 +19,12 @@ export class SysqueTooltipComponent {
         return tooltipItem.header == 'Service Color' && tooltipItem.value != '';
     }
 
-    hasValue(tooltipItem: TooltipItem) {
+    getHtmlContent(tooltipItem: TooltipItem): SafeHtml {
         const hasEmptyValue = tooltipItem.value === null || tooltipItem.value === '';
         const hasEmptyOrUndefined = hasEmptyValue || tooltipItem.value === undefined;
         if (hasEmptyOrUndefined) {
             return this.sanitizer.bypassSecurityTrustHtml('');
         }
-    }
-
-    getHtmlContent(tooltipItem: TooltipItem): SafeHtml {
-        this.hasValue(tooltipItem);
 
         const isSizesHeader = tooltipItem.header === 'Sizes';
         const isLeadLengthHeader = tooltipItem.header === 'Lead Length';

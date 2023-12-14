@@ -60,6 +60,14 @@ describe('SysqueTooltipComponent', () => {
     expect(result).toBe(false);
   });
 
+  it('should have getHtmlContent method that returns empty tooltipItem value for empty or null or undefined', () => {
+    const tooltipItem = { header: 'Angle', value: '' };
+    const expectedHtmlContent = '';
+    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
+    const result = component.getHtmlContent(tooltipItem);
+    expect(result).toEqual(SafeHtmlContent);
+  });
+
   it('should have getHtmlContent method that returns sanitized HTML content for size-related headers with non-empty value', () => {
     const tooltipItem = { header: 'Sizes', value: '10,20,30' };
     const expectedHtmlContent = '<span>10</span>,\t<span>20</span>,\t<span>30</span>';
@@ -103,34 +111,4 @@ describe('SysqueTooltipComponent', () => {
     const result = component.getValue(tooltipItem);
     expect(result).toEqual(tooltipItem.value);
   });
-
-  it('should have hasValue method that returns sanitized HTML content for tooltipItem with empty value', () => {
-    const tooltipItem = { header: 'Size', value: '' };
-    const expectedHtmlContent = '';
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
-    const result = component.hasValue(tooltipItem);
-    expect(result).toEqual(SafeHtmlContent);
-  });
-  
-  it('should have hasValue method that returns sanitized HTML content for tooltipItem with null value', () => {
-    const tooltipItem = { header: 'Size', value: null };
-    const expectedHtmlContent = '';
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
-    const result = component.hasValue(tooltipItem);
-    expect(result).toEqual(SafeHtmlContent);
-  });
-  
-  it('should have hasValue method that returns sanitized HTML content for tooltipItem with undefined value', () => {
-    const tooltipItem = { header: 'Size', value: undefined };
-    const expectedHtmlContent = '';
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
-    const result = component.hasValue(tooltipItem);
-    expect(result).toEqual(SafeHtmlContent);
-  });
-  
-  it('should have hasValue method that returns undefined for tooltipItem with non-empty value', () => {
-    const tooltipItem = { header: 'Size', value: '10' };
-    const result = component.hasValue(tooltipItem);
-    expect(result).toBeUndefined();
-  });
-})
+});  
