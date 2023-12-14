@@ -23,7 +23,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
         ofType(GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
-        tap(([action, _]) => {
+        map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastShowSnackbarToLinkAnnotation({
               selectedLineItemId: action.selectedLineItemId,
@@ -62,7 +62,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
         ofType(TakeoffOrchestratorActions.linkLineItemAnnotationFailed),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
-        tap(() => {
+        map(() => {
           this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed());
         })
       ),
