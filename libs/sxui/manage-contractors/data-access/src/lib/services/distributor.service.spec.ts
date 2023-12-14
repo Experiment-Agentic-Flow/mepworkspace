@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { config } from 'rxjs';
 import { DistributorService } from './distributor.service';
 import { TestBed } from '@angular/core/testing';
-import { DistributorResponse, Price } from '@hcworkspace/sxui/manage-contractors/model';
+import { DistributorResponse } from '@hcworkspace/sxui/manage-contractors/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
 import { HttpResponse } from '@angular/common/http';
@@ -15,7 +15,7 @@ describe('DistributorServiceTsService', () => {
   let httpTestingController: HttpTestingController;
   let mockDistributors: Paginated<DistributorResponse>;
   let mockAddressResponse : AddressResponse;
-  let mockPriceColumns: Paginated<Price>;
+  let mockPriceColumns: Paginated<string>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -53,13 +53,13 @@ describe('DistributorServiceTsService', () => {
     }as Paginated<DistributorResponse>;
 
     mockPriceColumns = {
-      items: [{ id: 100, name: '100' }],
+      items: ['100'],
       itemCount: 1,
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
       pageSize: 100
-    } as Paginated<Price>;
+    } as Paginated<string>;
 
   });
 

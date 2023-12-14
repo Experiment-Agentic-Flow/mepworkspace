@@ -29,7 +29,7 @@ let mockContactResponse: ContactResponse;
 let mockContractorResponse: ContractorResponse;
 let mockContactResponseItem: ContactResponseItem;
 let mockContractorDetails: BatchResponse<ContactResponseItem>;
-let mockPriceColumns: Paginated<Price>;
+let mockPriceColumns: Paginated<string>;
 
 beforeEach(() => {
   mockDistributorSummary = {
@@ -71,13 +71,13 @@ beforeEach(() => {
   } as Paginated<Relationship>;
 
   mockPriceColumns = {
-    items: [{ id: 100, name: '100' }],
+    items: ['100'],
     itemCount: 1,
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
     pageSize: 100
-  } as Paginated<Price>;
+  } as Paginated<string>;
 
   mockAddressResponse = {
     address1: 'address-1-test',

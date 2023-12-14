@@ -7,7 +7,6 @@ import {
   Contractor,
   DistributorResponse,
   EditPopupRequest,
-  Price,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -25,7 +24,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   statusList = RelationshipStatusEnum;
   editRelationshipForm: FormGroup;
   branchesList: DistributorResponse[];
-  priceColumnsList: Price[];
+  priceColumnsList: string[];
   formOriginalValues: any;
   updatedFormData: UpdateRelationshipDetailsRequest[] = [];
   showSpinner = true;
