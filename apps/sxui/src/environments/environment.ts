@@ -26,7 +26,7 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
-  distributorURI: 'https://localhost:10025/distributor',
+  distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
   contractorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   //extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
