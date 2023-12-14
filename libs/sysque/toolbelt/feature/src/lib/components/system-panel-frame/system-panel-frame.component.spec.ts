@@ -7,7 +7,8 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { NgZone } from '@angular/core';
-import { Item, TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;

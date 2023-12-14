@@ -1,8 +1,4 @@
-
-export class TooltipItem {
-    header!: string;
-    value!: string;
-}
+import { TooltipItem } from "./tooltip-item"
 
 export interface Item {
     description: string

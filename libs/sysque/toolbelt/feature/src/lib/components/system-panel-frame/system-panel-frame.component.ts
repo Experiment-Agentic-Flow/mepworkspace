@@ -11,7 +11,8 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { SystemState } from '../../models/system-state';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { Item, TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
 @Component({
   selector: 'hcworkspace-system-panel-frame',
