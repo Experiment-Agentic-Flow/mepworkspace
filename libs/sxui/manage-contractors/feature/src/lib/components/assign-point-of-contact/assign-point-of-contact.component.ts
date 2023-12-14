@@ -1,10 +1,10 @@
-import { Component, OnDestroy } from '@angular/core';
-import { OnInit } from '@angular/core';
-import mockData from './../../assets/json/mockdata.json';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { UserName, Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, ContractorStatusEnum, UserName } from '@hcworkspace/sxui/manage-contractors/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { skip, takeUntil } from 'rxjs/operators';
+import { Paginated } from '@hcworkspace/sxui/procurement-projects/model';
+
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
   templateUrl: './assign-point-of-contact.component.html',
@@ -13,8 +13,9 @@ import { takeUntil } from 'rxjs/operators';
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   statusList = ContractorStatusEnum;
   assignPopupData: Contractor;
-  users: UserName[] = mockData.userList;
+  users: UserName[];
   seletedUsers = [];
+  showSpinner = false
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private manageContractorsFacade: ManageContractorsFacade) { }
@@ -23,7 +24,14 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$)).subscribe((res: Contractor) => {
       this.assignPopupData = JSON.parse(JSON.stringify(res));
       this.seletedUsers = res.users.map((data) => data.id);
+      this.manageContractorsFacade.loadDistributorContacts(1, 100)
+      this.showSpinner = true;
     });
+
+    this.manageContractorsFacade.getDistributorContacts$.pipe(takeUntil(this.unsubscribe$), skip(1)).subscribe((res: Paginated<UserName>) => {
+      console.log(res);
+      
+    })
   }
 
   updatedUserList(selectedUsers: UserName[]) {

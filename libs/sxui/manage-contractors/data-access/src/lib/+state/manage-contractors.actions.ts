@@ -10,6 +10,7 @@ import {
   UploadPopupRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',
@@ -84,3 +85,15 @@ export const updatedRelationshipDetails = createAction(
 export const updatedRelationshipDetailsSuccess = createAction('[ManageContractors/API] Edit Relationship Details Success');
 
 export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failure');
+
+export const loadDistributorContacts = createAction(
+  '[ManageContractors/API] Get Distributor Contacts',
+  props<{ pageNumber: number, pageSize: number }>()
+);
+
+export const loadDistributorContactsSuccess = createAction(
+  '[ManageContractors/API] Get Distributor Contacts Success',
+  props<{ distributorContacts: Paginated<DistributorUserResponseModel> }>()
+);
+
+export const loadDistributorContactsFailure = createAction('[ManageContractors/API] Get Distributor Contacts Failure');
