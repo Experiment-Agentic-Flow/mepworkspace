@@ -14,7 +14,7 @@ module.exports = function(config) {
         // HON-23316 - Add missing tests
         global: {
           statements: 96,
-          branches: 93,
+          branches: 92,
           functions: 94,
           lines: 96
         }

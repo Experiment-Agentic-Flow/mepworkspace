@@ -218,7 +218,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       canDeleteLinkedAnnotations() {},
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
-      featureSaveOverlays$: of(false),
       canvasSettings$: of({
         verticalLength: 'Adder',
         adderValue: 15,
@@ -1924,18 +1923,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       );
 
       describe('canvasDrawingCompare command', () => {
-        it('should open the drawing compare drawing list modal if command is canvasDrawingCompare and isSaveOverlaysFeatureEnabled is false ', () => {
+        it('should open the drawing compare slider panel if command is canvasDrawingCompare', () => {
           spyOn(component, 'showDrawingCompareDrawingListDialog');
-          component.isSaveOverlaysFeatureEnabled = false;
-
-          component.onToolSelected(toolsProvider['drawingCompare']);
-
-          expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
-        });
-
-        it('should open the drawing compare slider panel if command is canvasDrawingCompare and isSaveOverlaysFeatureEnabled is true ', () => {
-          spyOn(component, 'showDrawingCompareDrawingListDialog');
-          component.isSaveOverlaysFeatureEnabled = true;
           component.isDrawingComparePanelOpen = false;
 
           component.onToolSelected(toolsProvider['drawingCompare']);
@@ -2345,7 +2334,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {
+    describe('showDrawingCompareDrawingListDialog()', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         createComponent();
         component.selectedEstimateId = 'est1';
