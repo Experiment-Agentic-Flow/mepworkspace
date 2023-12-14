@@ -3,12 +3,14 @@ import {
   ContactResponseItem,
   Contractor,
   DistributorResponse,
-  Relationship
+  Relationship,
+  UserName
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 export const MANAGE_CONTRACTORS_FEATURE_KEY = 'manageContractors';
 
@@ -25,6 +27,7 @@ export interface ManageContractorsState {
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
   uploadPriceData: Contractor;
+  distributorUsers: Paginated<UserName>;
 }
 
 export interface ManageContractorsPartialState {
@@ -42,7 +45,8 @@ export const initialManageContractorsState: ManageContractorsState = {
   uploadPopupVisible: false,
   editPopupVisible: false,
   editRelationshipData: null,
-  uploadPriceData: null
+  uploadPriceData: null,
+  distributorUsers: null
 };
 
 const reducer = createReducer(
@@ -108,6 +112,16 @@ const reducer = createReducer(
   on(ManageContractorsActions.loadContractorDetailsSuccess, (state, action) => ({
     ...state,
     contractorDetails: action.contractorDetails
+  })),
+
+  on(ManageContractorsActions.loadDistributorContacts, (state) => ({ ...state, undefined })),
+  on(ManageContractorsActions.loadDistributorContactsSuccess, (state, action) => ({
+    ...state,
+    distributorUsers: {
+      ...action.distributorContacts,
+      items: action.distributorContacts?.items.map((contact: DistributorUserResponseModel) =>
+        ({ ...contact, userName: contact.name, imageSrc: '', attachmentFlag: false, notificationFlag: false }))
+    }
   }))
 );
 

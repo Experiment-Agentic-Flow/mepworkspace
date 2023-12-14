@@ -13,6 +13,7 @@ import {
 import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
+import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 @Injectable()
 export class ManageContractorsEffects {
@@ -79,6 +80,19 @@ export class ManageContractorsEffects {
       ))
   );
 
+  getDistributorContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadDistributorContacts),
+      switchMap((action) =>
+        this.distributorService.getContacts(action.pageNumber, action.pageSize).pipe(
+          map((distributorContacts: Paginated<DistributorUserResponseModel>) => ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts })),
+          catchError(() => {
+            return of(ManageContractorsActions.loadDistributorContactsFailure());
+          })
+        )
+      )
+    )
+  );
 
   constructor(private actions$: Actions, private relationshipMangerService: RelationshipManagerService,
               private distributorService: DistributorService,
