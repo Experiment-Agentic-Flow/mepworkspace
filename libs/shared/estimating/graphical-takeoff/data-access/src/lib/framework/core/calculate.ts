@@ -111,9 +111,10 @@ export default class Calculate {
   }
 
   static setAndRenderPolygonArea(polygon: any, render = true) {
+    if (!polygon?.points || polygon.group) {
+      return;
+    }
     // http://www.wikihow.com/Calculate-the-Area-of-a-Polygon
-
-    //think we need to translate points
 
     var polygonCenter = polygon.getCenterPoint();
 
@@ -171,7 +172,7 @@ export default class Calculate {
   }
 
   static setAndRenderPolygonPerimeter(polygon: any, render = true) {
-    if (!polygon?.points) {
+    if (!polygon?.points || polygon.group) {
       return;
     }
 
