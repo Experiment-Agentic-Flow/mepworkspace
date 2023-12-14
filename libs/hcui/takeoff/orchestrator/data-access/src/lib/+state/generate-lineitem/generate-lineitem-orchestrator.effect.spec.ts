@@ -562,6 +562,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description',
           },
         })
       );
