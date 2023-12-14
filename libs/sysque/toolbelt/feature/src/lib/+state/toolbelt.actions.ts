@@ -7,6 +7,7 @@ import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sy
 import { CurateSearchVm } from '../models/curate-search-vm';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -139,4 +140,19 @@ export const InitializeRootPathSuccess = createAction(
   ToolbeltActionsNames.InitializeRootPathSuccess(),
   props<{ filePath: string }>()
 );
+
+export const GetTreeViewRootDirectory = createAction(ToolbeltActionsNames.getTreeViewRootDirectory());
+
+export const GetTreeViewRootDirectorySucces = createAction(ToolbeltActionsNames.getTreeViewRootDirectorySuccess(),
+  props<{ response: any }>());
+
+  export const UpdateTreeViewNodeOnExpansionChanged = createAction(
+    ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChanged(),
+    props<{ treeViewItem: FittingTreeView }>()
+  );
+  
+  export const UpdateTreeViewNodeOnExpansionChangedSuccess = createAction(
+    ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChangedSuccess(),
+    props<{ updatedTreeViewItem: FittingTreeView }>()
+  );
 

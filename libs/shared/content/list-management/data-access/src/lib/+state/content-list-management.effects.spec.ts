@@ -14,7 +14,7 @@ import {
   ContentList,
   ContentListItem,
   ResolvedListItem,
-  MoveListResponse,
+  UpdateListResponse,
 } from '@hcworkspace/shared/content/list-management/model';
 import { ScopeService } from '../services/scope.service';
 
@@ -298,7 +298,7 @@ describe('ContentListManagementEffects', () => {
       const errorResponse = new HttpErrorResponse({
         error: {
           error: 'ListWithSameDescriptionAlreadyExists',
-        } as MoveListResponse,
+        } as UpdateListResponse,
         status: 400,
         statusText: 'Bad Request',
       });

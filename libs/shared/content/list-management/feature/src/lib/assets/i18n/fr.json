@@ -1,6 +1,7 @@
 ﻿{
   "contentListsTree": {
     "noData": "Pas de données",
+    "trimbleRecommendations": "Recommandations Trimble",
     "toolbar": {
       "addListTooltip": "Ajouter une liste",
       "deleteListTooltip": "Supprimer la liste",
