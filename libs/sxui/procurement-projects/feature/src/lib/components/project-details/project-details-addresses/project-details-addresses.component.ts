@@ -12,4 +12,10 @@ export class ProjectDetailsAddressesComponent {
   @Input() projectDetails: ProcurementProject;
   @Input() addressResponse: AddressResponse;
 
+  showMore: boolean = true;
+
+  showMoreClick(): void {
+    this.showMore = !this.showMore;
+  }
+
 }
