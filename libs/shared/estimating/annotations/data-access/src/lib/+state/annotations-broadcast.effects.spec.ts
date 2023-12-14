@@ -54,7 +54,7 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   describe('deleteTakeoffSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', (done) => {
+    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
@@ -65,7 +65,6 @@ describe('AnnotationsBroadcastEffects', () => {
       const emissions = [];
       effects.deleteTakeoffSuccess$.subscribe((result) => {
         emissions.push(result);
-        done();
       });
       getTestScheduler().flush();
 
@@ -111,7 +110,7 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   describe('linkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is true', (done) => {
+    it('should publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
       const estimateLineItemId = 'test-id';
@@ -124,7 +123,6 @@ describe('AnnotationsBroadcastEffects', () => {
       const emissions = [];
       effects.linkAnnotationSuccess$.subscribe((result) => {
         emissions.push(result);
-        done();
       });
       getTestScheduler().flush();
 
