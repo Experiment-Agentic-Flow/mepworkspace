@@ -9,8 +9,6 @@ namespace sxui_e2e.Pages;
 
 public class QuoteDetailPage : BasePageModel
 {
-  private const string Supplier = "Trimble Tech - XMEN Distributing 1";
-  private const string ContactEmail = "trimbletechcont5@mailinator.com";
   public QuoteDetailPage(WebDriverManager webDriverManager) : base(webDriverManager)
   {
   }
@@ -49,12 +47,11 @@ public class QuoteDetailPage : BasePageModel
   public void ClickCreateQuoteButton() => ActionsHelper.Click(_byCreateQuoteButton);
   public void ClickSendQuote() => ActionsHelper.Click(_bySendQuoteButton);
   public void ClickSubmitQuote() => ActionsHelper.Click(_bySubmitQuoteButton);
-
-  public void EnterContactEmail() => ActionsHelper.SendKeys(_byContactEmail, ContactEmail + Keys.Enter);
-  public void SelectSupplier()
+  public void EnterContactEmail(string email) => ActionsHelper.SendKeys(_byContactEmail, email + Keys.Enter);
+  public void SelectSupplier(string supplier)
   {
     ActionsHelper.Click(_bySupplierDropDownArrow);
-    ActionsHelper.ClickOnEqualText(_bySupplier, Supplier);
+    ActionsHelper.ClickOnEqualText(_bySupplier, supplier);
   }
 
   public void WaitForQuoteDetailsHeader() => WaitHelper.WaitUntilElementIsVisible(_byOrderDetailsHeader);

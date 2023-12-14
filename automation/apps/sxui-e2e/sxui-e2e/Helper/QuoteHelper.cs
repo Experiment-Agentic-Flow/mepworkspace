@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Pages;
+using MEP.automation.pricing.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
@@ -35,6 +36,8 @@ public class QuoteHelper : BasePageModel
   private readonly QuotesFields _itemsInQuoteRow8;
   private readonly QuotesFields _itemsInQuoteRow9;
   private readonly QuotesFields _quotesFields;
+  private readonly OrderFieldsData _orderFieldsData;
+  private readonly PricingFields _pricingFields;
   private readonly Spinners _spinner;
   private readonly WebDriverManager _webDriverManager;
 
@@ -42,7 +45,10 @@ public class QuoteHelper : BasePageModel
   public QuoteHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
     QuoteDetailPage quoteDetailPage, Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
   {
+    var orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
+
     var projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+    var pricingFieldsDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
     var quotesFieldsDataAll = JsonConvert.DeserializeObject<List<QuotesFields>>(File.ReadAllText(@"TestData/QuotesData/QuotesData.json"));
     _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
     _bOMDetailPage = bOMDetailPage;
@@ -56,7 +62,9 @@ public class QuoteHelper : BasePageModel
     _itemsInQuoteRow7 = quotesFieldsDataAll[7];
     _itemsInQuoteRow8 = quotesFieldsDataAll[8];
     _itemsInQuoteRow9 = quotesFieldsDataAll[9];
+    _orderFieldsData = orderFieldsDataAll[0];
     _orderHelper = orderHelper;
+    _pricingFields = pricingFieldsDataAll[0];
     _projectFields = projectFieldsDataAll[0];
     _projectHelper = projectHelper;
     _quoteDetailPage = quoteDetailPage;
@@ -103,9 +111,9 @@ public class QuoteHelper : BasePageModel
   }
   public void SubmitQuote()
   {
-    _quoteDetailPage.SelectSupplier();
+    _quoteDetailPage.SelectSupplier(_pricingFields.ManualSupplierName);
     _quoteDetailPage.CheckEmailQuoteToSupplier();
-    _quoteDetailPage.EnterContactEmail();
+    _quoteDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
     _orderHelper.EnterDeliveryDetails(_orderHelper._orderFieldsData);
     _quoteDetailPage.ClickSendQuote();
     _quoteDetailPage.WaitForConfirmationDialog();
