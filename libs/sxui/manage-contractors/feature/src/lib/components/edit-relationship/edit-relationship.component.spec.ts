@@ -7,7 +7,6 @@ import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/da
 import {
   Contractor,
   DistributorResponse,
-  Price,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -105,13 +104,13 @@ describe('EditRelationshipComponent', () => {
 
 
   const mockPriceColumns = {
-    items: [],
+    items: ['100', '200'],
     itemCount: 1,
     totalPages: 2,
     totalItems: 2,
     pageNumber: 1,
     pageSize: 1
-  } as Paginated<Price>;
+  } as Paginated<string>;
 
   const checkBoxStatus = [true, false];
 

@@ -3,7 +3,6 @@ import {
   ContactResponseItem,
   Contractor,
   DistributorResponse,
-  Price,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -21,7 +20,7 @@ export interface ManageContractorsState {
   relationships: Paginated<Relationship>;
   contractorDetails: BatchResponse<ContactResponseItem>;
   distributorBranches: Paginated<DistributorResponse>;
-  priceColumns: Paginated<Price>;
+  priceColumns: Paginated<string>;
   assignPopupData: Contractor;
   editRelationshipData: Contractor;
   uploadPopupVisible: boolean;

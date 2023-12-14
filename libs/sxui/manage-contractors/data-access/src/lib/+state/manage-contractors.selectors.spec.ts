@@ -4,7 +4,6 @@ import {
   ContactResponseItem,
   ContractorResponse,
   DistributorResponse,
-  Price,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -59,7 +58,7 @@ describe('ManageContractors Selectors', () => {
   let mockContractorResponse: ContractorResponse;
   let mockContactResponseItem: ContactResponseItem;
   let mockContractorDetails: BatchResponse<ContactResponseItem>;
-  let mockPriceColumns: Paginated<Price>;
+  let mockPriceColumns: Paginated<string>;
 
   beforeEach(() => {
 
@@ -155,13 +154,13 @@ describe('ManageContractors Selectors', () => {
     } as BatchResponse<ContactResponseItem>;
 
     mockPriceColumns = {
-      items: [{ id: 100, name: '100' }],
+      items: ['100', '200', '300'],
       itemCount: 1,
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
       pageSize: 100
-    } as Paginated<Price>;
+    } as Paginated<string>;
   });
 
   describe('isAssignPopupVisible', () => {

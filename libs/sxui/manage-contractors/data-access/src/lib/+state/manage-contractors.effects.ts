@@ -8,7 +8,6 @@ import {
   BatchResponse,
   ContactResponseItem,
   DistributorResponse,
-  Price,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorService } from '../services/distributor.service';
@@ -16,13 +15,13 @@ import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
 
 const mockPriceColumns = {
-  items: [{ id: 100, name: '100' }],
+  items: ['100', '200'],
   itemCount: 1,
   totalPages: 1,
   totalItems: 1,
   pageNumber: 1,
   pageSize: 100
-} as Paginated<Price>;
+} as Paginated<string>;
 
 @Injectable()
 export class ManageContractorsEffects {

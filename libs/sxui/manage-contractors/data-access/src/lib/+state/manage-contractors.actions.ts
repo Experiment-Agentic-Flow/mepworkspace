@@ -5,7 +5,6 @@ import {
   ContactResponseItem,
   DistributorResponse,
   EditPopupRequest,
-  Price,
   Relationship,
   UpdateRelationshipDetailsRequest,
   UploadPopupRequest
@@ -86,14 +85,14 @@ export const updatedRelationshipDetailsSuccess = createAction('[ManageContractor
 export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failure');
 
 export const loadPriceColumns = createAction(
-  '[ManageContractors/API] Get Price Columns',
+  '[DistributorFiles/API] Get Price Columns',
   props<{ pageNumber: number, pageSize: number }>()
 );
 
 export const loadPriceColumnsSuccess = createAction(
-  '[ManageContractors/API] Get Price Columns Success',
-  props<{ priceColumns: Paginated<Price> }>()
+  '[DistributorFiles/API] Get Price Columns Success',
+  props<{ priceColumns: Paginated<string> }>()
 );
 
-export const loadPriceColumnsFailure = createAction('[ManageContractors/API] Get Price Columns Failure');
+export const loadPriceColumnsFailure = createAction('[DistributorFiles/API] Get Price Columns Failure');
 
