@@ -8,7 +8,7 @@ import {
   DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -80,10 +80,10 @@ describe('GraphicalTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
-  let primaryDrawingFacade: PrimaryDrawingFacade;
   let router: Router;
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
+  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -103,9 +103,10 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
-    primaryDrawingFacade = MockService(PrimaryDrawingFacade, {
+    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade, {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
     });
+    spyOnAllFunctions(splitPrimaryDrawingFacade);
 
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
@@ -270,7 +271,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: PrimaryDrawingFacade, useValue: primaryDrawingFacade },
+        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {

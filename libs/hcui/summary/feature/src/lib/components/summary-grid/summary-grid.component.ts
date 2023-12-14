@@ -24,7 +24,6 @@ import {
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
-  ProcurementService,
   QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
@@ -57,13 +56,12 @@ import {
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { DialogService } from '@ngneat/dialog';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+import DataSource from 'devextreme/data/data_source';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -87,6 +85,8 @@ type excelExporterType = { exportDataGrid };
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
   @Output() quoteContactFormChanged = new EventEmitter();
+  @Output() gridSelectionChanged = new EventEmitter();
+  @Output() emptyGridStatus = new EventEmitter<boolean>();
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
@@ -159,8 +159,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private toastService: ToastService,
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private dialog: DialogService,
-    private procurementService: ProcurementService
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
@@ -276,7 +274,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   exportDataGrid(areSelectedRows: boolean) {
-    /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue. 
+    /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue.
     Temporarily disabling remoteOperations for filtering.*/
     (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
 
@@ -361,6 +359,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onContentReady = (event) => {
     this.addNoDataText(event);
+    const dataSources = this.gridOptions.dataSource as DataSource;
+    this.emptyGridStatus.emit(dataSources?.items().length === 0);
   };
 
   private onEditorPreparing = (event) => {
@@ -382,6 +382,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onSelectionChanged = (event) => {
     this.selectedRows$.next(event.selectedRowsData || []);
+    this.gridSelectionChanged.emit(event.selectedRowsData.length > 0);
   };
 
   private addNoDataText(event: any) {
@@ -583,25 +584,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        hideItem$: this.stateService.isProcurementEnabled$.pipe(map((procurementFeature) => !procurementFeature)),
-        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length > 0)),
-        id: 'summary-send-to-procurement',
-        itemClicked: () => {
-          this.onSendToProcurementClicked();
-        },
-        imageSrc: 'assets/images/send-procurement.svg',
-        tooltipText$: this.selectedRows$.asObservable().pipe(
-          map((rows) => {
-            return this.translocoService.translate(
-              rows.length > 0
-                ? 'newSummary.sendProcurement.sendToProcurementDisabled'
-                : 'newSummary.sendProcurement.sendToProcurement'
-            );
-          })
-        ),
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
         disableItem$: this.disableGetPriceButton$,
         hideItem$: this.hideGetPriceButton$,
         id: 'summary-get-supplier-prices',
@@ -637,37 +619,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.summaryFacade.clearNotificationsFilter();
   }
 
-  onSendToProcurementClicked() {
-    const dialog = this.dialog.open(SendToProcurementComponent, {
-      width: 350,
-      closeButton: false,
-      enableClose: false,
-      windowClass: 'select-project-dialog',
-    });
-    dialog.afterClosed$.subscribe((dialogResult) => {
-      if (dialogResult) {
-        this.toggleBusySpinner(true);
-
-        this.procurementService
-          .publishItemsForContentProcurement(dialogResult.projectId, this.estimate.id, this.estimate.name)
-          .subscribe({
-            next: () => {
-              this.toastService.success(
-                this.translocoService.translate('newSummary.contentProcurement.publishItemsSuccessMessage')
-              );
-              this.toggleBusySpinner(false);
-            },
-            error: () => {
-              this.toastService.error(
-                this.translocoService.translate('newSummary.contentProcurement.publishItemsFailedMessage')
-              );
-              this.toggleBusySpinner(false);
-            }
-        });
-      }
-    });
-  }
-
   private onGetPricesClicked() {
     this.toggleBusySpinner(true);
 
@@ -676,7 +627,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.estimate?.id,
       <PricingItem[]>(
         this.selectedRows$.value
-          .filter((item) => item.catalog !== Catalog.Custom)
+          .filter((item) => item.catalog !== Catalog.Custom && item.catalog !== Catalog.BuildingData)
           .map(this.mapDistributorPricingItem.bind(this))
       )
     );
@@ -708,13 +659,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       componentInstanceIds: [...item.id],
     };
     switch (item.catalog) {
-      case Catalog.Custom:
-        pricingItem.source = IdentifierSource.CATALOGNUMBER;
-        pricingItem.identifier = item.catalogNumber;
-        break;
-      case Catalog.BuildingData:
-        pricingItem.source = IdentifierSource.BUILDINGDATA;
-        break;
       case Catalog.UpcCode:
         pricingItem.source = IdentifierSource.UPCCODE;
         break;
