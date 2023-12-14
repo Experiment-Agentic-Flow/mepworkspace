@@ -1,9 +1,8 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { BackendService } from './backend.service';
 import { BuildingDataApiService } from '../sysque-apis/building-data-api.service';
 import { CurateSearchVm, QueryParams } from '../../../..//feature/src/lib/models/curate-search-vm';
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
-import { Store } from '@ngrx/store';
 import { ResultInformation } from '../../../../feature/src/lib/models/result-information';
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
 import { Observable, forkJoin } from 'rxjs';
@@ -13,9 +12,7 @@ import { map } from 'rxjs/operators';
 export class CurateSearchService {
   constructor(
     private backendService: BackendService,
-    private buildDataApiService: BuildingDataApiService,
-    private store: Store
-  ) {}
+    private buildDataApiService: BuildingDataApiService  ) {}
 
   getCurateSearchOption(): Observable<any> {
     const groups$ = this.backendService.getCurateGroups();

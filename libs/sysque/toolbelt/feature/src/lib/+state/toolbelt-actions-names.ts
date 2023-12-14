@@ -12,10 +12,6 @@ export class ToolbeltActionsNames {
 
   static UpdateSystemInfoSuccess = (): string => '[Toolbelt] UpdateSystemInfo Success';
 
-  static GetFolder = (): string => '[Toolbelt] GetFolderPath';
-
-  static GetFolderSuccess = (): string => '[Toolbelt] GetFolder Success';
-
   static InitializeHangerSpecifications = (): string => '[Toolbelt] InitializeHangerSpecifications';
 
   static InitializeHangerSpecificationsSuccess = (): string => '[Toolbelt] InitializeHangerSpecifications Success';
@@ -51,7 +47,7 @@ export class ToolbeltActionsNames {
   static getCurateSearchOptionsActionSuccess = (): string => '[Curate Search] get curate Search options action success';
 
   static getFittingsListAction = (): string => '[Toolbelt] Get fittings list action';
-  
+
   static UpdateRootPath = (): string => '[Toolbelt] UpdateRootPath';
 
   static UpdateRootPathSuccess = (): string => '[Toolbelt] UpdateRootPath Success';

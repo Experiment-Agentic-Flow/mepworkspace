@@ -14,10 +14,8 @@ import {
   selectSystemInfo,
   selectToolBeltItems,
   selectFittings,
-  selectFolderPath
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
-import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -39,9 +37,7 @@ describe('toolbelt Selectors', () => {
             curateSearchResult: [],
             lastCurateSearchResult: {},
             curateSearchLastIndex: 0,
-            hideGetMoreCurateSearchResult: false,
-            folderPath: '',
-            statusCode: ConfigurationLocationReturnCodes.Success
+            hideGetMoreCurateSearchResult: false
           },
         }),
       ],
@@ -69,12 +65,6 @@ describe('toolbelt Selectors', () => {
   it('should select the selectHangerSpecifications', () => {
     const result = selectHangerSpecifications.projector(state);
     expect(result).toEqual([]);
-  });
-
-  it('should select the folder path and status code', () => {
-    const result = selectFolderPath.projector(state);
-    expect(result.folderPath).toEqual('');
-    expect(result.statusCode).toEqual(ConfigurationLocationReturnCodes.Success);
   });
 
   it('should select the selectSysquePopup', () => {

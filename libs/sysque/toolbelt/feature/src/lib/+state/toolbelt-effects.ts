@@ -2,8 +2,6 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map } from 'rxjs/operators';
 import {
-  GetFolderPath,
-  GetFolderPathSuccess,
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
   InitializeSystemInfo,
@@ -26,7 +24,6 @@ import {
   sendPopupRoutingActionSuccess,
   InitializeRootPath,
   InitializeRootPathSuccess,
-  UpdateRootPath,
 } from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
@@ -39,7 +36,7 @@ export class ToolbeltEffects {
     private dataInitializerService: DataInitializerService,
     private backendService: BackendService,
     private curateSearchService: CurateSearchService
-  ) {}
+  ) { }
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -70,17 +67,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .UpdateSystemInfo()
           .pipe(map((data) => UpdateSystemInfoSuccess({ systemInfo: data })))
-      )
-    );
-  });
-
-  GetFolderPath$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(GetFolderPath),
-      concatMap(() =>
-        this.dataInitializerService
-          .GetFolderPath()
-          .pipe(map((data) => GetFolderPathSuccess({ folderPath: data[0], statusCode: data[1] })))
       )
     );
   });
@@ -162,7 +148,7 @@ export class ToolbeltEffects {
   RootPath$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeRootPath),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .InitializeRootPath()
           .pipe(map((data) => InitializeRootPathSuccess({ filePath: data })))

@@ -1,13 +1,11 @@
 import { createReducer, on } from '@ngrx/store';
 import {
-  GetFolderPathSuccess,
-  InitializeHangerSpecificationsSuccess, 
-  InitializeRootPathSuccess, 
-  InitializeSystemInfoSuccess, 
+  InitializeHangerSpecificationsSuccess,
+  InitializeRootPathSuccess,
+  InitializeSystemInfoSuccess,
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   UpdateSystemInfoSuccess,
-  UpdateRootPath,
   UpdateRootPathSuccess,
   getCategoryListActionSuccess,
   getCurateSearchOptionsActionSuccess,
@@ -43,10 +41,8 @@ export interface ToolBeltState {
   curateSearchLastIndex: number;
   hideGetMoreCurateSearchResult: boolean;
   lastCurateSearchQuery?: CurateSearchVm;
-  folderPath?: string;
-  statusCode?: number;
   updateRootPath: string;
-  rootPath:string;
+  rootPath: string;
 }
 
 export const initialState: ToolBeltState = {
@@ -63,21 +59,16 @@ export const initialState: ToolBeltState = {
   lastCurateSearchResult: {},
   curateSearchLastIndex: 0,
   hideGetMoreCurateSearchResult: true,
-  rootPath:"",
-  updateRootPath:"",
-  curateSearchOptions:{
-    groups:[],
+  rootPath: "",
+  updateRootPath: "",
+  curateSearchOptions: {
+    groups: [],
     installTypes: [],
     manufacturers: [],
     productTypes: [],
     subProductTypes: [],
-  },
-  folderPath: '',
-  statusCode: 0,
-  };
- 
- 
-
+  }
+};
 
 export const toolbeltReducer = createReducer(
   initialState,
@@ -98,14 +89,6 @@ export const toolbeltReducer = createReducer(
       ...state,
       systemInfo: action.systemInfo,
     });
-  }),
-
-  on(GetFolderPathSuccess, (state, action) => {
-    return ({
-      ...state,
-      folderPath: action.folderPath,
-      statusCode: action.statusCode
-    })
   }),
 
   on(InitializeHangerSpecificationsSuccess, (state, action) => ({
@@ -164,15 +147,12 @@ export const toolbeltReducer = createReducer(
       updateRootPath: action.updatedRootPath,
     });
   }),
-  
 
-  
   on(getCurateSearchOptionsActionSuccess, (state, action) => ({
     ...state,
     curateSearchOptions: action.response,
 
   })),
-
 );
 
 function addCurateSearchResult(state: ToolBeltState, response: ResultInformation[], resetIndex: boolean): ResultInformation[] {

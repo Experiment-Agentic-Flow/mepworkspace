@@ -6,13 +6,9 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
-import { Store } from '@ngrx/store';
-import { GetFolderPath, UpdateSystemInfo } from '../../../+state/toolbelt.actions';
-import { FolderService } from '../../../../../../utils/src/lib/sysque-folder-location/folder.service';
-import { selectFolderPath } from '../../../+state/tool-belt.selector';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { CallsService } from '../../../../../../utils/src/lib/backend-calls/calls-backend-service';
+import { ConfigurationLocationFacade } from '../../../+state/configuration-location/configuration-location-facade';
 
 @Component({
   selector: 'sysque-configuration-location',
@@ -43,7 +39,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   folderName: string = "";
   private unsubscribe$ = new Subject<void>();
 
-  constructor(private store: Store, private folderService: FolderService, private backendCallsService: CallsService) {
+  constructor(private configurationLocationFacade: ConfigurationLocationFacade) {
   }
 
   ngOnDestroy(): void {
@@ -51,12 +47,12 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.folderChange = this.folderService.getFolderChange();
+    this.folderChange = this.configurationLocationFacade.getFolderPath();
     this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }
 
   closeWindow() {
-    const response = this.backendCallsService.OnCloseWindow('OnCloseWindow');
+    const response = this.configurationLocationFacade.closeWindow();
     if (response) {
       this.visible = false;
       this.close.emit();
@@ -64,8 +60,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   onFileSelected() {
-    this.store.dispatch(GetFolderPath());
-    const response = this.store.select(selectFolderPath);
+    const response = this.configurationLocationFacade.folderSelection();
     response.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.responseCode = response.statusCode;
       if (this.responseCode == ConfigurationLocationReturnCodes.XmlFileNotFound) {
@@ -80,8 +75,8 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
       else if (this.responseCode == ConfigurationLocationReturnCodes.Success) {
         this.folderChange = response.folderPath;
         this.folderName = this.folderChange;
-        this.folderService.setFolderChange(this.folderChange);
-        this.defaultLocation = this.folderService.getFolderChange();
+        this.configurationLocationFacade.setFolderPath(this.folderChange);
+        this.defaultLocation = this.configurationLocationFacade.getFolderPath();
         this.isDisabledPath = false;
         this.isDisabledButton = false;
       }
@@ -89,25 +84,25 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   onDismissClick() {
-    this.backendCallsService.OnWindowResize('ChangeDimensions', this.nonAlertHeight);
+    this.configurationLocationFacade.windowResize(this.nonAlertHeight);
     this.height = this.nonAlertHeight;
     this.showOrNotShow = false;
     this.warningMessage = '';
   }
 
   onRevertClick() {
-    this.folderService.setFolderChange("");
+    this.configurationLocationFacade.setFolderPath("");
     this.folderName = this.defaultLocation;
   }
 
   onApplyClick() {
-    this.store.dispatch(UpdateSystemInfo());
+    this.configurationLocationFacade.changeFolderPath();
     this.folderName = this.folderChange;
     this.closeWindow();
   }
 
   showAlert(messageAlert: string, alertType: string) {
-    this.backendCallsService.OnWindowResize('ChangeDimensions', this.alertHeight);
+    this.configurationLocationFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
     this.height = this.alertHeight;
     this.warningMessage = messageAlert
