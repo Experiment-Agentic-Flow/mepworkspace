@@ -6,7 +6,7 @@ import {
   DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -117,7 +117,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private localStorageService: LocalStorageService,
     private navigationFacade: NavigationFacade,
-    private primaryDrawingFacade: PrimaryDrawingFacade,
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private router: Router,
     private stateService: StateService,
     private takeoffPanelFacade: TakeoffPanelFacade,
@@ -378,7 +378,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
-    this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
+    this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntil(this.unsubscribe$)).subscribe((isDetached) => {
       if (isDetached) {
         this.hideCanvas();
       } else {
