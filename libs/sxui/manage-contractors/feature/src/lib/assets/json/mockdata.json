@@ -319,20 +319,7 @@
     }
   ],
   "paginatedPriceColumnsMock": {
-    "items": [
-      {
-        "id": 1,
-        "name": "Test YE"
-      },
-      {
-        "id": 2,
-        "name": "Price 2"
-      },
-      {
-        "id": 100,
-        "name": "100"
-      }
-    ],
+    "items": ["100", "200"],
     "itemCount": 1,
     "totalPages": 2,
     "totalItems": 3,
