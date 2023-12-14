@@ -17,6 +17,4 @@ export class CategoryScopeComponent {
   onCategoryChanged(e: any) {
     this.categoryChanged.emit(e);
   }
-
- 
 }
