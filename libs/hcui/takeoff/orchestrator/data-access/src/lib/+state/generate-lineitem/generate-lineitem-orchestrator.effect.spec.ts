@@ -14,7 +14,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { of, ReplaySubject } from 'rxjs';
+import { BehaviorSubject, of, ReplaySubject } from 'rxjs';
 import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchestrator.effect';
 
 describe('GenerateLineItemOrchestratorEffects', () => {
@@ -458,6 +458,123 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           },
         })
       );
+    });
+
+    it('should only emit once when the action emits regardless of how many times the observables emit', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+
+      const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
+      coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
+
+      const currentAnnotationBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.currentAnnotation$ = currentAnnotationBehaviorSubject.asObservable();
+
+      const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();
+
+      const selectedEstimateIdBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
+
+      const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedNodesExtended$ = selectedNodesExtendedBehaviorSubject.asObservable();
+
+      const isFittingGenerationEnabledBehaviorSubject = new BehaviorSubject(undefined);
+      autoFittings.isFittingGenerationEnabled$ = isFittingGenerationEnabledBehaviorSubject.asObservable();
+
+      const featureDevAutomaticFittingsPreviewBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.featureDevAutomaticFittingsPreview$ = featureDevAutomaticFittingsPreviewBehaviorSubject.asObservable();
+
+      const fittingsSolutionsBehaviorSubject = new BehaviorSubject(undefined);
+      autoFittings.fittingsSolutions$ = fittingsSolutionsBehaviorSubject.asObservable();
+
+      const activeTakeoff = <any>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'length',
+      };
+
+      const currentAnnotation = <any>{
+        id: 'ann_12345',
+        annotations: [{ id: '5678' }],
+      };
+
+      const selectedDrawing = <any>{
+        id: 'draw_123456',
+        name: 'test drawing',
+      };
+
+      const selectedEstimateId = 'est_1234';
+
+      activeTakeoffBehaviorSubject.next(activeTakeoff);
+      currentAnnotationBehaviorSubject.next(currentAnnotation);  
+      selectedDrawingBehaviorSubject.next(selectedDrawing);
+      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
+      selectedNodesExtendedBehaviorSubject.next([]);
+      isFittingGenerationEnabledBehaviorSubject.next(false);
+      featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
+      fittingsSolutionsBehaviorSubject.next([]);   
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            jasmine.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: 'ann_12345',
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          ],
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+          },
+        })
+      );
+
+      expect(emits.length).toEqual(1);
+
+      activeTakeoffBehaviorSubject.next(activeTakeoff);
+      currentAnnotationBehaviorSubject.next(currentAnnotation);  
+      selectedDrawingBehaviorSubject.next(selectedDrawing);
+      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
+      selectedNodesExtendedBehaviorSubject.next([]);
+      isFittingGenerationEnabledBehaviorSubject.next(false);
+      featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
+      fittingsSolutionsBehaviorSubject.next([]); 
+
+      expect(emits.length).toEqual(1);
     });
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createLineItem action if a non assembly item', () => {

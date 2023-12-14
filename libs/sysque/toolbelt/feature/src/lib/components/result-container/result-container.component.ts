@@ -16,33 +16,14 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   resultInformation : ResultInformation[] = [];
   resultInformationSub$ : Subscription;
   lastCurateSearchQuery: CurateSearchVm;
-  dataSource = [{
-          text: 'Add to System',
-         
-        },
-        { 
-        text: 'Sizes', 
-        items: [
-          { text: '0.5x0.5', },
-          { text: '1.25x1.25' , },
-          { text: '2.25x1.25' , },
-          { text: '3.25x1.25' , },
-          { text: '3.25x1.25' , },
-          { text: '5.25x1.25' , },
-          { text: '6.25x1.25' , },
-          { text: '7.25x1.25' , },
-          { text: '8.25x1.25' , },
-          { text: '9.25x1.25' , },
-          { text: '0.25x1.25' , },
-        
-        ]},
-        ];
-      
+
   constructor(private store:Store){}
 
   ngOnInit(): void {
     this.resultInformation$ = this.store.select(selectCurateSearchResult);
-    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>this.resultInformation = data??[]);
+    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>{
+      this.resultInformation = data??[];
+    });
     this.store.select(selectLastCurateSearchQuery).subscribe((data) =>this.lastCurateSearchQuery = data);
   }
   ngOnDestroy(): void {
@@ -57,6 +38,5 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   itemClick(e:any){
     console.log(e.itemData.text);
   }
-
 
 }

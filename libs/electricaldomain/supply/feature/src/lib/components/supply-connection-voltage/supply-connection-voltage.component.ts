@@ -7,7 +7,7 @@ import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-acces
 @Component({
   selector: 'mep-supply-connection-voltage',
   templateUrl: './supply-connection-voltage.component.html',
-  styleUrls: ['./supply-connection-voltage.component.scss', '../../../../../../common/styles/common.modus.scss'],
+  styleUrls: ['./supply-connection-voltage.component.scss'],
 })
 
 export class SupplyConnectionVoltageComponent implements OnInit {
