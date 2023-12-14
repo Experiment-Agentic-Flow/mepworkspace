@@ -96,17 +96,14 @@
 
             <!-- LengthToFirstFitting -->
             <div *ngIf="showLengthToFirstFitting()" class="modus-text-input" style="width:760px; display:flow;">
-                <div style="width:130px; float:left;">
+                <div style="width:150px; float:left; vertical-align:middle; line-height:27px;">
                     <label>{{ getStringLengthToFirstFittingCircuit() }}</label>
                 </div>
-                <div class="input-container medium" style="width:130px; float:left;"
+                <div class="input-container medium" style="width:160px; float:left;"
                     [ngClass]="{'error' : isValidLengthToFirstFitting === false }">
                     <input id="lengthToFirstFitting" inputmode="numeric" type="number" maxlength="10"
                         placeholder="Length to First Fitting" name="lengthToFirstFitting"
-                        [(ngModel)]="lengthToFirstFitting" (change)="onUpdateLengthToFirstFitting()" />
-                    <div class="unit-container">
-                        <span class="unit-text" matsuffix>m</span>
-                    </div>
+                        [(ngModel)]="lengthToFirstFitting" (change)="onUpdateLengthToFirstFitting()"/>
                 </div>
                 <label *ngIf="!isValidLengthToFirstFitting" class="sub-text error">Length to First Fitting must be a
                     number with a maximum of
