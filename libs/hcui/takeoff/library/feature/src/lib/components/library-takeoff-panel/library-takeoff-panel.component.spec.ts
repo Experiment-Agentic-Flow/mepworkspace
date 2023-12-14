@@ -24,7 +24,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       currency$: of('CHF'),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({})],
       declarations: [
         LibraryTakeoffPanelComponent,
