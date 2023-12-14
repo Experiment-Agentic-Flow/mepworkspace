@@ -1,18 +1,8 @@
-@ignore
 @ScaleChangeCircleAnnotation
 Feature: Scale Change Circle Annotation
 
-@ignore @ScaleChangeCanvas
+ @ScaleChangeCanvas
 Scenario: Draw a circle and modify canvas drawing scale
-  #Given the estimator for <regionIndustry> has logged in
-  #When the estimator updates annotation scale on canvas
-  #Then the estimator validates the circle quantities updated by scale change 
-
-    #Examples: 
-    #| regionIndustry         |
-    #| LcSeleniumImperial     | 
-    #| LcSeleniumMetric       |
-
     Given the estimator for LcSelenium has logged in
     When the estimator updates annotation scale on canvas
     Then the estimator validates the circle quantities updated by scale change
@@ -22,16 +12,8 @@ Scenario: Draw a circle and modify canvas drawing scale
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
 
-@ignore @ScaleChangeDrawingsPage
+ @ScaleChangeDrawingsPage
 Scenario: Draw a circle and modify drawing page scale
-  #Given the estimator for <regionIndustry> has logged in
-  #When the estimator updates annotation scale on drawings page
-  #Then the estimator validates the circle quantities updated by scale change
-
-    #Examples: 
-    #| regionIndustry         |
-    #| LcSeleniumImperial     | 
-    #| LcSeleniumMetric       |
     Given the estimator for LcSelenium has logged in
     When the estimator updates annotation scale on drawings page
     Then the estimator validates the circle quantities updated by scale change
@@ -41,16 +23,8 @@ Scenario: Draw a circle and modify drawing page scale
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
 
-@ignore @ScaleChangeCalibrate
+ @ScaleChangeCalibrate
 Scenario: Draw a circle and calibrate drawing scale
-  #Given the estimator for <regionIndustry> has logged in
-  #When the estimator updates annotation scale via calibration
-  #Then the estimator validates the circle quantities updated by calibration
-
-      #Examples: 
-    #| regionIndustry         |
-    #| LcSeleniumImperial     | 
-    #| LcSeleniumMetric       | 
   Given the estimator for LcSelenium has logged in
   When the estimator updates annotation scale via calibration
   Then the estimator validates the circle quantities updated by calibration
