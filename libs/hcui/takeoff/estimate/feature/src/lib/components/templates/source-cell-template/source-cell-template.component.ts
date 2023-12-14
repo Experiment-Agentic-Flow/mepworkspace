@@ -4,7 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../../application-services/state.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { take } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 @Component({
   template: `
@@ -29,7 +29,7 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
     super();
     this.stateService.contentViewType$.subscribe((contentViewType) => (this.contentViewType = contentViewType));
 
-    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled: boolean) => {
       this.isEditAssemblyAfterTOEnabled = enabled;
     });
     }
@@ -37,6 +37,8 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   getSourceText(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
       return this.isEditAssemblyAfterTOEnabled ? "EstimateAssemblies" : Catalog.CustomAssembly;
+    } else if ( ! lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
+      return this.isEditAssemblyAfterTOEnabled ? "EstimateItems" : Catalog.Custom;
     } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
     } else {
