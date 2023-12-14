@@ -7,10 +7,10 @@ import { ConfigurationLocationInfo } from '../../../models/configuration-locatio
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { ToolBeltState, initialState } from '../../../+state/tool-belt.reducer';
-import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { CallsService } from '../../../../../../utils/src/lib/backend-calls/calls-backend-service';
+import { ConfigurationLocationFacade } from '../../../+state/configuration-location/configuration-location-facade';
+import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
+import { of } from 'rxjs';
 const mockMessageService = {
   sendRequest: jest.fn()
 };
@@ -18,33 +18,24 @@ const mockMessageService = {
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
-  let store: Store<ToolBeltState>;
-  let service: CallsService;
+  let configurationFacade: ConfigurationLocationFacade;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
-      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule, StoreModule.forRoot({}),],
+      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule],
       providers: [{ provide: DotNetRequestMessageService, useValue: mockMessageService },
-      provideMockStore({ initialState }),
-        CallsService]
+        ConfigurationLocationFacade,
+      provideMockStore({})]
     }).compileComponents();
-    service = TestBed.inject(CallsService);
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ConfigurationLocationComponent);
     component = fixture.componentInstance;
-    store = TestBed.inject(Store);
     component.data = new ConfigurationLocationInfo();
+    configurationFacade = TestBed.inject(ConfigurationLocationFacade);
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    if (fixture) {
-      fixture.destroy();
-    }
-    mockMessageService.sendRequest.mockReset();
   });
 
   it('should create the component', () => {
@@ -52,19 +43,17 @@ describe('ConfigurationLocationComponent', () => {
   });
 
   it('should show the alert message when showAlert is called', () => {
-    const spy = jest.spyOn(service, 'OnWindowResize');
-    const expectedRequest = 'ChangeDimensions';
+    const windowResize = jest.spyOn(configurationFacade, 'windowResize');
     const message = "<b>Failure</b>&nbsp Specified path doesn't contain configuration files. Please select another path.";
     component.showAlert(message, AlertType.WarningNextLine);
-    expect(spy).toHaveBeenCalledWith(expectedRequest, 350);
+    expect(windowResize).toHaveBeenCalledWith(350);
     expect(component.warningMessage).toBe(message);
   });
 
   it('should hide the alert message when hideAlert is called', () => {
-    const spy = jest.spyOn(service, 'OnWindowResize');
-    const expectedRequest = 'ChangeDimensions';
+    const windowResize = jest.spyOn(configurationFacade, 'windowResize');
     component.onDismissClick();
-    expect(spy).toHaveBeenCalledWith(expectedRequest, 282);
+    expect(windowResize).toHaveBeenCalledWith(282);
     expect(component.height).toBe(component.nonAlertHeight);
     expect(component.showOrNotShow).toBe(false);
     expect(component.warningMessage).toBe('');
@@ -84,5 +73,61 @@ describe('ConfigurationLocationComponent', () => {
     component.closeWindow();
     expect(mockMessageService.sendRequest).toHaveBeenCalledWith(expectedRequest);
     expect(component.visible).toBe(false);
+  });
+
+  it('should call changeFolderPath, update folderName and call closeWindow on onApplyClick', () => {
+    const changeFolderPathSpy = jest.spyOn(configurationFacade, 'changeFolderPath');
+    const closeWindowSpy = jest.spyOn(component, 'closeWindow');
+
+    component.onApplyClick();
+
+    expect(changeFolderPathSpy).toHaveBeenCalled();
+    expect(closeWindowSpy).toHaveBeenCalled();
+  });
+
+  it('should not found the XML file', () => {
+    const response = of({
+      folderPath: 'test',
+      statusCode: ConfigurationLocationReturnCodes.XmlFileNotFound
+    });
+    jest.spyOn(configurationFacade, 'folderSelection').mockReturnValue(response);
+    const alertSpy = jest.spyOn(component, 'showAlert');
+    component.onFileSelected();
+    expect(alertSpy).toHaveBeenCalledWith("<b>Failure</b>&nbsp Specified path doesn't contain configuration files. Please select another path.", AlertType.WarningNextLine);
+  });
+
+  it('should not found the directory', () => {
+    const response = of({
+      folderPath: 'test',
+      statusCode: ConfigurationLocationReturnCodes.DirectoryNotFound
+    });
+    jest.spyOn(configurationFacade, 'folderSelection').mockReturnValue(response);
+    const alertSpy = jest.spyOn(component, 'showAlert');
+    component.onFileSelected();
+    expect(alertSpy).toHaveBeenCalledWith("<b>Failure</b>&nbsp Directory does not exist.", AlertType.Warning);
+  });
+
+  it('should not have the permission in the directory', () => {
+    const response = of({
+      folderPath: 'test',
+      statusCode: ConfigurationLocationReturnCodes.DirrectoryNoPermission
+    });
+    jest.spyOn(configurationFacade, 'folderSelection').mockReturnValue(response);
+    const alertSpy = jest.spyOn(component, 'showAlert');
+    component.onFileSelected();
+    expect(alertSpy).toHaveBeenCalledWith("<b>Failure</b>&nbsp Directory requires administrative privileges", AlertType.Warning);
+  });
+
+  it('should set the new folder path', () => {
+    const response = of({
+      folderPath: 'test',
+      statusCode: ConfigurationLocationReturnCodes.Success
+    });
+    jest.spyOn(configurationFacade, 'folderSelection').mockReturnValue(response);
+    const setFolderPath = jest.spyOn(configurationFacade, 'setFolderPath')
+    component.onFileSelected();
+    expect(setFolderPath).toHaveBeenCalled();
+    expect(component.isDisabledPath).toBe(false);
+    expect(component.isDisabledButton).toBe(false);
   });
 });

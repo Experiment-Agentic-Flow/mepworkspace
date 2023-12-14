@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
@@ -6,55 +6,61 @@ import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { 
-  ToolbeltEffects, 
-  toolBeltFeatureKey, 
+import {
+  ToolbeltEffects,
+  toolBeltFeatureKey,
   toolbeltReducer,
   ApplyPanelDataReducer,
-  ApplyPanelDataEffects, 
+  ApplyPanelDataEffects,
   ApplyPanelDataKey,
-  ApplyIdKey, 
+  ApplyIdKey,
   ApplyIdReducer,
   ApplyIdEffects,
-  ImportScheduleKey, 
+  ImportScheduleKey,
   ImportScheduleReducer,
-  ImportScheduleEffects
+  ImportScheduleEffects,
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
-import {AuthGuard} from './auth-guard';
+import { AuthGuard } from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
+import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
-      DxTemplateModule,
-      BrowserModule, 
-      RouterModule.forRoot(appRoutes), 
-      DxTemplateModule,
-      HttpClientModule,
-      StoreModule.forRoot( {},
-        { runtimeChecks:{
+    DxTemplateModule,
+    BrowserModule,
+    RouterModule.forRoot(appRoutes),
+    DxTemplateModule,
+    HttpClientModule,
+    StoreModule.forRoot({},
+      {
+        runtimeChecks: {
           strictActionImmutability: false,
           strictStateImmutability: false,
           strictStateSerializability: false,
-}}),
-      EffectsModule.forRoot([]),
-      StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
-      StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
-      StoreModule.forFeature(ApplyIdKey, ApplyIdReducer),
-      StoreModule.forFeature(ImportScheduleKey, ImportScheduleReducer),
+        }
+      }),
+    EffectsModule.forRoot([]),
+    StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
+    StoreModule.forFeature(ApplyPanelDataKey, ApplyPanelDataReducer),
+    StoreModule.forFeature(ApplyIdKey, ApplyIdReducer),
+    StoreModule.forFeature(ImportScheduleKey, ImportScheduleReducer),
+    StoreModule.forFeature(ConfigurationLocationKey, ConfigurationLocationReducer),
 
-      EffectsModule.forFeature([
-        ToolbeltEffects, 
-        ApplyPanelDataEffects, 
-        ApplyIdEffects,
-        ImportScheduleEffects]),
-      StoreDevtoolsModule.instrument({ maxAge: 25 }),
-      ],
+    EffectsModule.forFeature([
+      ToolbeltEffects,
+      ApplyPanelDataEffects,
+      ApplyIdEffects,
+      ImportScheduleEffects,
+      ConfigurationLocationEffects]),
+    StoreDevtoolsModule.instrument({ maxAge: 25 }),
+  ],
 
   providers: [
     AuthGuard,
@@ -69,4 +75,4 @@ import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchS
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }

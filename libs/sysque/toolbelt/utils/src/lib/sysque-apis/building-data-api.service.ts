@@ -14,19 +14,14 @@ import { selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/
 export class BuildingDataApiService extends BaseApiService {
   apiDomain = '';
   version = 'v1';
- // curateSearchLastIndex: number = 0;
-  curateSearchLastIndexMap: Map<number, number> =  new Map()
-  lastCurateSearchQuery!: CurateSearchVm ;
+  curateSearchLastIndexMap: Map<number, number> = new Map()
+  lastCurateSearchQuery!: CurateSearchVm;
 
   constructor(store: Store = inject(Store)) {
     super();
     store.select(selectLastCurateSearchQuery).subscribe((data) => {
       this.lastCurateSearchQuery = data as CurateSearchVm;
     });
-
-    // store.select(selectCurateSearchLastIndex).subscribe((data) => {
-    //    // this.curateSearchLastIndex = data;
-    //   });
 
     /***
      * !important:
@@ -41,29 +36,29 @@ export class BuildingDataApiService extends BaseApiService {
   }
 
 
-  public async GetFittingDataByQuery(fittingDataQuery: QueryParams,queryIndex:number, resetIndex:boolean, isFirstIteration:boolean): Promise<DocumentResult[]> {
+  public async GetFittingDataByQuery(fittingDataQuery: QueryParams, queryIndex: number, resetIndex: boolean, isFirstIteration: boolean): Promise<DocumentResult[]> {
     const key = queryIndex;
-    if(isFirstIteration){
+    if (isFirstIteration) {
       this.curateSearchLastIndexMap.set(key, 0);
     }
     console.log(`resetIndex: ${resetIndex}`);
     var documents: DocumentResult[] = [];
-    fittingDataQuery.StartRecordIndex = this.curateSearchLastIndexMap.get(key)??0; // resetIndex?0:this.curateSearchLastIndex;
+    fittingDataQuery.StartRecordIndex = this.curateSearchLastIndexMap.get(key) ?? 0;
     fittingDataQuery.RecordCount = 1000;
 
     const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.PostFittingDataByQueryUrl()}`;
     const body = JSON.stringify(fittingDataQuery);
     let result = await this.post<any, any>(url, body);
     var index = this.curateSearchLastIndexMap.get(key);
-    index = index !==undefined? index+1000:0;
+    index = index !== undefined ? index + 1000 : 0;
 
-    if(result.data.documents.length>0){
+    if (result.data.documents.length > 0) {
       this.curateSearchLastIndexMap.set(key, index)
     }
-      
+
     (result.data.documents as []).forEach((doc) => {
       documents.push(doc);
-    });      
+    });
     return documents;
   }
 }

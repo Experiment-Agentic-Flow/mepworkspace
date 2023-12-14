@@ -8,8 +8,8 @@ import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule 
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { ApplyPanelDataState } from '../../../+state/panel-data-reducer';
-import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data-actions';
+import { ApplyPanelDataState } from '../../../+state/panel-data/panel-data-reducer';
+import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data/panel-data-actions';
 
 const initialState: ApplyPanelDataState = {
   projectList: [],

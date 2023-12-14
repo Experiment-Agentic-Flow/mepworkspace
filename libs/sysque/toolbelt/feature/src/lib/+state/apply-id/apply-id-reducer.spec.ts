@@ -1,6 +1,6 @@
 import { ApplyIdReducer, initialApplyIdState, ApplyIdState } from './apply-id-reducer';
 import { ValidateSelectionSuccess, ApplyIdClickSuccess } from './apply-id-actions';
-import { ApplyConduitIdReturnCodes } from '../models/apply-id-return-codes';
+import { ApplyConduitIdReturnCodes } from '../../models/apply-id-return-codes';
 
 describe('ApplyIdReducer', () => {
   it('should return the default state', () => {

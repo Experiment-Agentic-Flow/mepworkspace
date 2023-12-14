@@ -31,14 +31,11 @@ import {
   sendPopupRoutingActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
-  GetFolderPath,
-  GetFolderPathSuccess,
   UpdateSystemInfo,
   InitializeRootPath,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
-import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -114,8 +111,6 @@ describe('ToolbeltEffects', () => {
       },
     ])
   );
-
-  dataInitializerService.GetFolderPath = jest.fn(() => of(['test', ConfigurationLocationReturnCodes.Success]));
 
   dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() =>
     of([
@@ -227,15 +222,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'UpdateSystemInfo');
     effects.UpdateSystemInfo$.subscribe((result) => {
       expect(result).toEqual(InitializeSystemInfoSuccess({ systemInfo: result.systemInfo }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should get the folder path', () => {
-    actions$ = of(GetFolderPath);
-    const spy = jest.spyOn(dataInitializerService, 'GetFolderPath');
-    effects.GetFolderPath$.subscribe((result) => {
-      expect(result).toEqual(GetFolderPathSuccess({ folderPath: result.folderPath, statusCode: result.statusCode }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
