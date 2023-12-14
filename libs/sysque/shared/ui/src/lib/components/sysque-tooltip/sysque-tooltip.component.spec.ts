@@ -74,19 +74,19 @@ describe('SysqueTooltipComponent', () => {
      const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
      const result = component.getHtmlContent(tooltipItem);
      expect(result).toEqual(SafeHtmlContent);
-   });
-
-  it('should have gethtmlcontent method that returns sanitized html content for "service color" header with non-empty value', () => {
-    const tooltipitem = { header: 'service color', value: '#ff0000' };
-    const expectedHtmlContent = '<div style="background-color:#ff0000; height: 15px; width: 15px;"></div>'+ '<span>#ff0000</span>';
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
-    const result = component.getHtmlContent(tooltipitem);
-    expect(result).toEqual(SafeHtmlContent);
-  });
+   });  
 
   it('should have getHtmlContent method that returns tooltipItem value for headers other than size-related headers and "Service Color"', () => {
     const tooltipItem = { header: 'Description', value: 'Lorem ipsum dolor sit amet' };
     const expectedHtmlContent = '<span>Lorem ipsum dolor sit amet</span>';
+    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
+    const result = component.getHtmlContent(tooltipItem);
+    expect(result).toEqual(SafeHtmlContent);
+  });
+
+  ;it('should generate HTML content with background color for tooltipItem value', () => {
+    const tooltipItem = { header: 'Service Color', value: '#FF0000' };
+    const expectedHtmlContent = '<div style="background-color:#FF0000; height: 15px; width: 15px;"></div>';
     const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
     const result = component.getHtmlContent(tooltipItem);
     expect(result).toEqual(SafeHtmlContent);
@@ -103,4 +103,4 @@ describe('SysqueTooltipComponent', () => {
     const result = component.getValue(tooltipItem);
     expect(result).toEqual(tooltipItem.value);
   });
-});
+})

@@ -39,7 +39,7 @@ export class SysqueTooltipComponent {
             return this.sanitizer.bypassSecurityTrustHtml(newSize);
         }
         else if (this.hasColor(tooltipItem)) {
-            var content = '<div style="background-color:' + tooltipItem.value + '; height: 15px; width: 15px;">';
+            var content = '<div style="background-color:' + tooltipItem.value + '; height: 15px; width: 15px;"></div>';
             return this.sanitizer.bypassSecurityTrustHtml(content);
         }
         else return this.sanitizer.bypassSecurityTrustHtml('<span>'+tooltipItem.value+'</span>');
