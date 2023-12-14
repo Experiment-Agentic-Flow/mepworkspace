@@ -24,6 +24,7 @@ import { TestBed } from '@angular/core/testing';
 import { ManageContractorsEffects } from './manage-contractors.effects';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { DistributorFilesService } from '../services/distributor-files.service';
 
 describe('ManageContractorsEffects', () => {
 
@@ -164,6 +165,10 @@ describe('ManageContractorsEffects', () => {
       getBranches: () => EMPTY
     });
 
+    const distributorFilesServiceStub = MockService(DistributorFilesService, {
+      getPriceColumns: () => EMPTY
+    });
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
@@ -171,6 +176,7 @@ describe('ManageContractorsEffects', () => {
         { provide: RelationshipManagerService, useFactory: () => relatinhipManagerServiceStub },
         { provide: DistributorService, useFactory: () => distributorServiceStub },
         { provide: ContractorService, useFactory: () => contractorServiceStub },
+        { provide: DistributorFilesService, useFactory: () => distributorFilesServiceStub },
 
         provideMockActions(() => actions$)
       ]
@@ -363,13 +369,13 @@ describe('ManageContractorsEffects', () => {
   describe('getPriceColumns$', () => {
     it('should return price columns with success, when status 200 ', () => {
       const request = { pageNumber: 1, pageSize: 100 };
-      const distributorService = TestBed.inject(DistributorService);
+      const distributorFilesService = TestBed.inject(DistributorFilesService);
       const response = {
         status: 200,
         body: mockPriceColumns
       } as HttpResponse<Paginated<string>>;
 
-      spyOn(distributorService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+      spyOn(distributorFilesService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
@@ -386,7 +392,7 @@ describe('ManageContractorsEffects', () => {
 
     it('should return empty price columns with success, when status 204 ', () => {
       const request = { pageNumber: 1, pageSize: 100 };
-      const distributorService = TestBed.inject(DistributorService);
+      const distributorFilesService = TestBed.inject(DistributorFilesService);
       const response = {
         status: 204,
         statusText: 'No Content',
@@ -395,7 +401,7 @@ describe('ManageContractorsEffects', () => {
         body: mockPriceColumns
       } as HttpResponse<Paginated<string>>;
 
-      spyOn(distributorService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+      spyOn(distributorFilesService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
@@ -412,8 +418,8 @@ describe('ManageContractorsEffects', () => {
 
     it('should get price columns, but fails', () => {
       const request = { pageNumber: 1, pageSize: 100 };
-      const distributorService = TestBed.inject(DistributorService);
-      spyOn(distributorService, 'getPriceColumns').and.returnValue(throwError('error'));
+      const distributorFilesService = TestBed.inject(DistributorFilesService);
+      spyOn(distributorFilesService, 'getPriceColumns').and.returnValue(throwError('error'));
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getPriceColumns$.subscribe((result) => emits.push(result));

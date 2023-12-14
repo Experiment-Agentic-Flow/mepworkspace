@@ -154,7 +154,7 @@ describe('ManageContractors Selectors', () => {
     } as BatchResponse<ContactResponseItem>;
 
     mockPriceColumns = {
-      items: ['100', '200', '300'],
+      items: ['100', '200'],
       itemCount: 1,
       totalPages: 1,
       totalItems: 1,

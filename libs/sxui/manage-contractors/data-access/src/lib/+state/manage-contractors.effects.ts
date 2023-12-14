@@ -13,6 +13,7 @@ import {
 import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
+import { DistributorFilesService } from '../services/distributor-files.service';
 
 const mockPriceColumns = {
   items: ['100', '200'],
@@ -80,7 +81,7 @@ export class ManageContractorsEffects {
     this.actions$.pipe(
       ofType(ManageContractorsActions.loadPriceColumns),
       mergeMap((action) =>
-        this.distributorService.getPriceColumns(action.pageNumber, action.pageSize).pipe(
+        this.distributorFilesService.getPriceColumns(action.pageNumber, action.pageSize).pipe(
           map((response) => {
             if (response.status === 204) {
               ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
@@ -119,6 +120,7 @@ export class ManageContractorsEffects {
 
   constructor(private actions$: Actions, private relationshipMangerService: RelationshipManagerService,
               private distributorService: DistributorService,
+              private distributorFilesService: DistributorFilesService,
               private contractorService: ContractorService) {
   }
 }

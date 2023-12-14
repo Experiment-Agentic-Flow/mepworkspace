@@ -33,7 +33,7 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly logRocketKey: string;
   readonly distributorURI: string;
-  readonly distributorFilesServiceURI: string;
+  readonly distributorFilesURI: string;
   readonly contractorURI: string;
   readonly procurementOrderURI: string;
   readonly contractorIntegrationURI: string;
@@ -92,7 +92,7 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   production = null;
   distributorURI = null;
-  distributorFilesServiceURI = null;
+  distributorFilesURI = null;
   contractorURI = null;
   redirectUrl = null;
   regionLocales = null;
