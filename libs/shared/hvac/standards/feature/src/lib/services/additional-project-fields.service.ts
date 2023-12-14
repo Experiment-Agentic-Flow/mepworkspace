@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProcurementProject } from '@hcworkspace/spdui/projects/model';
+import { ProcurementProject } from '@hcworkspace/shared/hvac/standards/model'
 
 @Injectable({
   providedIn: 'root',

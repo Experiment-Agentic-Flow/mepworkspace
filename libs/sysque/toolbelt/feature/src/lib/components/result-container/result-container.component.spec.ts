@@ -69,14 +69,13 @@ describe('ResultContainerComponent', () => {
   it('should hide MoreCurateSearchResult', () => {
     jest.spyOn(store, 'select').mockReturnValue(of(true));
     component.ngOnInit();
-    expect(component.hideGetMoreCurateSearchResult).toBeTruthy();
+    expect(component.resultInformation).toBeTruthy();
   });
 
 
 
 it('should close the subs', () => {
   component.ngOnDestroy();
-  expect(component.hideGetMoreCurateSearchResultSub$.closed).toBeTruthy();
   expect(component.resultInformationSub$.closed).toBeTruthy();
 });
 });

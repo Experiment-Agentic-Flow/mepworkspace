@@ -13,24 +13,20 @@ import { ResultInformation } from '../../models/result-information';
 })
 export class ResultContainerComponent implements OnInit, OnDestroy {
   resultInformation$ : Observable<ResultInformation[]>;
-  resultInformation : ResultInformation[];
+  resultInformation : ResultInformation[] = [];
   resultInformationSub$ : Subscription;
   lastCurateSearchQuery: CurateSearchVm;
-  hideGetMoreCurateSearchResult$:Observable<boolean>;
-  hideGetMoreCurateSearchResultSub$:Subscription;
-  hideGetMoreCurateSearchResult:boolean;
-  documentsCount:number =0;
-  constructor(private store:Store){
-      }
+
+  constructor(private store:Store){}
+
   ngOnInit(): void {
     this.resultInformation$ = this.store.select(selectCurateSearchResult);
-    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>this.resultInformation = data);
-    this.resultInformation$.subscribe((data)=>this.documentsCount = data.length);
+    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>{
+      this.resultInformation = data??[];
+    });
     this.store.select(selectLastCurateSearchQuery).subscribe((data) =>this.lastCurateSearchQuery = data);
-    this.hideGetMoreCurateSearchResultSub$ =this.store.select(selectHideGetMoreCurateSearchResult).subscribe((data) => {this.hideGetMoreCurateSearchResult = data})
   }
   ngOnDestroy(): void {
-    this.hideGetMoreCurateSearchResultSub$.unsubscribe();
     this.resultInformationSub$.unsubscribe();
   }
 
@@ -38,4 +34,9 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     this.store.dispatch(searchForCurateSearchAction({ query: this.lastCurateSearchQuery, resetIndex:false }));
     this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
   }
+
+  itemClick(e:any){
+    console.log(e.itemData.text);
+  }
+
 }

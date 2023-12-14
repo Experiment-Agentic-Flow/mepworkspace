@@ -1,19 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgZone } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
   let fixture: ComponentFixture<SelectSystemComponent>;
   let store: Store;
+  const localStorageService = <LocalStorageService>{};
+  localStorageService.getStorage = jest.fn().mockReturnValue({ selectedSystem: 'test' });
+  localStorageService.updateStorage = jest.fn();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectSystemComponent],
       imports: [StoreModule.forRoot({})],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [       
+         { provide: LocalStorageService, useValue: localStorageService},
+      ]
 
     }).compileComponents();
 
@@ -29,6 +36,7 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should create', () => {
+    const ngZone = TestBed.inject(NgZone);
     expect(component).toBeTruthy();
   });
 

@@ -85,6 +85,22 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[47].TotalLaborInFooter, summaryDataList[47].TotalPriceInFooter, false);
     }
 
+    [Then(@"the summary grid grouping is displayed with Item Type")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithItemType()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[50], summaryDataList[51], summaryDataList[52] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithItemTypeGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[50].TotalLaborInFooter, summaryDataList[50].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Item Type for Graphical")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithItemTypeForGraphical()
+    {
+      var _countBasedAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[53], summaryDataList[54], summaryDataList[55] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithItemTypeGrouping(_countBasedAssemblyItem);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[53].TotalLaborInFooter, summaryDataList[53].TotalPriceInFooter, false);
+    }
+
     [When(@"the estimator clear the applied group by Drawing")]
     public void WhenTheEstimatorClearTheAppliedGroupByDrawing()
     {
@@ -144,6 +160,19 @@ namespace hcui_e2e.Steps.SummarySteps
     public void WhenTheEstimatorClearTheAppliedGroupByManufacturer()
     {
       WhenTheEstimatorGroupByManufacturer();
+      _summaryHelper.clearAppliedGroup();
+    }
+
+    [When(@"the estimator group by Item Type")]
+    public void WhenTheEstimatorGroupByItemType()
+    {
+      _summaryHelper.groupItemsBy("Item Type");
+    }
+
+    [When(@"the estimator clear the appiled group by Item Type")]
+    public void WhenTheEstimatorClearTheAppiledGroupByItemType()
+    {
+      WhenTheEstimatorGroupByItemType();
       _summaryHelper.clearAppliedGroup();
     }
   }

@@ -4,18 +4,16 @@ import { BuildingDataApiService } from '../sysque-apis/building-data-api.service
 import { CurateSearchVm, QueryParams } from '../../../..//feature/src/lib/models/curate-search-vm';
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
 import { Store } from '@ngrx/store';
-import { hideShowMoreBtnAction } from '../../../../feature/src/lib/+state/toolbelt.actions';
 import { ResultInformation } from '../../../../feature/src/lib/models/result-information';
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class CurateSearchService {
   constructor(
     private backendService: BackendService,
-    private buildDataApiService: BuildingDataApiService,
-    private store: Store
+    private buildDataApiService: BuildingDataApiService
   ) {}
 
   getCurateSearchOption(): Observable<any> {
@@ -48,6 +46,7 @@ export class CurateSearchService {
     fittingDataQuery: CurateSearchVm,
     resetIndex: boolean
   ): Promise<ResultInformation[]> {
+    let count = 100;
     const resultInformation: ResultInformation[] = [];
     var page = 0;
 
@@ -56,7 +55,7 @@ export class CurateSearchService {
       fittingDataQuery.productDisciplineID?.forEach((productDisciplineID) => {
         const query = new QueryParams();
         query.SearchWords = fittingDataQuery.searchWords;
-        query.RecordCount = 1000;
+        query.RecordCount = count;
         query.ComponentGroupID = fittingDataQuery.componentGroupID;
         query.FittingTypeID = productDisciplineID;
         query.InstallTypeID = fittingDataQuery.installTypeID;
@@ -68,7 +67,7 @@ export class CurateSearchService {
     } else {
       const query = new QueryParams();
       query.SearchWords = fittingDataQuery.searchWords;
-      query.RecordCount = 1000;
+      query.RecordCount = count;
       query.ComponentGroupID = fittingDataQuery.componentGroupID;
       query.InstallTypeID = fittingDataQuery.installTypeID;
       query.ManufacturerID = fittingDataQuery.manufacturerID;
@@ -78,23 +77,22 @@ export class CurateSearchService {
     }
 
     queries.forEach(async (query, queryIndex) => {
-      const id = queryIndex;
       while (true) {
         var isFirstIteration = page <= 0;
         resetIndex = page <= 0 ? resetIndex : false;
         const result = await this.buildDataApiService.GetFittingDataByQuery(query, queryIndex, resetIndex, isFirstIteration);
-
         for (const doc of result) {
+          doc.base64Image= "test"
           if (doc.base64Image !== null && doc.base64Image !== undefined) {
-            const resultInfo = this.getResultInformation(doc);
+            const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
               resultInformation.push(resultInfo);
             }
           }
         }
 
-        fittingDataQuery.startRecordIndex = 1000 * page;
-        if (resultInformation.length > 0 || result.length < 1000) {
+        fittingDataQuery.startRecordIndex = count * page;
+        if (resultInformation.length > 0 || result.length < count) {
           page = 0;
           break;
         }
@@ -102,13 +100,10 @@ export class CurateSearchService {
         page++;
       }
     });
-
-    this.store.dispatch(hideShowMoreBtnAction({ mode: resultInformation.length < 1000 }));
-
     return resultInformation;
   }
 
-  getResultInformation(fittingData: DocumentResult): ResultInformation | null {
+  async getResultInformation(fittingData: DocumentResult): Promise<ResultInformation | null> {
     const discipline: Discipline = this.getDiscipline(
       fittingData.installType,
       fittingData.componentGroup,
@@ -120,15 +115,34 @@ export class CurateSearchService {
     if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
-      resultInfo.Path = 'data:image/png;base64,' + fittingData.base64Image;
+      resultInfo.Path = "assets/img/ItemImage.png";
       resultInfo.Discipline = discipline;
       resultInfo.FittingId = fittingData.fittingEntryID;
       resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
+      const sizes= await this.buildDataApiService.getSizeData(fittingData.fittingEntryID)
+      resultInfo.sizes = this.getDataSource(sizes);
+      console.log(resultInfo);
       return resultInfo;
     } else {
       return null;
     }
   }
+
+  getDataSource(sizes: string[]){
+  const items: any[] = [];
+   sizes.forEach(i=>{
+    items.push({"text":i});
+    });
+    const dataSource = [{
+        text: 'Add to System',
+         },
+    { 
+    text: 'Sizes', 
+    items: items
+    }  
+    ];    
+    return dataSource;
+   }
 
   getDiscipline(installType: string, componentGroup: string, productDisciplineId: number): Discipline {
     if (installType === 'Hanger' || componentGroup === 'Hangers') {
@@ -149,5 +163,17 @@ export class CurateSearchService {
     ]);
 
     return disciplineMap.get(productDisciplineId) || Discipline.None;
+  }
+
+
+  getFittingSizes(documents: ResultInformation[]): Promise<ResultInformation[]> {
+    documents.forEach(async (doc) => {
+      this.buildDataApiService.getSizeData(doc.FittingId).then((data) => {
+        doc.sizes = data;
+
+      })
+    });
+    return Promise.all(documents);
+
   }
 }

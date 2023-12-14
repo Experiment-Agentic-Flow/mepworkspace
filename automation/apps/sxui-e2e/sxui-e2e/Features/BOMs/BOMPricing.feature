@@ -37,7 +37,7 @@ Scenario: Pick Suppliers With Alternates
 Given the <user> has logged in
 When BOM pricing is initiated
 And Alternates is selected
-Then the Initial Pricing Results page is valid
+Then the Initial Pricing Results With Alternates page is valid
 
 Examples:
       | user           |
@@ -48,7 +48,7 @@ Scenario: Pick Suppliers WithOut Alternates
 Given the <user> has logged in
 When BOM pricing is initiated
 And Alternates is not selected
-Then the Initial Pricing Results page is valid
+Then the Initial Pricing Results WithOut Alternates page is valid
 
 Examples:
       | user           |

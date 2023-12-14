@@ -42,7 +42,8 @@
     "drawingsSelected": "{{ count }} dessins sélectionnés",
     "noErrors": "Aucune erreur",
     "error": "1 erreur",
-    "errors": "{{ count }} erreurs"
+    "errors": "{{ count }} erreurs",
+    "progressIndicator": "Détection des noms de dessin - {{ count }}%"
   },
   "selectSnapshot": {
     "toast": {

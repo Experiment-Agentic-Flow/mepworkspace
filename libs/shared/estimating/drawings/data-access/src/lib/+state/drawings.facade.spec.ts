@@ -1,7 +1,8 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConnectFileOrFolderItem,
+  DocumentToConvert,
   Drawing,
   DrawingOverlay,
   DrawingsSelectionOptions,
@@ -60,8 +61,10 @@ describe('DrawingsFacade', () => {
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
-    stateService = MockService(StateService);
-    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService = MockService(StateService, {
+      selectedEstimateId$: of('estimate-id-1'),
+      enableAutomateTakeoff$: of(true),
+    });
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
@@ -291,12 +294,13 @@ describe('DrawingsFacade', () => {
 
       await subject.uploadDrawings([], 'estimate-id');
 
-      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
-        'file-name',
-        'estimate-id',
-        'drawing-id',
-        'connect-file-id'
-      );
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        runAutoDetection: true,
+        scaleId: NOT_SET_SCALE_ID,
+      });
     });
   });
 
@@ -329,11 +333,16 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.saveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id');
+      const documentToConvert: DocumentToConvert = {
+        estimateId: 'estimate-id',
+        documentId: 'drawing-id',
+        connectFileId: 'connect-file-id',
+        runAutoDetection: true,
+        scaleId: 'scale-id',
+      };
+      subject.saveDocumentToConvert('file-name', documentToConvert);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id')
-      );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveDocumentToConvert('file-name', documentToConvert));
     });
   });
 
