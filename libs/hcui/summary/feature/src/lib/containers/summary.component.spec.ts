@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
@@ -70,6 +70,32 @@ describe('SummaryComponent', () => {
     const summaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent));
     expect(summaryGrid).toBeTruthy();
   });
+
+  describe('onGridEmptyStatusCheck', () => {
+    it('should set disableUpdatePrices$ to true if event is true', () => { 
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      component.disableUpdatePrices$.next(false);
+      fixture.detectChanges();
+  
+      component.onGridEmptyStatusCheck(true);
+  
+      expect(component.disableUpdatePrices$.value).toEqual(true);
+    });
+
+    it('should set disableUpdatePrices$ to false if event is false', () => { 
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      component.disableUpdatePrices$.next(true);
+      fixture.detectChanges();
+  
+      component.onGridEmptyStatusCheck(false);
+  
+      expect(component.disableUpdatePrices$.value).toEqual(false);
+    });
+  });
+
+
 
   it('should set toolbar items', () => {
     const fixture = TestBed.createComponent(SummaryComponent);
@@ -223,16 +249,17 @@ describe('SummaryComponent', () => {
 
   describe('Quote Changes Deactivate Guard', () => {
     describe('canDeactivate', () => {
-      it('should return true if cannotDeactivate flag is false', fakeAsync(() => {
+      it('should return true if cannotDeactivate flag is false', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
+        
         component.onQuoteContactFormChanged(false);
         fixture.detectChanges();
 
         const result = component.canDeactivate();
 
         expect(result).toEqual(true);
-      }));
+      });
 
       it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
         const fixture = TestBed.createComponent(SummaryComponent);
@@ -248,12 +275,15 @@ describe('SummaryComponent', () => {
 
         const result$ = component.canDeactivate() as Observable<boolean>;
         tick(1000);
+        
 
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();
           expect(result).toBeTruthy();
         });
+
+        flush();
       }));
 
       it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
@@ -269,12 +299,15 @@ describe('SummaryComponent', () => {
 
         const result$ = component.canDeactivate() as Observable<boolean>;
         tick(1000);
+        
 
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();
           expect(result).toBeFalsy();
         });
+
+        flush();
       }));
     });
   });
