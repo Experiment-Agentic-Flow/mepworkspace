@@ -122,3 +122,43 @@ Scenario: Remove a Favorite Item Library Item
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Full screen Takeoff an assembly by adding a favorite Trade service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a length based Trade service item to favorite
+  When the estimator takeoff after adding a length based Favorites item to a Length only assembly
+  Then the Audit trail is displayed with the custom length only Assembly
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Full screen Takeoff an assembly by adding a favorite Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a length based Item Library item to favorite
+  When the estimator takeoff after adding a length based Favorites item to a Length only assembly
+  Then the custom length only Assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical Takeoff an assembly by adding a favorite Trade service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a count based Trade service item to favorite
+  When the estimator takeoff after adding a count based Favorites item to a Length only assembly
+  Then the Audit trail is displayed with the custom length and count assembly
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical Takeoff an assembly by adding a favorite Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a count based Item Library item to favorite
+  When the estimator takeoff after adding a count based Favorites item to a Length only assembly
+  Then the custom length and count assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

@@ -26,7 +26,7 @@ Scenario: Create a Custom Count only assembly by adding a Count based Favorites 
 	Given the estimator for <regionIndustry> has logged in
   When the estimator creates a length based item in an item list
   And the estimator adds the item to the favourites list from an item
-  And the estimator choose to take off a Custom Length only assembly and length based Favorites item
+  And the estimator takeoff after adding a length based Favorites item to a Length only assembly
 	Then the custom length only Assembly is displayed in the audit trail
 
   Examples:
