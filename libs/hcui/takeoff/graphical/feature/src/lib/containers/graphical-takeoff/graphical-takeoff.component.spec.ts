@@ -119,7 +119,7 @@ describe('GraphicalTakeoffComponent', () => {
       userId$: of('12343'),
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
-      isLinkedSuccessfully$: of(false),
+      linkSuccessResult$: of(),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
@@ -1969,7 +1969,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     [
       {
-        isLinkedSuccessfully: true,
+        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
         linkErrorInformation: undefined,
       },
       {
@@ -1981,8 +1981,8 @@ describe('GraphicalTakeoffComponent', () => {
         linkErrorInformation: { errorMessage: 'error' },
       },
     ].forEach((testCase) => {
-      it('should stop the spinner when isLinkedSuccessfully$ or linkErrorInformation$', () => {
-        stateService.isLinkedSuccessfully$ = of(testCase.isLinkedSuccessfully);
+      it('should stop the spinner when linkSuccessResult$ or linkErrorInformation$', () => {
+        stateService.linkSuccessResult$ = of(testCase.linkSuccessResult);
         stateService.linkErrorInformation$ = of(testCase.linkErrorInformation);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);

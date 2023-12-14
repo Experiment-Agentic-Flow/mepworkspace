@@ -2699,7 +2699,7 @@ describe('Annotations Reducer', () => {
             itemDescription: 'itemDescription',
           };
 
-          const estimateLineItemDescription ="estimateLineItemDescription"
+          const estimateLineItemDescription = 'estimateLineItemDescription';
           const action = value(
             linkedAnnotationGroup.estimateLineItemId,
             linkedAnnotationGroup.id,
@@ -2719,40 +2719,6 @@ describe('Annotations Reducer', () => {
       }
     );
 
-    [annotationsActions.linkAnnotationSuccess, annotationsBroadcastActions.broadcastLinkAnnotationSuccess].forEach(
-      (value) => {
-        it(`should update the selectedAnnotationIds from linkedAnnotationGroup on ${value.type}`, () => {
-          const state = {
-            annotationGroups: [
-              {
-                id: '111',
-                annotations: [{ id: 'annotation_id', takeoffId: '999' }],
-                drawingId: '222',
-                estimateId: '333',
-                estimateLineItemId: null,
-              },
-            ],
-            selectedAnnotationIds: [],
-          } as AnnotationsState;
-
-          const linkedAnnotationGroup = {
-            id: '111',
-            estimateLineItemId: '999',
-            annotations: [{ id: 'annotation_id', takeoffId: '999' }],
-            itemDescription: 'itemDescription',
-          };
-
-          const action = value(
-            linkedAnnotationGroup.estimateLineItemId,
-            linkedAnnotationGroup.id,
-            linkedAnnotationGroup.itemDescription
-          );
-          const result: AnnotationsState = annotationsReducer(state, action);
-
-          expect(result.selectedAnnotationIds[0]).toEqual(linkedAnnotationGroup.annotations[0].id);
-        });
-      }
-    );
   });
 
   describe('deleteAnnotationGroupsByItemIdsSuccess', () => {

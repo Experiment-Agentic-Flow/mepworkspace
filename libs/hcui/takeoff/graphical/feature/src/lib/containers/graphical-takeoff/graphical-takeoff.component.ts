@@ -285,10 +285,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
       });
 
-    combineLatest([this.stateService.isLinkedSuccessfully$, this.stateService.linkErrorInformation$])
+    combineLatest([this.stateService.linkSuccessResult$, this.stateService.linkErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([isLinkedSuccessfully, linkErrorInformation]) => isLinkedSuccessfully || linkErrorInformation != null)
+        filter(
+          ([linkSuccessResult, linkErrorInformation]) => linkSuccessResult?.success || linkErrorInformation != null
+        )
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
