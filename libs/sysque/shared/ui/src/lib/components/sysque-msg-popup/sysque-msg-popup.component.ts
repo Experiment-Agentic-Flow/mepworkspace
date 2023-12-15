@@ -1,28 +1,57 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 
 @Component({
     selector: 'sysque-msg-popup',
     templateUrl: './sysque-msg-popup.component.html',
     styleUrls: ['./sysque-msg-popup.component.scss'],
 })
-export class SysqueMsgPopupComponent {
+export class SysqueMsgPopupComponent implements OnInit {
     @Input() visible: boolean;
-    @Input() applicationTitle: string;
-    @Input() componentTitle: string;
+    @Input() applicationTitle: string="aaaaaa";
+    @Input() msgcontent: string="dddddd";
     @Input() dragEnabled: boolean;
     @Output() onHiding = new EventEmitter<void>();
+    // @Input() width: number =500;
+    // @Input() height: number = 200;
     showCloseButton = false;
-    constructor() {
-        this.applicationTitle = '';
-        this.componentTitle = '';
-
+    constructor(  private localStorageService: LocalStorageService) {
+       
+console.log(this.msgcontent);
+console.log(this.applicationTitle);
         this.dragEnabled = true;
 
-        this.visible = false;
+        this.visible = true;
     }
+    ngOnInit(): void {
+       this.applicationTitle  = this.localStorageService.getStorage('msgTitle');
+        console.log('msgTitle');
+        console.log( this.applicationTitle);
+       this.msgcontent  = this.localStorageService.getStorage('msgContent');
+        console.log('msgContent');
+        console.log(this.msgcontent );
+       // window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    }
+    public handleStorageEvent(event: StorageEvent): void {
+        console.log('event', event);
+    debugger;
+        if (event.key === 'msgTitle') {
+          if (event.newValue === '') {
+            return;
+          }
+          const response = JSON.parse(event.newValue);
+          console.log('msgTitle');
+        }
 
+        if (event.key === 'msgContent') {
+            if (event.newValue === '') {
+              return;
+            }
+            const msgresponse = JSON.parse(event.newValue);
+            console.log('msgContent');
+          }
+    }
     onClick(): void {
-        alert('clicked');
-        this.onHiding.emit();
+       this.visible = false;
     }
 }
