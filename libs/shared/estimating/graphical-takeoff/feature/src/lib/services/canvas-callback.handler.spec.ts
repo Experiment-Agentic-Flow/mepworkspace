@@ -229,13 +229,11 @@ describe('CanvasCallbackHandler', () => {
       it('should delete linked views', () => {
         const fakeEvent = {
           action: 'deleteLinkedViews',
-          data: {
-            objects: [
-              { annotationGroup: { id: '123' }, crudOperation: 'delete' },
-              { annotationGroup: { id: '456' }, crudOperation: 'delete' },
-            ],
-            options: { actionType: ActionType.linkedViewDelete },
-          },
+          data: [
+            { annotationGroup: { id: '123' }, crudOperation: 'delete' },
+            { annotationGroup: { id: '456' }, crudOperation: 'delete' },
+          ],
+          options: { actionType: ActionType.linkedViewDelete },
         };
 
         canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, 'activeDrawingId');

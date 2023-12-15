@@ -6,6 +6,7 @@ import { primaryDrawingQuery } from './split-primary-drawing.selector';
 import { Store } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
+import { Observable } from 'rxjs';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -13,18 +14,31 @@ export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
   providedIn: 'root',
 })
 export class SplitPrimaryDrawingFacade {
-  isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
-  selectedLineItemToBeLinked$ = this.actions$.pipe(
-    ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
-  );
-  linkLineItemAnnotationCompleted$ = this.actions$.pipe(
-    ofType(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted)
-  );
-  linkLineItemAnnotationFailed$ = this.actions$.pipe(
-    ofType(SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed)
-  );
+  linkLineItemAnnotationCompleted$: Observable<void>;
+  linkLineItemAnnotationFailed$: Observable<void>;
+  selectedLineItemToBeLinked$: Observable<{
+    payload: {
+      selectedLineItemId: string;
+      itemDescription: string;
+      takeoffTool: CanvasCommand;
+    };
+  }>;
 
-  constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {}
+  isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
+
+  constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
+    this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted)
+    );
+
+    this.linkLineItemAnnotationFailed$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed)
+    );
+
+    this.selectedLineItemToBeLinked$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
+    );
+  }
 
   splitPrimaryDrawing() {
     this.store.dispatch(SplitPrimaryDrawingActions.splitPrimaryDrawing());

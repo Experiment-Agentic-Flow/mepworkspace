@@ -1,11 +1,11 @@
-import { Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -64,9 +64,13 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  showDrawingSnackbarInSplitWindow(selectedLineItemId: string, itemDescription: string, takeoffTool: CanvasCommand) {
+  showDrawingSnackbarInPrimaryDrawingWindow(
+    selectedLineItemId: string,
+    itemDescription: string,
+    takeoffTool: CanvasCommand
+  ) {
     this.store.dispatch(
-      GraphicalTakeoffActions.showDrawingSnackbarInSplitWindow({ selectedLineItemId, itemDescription, takeoffTool })
+      GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({ selectedLineItemId, itemDescription, takeoffTool })
     );
   }
 

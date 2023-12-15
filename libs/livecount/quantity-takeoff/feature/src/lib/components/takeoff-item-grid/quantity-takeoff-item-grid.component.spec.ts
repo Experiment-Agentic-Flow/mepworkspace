@@ -99,8 +99,8 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffCommitted$: EMPTY,
   });
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -117,7 +117,7 @@ describe('TakeoffItemGridComponent', () => {
         provideMockActions(() => actions$),
       ],
     }).compileComponents();
-  }));
+  });
 
   // the "component" variable should be initialized on each test
   // it should not have the "component" variable from previous unit test

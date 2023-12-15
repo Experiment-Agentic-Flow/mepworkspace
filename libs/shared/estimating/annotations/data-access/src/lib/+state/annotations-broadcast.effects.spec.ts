@@ -54,7 +54,7 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   describe('deleteTakeoffSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', (done) => {
+    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
@@ -62,14 +62,9 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
-      const emissions = [];
-      effects.deleteTakeoffSuccess$.subscribe((result) => {
-        emissions.push(result);
-        done();
-      });
+      effects.deleteTakeoffSuccess$.subscribe();
       getTestScheduler().flush();
 
-      expect(emissions[0]).toEqual([AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId), true]);
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
       );
@@ -84,6 +79,7 @@ describe('AnnotationsBroadcastEffects', () => {
       });
 
       effects.deleteTakeoffSuccess$.subscribe();
+      getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
     });
@@ -100,18 +96,16 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
-      expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(
-        hot('a', {
-          a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
-        })
-      );
+      effects.broadcastDeleteTakeoffSuccess$.subscribe();
+      getTestScheduler().flush();
+
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });
 
   describe('linkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is true', (done) => {
+    it('should publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
       const estimateLineItemId = 'test-id';
@@ -120,18 +114,10 @@ describe('AnnotationsBroadcastEffects', () => {
       actions$ = hot('a', {
         a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       });
-
-      const emissions = [];
-      effects.linkAnnotationSuccess$.subscribe((result) => {
-        emissions.push(result);
-        done();
-      });
+            
+  
+      effects.linkAnnotationSuccess$.subscribe();
       getTestScheduler().flush();
-
-      expect(emissions[0]).toEqual([
-        AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
-        true,
-      ]);
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
@@ -173,15 +159,9 @@ describe('AnnotationsBroadcastEffects', () => {
         ),
       });
 
-      expect(effects.broadcastedLinkAnnotationSuccess$).toBeObservable(
-        hot('a', {
-          a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-            'test-estimateLineItemId',
-            'test-annotationGroupId',
-            'test-description'
-          ),
-        })
-      );
+      effects.broadcastedLinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });

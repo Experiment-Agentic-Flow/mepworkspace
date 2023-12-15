@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -24,7 +24,7 @@ export class AnnotationsBroadcastEffects {
         ofType(AnnotationActions.deleteTakeoffSuccess),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
-        tap(([action, _]) => {
+        map(([action, _]) => {
           this.broadcastService.publish(
             AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(action.deletedAnnotationGroupId)
           );
@@ -37,7 +37,7 @@ export class AnnotationsBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
-        tap(() => {
+        map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
           );
@@ -52,7 +52,7 @@ export class AnnotationsBroadcastEffects {
         ofType(AnnotationActions.linkAnnotationSuccess),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
-        tap(([action, _]) => {
+        map(([action, _]) => {
           const bcAction = AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
             action.estimateLineItemId,
             action.annotationGroupId,
@@ -68,7 +68,7 @@ export class AnnotationsBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(AnnotationBroadcastActions.broadcastLinkAnnotationSuccess),
-        tap(() => {
+        map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
           );

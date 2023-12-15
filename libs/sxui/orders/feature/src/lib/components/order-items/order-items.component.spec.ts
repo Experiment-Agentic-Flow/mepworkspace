@@ -97,6 +97,7 @@ describe('OrderItemsComponent', () => {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
+          catalog: "catalog-1",
           componentName: 'componentName-1',
           id: 'id-1',
           manufacturerName: 'manufacturer-1',
@@ -114,6 +115,7 @@ describe('OrderItemsComponent', () => {
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-2',
+          catalog: "catalog-1",
           componentId: 'component-id-2',
           componentName: 'compnentName-2',
           id: 'id-2',
@@ -140,6 +142,7 @@ describe('OrderItemsComponent', () => {
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
+          catalog: "catalog-1",
           componentId: 'component-id-1',
           componentName: 'componentName-1',
           id: 'id-1',
