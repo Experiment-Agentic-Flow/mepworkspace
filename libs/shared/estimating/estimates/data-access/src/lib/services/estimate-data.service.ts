@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, EstimateWithCustomerId, EstimateStatus } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimates.config';
 import { Guid } from 'guid-typescript';
 
@@ -82,5 +82,42 @@ export class EstimateDataService {
     };
 
     return this.httpClient.post<any>(`${this.env.copyJobOrchestratorURI}/copyjob/duplicate`, request);
+  }
+
+  loadCustomerEstimates(allUserProjects: string[]): Observable<EstimateInfo[]> {
+   const estimates = [
+      {
+        id: 'a',
+        name: 'estimate 1',
+        projectName: 'project 1',
+        projectId: '231231',
+        estimatorName: 'test 1',
+        dueDate: new Date(),
+        createdDate:  new Date(),
+        status:'Draft',
+      },
+      {
+        id: 'ab',
+        name: 'estimate 2',
+        projectName: 'project 2',
+        projectId: '231231',
+        estimatorName: 'test 2',
+        dueDate: new Date(),
+        createdDate:  new Date(),
+        status:'Draft',
+      },
+      {
+        id: 'abc',
+        name: 'estimate 3',
+        projectName: 'project 3',
+        projectId: '231231',
+        estimatorName: 'test 3',
+        dueDate: new Date(),
+        createdDate:  new Date(),
+        status:'Draft',
+      },
+    ];
+
+    return of(estimates as EstimateInfo[]);
   }
 }
