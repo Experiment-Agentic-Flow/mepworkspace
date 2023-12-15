@@ -18,7 +18,10 @@
     position: relative;
     font-size: 14px;
     line-height: 20px;
-}
+    width: 350px;
+    
+   
+    }
 .content {
     align-self: stretch;
     background-color: #fff;
@@ -28,6 +31,7 @@
     justify-content: flex-start;
     padding: 8px 24px 23px;
     gap: 12px;
+    word-wrap: break-word;
     
 }
 .divider {

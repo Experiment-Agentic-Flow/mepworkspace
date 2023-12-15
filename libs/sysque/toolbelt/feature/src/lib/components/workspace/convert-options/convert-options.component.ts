@@ -10,6 +10,7 @@ import { PlaceCouplingReceiveController } from '../../../receive-controllers/pla
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemState } from '../../../models/system-state';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hcworkspace-convert-options',
@@ -37,7 +38,8 @@ export class ConvertOptionsComponent implements OnInit {
   convertSystemInfo: ConvertSystemInfo;
   systemState: SystemState = new SystemState();
   alertVisible: boolean = false;
-  componentAlertTitle: string = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+  componentAlertTitle: string = 'FabConduit Type Required.';
+  msgcontent: string = '';
 
   itemList: any[] = [
     'Service Type Name and Color',
@@ -48,10 +50,12 @@ export class ConvertOptionsComponent implements OnInit {
   constructor(
     public messageHandler: DotNetRequestMessageService,
     private localStorageService: LocalStorageService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    private router: Router
+    
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
-    this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController());
+    this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
   ngOnInit(): void {
     this.getButtonContent();
@@ -77,40 +81,52 @@ export class ConvertOptionsComponent implements OnInit {
       }
       const response = JSON.parse(event.newValue);
       console.log(this.alertVisible);
-      alert('response');
+
       if (response == PlaceCouplingReturnCodes.Success) {
-        this.alertVisible = true;
-        this.componentAlertTitle = ' Conduit ID successfully applied.';
-        alert('response1');
+        //this.alertVisible = true;
+        this.msgcontent = 'Conduit ID successfully applied.';
+        console.log(this.msgcontent+'1');
+     
+        
       } else if (response == PlaceCouplingReturnCodes.NoFittingSupport) {
-        this.alertVisible = true;
-        this.componentAlertTitle = 'Some Fittings do not support Convert System functionality.';
-        alert('response2');
+        //this.alertVisible = true;
+        this.msgcontent = 'Some Fittings do not support Convert System functionality.';
+        console.log(this.msgcontent+'1');
+        
       } else if (response == PlaceCouplingReturnCodes.NoSelection) {
-        this.alertVisible = true;
-        this.componentAlertTitle = 'Please Select at least one FabConduit.';
-        alert('response3');
+        //this.alertVisible = false;
+        this.msgcontent = 'Please Select at least one FabConduit.';
+        console.log(this.msgcontent+'3');
+        this.localStorageService.updateStorage("msgTitle", this.componentAlertTitle);
+        this.localStorageService.updateStorage("msgContent", this.msgcontent);
+        
       }
     }
+    this.router.navigate(['/sysque-msg-popup']);
     console.log('savedata22');
   }
 
   closeWindow() {
-    debugger;
+   
     this.visible = false;
     const response = this.messageHandler.sendRequest('CloseBtnClick');
     this.close.emit();
   }
   savedata(event) {
+    
+ 
     this.convertSystemInfo = new ConvertSystemInfo();
-    this.visible = false;
+    debugger;
     this.convertSystemInfo.SystemName = this.systemName;
     this.convertSystemInfo.IsIgnoreChecked = this.isIgnore;
     this.convertSystemInfo.IsRetainChecked = this.isRetain;
     this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
-    this.alertVisible = false;
-
+    
+ //this.closeWindow();
     console.log('savedata');
+    this.alertVisible = true;
+    this.router.navigate(['/sysque-msg-popup']);
+    console.log(this.router.url);
   }
   showAlert(message: string, alertType: string) {
     this.warningMessage =
