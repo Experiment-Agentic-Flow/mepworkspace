@@ -5,6 +5,11 @@
   height: 415px;
   padding: 12px 5px 7px 0px;
   .form-group {
+    ::ng-deep .dx-selectbox {
+      .dx-selectbox-container {
+        height: 30px !important;
+      }
+    }
 
     ::ng-deep .dx-state-hover {
       border: 1px solid $col_gray_neutral_light !important;
