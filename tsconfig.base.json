@@ -308,6 +308,7 @@
       ],
       "@hcworkspace/shared/estimating/annotations/feature": ["libs/shared/estimating/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/annotations/model": ["libs/shared/estimating/annotations/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotations/tokens": ["libs/shared/estimating/annotations/tokens"],
       "@hcworkspace/shared/estimating/annotations/util": ["libs/shared/estimating/annotations/util/src/index.ts"],
       "@hcworkspace/shared/estimating/attachments/feature": ["libs/shared/estimating/attachments/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/auto-rename/data-access": [
