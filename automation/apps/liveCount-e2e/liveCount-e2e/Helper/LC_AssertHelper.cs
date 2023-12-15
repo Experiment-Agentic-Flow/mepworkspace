@@ -8,6 +8,7 @@ using MEP.automation.drawingUpload.Helper;
 using MEP.automation.quantityTakeoff.Configs;
 using System.Collections.Generic;
 using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
+using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Helper
 {
@@ -19,6 +20,7 @@ namespace liveCount_e2e.Helper
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -29,13 +31,15 @@ namespace liveCount_e2e.Helper
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      DrawingsHelper drawingsHelper
+      DrawingsHelper drawingsHelper,
+      WaitHelper waitHelper
       )
     {
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _drawingsHelper = drawingsHelper;
+      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -67,6 +71,7 @@ namespace liveCount_e2e.Helper
 
     public void CircleAssertHelper(CircleAreaPerimeter scaleChangeData)
     {
+      _waitHelper.PowerNap("large");
       Assert.Equal(scaleChangeData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(scaleChangeData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }

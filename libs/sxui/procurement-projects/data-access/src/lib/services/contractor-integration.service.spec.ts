@@ -1,8 +1,8 @@
 import { TestBed } from "@angular/core/testing";
-import { ContractorIntegrationConfig } from "../config/contractor-integration.config";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
 import { ContractorIntegrationService } from "./contractor-integration.service";
 import { ErpProjectResponse, Paginated } from "@hcworkspace/sxui/procurement-projects/model";
+import { ContractorIntegrationConfig } from "@hcworkspace/shared/content/distributor/management/data-access";
 
 describe('ContractorIntegrationService', () => {
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;

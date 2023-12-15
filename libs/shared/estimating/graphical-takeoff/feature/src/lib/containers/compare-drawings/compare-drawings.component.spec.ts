@@ -66,7 +66,6 @@ describe('CompareDrawingsComponent', () => {
     stateServiceMock = <any>{
       swapDrawings() {},
       selectDrawing() {},
-      featureSaveOverlays$: of(false),
       selectedEstimateId$: of('selectedEstimate'),
       saveDrawingOverlay() {},
       replaceDrawingOverlay() {},
@@ -626,19 +625,6 @@ describe('CompareDrawingsComponent', () => {
       });
     });
 
-    describe('featureSaveOverlays$', () => {
-      beforeEach(() => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureSaveOverlays$ = of(true);
-      });
-
-      it('should set the value saveOverlays to the value emitted', () => {
-        const fixture = TestBed.createComponent(CompareDrawingsComponent);
-        const component = fixture.componentInstance;
-        expect(component.saveOverlaysEnabled).toBe(true);
-      });
-    });
-
     describe('when in manual align step 1', () => {
       it('should store the reference point annotations from step 1', () => {
         mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
@@ -831,7 +817,7 @@ describe('CompareDrawingsComponent', () => {
       component.currentMatrix = returnedMatrix;
     });
 
-    describe('saveOverlays is enabled', () => {
+    describe('saveOverlays', () => {
       it('should create an overlay that represents the matrix created in copy annotations', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isDrawingsLoaded$ = of(false);
@@ -839,7 +825,6 @@ describe('CompareDrawingsComponent', () => {
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
         component.estimateId = 'Est_56789';
-        component.saveOverlaysEnabled = true;
         component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
         component.drawingCompareConfig = <any>{
           originalDrawing: {
@@ -902,7 +887,6 @@ describe('CompareDrawingsComponent', () => {
             annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
             annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
             component.estimateId = 'Est_56789';
-            component.saveOverlaysEnabled = true;
             component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
             component.drawingCompareConfig = <any>{
               originalDrawing: {
@@ -984,7 +968,6 @@ describe('CompareDrawingsComponent', () => {
             annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
             annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
             component.estimateId = 'Est_56789';
-            component.saveOverlaysEnabled = true;
             component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
             component.drawingCompareConfig = <any>{
               originalDrawing: {
@@ -1019,7 +1002,6 @@ describe('CompareDrawingsComponent', () => {
           annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
           annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
           component.estimateId = 'Est_56789';
-          component.saveOverlaysEnabled = true;
           (component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }),
             (component.drawingCompareConfig = <any>{
               originalDrawing: {
@@ -1167,6 +1149,7 @@ describe('CompareDrawingsComponent', () => {
     it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(true);
+      stateService.drawingOverlays$ = of([]);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(true);
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
@@ -1188,6 +1171,7 @@ describe('CompareDrawingsComponent', () => {
     it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(true);
+      stateService.drawingOverlays$ = of([]);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(true);
@@ -1212,6 +1196,7 @@ describe('CompareDrawingsComponent', () => {
       it(`should not return the user to graphical takeoff when isCloneAndUnlinkAnnotationsComplete$ is ${isCloneAndUnlinkAnnotationsComplete} and isDrawingsLoaded is ${isDrawingsLoaded}`, () => {
         const stateService = TestBed.inject(StateService);
         stateService.isDrawingsLoaded$ = of(isDrawingsLoaded);
+        stateService.drawingOverlays$ = of([]);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(isCloneAndUnlinkAnnotationsComplete);
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
