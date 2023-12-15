@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
 
 @Component({
   selector: 'sysque-options-line',
@@ -7,21 +8,15 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class SysqueOptionsLineComponent {
   expandedItem: any = null;
-  @Input() title: any;
-  @Input() content : any;
+  @Input() sysqueOption: SysqueOptionLineVM[];
   @Output() expanded: boolean;
   @Output() enabled: boolean;
   @Output() itemToggled = new EventEmitter<any>();
   items: any[] = [];
 
   ngOnInit(): void {
-    if(Array.isArray(this.title)){
-        for(let i = 0; i < this.title.length; i++){
-            this.items.push({title: this.title[i], content: this.content[i], expanded: false, enabled: false});
-        }
-    }
-    else{
-        this.items.push({title: this.title, content: this.content, expanded: false, enabled: false});
+    for(let value of this.sysqueOption){
+      this.items.push({title: value.title, content: value.content, expanded: false, enabled: false});
     }
   }
 
