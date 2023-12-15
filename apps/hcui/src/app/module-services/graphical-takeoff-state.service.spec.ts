@@ -21,6 +21,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -29,6 +30,7 @@ describe('GraphicalTakeoffStateService', () => {
 
   let assembliesFacade: AssembliesFacade;
   let annotationsFacade: AnnotationsFacade;
+  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
   beforeEach(() => {
     const estimatesFacadeStub = {
@@ -98,7 +100,7 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
-      isLinkedSuccessfully$: of(false),
+      linkSuccessResult$: of(),
       linkLineItemAnnotation() {},
       startDeleteTakeoff() {},
       createTakeoffHubConnection() {},
@@ -124,6 +126,9 @@ describe('GraphicalTakeoffStateService', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.isRootFoldersLoaded$ = of(false);
 
+    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
+    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -146,6 +151,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: AutoRenameFacade, useFactory: () => autoRenameFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
       ],
     });
   });
@@ -523,17 +529,22 @@ describe('GraphicalTakeoffStateService', () => {
     expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set isLinkedSuccessfully$', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      takeoffOrchestratorFacade.isLinkedSuccessfully$ = of(testcase);
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+  it('should set linkSuccessResult$', () => {
+    const linkSuccessResult = {
+      success: true,
+      estimateLineItemId: '',
+      annotationGroupId: 'annotationGroupId',
+      itemDescription: '',
+    };
 
-      const emit = [];
-      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    takeoffOrchestratorFacade.linkSuccessResult$ = of(linkSuccessResult);
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
-      expect(emit[0]).toEqual(testcase);
-    });
+    const emit = [];
+    subject.linkSuccessResult$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(linkSuccessResult);
   });
 
   it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
@@ -614,6 +625,34 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.featureDevAutomaticFittingsPreview$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isPrimaryDrawingDetached$ from SplitPrimaryDrawingFacade', () => {
+      const splitPrimaryDrawingFacade = TestBed.inject(SplitPrimaryDrawingFacade);
+      splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(testcase);
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isPrimaryDrawingDetached$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isPrimaryDrawingDetachable$ from LiceseFacade', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureSplitPrimaryDrawing$ = of(testcase);
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isPrimaryDrawingDetachable$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

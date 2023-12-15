@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -20,9 +20,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingActions.combinePrimaryDrawing),
-        tap((action) =>
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing())
-        )
+        map(() => this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing()))
       ),
     { dispatch: false }
   );
@@ -31,7 +29,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingActions.linkLineItemAnnotation),
-        tap((action) =>
+        map((action) =>
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({
               linkItem: action.payload.linkItem,
@@ -46,8 +44,10 @@ export class SplitPrimaryDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed),
-        tap(() => {
-          this.toastService.error(this.translocoService.translate('linkAnnotation.failedLink'));
+        map(() => {
+          this.toastService.error(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.linkAnnotation.failedLink')
+          );
         })
       ),
     { dispatch: false }

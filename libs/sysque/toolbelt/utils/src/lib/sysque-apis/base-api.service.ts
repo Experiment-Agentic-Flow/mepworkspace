@@ -51,8 +51,7 @@ export class BaseApiService {
       .append('accept', 'application/json')
       .append('user-Key', this.userKey)
       .append('api-key', this.apiKey)
-      .append('Authorization', 'Bearer ' + this.accessToken)
-      .append('Access-Control-Allow-Origin', '*');
+      .append('Authorization', 'Bearer ' + this.accessToken);
 
     return this.headers;
   }

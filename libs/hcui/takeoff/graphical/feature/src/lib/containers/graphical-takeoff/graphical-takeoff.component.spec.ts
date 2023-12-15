@@ -119,7 +119,7 @@ describe('GraphicalTakeoffComponent', () => {
       userId$: of('12343'),
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
-      isLinkedSuccessfully$: of(false),
+      linkSuccessResult$: of(),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
@@ -1790,7 +1790,7 @@ describe('GraphicalTakeoffComponent', () => {
         },
       },
     ].forEach((testCase) => {
-      it('should call showDrawingSnackbarInSplitWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the count measureType', () => {
+      it('should call showDrawingSnackbarInPrimaryDrawingWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the count measureType', () => {
         const manualCountTakeoffExpected: CanvasCommand = {
           id: 'manualCountTakeoff',
           type: TOOL_TYPE.annotation,
@@ -1819,8 +1819,8 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible });
 
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledTimes(1);
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledWith(
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledTimes(1);
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledWith(
           testCase.lineItem.id,
           testCase.lineItem.itemDescription,
           manualCountTakeoffExpected
@@ -1899,7 +1899,7 @@ describe('GraphicalTakeoffComponent', () => {
         lineItem: <EstimateLineItem>{ itemDescription: 'description', measureType: ItemMeasureType.Length },
       },
     ].forEach((testCase) => {
-      it('should call showDrawingSnackbarInSplitWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the length measureType', () => {
+      it('should call showDrawingSnackbarInPrimaryDrawingWindow from graphicalTakeoffFacade when canvas is detached if the snackbar is open with the length measureType', () => {
         const lengthTakeoffExpected: CanvasCommand = {
           id: 'canvasToolLength',
           type: TOOL_TYPE.annotation,
@@ -1929,9 +1929,9 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible });
 
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledTimes(1);
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledTimes(1);
 
-        expect(graphicalTakeoffFacade.showDrawingSnackbarInSplitWindow).toHaveBeenCalledWith(
+        expect(graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow).toHaveBeenCalledWith(
           testCase.lineItem.id,
           testCase.lineItem.itemDescription,
           lengthTakeoffExpected
@@ -1999,7 +1999,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     [
       {
-        isLinkedSuccessfully: true,
+        linkSuccessResult: { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' },
         linkErrorInformation: undefined,
       },
       {
@@ -2011,8 +2011,8 @@ describe('GraphicalTakeoffComponent', () => {
         linkErrorInformation: { errorMessage: 'error' },
       },
     ].forEach((testCase) => {
-      it('should stop the spinner when isLinkedSuccessfully$ or linkErrorInformation$', () => {
-        stateService.isLinkedSuccessfully$ = of(testCase.isLinkedSuccessfully);
+      it('should stop the spinner when linkSuccessResult$ or linkErrorInformation$', () => {
+        stateService.linkSuccessResult$ = of(testCase.linkSuccessResult);
         stateService.linkErrorInformation$ = of(testCase.linkErrorInformation);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);

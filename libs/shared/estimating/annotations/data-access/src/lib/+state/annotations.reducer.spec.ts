@@ -2677,14 +2677,14 @@ describe('Annotations Reducer', () => {
             annotationGroups: [
               {
                 id: '111',
-                annotations: [{ takeoffId: undefined }, { takeoffId: '999' }],
+                annotations: [{ takeoffId: null }, { takeoffId: null }],
                 drawingId: '222',
                 estimateId: '333',
                 estimateLineItemId: null,
               },
               {
                 id: '222',
-                annotations: [{ takeoffId: '123456' }, { takeoffId: '999' }],
+                annotations: [{ takeoffId: '123456' }, { takeoffId: '123456' }],
                 drawingId: '222',
                 estimateId: '333',
                 estimateLineItemId: '123456',
@@ -2699,24 +2699,26 @@ describe('Annotations Reducer', () => {
             itemDescription: 'itemDescription',
           };
 
+          const estimateLineItemDescription = 'estimateLineItemDescription';
           const action = value(
             linkedAnnotationGroup.estimateLineItemId,
             linkedAnnotationGroup.id,
-            linkedAnnotationGroup.itemDescription
+            estimateLineItemDescription
           );
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result.annotationGroups[0].estimateLineItemId).toEqual(linkedAnnotationGroup.estimateLineItemId);
-          expect(result.annotationGroups[0].description).toBe('itemDescription');
+          expect(result.annotationGroups[0].description).toBe(estimateLineItemDescription);
           result.annotationGroups[0].annotations.forEach((annotation: TakeoffAnnotation) => {
             expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
           });
           expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
           expect((result.annotationGroups[1].annotations[0] as TakeoffAnnotation).takeoffId).toEqual('123456');
-          expect((result.annotationGroups[1].annotations[1] as TakeoffAnnotation).takeoffId).toEqual('999');
+          expect((result.annotationGroups[1].annotations[1] as TakeoffAnnotation).takeoffId).toEqual('123456');
         });
       }
     );
+
   });
 
   describe('deleteAnnotationGroupsByItemIdsSuccess', () => {

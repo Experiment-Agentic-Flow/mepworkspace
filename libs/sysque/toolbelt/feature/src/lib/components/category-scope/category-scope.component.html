@@ -22,13 +22,32 @@
       >
         <div
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
-          *ngFor="let item of fittingsList$ | async"
+          *ngFor="let item of fittingsList$ | async; let i = index"
         >
-          <modus-button button-style="borderless">
+          <modus-button button-style="borderless" id="modus-button-{{i}}">
             <img [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo" />
           </modus-button>
           <div class="image-label">{{item.description}}</div>
-   
+
+          <dx-context-menu 
+            class="context-menu"
+            [dataSource]="defaultItems" 
+            target="#modus-button-{{i}}"   
+            (onItemClick)="itemClick($event)"
+            (onShowing)="onContextMenuShowing($event)">
+            <div *dxTemplate="let e of 'item'">
+              <div class="item-container" style="display: flex; align-items: center;">
+                <div> 
+                </div>
+                <div>
+                {{ e.text }}</div>
+                <span *ngIf="e.items" 
+                class="dx-icon-spinright menu-icon-font-size" 
+                style="margin-left: auto;"></span>
+              </div>
+            </div>
+        </dx-context-menu>
+          
         </div>
       </div>
     </div>
