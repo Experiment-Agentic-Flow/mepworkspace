@@ -65,6 +65,7 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
+  TruEst_DEV_RecommendedProducts: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -117,7 +118,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TopazDiscoveryUK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
-  TruEst_LC_SaveOverlays: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
@@ -200,7 +200,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_TopazDiscoveryUK: false,
   TruEst_HCUI_ClearLocalStorage: false,
   CT_Access3DViewer: false,
-  TruEst_LC_SaveOverlays: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,

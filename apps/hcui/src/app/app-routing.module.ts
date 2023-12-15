@@ -380,8 +380,9 @@ const appRoutes: Routes = [
   {
     path: 'primary-drawing',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.PrimaryDrawingWindowModule),
-    data: {
+    import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
+      canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+      data: {
       breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -390,6 +391,7 @@ const appRoutes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
+      featureFlagGuard: { name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow', redirectTo: 'apiError',  useDefaultRedirect: false},
     },
   },
   {

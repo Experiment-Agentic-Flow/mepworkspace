@@ -34,7 +34,6 @@ export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
   currentDrawingScale$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
-  featureSaveOverlays$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   selectedSearchId$: Observable<string>;
   isMetric$: Observable<boolean>;
@@ -93,7 +92,6 @@ export class SharedAnnotationStateService extends StateService {
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;    
 
     this.enableAddersElevation$ = of(false);
-    this.featureSaveOverlays$ = of(false);
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
