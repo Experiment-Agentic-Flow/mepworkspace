@@ -10,17 +10,17 @@ import { MockService } from 'ng-mocks';
 describe('AllEstimatesResolverService', () => {
   let service: AllEstimatesResolverService;
   let actions$: Observable<any> = <any>{};
-
+  let stateService: StateService;
   beforeEach(() => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
 
-
-    const stateService = MockService(StateService);
-    spyOnAllFunctions(stateService);
+    stateService = MockService(StateService);
     stateService.userId$ = of('test');
     stateService.allUserProjects$ = of([]);
     stateService.isProjectsLoaded$ = of(true);
+    stateService.loadCustomerProjects = () => {};
+    spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
       providers: [
@@ -38,8 +38,7 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should emit an error if there is an error when load customer estimates', () => {
-    const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'loadCustomerProjects');
+
     stateService.isProjectsLoaded$ = of(false);
     stateService.allUserProjects$ = of([]);
 
@@ -66,8 +65,6 @@ describe('AllEstimatesResolverService', () => {
       },
     ];
 
-    const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'loadCustomerProjects').and.returnValues(estimates);
     stateService.isProjectsLoaded$ = of(true);
     stateService.allUserProjects$ = of([
       {
