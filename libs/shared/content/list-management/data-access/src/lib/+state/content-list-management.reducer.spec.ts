@@ -102,10 +102,7 @@ describe('ContentListManagement Reducer', () => {
     it('should add to expandedListIds the listId from the action', () => {
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(
-        state,
-        ContentListManagementActions.listExpanded({ listId: '1234' })
-      );
+      const newState = reducer(state, ContentListManagementActions.listExpanded({ listId: '1234' }));
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: true,
@@ -158,7 +155,7 @@ describe('ContentListManagement Reducer', () => {
         listsLoaded: true,
         lists: [{ id: '3456', description: 'test3' }] as ContentList[],
         categories: ['Favorites', 'Electrical'],
-        contentListTreeStatesByCategory: { 'Electrical': { selectedListId: '3456', expandedListIds: ['3456'] } },
+        contentListTreeStatesByCategory: { Electrical: { selectedListId: '3456', expandedListIds: ['3456'] } },
       });
 
       const newState = reducer(
@@ -387,12 +384,20 @@ describe('ContentListManagement Reducer', () => {
   });
 
   describe('listAddedSuccess', () => {
-    it('should add list to lists', () => {
+    it('should add list to lists if parent list is expanded', () => {
+      const existingLists = [
+        {
+          id: '1234',
+          description: 'test1',
+          hasChildren: true,
+        },
+      ] as ContentList[];
       const list = {
-        id: '1234',
-        description: 'test1',
+        id: '2345',
+        description: 'test2',
+        parentId: '1234',
       } as ContentList;
-      const state = Object.freeze({ ...initialState });
+      const state = Object.freeze({ ...initialState, lists: existingLists, expandedListIds: ['1234'] });
 
       const newState = reducer(
         state,
@@ -400,9 +405,39 @@ describe('ContentListManagement Reducer', () => {
           list: list,
         })
       );
+
       expect(newState).toEqual({
         ...state,
-        lists: [list],
+        lists: [...existingLists, list],
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should not add the new list to existing lists if parent list is not expanded', () => {
+      const existingLists = [
+        {
+          id: '1234',
+          description: 'test1',
+          hasChildren: true,
+        },
+      ] as ContentList[];
+      const list = {
+        id: '2345',
+        description: 'test2',
+        parentId: '1234',
+      } as ContentList;
+      const state = Object.freeze({ ...initialState, lists: existingLists });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listAddedSuccess({
+          list: list,
+        })
+      );
+
+      expect(newState).toEqual({
+        ...state,
+        lists: existingLists,
         isSpinnerVisible: false,
       });
     });
@@ -418,7 +453,7 @@ describe('ContentListManagement Reducer', () => {
         description: 'test2',
         hasChildren: false,
       } as ContentList;
-      const state = Object.freeze({ ...initialState, lists: [parentList] });
+      const state = Object.freeze({ ...initialState, lists: [parentList], expandedListIds: ['2345'] });
 
       const newState = reducer(
         state,

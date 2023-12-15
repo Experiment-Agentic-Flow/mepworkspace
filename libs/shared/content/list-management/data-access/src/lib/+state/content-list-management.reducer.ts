@@ -63,7 +63,7 @@ const contentListManagementReducer = createReducer(
       ...state,
       lists: state.lists.filter((list) => !descendants.find((descendant) => descendant.id === list.id)),
       expandedListIds: expandedListIds,
-      selectedList: descendants.find((list) => list.id === state.selectedList.id)
+      selectedList: descendants.find((list) => list.id === state.selectedList?.id)
         ? state.lists.find((list) => list.id === action.listId)
         : state.selectedList,
     };
@@ -110,7 +110,9 @@ const contentListManagementReducer = createReducer(
   })),
   on(ContentListManagementActions.listAddedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.lists) as ContentList[];
-    updatedLists.push(action.list);
+    if (state.expandedListIds.includes(action.list.parentId)) {
+      updatedLists.push(action.list);
+    }
 
     const parentIndex = updatedLists.findIndex((list) => list.id === action.list.parentId);
     if (parentIndex !== -1) {
