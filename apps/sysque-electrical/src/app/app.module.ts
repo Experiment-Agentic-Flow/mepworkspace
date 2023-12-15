@@ -28,6 +28,8 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
+import { ConfigurationLocationFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-facade';
+import { CONFIGURATION_LOCATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 
 
 @NgModule({
@@ -71,7 +73,8 @@ import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/l
     DotNetRequestMessageService,
     BuildingDataApiService,
     CurateSearchService,
-    LocalStorageService
+    LocalStorageService,
+    [{ provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },]
   ],
   bootstrap: [AppComponent],
 })

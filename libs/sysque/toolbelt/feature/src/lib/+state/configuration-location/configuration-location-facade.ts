@@ -11,12 +11,14 @@ import { Observable } from "rxjs";
 import { GetFolderPath } from "./configuration-location-actions";
 import { UpdateSystemInfo } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
+import { IConfigurationLocationFacade } from "../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade";
 
 @Injectable({
     providedIn: 'root'
 })
-export class ConfigurationLocationFacade {
-    constructor(private store: Store<ConfigurationLocationState>, private backendCallsService: CallsService, private localStorage: LocalStorageService) { }
+export class ConfigurationLocationFacade implements IConfigurationLocationFacade{
+    constructor(private store: Store<ConfigurationLocationState>, private backendCallsService: CallsService, private localStorage: LocalStorageService) {
+    }
 
     folderPath$ = this.store.select(ConfigurationLocationSelector.selectFolderPath);
 
@@ -37,11 +39,11 @@ export class ConfigurationLocationFacade {
         this.store.dispatch(UpdateSystemInfo());
     }
 
-    getFolderPath(){
+    getFolderPath(): string{
         return this.localStorage.getStorage("folderChange");
     }
 
-    setFolderPath(path: string){
+    setFolderPath(path: string): void{
         this.localStorage.updateStorage("folderChange", path);
     }
 }

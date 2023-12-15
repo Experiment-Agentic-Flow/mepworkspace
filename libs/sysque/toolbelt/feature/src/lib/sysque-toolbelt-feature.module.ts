@@ -14,8 +14,9 @@ import {
   DxTemplateModule,
   DxScrollViewModule,
   DxTreeViewModule,
+  DxTreeListModule,
+  DxTooltipModule,
   DxContextMenuModule
-
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -79,8 +80,9 @@ import { ElectricalParameterContainerComponent } from './components/electrical-p
     DxTreeViewModule,
     MatTabsModule,
     DxSwitchModule,
-    DxContextMenuModule
-
+    DxContextMenuModule,
+    DxSwitchModule,
+    DxTooltipModule
   ],
   declarations: [
     ShiftSegmentComponent,
