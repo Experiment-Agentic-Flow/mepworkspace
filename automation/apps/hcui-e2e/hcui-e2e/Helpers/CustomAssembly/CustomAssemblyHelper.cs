@@ -40,7 +40,7 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _addAssemblyPage.ClickLibraryLink();
       _addAssemblyPage.ClickContentSourcesDropdownArrow();
       _addAssemblyPage.SelectContentSource(contentSource);
-      _addAssemblyPage.ClickFirstItemListName();
+      _addAssemblyPage.ClickFavoritesFirstItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstDataRow();
       _addAssemblyPage.ClickAddItem();
@@ -71,10 +71,8 @@ namespace hcui_e2e.Helpers.CustomAssembly
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("assemblytakeoff");
       _addAssemblyPage.ClickFavoritesLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
       _addAssemblyPage.ClickFavoritesFirstItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstDataRow();
