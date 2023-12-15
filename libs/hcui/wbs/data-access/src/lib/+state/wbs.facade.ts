@@ -62,10 +62,6 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.createNode({ node: wbsNode }));
   }
 
-  resetUsedWorkBreakdowns() {
-    this.store.dispatch(WbsActions.resetUsedWorkBreakdowns());
-  }
-
   setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
   }

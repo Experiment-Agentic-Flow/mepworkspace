@@ -568,31 +568,6 @@ describe('Wbs Reducer', () => {
     });
   });
 
-  it('resetUsedWorkBreakdowns action should reset the lastUsedWorkBreakdowns in state', () => {
-    const initialNodes: WbsNode[] = [
-      {
-        id: '10',
-        forestId: 'forestId_1',
-        treeId: 'treeId_1',
-        nodeName: 'Sanitary Vent',
-      },
-      {
-        id: '20',
-        forestId: 'forestId_2',
-        treeId: 'treeId_2',
-        nodeName: 'Wbs2',
-      },
-    ];
-    const initialState: WbsState = <any>{
-      lastUsedWorkBreakdowns: initialNodes,
-    };
-    const action = WbsActions.resetUsedWorkBreakdowns();
-
-    const newState = wbsReducer(initialState, action);
-
-    expect(newState.lastUsedWorkBreakdowns).toEqual([]);
-  });
-
   it('setSelectedNodesExtended action should set selectedNodesExtended in state', () => {
     const initialState: WbsState = {
       selectedNodesExtended: [],
