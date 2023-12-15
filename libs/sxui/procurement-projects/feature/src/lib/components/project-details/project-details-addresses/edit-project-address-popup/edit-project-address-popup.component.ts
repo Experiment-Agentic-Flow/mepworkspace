@@ -22,7 +22,7 @@ export class EditProjectAddressPopupComponent implements OnChanges {
   readonly translationBaseSelector: string = 'procurementProjects.projectDetails.editProjectPopup';
   addressUuid: string;
   selectedProject: ProjectModel;
-  projectAddressType: string[] = ['Project Address'];
+  projectAddressType: string[] = ['Project Address', 'Billing Address', 'Shipping Address'];
   addressTypeFormControl = new FormControl(this.projectAddressType[0], [Validators.required]);
 
   constructor(private projectsFacade: ProjectsFacade) {

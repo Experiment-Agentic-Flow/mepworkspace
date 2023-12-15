@@ -18,6 +18,7 @@
     "accountingId": "Accounting ID",
     "lastModified": "Last Modified",
     "costCenter": "Cost Center",
+    "erpJobCode": "ERP Job Code",
     "manageAddresses": "Manage addresses",
     "editProjectAddressTooltip": "Edit address",
     "showMore": "Show more",

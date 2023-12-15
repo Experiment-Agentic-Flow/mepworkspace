@@ -51,6 +51,15 @@
       </div>
     </div>
 
+    <div class="label-pair fx-layout-row fx-layout-align-none">
+      <div class="fx-flex-46">
+        <div id="projectDetailsGridErpJobCodeTitle" class="label-text">{{ t('projectDetails.erpJobCode') }}</div>
+      </div>
+      <div class="fx-flex-54">
+        <div id="projectDetailsGridErpJobCodeValue">{{ projectDetails.procurement?.erpJobCode }}</div>
+      </div>
+    </div>
+
     <mep-show-more [showMore]="false" (click)="showMoreClick()"></mep-show-more>
 
   </ng-container>
