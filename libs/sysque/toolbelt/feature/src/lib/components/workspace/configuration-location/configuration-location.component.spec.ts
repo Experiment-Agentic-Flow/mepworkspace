@@ -123,7 +123,7 @@ describe('ConfigurationLocationComponent', () => {
   it('should not have the permission in the directory', () => {
     const response = of({
       folderPath: '',
-      statusCode: ConfigurationLocationReturnCodes.DirrectoryNoPermission
+      statusCode: ConfigurationLocationReturnCodes.DirectoryNoPermission
     })
    
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
