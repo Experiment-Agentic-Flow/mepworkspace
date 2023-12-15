@@ -23,6 +23,7 @@ export class ManageContractorsFacade {
   getAllRelationships$ = this.store.select(ManageContractorsSelectors.getAllRelationships);
   getContractorDetails$ = this.store.select(ManageContractorsSelectors.getContractorDetails);
   getDistributorBranches$ = this.store.select(ManageContractorsSelectors.getDistributorBranches);
+  getPriceColumns$ = this.store.select(ManageContractorsSelectors.getPriceColumns);
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
   editRelationshipData$ = this.store.select(ManageContractorsSelectors.getRelationshipData);
   uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
@@ -51,6 +52,10 @@ export class ManageContractorsFacade {
 
   loadDistributorBranches(pageNumber: number, pageSize?: number) {
     this.store.dispatch(ManageContractorsActions.loadDistributorBranches({ pageNumber, pageSize }));
+  }
+
+  loadPriceColumns(pageNumber: number, pageSize?: number) {
+    this.store.dispatch(ManageContractorsActions.loadPriceColumns({ pageNumber, pageSize }));
   }
 
   loadContractorDetails(contractorIds: string[]) {
