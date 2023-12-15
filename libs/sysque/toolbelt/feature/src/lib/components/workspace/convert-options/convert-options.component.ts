@@ -52,7 +52,6 @@ export class ConvertOptionsComponent implements OnInit {
     private localStorageService: LocalStorageService,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private router: Router
-    
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
@@ -85,21 +84,17 @@ export class ConvertOptionsComponent implements OnInit {
       if (response == PlaceCouplingReturnCodes.Success) {
         //this.alertVisible = true;
         this.msgcontent = 'Conduit ID successfully applied.';
-        console.log(this.msgcontent+'1');
-     
-        
+        console.log(this.msgcontent + '1');
       } else if (response == PlaceCouplingReturnCodes.NoFittingSupport) {
         //this.alertVisible = true;
         this.msgcontent = 'Some Fittings do not support Convert System functionality.';
-        console.log(this.msgcontent+'1');
-        
+        console.log(this.msgcontent + '1');
       } else if (response == PlaceCouplingReturnCodes.NoSelection) {
         //this.alertVisible = false;
         this.msgcontent = 'Please Select at least one FabConduit.';
-        console.log(this.msgcontent+'3');
-        this.localStorageService.updateStorage("msgTitle", this.componentAlertTitle);
-        this.localStorageService.updateStorage("msgContent", this.msgcontent);
-        
+        console.log(this.msgcontent + '3');
+        this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+        this.localStorageService.updateStorage('msgContent', this.msgcontent);
       }
     }
     this.router.navigate(['/sysque-msg-popup']);
@@ -107,22 +102,19 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   closeWindow() {
-   
     this.visible = false;
     const response = this.messageHandler.sendRequest('CloseBtnClick');
     this.close.emit();
   }
   savedata(event) {
-    
- 
     this.convertSystemInfo = new ConvertSystemInfo();
     debugger;
     this.convertSystemInfo.SystemName = this.systemName;
     this.convertSystemInfo.IsIgnoreChecked = this.isIgnore;
     this.convertSystemInfo.IsRetainChecked = this.isRetain;
     this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
-    
- //this.closeWindow();
+
+    //this.closeWindow();
     console.log('savedata');
     this.alertVisible = true;
     this.router.navigate(['/sysque-msg-popup']);
