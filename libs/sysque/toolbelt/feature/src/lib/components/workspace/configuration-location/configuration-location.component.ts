@@ -2,13 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { ConfigurationLocationFacade } from '../../../+state/configuration-location/configuration-location-facade';
+import { CONFIGURATION_LOCATION_FACADE_TOKEN, IConfigurationLocationFacade } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 
 @Component({
   selector: 'sysque-configuration-location',
@@ -39,7 +39,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   folderName: string = "";
   private unsubscribe$ = new Subject<void>();
 
-  constructor(private configurationLocationFacade: ConfigurationLocationFacade) {
+  constructor(@Inject(CONFIGURATION_LOCATION_FACADE_TOKEN)private configurationLocationFacade: IConfigurationLocationFacade) {
   }
 
   ngOnDestroy(): void {
