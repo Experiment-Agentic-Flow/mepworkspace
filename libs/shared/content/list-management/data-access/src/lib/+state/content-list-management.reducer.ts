@@ -32,12 +32,12 @@ export const initialState: ContentListManagementState = {
 const contentListManagementReducer = createReducer(
   initialState,
   on(ContentListManagementActions.categoriesUpdated, (state, action) => {
-    let contentListTreeState = {
+    const contentListTreeState = {
       selectedListId: state.selectedList?.id,
       expandedListIds: state.expandedListIds,
     };
     let contentListTreeStatesByCategory = { ...state.contentListTreeStatesByCategory };
-    contentListTreeStatesByCategory[state.categories[1]] = contentListTreeState;
+    contentListTreeStatesByCategory[state.categories.join()] = contentListTreeState;
 
     return {
       ...state,
@@ -71,13 +71,11 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.listExpanded, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
-    expandedListIds: state.expandedListIds.find((id) => id === action.listId)
-      ? state.expandedListIds
-      : [...state.expandedListIds, action.listId],
+    expandedListIds: [...state.expandedListIds, action.listId],
   })),
   on(ContentListManagementActions.expandedListsLoadedSuccess, (state, action) => {
     const lists = [...state.lists, ...action.loadedLists];
-    const contentListTreeState = state.contentListTreeStatesByCategory[state.categories[1]];
+    const contentListTreeState = state.contentListTreeStatesByCategory[state.categories.join()];
     const selectedList = contentListTreeState
       ? lists.find((list) => list.id === contentListTreeState.selectedListId)
       : state.selectedList;

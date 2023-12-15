@@ -87,7 +87,7 @@ describe('ContentListManagementEffects', () => {
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
       store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {
-        Electrical: { selectedListId: '1234', expandedListIds: ['2345'] },
+        'Favorites,Electrical': { selectedListId: '1234', expandedListIds: ['2345'] },
       } as any);
       const listsResponse = [
         {
@@ -237,7 +237,7 @@ describe('ContentListManagementEffects', () => {
       actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
-      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+      expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
     }));
   });
 
@@ -308,7 +308,7 @@ describe('ContentListManagementEffects', () => {
       actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
-      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+      expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
     }));
   });
 
@@ -366,7 +366,7 @@ describe('ContentListManagementEffects', () => {
       actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
-      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+      expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
     }));
   });
 
@@ -451,7 +451,7 @@ describe('ContentListManagementEffects', () => {
       actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
-      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+      expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
     }));
   });
 
@@ -518,7 +518,7 @@ describe('ContentListManagementEffects', () => {
       actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
-      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+      expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
     }));
   });
 

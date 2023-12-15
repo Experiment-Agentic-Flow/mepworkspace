@@ -2,10 +2,10 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListManagementActions from './content-list-management.actions';
 import * as ContentListSelectors from './content-list-management.selectors';
-import { catchError, concatMap, map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { EMPTY, Observable, forkJoin, of, race, throwError } from 'rxjs';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { Observable, forkJoin, of, race, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
-import { ActionCreator, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
 import { CONTENT_LIST_ITEM_RESOLVER, ContentListItemResolver } from '@hcworkspace/shared/content/list-management/model';
 import { contentListManagementQuery } from './content-list-management.selectors';
@@ -86,7 +86,7 @@ export class ContentListManagementEffects {
       switchMap(([action, contentListTreeStatesByCategory]) => {
         const loadListsCalls: Observable<any>[] = [];
         loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
-        const expandedListIds = contentListTreeStatesByCategory[action.categories[1]]?.expandedListIds;
+        const expandedListIds = contentListTreeStatesByCategory[action.categories.join()]?.expandedListIds;
         if (expandedListIds) {
           expandedListIds.map((id) =>
             loadListsCalls.push(this.contentListManagementService.loadLists(action.categories, id))
@@ -105,10 +105,10 @@ export class ContentListManagementEffects {
     )
   );
 
-  categoriesUpdatedCancelEffect$ = createEffect(() =>
+  existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.categoriesUpdated),
-      map(() => ContentListManagementActions.categoriesUpdatedCancelled())
+      map(() => ContentListManagementActions.cancelExistingCategoryEffects())
     )
   );
 
@@ -118,7 +118,7 @@ export class ContentListManagementEffects {
       withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
       switchMap(([action, categories]) =>
         race(
-          this.categoriesUpdatedCancelEffect$,
+          this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.loadLists(categories, action.listId).pipe(
             map((lists) => {
               return ContentListManagementActions.listsLoadedSuccess({
@@ -139,7 +139,7 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.listAdded),
       switchMap((action) =>
         race(
-          this.categoriesUpdatedCancelEffect$,
+          this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.addContentList(action.categories, action.list).pipe(
             map((list) => {
               return ContentListManagementActions.listAddedSuccess({
@@ -160,7 +160,7 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.listDeleted),
       switchMap((action) =>
         race(
-          this.categoriesUpdatedCancelEffect$,
+          this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.deleteList(action.listId).pipe(
             map(() => {
               return ContentListManagementActions.listDeletedSuccess();
@@ -179,7 +179,7 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.listMoved),
       switchMap((action) =>
         race(
-          this.categoriesUpdatedCancelEffect$,
+          this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.moveList(action.sourceListId, action.destinationListId).pipe(
             map(() => {
               return ContentListManagementActions.listMovedSuccess();
@@ -202,7 +202,7 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.listRenamed),
       switchMap((action) =>
         race(
-          this.categoriesUpdatedCancelEffect$,
+          this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.renameList(action.listId, action.newDescription).pipe(
             map(() => {
               return ContentListManagementActions.listRenamedSuccess({
@@ -225,7 +225,7 @@ export class ContentListManagementEffects {
       withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
       switchMap(([_, categories]) =>
         race(
-          this.categoriesUpdatedCancelEffect$,
+          this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.loadLists(categories).pipe(
             map((lists) => {
               return ContentListManagementActions.listsReloadedSuccess({

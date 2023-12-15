@@ -34,7 +34,7 @@ export const categoriesUpdated = createAction(
   props<{ categories: string[] }>()
 );
 
-export const categoriesUpdatedCancelled = createAction('[Content List Management] Categories Updated Cancelled');
+export const cancelExistingCategoryEffects = createAction('[Content List Management] Cancel Existing Category Effects');
 
 export const listSelected = createAction(
   '[Content List Management] List Selected',
