@@ -108,14 +108,6 @@ export const bulkUpdateDefaultNodesSuccess = createAction(
 
 export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
 
-export const setLastUsedWorkBreakdowns = createAction(
-  '[Wbs] Set Last Used WorkBreakdowns',
-  props<{ estimateLineItem: any }>()
-);
-export const setLastUsedWorkBreakdownsSuccess = createAction(
-  '[Wbs] Set Last Used WorkBreakdowns Success',
-  props<{ wbsNodes: WbsNode[] }>()
-);
 export const resetUsedWorkBreakdowns = createAction('[Wbs] Reset Used WorkBreakdowns');
 
 export const setSelectedNodesExtended = createAction(
@@ -150,8 +142,6 @@ const wbsActions = union({
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
-  setLastUsedWorkBreakdowns,
-  setLastUsedWorkBreakdownsSuccess,
   resetUsedWorkBreakdowns,
   setSelectedNodesExtended,
 });

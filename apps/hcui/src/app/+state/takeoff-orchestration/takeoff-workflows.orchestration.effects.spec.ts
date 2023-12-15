@@ -83,7 +83,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.createLineItemSuccess$).toBeObservable(
-        hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
+        hot('a', { a: WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }) })
       );
     });
 
@@ -117,7 +117,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.createAssemblySuccess$).toBeObservable(
-        hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: assemblyLineItem }) })
+        hot('a', { a: WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }) })
       );
     });
   });
@@ -230,7 +230,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess and setLastUsedWorkBreakdowns on takeoffCreated', () => {
+    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -254,9 +254,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
             lineItems: [estimateLineItem],
           }),
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
-          c: WbsActions.setLastUsedWorkBreakdowns({
-            estimateLineItem: estimateLineItem,
-          }),
         })
       );
     });
