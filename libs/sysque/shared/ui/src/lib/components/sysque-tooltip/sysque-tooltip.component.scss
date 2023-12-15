@@ -45,6 +45,7 @@
 
 .contentLayout {
     display: flex;
+    padding-left: 29px;
     height: 185px;
     flex-direction: column;
     justify-content: space-between;
@@ -83,7 +84,7 @@
     text-align: left;
     font-feature-settings: 'init' on, 'fina' on;
     text-wrap: wrap;
-    inline-size: 290px;
+    inline-size: 260px;
 
     /* Body Strong */
     font-family: $primary-font;
