@@ -6,7 +6,7 @@ import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/oper
 import { of, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
-import { ErrorMessage, MoveListResponse } from '@hcworkspace/shared/content/list-management/model';
+import { ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
 import { CONTENT_LIST_ITEM_RESOLVER, ContentListItemResolver } from '@hcworkspace/shared/content/list-management/model';
 import { contentListManagementQuery } from './content-list-management.selectors';
 import { ScopeService } from '../services/scope.service';
@@ -156,7 +156,7 @@ export class ContentListManagementEffects {
             return ContentListManagementActions.listMovedSuccess();
           }),
           catchError((serviceError) => {
-            const errorResponse = serviceError.error as MoveListResponse;
+            const errorResponse = serviceError.error as UpdateListResponse;
             if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
               return of(ContentListManagementActions.listMovedDuplicateNameFailure());
             }

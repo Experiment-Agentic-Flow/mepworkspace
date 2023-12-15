@@ -14,6 +14,8 @@ import {
   getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, GetFolderPathSuccess, getFittingsListActionSuccess,
    UpdateRootPathSuccess,
   InitializeRootPathSuccess,
+  GetTreeViewRootDirectorySucces,
+  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -23,6 +25,7 @@ import { TabDescription } from '../../../../data-access/src/lib/domain/tab-descr
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -170,6 +173,10 @@ describe('ToolBelt Reducer', () => {
   it('should show fittings list', () => {
     const fittingsList: Item[] = [
       {
+        name: '',
+        fittingType: '',
+        category: '',
+        unit: '',
         description: '',
         id: '',
         isDefault: false,
@@ -186,6 +193,18 @@ describe('ToolBelt Reducer', () => {
         bendRadius: '',
         leadLength: '',
         angle: '',
+        tooltipItems: [],
+        spacing: '',
+        distFromFittings: '',
+        distFromCouplings: '',
+        distFromBeam: '',
+        diameter: '', 
+        depth: '',
+        width: '',
+        errorRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '', 
+        noOverride: false
       }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
@@ -224,4 +243,19 @@ describe('ToolBelt Reducer', () => {
     const state = toolbeltReducer(initialState, action);
     expect(state.rootPath).toEqual('');
   });
+
+
+    it('should update state with root directory on GetTreeViewRootDirectorySuccess action', () => {
+      const rootDirectory = { id: '1', name: 'root', children: [], text: '', isFolder: false };
+      const action = GetTreeViewRootDirectorySucces({ response: rootDirectory });
+      const state = toolbeltReducer(initialState, action);
+      expect(state.treeViewItems).toEqual(rootDirectory);
+    });
+
+    it('should update state with expanded node on UpdateTreeViewNodeOnExpansionChangedSuccess action', () => {
+      const expandedNode = { id: '1', name: 'node', children: [], text: '', isFolder: false } as FittingTreeView;
+      const action = UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: expandedNode });
+      const state = toolbeltReducer(initialState, action);
+      expect(state.updatedTreeViewItem).toBe(expandedNode);
+    });
 });

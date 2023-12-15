@@ -16,7 +16,6 @@ namespace analyticsPortal_e2e.Pages.Reports
 
     private By _byLoadingDataModal = By.CssSelector("div.modal-progress");
     private By _byReportPageTitle = By.CssSelector("div.modus-toolbar > h4");
-    private By _byTextElementLoadingDataModal = By.CssSelector("p.card-caption");
     private By _byInternalComponentsReport = By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Trimble Compone']");
     private By _byContractorSysqueReport = By.CssSelector("a > span[ng-reflect-tooltip$= 'SysQue Data']");
     private By _bySysqueTab = By.Id("reportsTabSysque");                    // Contractor user report tabs
@@ -55,8 +54,7 @@ namespace analyticsPortal_e2e.Pages.Reports
     public void ClickReportTab(string tabName) => ActionsHelper.Click(By.Id(tabName));
     public void ClickItemSearchReportTab() => ActionsHelper.Click(_byItemSearchTab);
     public void ClickTOSButton() => ActionsHelper.Click(_byLoginDataTab);
-    public void WaitForLoadingDataModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementLoadingDataModal, "Loading data...");
-    public void WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);
+
     public void WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(_byReportPageTitle);
 
     public bool IsTrimbleComponentsReportsTabDisplayed()        // Internal user
@@ -65,7 +63,7 @@ namespace analyticsPortal_e2e.Pages.Reports
 
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_byTrimbleConstructionContentTab);  // _byInternalComponentsReport
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byTrimbleConstructionContentTab); 
       }
       catch
       {

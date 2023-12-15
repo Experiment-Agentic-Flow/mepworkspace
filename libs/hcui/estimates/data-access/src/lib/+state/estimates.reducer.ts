@@ -67,6 +67,7 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
+    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.estimate.id, name: action.estimate.name}],
   })),
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
     ...state,
@@ -81,6 +82,7 @@ const estimatesReducer = createReducer(
     ...state,
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     loadedEstimates: [...state.loadedEstimates, action.duplicateEstimateInformation.estimate],
+    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.duplicateEstimateInformation.estimate.id, name: action.duplicateEstimateInformation.estimate.name}],
     selectedId: action.duplicateEstimateInformation.estimate.id,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,

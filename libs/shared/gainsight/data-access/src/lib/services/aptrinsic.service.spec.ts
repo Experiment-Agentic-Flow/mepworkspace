@@ -35,7 +35,7 @@ describe('Aptrinsic Service', () => {
     expect(window['aptrinsic']).toBeUndefined();
   });
 
-  it('should call window bot', () => {
+  it('should call window kcb', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
     const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
@@ -43,7 +43,7 @@ describe('Aptrinsic Service', () => {
 
     aptrinsicService.aptrinsicBot(<any>{}, <any>{});
 
-    expect(aptrinsicSpy).toHaveBeenCalledWith('bot', <any>{}, <any>{});
+    expect(aptrinsicSpy).toHaveBeenCalledWith('kcb', <any>{}, <any>{});
   });
 
   it('should NOT call window bot when gainsight has not been initialised', () => {
