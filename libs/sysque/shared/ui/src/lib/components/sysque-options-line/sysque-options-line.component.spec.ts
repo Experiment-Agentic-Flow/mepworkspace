@@ -17,19 +17,15 @@ describe('SysqueOptionsLineComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('should create items from title and content arrays', () => {
-    component.title = ['title1', 'title2'];
-    component.content = ['content1', 'content2'];
+  it('should create items from sysqueOption array', () => {
+    component.sysqueOption = [
+      { title: 'title1', content: 'content1' },
+      { title: 'title2', content: 'content2' }
+    ];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
-  });
-
-  it('should create an item from a single title and content', () => {
-    component.title = 'title';
-    component.content = 'content';
-    component.ngOnInit();
-    expect(component.items.length).toBe(1);
-    expect(component.items[0]).toEqual({title: 'title', content: 'content', expanded: false, enabled: false});
+    expect(component.items[0]).toEqual({title: 'title1', content: 'content1', expanded: false, enabled: false});
+    expect(component.items[1]).toEqual({title: 'title2', content: 'content2', expanded: false, enabled: false});
   });
 
   it('should not expand a disabled item', () => {
