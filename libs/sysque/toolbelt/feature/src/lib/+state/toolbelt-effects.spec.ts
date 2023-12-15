@@ -43,6 +43,7 @@ import {
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { FileOrFolder } from "libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder";
 
@@ -151,6 +152,10 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.InitializeFittingsList = jest.fn(() =>
     of([
       {
+        name: 'test',
+        fittingType: 'test',
+        category: 'test',
+        unit: 'test',
         description: 'test',
         id: 'test',
         isDefault: false,
@@ -167,8 +172,9 @@ describe('ToolbeltEffects', () => {
         bendRadius: 'test',
         leadLength: 'test',
         angle: 'test',
+        tooltipItems: [],
       },
-    ])
+    ] as Item[])
   );
 
   backendService.sendPopupRouting = jest.fn(() => of('ok'));

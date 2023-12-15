@@ -173,6 +173,10 @@ describe('ToolBelt Reducer', () => {
   it('should show fittings list', () => {
     const fittingsList: Item[] = [
       {
+        name: '',
+        fittingType: '',
+        category: '',
+        unit: '',
         description: '',
         id: '',
         isDefault: false,
@@ -189,6 +193,18 @@ describe('ToolBelt Reducer', () => {
         bendRadius: '',
         leadLength: '',
         angle: '',
+        tooltipItems: [],
+        spacing: '',
+        distFromFittings: '',
+        distFromCouplings: '',
+        distFromBeam: '',
+        diameter: '', 
+        depth: '',
+        width: '',
+        errorRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '', 
+        noOverride: false
       }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });

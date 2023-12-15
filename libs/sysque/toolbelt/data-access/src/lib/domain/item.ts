@@ -1,3 +1,5 @@
+import { TooltipItem } from "./tooltip-item"
+
 export interface Item {
     description: string
     id: string
@@ -5,8 +7,11 @@ export interface Item {
     displayPosition: string
     image: string
     isEnabled: boolean
+    tooltipItems: TooltipItem[]
 
     // On mouse over properties
+    name: string
+    fittingType: string    
     connectors: string
     shape: string
     lengthTooltip: string
@@ -17,4 +22,19 @@ export interface Item {
     bendRadius: string
     leadLength: string
     angle: string
+    category: string
+    
+    //hanger properties
+    unit: string
+    spacing: string
+    distFromFittings: string
+    distFromCouplings: string
+    distFromBeam: string
+    diameter: string
+    depth: string
+    width: string
+    errorRodLength: string
+    errorHangerColor: string
+    rodDiameter: string
+    noOverride: boolean
 }
