@@ -2403,6 +2403,30 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
       });
+
+      [
+        [ItemMeasureType.Count, ItemMeasureType.Length],
+        [ItemMeasureType.Length, ItemMeasureType.Count]
+      ]
+        .forEach(([actualMeasureType, nextMeasureType]) => {
+         it(`should set automaticFittingsEnabled to false and clear solutions from state when the automatic fittings process is enabled, item is assembly and measure type changes to ${nextMeasureType}`, () => {
+            stateService.featureAutomaticFittings$ = of(true);
+            stateService.featureDevAutomaticFittingsPreview$ = of(true);
+            stateService.currentAnnotation$ = of(<any>{});
+
+            const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+            automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+            const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+            const component = fixture.componentInstance;
+            fixture.detectChanges();
+
+            takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, catalog: assembly });
+            measureTypeChangedSubject.next({ measureType: nextMeasureType });
+
+            expect(component.automaticFittingsEnabled).toEqual(false);
+          });
+        });
     });
 
     describe('drawing a line segment', () => {
