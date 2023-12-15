@@ -9,16 +9,17 @@ import { selectCategories, selectFittings } from '../../+state/tool-belt.selecto
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemState } from '../../models/system-state';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
 @Component({
   selector: 'hcworkspace-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
-export class SystemPanelFrameComponent{
+export class SystemPanelFrameComponent {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   system: string = '';
@@ -28,13 +29,15 @@ export class SystemPanelFrameComponent{
     { label: 'Remove System', disabled: this.system === '' },
   ];
   isContextMenuVisible: boolean = this.system != '';
-  systemState: SystemState= new SystemState();
+  systemState: SystemState = new SystemState();
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
-  @Input() showAddFittingBtn: boolean ;
+  @Input() showAddFittingBtn: boolean;
+  fittingsList: Item[];
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
+  tooltipItems: TooltipItem[] = [];
 
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
@@ -70,10 +73,11 @@ export class SystemPanelFrameComponent{
  
   onValueChanged(e: any) {
     this.fittingsList$ = of([]);
+    this.fittingsList = [];
     this.categoryList$ = of([]);
     
     this.isPanelSystem = !this.isPanelSystem;
-    if(e.value){
+    if (e.value) {
       this.showAddFittingBtn = true;
       this.system = e.value;
       this.systemState.selectedSystem = e.value;
@@ -85,12 +89,37 @@ export class SystemPanelFrameComponent{
 
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
-  
+
+  }
+
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
+    this.tooltipItems = [
+      { header: 'FittingType', value: fittingItem.fittingType },
+      { header: 'Angle', value: fittingItem.angle },
+      { header: 'Connectors', value: fittingItem.connectors },
+      { header: 'Position', value: fittingItem.displayPosition },
+      { header: 'Manufacturer', value: fittingItem.manufacturer },
+      { header: 'Sizes', value: fittingItem.sizeRange },
+      { header: 'Shape', value: fittingItem.shape },
+      { header: 'Length', value: fittingItem.lengthTooltip },
+      { header: 'Service Type', value: fittingItem.serviceType},
+      { header: 'Service Color', value: fittingItem.serviceColor },
+      { header: 'Lead Length', value: fittingItem.leadLength },
+      { header: 'Bend Radius', value: fittingItem.bendRadius }
+    ];
+
+    return this.tooltipItems = this.tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
   }
 
   onCategoryChanged(e: any) {
     this.store.dispatch(getFittingsListAction({ systemName: this.system, category: e.value }));
     this.fittingsList$ = this.store.select(selectFittings);
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.getTooltipItemInfo(item);
+        this.fittingsList.push(item);
+      });
+    });
     this.systemState.selectedCategory = e.value;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
   }
@@ -123,6 +152,5 @@ export class SystemPanelFrameComponent{
     console.log('By refreshing this page you may lost all data.');
     this.showAddFittingBtn = false;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, new SystemState());
-
-}
+  }
 }

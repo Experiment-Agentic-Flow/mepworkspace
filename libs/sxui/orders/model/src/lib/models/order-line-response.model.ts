@@ -8,6 +8,7 @@ export class OrderLineResponse {
   catalogNumber: string;
   componentId: string;
   componentName: string;
+  catalog: string;
   manufacturerName: string;
   orderId: string;
   size: string;
