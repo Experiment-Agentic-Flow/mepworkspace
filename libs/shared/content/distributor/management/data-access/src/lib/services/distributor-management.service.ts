@@ -1,14 +1,13 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
-import { map, mergeMap, retry, retryWhen, switchMap, tap, timeout } from 'rxjs/operators';
+import { mergeMap, retryWhen, timeout } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import {
   MyDistributor,
-  Paginated,
-  SearchedDistributor,
-} from '@hcworkspace/shared/content/distributor/management/model';
+  Paginated
+  } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -46,26 +45,6 @@ export class DistributorManagementService {
         )
       )
     );
-  }
-
-  searchDistributors(
-    countryCode: string,
-    postalCode: string,
-    distance: number,
-    industryTypes: string[],
-    pageNumber: number,
-    pageSize: number
-  ) {
-    const queryParams: string[] = [];
-    queryParams.push(`CountryCode=${encodeURIComponent(countryCode)}`);
-    queryParams.push(`PostalCode=${encodeURIComponent(postalCode)}`);
-    queryParams.push(`Distance=${encodeURIComponent(distance)}`);
-    queryParams.push(...industryTypes.map((industryType) => `IndustryTypes=${encodeURIComponent(industryType)}`));
-    queryParams.push(`PageNumber=${pageNumber}`);
-    queryParams.push(`PageSize=${pageSize}`);
-
-    const url = `${this.distributorManagementURI}/locations?${queryParams.join('&')}`;
-    return this.httpClient.get<Paginated<SearchedDistributor>>(url);
   }
 
   deleteDistributor(relationshipId: string) {
