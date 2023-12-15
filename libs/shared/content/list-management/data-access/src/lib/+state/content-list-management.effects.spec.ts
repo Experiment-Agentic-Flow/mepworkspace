@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { ReplaySubject, delay, of, throwError } from 'rxjs';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ContentListManagementEffects } from './content-list-management.effects';
@@ -19,9 +19,10 @@ import {
 import { ScopeService } from '../services/scope.service';
 
 describe('ContentListManagementEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     const resolverMock = { scope: '', resolveItem: () => of() };
     const scopeService = MockService(ScopeService, {
       get scope() {
@@ -68,7 +69,7 @@ describe('ContentListManagementEffects', () => {
         a: contentListManagementActions.categoriesUpdated({
           categories: ['Favorites', 'Electrical'],
         }),
-      });
+      }) as any;
 
       expect(subject.categoriesUpdated$).toBeObservable(
         hot('-a', {
@@ -117,7 +118,7 @@ describe('ContentListManagementEffects', () => {
         a: contentListManagementActions.categoriesUpdated({
           categories: ['Favorites', 'Electrical'],
         }),
-      });
+      }) as any;
 
       expect(subject.categoriesUpdated$).toBeObservable(
         hot('-a', {
@@ -147,7 +148,7 @@ describe('ContentListManagementEffects', () => {
         a: contentListManagementActions.categoriesUpdated({
           categories: ['Favorites', 'Electrical'],
         }),
-      });
+      }) as any;
 
       expect(subject.categoriesUpdated$).toBeObservable(
         hot('(-a|)', { a: contentListManagementActions.listsLoadedFailure() })
@@ -181,7 +182,7 @@ describe('ContentListManagementEffects', () => {
         a: contentListManagementActions.listExpanded({
           listId: '1',
         }),
-      });
+      }) as any;
 
       expect(subject.listExpanded$).toBeObservable(
         hot('-a', {
@@ -213,10 +214,31 @@ describe('ContentListManagementEffects', () => {
         a: contentListManagementActions.listExpanded({
           listId: '1',
         }),
-      });
+      }) as any;
 
       expect(subject.listExpanded$).toBeObservable(hot('-a', { a: contentListManagementActions.listsLoadedFailure() }));
     });
+
+    it('should dispatch an action to cancel the lists loading when the listExpanded action is not finished', fakeAsync(() => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+        'Favorites',
+        'Electrical',
+      ]);
+      spyOn(serviceStub, 'loadLists').and.returnValue(of([]).pipe(delay(100)));
+
+      const emits = [];
+      subject.listExpanded$.subscribe((action) => emits.push(action));
+
+      actions$.next(contentListManagementActions.listExpanded({ listId: '1234' }));
+      tick(50);
+      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      tick(51);
+
+      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+    }));
   });
 
   describe('listAdded$', () => {
@@ -235,7 +257,7 @@ describe('ContentListManagementEffects', () => {
           categories: ['Electrical'],
           list: { description: 'test' } as ContentList,
         }),
-      });
+      }) as any;
 
       expect(subject.listAdded$).toBeObservable(
         hot('-a', {
@@ -263,10 +285,31 @@ describe('ContentListManagementEffects', () => {
           categories: ['Electrical'],
           list: { description: 'test' } as ContentList,
         }),
-      });
+      }) as any;
 
       expect(subject.listAdded$).toBeObservable(hot('-a', { a: contentListManagementActions.listAddedFailure() }));
     });
+
+    it('should dispatch an action to cancel the lists loading when the listAdded action is not finished', fakeAsync(() => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+        'Favorites',
+        'Electrical',
+      ]);
+      spyOn(serviceStub, 'addContentList').and.returnValue(of({} as ContentList).pipe(delay(100)));
+
+      const emits = [];
+      subject.listAdded$.subscribe((action) => emits.push(action));
+
+      actions$.next(contentListManagementActions.listAdded({ categories: ['Mechanical'], list: {} as ContentList }));
+      tick(50);
+      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      tick(51);
+
+      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+    }));
   });
 
   describe('listDeleted$', () => {
@@ -280,7 +323,7 @@ describe('ContentListManagementEffects', () => {
         a: contentListManagementActions.listDeleted({
           listId: '1234',
         }),
-      });
+      }) as any;
 
       expect(subject.listDeleted$).toBeObservable(
         hot('-a', {
@@ -305,10 +348,26 @@ describe('ContentListManagementEffects', () => {
         a: contentListManagementActions.listDeleted({
           listId: '1234',
         }),
-      });
+      }) as any;
 
       expect(subject.listDeleted$).toBeObservable(hot('-a', { a: contentListManagementActions.listDeletedFailure() }));
     });
+
+    it('should dispatch an action to cancel the lists loading when the listDeleted action is not finished', fakeAsync(() => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      spyOn(serviceStub, 'deleteList').and.returnValue(of(true).pipe(delay(100)));
+
+      const emits = [];
+      subject.listDeleted$.subscribe((action) => emits.push(action));
+
+      actions$.next(contentListManagementActions.listDeleted({ listId: '1234' }));
+      tick(50);
+      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      tick(51);
+
+      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+    }));
   });
 
   describe('listMoved$', () => {
@@ -323,7 +382,7 @@ describe('ContentListManagementEffects', () => {
           sourceListId: '1234',
           destinationListId: '2345',
         }),
-      });
+      }) as any;
 
       expect(subject.listMoved$).toBeObservable(
         hot('-a', {
@@ -349,7 +408,7 @@ describe('ContentListManagementEffects', () => {
           sourceListId: '1234',
           destinationListId: '2345',
         }),
-      });
+      }) as any;
 
       expect(subject.listMoved$).toBeObservable(hot('-a', { a: contentListManagementActions.listMovedFailure() }));
     });
@@ -372,12 +431,28 @@ describe('ContentListManagementEffects', () => {
           sourceListId: '1234',
           destinationListId: '2345',
         }),
-      });
+      }) as any;
 
       expect(subject.listMoved$).toBeObservable(
         hot('-a', { a: contentListManagementActions.listMovedDuplicateNameFailure() })
       );
     });
+
+    it('should dispatch an action to cancel the lists loading when the listMoved action is not finished', fakeAsync(() => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      spyOn(serviceStub, 'moveList').and.returnValue(of(true).pipe(delay(100)));
+
+      const emits = [];
+      subject.listMoved$.subscribe((action) => emits.push(action));
+
+      actions$.next(contentListManagementActions.listMoved({ sourceListId: '1234', destinationListId: '2345' }));
+      tick(50);
+      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      tick(51);
+
+      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+    }));
   });
 
   describe('listRenamed$', () => {
@@ -396,7 +471,7 @@ describe('ContentListManagementEffects', () => {
           listId: '1234',
           newDescription: 'test',
         }),
-      });
+      }) as any;
 
       expect(subject.listRenamed$).toBeObservable(
         hot('-a', {
@@ -425,10 +500,26 @@ describe('ContentListManagementEffects', () => {
           listId: '1234',
           newDescription: 'test',
         }),
-      });
+      }) as any;
 
       expect(subject.listRenamed$).toBeObservable(hot('-a', { a: contentListManagementActions.listRenamedFailure() }));
     });
+
+    it('should dispatch an action to cancel the lists loading when the listRenamed action is not finished', fakeAsync(() => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      spyOn(serviceStub, 'renameList').and.returnValue(of(true).pipe(delay(100)));
+
+      const emits = [];
+      subject.listRenamed$.subscribe((action) => emits.push(action));
+
+      actions$.next(contentListManagementActions.listRenamed({ listId: '1234', newDescription: 'test' }));
+      tick(50);
+      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      tick(51);
+
+      expect(emits[0]).toEqual(contentListManagementActions.categoriesUpdatedCancelled());
+    }));
   });
 
   describe('listsReloaded$', () => {
@@ -457,7 +548,7 @@ describe('ContentListManagementEffects', () => {
         .and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.listDeletedSuccess(),
-      });
+      }) as any;
 
       expect(subject.listsReloaded$).toBeObservable(
         hot('-a', {
@@ -494,7 +585,7 @@ describe('ContentListManagementEffects', () => {
         .and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.listMovedSuccess(),
-      });
+      }) as any;
 
       expect(subject.listsReloaded$).toBeObservable(
         hot('-a', {
@@ -525,7 +616,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$ = hot('-a', {
         a: contentListManagementActions.listDeletedSuccess(),
-      });
+      }) as any;
 
       expect(subject.listsReloaded$).toBeObservable(
         hot('-a', { a: contentListManagementActions.listsReloadedFailure() })
@@ -555,7 +646,7 @@ describe('ContentListManagementEffects', () => {
           itemProvider: 'provider',
           itemId: 'item-id',
         }),
-      });
+      }) as any;
 
       // Assert
       expect(subject.resolveListItem$).toBeObservable(
@@ -583,7 +674,7 @@ describe('ContentListManagementEffects', () => {
           itemProvider: 'provider',
           itemId: 'item-id',
         }),
-      });
+      }) as any;
 
       // Assert
       expect(subject.resolveListItem$).toBeObservable(
@@ -609,7 +700,7 @@ describe('ContentListManagementEffects', () => {
           itemProvider: 'provider',
           itemId: 'item-id',
         }),
-      });
+      }) as any;
 
       // Assert
       expect(subject.resolveListItem$).toBeObservable(
@@ -630,7 +721,7 @@ describe('ContentListManagementEffects', () => {
           itemProvider: 'provider',
           itemId: 'item-id',
         }),
-      });
+      }) as any;
 
       // Assert
       expect(subject.resolveListItem$).toBeObservable(
@@ -667,7 +758,7 @@ describe('ContentListManagementEffects', () => {
       // Act
       actions$ = hot('-a', {
         a: contentListManagementActions.itemResolveSuccess({ item: resolvedItem }),
-      });
+      }) as any;
 
       // Assert
       expect(subject.addItemToList$).toBeObservable(
@@ -686,7 +777,7 @@ describe('ContentListManagementEffects', () => {
       // Act
       actions$ = hot('-a', {
         a: contentListManagementActions.itemResolveSuccess({ item: {} as any }),
-      });
+      }) as any;
 
       // Assert
       expect(subject.addItemToList$).toBeObservable(
@@ -707,7 +798,7 @@ describe('ContentListManagementEffects', () => {
           listId: '1234',
           itemId: '2345',
         }),
-      });
+      }) as any;
 
       expect(subject.itemDeleted$).toBeObservable(
         hot('-a', {
@@ -733,7 +824,7 @@ describe('ContentListManagementEffects', () => {
           listId: '1234',
           itemId: '2345',
         }),
-      });
+      }) as any;
 
       expect(subject.itemDeleted$).toBeObservable(hot('-a', { a: contentListManagementActions.itemDeletedFailure() }));
     });

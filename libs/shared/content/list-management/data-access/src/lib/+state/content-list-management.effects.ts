@@ -2,10 +2,10 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListManagementActions from './content-list-management.actions';
 import * as ContentListSelectors from './content-list-management.selectors';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { Observable, forkJoin, of, throwError } from 'rxjs';
+import { catchError, concatMap, map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, Observable, forkJoin, of, race, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
-import { Store } from '@ngrx/store';
+import { ActionCreator, Store } from '@ngrx/store';
 import { ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
 import { CONTENT_LIST_ITEM_RESOLVER, ContentListItemResolver } from '@hcworkspace/shared/content/list-management/model';
 import { contentListManagementQuery } from './content-list-management.selectors';
@@ -105,22 +105,30 @@ export class ContentListManagementEffects {
     )
   );
 
+  categoriesUpdatedCancelEffect$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.categoriesUpdated),
+      map(() => ContentListManagementActions.categoriesUpdatedCancelled())
+    )
+  );
+
   listExpanded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listExpanded),
-      withLatestFrom(
-        this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)
-      ),
+      withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
       switchMap(([action, categories]) =>
-        this.contentListManagementService.loadLists(categories, action.listId).pipe(
-          map((lists) => {
-            return ContentListManagementActions.listsLoadedSuccess({
-              loadedLists: lists,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.listsLoadedFailure());
-          })
+        race(
+          this.categoriesUpdatedCancelEffect$,
+          this.contentListManagementService.loadLists(categories, action.listId).pipe(
+            map((lists) => {
+              return ContentListManagementActions.listsLoadedSuccess({
+                loadedLists: lists,
+              });
+            }),
+            catchError(() => {
+              return of(ContentListManagementActions.listsLoadedFailure());
+            })
+          )
         )
       )
     )
@@ -130,15 +138,18 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.listAdded),
       switchMap((action) =>
-        this.contentListManagementService.addContentList(action.categories, action.list).pipe(
-          map((list) => {
-            return ContentListManagementActions.listAddedSuccess({
-              list: list,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.listAddedFailure());
-          })
+        race(
+          this.categoriesUpdatedCancelEffect$,
+          this.contentListManagementService.addContentList(action.categories, action.list).pipe(
+            map((list) => {
+              return ContentListManagementActions.listAddedSuccess({
+                list: list,
+              });
+            }),
+            catchError(() => {
+              return of(ContentListManagementActions.listAddedFailure());
+            })
+          )
         )
       )
     )
@@ -148,13 +159,16 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.listDeleted),
       switchMap((action) =>
-        this.contentListManagementService.deleteList(action.listId).pipe(
-          map(() => {
-            return ContentListManagementActions.listDeletedSuccess();
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.listDeletedFailure());
-          })
+        race(
+          this.categoriesUpdatedCancelEffect$,
+          this.contentListManagementService.deleteList(action.listId).pipe(
+            map(() => {
+              return ContentListManagementActions.listDeletedSuccess();
+            }),
+            catchError(() => {
+              return of(ContentListManagementActions.listDeletedFailure());
+            })
+          )
         )
       )
     )
@@ -164,17 +178,20 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.listMoved),
       switchMap((action) =>
-        this.contentListManagementService.moveList(action.sourceListId, action.destinationListId).pipe(
-          map(() => {
-            return ContentListManagementActions.listMovedSuccess();
-          }),
-          catchError((serviceError) => {
-            const errorResponse = serviceError.error as UpdateListResponse;
-            if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
-              return of(ContentListManagementActions.listMovedDuplicateNameFailure());
-            }
-            return of(ContentListManagementActions.listMovedFailure());
-          })
+        race(
+          this.categoriesUpdatedCancelEffect$,
+          this.contentListManagementService.moveList(action.sourceListId, action.destinationListId).pipe(
+            map(() => {
+              return ContentListManagementActions.listMovedSuccess();
+            }),
+            catchError((serviceError) => {
+              const errorResponse = serviceError.error as UpdateListResponse;
+              if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+                return of(ContentListManagementActions.listMovedDuplicateNameFailure());
+              }
+              return of(ContentListManagementActions.listMovedFailure());
+            })
+          )
         )
       )
     )
@@ -184,16 +201,19 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.listRenamed),
       switchMap((action) =>
-        this.contentListManagementService.renameList(action.listId, action.newDescription).pipe(
-          map(() => {
-            return ContentListManagementActions.listRenamedSuccess({
-              listId: action.listId,
-              newDescription: action.newDescription,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.listRenamedFailure());
-          })
+        race(
+          this.categoriesUpdatedCancelEffect$,
+          this.contentListManagementService.renameList(action.listId, action.newDescription).pipe(
+            map(() => {
+              return ContentListManagementActions.listRenamedSuccess({
+                listId: action.listId,
+                newDescription: action.newDescription,
+              });
+            }),
+            catchError(() => {
+              return of(ContentListManagementActions.listRenamedFailure());
+            })
+          )
         )
       )
     )
@@ -204,15 +224,18 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.listDeletedSuccess, ContentListManagementActions.listMovedSuccess),
       withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
       switchMap(([_, categories]) =>
-        this.contentListManagementService.loadLists(categories).pipe(
-          map((lists) => {
-            return ContentListManagementActions.listsReloadedSuccess({
-              loadedLists: lists,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.listsReloadedFailure());
-          })
+        race(
+          this.categoriesUpdatedCancelEffect$,
+          this.contentListManagementService.loadLists(categories).pipe(
+            map((lists) => {
+              return ContentListManagementActions.listsReloadedSuccess({
+                loadedLists: lists,
+              });
+            }),
+            catchError(() => {
+              return of(ContentListManagementActions.listsReloadedFailure());
+            })
+          )
         )
       )
     )
