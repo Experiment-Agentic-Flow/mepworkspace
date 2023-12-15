@@ -10,12 +10,28 @@
     contentTemplate="popup-content"
     height="initial"
     id="addItemsToBomDialog"
-    title="{{ t('modalTitle') }}"
+    title="{{ t('title') }}"
   >
     <div *dxTemplate="let data of 'popup-content'">
       <div id="editAddressDialogContainer">
         <div class="theme-column fx-layout-column">
           <div class="civic-address-container">
+            <div class="form-group">
+              <label
+                class="theme-input-label">
+                {{t('addressType')}}
+              </label>
+
+              <dx-select-box
+                [dataSource]="['Project Address']"
+                [formControl]="addressTypeFormControl"
+                id="addressType"
+                ngDefaultControl>
+                <div *dxTemplate="let data of 'item'">
+                  <div class="country-item" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
+                </div>
+              </dx-select-box>
+            </div>
             <mep-civic-address
               #projectAddress
               id="project"

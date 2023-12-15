@@ -1,5 +1,41 @@
+@import 'trimbleThemes/theme.scss';
+
 .civic-address-container {
   width: 410px;
   height: 415px;
   padding: 12px 5px 7px 0px;
+  .form-group {
+
+    ::ng-deep .dx-state-hover {
+      border: 1px solid $col_gray_neutral_light !important;
+      border-radius: 0px !important;
+      border-bottom: 1px solid $col_gray_6 !important;
+      border-radius: 0px !important;
+    }
+
+    ::ng-deep .dx-texteditor-container {
+      font-size: 12px !important;
+      color: $col_gray_8 !important;
+      border-radius: 0px !important;
+    }
+
+    ::ng-deep .dx-texteditor-input {
+      color: $col_gray_8 !important;
+      border: 1px solid $col_gray_neutral_light !important;
+      border-bottom: 1px solid $col_gray_6 !important;
+    }
+
+    ::ng-deep .dx-state-focused {
+      border: 1px solid $col_gray_neutral_light !important;
+      border-radius: 0px !important;
+      border-bottom: 1px solid $col_gray_6 !important;
+    }
+
+    ::ng-deep .dx-editor-outlined {
+      border: 1px solid $col_gray_neutral_light !important;
+      border-radius: 0px !important;
+      border-bottom: 1px solid $col_gray_6 !important;
+    }
+
+  }
 }
