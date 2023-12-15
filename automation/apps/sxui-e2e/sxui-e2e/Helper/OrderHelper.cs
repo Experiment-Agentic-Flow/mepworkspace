@@ -18,7 +18,7 @@ namespace sxui_e2e.Helper
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private NavigationPanelPage _navigationPanelPage;
     private OrderDetailPage _orderDetailPage;
-    private OrderFieldsData _orderFieldsData;
+    public OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
     private Spinners _spinner;
     private WaitHelper _waitHelper;

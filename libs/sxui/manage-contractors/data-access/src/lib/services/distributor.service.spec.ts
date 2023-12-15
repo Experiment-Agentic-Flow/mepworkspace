@@ -86,6 +86,5 @@ describe('DistributorServiceTsService', () => {
         expect(request.request.url).toEqual(expectedUrl);
       })
     })
-
   })
 });
