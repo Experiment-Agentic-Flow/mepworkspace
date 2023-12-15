@@ -8,7 +8,6 @@ import {
   SxuiProcurementProjectsDataAccessModule,
   ProcurementProjectsService,
   DistributorIntegrationConfig,
-  ContractorIntegrationConfig,
   JobContentsConfig
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
@@ -32,7 +31,7 @@ import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/a
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
-import { RelationshipManagerConfig, SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { ContractorIntegrationConfig, DistributorConfig, RelationshipManagerConfig, SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   MepFeatureApi,
@@ -81,6 +80,8 @@ import { jobContentsConfig } from './module-configs/job-contents-config';
 import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
+import { distributorConfig } from './module-configs/distributor.config';
+import { contractorConfig } from './module-configs/contractor.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -114,14 +115,13 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
-import { ContractorsManagerDataAccessConfig, SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { ContractorConfig, SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
-import { contractorsManagerDataAccessConfig } from './module-configs/contractors-manager-data-access.config';
 import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import {
@@ -160,10 +160,6 @@ import {
       useExisting: ProcurementProjectsStateService,
     },
     {
-      provide: ContractorsManagerDataAccessConfig,
-      useValue: contractorsManagerDataAccessConfig,
-    },
-    {
       provide: ProjectFeatureStateServiceInterface,
       useExisting: ProcurementProjectsStateService,
     },
@@ -198,6 +194,14 @@ import {
     {
       provide: RelationshipManagerConfig,
       useValue: relationshipManagerConfig,
+    },
+    {
+      provide: ContractorConfig,
+      useValue: contractorConfig
+    },
+    {
+      provide: DistributorConfig,
+      useValue: distributorConfig
     },
     {
       provide: ContractorIntegrationConfig,
@@ -260,14 +264,19 @@ import {
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig, jobContentsConfig),
-    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig, relationshipManagerConfig, contractorIntegrationConfig),
+    SharedContentDistributorManagementDataAccessModule.forRoot(
+      distributorManagementConfig,
+      distributorConfig,
+      relationshipManagerConfig,
+      contractorIntegrationConfig
+      ),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     SxuiManageContractorsFeatureModule,
-    SxuiManageContractorsDataAccessModule.forRoot(contractorsManagerDataAccessConfig),
+    SxuiManageContractorsDataAccessModule.forRoot(contractorConfig),
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
     MatTabsModule,
