@@ -19,13 +19,13 @@ describe('SysqueOptionsLineComponent', () => {
 
   it('should create items from sysqueOption array', () => {
     component.sysqueOption = [
-      { title: 'title1', content: 'content1' },
-      { title: 'title2', content: 'content2' }
+      { title: 'title1', content: 'content1', expended:false, enabled: true},
+      { title: 'title2', content: 'content2', expended:true, enabled: false }
     ];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
-    expect(component.items[0]).toEqual({title: 'title1', content: 'content1', expanded: false, enabled: false});
-    expect(component.items[1]).toEqual({title: 'title2', content: 'content2', expanded: false, enabled: false});
+    expect(component.items[0]).toEqual({title: 'title1', content: 'content1', expanded: false, enabled: true});
+    expect(component.items[1]).toEqual({title: 'title2', content: 'content2', expanded: true, enabled: false});
   });
 
   it('should not expand a disabled item', () => {

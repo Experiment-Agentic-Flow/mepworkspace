@@ -16,7 +16,7 @@ export class SysqueOptionsLineComponent {
 
   ngOnInit(): void {
     for(let value of this.sysqueOption){
-      this.items.push({title: value.title, content: value.content, expanded: false, enabled: false});
+      this.items.push({title: value.title, content: value.content, expanded: value.expended, enabled: value.enabled});
     }
   }
 
