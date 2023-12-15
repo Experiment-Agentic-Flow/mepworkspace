@@ -8,9 +8,10 @@ import {
   DxTabsModule,
   DxTemplateModule,
   DxTooltipModule, 
-  DxScrollViewModule
+  DxScrollViewModule,
+  DxButtonModule
 } from 'devextreme-angular';
-import { DxPopupComponent, DxPopupModule, DxSelectBoxModule, DxTabPanelModule, DxTabsModule, DxTemplateModule,DxButtonModule } from 'devextreme-angular';
+
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
 import { SysqueSelectBoxComponent } from './components/sysque-select-box/sysque-select-box.component';
 import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-container/sysque-check-box-container.component';
@@ -32,13 +33,12 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     DxTabPanelModule,
     DxTabsModule,
     DxTooltipModule,
-    DxScrollViewModule
-  ],
+    DxScrollViewModule,
+  
             CommonModule, 
             DxPopupModule, 
             DxSelectBoxModule, 
-            FormsModule, 
-            CommonModule, 
+            FormsModule,
             DxPopupModule,
             DxTemplateModule, 
             DxTabPanelModule,
@@ -64,10 +64,9 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueAlertComponent,
     SysqueTabComponent,
     SysqueTooltipComponent,
-    SysqueOptionsLineComponent
-    SysqueTabComponent,
-    SysqueMsgPopupComponent
+    SysqueOptionsLineComponent,
+    SysqueMsgPopupComponent,
+    DxButtonModule
   ],
-    exports: [SysQuePopupComponent, DxPopupComponent, SysqueSelectBoxComponent, SysqueCheckBoxContainerComponent, SysqueAlertComponent, SysqueTabComponent, SysqueMsgPopupComponent, DxButtonModule],
-})
+  })
 export class SysQueSharedUiModule {}
