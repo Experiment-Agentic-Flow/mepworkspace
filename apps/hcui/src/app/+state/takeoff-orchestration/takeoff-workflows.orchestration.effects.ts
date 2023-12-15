@@ -22,10 +22,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
 
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createLineItemSuccess),
-      map((action) => {
-        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
-      })
+      ofType(EstimateTakeoffActions.createLineItemSuccess)
     )
   );
 
@@ -77,10 +74,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
 
   createAssemblySuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createAssemblySuccess),
-      map((action) => {
-        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.assembly });
-      })
+      ofType(EstimateTakeoffActions.createAssemblySuccess)
     )
   );
 
@@ -103,10 +97,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
           EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
-          AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
-          WbsActions.setLastUsedWorkBreakdowns({
-            estimateLineItem: action.takeoffInformation.estimateLineItems[0],
-          }),
+          AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup)
         ];
       })
     )

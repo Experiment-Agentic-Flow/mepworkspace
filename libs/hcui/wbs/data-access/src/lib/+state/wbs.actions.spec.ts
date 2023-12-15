@@ -150,18 +150,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.noDefaultNodeToUpdate().type).toBe('[Wbs] No Default Node To Update');
   });
 
-  it('should return setLastUsedWorkBreakdowns action', () => {
-    expect(fromWbs.setLastUsedWorkBreakdowns({ estimateLineItem: <any>{} }).type).toBe(
-      '[Wbs] Set Last Used WorkBreakdowns'
-    );
-  });
-
-  it('should return setLastUsedWorkBreakdownsSuccess action', () => {
-    expect(fromWbs.setLastUsedWorkBreakdownsSuccess({ wbsNodes: [] }).type).toBe(
-      '[Wbs] Set Last Used WorkBreakdowns Success'
-    );
-  });
-
   it('should return resetUsedWorkBreakdowns action', () => {
     expect(fromWbs.resetUsedWorkBreakdowns().type).toBe('[Wbs] Reset Used WorkBreakdowns');
   });

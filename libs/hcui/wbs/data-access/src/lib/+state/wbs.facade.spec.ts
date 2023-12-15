@@ -22,7 +22,6 @@ describe('WbsFacade', () => {
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
-    lastUsedWorkBreakdowns: [],
   };
 
   let store: MockStore<WbsPartialState>;
@@ -310,31 +309,6 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
     const emits = [];
     subject.activeWbsNodes$.subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(expected);
-  });
-
-  it('lastUsedWorkBreakdowns$ should return the last used nodes from state', () => {
-    const expected: WbsNode[] = [
-      <any>{
-        id: '1',
-        nodeName: 'Node1',
-      },
-      <any>{
-        id: '2',
-        nodeName: 'Node2',
-      },
-    ];
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getLastUsedWorkBreakdowns) {
-        return of(expected);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(WbsFacade);
-    const emits = [];
-    subject.lastUsedWorkBreakdowns$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
 
