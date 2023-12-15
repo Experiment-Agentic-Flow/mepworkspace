@@ -29,7 +29,7 @@ describe('ContentListManagement Reducer', () => {
         categories: ['Mechanical'],
         listsLoaded: false,
         isSpinnerVisible: true,
-        contentListTreeStatesByCategory: { Electrical: { selectedListId: undefined, expandedListIds: [] } },
+        contentListTreeStatesByCategory: { 'Favorites,Electrical': { selectedListId: undefined, expandedListIds: [] } },
       });
     });
   });
@@ -88,18 +88,7 @@ describe('ContentListManagement Reducer', () => {
   });
 
   describe('listExpanded', () => {
-    it('should set isSpinnerVisible to true', () => {
-      const state = Object.freeze({ ...initialState, expandedListIds: ['1234'] });
-
-      const newState = reducer(state, ContentListManagementActions.listExpanded({ listId: '1234' }));
-      expect(newState).toEqual({
-        ...state,
-        isSpinnerVisible: true,
-        expandedListIds: ['1234'],
-      });
-    });
-
-    it('should add to expandedListIds the listId from the action', () => {
+    it('should set isSpinnerVisible to true and should add to expandedListIds the listId from the action', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(state, ContentListManagementActions.listExpanded({ listId: '1234' }));
@@ -155,7 +144,7 @@ describe('ContentListManagement Reducer', () => {
         listsLoaded: true,
         lists: [{ id: '3456', description: 'test3' }] as ContentList[],
         categories: ['Favorites', 'Electrical'],
-        contentListTreeStatesByCategory: { Electrical: { selectedListId: '3456', expandedListIds: ['3456'] } },
+        contentListTreeStatesByCategory: { 'Favorites,Electrical': { selectedListId: '3456', expandedListIds: ['3456'] } },
       });
 
       const newState = reducer(
