@@ -7,7 +7,7 @@ describe('SharedContentDistributorManagementDataAccessModule', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [SharedContentDistributorManagementDataAccessModule.forRoot(<any>{}, <any>{}, <any>{}, <any>{}, <any>{})],
+        imports: [SharedContentDistributorManagementDataAccessModule.forRoot(<any>{}, <any>{}, <any>{}, <any>{})],
       }).compileComponents();
     })
   );

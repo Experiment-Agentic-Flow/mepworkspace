@@ -7,6 +7,5 @@ export * from './lib/config/distributor-management.config';
 export * from './lib/config/contractor-integration.config';
 export * from './lib/config/relationship-manager.config';
 export * from './lib/config/distributor.config';
-export * from './lib/config/distributor-files.config';
 export * from './lib/services/distributor-management.service';
 export * from './lib/services/distributor.service';

@@ -39,7 +39,6 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
 import {
   ContractorIntegrationConfig,
   DistributorConfig,
-  DistributorFilesConfig,
   RelationshipManagerConfig,
   SharedContentDistributorManagementDataAccessModule
 } from '@hcworkspace/shared/content/distributor/management/data-access';
@@ -155,6 +154,9 @@ import {
   SharedContentProviderTopazDiscoveryDataAccessModule
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { distributorFilesConfig } from './module-configs/distributor-files.config';
+import {
+  DistributorFilesConfig
+} from 'libs/sxui/manage-contractors/data-access/src/lib/config/distributor-files.config';
 
 @NgModule({
   declarations: [AppComponent],
@@ -300,8 +302,7 @@ import { distributorFilesConfig } from './module-configs/distributor-files.confi
       distributorManagementConfig,
       distributorConfig,
       relationshipManagerConfig,
-      contractorIntegrationConfig,
-      distributorFilesConfig
+      contractorIntegrationConfig
       ),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
