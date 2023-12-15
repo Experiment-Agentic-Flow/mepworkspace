@@ -2,13 +2,11 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/cor
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import mockData from './../../assets/json/mockdata.json';
 
 import {
   Contractor,
   DistributorResponse,
   EditPopupRequest,
-  Price,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -26,10 +24,10 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   statusList = RelationshipStatusEnum;
   editRelationshipForm: FormGroup;
   branchesList: DistributorResponse[];
-  priceColumnsList: Price[] = mockData.priceColumnsListMockData;
+  priceColumnsList: string[];
   formOriginalValues: any;
   updatedFormData: UpdateRelationshipDetailsRequest[] = [];
-  showSpinner = false;
+  showSpinner = true;
   updatedRowData = {};
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -80,11 +78,17 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    combineLatest([this.manageContractorsFacade.editRelationshipData$, this.manageContractorsFacade.getDistributorBranches$])
+    combineLatest([this.manageContractorsFacade.editRelationshipData$, this.manageContractorsFacade.getDistributorBranches$, this.manageContractorsFacade.getPriceColumns$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([relationshipData, branchesData]) => {
+      .subscribe(([relationshipData, branchesData, priceColumns]) => {
         this.relationshipData = JSON.parse(JSON.stringify(relationshipData));
         this.branchesList = branchesData?.items;
+        this.priceColumnsList = priceColumns?.items;
+
+        if (priceColumns) {
+          this.showSpinner = false;
+        }
+
         this.setEditRelationshipForm();
         this.handleFormChange();
       });
@@ -125,7 +129,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       status: new FormControl(this.relationshipData?.status),
       branch: new FormControl(this.relationshipBranch?.id, [Validators.required, Validators.maxLength(50)]),
       priceColumn: new FormControl({
-        value: mockData.priceColumnsListMockData[2].id,
+        value: this.relationshipData?.priceColumn,
         disabled: this.relationshipData?.pricingEnabled
       }, [Validators.required]),
       accountNumber: new FormControl(this.relationshipData?.accountNumber, [Validators.maxLength(128)]),

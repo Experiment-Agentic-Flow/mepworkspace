@@ -2,7 +2,7 @@
   <div id="leftDiv" class="left-division" [ngClass]="isInManualAlignMode ? 'man-align-mode' : 'normal-mode'">
     <p
       id="saveOverlayDrawingNamesText"
-      *ngIf="drawingNamesText && !isInManualAlignMode && saveOverlaysEnabled"
+      *ngIf="drawingNamesText && !isInManualAlignMode"
       class="drawing-name"
     >
       {{ drawingNamesText }}
@@ -18,11 +18,11 @@
   </div>
 
   <div class="mid-division" [ngClass]="{ rightBorder: !isInManualAlignMode }">
-    <button id="cancelButton" *ngIf="isInManualAlignMode || !saveOverlaysEnabled" class="theme-button-secondary cancel-button" (click)="onCancel()">
+    <button id="cancelButton" *ngIf="isInManualAlignMode" class="theme-button-secondary cancel-button" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
 
-    <button id="exitButton" *ngIf="!isInManualAlignMode && saveOverlaysEnabled" class="theme-button-secondary cancel-button" (click)="onExit()">
+    <button id="exitButton" *ngIf="!isInManualAlignMode" class="theme-button-secondary cancel-button" (click)="onExit()">
       {{ t('exitButton') }}
     </button>
 
@@ -39,9 +39,8 @@
     <button
       id="manualAlignButton"
       *ngIf="!isInManualAlignMode"
-      class="theme-button-primary "
+      class="theme-button-primary tertiary-color"
       (click)="beginManualAlignment()"
-      [ngClass]="saveOverlaysEnabled ? 'tertiary-color' : 'secondary-color'"
       [disabled]="!isAutoAlignComplete$ | async"
     >
       <span *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</span>
@@ -51,7 +50,7 @@
 
   <div class="right-division">
     <button
-      *ngIf="!isInManualAlignMode && saveOverlaysEnabled"
+      *ngIf="!isInManualAlignMode"
       id="saveOverlayButton"
       class="theme-button-secondary manual-align-button"
       (click)="onSaveOverlay()"
@@ -68,13 +67,5 @@
     >
       {{ t('copyAllAnnotationsButton') }}
     </button>
-    <!-- To be removed when save overlays is complete -->
-    <p
-      id="drawingNamesText"
-      *ngIf="drawingNamesText && !isInManualAlignMode && !saveOverlaysEnabled"
-      class="drawing-name"
-    >
-      {{ drawingNamesText }}
-    </p>
   </div>
 </div>

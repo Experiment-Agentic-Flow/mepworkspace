@@ -8,7 +8,7 @@ import {
   DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -80,10 +80,10 @@ describe('GraphicalTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
-  let primaryDrawingFacade: PrimaryDrawingFacade;
   let router: Router;
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
+  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -103,9 +103,10 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
-    primaryDrawingFacade = MockService(PrimaryDrawingFacade, {
+    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade, {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
     });
+    spyOnAllFunctions(splitPrimaryDrawingFacade);
 
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
@@ -270,7 +271,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: PrimaryDrawingFacade, useValue: primaryDrawingFacade },
+        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -2403,6 +2404,30 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
       });
+
+      [
+        [ItemMeasureType.Count, ItemMeasureType.Length],
+        [ItemMeasureType.Length, ItemMeasureType.Count]
+      ]
+        .forEach(([actualMeasureType, nextMeasureType]) => {
+         it(`should set automaticFittingsEnabled to false and clear solutions from state when the automatic fittings process is enabled, item is assembly and measure type changes to ${nextMeasureType}`, () => {
+            stateService.featureAutomaticFittings$ = of(true);
+            stateService.featureDevAutomaticFittingsPreview$ = of(true);
+            stateService.currentAnnotation$ = of(<any>{});
+
+            const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+            automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+            const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+            const component = fixture.componentInstance;
+            fixture.detectChanges();
+
+            takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, catalog: assembly });
+            measureTypeChangedSubject.next({ measureType: nextMeasureType });
+
+            expect(component.automaticFittingsEnabled).toEqual(false);
+          });
+        });
     });
 
     describe('drawing a line segment', () => {

@@ -9,3 +9,4 @@ export * from './lib/components/sysque-select-box/sysque-select-box.component';
 export * from './lib/models/check-box-config';
 
 export * from './lib/components/sysque-alert/sysque-alert.component';
+export * from './lib/components/sysque-tab/sysque-tab.component';

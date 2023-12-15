@@ -21,8 +21,8 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
-import * as annotationsActions from './annotations.actions';
 import * as annotationsBroadcastActions from './annotations-broadcast.actions';
+import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 
 describe('Annotations Reducer', () => {
@@ -2516,7 +2516,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('broadcastedDeleteTakeoffSuccess', () => {
+  describe('broadcastDeleteTakeoffSuccess', () => {
     it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
