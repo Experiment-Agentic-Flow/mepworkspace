@@ -8,10 +8,9 @@ import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sys
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ConfigurationLocationFacade } from '../../../+state/configuration-location/configuration-location-facade';
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
-import { CONFIGURATION_LOCATION_FACADE_TOKEN, IConfigurationLocationFacade } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
+import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 const mockMessageService = {
   sendRequest: jest.fn()
 };
@@ -19,13 +18,12 @@ const mockMessageService = {
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
-  let configurationFacade: IConfigurationLocationFacade;
   const mockConfigurationLocationFacade = {
     folderSelection: jest.fn(),
     setFolderPath: jest.fn(),
     getFolderPath: jest.fn(),
     windowResize: jest.fn(),
-    changeFolderPath: jest.fn(),
+    updateSystemInfo: jest.fn(),
     closeWindow: jest.fn()
   };
 
@@ -43,7 +41,6 @@ describe('ConfigurationLocationComponent', () => {
     fixture = TestBed.createComponent(ConfigurationLocationComponent);
     component = fixture.componentInstance;
     component.data = new ConfigurationLocationInfo();
-    configurationFacade = TestBed.inject(ConfigurationLocationFacade);
     fixture.detectChanges();
     jest.clearAllMocks();
     component.folderChange = '';
@@ -90,7 +87,7 @@ describe('ConfigurationLocationComponent', () => {
   });
 
   it('should call changeFolderPath, update folderName and call closeWindow on onApplyClick', () => {
-    const changeFolderPathSpy = jest.spyOn(mockConfigurationLocationFacade, 'changeFolderPath');
+    const changeFolderPathSpy = jest.spyOn(mockConfigurationLocationFacade, 'updateSystemInfo');
     const closeWindowSpy = jest.spyOn(component, 'closeWindow');
 
     component.onApplyClick();
