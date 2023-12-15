@@ -15,10 +15,15 @@ export const applyLoadChanges = createAction('[Apply Load Changes]', props<{ pro
 export const applyLoadChangesSuccess = createAction('[Apply Load Changes] Success', props<{ applyResponse: ApplyResponse }>());
 export const applyLoadChangesFailure = createAction('[Apply Load Changes] Failure', props<{ error: any }>());
 
-export const setLoadType = createAction('[Set Load Type]', props<{ loadType: LoadType }>());
-export const setLoadTypeId = createAction('[Set Load Type Id]', props<{ Id: number }>());
-export const setLoadTypeIsDomesticLighting = createAction('[Set Load Type Domestic Lighting]', props<{ isDomesticLighting: boolean }>());
-//export const setLoadTypeLengthtoFirstFitting = createAction('[Set Load Type Length to First Fitting]', props<{ LengthtoFirstFitting: number}>());
+export const setLoadTypeId = createAction('[Set Load Type Id]', props<{ id: number }>());
+export const setLoadTypeIsDomesticLighting = createAction('[Set Load Type IsDomesticLighting]', props<{ isDomesticLighting: boolean }>());
+export const setLoadTypeLengthToFirstFitting = createAction('[Set Load Type LengthToFirstFitting]', props<{ lengthToFirstFitting: number }>());
+export const setLoadTypeInstalledInLocationWhichRequiresAfdd = createAction('[Set Load Type InstalledInLocationWhichRequiresAfdd]', props<{ installedInLocationWhichRequiresAfdd: boolean }>());
+export const setLoadTypeSocketIsForSpecificEquipment = createAction('[Set Load Type SocketIsForSpecificEquipment]', props<{ socketIsForSpecificEquipment: boolean }>());
+export const setLoadTypeSocketUsedByInstructedOrSkilledPerson = createAction('[Set Load Type SocketUsedByInstructedOrSkilledPerson]', props<{ socketUsedByInstructedOrSkilledPerson: boolean }>());
+export const setLoadTypeSocketUsedUnderSupervision = createAction('[Set Load Type SocketUsedUnderSupervision]', props<{ socketUsedUnderSupervision: boolean }>());
+export const setLoadTypeSocketNotInDwelling = createAction('[Set Load Type SocketNotInDwelling]', props<{ socketNotInDwelling: boolean }>());
+
 export const setLoading = createAction('[Set Loading settings]', props<{ loading: Loading }>());
 export const setLoadName = createAction('[Set Load name]', props<{ loadName: string }>());
 export const setLoadPhase = createAction('[Set Load phase]', props<{ phase: Phase }>());

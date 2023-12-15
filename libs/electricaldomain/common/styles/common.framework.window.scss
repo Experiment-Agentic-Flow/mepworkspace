@@ -26,13 +26,12 @@
 .common-toolbar-text {
     color: var(--neutral-white, #FFF);
     font-feature-settings: 'clig' off, 'liga' off;
-    /* Standard/H5 */
+    /* Standard/H2 */
     font-family: Open Sans;
-    font-size: 14px;
+    font-size: 20px;
     font-style: normal;
-    font-weight: 700;
-    line-height: 24px;
-    /* 171.429% */
+    font-weight: 400;
+    line-height: 30px;
     letter-spacing: 0.15px;
 
 }
@@ -146,14 +145,15 @@
     align-self: stretch;
 }
 
-.common-content-area-section-header-text {
+.common-content-area-section-header-text { 
+    //H4
     color: var(--neutral-gray-8, #464B52);
     font-family: Open Sans;
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
     line-height: 24px;
-    letter-spacing: 0.024px;
+    letter-spacing: 0.15px;
 }
 
 /* #endregion */

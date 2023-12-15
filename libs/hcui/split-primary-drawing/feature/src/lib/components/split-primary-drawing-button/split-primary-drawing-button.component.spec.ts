@@ -1,7 +1,10 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { PrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import {
+  PRIMARY_APPLICATION_WINDOW_NAME,
+  SplitPrimaryDrawingFacade,
+} from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
@@ -12,16 +15,17 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
   let component: SplitPrimaryDrawingButtonComponent;
   let fixture: ComponentFixture<SplitPrimaryDrawingButtonComponent>;
   let primaryDrawingStateService: PrimaryDrawingStateService;
-  let primaryDrawingFacade: PrimaryDrawingFacade;
+  let primaryDrawingFacade: SplitPrimaryDrawingFacade;
   let router: Router;
 
   beforeEach(() => {
     primaryDrawingStateService = MockService(PrimaryDrawingStateService, {
       isPrimaryDrawingDetachable$: new Subject<boolean>(),
-      activeDrawingId$: new Subject<string>(),
     });
 
-    primaryDrawingFacade = MockService(PrimaryDrawingFacade, { isPrimaryDrawingDetached$: new Subject<boolean>() });
+    primaryDrawingFacade = MockService(SplitPrimaryDrawingFacade, {
+      isPrimaryDrawingDetached$: new Subject<boolean>(),
+    });
     spyOnAllFunctions(primaryDrawingFacade);
 
     router = MockService(Router);
@@ -32,7 +36,7 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
       declarations: [SplitPrimaryDrawingButtonComponent],
       providers: [
         { provide: PrimaryDrawingStateService, useFactory: () => primaryDrawingStateService },
-        { provide: PrimaryDrawingFacade, useFactory: () => primaryDrawingFacade },
+        { provide: SplitPrimaryDrawingFacade, useFactory: () => primaryDrawingFacade },
         { provide: Router, useValue: router },
       ],
     }).compileComponents();
@@ -58,22 +62,12 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
       expect(component.isPrimaryDrawingDetached).toBeTrue();
     });
-
-    it('should subscribe to stateService activeDrawingId$', () => {
-      const expectedDrawingId = 'activeDrawingId';
-      primaryDrawingStateService.activeDrawingId$ = of(expectedDrawingId);
-
-      initComponent();
-
-      expect(component.activeDrawingId).toEqual(expectedDrawingId);
-    });
   });
 
   describe('splitPrimaryDrawingWindow', () => {
     it('should exit function when primary drawing window is already detached', () => {
       initComponent();
       component.isPrimaryDrawingDetached = true;
-      component.activeDrawingId = 'activeDrawingId';
       const windowOpenSpy = spyOn(window, 'open');
 
       component.splitPrimaryDrawingWindow();
@@ -81,24 +75,9 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
       expect(windowOpenSpy).not.toHaveBeenCalled();
     });
 
-    [undefined, null].forEach((testData) => {
-      it(`should exit function when activeDrawingId is null or undefined`, () => {
-        initComponent();
-        component.isPrimaryDrawingDetached = false;
-        component.activeDrawingId = testData;
-        const windowOpenSpy = spyOn(window, 'open');
-
-        component.splitPrimaryDrawingWindow();
-
-        expect(windowOpenSpy).not.toHaveBeenCalled();
-        expect(primaryDrawingFacade.primaryDrawingDetached).not.toHaveBeenCalled();
-      });
-    });
-
     it('should split primary drawing window', () => {
       initComponent();
       component.isPrimaryDrawingDetached = false;
-      component.activeDrawingId = 'activeDrawingId';
       const primaryDrawingWindow = {} as Window;
       const windowOpenSpy = spyOn(window, 'open').and.returnValue(primaryDrawingWindow);
 
@@ -106,10 +85,10 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
       expect(windowOpenSpy).toHaveBeenCalledTimes(1);
       expect(primaryDrawingWindow['stateOptions']).toEqual({
-        activeDrawingId: 'activeDrawingId',
         isPrimaryDrawingDetached: true,
       });
-      expect(primaryDrawingFacade.primaryDrawingDetached).toHaveBeenCalledTimes(1);
+      expect(primaryDrawingFacade.splitPrimaryDrawing).toHaveBeenCalledTimes(1);
+      expect(window.name).toEqual(PRIMARY_APPLICATION_WINDOW_NAME);
     });
   });
 
@@ -120,7 +99,7 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
       component.combinePrimaryDrawingWindow();
 
-      expect(primaryDrawingFacade.primaryDrawingCombined).not.toHaveBeenCalled();
+      expect(primaryDrawingFacade.combinePrimaryDrawing).not.toHaveBeenCalled();
     });
 
     it('should emit primaryDrawingFacade.primaryDrawingCombined', () => {
@@ -129,7 +108,7 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
       component.combinePrimaryDrawingWindow();
 
-      expect(primaryDrawingFacade.primaryDrawingCombined).toHaveBeenCalledTimes(1);
+      expect(primaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
     });
   });
 });
