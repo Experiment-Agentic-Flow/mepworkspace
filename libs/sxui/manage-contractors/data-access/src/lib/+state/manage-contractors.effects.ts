@@ -13,6 +13,16 @@ import {
 import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
+import { DistributorFilesService } from '../services/distributor-files.service';
+
+const mockPriceColumns = {
+  items: ['100', '200'],
+  itemCount: 1,
+  totalPages: 1,
+  totalItems: 1,
+  pageNumber: 1,
+  pageSize: 100
+} as Paginated<string>;
 
 @Injectable()
 export class ManageContractorsEffects {
@@ -59,6 +69,34 @@ export class ManageContractorsEffects {
     )
   );
 
+  triggerLoadGetPrices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.openEditPopUp),
+      map(() => ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 })
+      )
+    )
+  );
+
+  getPriceColumns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadPriceColumns),
+      mergeMap((action) =>
+        this.distributorFilesService.getPriceColumns(action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+            }
+
+            return ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+          }),
+          catchError(() => {
+            return of(ManageContractorsActions.loadPriceColumnsFailure());
+          })
+        )
+      )
+    )
+  );
+
   updateRelationshipDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.updatedRelationshipDetails),
@@ -82,6 +120,7 @@ export class ManageContractorsEffects {
 
   constructor(private actions$: Actions, private relationshipMangerService: RelationshipManagerService,
               private distributorService: DistributorService,
+              private distributorFilesService: DistributorFilesService,
               private contractorService: ContractorService) {
   }
 }

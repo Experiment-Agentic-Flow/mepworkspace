@@ -317,5 +317,13 @@
       "id": 100,
       "name": "100"
     }
-  ]
+  ],
+  "paginatedPriceColumnsMock": {
+    "items": ["100", "200"],
+    "itemCount": 1,
+    "totalPages": 2,
+    "totalItems": 3,
+    "pageNumber": 1,
+    "pageSize": 1
+  }
 }
