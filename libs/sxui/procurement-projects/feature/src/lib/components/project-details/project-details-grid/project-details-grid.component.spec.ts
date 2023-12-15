@@ -13,8 +13,6 @@ describe('ProjectDetailsGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [ProjectDetailsGridComponent, MockComponent(MEPGridComponent)],
-      providers: [
-      ],
     }).compileComponents();
   });
 
@@ -25,6 +23,11 @@ describe('ProjectDetailsGridComponent', () => {
   });
 
   it('should create', () => {
-    expect(component.showMore).toBeTrue();
+    expect(component).toBeTruthy();
+  });
+
+  it('should set showMore to false', () => {
+    component.showMoreClick();
+    expect(component.showMore).toBeFalse();
   });
 });
