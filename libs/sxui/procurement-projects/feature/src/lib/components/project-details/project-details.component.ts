@@ -28,9 +28,10 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.projectDetails?.currentValue && this.startDateControl && this.completionDateControl) {
-      this.startDateControl.patchValue(this.projectDetails.startDate);
+      const details = changes.projectDetails.currentValue;
+      this.startDateControl.patchValue(details.startDate);
       this.startDateControl.disable();
-      this.completionDateControl.patchValue(this.projectDetails.completionDate);
+      this.completionDateControl.patchValue(details.completionDate);
       this.completionDateControl.disable();
     }
   }
