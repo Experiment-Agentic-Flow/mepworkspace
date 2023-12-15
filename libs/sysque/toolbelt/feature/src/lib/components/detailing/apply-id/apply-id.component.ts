@@ -7,9 +7,9 @@ import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { Store } from '@ngrx/store';
-import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from '../../../+state/apply-id-actions';
+import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from '../../../+state/apply-id/apply-id-actions';
 import { Observable, Subscription } from 'rxjs';
-import { selectValidSelection } from '../../../+state/apply-id-selector';
+import { selectValidSelection } from '../../../+state/apply-id/apply-id-selector';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyIdReceiveController } from '../../../receive-controllers/apply-id-receive-controller';
 @Component({
