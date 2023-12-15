@@ -2404,7 +2404,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
       });
 
-
       [
         [ItemMeasureType.Count, ItemMeasureType.Length],
         [ItemMeasureType.Length, ItemMeasureType.Count]
