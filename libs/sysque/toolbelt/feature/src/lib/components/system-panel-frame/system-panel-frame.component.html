@@ -47,7 +47,7 @@
     <div class="apply-container" *ngIf="showAddFittingBtn">
       <div class="apply-section">Apply to Selection</div>
 
-      <div class="h-line"></div>
+      <div class="h-line"></div>      
     </div>
 
     <hcworkspace-category-scope
@@ -55,7 +55,7 @@
       [addFittingMode]="addFittingMode"
       [manageMode]="manageMode"
       [categoryList$]="categoryList$"
-      [fittingsList$]="fittingsList$"
+      [fittingsList]="fittingsList"
       (categoryChanged)="onCategoryChanged($event)"
     >
     </hcworkspace-category-scope>
