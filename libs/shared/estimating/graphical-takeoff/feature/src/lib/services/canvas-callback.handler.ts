@@ -115,7 +115,7 @@ export class CanvasCallbackHandler implements OnDestroy {
 
     switch (event?.action) {
       case 'deleteLinkedViews': {
-        this.annotationsFacade.deleteLinkedViewAnnotations(event.data.objects);
+        this.annotationsFacade.deleteLinkedViewAnnotations(event.data);
         break;
       }
       case 'saveGroups': {

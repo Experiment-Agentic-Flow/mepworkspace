@@ -76,6 +76,7 @@ describe('HcuiEstimatesReducer', () => {
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
+      allEstimatesInfo: [],
     };
 
     const result = reducer(<any>state, EstimateActions.createEstimateSuccess({ estimate: <any>{ id: 'test' } }));
@@ -106,6 +107,7 @@ describe('HcuiEstimatesReducer', () => {
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
+      allEstimatesInfo: [],
     };
 
     const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test', projectId: 'project-id'} }));
@@ -153,6 +155,7 @@ describe('HcuiEstimatesReducer', () => {
       selectedId: '',
       isSpinnerVisible: true,
       duplicateEstimateInformation: null,
+      allEstimatesInfo: [],
     };
 
     const estimate: Estimate = <any>{
@@ -189,7 +192,6 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.isSpinnerVisible).toEqual(false);
   });
 
-
   [
     { initialState: false, currentState: false },
     { initialState: true, currentState: false },
@@ -206,7 +208,6 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.loaded).toEqual(testCase.currentState);
     });
   });
-
 
   it('should set loaded and allEstimatesInfo on loadCustomerEstimatesSuccess', () => {
     const state = {
@@ -251,5 +252,42 @@ describe('HcuiEstimatesReducer', () => {
       HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates:estimates as EstimateInfo[]}));
     ;
     expect(result.allEstimatesInfo.length).toEqual(estimates.length);
+  });
+
+  it('should add new EstimateInfo to allEstimatesInfo on createEstimateSuccess', () => {
+    const state = {
+      loadedEstimates: [],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+      allEstimatesInfo: [],
+    };
+
+    const estimate = { id: 'test-id', name: 'test' };
+
+    const result = reducer(<any>state, EstimateActions.createEstimateSuccess({ estimate: <any>estimate }));
+
+    expect(result.allEstimatesInfo).toContain(estimate);
+  });
+
+  it('should add new EstimateInfo to allEstimatesInfo on duplicateEstimateSuccess', () => {
+    const state = {
+      loadedEstimates: [],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+      allEstimatesInfo: [],
+    };
+
+    const estimate = { id: 'test-id', name: 'test' };
+
+    const result = reducer(
+      <any>state,
+      HcuiEstimateActions.duplicateEstimateSuccess({
+        duplicateEstimateInformation: { success: true, estimate: <any>estimate }
+      })
+    );
+
+    expect(result.allEstimatesInfo).toContain(estimate);
   });
 });

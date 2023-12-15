@@ -122,6 +122,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _linkAndUnlinkAnnotationPage.ClickLinkButton();
 
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 

@@ -1,7 +1,6 @@
-import { Injectable, Inject } from '@angular/core';
-import { GainsightConfigService } from '../config/gainsight.config';
+import { Inject, Injectable } from '@angular/core';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import { GainsightConfig } from '../config/gainsight.config';
+import { GainsightConfig, GainsightConfigService } from '../config/gainsight.config';
 
 @Injectable({
   providedIn: 'root',
@@ -41,7 +40,7 @@ export class AptrinsicService {
 
   aptrinsicBot(event, parameters?) {
     if (window['aptrinsic']) {
-      window['aptrinsic']('bot', event, parameters);
+      window['aptrinsic']('kcb', event, parameters);
     }
   }
 }

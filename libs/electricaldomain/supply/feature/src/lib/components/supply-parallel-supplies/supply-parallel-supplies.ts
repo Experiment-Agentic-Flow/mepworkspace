@@ -10,7 +10,7 @@ const PARALLEL_SUPPLY_MODE = "Parallel Supply";
 @Component({
   selector: 'mep-supply-parallel-supplies-modus',
   templateUrl: './supply-parallel-supplies.html',
-  styleUrls: ['./supply-parallel-supplies.scss', '../../../../../../common/styles/common.modus.scss'],
+  styleUrls: ['./supply-parallel-supplies.scss'],
 })
 export class SupplyParallelSuppliesModusComponent implements OnInit {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {

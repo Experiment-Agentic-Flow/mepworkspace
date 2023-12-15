@@ -109,8 +109,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthOnlyAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [Then(@"the Custom LnC assembly is displayed in the audit trail")]
