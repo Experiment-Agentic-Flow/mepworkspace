@@ -96,7 +96,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   onApplyClick() {
-    this.configurationLocationFacade.changeFolderPath();
+    this.configurationLocationFacade.updateSystemInfo();
     this.folderName = this.folderChange;
     this.closeWindow();
   }

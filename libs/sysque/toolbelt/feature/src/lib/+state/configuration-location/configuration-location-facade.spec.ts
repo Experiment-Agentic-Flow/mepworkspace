@@ -75,7 +75,7 @@ describe('ConfigurationLocationFacade', () => {
 
   it('should change the folder path', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
-    facade.changeFolderPath();
+    facade.updateSystemInfo();
     expect(dispatchSpy).toHaveBeenCalled();
   });
 

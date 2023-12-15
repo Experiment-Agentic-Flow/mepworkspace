@@ -16,34 +16,32 @@ import { IConfigurationLocationFacade } from "../../../../../data-access/src/lib
 @Injectable({
     providedIn: 'root'
 })
-export class ConfigurationLocationFacade implements IConfigurationLocationFacade{
+export class ConfigurationLocationFacade implements IConfigurationLocationFacade {
     constructor(private store: Store<ConfigurationLocationState>, private backendCallsService: CallsService, private localStorage: LocalStorageService) {
     }
-
-    folderPath$ = this.store.select(ConfigurationLocationSelector.selectFolderPath);
 
     closeWindow(): Observable<boolean> {
         return this.backendCallsService.OnCloseWindow('OnCloseWindow');
     }
 
-    windowResize(height: number){
+    windowResize(height: number) {
         this.backendCallsService.OnWindowResize('ChangeDimensions', height);
     }
 
-    folderSelection(){
+    folderSelection() {
         this.store.dispatch(GetFolderPath());
         return this.store.select(ConfigurationLocationSelector.selectFolderPath);
     }
 
-    changeFolderPath(){
+    updateSystemInfo() {
         this.store.dispatch(UpdateSystemInfo());
     }
 
-    getFolderPath(): string{
+    getFolderPath(): string {
         return this.localStorage.getStorage("folderChange");
     }
 
-    setFolderPath(path: string): void{
+    setFolderPath(path: string): void {
         this.localStorage.updateStorage("folderChange", path);
     }
 }
