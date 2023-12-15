@@ -3,8 +3,8 @@ import { config } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
 import { HttpResponse } from '@angular/common/http';
-import { DistributorFilesConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorFilesService } from './distributor-files.service';
+import { DistributorFilesConfig } from '../config/distributor-files.config';
 
 
 describe('DistributorFilesTsService', () => {

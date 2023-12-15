@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Observable } from 'rxjs';
-import { DistributorFilesConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorFilesConfig } from '../config/distributor-files.config';
 
 const defaultVersion = 'v1';
 
