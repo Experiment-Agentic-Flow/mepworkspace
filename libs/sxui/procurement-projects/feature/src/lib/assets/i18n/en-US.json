@@ -25,7 +25,8 @@
     "editProjectPopup": {
       "title": "Edit Address",
       "cancel": "Cancel",
-      "save": "Save Changes"
+      "save": "Save Changes",
+      "addressType": "Address Type"
     },
     "distributorsGrid": {
       "name": "Supplier",

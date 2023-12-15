@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from "@angular/core";
-import { FormGroup } from "@angular/forms";
+import { FormControl, FormGroup, Validators } from "@angular/forms";
 import { Subject } from "rxjs";
 import { AddressRequest, AddressResponse, ProjectModel } from "@hcworkspace/shared/platform/projects/model";
 import { CivicAddress, CivicAddressComponent } from "@hcworkspace/shared/user-interface/mep-civic-address";
@@ -22,6 +22,7 @@ export class EditProjectAddressPopupComponent implements OnChanges {
   readonly translationBaseSelector: string = 'procurementProjects.projectDetails.editProjectPopup';
   addressUuid: string;
   selectedProject: ProjectModel;
+  addressTypeFormControl = new FormControl(null, [Validators.required]);
 
   constructor(private projectsFacade: ProjectsFacade) {
   }
