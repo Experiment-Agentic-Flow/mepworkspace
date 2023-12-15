@@ -312,16 +312,6 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('resetUsedWorkBreakdowns() should dispatch an resetUsedWorkBreakdowns() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(WbsFacade);
-
-    subject.resetUsedWorkBreakdowns();
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetUsedWorkBreakdowns());
-  });
-
   it('setSelectedNodesExtended() should dispatch an setSelectedNodesExtended() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

@@ -26,5 +26,4 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract trimbleConnectLicenseId$: Observable<string>;
   abstract setProjectId(projectId: string);
-  abstract resetUsedWorkBreakdowns();
 }

@@ -186,10 +186,6 @@ export const reducer = createReducer(
       isWbsUpdateInProgress: false,
     };
   }),
-  on(WbsActions.resetUsedWorkBreakdowns, (state) => ({
-    ...state,
-    lastUsedWorkBreakdowns: [],
-  }))
 );
 
 export function wbsReducer(state: WbsState | undefined, action: Action) {

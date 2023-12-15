@@ -149,8 +149,4 @@ describe('Wbs Actions', () => {
   it('should return noDefaultNodeToUpdate action', () => {
     expect(fromWbs.noDefaultNodeToUpdate().type).toBe('[Wbs] No Default Node To Update');
   });
-
-  it('should return resetUsedWorkBreakdowns action', () => {
-    expect(fromWbs.resetUsedWorkBreakdowns().type).toBe('[Wbs] Reset Used WorkBreakdowns');
-  });
 });
