@@ -93,7 +93,7 @@ export class SystemPanelFrameComponent {
   }
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    return this.tooltipItems = [
+    this.tooltipItems = [
       { header: 'FittingType', value: fittingItem.fittingType },
       { header: 'Angle', value: fittingItem.angle },
       { header: 'Connectors', value: fittingItem.connectors },
@@ -107,6 +107,8 @@ export class SystemPanelFrameComponent {
       { header: 'Lead Length', value: fittingItem.leadLength },
       { header: 'Bend Radius', value: fittingItem.bendRadius }
     ];
+
+    return this.tooltipItems = this.tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
   }
 
   onCategoryChanged(e: any) {
