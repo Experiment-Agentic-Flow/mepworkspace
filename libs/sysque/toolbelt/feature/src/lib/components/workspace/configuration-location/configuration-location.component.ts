@@ -69,7 +69,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
       else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNotFound) {
         this.showAlert("<b>Failure</b>&nbsp Directory does not exist.", AlertType.Warning);
       }
-      else if (this.responseCode == ConfigurationLocationReturnCodes.DirrectoryNoPermission) {
+      else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNoPermission) {
         this.showAlert("<b>Failure</b>&nbsp Directory requires administrative privileges", AlertType.Warning);
       }
       else if (this.responseCode == ConfigurationLocationReturnCodes.Success) {
