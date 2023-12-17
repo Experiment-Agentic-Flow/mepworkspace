@@ -6,12 +6,12 @@
     </div>
     <div class="contentwrapper">
         <div class="icon-and-text">
-            <div class="text"><strong>[{{data.systemName}}]</strong></div>
+            <div class="text"><strong>[{{systemName}}]</strong></div>
         </div>
         <hr style="width:100%;">
         <div class="checkbox-checkbox">
             <div class="checkbox-wrapper">
-                <modus-checkbox (checkboxClick)="onRetainValueChanged($event)" [checked]="isRetain"
+                <modus-checkbox (checkboxClick)="onRetainValueChanged($event)" [checked]="convertSystemInfo.IsRetainChecked"
                     [label]="'Retain the following existing object data'"></modus-checkbox>
             </div>
         </div>
@@ -31,10 +31,12 @@
     </div>
 
     <div class="button-grid" style="background: rgba(243, 243, 243, 0.5);">
-        <modus-checkbox style="padding-top: 3px;" (checkboxClick)="onIgonreValueChanged($event)" [checked]="isIgnore"
+        <modus-checkbox style="padding-top: 3px;" (checkboxClick)="onIgonreValueChanged($event)" [checked]="convertSystemInfo.IsIgnoreChecked"
             [label]="'Ignore this message for this SysQue session'"></modus-checkbox>
         <dx-button class="button-button text" text={{btnContent}} (onClick)="savedata($event)">
         </dx-button>        
     </div>
 
 </sysque-popup>
+<sysque-msg-popup [(visible)]="alertVisible" [msgcontent]="msgcontent" [applicationtitle]="componentAlertTitle"></sysque-msg-popup>
+
