@@ -23,6 +23,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   featureSaveEditedAssembly$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
+  recommendedProductsEnabled$: Observable<boolean>;
 
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
@@ -62,5 +63,6 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
     this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
+    this.recommendedProductsEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_RecommendedProducts));
   }
 }
