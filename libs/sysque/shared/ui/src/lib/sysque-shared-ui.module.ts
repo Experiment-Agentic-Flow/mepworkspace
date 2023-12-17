@@ -8,8 +8,10 @@ import {
   DxTabsModule,
   DxTemplateModule,
   DxTooltipModule, 
-  DxScrollViewModule
+  DxScrollViewModule,
+  DxButtonModule
 } from 'devextreme-angular';
+
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
 import { SysqueSelectBoxComponent } from './components/sysque-select-box/sysque-select-box.component';
 import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-container/sysque-check-box-container.component';
@@ -17,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 import { CanvasAlertComponent } from '../../../../../../libs/shared/estimating/annotations/feature/src/lib/components/canvas-alert/canvas-alert.component';
 import { SysqueAlertComponent } from './components/sysque-alert/sysque-alert.component';
 import { SysqueTooltipComponent } from './components/sysque-tooltip/sysque-tooltip.component';
+import { SysqueMsgPopupComponent } from './components/sysque-msg-popup/sysque-msg-popup.component';
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 
@@ -30,8 +33,18 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     DxTabPanelModule,
     DxTabsModule,
     DxTooltipModule,
-    DxScrollViewModule
-  ],
+    DxScrollViewModule,
+  
+            CommonModule, 
+            DxPopupModule, 
+            DxSelectBoxModule, 
+            FormsModule,
+            DxPopupModule,
+            DxTemplateModule, 
+            DxTabPanelModule,
+            DxTabsModule,
+            DxButtonModule
+          ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     SysQuePopupComponent,
@@ -51,7 +64,9 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueAlertComponent,
     SysqueTabComponent,
     SysqueTooltipComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
+    SysqueMsgPopupComponent,
+    DxButtonModule
   ],
-})
+  })
 export class SysQueSharedUiModule {}
