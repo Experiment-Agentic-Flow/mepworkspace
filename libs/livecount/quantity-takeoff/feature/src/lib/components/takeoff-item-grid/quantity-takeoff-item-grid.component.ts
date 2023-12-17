@@ -648,10 +648,21 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   onApplyChanges(changes: { visibleList: { name: string; caption: string }[] }) {
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
-      return { caption: col.caption, name: col.name };
+      return col.name;
     });
-
-    if (currentVisibleColumns !== changes.visibleList) {
+    let visibleListColumn = changes.visibleList.map((col) => col.name);
+    console.log(
+      visibleListColumn,
+      currentVisibleColumns,
+      currentVisibleColumns.length == visibleListColumn.length,
+      currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
+    );
+    if (
+      !(
+        currentVisibleColumns.length == visibleListColumn.length &&
+        currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
+      )
+    ) {
       this.getAllApplicableColumns()?.forEach((columnName) => {
         this.mepGrid.dxGrid.instance.columnOption(
           columnName,
@@ -666,6 +677,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.name) : [],
       });
     }
+  }
+
+  onColumnOptionsPanelClose() {
+    //update the hidden and visisble columns list on close of column options panel
+    this.getVisibleColumnsList();
+    this.getHiddenColumnsList();
   }
 
   getCurrentApplicableVisibleColumns() {
