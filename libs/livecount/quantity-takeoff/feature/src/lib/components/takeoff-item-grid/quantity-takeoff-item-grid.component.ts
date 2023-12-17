@@ -651,12 +651,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       return col.name;
     });
     let visibleListColumn = changes.visibleList.map((col) => col.name);
-    console.log(
-      visibleListColumn,
-      currentVisibleColumns,
-      currentVisibleColumns.length == visibleListColumn.length,
-      currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
-    );
     if (
       !(
         currentVisibleColumns.length == visibleListColumn.length &&
