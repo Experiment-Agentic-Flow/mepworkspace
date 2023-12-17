@@ -1166,16 +1166,33 @@ describe('TakeoffItemGridComponent', () => {
       component.hiddenColumnsList = undefined;
       component.onApplyChanges({ visibleList: [{ name: 'itemDescription', caption: 'Item Description' }] });
 
+      expect(spy).not.toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
+      expect(setGridEditedSpy).not.toHaveBeenCalledWith(true);
+
+      component.onApplyChanges({ visibleList: [{ name: 'count', caption: 'count' }] });
+
       expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
 
       component.hiddenColumnsList = [{ name: 'itemType', caption: 'Item Type' }];
       component.isGroupingApplied  = true;
-      component.onApplyChanges({ visibleList: [{ name: 'itemDescription', caption: 'Item Description' }] });
+      component.onApplyChanges({ visibleList: [{ name: 'count', caption: 'count' }] });
 
       expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: ['itemType'] });
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
     });
   });
+
+    it('should update the hidden and visible columns settings on panel close', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+
+      const getVisibleSpy = spyOn(component, 'getVisibleColumnsList');
+      const getHiddenSpy = spyOn(component, 'getHiddenColumnsList');
+
+      component.onColumnOptionsPanelClose();
+      expect(getVisibleSpy).toHaveBeenCalled();
+      expect(getHiddenSpy).toHaveBeenCalled();
+    });
 });
  

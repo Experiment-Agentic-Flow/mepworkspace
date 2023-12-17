@@ -23,6 +23,7 @@
       [hideOnOutsideClick]="false"
       [showTitle]="true"
       [wrapperAttr]="{ class: 'column-options-dialog' }"
+      (onHiding)="onColumnOptionsPanelClose()"
     >
       <mep-column-options-container [visibleColumnsList]="visibleColumnsList" [hiddenColumnsList]="hiddenColumnsList"
         (columnOptionsPanelClosed)="onColumnOptionsPanelClose()" (columnOptionsApplyChanges)="onColumnOptionsApplyChanges($event)"

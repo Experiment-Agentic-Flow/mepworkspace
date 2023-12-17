@@ -10,6 +10,7 @@ export class ColumnOptionsButtonComponent {
   @Input() hiddenColumnsList: string[];
 
   @Output() columnOptionsApplyChanges = new EventEmitter<{visibleList: string[]}>();
+  @Output() columnOptionsPanelClosed = new EventEmitter<void>();
 
   showColumnOptionsModal = false;
 
@@ -21,10 +22,12 @@ export class ColumnOptionsButtonComponent {
 
   onColumnOptionsPanelClose() {
     this.showColumnOptionsModal = false;
+    this.columnOptionsPanelClosed.emit();
   }
 
   onColumnOptionsApplyChanges(changes: {visibleList: string[]}) {
     this.showColumnOptionsModal = false;
+    this.columnOptionsPanelClosed.emit();
     this.columnOptionsApplyChanges.emit(changes);
   }
 }

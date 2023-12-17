@@ -17,6 +17,10 @@
 </ng-template>
 
 <ng-template #columnOptionsButton>
-  <mep-column-options-button [visibleColumnsList]="visibleColumnsList" [hiddenColumnsList]="hiddenColumnsList" (columnOptionsApplyChanges)="onApplyChanges($event)"></mep-column-options-button>
+  <mep-column-options-button
+    [visibleColumnsList]="visibleColumnsList"
+    [hiddenColumnsList]="hiddenColumnsList"
+    (columnOptionsApplyChanges)="onApplyChanges($event)"
+    (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"
+  ></mep-column-options-button>
 </ng-template>
-
