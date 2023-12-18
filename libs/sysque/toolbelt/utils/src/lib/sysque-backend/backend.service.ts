@@ -13,7 +13,7 @@ export class BackendService {
   popupRoutingValue = '';
 
   constructor(private messageHandler: DotNetRequestMessageService) {}
-  
+
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
     const keys = Array.from(dialogMap.keys());

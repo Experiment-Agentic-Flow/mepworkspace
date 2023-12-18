@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { PanelDataService } from '../../../../utils/src/lib/sysque-backend/panel-data.service';
+import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { concatMap, map, mergeMap } from 'rxjs/operators';
 
 import {

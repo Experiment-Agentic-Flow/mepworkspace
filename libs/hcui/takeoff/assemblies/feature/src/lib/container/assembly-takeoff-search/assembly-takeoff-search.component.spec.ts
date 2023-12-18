@@ -9,11 +9,13 @@ import { EMPTY, of } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.component';
+import { contentSearchReducers } from 'libs/shared/content/unified-search/data-access/src/lib/+state/content-search.reducer';
 
 describe('AssemblyTakeoffSearchComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(TakeoffAssembliesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
+      recommendedProductsEnabled$: EMPTY,
     });
     const assemblyFacade = MockService(AssemblyFacade);
 
@@ -47,6 +49,40 @@ describe('AssemblyTakeoffSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set the linkSearch item to visible if user has recommended Products Enabled', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      const stateService: TakeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
+        TakeoffAssembliesFeatureStateServiceInterface
+      );
+
+      component.contentSearchOptions.actions.linkSearchItem.isVisible = false;
+      stateService.recommendedProductsEnabled$ = of(true);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.contentSearchOptions.actions.linkSearchItem.isVisible).toBe(true);
+    });
+
+    it('should set the linkSearch item to not visible if user doesnt have recommended Products Enabled', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
+      const component = fixture.componentInstance;
+      const stateService: TakeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
+        TakeoffAssembliesFeatureStateServiceInterface
+      );
+      
+      component.contentSearchOptions.actions.linkSearchItem.isVisible = true;
+      stateService.recommendedProductsEnabled$ = of(false);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.contentSearchOptions.actions.linkSearchItem.isVisible).toBe(false);
+    });
   });
 
   describe('ngOnDestroy', () => {
