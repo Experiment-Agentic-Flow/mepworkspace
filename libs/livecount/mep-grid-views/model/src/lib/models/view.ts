@@ -3,5 +3,6 @@ export interface View {
     name: string;
     gridConfig?: any;
     groupInfo?: string[];
+    hiddenColumnsInfo?: string[];
     isDefaultView?: boolean;
 }

@@ -65,6 +65,7 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
+  TruEst_DEV_RecommendedProducts: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -146,6 +147,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
+  TruEst_DEV_RecommendedProducts: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -227,4 +229,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing_NAMech: false,
   TruEst_DEV_EstimatesLandingPage: false,
   TruEst_DEV_TopazPriceUpdate: false,
+  TruEst_DEV_RecommendedProducts: false
 };

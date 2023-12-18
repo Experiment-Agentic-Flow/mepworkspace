@@ -7,16 +7,26 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class ColumnOptionsButtonComponent {
   @Input() visibleColumnsList: string[];
+  @Input() hiddenColumnsList: string[];
+
+  @Output() columnOptionsApplyChanges = new EventEmitter<{visibleList: string[]}>();
   @Output() columnOptionsPanelClosed = new EventEmitter<void>();
+
   showColumnOptionsModal = false;
 
-  constructor(){}
+  constructor() {}
 
   showColumnOptionsPopup() {
     this.showColumnOptionsModal = true;
   }
 
-  onColumnOptionsPanelClose(){
+  onColumnOptionsPanelClose() {
     this.showColumnOptionsModal = false;
+    this.columnOptionsPanelClosed.emit();
+  }
+
+  onColumnOptionsApplyChanges(changes: {visibleList: string[]}) {
+    this.showColumnOptionsModal = false;
+    this.columnOptionsApplyChanges.emit(changes);
   }
 }

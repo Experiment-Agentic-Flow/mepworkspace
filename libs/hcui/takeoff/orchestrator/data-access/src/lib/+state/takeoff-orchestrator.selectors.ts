@@ -15,7 +15,7 @@ export const getUnlinkErrorInformation = createSelector(
 
 export const getLinkSuccessResult = createSelector(
   getTakeoffOrchestratorState,
-  (state: TakeoffOrchestratorState) => state.linkInformation?.success
+  (state: TakeoffOrchestratorState) => state.linkInformation
 );
 
 export const getLinkErrorInformation = createSelector(
