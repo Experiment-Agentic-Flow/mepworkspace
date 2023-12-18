@@ -3,9 +3,9 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { Observable, of } from 'rxjs';
 import { ApplyIdEffects } from './apply-id-effects';
 import { ValidateSelection, ValidateSelectionSuccess, ApplyIdClick, ApplyIdClickSuccess, ChangeDialogDimensions, ChangeDialogDimensionsSuccess } from './apply-id-actions';
-import { ApplyConduitIdReturnCodes } from '../models/apply-id-return-codes';
-import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
-import { initialState } from './tool-belt.reducer';
+import { ApplyConduitIdReturnCodes } from '../../models/apply-id-return-codes';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { initialState } from '../tool-belt.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ApplyIdEffects', () => {

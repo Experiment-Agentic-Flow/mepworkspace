@@ -128,7 +128,35 @@
     // xy155CanvasCoordinates
     "xCoord": 155,
     "yCoord": 155
+  },
+  {
+    // xy530CanvasCoordinates
+    "xCoord": 530,
+    "yCoord": 530
+  },
+  {
+    // xy730CanvasCoordinates
+    "xCoord": 730,
+    "yCoord": 730
+  },
+  {
+    // xy900CanvasCoordinates
+    "xCoord": 900,
+    "yCoord": 900
+  },
+  {
+    // xy1080CanvasCoordinates
+    "xCoord": 1080,
+    "yCoord": 1080
+  },
+  {
+    // xy534CanvasCoordinates
+    "xCoord": 534,
+    "yCoord": 534
+  },
+  {
+    // xy650CanvasCoordinates
+    "xCoord": 650,
+    "yCoord": 650
   }
 ]
-
-

@@ -30,7 +30,8 @@ describe('Projects Selectors', () => {
         selectedProjectUsers: undefined,
         selectedProject: undefined,
         filesAndFolders: [],
-        address: undefined
+        address: undefined,
+        loaded: false
       },
     };
   });
@@ -89,5 +90,11 @@ describe('Projects Selectors', () => {
 
     const result = projectsQuery.getAddress(storeState);
     expect(result).toEqual(address);
+  });
+
+  it('getLoaded should return if the all projects are loaded', () => {
+    storeState.projects.loaded = true;
+    const result = projectsQuery.getLoaded(storeState);
+    expect(result).toEqual(true);
   });
 });
