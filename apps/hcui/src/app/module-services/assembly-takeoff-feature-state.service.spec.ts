@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TakeoffAssembliesFeatureStateService } from './assembly-takeoff-feature-state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
@@ -12,6 +12,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { hot } from 'jasmine-marbles';
 
 describe('AssembliesDataAccessStateService', () => {
   let estimateFacade = MockService(HcuiEstimatesFacade);
@@ -22,6 +23,7 @@ describe('AssembliesDataAccessStateService', () => {
   let wbsFacade = MockService(WbsFacade);
 
   beforeEach(() => {
+    licenseFacade.featureFlagData$ = EMPTY;
     estimateFacade.currency$ = of(Currency.CHF);
     (estimateFacade.selectedEstimateId$ = of('123456')), spyOnAllFunctions(assembliesTakeoffSearchConfigFactory);
     spyOnAllFunctions(libraryTakeoffSearchConfigFactory);
@@ -149,6 +151,18 @@ describe('AssembliesDataAccessStateService', () => {
       expect(emits[0]).toEqual([{ providerKey: 'Favorites' }]);
     });
   });
+
+  describe('recommendedProductsEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_RecommendedProducts: value } });
+        const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
+        expect(subject.recommendedProductsEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
 
   describe('customerWbsNodes$', () => {
     it('should call customerWbsNodes of estimateFacade', () => {

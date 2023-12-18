@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { ApplyPanelDataActionsNames } from './panel-data-action-name';
-import { CircuitList, PanelList, ProjectList } from '../models/paneldata-info';
+import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
 
 export const InitializeProjectData = createAction(ApplyPanelDataActionsNames.InitializeProjectData());
 
