@@ -24,6 +24,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
+    private LC_AssertHelper _assertHelper;
 
     #endregion Private Variables
 
@@ -48,8 +49,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
       CanvasSetupHelper canvasSetupHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-
-      WaitHelper waitHelper
+      WaitHelper waitHelper,
+      LC_AssertHelper assertHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -59,6 +60,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
+      _assertHelper = assertHelper;
     }
 
     [Then(@"the estimator validates the unlinked length with undo performed by undo via Annotation Properties Side Panel for (.*)")]
@@ -136,7 +138,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
         xy85CanvasCoordinates.yCoord,
       };
 
+      _assertHelper.ValidateReturnTextTotalCountAnnotationFlyoutBeforeUndo();
       _canvasKeyboardShortcutsHelper.UndoDefaultKeyboardShortcut();
+      _assertHelper.ValidateReturnTextTotalCountAnnotationFlyoutAfterUndo();
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("medium");
