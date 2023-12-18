@@ -1,0 +1,11 @@
+import { NgModule } from '@angular/core';
+// KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
+import { MEASUREMENT_REPORT_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/annotations/tokens';
+
+@NgModule({
+  providers: [
+    // Overrides
+    { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
+  ],
+})
+export class AppEndpointModule {}

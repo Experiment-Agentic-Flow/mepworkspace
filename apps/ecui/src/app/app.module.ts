@@ -210,6 +210,8 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -217,6 +219,10 @@ const env = browserWindow['__environment'] || {};
 @NgModule({
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
@@ -287,6 +293,7 @@ const env = browserWindow['__environment'] || {};
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     HttpClientModule,
     SharedProjectsDataAccessModule.forRoot(projectConfig),
