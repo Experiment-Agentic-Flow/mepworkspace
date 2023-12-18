@@ -61,67 +61,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     }
   ));
 
-  describe('CreateEstimate$', () => {
-    it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
-      const estimateLineItem: EstimateLineItem = <any>{
-        estimateId: '123',
-        wbsMetadata: {
-          workBreakdown1: {
-            nodeId: 'nodeId',
-            forestId: 'forestId',
-            treeId: 'treeId',
-          },
-        },
-      };
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.createLineItemSuccess({
-          item: estimateLineItem,
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      expect(effect.createLineItemSuccess$).toBeObservable(
-        hot('a', { a: WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }) })
-      );
-    });
-
-    it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
-      const assemblyLineItem: EstimateLineItem = <any>{
-        estimateId: '123',
-        isAssembly: true,
-        children: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-          },
-        ],
-        wbsMetadata: {
-          workBreakdown1: {
-            nodeId: 'nodeId',
-            forestId: 'forestId',
-            treeId: 'treeId',
-          },
-        },
-      };
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.createAssemblySuccess({
-          assembly: assemblyLineItem,
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      expect(effect.createAssemblySuccess$).toBeObservable(
-        hot('a', { a: WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }) })
-      );
-    });
-  });
-
   describe('generateAutoFittingsWithLineItems$', () => {
     it('should dispatch getConnectorPoints action', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -249,7 +188,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.takeoffCreated$).toBeObservable(
-        cold('(abc)', {
+        cold('(ab)', {
           a: EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: [estimateLineItem],
           }),

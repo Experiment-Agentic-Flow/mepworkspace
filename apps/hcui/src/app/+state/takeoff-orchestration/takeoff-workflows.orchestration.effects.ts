@@ -20,12 +20,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
-  createLineItemSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createLineItemSuccess)
-    )
-  );
-
   generateAutoFittingsWithLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
@@ -69,12 +63,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
           annotationGroup: annotationGroup,
         });
       })
-    )
-  );
-
-  createAssemblySuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createAssemblySuccess)
     )
   );
 
