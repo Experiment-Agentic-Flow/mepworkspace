@@ -34,7 +34,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -100,7 +99,6 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -125,9 +123,13 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { AppEndpointModule } from './app-endpoint.module';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     AppRoutingModule,
@@ -171,7 +173,6 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
@@ -184,6 +185,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     LivecountMepGridViewsFeatureModule,
   ],
   providers: [
+    { provide: ENVIRONMENT_TYPE, useFactory: () => env.environment.type },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
