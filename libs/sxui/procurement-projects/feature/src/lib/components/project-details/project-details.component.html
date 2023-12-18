@@ -27,7 +27,7 @@
         </div>
       </div>
 
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
+      <div class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <div id="projectIdTitle" class="label-text">{{ t('projectDetails.projectIdTitle') }}</div>
           <div id="projectIdValue" class="project-details-value">{{ projectDetails.id }}</div>
@@ -38,14 +38,14 @@
         </div>
       </div>
 
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
+      <div class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-100">
           <div id="projectDescriptionTitle" class="label-text">{{ t('projectDetails.projectDescription') }}</div>
           <div id="projectDescriptionValue" class="project-details-value">{{ projectDetails.description }}</div>
         </div>
       </div>
 
-      <div [formGroup]="projectDateForm" class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none" id="projectDateForm">
+      <div [formGroup]="projectDateForm" class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none" id="projectDateForm">
         <div class="fx-flex-47">
           <div id="startDateTitle" class="label-text">{{ t('projectDetails.startDate') }}</div>
           <dx-date-box
@@ -94,55 +94,55 @@
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <div id="projectDetailsGridCreatedOnTitle" class="label-text">{{ t('projectDetails.createdOn') }}</div>
+              <span id="projectDetailsGridCreatedOnTitle">{{ t('projectDetails.createdOn') }}</span>
             </div>
             <div class="fx-flex-54">
-              <div id="projectDetailsGridCreatedOnValue">{{ projectDetails.createdOn | date: t('dateFormat') }}</div>
+              <span id="projectDetailsGridCreatedOnValue" class="label-pair-value">{{ projectDetails.createdOn | date: t('dateFormat') }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <div id="projectDetailsGridCreatedByTitle" class="label-text">{{ t('projectDetails.createdBy') }}</div>
+              <span id="projectDetailsGridCreatedByTitle">{{ t('projectDetails.createdBy') }}</span>
             </div>
             <div class="fx-flex-54">
-              <div id="projectDetailsGridCreatedByValue">{{ projectDetails.createdBy }}</div>
+              <span id="projectDetailsGridCreatedByValue" class="label-pair-value">{{ projectDetails.createdBy }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <div id="projectDetailsGridAccountingIdTitle" class="label-text">{{ t('projectDetails.accountingId') }}</div>
+              <span id="projectDetailsGridAccountingIdTitle">{{ t('projectDetails.accountingId') }}</span>
             </div>
             <div class="fx-flex-54">
-              <div id="projectDetailsGridAccountingIdValue">{{ projectDetails.procurement?.accountProjectId }}</div>
+              <span id="projectDetailsGridAccountingIdValue" class="label-pair-value">{{ projectDetails.procurement?.accountProjectId }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <div id="projectDetailsGridLastModifiedTitle" class="label-text">{{ t('projectDetails.lastModified') }}</div>
+              <span id="projectDetailsGridLastModifiedTitle">{{ t('projectDetails.lastModified') }}</span>
             </div>
             <div class="fx-flex-54">
-              <div id="projectDetailsGridLastModifiedValue">{{ projectDetails.createdOn }}</div>
+              <span id="projectDetailsGridLastModifiedValue" class="label-pair-value">{{ projectDetails.createdOn | date: t('dateFormat') }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <div id="projectDetailsGridCostCenterTitle" class="label-text">{{ t('projectDetails.costCenter') }}</div>
+              <span id="projectDetailsGridCostCenterTitle">{{ t('projectDetails.costCenter') }}</span>
             </div>
             <div class="fx-flex-54">
-              <div id="projectDetailsGridCostCenterValue">{{ projectDetails.createdBy }}</div>
+              <span id="projectDetailsGridCostCenterValue" class="label-pair-value">{{ projectDetails.createdBy }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <div id="projectDetailsGridErpJobCodeTitle" class="label-text">{{ t('projectDetails.erpJobCode') }}</div>
+              <span id="projectDetailsGridErpJobCodeTitle">{{ t('projectDetails.erpJobCode') }}</span>
             </div>
             <div class="fx-flex-54">
-              <div id="projectDetailsGridErpJobCodeValue">{{ projectDetails.procurement?.erpJobCode }}</div>
+              <span id="projectDetailsGridErpJobCodeValue" class="label-pair-value">{{ projectDetails.procurement?.erpJobCode }}</span>
             </div>
           </div>
 

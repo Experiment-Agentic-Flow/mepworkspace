@@ -1,10 +1,12 @@
 @import 'trimbleThemes/theme.scss';
 
 .manage-addresses-wrapper {
+  margin-top: 48px;
 
   .manage-addresses-title {
     font-size: $font-size-regular;
     line-height: 21px;
+    margin-bottom: 6px;
     &-text {
       margin-left: 10px;
       font-weight: $font-weight-semi-bold;
