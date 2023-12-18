@@ -54,7 +54,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
@@ -239,7 +238,6 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedStylesDataAccessModule,
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),

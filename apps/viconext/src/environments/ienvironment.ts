@@ -17,7 +17,6 @@ export interface IEnvironment {
   readonly VicoNext_Access: string;
   readonly applicationId : string;
   readonly quantityTakeoffURI: string;
-  readonly annotationsStylesURI: string;
   readonly annotationsURI: string;
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
@@ -42,7 +41,6 @@ export class IEnvironmentTest implements IEnvironment {
   VicoNext_Access = null;
   applicationId = null;
   quantityTakeoffURI = null;
-  annotationsStylesURI = null;
   annotationsURI = null;
   licenseURIv3 = null;
   licenseURIv4 = null;
