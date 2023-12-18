@@ -14,9 +14,9 @@ export class DistributorService {
 
   constructor(private httpClient: HttpClient, private config: DistributorConfig) { }
 
-  getBranches(pageNumber = 1, pageSize = 100): Observable<Paginated<DistributorResponse>>{
+  getBranches(pageNumber = 1, pageSize = 100): Observable<Paginated<DistributorResponse>> {
 
-    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString()};
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
     const url = `${this.config.distributorURI}/${defaultVersion}/distributors/branches?${searchParams.toString()}`;
