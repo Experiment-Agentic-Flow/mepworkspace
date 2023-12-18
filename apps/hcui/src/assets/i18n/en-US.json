@@ -271,7 +271,7 @@
       "sendToProcurementDisabled": "To send to Supplier Xchange, no items must be selected"
     },
     "pricing": {
-      "getPrice": "Get Prices",
+      "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing",
       "getPriceTrialUserTooltip": "\"Get Prices\" is not available to trial users"
@@ -574,6 +574,9 @@
     },
     "deleteTakeoff": {
       "successDelete": "Successfully deleted"
+    },
+    "linkAnnotation": {
+      "successLink": "Successfully linked item to annotation"
     }
   },
   "graphicalTakeoff": {

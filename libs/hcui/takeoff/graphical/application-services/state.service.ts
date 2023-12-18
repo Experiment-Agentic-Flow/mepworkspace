@@ -20,16 +20,23 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
-  abstract isLinkedSuccessfully$: Observable<boolean>;
+  abstract linkSuccessResult$: Observable<{
+    success: boolean;
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    itemDescription: string;
+  }>;
   abstract linkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
+  abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
+  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
 
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {

@@ -290,4 +290,16 @@ describe('ManageContractorsFacade', () => {
       }));
     });
   });
+
+  describe('loadPriceColumns', () => {
+    it('should dispatch an action to get price columns', () => {
+      const props = { pageNumber: 1, pageSize: 100 };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.loadPriceColumns(props.pageNumber, props.pageSize);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadPriceColumns(props));
+    });
+  });
 });

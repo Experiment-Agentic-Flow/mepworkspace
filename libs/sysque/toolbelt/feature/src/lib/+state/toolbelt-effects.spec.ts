@@ -31,8 +31,6 @@ import {
   sendPopupRoutingActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
-  GetFolderPath,
-  GetFolderPathSuccess,
   UpdateSystemInfo,
   InitializeRootPath,
   GetTreeViewRootDirectory,
@@ -42,9 +40,8 @@ import {
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
-import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
-import { FileOrFolder } from "libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder";
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -121,8 +118,6 @@ describe('ToolbeltEffects', () => {
     ])
   );
 
-  dataInitializerService.GetFolderPath = jest.fn(() => of(['test', ConfigurationLocationReturnCodes.Success]));
-
   dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() =>
     of([
       {
@@ -151,6 +146,10 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.InitializeFittingsList = jest.fn(() =>
     of([
       {
+        name: 'test',
+        fittingType: 'test',
+        category: 'test',
+        unit: 'test',
         description: 'test',
         id: 'test',
         isDefault: false,
@@ -167,8 +166,9 @@ describe('ToolbeltEffects', () => {
         bendRadius: 'test',
         leadLength: 'test',
         angle: 'test',
+        tooltipItems: [],
       },
-    ])
+    ] as Item[])
   );
 
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
@@ -277,15 +277,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'UpdateSystemInfo');
     effects.UpdateSystemInfo$.subscribe((result) => {
       expect(result).toEqual(InitializeSystemInfoSuccess({ systemInfo: result.systemInfo }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should get the folder path', () => {
-    actions$ = of(GetFolderPath);
-    const spy = jest.spyOn(dataInitializerService, 'GetFolderPath');
-    effects.GetFolderPath$.subscribe((result) => {
-      expect(result).toEqual(GetFolderPathSuccess({ folderPath: result.folderPath, statusCode: result.statusCode }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

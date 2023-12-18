@@ -52,6 +52,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'manufacturerName',
           name: 'manufacturerName',
           allowGrouping: true,
+          allowFiltering: true
         },
       },
       {
@@ -59,6 +60,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'catalogNumber',
           name: 'catalogNumber',
+          allowFiltering: true
         },
       },
       {
@@ -66,6 +68,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'description',
           name: 'description',
+          allowFiltering: true
         },
       },
       {
@@ -73,6 +76,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'costCode',
           name: 'costCode',
+          allowFiltering: true
         },
       },
       {
@@ -81,6 +85,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'productType',
           name: 'productType',
           allowGrouping: true,
+          allowFiltering: true
         },
       },
       {
@@ -89,6 +94,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'sourcePrice',
           name: 'sourcePrice',
           alignment: 'right',
+          allowFiltering: true
         },
       },
       {
@@ -96,6 +102,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'priceQuantity',
           name: 'priceQuantity',
+          allowFiltering: true
         },
       },
       {
@@ -105,6 +112,7 @@ describe('BomGridColumnDefinition', () => {
           name: 'supplierName',
           allowEditing: false,
           allowGrouping: true,
+          allowFiltering: true,
           customGroupCellTemplate: {
             templateName: 'customBomGroupCellTemplate',
             component: BomSupplierGroupingTemplateComponent,
@@ -118,6 +126,7 @@ describe('BomGridColumnDefinition', () => {
           name: 'supplierPrice',
           alignment: 'right',
           allowEditing: false,
+          allowFiltering: true,
           editorOptions: { format: '#0.00', step: 0, showClearButton: true },
           validationRules: [
             createRangeRule({
@@ -132,6 +141,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'lastUpdatedDate',
           name: 'lastUpdatedDate',
           dataType: 'date',
+          allowFiltering: true
         },
       },
       {
@@ -140,6 +150,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'requiredQuantity',
           name: 'requiredQuantity',
           alignment: 'right',
+          allowFiltering: true
         },
       },
       {
@@ -148,6 +159,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'orderedQuantity',
           name: 'orderedQuantity',
           alignment: 'right',
+          allowFiltering: true
         },
       },
       {
@@ -156,6 +168,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'outstandingQuantity',
           name: 'outstandingQuantity',
           alignment: 'right',
+          allowFiltering: true
         },
       },
       {

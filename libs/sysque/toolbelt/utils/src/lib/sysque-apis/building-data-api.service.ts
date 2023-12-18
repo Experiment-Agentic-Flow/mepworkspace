@@ -24,10 +24,6 @@ export class BuildingDataApiService extends BaseApiService {
       this.lastCurateSearchQuery = data as CurateSearchVm;
     });
 
-    // store.select(selectCurateSearchLastIndex).subscribe((data) => {
-    //    // this.curateSearchLastIndex = data;
-    //   });
-
     /***
      * !important:
      * We are asking all the time the production domain here.
