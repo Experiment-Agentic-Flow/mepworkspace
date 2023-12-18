@@ -64,9 +64,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         withLatestFrom(this.estimatesFacade.allEstimates$, this.estimateStateService.featureFlagData$)
       )
       .subscribe(([, allEstimates, ffData]) => {
-        const allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
-        const autoCreateEstimateId =
-          allowAutoCreate && this.autoCreateEstimateMode ? this.queryParamsEstimateId : undefined;
+        const autoCreateEstimateId = this.autoCreateEstimateMode ? this.queryParamsEstimateId : undefined;
         const openExistingEstimate = autoCreateEstimateId && allEstimates.find((e) => e.id === autoCreateEstimateId);
 
         if (openExistingEstimate) {
