@@ -120,7 +120,8 @@ export class MepGridViewsEffects {
       name: settingsGroup.settingName,
       gridConfig: settingsGroup.value.gridConfig,
       groupInfo: settingsGroup.value.groupInfo,
-      isDefaultView: settingsGroup.value.isDefaultView
+      isDefaultView: settingsGroup.value.isDefaultView,
+      hiddenColumnsInfo: settingsGroup.value.hiddenColumnsInfo
     };
   }
 
@@ -128,7 +129,7 @@ export class MepGridViewsEffects {
     return {
       id: view.id,
       settingName: view.name,
-      value: { gridConfig: view.gridConfig, groupInfo: view.groupInfo },
+      value: { gridConfig: view.gridConfig, groupInfo: view.groupInfo, hiddenColumnsInfo: view.hiddenColumnsInfo },
     };
   }
   //#endregion
