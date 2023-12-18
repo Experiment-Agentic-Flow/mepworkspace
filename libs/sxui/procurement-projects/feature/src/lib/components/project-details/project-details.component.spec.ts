@@ -78,4 +78,9 @@ describe('ProjectDetailsComponent', () => {
     component.addressResponse = mockAddress;
     expect(component.showProjectDetailsAddresses()).toBeTrue();
   });
+
+  it('should set showMore to false', () => {
+    component.showMoreClick();
+    expect(component.showMore).toBeFalse();
+  });
 });

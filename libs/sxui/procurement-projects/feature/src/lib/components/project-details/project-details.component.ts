@@ -16,8 +16,8 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  startDate: any;
   projectDateForm: FormGroup;
+  showMore: boolean = true;
 
   constructor(private formBuilder: FormBuilder) {
     this.createProjectForm();
@@ -62,6 +62,10 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
 
   onEditClicked() {
     this.editProjectClicked.emit();
+  }
+
+  showMoreClick(): void {
+    this.showMore = !this.showMore;
   }
 
   ngOnDestroy(): void {
