@@ -1,52 +1,58 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmasterComponent } from './finalmaster.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  MaterialPricingModel,
+  LaborPricingModel,
+  RentalEquipmentPricingModel,
+  GeneralExpensePricingModel,
+  SubContractorsPricingModel,
+  FinalPricingPayloadModel,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { using } from 'jasmine-test-cases';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '', selector: 'mep-finalmaterial' })
-  class FinalmaterialMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() materialPricingModel: MaterialPricingModel;
-  }
+class FinalmaterialMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() materialPricingModel: MaterialPricingModel;
+}
 
 @Component({ template: '', selector: 'mep-finallabor' })
 class FinallaborMockComponent {
   @Input() currencySymbol$: Observable<string>;
   @Input() laborPricingModel: LaborPricingModel;
-  @Input() isV2Estimate:boolean;
+  @Input() isV2Estimate: boolean;
 }
 
 @Component({ template: '', selector: 'mep-finalrentalequipment' })
 class FinalrentalequipmentMockComponent {
   @Input() currencySymbol$: Observable<string>;
   @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
-  @Input() isV2Estimate:boolean;
+  @Input() isV2Estimate: boolean;
 }
 
 @Component({ template: '', selector: 'mep-finalgeneralexpense' })
 class FinalgeneralexpenseMockComponent {
   @Input() currencySymbol$: Observable<string>;
   @Input() generalExpensePricingModel: GeneralExpensePricingModel;
-  @Input() isV2Estimate:boolean;
+  @Input() isV2Estimate: boolean;
 }
 
 @Component({ template: '', selector: 'mep-finalsubcontractor' })
 class FinalsubcontractorMockComponent {
   @Input() currencySymbol$: Observable<string>;
   @Input() subContractorsPricingModel: SubContractorsPricingModel;
-  @Input() isV2Estimate:boolean;
+  @Input() isV2Estimate: boolean;
 }
 
 describe('FinalmasterComponent', () => {
-
   let dummyPayload: FinalPricingPayloadModel = {
-    id: "-1",
-    estimateId: "-1",
+    id: '-1',
+    estimateId: '-1',
     materialPricing: new Object() as MaterialPricingModel,
     laborPricing: new Object() as LaborPricingModel,
     rentalEquipmentPricing: new Object() as RentalEquipmentPricingModel,
@@ -55,54 +61,55 @@ describe('FinalmasterComponent', () => {
     footerTax: -1,
     footerOverhead: -1,
     footerMarkup: -1,
-    footerProjectTotal: -1
-  }
+    footerProjectTotal: -1,
+  };
 
   let component: FinalmasterComponent;
   let fixture: ComponentFixture<FinalmasterComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     finalPricing$: of(dummyPayload),
-    updateMaterial: function() {},
-    updateLabor: function() {},
-    updateRentalEquipment: function() {},
-    updateGeneralExpense: function() {},
-    updateSubContractors: function() {},
-    updateMaterialUsingLineItemData: function() {},
-    updateLaborUsingLineItemData: function() {},
-    updateRentalEquipmentUsingLineItemData: function() {},
-    updateGeneralExpenseUsingLineItemData: function() {},
-    updateSubContractorsUsingLineItemData: function() {}
-  }
+    updateMaterial: function () {},
+    updateLabor: function () {},
+    updateRentalEquipment: function () {},
+    updateGeneralExpense: function () {},
+    updateSubContractors: function () {},
+    updateMaterialUsingLineItemData: function () {},
+    updateLaborUsingLineItemData: function () {},
+    updateRentalEquipmentUsingLineItemData: function () {},
+    updateGeneralExpenseUsingLineItemData: function () {},
+    updateSubContractorsUsingLineItemData: function () {},
+  };
 
-  const aptrinsicStub = <any> {
+  const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
-  }
+  };
 
   const dummyEstimate = <any>{
     version: 1,
-  }
+  };
 
   let estimateFacadeStub: HcuiEstimatesFacade;
   estimateFacadeStub = <any>{
-    selectedEstimate$:of(dummyEstimate)
-  }
+    selectedEstimate$: of(dummyEstimate),
+  };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-       providers: [
-         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-         { provide: AptrinsicService, useFactory: () => aptrinsicStub},
-         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub}
-       ],
-      declarations: [ FinalmasterComponent,
+      providers: [
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+      ],
+      declarations: [
+        FinalmasterComponent,
         FinalmaterialMockComponent,
         FinallaborMockComponent,
         FinalrentalequipmentMockComponent,
         FinalgeneralexpenseMockComponent,
-        FinalsubcontractorMockComponent]
-    })
-    .compileComponents();
+        FinalsubcontractorMockComponent,
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -115,7 +122,7 @@ describe('FinalmasterComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('closeoutFacade.finalPricing$.subscribe should set values', ()=>{
+  it('closeoutFacade.finalPricing$.subscribe should set values', () => {
     // Values already set during component onInit
     expect(component.materialPricingModel).toEqual(dummyPayload.materialPricing);
     expect(component.laborPricingModel).toEqual(dummyPayload.laborPricing);
@@ -128,7 +135,6 @@ describe('FinalmasterComponent', () => {
     expect(component.subModelState).toEqual(dummyPayload.subContractorsPricing);
     expect(component.laborPricingState).toEqual(dummyPayload.laborPricing);
     expect(component.materialPricingState).toEqual(dummyPayload.materialPricing);
-
   });
 
   using
@@ -183,13 +189,13 @@ describe('FinalmasterComponent', () => {
     component.reModelState = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
+      total: 0,
     };
 
-    const eq : RentalEquipmentPricingModel = {
+    const eq: RentalEquipmentPricingModel = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
+      total: 0,
     };
 
     spyOn(closeoutFacadeStub, 'updateRentalEquipment');
@@ -202,13 +208,13 @@ describe('FinalmasterComponent', () => {
     component.reModelState = {
       subtotal: 0,
       adjustment: 1,
-      total: 0
+      total: 0,
     };
 
-    const eq : RentalEquipmentPricingModel = {
+    const eq: RentalEquipmentPricingModel = {
       subtotal: 0,
       adjustment: 1,
-      total: 0
+      total: 0,
     };
 
     spyOn(closeoutFacadeStub, 'updateRentalEquipment');
@@ -220,13 +226,13 @@ describe('FinalmasterComponent', () => {
     component.reModelState = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
+      total: 0,
     };
 
-    const eq : RentalEquipmentPricingModel = {
+    const eq: RentalEquipmentPricingModel = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
+      total: 0,
     };
     component.isV2Estimate = true;
     spyOn(closeoutFacadeStub, 'updateRentalEquipmentUsingLineItemData');
@@ -236,10 +242,10 @@ describe('FinalmasterComponent', () => {
 
   it('should call facade updateGeneralExpense with onGeneralExpenseChanged call for v1 estimates', () => {
     component.isV2Estimate = false;
-    component.geModelState  = {
+    component.geModelState = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
+      total: 0,
     };
 
     spyOn(closeoutFacadeStub, 'updateGeneralExpense');
@@ -249,10 +255,10 @@ describe('FinalmasterComponent', () => {
 
   it('should call facade updateGeneralExpense with onGeneralExpenseChanged call with geModelState.adjustment set to 1 for v1 estimates', () => {
     component.isV2Estimate = false;
-    component.geModelState  = {
+    component.geModelState = {
       subtotal: 0,
       adjustment: 1,
-      total: 0
+      total: 0,
     };
 
     spyOn(closeoutFacadeStub, 'updateGeneralExpense');
@@ -262,10 +268,10 @@ describe('FinalmasterComponent', () => {
 
   it('should call facade updateGeneralExpenseUsingLineItemData with onGeneralExpenseChanged call for v2 estimates', () => {
     component.isV2Estimate = true;
-    component.geModelState  = {
+    component.geModelState = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
+      total: 0,
     };
 
     spyOn(closeoutFacadeStub, 'updateGeneralExpenseUsingLineItemData');
@@ -278,8 +284,7 @@ describe('FinalmasterComponent', () => {
     component.subModelState = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
-
+      total: 0,
     };
     spyOn(closeoutFacadeStub, 'updateSubContractors');
     component.onSubContractorsChanged({});
@@ -291,8 +296,7 @@ describe('FinalmasterComponent', () => {
     component.subModelState = {
       subtotal: 0,
       adjustment: 1,
-      total: 0
-
+      total: 0,
     };
     spyOn(closeoutFacadeStub, 'updateSubContractors');
     component.onSubContractorsChanged({});
@@ -304,17 +308,16 @@ describe('FinalmasterComponent', () => {
     component.subModelState = {
       subtotal: 0,
       adjustment: 0,
-      total: 0
-
+      total: 0,
     };
     spyOn(closeoutFacadeStub, 'updateSubContractorsUsingLineItemData');
     component.onSubContractorsChanged({});
     expect(closeoutFacadeStub.updateSubContractorsUsingLineItemData).toHaveBeenCalled();
   });
 
-  describe("aptrinsic", () => {
+  describe('aptrinsic', () => {
     it('iterate should set key to this.index if key is a number', () => {
-      let testObj = {1: "value"};
+      let testObj = { 1: 'value' };
       component.index = -1;
       component.iterate(testObj);
       expect(component.index).toEqual(1);
@@ -328,7 +331,7 @@ describe('FinalmasterComponent', () => {
 
     it('iterate should recurse if key is an object', () => {
       let iterateSpy = spyOn(component, 'iterate').and.callThrough();
-      let testObj = {1: {2: "value"}};
+      let testObj = { 1: { 2: 'value' } };
       component.index = -1;
       component.iterate(testObj);
 
@@ -336,141 +339,140 @@ describe('FinalmasterComponent', () => {
       expect(iterateSpy).toHaveBeenCalledTimes(2);
     });
 
-    describe("aptrinsicHandleMaterialChange", () => {
+    describe('aptrinsicHandleMaterialChange', () => {
       it('should set changed to false if materialPricingState.tax === 0 and key === tax', () => {
-        let testObj = {tax: 1};
+        let testObj = { tax: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.materialPricingState.tax = Number(0);
         component.aptriniscHandleMaterialChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(false);
+        expect(args[1]['Is Change']).toBe(false);
       });
 
       it('should set changed to true if materialPricingState.tax !== 0 and key === tax', () => {
-        let testObj = {tax: 1};
+        let testObj = { tax: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.materialPricingState.tax = -1;
         component.aptriniscHandleMaterialChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(true);
+        expect(args[1]['Is Change']).toBe(true);
       });
 
       it('should set changed to false if materialPricingState.overhead === 0 and key === overhead', () => {
-        let testObj = {overhead: 1};
+        let testObj = { overhead: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.materialPricingState.overhead = Number(0);
         component.aptriniscHandleMaterialChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(false);
+        expect(args[1]['Is Change']).toBe(false);
       });
 
       it('should set changed to true if materialPricingState.overhead !== 0 and key === overhead', () => {
-        let testObj = {overhead: 1};
+        let testObj = { overhead: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.materialPricingState.overhead = -1;
         component.aptriniscHandleMaterialChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(true);
+        expect(args[1]['Is Change']).toBe(true);
       });
 
       it('should set changed to false if materialPricingState.markup === 0 and key === markup', () => {
-        let testObj = {markup: 1};
+        let testObj = { markup: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.materialPricingState.markup = Number(0);
         component.aptriniscHandleMaterialChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(false);
+        expect(args[1]['Is Change']).toBe(false);
       });
 
       it('should set changed to true if materialPricingState.markup !== 0 and key === markup', () => {
-        let testObj = {markup: 1};
+        let testObj = { markup: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.materialPricingState.markup = -1;
         component.aptriniscHandleMaterialChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(true);
+        expect(args[1]['Is Change']).toBe(true);
       });
     });
 
-    describe("aptriniscHandleLaborChange", () => {
+    describe('aptriniscHandleLaborChange', () => {
       it('should set changed to false if laborPricingState.tax === 0 and key === tax', () => {
-        let testObj = {tax: 2};
+        let testObj = { tax: 2 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.laborPricingState.tax = Number(0);
         component.aptriniscHandleLaborChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(false);
+        expect(args[1]['Is Change']).toBe(false);
       });
 
       it('should set changed to true if laborPricingState.tax !== 0 and key === tax', () => {
-        let testObj = {tax: 1};
+        let testObj = { tax: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.laborPricingState.tax = -1;
         component.aptriniscHandleLaborChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(true);
+        expect(args[1]['Is Change']).toBe(true);
       });
 
       it('should set changed to false if laborPricingState.overhead === 0 and key === overhead', () => {
-        let testObj = {overhead: 3};
+        let testObj = { overhead: 3 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.laborPricingState.overhead = Number(0);
         component.aptriniscHandleLaborChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(false);
+        expect(args[1]['Is Change']).toBe(false);
       });
 
       it('should set changed to true if laborPricingState.overhead !== 0 and key === overhead', () => {
-        let testObj = {overhead: 1};
+        let testObj = { overhead: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.laborPricingState.overhead = -1;
         component.aptriniscHandleLaborChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(true);
+        expect(args[1]['Is Change']).toBe(true);
       });
 
       it('should set changed to false if laborPricingState.markup === 0 and key === markup', () => {
-        let testObj = {markup: 4};
+        let testObj = { markup: 4 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.laborPricingState.markup = Number(0);
         component.aptriniscHandleLaborChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(false);
+        expect(args[1]['Is Change']).toBe(false);
       });
 
       it('should set changed to true if laborPricingState.markup !== 0 and key === markup', () => {
-        let testObj = {markup: 1};
+        let testObj = { markup: 1 };
         let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
         component.laborPricingState.markup = -1;
         component.aptriniscHandleLaborChange(testObj);
         let args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
         expect(aptrinsicSpy).toHaveBeenCalled();
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
-        expect(args[1]["Is Change"]).toBe(true);
+        expect(args[1]['Is Change']).toBe(true);
       });
     });
-
   });
 });
