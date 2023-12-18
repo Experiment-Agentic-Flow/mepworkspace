@@ -1,6 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
-import { EstimateDataService, EstimatesEffects, EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import {
+  EstimateDataService,
+  EstimatesEffects,
+  EstimateActions,
+} from '@hcworkspace/shared/estimating/estimates/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -8,13 +12,19 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
+import {
+  HubAction,
+  signalrDisconnected,
+  signalrHubUnstarted,
+  startSignalRHub,
+  switchMapHubToAction,
+} from 'ngrx-signalr-core';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
-  startSignalRHub
+  startSignalRHub,
 };
 
 @Injectable()
@@ -61,7 +71,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return this.estimateDataService.checkEstimatesWithoutAProject().pipe(
           map((hasEstimatesWithoutProject) => {
             return HcuiEstimateActions.setHasEstimatesWithoutProject({
-              hasEstimatesWithoutProject: hasEstimatesWithoutProject
+              hasEstimatesWithoutProject: hasEstimatesWithoutProject,
             });
           }),
           catchError((error) => {
@@ -87,7 +97,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             catchError((error) => {
               return of(
                 HcuiEstimateActions.duplicateEstimateFailed({
-                  duplicateEstimateInformation: { success: false, errorMessage: error }
+                  duplicateEstimateInformation: { success: false, errorMessage: error },
                 })
               );
             })
