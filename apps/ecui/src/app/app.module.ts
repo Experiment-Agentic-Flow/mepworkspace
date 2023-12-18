@@ -182,7 +182,6 @@ import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -210,6 +209,8 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import {AppEndpointModule} from './app-endpoint.module';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -221,6 +222,10 @@ const env = browserWindow['__environment'] || {};
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -287,6 +292,7 @@ const env = browserWindow['__environment'] || {};
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     HttpClientModule,
     SharedProjectsDataAccessModule.forRoot(projectConfig),
@@ -299,7 +305,7 @@ const env = browserWindow['__environment'] || {};
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
+    SharedStylesDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),

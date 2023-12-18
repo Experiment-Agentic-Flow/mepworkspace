@@ -174,8 +174,12 @@
       "@hcworkspace/hcui/takeoff/core/util": ["libs/hcui/takeoff/core/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/data-access": ["libs/hcui/takeoff/custom-items/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/feature": ["libs/hcui/takeoff/custom-items/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/estimate-assemblies/data-access": ["libs/hcui/takeoff/estimate-assemblies/data-access/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/estimate-assemblies/feature": ["libs/hcui/takeoff/estimate-assemblies/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/estimate-assemblies/data-access": [
+        "libs/hcui/takeoff/estimate-assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/takeoff/estimate-assemblies/feature": [
+        "libs/hcui/takeoff/estimate-assemblies/feature/src/index.ts"
+      ],
       "@hcworkspace/hcui/takeoff/favorites/feature": ["libs/hcui/takeoff/favorites/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/data-access": ["libs/hcui/takeoff/hvac/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/feature": ["libs/hcui/takeoff/hvac/feature/src/index.ts"],
@@ -303,6 +307,7 @@
       "@hcworkspace/shared/estimating/annotation-styles/model": [
         "libs/shared/estimating/annotation-styles/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/annotation-styles/tokens": ["libs/shared/estimating/annotation-styles/tokens.ts"],
       "@hcworkspace/shared/estimating/annotations/data-access": [
         "libs/shared/estimating/annotations/data-access/src/index.ts"
       ],
@@ -456,9 +461,7 @@
       "@hcworkspace/shared/platform/user-settings-data-access": [
         "libs/shared/platform/user-settings/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/platform/tokens": [
-        "libs/shared/platform/tokens.ts"
-      ],
+      "@hcworkspace/shared/platform/tokens": ["libs/shared/platform/tokens.ts"],
       "@hcworkspace/shared/platform/user-settings-model": ["libs/shared/platform/user-settings/model/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"

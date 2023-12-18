@@ -54,7 +54,6 @@ export const environment = {
     // return "https://localhost:50020";
   },
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
-  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

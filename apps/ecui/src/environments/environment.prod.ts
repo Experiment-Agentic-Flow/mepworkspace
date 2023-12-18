@@ -60,7 +60,6 @@ export const environment = {
   get estimateDataURI() {
     return 'https://services.trimbleplatform.com/estimatedata/estimate';
   },
-  annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',

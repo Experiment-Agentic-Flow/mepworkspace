@@ -27,7 +27,6 @@ export interface IEnvironment {
   readonly trimbleNotificationsURI: string;
   readonly annotationsURI: string;
   readonly patternURI: string;
-  readonly annotationsStylesURI: string;
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
@@ -115,7 +114,6 @@ export class IEnvironmentTest implements IEnvironment {
   notificationsSettings = null;
   patternURI = null;
   annotationsURI = null;
-  annotationsStylesURI = null;
   regionLocales = null;
   features = null;
   applicationSettingsURI = null;
