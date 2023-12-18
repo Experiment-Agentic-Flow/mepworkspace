@@ -27,7 +27,6 @@ export class ColumnOptionsButtonComponent {
 
   onColumnOptionsApplyChanges(changes: {visibleList: string[]}) {
     this.showColumnOptionsModal = false;
-    this.columnOptionsPanelClosed.emit();
     this.columnOptionsApplyChanges.emit(changes);
   }
 }

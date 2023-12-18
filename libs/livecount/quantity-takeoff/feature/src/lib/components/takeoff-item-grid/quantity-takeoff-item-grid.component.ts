@@ -170,8 +170,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         this.isGridLoaded = true;
-        this.getVisibleColumnsList();
-        this.getHiddenColumnsList();
+        this.updateVisibleAndHiddenList();
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -670,10 +669,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
         hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.name) : [],
       });
+      this.updateVisibleAndHiddenList();
     }
   }
 
-  onColumnOptionsPanelClose() {
+  updateVisibleAndHiddenList() {
     //update the hidden and visisble columns list on close of column options panel
     this.getVisibleColumnsList();
     this.getHiddenColumnsList();
