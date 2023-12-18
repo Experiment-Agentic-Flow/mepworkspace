@@ -1,16 +1,21 @@
-
- <dx-scroll-view>
-  <div class="items-container" [style.max-height]="maxHeight" data-test="itemsContainer">
-    <div class="select-item" *ngFor="let item of items" data-id="{{ item.key }}" (click)="onItemClicked(item)" data-test="itemSelect">
-      <div class="theme-checkbox-input">
+<div class="items-container" [style.max-height]="maxHeight">
+  <dx-tree-view
+    [items]="items"
+    keyExpr="key"
+    displayExpr="text"
+    itemTemplate="displayItems"
+    itemsExpr="children"
+    mode="multiple"
+    (onItemClick)="onItemClicked($event.itemData)"
+  >
+<div class="theme-checkbox-input"  *dxTemplate="let item of 'displayItems'">
         <input
           type="checkbox"
           [checked]="item.isSelected"
           data-test="itemCheck"
           (change)="onItemCheckChange(item, $event)"
         />
-        <label class="theme-checkbox-label" data-test="itemText">{{ item.text }}</label>
+        <label class="theme-checkbox-label" data-test="itemText" (click)="onItemClicked(item)">{{ item.text }}</label>
       </div>
-    </div>
-  </div>
-</dx-scroll-view>
+  </dx-tree-view>
+</div>
