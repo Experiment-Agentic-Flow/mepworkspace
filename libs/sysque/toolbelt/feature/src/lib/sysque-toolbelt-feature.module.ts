@@ -14,7 +14,6 @@ import {
   DxTemplateModule,
   DxScrollViewModule,
   DxTreeViewModule,
-  DxTreeListModule,
   DxTooltipModule,
   DxContextMenuModule
 } from 'devextreme-angular';
@@ -49,7 +48,6 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
 import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fitting-popup.component';
 import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
 import { ResultContainerComponent } from './components/result-container/result-container.component';
 import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
@@ -75,13 +73,10 @@ import { ElectricalParameterContainerComponent } from './components/electrical-p
     DxScrollViewModule,
     SysQueSharedUiModule,
     DxDropDownBoxModule,
-    DxSelectBoxModule,
     DxMenuModule,
     DxTreeViewModule,
     MatTabsModule,
-    DxSwitchModule,
     DxContextMenuModule,
-    DxSwitchModule,
     DxTooltipModule
   ],
   declarations: [
@@ -113,7 +108,6 @@ import { ElectricalParameterContainerComponent } from './components/electrical-p
     AddFittingPopupComponent,
     ManageBtnComponent,
     SelectCategoryComponent,
-    ContextMenuComponent,
     NoAccessComponent,
     ElectricalSettingsComponent,
     ResultContainerComponent,
@@ -148,7 +142,6 @@ import { ElectricalParameterContainerComponent } from './components/electrical-p
     NoAccessComponent,
     ResultContainerComponent,
     ElectricalSettingsComponent,
-    ContextMenuComponent,
     ElectricalParameterContainerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
