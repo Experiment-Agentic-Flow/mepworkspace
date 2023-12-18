@@ -31,6 +31,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState.projects).toEqual(jasmine.arrayContaining(projectsResponse));
+      expect(newState.loaded).toEqual(true);
     });
 
     it('should set projects to an empty array if projects returned is undefined', () => {

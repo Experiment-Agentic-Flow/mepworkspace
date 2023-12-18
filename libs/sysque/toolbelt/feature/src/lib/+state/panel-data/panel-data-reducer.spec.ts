@@ -1,15 +1,12 @@
-import { MockStore } from '@ngrx/store/testing';
 import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } from './panel-data-reducer';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   InitializeCircuitDataSuccess,
   InitializePanelDataSuccess,
   InitializeProjectDataSuccess,
 } from './panel-data-actions';
-import { CircuitList, PanelList, ProjectList } from '../models/paneldata-info';
+import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
 
 describe('ApplyPanelDataState', () => {
-  let store: MockStore<ApplyPanelDataState>;
   let state: ApplyPanelDataState;
 
   beforeEach(() => {
