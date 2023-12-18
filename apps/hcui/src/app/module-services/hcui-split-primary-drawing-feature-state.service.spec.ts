@@ -3,17 +3,27 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './hcui-split-primary-drawing-feature-state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
+  let annotationFacade: AnnotationsFacade;
 
   beforeEach(() => {
     licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY,
     });
 
+    annotationFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationGroups$: of([]),
+    });
+
     TestBed.configureTestingModule({
-      providers: [{ provide: LicenseFacade, useValue: licenseFacade }],
+      providers: [
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: AnnotationsFacade, useValue: annotationFacade },
+      ],
     });
   });
 
@@ -35,5 +45,29 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
         expect(result).toEqual(value);
       })
     );
+  });
+
+  it(`should subscribe to selectedAnnotationGroups from annotationsFacade and return the selected annotationGroup if any`, () => {
+    const annotationFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    const selectedAnnotationGroup = [{ id: 'test_id' }] as AnnotationGroup[];
+    annotationFacadeStub.selectedAnnotationGroups$ = of(selectedAnnotationGroup);
+    const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
+
+    const emits = [];
+    service.selectedAnnotationGroup$.subscribe((seletedAnnotationGroup) => emits.push(seletedAnnotationGroup));
+
+    expect(emits[0]).toEqual(selectedAnnotationGroup[0]);
+  });
+
+  it(`should subscribe to selectedAnnotationGroups from annotationsFacade and return undefined if no annotationGroup is selected`, () => {
+    const annotationFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    const selectedAnnotationGroup = [];
+    annotationFacadeStub.selectedAnnotationGroups$ = of(selectedAnnotationGroup);
+    const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
+
+    const emits = [];
+    service.selectedAnnotationGroup$.subscribe((seletedAnnotationGroup) => emits.push(seletedAnnotationGroup));
+
+    expect(emits[0]).toEqual(undefined);
   });
 });
