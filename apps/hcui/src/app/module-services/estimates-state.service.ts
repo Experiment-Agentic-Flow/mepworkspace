@@ -93,10 +93,10 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.projectsFacade.selectProject(projectId);
   }
 
-  }
-
   loadCustomerProjects(){
     this.projectsFacade.loadCustomerProjects();
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
