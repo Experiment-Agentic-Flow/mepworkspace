@@ -1,4 +1,4 @@
-<sysque-popup [(visible)]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
+<sysque-popup [(visible)]="visible" [dummyVisible]="dummyVisible" [componentTitle]="componentTitle" [width]="width" [height]="height"
     [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton"
     (onHiding)="closeWindow()">
     <div class="body-wrapper">
@@ -36,7 +36,9 @@
         <dx-button class="button-button text" text={{btnContent}} (onClick)="savedata($event)">
         </dx-button>        
     </div>
+   
+</sysque-popup >
 
-</sysque-popup>
-<sysque-msg-popup [(visible)]="alertVisible" [msgcontent]="msgcontent" [applicationtitle]="componentAlertTitle"></sysque-msg-popup>
+
+
 

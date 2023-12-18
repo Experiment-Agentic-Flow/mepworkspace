@@ -1,16 +1,18 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, ViewChild } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { SystemServiceService } from '../../../../../../utils/src/lib/sysque-backend/system-service.service';
 import { ConvertSystemInfo } from '../../../models/convertsystemInfo';
-import { PlaceCouplingReturnCodes } from '../../../models/placecoupling-return-codes';
+import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-codes';
 import { PlaceCouplingReceiveController } from '../../../receive-controllers/placecoupling-request-controller';
 
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemState } from '../../../models/system-state';
 import { Router } from '@angular/router';
+import { DxPopupComponent } from 'devextreme-angular';
+import { SysqueMsgPopupComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-msg-popup/sysque-msg-popup.component';
 
 @Component({
   selector: 'hcworkspace-convert-options',
@@ -28,6 +30,7 @@ export class ConvertOptionsComponent implements OnInit {
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
+  @ViewChild(SysqueMsgPopupComponent) alertPopup: SysqueMsgPopupComponent | undefined;
   isRetain: boolean = false;
   isIgnore: boolean = false;
   alertType: string;
@@ -40,6 +43,7 @@ export class ConvertOptionsComponent implements OnInit {
   alertVisible: boolean = false;
   componentAlertTitle: string = 'FabConduit Type Required.';
   msgcontent: string = '';
+  dummyVisible = false;
 
   itemList: any[] = [
     'Service Type Name and Color',
@@ -73,32 +77,78 @@ export class ConvertOptionsComponent implements OnInit {
 
   public handleStorageEvent(event: StorageEvent): void {
     console.log('event', event);
+    debugger;
+    if (event.key === 'PlaceCouplingResponse') {
+      if (event.newValue === '') {
+        return;
+      } else {
+        this.showAlertForPlaceCoupling(event);
+      }
+    }
 
     if (event.key === 'ConvertSystemResponse') {
       if (event.newValue === '') {
         return;
+      } else {
+        this.showAlertForConvertSystem(event);
       }
-      const response = JSON.parse(event.newValue);
-      console.log(this.alertVisible);
 
-      if (response == PlaceCouplingReturnCodes.Success) {
-        //this.alertVisible = true;
+      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+      this.localStorageService.updateStorage('msgContent', this.msgcontent);
+    }
+    //this.router.navigate(['/sysque-msg-popup']);
+    console.log('savedata22');
+  }
+
+  showAlertForConvertSystem(event: StorageEvent) {
+    const response = JSON.parse(event.newValue);
+    console.log(this.alertVisible);
+
+    switch (response) {
+      case ConvertOptionReturnCodes.Success:
+        this.alertVisible = true;
         this.msgcontent = 'Conduit ID successfully applied.';
         console.log(this.msgcontent + '1');
-      } else if (response == PlaceCouplingReturnCodes.NoFittingSupport) {
-        //this.alertVisible = true;
+        break;
+      case ConvertOptionReturnCodes.NoFittingSupport:
+        this.alertVisible = true;
         this.msgcontent = 'Some Fittings do not support Convert System functionality.';
         console.log(this.msgcontent + '1');
-      } else if (response == PlaceCouplingReturnCodes.NoSelection) {
-        //this.alertVisible = false;
+        break;
+      case ConvertOptionReturnCodes.NoSelection:
+        this.alertVisible = true;
         this.msgcontent = 'Please Select at least one FabConduit.';
         console.log(this.msgcontent + '3');
-        this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-        this.localStorageService.updateStorage('msgContent', this.msgcontent);
-      }
+
+        break;
+      default:
+        break;
     }
-    this.router.navigate(['/sysque-msg-popup']);
-    console.log('savedata22');
+  }
+  showAlertForPlaceCoupling(event: StorageEvent) {
+    const response = JSON.parse(event.newValue);
+    console.log(this.alertVisible);
+
+    switch (response) {
+      case ConvertOptionReturnCodes.Success:
+        this.alertVisible = true;
+        this.msgcontent = 'Conduit ID successfully applied.';
+        console.log(this.msgcontent + '1');
+        break;
+      case ConvertOptionReturnCodes.NoFittingSupport:
+        this.alertVisible = true;
+        this.msgcontent = 'Some Fittings do not support Convert System functionality.';
+        console.log(this.msgcontent + '1');
+        break;
+      case ConvertOptionReturnCodes.NoSelection:
+        this.alertVisible = true;
+        this.msgcontent = 'Please Select at least one FabConduit.';
+        console.log(this.msgcontent + '3');
+
+        break;
+      default:
+        break;
+    }
   }
 
   closeWindow() {
@@ -114,11 +164,15 @@ export class ConvertOptionsComponent implements OnInit {
     this.convertSystemInfo.IsRetainChecked = this.isRetain;
     this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
 
-    //this.closeWindow();
-    console.log('savedata');
+    this.closeWindow();
+    console.log('savedata123');
+   
+   
     this.alertVisible = true;
-    this.router.navigate(['/sysque-msg-popup']);
-    console.log(this.router.url);
+    this.dummyVisible = true;
+
+    // this.router.navigate(['/sysque-msg-popup']);
+    // console.log(this.router.url);
   }
   showAlert(message: string, alertType: string) {
     this.warningMessage =
@@ -151,6 +205,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   initializeData() {
     localStorage.setItem('ConvertSystemResponse', '');
+    localStorage.setItem('PlaceCouplingResponse', '');
     const response = this.messageHandler.sendRequest('InitializeData', [this.systemName]);
     console.log(response);
     if (response != null) {
