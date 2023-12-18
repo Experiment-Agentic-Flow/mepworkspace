@@ -10,7 +10,7 @@ import {
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Observable } from 'rxjs';
-import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';
+import { ContractorConfig } from '../config/contractor.config';
 
 
 const defaultVersion = 'v1';
@@ -20,12 +20,12 @@ const defaultVersion = 'v1';
 })
 export class ContractorService {
 
-  constructor(private httpClient: HttpClient, private config: ContractorsManagerDataAccessConfig) {
+  constructor(private httpClient: HttpClient, private config: ContractorConfig) {
   }
 
   getContractorDetails(contractorIds: string[]): Observable<BatchResponse<ContactResponseItem>> {
     const body = { userIds: contractorIds };
-    const url = `${this.config.contractorUrl}/${defaultVersion}/contacts`;
+    const url = `${this.config.contractorURI}/${defaultVersion}/contacts`;
     return this.httpClient.post<BatchResponse<ContactResponseItem>>(url, body);
   }
 

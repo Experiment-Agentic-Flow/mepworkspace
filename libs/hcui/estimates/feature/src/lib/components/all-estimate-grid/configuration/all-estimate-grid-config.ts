@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPColumnOptions,
+  MEPGridOptions,
+  createGridOptions,
+  createToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({
   providedIn: 'root',
@@ -16,9 +21,29 @@ export class AllEstimateGridConfig {
   }
 
   private getGridColumns() {
-    return [
-      this.columnDefinitions.name,
-      this.columnDefinitions.estimateId,
-    ];
+    const columnName = this.columnDefinitions.name;
+    this.allowReorderingAndResizing(columnName);
+
+    const columnProjectName = this.columnDefinitions.projectName;
+    this.allowReorderingAndResizing(columnProjectName);
+
+    const columnStatus = this.columnDefinitions.status;
+    this.allowReorderingAndResizing(columnStatus);
+
+    const columnCreatedBy = this.columnDefinitions.createdBy;
+    this.allowReorderingAndResizing(columnCreatedBy);
+
+    const columnCreatedDate = this.columnDefinitions.createdDate;
+    this.allowReorderingAndResizing(columnCreatedDate);
+
+    const columnSubmitByDate = this.columnDefinitions.submitByDate;
+    this.allowReorderingAndResizing(columnSubmitByDate);
+
+    return [columnName, columnProjectName, columnStatus, columnCreatedBy, columnCreatedDate, columnSubmitByDate];
+  }
+
+  private allowReorderingAndResizing(column: MEPColumnOptions) {
+    column.allowReordering = true;
+    column.allowResizing = true;
   }
 }

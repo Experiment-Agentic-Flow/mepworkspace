@@ -11,7 +11,7 @@ import { featureScopeName } from '../../transloco.scope';
 export class TakeoffSearchComponent implements OnInit {
   @Input() providerConfigs: ContentSearchProviderConfig[];
   @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
-  contentSearchOptions = new ContentSearchOptions();
+  @Input() contentSearchOptions = new ContentSearchOptions();
 
   constructor(
     private translocoService: TranslocoService,

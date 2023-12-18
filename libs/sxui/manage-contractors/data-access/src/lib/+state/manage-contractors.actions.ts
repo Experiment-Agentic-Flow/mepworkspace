@@ -45,7 +45,6 @@ export const loadDistributorBranchesSuccess = createAction(
 
 export const loadDistributorBranchesFailure = createAction('[ManageContractors/API] Get Distributor Branches Failure');
 
-
 export const openAssignPopUp = createAction(
   '[ManageContractors/API] Open Assign Point of Contact Popup',
   props<{ assignPopupRequest: AssignPopupRequest }>()
@@ -84,3 +83,16 @@ export const updatedRelationshipDetails = createAction(
 export const updatedRelationshipDetailsSuccess = createAction('[ManageContractors/API] Edit Relationship Details Success');
 
 export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failure');
+
+export const loadPriceColumns = createAction(
+  '[DistributorFiles/API] Get Price Columns',
+  props<{ pageNumber: number, pageSize: number }>()
+);
+
+export const loadPriceColumnsSuccess = createAction(
+  '[DistributorFiles/API] Get Price Columns Success',
+  props<{ priceColumns: Paginated<string> }>()
+);
+
+export const loadPriceColumnsFailure = createAction('[DistributorFiles/API] Get Price Columns Failure');
+
