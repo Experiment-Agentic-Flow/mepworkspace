@@ -12,7 +12,7 @@ import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { EditAssemblyPanelComponent, HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
