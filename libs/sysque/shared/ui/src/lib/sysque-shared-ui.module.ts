@@ -19,6 +19,7 @@ import { SysqueAlertComponent } from './components/sysque-alert/sysque-alert.com
 import { SysqueTooltipComponent } from './components/sysque-tooltip/sysque-tooltip.component';
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
+import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 
 @NgModule({
   imports: [
@@ -41,7 +42,8 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueAlertComponent,
     SysqueTooltipComponent,
     SysqueTabComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
+    ContextMenuComponent
   ],
   exports: [
     SysQuePopupComponent,
@@ -51,7 +53,8 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueAlertComponent,
     SysqueTabComponent,
     SysqueTooltipComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
+    ContextMenuComponent
   ],
 })
 export class SysQueSharedUiModule {}

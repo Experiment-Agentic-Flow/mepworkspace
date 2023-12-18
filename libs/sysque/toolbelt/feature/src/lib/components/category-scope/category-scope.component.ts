@@ -12,9 +12,10 @@ import { DxContextMenuComponent } from 'devextreme-angular';
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList: Item[];
+  @Input() fittingsList$: Observable<Item[]>;
   @Input() manageMode: boolean;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Input() defaultCategory: string;
   takeOffItems = [
     { text: '0.5x0.5' },
     { text: '0.75x0.75' },

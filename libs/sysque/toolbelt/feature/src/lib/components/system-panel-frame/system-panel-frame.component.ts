@@ -38,6 +38,7 @@ export class SystemPanelFrameComponent {
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
   tooltipItems: TooltipItem[] = [];
+  defaultCategory: string;
 
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
@@ -90,6 +91,25 @@ export class SystemPanelFrameComponent {
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
 
+    this.setDefaultCategoryAndFittingList();
+  }
+
+  setDefaultCategoryAndFittingList(){
+    this.categoryList$.subscribe(categories => {
+      if (categories && categories.length > 0) {
+        this.defaultCategory = categories[0].tabName;
+      }
+    });
+    if(this.defaultCategory !== undefined) {
+      this.store.dispatch(getFittingsListAction({ systemName: this.system, category: this.defaultCategory }));
+      this.fittingsList$ = this.store.select(selectFittings);
+      this.fittingsList$.subscribe((data) => {
+        data.forEach((item) => {
+          item.tooltipItems = this.getTooltipItemInfo(item);
+          this.fittingsList.push(item);
+        });
+      });
+    }
   }
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {

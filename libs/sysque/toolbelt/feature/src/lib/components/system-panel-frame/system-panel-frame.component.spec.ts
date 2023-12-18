@@ -9,6 +9,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { NgZone } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { Observable, Subject, of } from 'rxjs';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -53,14 +54,55 @@ describe('SystemPanelFrameComponent', () => {
       { disabled: true },
       { disabled: true },
     ];
+    component.systemState = { 
+      systemType: null,
+      showCategoryList: false,
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showAddFittingBtn: false,
+      selectedCategory: '',
+      selectedSystem: 'dummy',
+      selectedPanelName: '',
+      ProjectName: '',
+      selectedWireFillSpecification: '',
+      iscableTrayClearance: false,
+      rotationRight: 0,
+      rotationLeft: 0,
+      rotationTop: 0,
+      rotationBottom: 0,  
+      checkBoxConfigs: null,
+      manageMode: false,
+      addFittingMode: false
+    };
+
     component.onValueChanged({ value: 'test' });
+
     expect(component.isPanelSystem).toBe(false);
     expect(component.showAddFittingBtn).toBe(true);
     expect(component.system).toBe('test');
+    expect(component.systemState.selectedSystem).toBe('test');
     expect(component.menuItems[1].disabled).toBe(false);
     expect(component.menuItems[2].disabled).toBe(false);
-    expect(store.dispatch).toHaveBeenCalledWith(getCategoryListAction({ systemName: "test" }));
+    expect(store.dispatch).toHaveBeenCalledWith(getCategoryListAction({ systemName: 'test' }));
     expect(store.select).toHaveBeenCalledWith(selectCategories);
+  });
+
+  it('should set default category and fitting list', () => {
+    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'test' }];
+    const fittingsList$: Observable<Item[]> = new Subject<Item[]>();
+    
+    component.categoryList$ = of(mockCategories);
+    component.fittingsList$ = fittingsList$;
+    component.system = 'system';
+    component.defaultCategory = 'category';
+    component.fittingsList = []; 
+    
+    component.setDefaultCategoryAndFittingList();
+    
+    expect(component.defaultCategory).toBe('test');
+    expect(store.dispatch).toHaveBeenCalledWith(getFittingsListAction({ systemName: 'system', category: 'test' }));
+    expect(store.select).toHaveBeenCalledWith(selectFittings);
+    expect(component.fittingsList).toEqual([]);
   });
 
   it('should handle category changes', () => {
