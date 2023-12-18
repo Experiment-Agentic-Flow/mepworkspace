@@ -71,11 +71,11 @@ namespace MEP.automation.quantityTakeoff.Pages
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
     }
 
-    public decimal GetGridCellValueByIndex(string gridCellDataTestFieldAttributeValue, int index)
+    public string GetGridCellValueByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
       By byGridCell = By.CssSelector($"div[data-test-field^='{gridCellDataTestFieldAttributeValue}']");
       string text = ActionsHelper.ReturnText(byGridCell, index);
-      return Math.Round(decimal.Parse(text), 2);
+      return text;
     }
 
     public bool IsActiveItemTypeCellEnabled()

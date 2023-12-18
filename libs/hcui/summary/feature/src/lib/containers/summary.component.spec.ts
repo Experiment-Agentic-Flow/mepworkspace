@@ -142,6 +142,9 @@ describe('SummaryComponent', () => {
       { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
       { region: 'US', industry: 'Electrical', cxProcurementStatus: false, expected: true },
       { region: 'US', industry: 'Electrical', cxProcurementStatus: true, expected: false },
+      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, expected: false },
     ].forEach((testCase) => {
       it('should set sendBomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);

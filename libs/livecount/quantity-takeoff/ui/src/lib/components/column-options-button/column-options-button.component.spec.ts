@@ -32,8 +32,18 @@ describe('ColumnOptionsButtonComponent', () => {
   it('should close the column options modal on cancel', () => {
     expect(component.showColumnOptionsModal).toBeFalsy();
     component.showColumnOptionsModal = true;
+    let panelCloseSpy = spyOn(component.columnOptionsPanelClosed, 'emit');
 
     component.onColumnOptionsPanelClose();
+    expect(component.showColumnOptionsModal).toBeFalsy();
+    expect(panelCloseSpy).toHaveBeenCalled();
+  });
+
+  it('on Apply Changes, should emit the changes done', () => {
+    let applyChangesSpy = spyOn(component.columnOptionsApplyChanges, 'emit');
+    component.onColumnOptionsApplyChanges({visibleList: ['itemType']});
+
+    expect(applyChangesSpy).toHaveBeenCalledWith({ visibleList: ['itemType'] });
     expect(component.showColumnOptionsModal).toBeFalsy();
   });
 });

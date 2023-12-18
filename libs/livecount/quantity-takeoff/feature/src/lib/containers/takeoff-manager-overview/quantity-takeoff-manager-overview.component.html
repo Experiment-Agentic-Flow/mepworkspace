@@ -3,7 +3,7 @@
     (addTakeoff)="onAddTakeoffButtonClick()"
     (on3DViewerToggleChange)="on3DViewToggleClick($event)"
     (selectedTakeoffId)="selectedTakeoffIdFromGrid($event)"
-    (onGroupingApplied)="onGroupingApplied($event)"
+    (viewGroupingAndHiddenColumnInfo)="updateGroupingAndHiddenColumnInfo($event)"
   ></mep-quantity-takeoff-item-grid>
   <mep-quantity-takeoff-panel
     *ngIf="quantityTakeoffFacade.quantityTakeoffPanelOpened$ | async"
@@ -13,5 +13,5 @@
     (takeoffCommitted)="onTakeoffPanelAddTakeoff()"
   >
   </mep-quantity-takeoff-panel>
-  <mep-manage-view [gridState]="currentGridState$ | async" [groupInfo] ="groupInfo" ></mep-manage-view>
+  <mep-manage-view [gridState]="currentGridState$ | async" [groupInfo] ="groupInfo" [hiddenColumnsInfo]="hiddenColumnsInfo" ></mep-manage-view>
 </div>
