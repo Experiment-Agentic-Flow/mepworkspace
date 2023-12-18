@@ -296,4 +296,49 @@ describe('Estimate Line Item Mapper', () => {
       })
     );
   });
+
+  it('should set the drawingId to estimateId if drawing is null', () => {
+    const activeTakeoff = <ActiveTakeoff>{
+      catalogNumber: 'catalog-number-1',
+      description: 'description',
+      itemId: 'item-id',
+      itemType: 'item-type',
+      manufacturer: 'manufacturer',
+      pricing: <TakeoffPricing>{
+        price: 3.89,
+        priceQuantity: 2.5,
+        priceTotal: 7.54,
+      },
+      labor: <TakeoffLabor>{
+        labor: 3,
+        laborQuantity: 5.4,
+        laborTotal: 22.5,
+      },
+      measureType: 'count',
+    };
+
+    const drawing = null;
+
+    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234' };
+
+    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+      jasmine.objectContaining({
+        id: 'Line_1234',
+        catalog: Catalog.Custom,
+        catalogNumber: 'catalog-number-1',
+        itemId: 'item-id',
+        itemDescription: 'description',
+        itemType: 'item-type',
+        labor: 3,
+        laborQuantity: 5.4,
+        manufacturer: 'manufacturer',
+        measureType: 'count',
+        priceQuantity: 2.5,
+        unitPrice: 3.89,
+        discountMultiplier: 1,
+        drawingId: 'EST_1234',
+        estimateId: 'EST_1234',
+      })
+    );
+  });
 });
