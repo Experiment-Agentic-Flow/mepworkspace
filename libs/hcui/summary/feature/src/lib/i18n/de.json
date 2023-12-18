@@ -1,6 +1,10 @@
 {
   "summary": "Zusammenfassung",
   "pickSuppliers": "Lieferanten auswählen",
+  "sendBomText": "Send To Supplier Xchange",
+  "sendBomTooltip": "To send to Supplier Xchange, the estimate must contain items",
+  "updatePricesText": "Update Prices",
+  "updatePricesTooltip": "To update prices, the estimate must contain items",
   "grid": {
     "originalItem": {
       "title": "Original-Artikel",

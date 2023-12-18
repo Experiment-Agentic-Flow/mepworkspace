@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { ApplyIdClick, ApplyIdClickSuccess, ChangeDialogDimensions, ChangeDialogDimensionsSuccess, ValidateSelection, ValidateSelectionSuccess } from "./apply-id-actions";
 import { concatMap, map } from "rxjs/operators";
-import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 
 @Injectable()
 export class ApplyIdEffects {

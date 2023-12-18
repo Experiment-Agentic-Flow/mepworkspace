@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as importScheduleReducer from './import-schedule-reducer';
 import {
-    selectImportScheduleState,
     selectFileName,
 } from './import-schedule-selector';
 

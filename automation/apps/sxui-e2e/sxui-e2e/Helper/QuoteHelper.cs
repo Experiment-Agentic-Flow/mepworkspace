@@ -1,17 +1,30 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
+using MEP.automation.core.Pages;
+using MEP.automation.pricing.TestData;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
+using sxui_e2e.TestData;
 using sxui_e2e.TestData.QuotesData;
 using Xunit;
 // ReSharper disable IdentifierTypo
 // ReSharper disable ClassNeverInstantiated.Global
+// ReSharper disable InconsistentNaming
 
 namespace sxui_e2e.Helper;
 
 public class QuoteHelper : BasePageModel
 {
+
+  private readonly BOMCreation _bOMCreation;
+  private readonly BOMDetailPage _bOMDetailPage;
+  private readonly BOMHelper _bOMHelper;
+  private readonly Dictionary<QuotesFields, int> _itemsInQuote = new();
+  private readonly OrderHelper _orderHelper;
+  private readonly ProjectFields _projectFields;
+  private readonly ProjectHelper _projectHelper;
   private readonly QuoteDetailPage _quoteDetailPage;
   private readonly QuotesFields _itemsInQuoteRow1;
   private readonly QuotesFields _itemsInQuoteRow2;
@@ -23,12 +36,23 @@ public class QuoteHelper : BasePageModel
   private readonly QuotesFields _itemsInQuoteRow8;
   private readonly QuotesFields _itemsInQuoteRow9;
   private readonly QuotesFields _quotesFields;
-  private readonly Dictionary<QuotesFields, int> _itemsInQuote = new();
+  private readonly OrderFieldsData _orderFieldsData;
+  private readonly PricingFields _pricingFields;
+  private readonly Spinners _spinner;
+  private readonly WebDriverManager _webDriverManager;
 
-  public QuoteHelper(QuoteDetailPage quoteDetailPage, WebDriverManager webDriverManager) : base(webDriverManager)
+
+  public QuoteHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
+    QuoteDetailPage quoteDetailPage, Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
   {
-    _quoteDetailPage = quoteDetailPage;
+    var orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
+
+    var projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+    var pricingFieldsDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
     var quotesFieldsDataAll = JsonConvert.DeserializeObject<List<QuotesFields>>(File.ReadAllText(@"TestData/QuotesData/QuotesData.json"));
+    _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
+    _bOMDetailPage = bOMDetailPage;
+    _bOMHelper = bOMHelper;
     _itemsInQuoteRow1 = quotesFieldsDataAll[1];
     _itemsInQuoteRow2 = quotesFieldsDataAll[2];
     _itemsInQuoteRow3 = quotesFieldsDataAll[3];
@@ -38,7 +62,16 @@ public class QuoteHelper : BasePageModel
     _itemsInQuoteRow7 = quotesFieldsDataAll[7];
     _itemsInQuoteRow8 = quotesFieldsDataAll[8];
     _itemsInQuoteRow9 = quotesFieldsDataAll[9];
+    _orderFieldsData = orderFieldsDataAll[0];
+    _orderHelper = orderHelper;
+    _pricingFields = pricingFieldsDataAll[0];
+    _projectFields = projectFieldsDataAll[0];
+    _projectHelper = projectHelper;
+    _quoteDetailPage = quoteDetailPage;
+    _quoteDetailPage = quoteDetailPage;
     _quotesFields = quotesFieldsDataAll[0];
+    _spinner = spinner;
+    _webDriverManager = webDriverManager;
   }
 
   public void AssertQuoteDetailPage()
@@ -58,6 +91,37 @@ public class QuoteHelper : BasePageModel
     Assert.Equal(count, ActionsHelper.ReturnCount(_quoteDetailPage._byQuoteRow).ToString());
     AssertItemsInQuoteRow();
   }
+
+  public void AssertStatus()
+  {
+    const string status = "Submitted";
+    Assert.Equal(status, ActionsHelper.ReturnText(_quoteDetailPage._byQuoteStatus));
+  }
+  public void CreateQuote(string projectName)
+  {
+    _webDriverManager.WebDriver.Manage().Window.Maximize();
+    _projectHelper.CreateProject(projectName, _projectFields);
+    _bOMHelper.CreateBOM(_bOMCreation);
+    _bOMDetailPage.WaitUntilBOMGroupingVisible();
+    _bOMDetailPage.WaitUntilCheckBoxVisible();
+    _bOMDetailPage.ClickCheckbox();
+    _quoteDetailPage.WaitUntilCreateQuoteButtonClickable();
+    _quoteDetailPage.ClickCreateQuoteButton();
+    _quoteDetailPage.WaitUntilSaveButtonClickable();
+  }
+  public void SubmitQuote()
+  {
+    _quoteDetailPage.SelectSupplier(_pricingFields.ManualSupplierName);
+    _quoteDetailPage.CheckEmailQuoteToSupplier();
+    _quoteDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
+    _orderHelper.EnterDeliveryDetails(_orderHelper._orderFieldsData);
+    _quoteDetailPage.ClickSendQuote();
+    _quoteDetailPage.WaitForConfirmationDialog();
+    _quoteDetailPage.ClickSubmitQuote();
+    _spinner.WaitForBigBlueSpinnerToBeInvisible();
+  }
+
+  #region Private Methods
 
   private void AssertItemsInQuoteRow()
   {
@@ -82,4 +146,6 @@ public class QuoteHelper : BasePageModel
       Assert.Equal(kvp.Key.Quantity, ActionsHelper.ReturnText(_quoteDetailPage._byQuantityValue, kvp.Value));
     }
   }
+
+  #endregion
 }
