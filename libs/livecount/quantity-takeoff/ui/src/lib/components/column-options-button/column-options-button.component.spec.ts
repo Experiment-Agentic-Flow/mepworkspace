@@ -41,11 +41,9 @@ describe('ColumnOptionsButtonComponent', () => {
 
   it('on Apply Changes, should emit the changes done', () => {
     let applyChangesSpy = spyOn(component.columnOptionsApplyChanges, 'emit');
-    let panelCloseSpy = spyOn(component.columnOptionsPanelClosed, 'emit');
     component.onColumnOptionsApplyChanges({visibleList: ['itemType']});
 
     expect(applyChangesSpy).toHaveBeenCalledWith({ visibleList: ['itemType'] });
     expect(component.showColumnOptionsModal).toBeFalsy();
-    expect(panelCloseSpy).toHaveBeenCalled();
   });
 });

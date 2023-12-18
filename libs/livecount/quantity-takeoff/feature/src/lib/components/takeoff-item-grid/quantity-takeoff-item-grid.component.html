@@ -21,6 +21,6 @@
     [visibleColumnsList]="visibleColumnsList"
     [hiddenColumnsList]="hiddenColumnsList"
     (columnOptionsApplyChanges)="onApplyChanges($event)"
-    (columnOptionsPanelClosed)="onColumnOptionsPanelClose()"
+    (columnOptionsPanelClosed)="updateVisibleAndHiddenList()"
   ></mep-column-options-button>
 </ng-template>

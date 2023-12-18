@@ -1176,10 +1176,12 @@ describe('TakeoffItemGridComponent', () => {
 
       component.hiddenColumnsList = [{ name: 'itemType', caption: 'Item Type' }];
       component.isGroupingApplied  = true;
+      let updateListSpy = spyOn(component, 'updateVisibleAndHiddenList');
       component.onApplyChanges({ visibleList: [{ name: 'count', caption: 'count' }] });
 
       expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: ['itemType'] });
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+      expect(updateListSpy).toHaveBeenCalled();
     });
   });
 
@@ -1190,7 +1192,7 @@ describe('TakeoffItemGridComponent', () => {
       const getVisibleSpy = spyOn(component, 'getVisibleColumnsList');
       const getHiddenSpy = spyOn(component, 'getHiddenColumnsList');
 
-      component.onColumnOptionsPanelClose();
+      component.updateVisibleAndHiddenList();
       expect(getVisibleSpy).toHaveBeenCalled();
       expect(getHiddenSpy).toHaveBeenCalled();
     });
