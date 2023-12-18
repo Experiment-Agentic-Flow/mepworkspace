@@ -101,7 +101,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
-  isAssemblyItemTakeoff : boolean = false;
+  isAssemblyItemTakeoff: boolean = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -320,11 +320,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
 
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(
-      (takeoff) => {
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff)
-      }
-    );
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+      this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
+    });
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
@@ -412,9 +410,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
 
       if (this.isAutomaticFittings) {
-        this.isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+        this.isAssemblyItemTakeoff =
+          takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
 
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
+        this.shouldGenerateFittings$.next(
+          takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
+        );
       }
     });
   }
@@ -808,7 +809,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.isCanvasVisible) {
       this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
     } else {
-      this.graphicalTakeoffFacade.startDrawingTakeoffInSplitWindow(takeoffTool, estimateLineItemId);
+      this.graphicalTakeoffFacade.startTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
     }
   }
 

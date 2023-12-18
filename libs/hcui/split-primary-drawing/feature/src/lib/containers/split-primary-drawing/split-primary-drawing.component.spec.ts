@@ -46,7 +46,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         takeoffTool: CanvasCommand;
       };
     }>();
-    splitPrimaryDrawingFacade.isDrawingTakeoffStarted$ = new Subject();
+    splitPrimaryDrawingFacade.isTakeoffStarted$ = new Subject();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -198,26 +198,26 @@ describe('SplitPrimaryDrawingComponent', () => {
       });
 
       it('should call setTakeoffTool from the canvas manager when starting takeoff drawing', () => {
-      const takeoffTool: CanvasCommand = {
-        tool: {
-          name: 'test',
-        },
-      } as CanvasCommand;
-      const estimateLineItemId = '1';
+        const takeoffTool: CanvasCommand = {
+          tool: {
+            name: 'test',
+          },
+        } as CanvasCommand;
+        const estimateLineItemId = '1';
 
-      initComponent();
+        initComponent();
 
-      const isDrawingTakeoffStarted = {
-        payload: { takeoffTool: takeoffTool, estimateLineItemId: estimateLineItemId },
-      };
+        const isTakeoffStarted = {
+          payload: { takeoffTool: takeoffTool, estimateLineItemId: estimateLineItemId },
+        };
 
-      (splitPrimaryDrawingFacade.isDrawingTakeoffStarted$ as Subject<any>).next(isDrawingTakeoffStarted);
+        (splitPrimaryDrawingFacade.isTakeoffStarted$ as Subject<any>).next(isTakeoffStarted);
 
-      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
-        isDrawingTakeoffStarted.payload.takeoffTool,
-        isDrawingTakeoffStarted.payload.estimateLineItemId
-      );
-    });
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          isTakeoffStarted.payload.takeoffTool,
+          isTakeoffStarted.payload.estimateLineItemId
+        );
+      });
     });
 
     describe('beforeUnloadHandler', () => {
