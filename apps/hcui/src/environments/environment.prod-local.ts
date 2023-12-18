@@ -11,6 +11,7 @@ export const environment: IEnvironment = {
   applicationId: 'mep',
   production: true,
   type: 'prod',
+  envName: 'prod',
   showToasts: true,
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
@@ -65,7 +66,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
-  annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',

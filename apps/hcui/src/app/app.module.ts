@@ -308,7 +308,6 @@ import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
@@ -396,7 +395,7 @@ import { AppEndpointModule } from './app-endpoint.module';
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.type,
+      useFactory: () => env.environment.envName,
     },
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
@@ -656,7 +655,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
+    SharedStylesDataAccessModule,
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
