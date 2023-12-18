@@ -1,6 +1,6 @@
 import { createReducer, on } from "@ngrx/store";
 import { ValidateSelectionSuccess } from "./apply-id-actions";
-import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from "../models/apply-id-return-codes";
+import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from "../../models/apply-id-return-codes";
 
 export const ApplyIdKey = "ApplyId";
 

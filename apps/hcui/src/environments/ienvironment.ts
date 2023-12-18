@@ -40,6 +40,7 @@ export interface IEnvironment {
   readonly copyJobOrchestratorURI: string;
   readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorManagementURI: string;
+  readonly distributorURI: string;
   readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
   readonly distributorPricingURI: string;
@@ -159,6 +160,7 @@ export class IEnvironmentTest implements IEnvironment {
   copyJobOrchestratorURI = null;
   copyJobSagaHubConfig = null;
   distributorManagementURI = null;
+  distributorURI = null;
   relationshipManagerURI = null;
   contractorIntegrationURI = null;
   distributorPricingURI = null;

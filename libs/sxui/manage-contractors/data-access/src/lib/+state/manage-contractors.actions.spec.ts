@@ -95,4 +95,19 @@ describe('Manage Contractors Actions', () => {
       '[ManageContractors/API] Edit Relationship Details Failure'
     );
   });
+  it('should return load price columns action', () => {
+    expect(ManageContractorsActions.loadPriceColumns.type).toEqual(
+      '[DistributorFiles/API] Get Price Columns'
+    );
+  });
+  it('should return load price columns success action', () => {
+    expect(ManageContractorsActions.loadPriceColumnsSuccess.type).toEqual(
+      '[DistributorFiles/API] Get Price Columns Success'
+    );
+  });
+  it('should return load price columns failure action', () => {
+    expect(ManageContractorsActions.loadPriceColumnsFailure.type).toEqual(
+      '[DistributorFiles/API] Get Price Columns Failure'
+    );
+  });
 });
