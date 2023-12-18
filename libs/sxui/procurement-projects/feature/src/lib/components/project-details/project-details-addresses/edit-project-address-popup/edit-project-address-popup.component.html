@@ -53,8 +53,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item location="after" toolbar="bottom">
-      <button [disabled]="saveDisabled"
-              (click)="onSave()"
+      <button (click)="onSave()"
               class="theme-button-primary"
               id="save">
         {{ t('save') }}

@@ -11,7 +11,7 @@
     margin-bottom: 0;
   }
 
-  .label-pair {
+  .project-details-item {
     margin-top: 24px;
   }
 
@@ -31,11 +31,12 @@
   .label-text {
     font-weight: $font-weight-bold;
     font-size: $font-size-small;
-    line-height: 18px;
+    line-height: 21px;
   }
 
   #startDateTitle, #completionDateTitle {
     font-weight: $font-weight-regular;
+    padding-bottom: 7px;
   }
 
   .project-details-value {
@@ -50,14 +51,14 @@
     word-break: break-all;
   }
 
-  #distributorsTitle, #addressTitle {
+  #distributorsTitle {
     color: $col_gray_8;
     font-family: $sans-serif;
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-14;
     line-height: 21px;
     padding-bottom: 10px;
-    padding-top: 6px;
+    margin-top: 48px;
     .suppliers-text {
       margin-left: 10px;
     }
@@ -80,17 +81,23 @@
 
   #projectDetailsShowMoreContainer {
     margin-top: 24px;
-    font-size: $font-size-regular;
 
     .label-pair {
       padding: 0 8px;
+      font-size: $font-size-small;
+      height: 28px;
 
-      &:nth-child(odd) {
-        line-height: 33px;
-      }
       &:nth-child(even) {
-        line-height: 28px;
         background-color: $col_trimble_gray_light;
+      }
+
+      span {
+        line-height: 26px;
+      }
+
+      .label-pair-value {
+        font-weight: $font-weight-bold;
+        float: right;
       }
     }
 
@@ -100,15 +107,6 @@
 
     .fx-flex-54{
       @include  fx-flex-width(54%);
-
-      div {
-        font-weight: 700;
-        float: right;
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
     }
   }
 
