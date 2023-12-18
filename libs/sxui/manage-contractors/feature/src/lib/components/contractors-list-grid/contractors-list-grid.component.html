@@ -1,4 +1,5 @@
-<div class='contractors-container'>
+<div class="contractors-container">
+  <div class="contractors-list-grid-container">
   <div
     id='manageContractorsHeaderPanel'
     class='fx-layout-row'
@@ -50,27 +51,10 @@
           ></mep-sxui-contractors-relationship-details>
         </div>
       </div>
-      <div id='contractorsListContainer' class='mep-grid mep-grid-list' *transloco="'manageContractors'">
-        <div id='contractorsListGrid' [mepSpinner]='isBusy' mepSpinnerSize='large' mepSpinnerPosition='centre'>
-          <dx-data-grid
-            id='contractorsDataGrid'
-            [dataSource]='contractors'
-            [repaintChangesOnly]='true'
-            [hoverStateEnabled]='true'
-            [remoteOperations]='false'
-            [allowColumnReordering]='false'
-            [allowColumnResizing]='true'
-            [rowAlternationEnabled]='false'
-            [showBorders]='true'
-            [showColumnLines]='true'
-            [enabled]='false'
-            (onCellClick)='onCellClick($event)'
-          >
-            <dxo-sorting mode='multiple'></dxo-sorting>
-            <dxo-scrolling mode='Standard'></dxo-scrolling>
-            <dxo-paging [enabled]='false'></dxo-paging>
-            <dxo-header-filter [visible]='true' [texts]="{ ok: t('apply') }"></dxo-header-filter>
-            <dxo-column-chooser [enabled]='true' mode='select' height='400'></dxo-column-chooser>
+      <div id="contractorsListContainer" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
+        <div id="contractorsListGrid"  mepSpinnerSize="large" mepSpinnerPosition="centre">
+          <mep-grid id="contractors-list-grid" [gridOptions]="gridOptions">
+
             <dxo-toolbar>
               <dxi-item
                 cssClass='custom-column-chooser-btn'
@@ -85,92 +69,7 @@
                 {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
               </dxi-item>
             </dxo-toolbar>
-            <dxi-column name='groupHeaderSupplier' caption="{{ t('supplier') }}"
-                        headerCellTemplate='customGroupHeaderCellTemplate'>
-              <dxi-column
-                dataField='branch'
-                caption="{{ t('branch') }}"
-                sortOrder='asc'
-                filterType='exclude'
-                cellTemplate='customCellTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-              <dxi-column
-                dataField='address'
-                caption="{{ t('address') }}"
-                filterType='exclude'
-                [allowHeaderFiltering]='false'
-                cellTemplate='customCellTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-            </dxi-column>
-            <dxi-column name='groupHeaderContractor' caption="{{ t('contractor') }}"
-                        headerCellTemplate='customGroupHeaderCellTemplate'>
-              <dxi-column
-                dataField='contractorName'
-                caption="{{ t('contractorName') }}"
-                filterType='exclude'
-                cellTemplate='customCellTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-              <dxi-column
-                dataField='user'
-                caption="{{ t('user') }}"
-                filterType='exclude'
-                [allowHeaderFiltering]='false'
-                cellTemplate='customCellTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-              <dxi-column
-                dataField='companyAddress'
-                caption="{{ t('companyAddress') }}"
-                filterType='exclude'
-                [allowHeaderFiltering]='false'
-                cellTemplate='customCellTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-            </dxi-column>
-            <dxi-column name='groupHeaderRelationship' caption="{{ t('relationship') }}"
-                        headerCellTemplate='customGroupHeaderCellTemplate'>
-              <dxi-column
-                dataField='status'
-                caption="{{ t('status') }}"
-                filterType='exclude'
-                cellTemplate='statusTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-              <dxi-column
-                dataField='statusDate'
-                caption="{{ t('statusDate') }}"
-                filterType='exclude'
-                [allowHeaderFiltering]='false'
-                [sortingMethod]='onSortingMethod'
-                cellTemplate='statusDateTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-              <dxi-column
-                dataField='priceColumn'
-                caption="{{ t('priceColumn') }}"
-                filterType='exclude'
-                cellTemplate='customCellTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              ></dxi-column>
-              <dxi-column
-                dataField='actions'
-                caption="{{ t('actions') }}"
-                [allowHeaderFiltering]='false'
-                cellTemplate='actionsTemplate'
-                headerCellTemplate='headerCustomCellTemplate'
-              >
-              </dxi-column>
-            </dxi-column>
-            <mep-contractor-custom-cell-template></mep-contractor-custom-cell-template>
-            <mep-contractor-group-header-custom-cell-template></mep-contractor-group-header-custom-cell-template>
-            <mep-contractor-header-custom-cell-template></mep-contractor-header-custom-cell-template>
-            <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
-            <mep-contractor-status-cell-template></mep-contractor-status-cell-template>
-            <mep-contractor-actions-cell-template></mep-contractor-actions-cell-template>
-          </dx-data-grid>
+          </mep-grid>
         </div>
       </div>
     </dx-drawer>
@@ -212,4 +111,5 @@
   <mep-sxui-upload-price-file *ngIf='isUploadPopupVisible$ | async'></mep-sxui-upload-price-file>
   <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'
                               (editRelationshipFormStatus)='onUpdate($event)'></mep-sxui-edit-relationship>
+</div>
 </div>

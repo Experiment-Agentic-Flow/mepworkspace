@@ -10,7 +10,6 @@ export class MEPColumnPickerComponent implements OnInit {
   @Input() maxHeight: string;
   @Input() items: ColumnPickerItem[] = [];
   @Output() selectionChanged = new EventEmitter<any>();
-  
 
   constructor() {}
 
@@ -30,11 +29,46 @@ export class MEPColumnPickerComponent implements OnInit {
   }
 
   private isLastSelectedItem(selectedItem: ColumnPickerItem) {
-    return this.items.filter((item) => item.isSelected || item.key === selectedItem.key).length === 1;
+    let count = 0;
+
+    const countSelectedItems = (items: ColumnPickerItem[]) => {
+      for (const item of items) {
+        if (item.children?.length > 0) {
+          count += item.children.filter((child) => child.isSelected || child.key === selectedItem.key).length;
+        } else {
+          count += item.isSelected || item.key === selectedItem.key ? 1 : 0;
+        }
+      }
+    };
+
+    countSelectedItems(this.items);
+    return count === 1;
   }
 
   private changeItemSelection(item: ColumnPickerItem) {
     item.isSelected = !item.isSelected;
+
+    const updateSelection = (items: ColumnPickerItem[]) => {
+      items.forEach((currentItem) => {
+        currentItem.isSelected = item.isSelected;
+        this.selectionChanged.emit({ selection: [currentItem] });
+
+        if (currentItem.children?.length > 0) {
+          updateSelection(currentItem.children);
+        }
+      });
+    };
+
+    if (item.parentKey && item.isSelected) {
+      const parent = this.items.find((it) => it.key === item.parentKey);
+      parent.isSelected = item.isSelected;
+      this.selectionChanged.emit({ selection: [parent] });
+    }
+
+    if (item.children?.length > 0) {
+      updateSelection(item.children);
+    }
+
     this.selectionChanged.emit({ selection: [item] });
   }
 }
