@@ -10,7 +10,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -141,6 +141,23 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     { dispatch: false }
   );
 
+ loadCustomerEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.loadCustomerEstimates),
+      switchMap((action) => {
+        return this.estimateDataService.loadCustomerEstimates(action.allUserProjects).pipe(
+          map((estimatesList) => {
+            return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesList });
+          }),
+          catchError((error) => {
+            console.error('Estimates Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimates');
+            return of(HcuiEstimateActions.loadCustomerEstimatesFailed({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
   constructor(
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
