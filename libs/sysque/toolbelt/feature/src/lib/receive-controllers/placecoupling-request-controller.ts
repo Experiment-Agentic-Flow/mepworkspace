@@ -1,15 +1,23 @@
 import { LocalStorageService } from "@hcworkspace/sysque/toolbelt/utils";
-import {  PlaceCouplingReturnCodes } from "../models/placecoupling-return-codes";
-import { BaseReceiveController } from "./base-receive-controller";
+import {  ConvertOptionReturnCodes } from "../models/placecoupling-return-codes";
+
 export class PlaceCouplingReceiveController {
 
     constructor(private localStorageService :LocalStorageService ) {
 
     }
-    public PlaceCouplingResult(response: PlaceCouplingReturnCodes): void {
+    public PlaceCouplingResult(response: ConvertOptionReturnCodes): void {
         debugger;
      
-               console.log('PlaceCouplingReturnCodes response', response);
+               console.log('ConvertOptionReturnCodes response', response);
+        this.localStorageService.updateStorage('PlaceCouplingResponse', JSON.stringify(response));
+        
+    }
+
+    public ConvertOptionResult(response: ConvertOptionReturnCodes): void {
+        debugger;
+     
+               console.log('ConvertOptionReturnCodes response', response);
         this.localStorageService.updateStorage('ConvertSystemResponse', JSON.stringify(response));
         
     }

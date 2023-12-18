@@ -10,6 +10,16 @@
     // grid-template-columns: repeat(20, auto);
 }
 
+.s-container::-webkit-scrollbar {
+    width: 8px;
+    height: 2px;
+  }
+
+  .s-container::-webkit-scrollbar-thumb {
+    background-color: darkgray; 
+    border-radius: 4px; 
+  }
+
 .s-pannel-tools{
     width: 30%;
     height: 100vh;
