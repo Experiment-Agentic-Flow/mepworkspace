@@ -6,6 +6,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffFacade } from './graphical-takeoff.facade';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 let actions$: ReplaySubject<any>;
 
@@ -120,5 +121,37 @@ describe('ItemManagerFacade', () => {
     subject.initializeStateForCreateLineItemsAnnotation();
 
     expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
+  });
+
+  describe('showDrawingSnackbarInPrimaryDrawingWindow', () => {
+    it('should dispatch an action that show drawing snackbar in primary drawing window', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      const takeoffTool = {
+        id: 'manualCountTakeoff',
+        executeImmediately: true,
+        name: 'manualCountTakeoff',
+        tool: {
+          isAddition: false,
+          groupId: '',
+          takeoffId: null,
+        },
+        svgIcon: '',
+        enabled: true,
+        active: false,
+      } as CanvasCommand;
+
+      subject.showDrawingSnackbarInPrimaryDrawingWindow('id1', 'description', takeoffTool);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({
+          selectedLineItemId: 'id1',
+          itemDescription: 'description',
+          takeoffTool: takeoffTool,
+        })
+      );
+    });
   });
 });

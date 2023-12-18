@@ -22,8 +22,10 @@ export abstract class StateService {
   abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;
+  abstract isProjectsLoaded$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract userId$: Observable<string>;
   abstract trimbleConnectLicenseId$: Observable<string>;
   abstract setProjectId(projectId: string);
+  abstract loadCustomerProjects();
 }

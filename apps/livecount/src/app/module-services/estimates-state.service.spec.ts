@@ -44,6 +44,8 @@ describe('EstimatesStateService', () => {
     projectsFacade = MockService(ProjectsFacade, {
       selectedProjectId$: of('123456'),
       selectedProject$: EMPTY,
+      isLoaded$: of(false),
+      loadCustomerProjects() {},
     });
     spyOnAllFunctions(projectsFacade);
 
@@ -99,5 +101,11 @@ describe('EstimatesStateService', () => {
     subject.isUkLicense$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeFalsy();
+  });
+
+  it('should load customer projects', () => {
+    const stateService = TestBed.inject(EstimatesStateService);
+    stateService.loadCustomerProjects();
+    expect(projectsFacade.loadCustomerProjects).toHaveBeenCalled();
   });
 });

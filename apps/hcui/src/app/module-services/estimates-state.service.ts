@@ -38,10 +38,11 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
-  allUserProjects$: Observable<any>;
+  allUserProjects$: Observable<ProjectResponse[]>;
   selectedProject$: Observable<ProjectResponse>;
   userId$: Observable<string>;
   trimbleConnectLicenseId$: Observable<string>;
+	isProjectsLoaded$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -70,6 +71,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
+    this.isProjectsLoaded$ = this.projectsFacade.isLoaded$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
       takeWhile(() => this.alive),
@@ -91,6 +93,10 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.projectsFacade.selectProject(projectId);
   }
 
+  }
+
+  loadCustomerProjects(){
+    this.projectsFacade.loadCustomerProjects();
   ngOnDestroy() {
     this.alive = false;
   }
