@@ -390,7 +390,7 @@ import { AppEndpointModule } from './app-endpoint.module';
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.type,
+      useFactory: () => env.environment.envName,
     },
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
