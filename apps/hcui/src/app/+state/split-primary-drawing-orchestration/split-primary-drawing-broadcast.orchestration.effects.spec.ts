@@ -178,8 +178,8 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
     });
   });
 
-  describe('startDrawingTakeoffInSplitWindow$', () => {
-    it('should publish broadcastStartDrawingTakeoff via broadcastService when have featureSplitPrimaryDrawing', () => {
+  describe('startTakeoffToolInSplitWindow$', () => {
+    it('should publish broadcastStartTakeoffTool via broadcastService when have featureSplitPrimaryDrawing', () => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
       const takeoffTool: CanvasCommand = {
@@ -190,24 +190,24 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       const estimateLineItemId = '1';
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.startDrawingTakeoffInSplitWindow({
+        a: GraphicalTakeoffActions.startTakeoffToolInSplitWindow({
           takeoffTool,
-          estimateLineItemId
+          estimateLineItemId,
         }),
       });
 
-      effects.startDrawingTakeoffInSplitWindow$.subscribe();
+      effects.startTakeoffToolInSplitWindow$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastStartDrawingTakeoff({
+        SplitPrimaryDrawingBroadcastActions.broadcastStartTakeoffTool({
           takeoffTool,
-          estimateLineItemId
+          estimateLineItemId,
         })
       );
     });
 
-    it('should NOT publish broadcastStartDrawingTakeoff via broadcastService when do NOT have featureSplitPrimaryDrawing', () => {
+    it('should NOT publish broadcastStartTakeoffTool via broadcastService when do NOT have featureSplitPrimaryDrawing', () => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
 
       const takeoffTool: CanvasCommand = {
@@ -218,13 +218,13 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       const estimateLineItemId = '1';
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.startDrawingTakeoffInSplitWindow({
+        a: GraphicalTakeoffActions.startTakeoffToolInSplitWindow({
           takeoffTool,
-          estimateLineItemId
+          estimateLineItemId,
         }),
       });
 
-      effects.startDrawingTakeoffInSplitWindow$.subscribe();
+      effects.startTakeoffToolInSplitWindow$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();

@@ -81,15 +81,15 @@ export class SplitPrimaryDrawingComponent {
   }
 
   private prepareDrawingTakeoff() {
-    this.primaryDrawingFacade.isDrawingTakeoffStarted$
+    this.primaryDrawingFacade.isTakeoffStarted$
       .pipe(
         takeUntilDestroyed(),
-        filter((isDrawingTakeoffStarted) => !!isDrawingTakeoffStarted)
+        filter((isTakeoffStarted) => !!isTakeoffStarted)
       )
-      .subscribe((isDrawingTakeoffStarted) => {
+      .subscribe((isTakeoffStarted) => {
         this.canvasManager.setTakeoffTool(
-          isDrawingTakeoffStarted.payload.takeoffTool,
-          isDrawingTakeoffStarted.payload.estimateLineItemId
+          isTakeoffStarted.payload.takeoffTool,
+          isTakeoffStarted.payload.estimateLineItemId
         );
       });
   }

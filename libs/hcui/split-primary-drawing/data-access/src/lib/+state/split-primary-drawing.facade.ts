@@ -63,7 +63,5 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }
 
-  isDrawingTakeoffStarted$ = this.actions$.pipe(
-    ofType(SplitPrimaryDrawingBroadcastedActions.broadcastStartDrawingTakeoff)
-  );
+  isTakeoffStarted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastStartTakeoffTool));
 }

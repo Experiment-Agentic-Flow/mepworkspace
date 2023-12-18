@@ -26,7 +26,7 @@ export const broadcastLinkLineItemAnnotationFailed = createAction(
   '[Split Primary Drawing Broadcast] Link LineItem Annotation Failed'
 );
 
-export const broadcastStartDrawingTakeoff = createAction(
-  '[Split Primary Drawing Broadcast] Start Drawing Takeoff',
-  (payload: { takeoffTool: CanvasCommand, estimateLineItemId: string; }) => ({ payload })
+export const broadcastStartTakeoffTool = createAction(
+  '[Split Primary Drawing Broadcast] Start Takeoff Tool',
+  (payload: { takeoffTool: CanvasCommand; estimateLineItemId: string }) => ({ payload })
 );
