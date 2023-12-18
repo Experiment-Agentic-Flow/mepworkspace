@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, map, switchMap, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -112,8 +112,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
-
-
   }
 
   private createGridOptions() {
@@ -175,14 +173,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultEditToolbarItem,
         id: 'editAssembly',
-        disableItem$: this.selectedRows
-          .asObservable()
-          .pipe(map((rows) => (rows.length == 0 || !rows[0].isAssembly))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length == 0 || !rows[0].isAssembly)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-                (rows.length == 0 || !rows[0].isAssembly)
+              rows.length == 0 || !rows[0].isAssembly
                 ? this.translocoService.translate('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip')
             )
@@ -363,19 +359,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
     this.prepareGridToolBar();
 
-    combineLatest([
-      this.stateService.isUnlinkedSuccessfully$,
-      this.stateService.isLinkedSuccessfully$,
-    ])
+    combineLatest([this.stateService.isUnlinkedSuccessfully$, this.stateService.linkSuccessResult$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([isUnlinkedSuccessfully, isLinkedSuccessfully]) =>
-            isUnlinkedSuccessfully || isLinkedSuccessfully
-        ),
-        withLatestFrom(this.stateService.selectedAnnotationGroup$)
+          ([isUnlinkedSuccessfully, linkSuccessResult]) =>
+            isUnlinkedSuccessfully || (linkSuccessResult?.success && linkSuccessResult?.annotationGroupId != null)
+        )
       )
-      .subscribe(([[isUnlinkedSuccessfully, isLinkedSuccessfully], selectedAnnotationGroup]) => {
+      .subscribe(([isUnlinkedSuccessfully, linkSuccessResult]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
         if (isUnlinkedSuccessfully) {
@@ -385,10 +377,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           };
           this.selectedRows.next([unlinkedLineItem]);
         }
-        if (isLinkedSuccessfully) {
+        if (linkSuccessResult?.success) {
           const linkedLineItem: EstimateLineItem = {
             ...this.selectedRows.value[0],
-            annotationGroupId: selectedAnnotationGroup.id,
+            annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
           var linkSnackBarDetails = {
@@ -400,19 +392,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
+    this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.refreshGrid();
+    });
 
-      this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$))
-        .subscribe(() => {
-          this.refreshGrid();
-      });
-
-    combineLatest([
-                   this.stateService.isDeleteTakeoffSuccessfully$,
-                   this.stateService.deleteErrorInformation$])
+    combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([ isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
+          ([isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
             isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null
         )
       )
@@ -421,14 +409,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-
     combineLatest([this.stateService.unlinkErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(
-          ([unlinkErrorInformation]) =>
-            unlinkErrorInformation?.errorMessage != null
-        )
+        filter(([unlinkErrorInformation]) => unlinkErrorInformation?.errorMessage != null)
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
@@ -490,7 +474,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
-    if(estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
+    if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
       //let graphical takeoff handle deleting the row
       this.removeRow.emit(selectedRowsData[0]);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
