@@ -11,7 +11,7 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../../testreports/shared-platform-gainsight-model',
-      outputFile: 'shared-gainsight-model.xml',
+      outputFile: 'shared-platform-gainsight-model.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
