@@ -28,10 +28,6 @@ export class EditProjectAddressPopupComponent implements OnChanges {
   constructor(private projectsFacade: ProjectsFacade) {
   }
 
-  get saveDisabled() {
-    return false;
-  }
-
   ngOnInit(): void {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.selectedProject = <any>project;

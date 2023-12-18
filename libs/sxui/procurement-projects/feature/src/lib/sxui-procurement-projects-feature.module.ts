@@ -58,9 +58,6 @@ import {
   ProjectNameCellTemplateComponent
 } from "./components/bom-list-grid/templates/project-name-cell-template.component";
 import { AssignProjectPopupComponent } from "./components/assign-project-dialog/assign-project-popup.component";
-import {
-  ProjectDetailsGridComponent
-} from "./components/project-details/project-details-grid/project-details-grid.component";
 import { ShowMoreComponent } from "./components/project-details/show-more/show-more.component";
 import {
   ProjectDetailsAddressesComponent
@@ -154,7 +151,6 @@ export const projectRoutes: Route[] = [
     EditProjectAddressPopupComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
-    ProjectDetailsGridComponent,
     BomListGridComponent,
     BomListComponent,
     MyBomsComponent,
