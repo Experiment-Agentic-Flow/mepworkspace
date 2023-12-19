@@ -14,8 +14,8 @@ export class SysqueMsgPopupComponent implements OnInit {
     @Input() dragEnabled: boolean;
     @Output() onHiding = new EventEmitter<void>();
 dummyVisible:false;
-    @Input() width: number =500;
-    @Input() height: number = 200;
+    // @Input() width: number =500;
+     @Input() height: number = 250;
     showCloseButton = false;
     constructor(  private localStorageService: LocalStorageService) {
        
@@ -36,12 +36,13 @@ console.log(this.applicationTitle);
     }
     public handleStorageEvent(event: StorageEvent): void {
         console.log('event', event);
-    debugger;
+ 
         if (event.key === 'msgTitle') {
           if (event.newValue === '') {
             return;
           }
           const response = JSON.parse(event.newValue);
+          this.applicationTitle  = this.localStorageService.getStorage('msgTitle');
           console.log('msgTitle');
         }
 
@@ -50,10 +51,11 @@ console.log(this.applicationTitle);
               return;
             }
             const msgresponse = JSON.parse(event.newValue);
+            this.msgcontent  = this.localStorageService.getStorage('msgContent');
             console.log('msgContent');
           }
     }
     onClick(): void {
-       this.visible = true;
+       this.visible = false;
     }
 }
