@@ -165,7 +165,7 @@ import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -177,7 +177,6 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { patternConfig } from './module-configs/pattern.config';
@@ -281,10 +280,6 @@ const env = browserWindow['__environment'] || {};
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
-    },
     BnNgIdleService,
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
@@ -376,7 +371,7 @@ const env = browserWindow['__environment'] || {};
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],

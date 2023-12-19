@@ -1,7 +1,7 @@
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentListManagementState, clearFeatureState, reducer } from './content-list-management.reducer';
 import cloneDeep from 'lodash/cloneDeep';
-import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagement Reducer', () => {
   let initialState: ContentListManagementState;
@@ -10,15 +10,17 @@ describe('ContentListManagement Reducer', () => {
     initialState = {
       lists: [],
       selectedList: undefined,
+      expandedListIds: [],
       listsLoaded: false,
       categories: [],
       isSpinnerVisible: false,
+      contentListTreeStatesByCategory: {},
     };
   });
 
   describe('categoriesUpdated', () => {
-    it('should set categories with received value from action', () => {
-      initialState.categories = ['Electrical'];
+    it('should set categories with received value from action and contentListTreeStatesByCategory', () => {
+      initialState.categories = ['Favorites', 'Electrical'];
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(state, ContentListManagementActions.categoriesUpdated({ categories: ['Mechanical'] }));
@@ -27,6 +29,7 @@ describe('ContentListManagement Reducer', () => {
         categories: ['Mechanical'],
         listsLoaded: false,
         isSpinnerVisible: true,
+        contentListTreeStatesByCategory: { 'Favorites,Electrical': { selectedListId: undefined, expandedListIds: [] } },
       });
     });
   });
@@ -45,17 +48,117 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('listsLoaded', () => {
-    it('should set isSpinnerVisible to true', () => {
+  describe('listCollapsed', () => {
+    it('should remove expanded lists', () => {
+      initialState.lists = [
+        { id: '1234', description: 'test1', hasChildren: true } as ContentList,
+        { id: '2345', description: 'test2', parentId: '1234' } as ContentList,
+      ];
+      initialState.selectedList = { id: '1234', description: 'test1' } as ContentList;
+      initialState.expandedListIds = ['1234'];
+      const state = Object.freeze({ ...initialState });
+
+      const expectedList = { id: '1234', description: 'test1', hasChildren: true } as ContentList;
+      const newState = reducer(state, ContentListManagementActions.listCollapsed({ listId: '1234' }));
+      expect(newState).toEqual({
+        ...state,
+        lists: [expectedList],
+        expandedListIds: [],
+      });
+    });
+
+    it('should remove expanded lists and set selectedList with the collapsed list from the action', () => {
+      initialState.lists = [
+        { id: '1234', description: 'test1', hasChildren: true } as ContentList,
+        { id: '2345', description: 'test2', parentId: '1234' } as ContentList,
+      ];
+      initialState.selectedList = { id: '2345', description: 'test2', parentId: '1234' } as ContentList;
+      initialState.expandedListIds = ['1234'];
+      const state = Object.freeze({ ...initialState });
+
+      const expectedList = { id: '1234', description: 'test1', hasChildren: true } as ContentList;
+      const newState = reducer(state, ContentListManagementActions.listCollapsed({ listId: expectedList.id }));
+      expect(newState).toEqual({
+        ...state,
+        lists: [expectedList],
+        expandedListIds: [],
+        selectedList: expectedList,
+      });
+    });
+  });
+
+  describe('listExpanded', () => {
+    it('should set isSpinnerVisible to true and should add to expandedListIds the listId from the action', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listExpanded({ listId: '1234' }));
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+        expandedListIds: ['1234'],
+      });
+    });
+  });
+
+  describe('expandedListsLoadedSuccess', () => {
+    it('should set lists with received value from action', () => {
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.listsLoaded({ categories: ['Electrical'], parentId: '1234' })
+        ContentListManagementActions.expandedListsLoadedSuccess({
+          loadedLists: listsResponse,
+        })
       );
       expect(newState).toEqual({
         ...state,
-        isSpinnerVisible: true,
+        lists: listsResponse,
+        listsLoaded: true,
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should add lists to existing lists', () => {
+      const listsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({
+        ...initialState,
+        listsLoaded: true,
+        lists: [{ id: '3456', description: 'test3' }] as ContentList[],
+        categories: ['Favorites', 'Electrical'],
+        contentListTreeStatesByCategory: { 'Favorites,Electrical': { selectedListId: '3456', expandedListIds: ['3456'] } },
+      });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.expandedListsLoadedSuccess({
+          loadedLists: listsResponse,
+        })
+      );
+      expect(newState).toEqual({
+        ...state,
+        lists: [...state.lists, ...listsResponse],
+        isSpinnerVisible: false,
+        selectedList: { id: '3456', description: 'test3' } as ContentList,
+        expandedListIds: ['3456'],
       });
     });
   });
@@ -270,12 +373,20 @@ describe('ContentListManagement Reducer', () => {
   });
 
   describe('listAddedSuccess', () => {
-    it('should add list to lists', () => {
+    it('should add list to lists if parent list is expanded', () => {
+      const existingLists = [
+        {
+          id: '1234',
+          description: 'test1',
+          hasChildren: true,
+        },
+      ] as ContentList[];
       const list = {
-        id: '1234',
-        description: 'test1',
+        id: '2345',
+        description: 'test2',
+        parentId: '1234',
       } as ContentList;
-      const state = Object.freeze({ ...initialState });
+      const state = Object.freeze({ ...initialState, lists: existingLists, expandedListIds: ['1234'] });
 
       const newState = reducer(
         state,
@@ -283,9 +394,39 @@ describe('ContentListManagement Reducer', () => {
           list: list,
         })
       );
+
       expect(newState).toEqual({
         ...state,
-        lists: [list],
+        lists: [...existingLists, list],
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should not add the new list to existing lists if parent list is not expanded', () => {
+      const existingLists = [
+        {
+          id: '1234',
+          description: 'test1',
+          hasChildren: true,
+        },
+      ] as ContentList[];
+      const list = {
+        id: '2345',
+        description: 'test2',
+        parentId: '1234',
+      } as ContentList;
+      const state = Object.freeze({ ...initialState, lists: existingLists });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listAddedSuccess({
+          list: list,
+        })
+      );
+
+      expect(newState).toEqual({
+        ...state,
+        lists: existingLists,
         isSpinnerVisible: false,
       });
     });
@@ -301,7 +442,7 @@ describe('ContentListManagement Reducer', () => {
         description: 'test2',
         hasChildren: false,
       } as ContentList;
-      const state = Object.freeze({ ...initialState, lists: [parentList] });
+      const state = Object.freeze({ ...initialState, lists: [parentList], expandedListIds: ['2345'] });
 
       const newState = reducer(
         state,

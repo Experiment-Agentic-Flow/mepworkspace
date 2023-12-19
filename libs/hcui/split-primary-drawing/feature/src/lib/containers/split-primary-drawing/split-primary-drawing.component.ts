@@ -16,7 +16,7 @@ import {
   templateUrl: './split-primary-drawing.component.html',
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
-export class SplitPrimaryDrawingComponent  {  
+export class SplitPrimaryDrawingComponent {
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
@@ -100,5 +100,10 @@ export class SplitPrimaryDrawingComponent  {
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
     });
+  }
+
+  onAnnotationLinkCancelled() {
+    this.activeCanvasService.clearNextTakeoff();
+    this.drawingSnackbarService.toggleAnnotationLink(false);
   }
 }
