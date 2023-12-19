@@ -7,7 +7,7 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly production: boolean;
-  readonly region: '-' | 'NA' | 'EU';
+  readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
