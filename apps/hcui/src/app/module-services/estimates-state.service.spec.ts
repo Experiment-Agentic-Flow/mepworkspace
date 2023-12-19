@@ -46,6 +46,8 @@ describe('EstimatesStateService', () => {
 
     const projectsFacadeStub: ProjectsFacade = <any>{
       selectedProjectId$: of('123456'),
+      isLoaded$: of(false),
+
       get selectedProject$() {
         return EMPTY;
       },
@@ -53,6 +55,7 @@ describe('EstimatesStateService', () => {
         return EMPTY;
       },
       selectProject() {},
+      loadCustomerProjects() {},
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
@@ -272,5 +275,15 @@ describe('EstimatesStateService', () => {
     stateService.trimbleConnectLicenseId$.subscribe((licenseId) => (result = licenseId));
 
     expect(result).toEqual(trimbleConnectLicenseId);
+  });
+
+  it('should load customer projects', () => {
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const stateService = TestBed.inject(EstimatesStateService);
+    spyOn(projectsFacade, 'loadCustomerProjects');
+
+    stateService.loadCustomerProjects();
+
+    expect(projectsFacade.loadCustomerProjects).toHaveBeenCalled();
   });
 });

@@ -1,12 +1,12 @@
 [
   {
     //snackBarMessages
-    "newPrimaryAutoCountSnackbar": "Draw a rectangle around the graphical area you wish to use for Auto Count"
-
+    "newPrimaryAutoCountSnackbar": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+    "reviewOnDrawingSnackbar": "Review on drawing in progress"
   },
   {
     // ToasterMessages
     "deleteExistingAutoCountToaster": "Auto Count was successfully deleted",
-    "initiateNewAutoCountSearchToaster":  "Auto Count initiated, results can be found in the side panel when the search is complete"
+    "initiateNewAutoCountSearchToaster": "Auto Count initiated, results can be found in the side panel when the search is complete"
   }
 ]

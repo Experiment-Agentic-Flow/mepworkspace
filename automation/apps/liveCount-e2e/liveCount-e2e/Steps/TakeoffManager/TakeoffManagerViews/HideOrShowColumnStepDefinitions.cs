@@ -14,7 +14,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.TakeoffManagerViews
   {
     private TakeoffManagerTableHelper _takeoffManagerTableHelper;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private TakeoffManagerGridColumnNames takeoffManagerGridColumnNames = JsonConvert.DeserializeObject<TakeoffManagerGridColumnNames>(File.ReadAllText(@"../../../TestData/QuantityTakeoff/TakeoffManagerGridColumns/TakeoffManagerGridColumnNames.json"));
+    private TakeoffManagerGridColumnNames takeoffManagerGridColumnNames = JsonConvert.DeserializeObject<TakeoffManagerGridColumnNames>(File.ReadAllText(@"../../../TestData/TakeoffManager/TakeoffManagerGridColumns/TakeoffManagerGridColumnNames.json"));
 
     public HideOrShowColumnStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, TakeoffManagerTableHelper takeoffManagerTableHelper)
     {

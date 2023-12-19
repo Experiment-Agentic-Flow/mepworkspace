@@ -92,7 +92,13 @@ const estimatesReducer = createReducer(
     ...state,
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     isSpinnerVisible: false
-  }))
+  })),
+  on(HcuiEstimateActions.loadCustomerEstimates, (state) => ({ ...state, loaded: false })),
+  on(HcuiEstimateActions.loadCustomerEstimatesSuccess, (state, action) => ({
+    ...state,
+    allEstimatesInfo: action.allEstimates,
+    loaded: true,
+  })),
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {
