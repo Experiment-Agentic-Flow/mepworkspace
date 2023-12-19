@@ -220,7 +220,7 @@ const env = browserWindow['__environment'] || {};
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.type,
+      useFactory: () => environment.env,
     },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
