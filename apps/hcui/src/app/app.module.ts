@@ -215,7 +215,7 @@ import {
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -288,7 +288,6 @@ import { distributorConfig } from './module-configs/disrtibutor.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -535,10 +534,6 @@ import { AppEndpointModule } from './app-endpoint.module';
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
-    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     { provide: AutomaticFittingsFeatureStateServiceInterface, useExisting: AutomaticFittingsFeatureStateService },
@@ -628,7 +623,7 @@ import { AppEndpointModule } from './app-endpoint.module';
       MepAuthenticateEffects,
       SplitPrimaryDrawingBroadcastOrchestrationEffects,
     ]),
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,

@@ -49,20 +49,28 @@ describe('ContentListTreeFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.listSelected({ selectedList: list }));
   });
 
-  it('listsLoaded should dispatch listsLoaded action', () => {
+  it('listCollapsed should dispatch listCollapsed action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ContentListTreeFacade);
+    const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
+
+    subject.listCollapsed(list.id);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.listCollapsed({ listId: list.id }));
+  });
+
+  it('listExpanded should dispatch listExpanded action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const categories = ['Electrical'];
-    const parentId = '1';
+    const listId = '1';
 
-    subject.listsLoaded(categories, parentId);
+    subject.listExpanded(listId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.listsLoaded({
-        categories: categories,
-        parentId: parentId,
-      })
+      ContentListManagementActions.listExpanded({listId})
     );
   });
 
