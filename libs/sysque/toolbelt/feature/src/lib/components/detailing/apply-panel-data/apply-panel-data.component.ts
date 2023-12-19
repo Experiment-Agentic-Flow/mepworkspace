@@ -4,9 +4,9 @@
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { selectCircuitList, selectPanelList, selectProjectList } from '../../../+state/panel-data-selector';
-import { ApplyPanelDataState } from '../../../+state/panel-data-reducer';
-import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data-actions';
+import { selectCircuitList, selectPanelList, selectProjectList } from '../../../+state/panel-data/panel-data-selector';
+import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data/panel-data-actions';
+import { ApplyPanelDataState } from '../../../+state/panel-data/panel-data-reducer';
 
 @Component({
   selector: 'hcworkspace-apply-panel-data',

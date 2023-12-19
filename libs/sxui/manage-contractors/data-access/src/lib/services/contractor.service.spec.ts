@@ -3,12 +3,12 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 
 import { ContractorService } from './contractor.service';
 import { config } from 'rxjs';
-import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';
 import { BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse, DistributorResponse, Relationship, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
+import { ContractorConfig } from '../config/contractor.config';
 
 describe('ContractorService', () => {
   let service: ContractorService;
@@ -29,7 +29,7 @@ describe('ContractorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ContractorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
+      providers: [ContractorService, { provide: ContractorConfig, useFactory: () => config }],
     });
     service = TestBed.inject(ContractorService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -132,8 +132,8 @@ describe('ContractorService', () => {
 
   describe('getContractorDetails', ()=>{
     it('should get contractor details', ()=>{
-      const config = TestBed.inject(ContractorsManagerDataAccessConfig);
-      config.contractorUrl = 'http://contractorServiceUrl';
+      const config = TestBed.inject(ContractorConfig);
+      config.contractorURI = 'http://contractorServiceUrl';
 
       const subject = TestBed.inject(ContractorService);
 

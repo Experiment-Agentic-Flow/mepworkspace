@@ -14,7 +14,7 @@ defineCustomElements();
 @Component({
   selector: 'mep-supply-modus',
   templateUrl: './supply.modus.component.html',
-  styleUrls: ['./supply.component.scss','../../../../../../common/styles/common.modus.scss'],
+  styleUrls: ['./supply.component.scss'],
 })
 export class SupplyComponentModus implements OnInit {
   

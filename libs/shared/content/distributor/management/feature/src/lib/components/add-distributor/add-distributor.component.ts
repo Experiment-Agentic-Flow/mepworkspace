@@ -21,9 +21,9 @@ import {
   SearchedDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
 import CustomStore from 'devextreme/data/custom_store';
-import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
+import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -77,7 +77,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     private gridConfig: AddDistributorGridConfig,
     private translocoService: TranslocoService,
     private dialog: DialogService,
-    private distributorManagementService: DistributorManagementService,
+    private distributorService: DistributorService,
     private router: Router,
     private stateService: StateService
   ) {}
@@ -106,7 +106,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   loadDistributors = (loadOptions): Promise<any> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
-    return this.distributorManagementService
+    return this.distributorService
       .searchDistributors(
         this.countryCode,
         this.zipCodeControl.value,

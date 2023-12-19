@@ -75,8 +75,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  isLinkedSuccessfully$: Observable<boolean>;
-  selectedAnnotationGroup$: Observable<AnnotationGroup>;
+  linkSuccessResult$: Observable<{
+    success: boolean;
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    itemDescription: string;
+  }>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
@@ -215,8 +219,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
-    this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
-    this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
+    this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
   }

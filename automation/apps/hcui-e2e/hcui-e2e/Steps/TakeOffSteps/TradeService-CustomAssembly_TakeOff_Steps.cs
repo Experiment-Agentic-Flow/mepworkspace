@@ -85,7 +85,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the Custom Length only assembly by adding a Length based Trade Service item is displayed in the audit trail")]
+    [Then(@"the Audit trail is displayed with the custom length only Assembly")]
     public void ThenTheCustomLengthOnlyAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();

@@ -15,8 +15,8 @@ import {
   DxScrollViewModule,
   DxTreeViewModule,
   DxTreeListModule,
-  DxContextMenuModule,
-
+  DxTooltipModule,
+  DxContextMenuModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -55,6 +55,7 @@ import { ResultContainerComponent } from './components/result-container/result-c
 import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
 import { MatTabsModule } from '@angular/material/tabs';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ElectricalParameterContainerComponent } from './components/electrical-parameter-container/electrical-parameter-container.component';
 
 @NgModule({
   imports: [
@@ -80,7 +81,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     MatTabsModule,
     DxSwitchModule,
     DxContextMenuModule,
-
+    DxSwitchModule,
+    DxTooltipModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -114,7 +116,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     ContextMenuComponent,
     NoAccessComponent,
     ElectricalSettingsComponent,
-    ResultContainerComponent
+    ResultContainerComponent,
+    ElectricalParameterContainerComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -144,7 +147,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     SelectCategoryComponent,
     NoAccessComponent,
     ResultContainerComponent,
-    ElectricalSettingsComponent
+    ElectricalSettingsComponent,
+    ContextMenuComponent,
+    ElectricalParameterContainerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

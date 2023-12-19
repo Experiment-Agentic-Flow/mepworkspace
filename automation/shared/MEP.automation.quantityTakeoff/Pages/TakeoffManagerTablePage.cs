@@ -17,7 +17,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     #region By Elements
 
-    private By _byAddTakeoffButton = By.Id("createButton");
+    private By _byAddTakeoffButton = By.Id("addTakeoffButton");
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
@@ -71,11 +71,11 @@ namespace MEP.automation.quantityTakeoff.Pages
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
     }
 
-    public decimal GetGridCellValueByIndex(string gridCellDataTestFieldAttributeValue, int index)
+    public string GetGridCellValueByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
       By byGridCell = By.CssSelector($"div[data-test-field^='{gridCellDataTestFieldAttributeValue}']");
       string text = ActionsHelper.ReturnText(byGridCell, index);
-      return Math.Round(decimal.Parse(text), 2);
+      return text;
     }
 
     public bool IsActiveItemTypeCellEnabled()
