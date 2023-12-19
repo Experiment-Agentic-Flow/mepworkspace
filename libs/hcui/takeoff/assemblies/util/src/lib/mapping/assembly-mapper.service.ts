@@ -56,7 +56,7 @@ export class AssemblyMapperService {
       estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
-      frequency: lineItem.assemblyItemFrequency,
+      frequency: lineItem.assemblyProperties.assemblyItemFrequency,
       itemDescription: lineItem.itemDescription,
       itemId: lineItem.itemId,
       itemType: lineItem.itemType,
@@ -66,7 +66,7 @@ export class AssemblyMapperService {
       material: lineItem.material,
       measureType: lineItem.measureType,
       priceQuantity: lineItem.priceQuantity,
-      quantity: lineItem.assemblyItemQuantity,
+      quantity: lineItem.assemblyProperties.assemblyItemQuantity,
       size: lineItem.sizeString,
       totalQuantity: lineItem.quantity,
       unitPrice: lineItem.unitPrice,
@@ -78,8 +78,10 @@ export class AssemblyMapperService {
   mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem): Partial<EstimateLineItem> => {
     const lineItem: Partial<EstimateLineItem> = {
       id: assemblyItem.assemblyItemId,
-      assemblyItemFrequency: assemblyItem.frequency,
-      assemblyItemQuantity: assemblyItem.quantity,
+      assemblyProperties: {
+        assemblyItemFrequency: assemblyItem.frequency,
+        assemblyItemQuantity: assemblyItem.quantity,
+      },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
       itemDescription: assemblyItem.itemDescription,
@@ -121,7 +123,7 @@ export class AssemblyMapperService {
       assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      frequency: item.assemblyItemFrequency, //howOften
+      frequency: item.assemblyProperties.assemblyItemFrequency, //howOften
       frequencyManuallyChanged: false, 
       itemDescription: item.itemDescription,
       itemId: item.itemId,
@@ -132,7 +134,7 @@ export class AssemblyMapperService {
       material: item.material,
       measureType: item.measureType,
       priceQuantity: item.priceQuantity,
-      quantity: item.assemblyItemQuantity, //howMany
+      quantity: item.assemblyProperties.assemblyItemQuantity, //howMany
       quantityManuallyChanged: false,
       size: item.sizeString,
       totalQuantity: item.quantity,
