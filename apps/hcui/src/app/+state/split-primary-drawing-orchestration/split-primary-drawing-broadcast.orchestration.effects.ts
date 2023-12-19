@@ -69,15 +69,15 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     { dispatch: false }
   );
 
-  startTakeoffToolInSplitWindow$ = createEffect(
+  setTakeoffToolInSplitWindow$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.startTakeoffToolInSplitWindow),
+        ofType(GraphicalTakeoffActions.setTakeoffToolInSplitWindow),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
         tap(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastStartTakeoffTool({
+            SplitPrimaryDrawingBroadcastActions.broadcastSetTakeoffTool({
               takeoffTool: action.takeoffTool,
               estimateLineItemId: action.estimateLineItemId,
             })

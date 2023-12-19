@@ -155,7 +155,7 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('startTakeoffToolInSplitWindow', () => {
+  describe('setTakeoffToolInSplitWindow', () => {
     it('should dispatch an action to start drawing takeoff in split window', () => {
       const takeoffTool = <CanvasCommand>{ id: 'test-id' };
       const estimateLineItemId = 'test-id';
@@ -164,10 +164,10 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
-      subject.startTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
+      subject.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
 
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
-        GraphicalTakeoffActions.startTakeoffToolInSplitWindow({
+        GraphicalTakeoffActions.setTakeoffToolInSplitWindow({
           takeoffTool: takeoffTool,
           estimateLineItemId: estimateLineItemId,
         })

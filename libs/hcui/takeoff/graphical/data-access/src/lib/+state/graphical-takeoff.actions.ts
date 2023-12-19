@@ -82,7 +82,7 @@ export const showDrawingSnackbarInPrimaryDrawingWindow = createAction(
   props<{ selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }>()
 );
 
-export const startTakeoffToolInSplitWindow = createAction(
-  '[GraphicalTakeoff] Start Takeoff Tool In Split Window',
+export const setTakeoffToolInSplitWindow = createAction(
+  '[GraphicalTakeoff] Set Takeoff Tool In Split Window',
   props<{ takeoffTool: CanvasCommand; estimateLineItemId: string }>()
 );

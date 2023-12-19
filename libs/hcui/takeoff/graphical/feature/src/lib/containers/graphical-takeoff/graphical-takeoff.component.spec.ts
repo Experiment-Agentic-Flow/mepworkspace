@@ -412,7 +412,7 @@ describe('GraphicalTakeoffComponent', () => {
           tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
         };
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'test-takeoff-id');
-        expect(graphicalTakeoffFacade.startTakeoffToolInSplitWindow).not.toHaveBeenCalled();
+        expect(graphicalTakeoffFacade.setTakeoffToolInSplitWindow).not.toHaveBeenCalled();
       });
 
       it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is not visible', () => {
@@ -431,7 +431,7 @@ describe('GraphicalTakeoffComponent', () => {
           ...toolsProvider.manualCountTakeoffAnnotation,
           tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
         };
-        expect(graphicalTakeoffFacade.startTakeoffToolInSplitWindow).toHaveBeenCalledWith(
+        expect(graphicalTakeoffFacade.setTakeoffToolInSplitWindow).toHaveBeenCalledWith(
           expectedTakeoffTool,
           'test-takeoff-id'
         );

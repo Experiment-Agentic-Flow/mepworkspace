@@ -178,7 +178,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
     });
   });
 
-  describe('startTakeoffToolInSplitWindow$', () => {
+  describe('setTakeoffToolInSplitWindow$', () => {
     it('should publish broadcastStartTakeoffTool via broadcastService when have featureSplitPrimaryDrawing', () => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
@@ -190,24 +190,24 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       const estimateLineItemId = '1';
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.startTakeoffToolInSplitWindow({
+        a: GraphicalTakeoffActions.setTakeoffToolInSplitWindow({
           takeoffTool,
           estimateLineItemId,
         }),
       });
 
-      effects.startTakeoffToolInSplitWindow$.subscribe();
+      effects.setTakeoffToolInSplitWindow$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastStartTakeoffTool({
+        SplitPrimaryDrawingBroadcastActions.broadcastSetTakeoffTool({
           takeoffTool,
           estimateLineItemId,
         })
       );
     });
 
-    it('should NOT publish broadcastStartTakeoffTool via broadcastService when do NOT have featureSplitPrimaryDrawing', () => {
+    it('should NOT publish broadcastSetTakeoffTool via broadcastService when do NOT have featureSplitPrimaryDrawing', () => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
 
       const takeoffTool: CanvasCommand = {
@@ -218,13 +218,13 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       const estimateLineItemId = '1';
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.startTakeoffToolInSplitWindow({
+        a: GraphicalTakeoffActions.setTakeoffToolInSplitWindow({
           takeoffTool,
           estimateLineItemId,
         }),
       });
 
-      effects.startTakeoffToolInSplitWindow$.subscribe();
+      effects.setTakeoffToolInSplitWindow$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
