@@ -6,7 +6,7 @@ export interface IEnvironment {
   applicationHome: string;
   applicationId: string;
   readonly production: boolean;
-  readonly region: '-' | 'NA' | 'EU';
+  readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
   tpaasUrl: string;
   redirectUrl: string;
