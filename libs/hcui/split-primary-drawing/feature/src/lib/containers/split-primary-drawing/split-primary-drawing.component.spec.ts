@@ -260,6 +260,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue(groupQuantities);
         (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(annotationGroup);
       });
+
       it('should make visible the spinner', () => {
         component.onAnnotationLinkBtnClicked();
 
@@ -283,6 +284,24 @@ describe('SplitPrimaryDrawingComponent', () => {
           length: groupQuantities.countedLength,
           itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
         });
+      });
+    });
+
+    describe('onAnnotationLinkCancelled', () => {
+      it('should close the snackbar by calling toggleAnnotationLink in drawingSnackbarService with false', () => {
+        initComponent();
+
+        component.onAnnotationLinkCancelled();
+
+        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
+      });
+
+      it('should allow subsequent selection of annotations for different item type in the canvas', () => {
+        initComponent();
+
+        component.onAnnotationLinkCancelled();
+
+        expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
       });
     });
   });
