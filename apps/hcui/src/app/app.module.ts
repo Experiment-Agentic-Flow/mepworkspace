@@ -386,14 +386,18 @@ import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.envName,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
     },
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },

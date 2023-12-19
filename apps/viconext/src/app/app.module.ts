@@ -67,7 +67,7 @@ import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceI
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
@@ -124,7 +124,7 @@ import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { TranslocoRootModule } from './transloco-root.module';
 import { AppEndpointModule } from './app-endpoint.module';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @NgModule({
   declarations: [AppComponent],
@@ -187,6 +187,10 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => env.environment.type },
     {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
@@ -194,10 +198,6 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
-    },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
     },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },

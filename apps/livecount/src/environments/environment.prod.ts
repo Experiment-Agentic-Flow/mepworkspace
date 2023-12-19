@@ -3,9 +3,10 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  envType: 'prod',
   applicationHome: 'assemblies',
   applicationId: 'livecount-next',
+  region: 'NA',
+  type: 'prod',
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
   tpaasUrl:

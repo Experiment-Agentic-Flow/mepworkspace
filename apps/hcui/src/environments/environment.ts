@@ -9,9 +9,9 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  production: false,
+  region: '-',
   type: 'dev',
-  envName: 'dev',
+  production: false,
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',

@@ -3,10 +3,11 @@ import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-licens
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
-  envType: string;
   applicationHome: string;
   applicationId: string;
   readonly production: boolean;
+  readonly region: '-' | 'NA' | 'EU';
+  readonly type: 'dev' | 'stg' | 'prod';
   tpaasUrl: string;
   redirectUrl: string;
   clientIdQ: string;
@@ -85,6 +86,8 @@ interface IEnvironmentFeatures {
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  region = null;
+  type = null;
   connectURI = null;
   connectLicensesURI = null;
   extendedProjectsURI = null;
