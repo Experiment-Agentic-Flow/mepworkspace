@@ -2,6 +2,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment = {
   env: 'stg',
+  region: 'NA',
   applicationId: 'EstimationConstruct',
   production: true,
   showToasts: false,

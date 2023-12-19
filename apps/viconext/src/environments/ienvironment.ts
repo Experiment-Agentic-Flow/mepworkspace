@@ -9,7 +9,7 @@ export interface IEnvironment {
   readonly consumerKey: string;
   readonly productId: string;
   readonly logoutUrl: string;
-  readonly region: '-' | 'NA' | 'EU';
+  readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
   readonly aptrinsicKey: string;
   readonly featureFlagURI: string;

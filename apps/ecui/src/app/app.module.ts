@@ -208,7 +208,7 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import {AppEndpointModule} from './app-endpoint.module';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -222,7 +222,11 @@ const env = browserWindow['__environment'] || {};
     // Since it is abstract class, I'm providing it as service here and returning empty value.
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.type,
+      useFactory: () => env.environment.env,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
     },
     {
       provide: HTTP_INTERCEPTORS,
