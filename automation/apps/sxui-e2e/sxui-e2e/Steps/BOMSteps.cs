@@ -4,12 +4,14 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
+using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using TechTalk.SpecFlow;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace sxui_e2e.Steps
 {
@@ -39,13 +41,15 @@ namespace sxui_e2e.Steps
     private PricingHelper _pricingHelper;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
+    private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private int[] xyCoords = { 0, 0, 500, 0 };
+    private ITestOutputHelper _output;
 
     public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bOmDetailPage,
-                    ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper)
+                    ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper, ProjectsPage projectsPage, ITestOutputHelper output)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -73,6 +77,8 @@ namespace sxui_e2e.Steps
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
+      _output = output;
+      _projectsPage = projectsPage;
     }
 
     [Then(@"the Accubid Anywhere BOM is created")]
@@ -116,6 +122,25 @@ namespace sxui_e2e.Steps
     {
       AssertBom(_bOMResults500Items);
     }
+
+    [When(@"the user deletes a BOM")]
+    public void WhenTheUserDeletesABOM()
+    {
+      SetupBOM(_bOMFieldsAccubidClassic);
+      string bomd = _bOMHelper.DeleteBOMFromProject();
+      _output.WriteLine(" The BOM is deleted,  text on toast message= " + bomd);
+    }
+
+    [Then(@"the BOM is deleted")]
+    public void ThenTheNewAccubidClassicBOMIsDeleted()
+    {
+      bool test = _bOMHelper.ValidateProjectHasNoBom();
+      _output.WriteLine(" ~~~~~ BOM validation  -false is BOM is deleted, true is BOM not deleted: " + test);
+      Assert.False(test);
+      _projectsPage.ClickProjectsLink();
+      _projectHelper.DeleteProject("Delete a BOM");
+    }
+
 
     [Then(@"the Sysque/Fabrication BOM is created")]
     public void ThenTheSysqueFabricationBomIsCreated()
