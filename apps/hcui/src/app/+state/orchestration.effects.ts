@@ -246,7 +246,6 @@ export class OrchestrationEffects {
         return [
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.createEstimate({ estimate: pendingEstimate }),
-          WbsActions.resetUsedWorkBreakdowns(),
         ];
       })
     )
@@ -292,8 +291,7 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
-          WbsActions.resetUsedWorkBreakdowns()
+          ItemManagerActions.clearSelectedFavorite()
         ];
       })
     )
