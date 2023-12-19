@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

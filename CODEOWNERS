@@ -101,6 +101,7 @@ libs/livecount/projects/                                            @@PinkPanthe
 libs/livecount/quantity-takeoff/                                    @@BlackPanthers
 
 libs/shared/	                                                      @@EstimationGroup
+libs/shared/platform/gainsight/                                     @@EstimationGroup
 libs/shared/platform/mep-license/	                                  @@EstimationGroup
 libs/shared/estimating/annotations/	                                @@PinkPanther @@Phoenix
 libs/shared/estimating/annotation-layers/	                          @@PinkPanther @@Galaxy
@@ -113,7 +114,6 @@ libs/shared/content/                                                @@Willow
 libs/shared/content-providers/                                      @@Willow
 libs/shared/content/unified-search/	                                @@Willow
 libs/shared/feature-flags/                             	            @@Beethoven
-libs/shared/gainsight/                                              @@EstimationGroup
 libs/shared/hvac/hvac-settings/                                     @@Atom
 libs/shared/hvac/standards/                                         @@Atom
 libs/shared/platform/mep-authenticate/	                            @@EstimationGroup
