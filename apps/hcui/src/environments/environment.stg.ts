@@ -10,6 +10,7 @@ export const environment: IEnvironment = {
   applicationId: 'mep',
   production: true,
   type: 'stg',
+  envName: 'stg',
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
