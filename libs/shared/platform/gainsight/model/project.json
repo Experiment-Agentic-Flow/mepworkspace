@@ -1,0 +1,33 @@
+{
+  "name": "shared-platform-gainsight-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/platform/gainsight/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/gainsight/model/**/*.ts",
+          "libs/shared/platform/gainsight/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/gainsight/model/src/test.ts",
+        "tsConfig": "libs/shared/platform/gainsight/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/gainsight/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-gainsight-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
