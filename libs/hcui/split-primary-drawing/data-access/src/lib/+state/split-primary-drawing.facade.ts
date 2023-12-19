@@ -62,4 +62,12 @@ export class SplitPrimaryDrawingFacade {
   }) {
     this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }
+
+
+  updateScale(
+    drawingId: string,
+    scaleMultiplier: number
+) {
+    this.store.dispatch(SplitPrimaryDrawingActions.updateScale({drawingId, scaleMultiplier}));
+  }
 }

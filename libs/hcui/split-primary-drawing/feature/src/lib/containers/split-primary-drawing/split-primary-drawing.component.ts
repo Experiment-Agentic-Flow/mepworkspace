@@ -16,7 +16,7 @@ import {
   templateUrl: './split-primary-drawing.component.html',
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
-export class SplitPrimaryDrawingComponent  {  
+export class SplitPrimaryDrawingComponent {
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
@@ -101,4 +101,11 @@ export class SplitPrimaryDrawingComponent  {
       itemDescription: this.selectedLineItemDescription,
     });
   }
+
+  onScaleChanged(scaleData) {
+    if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
+      this.primaryDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
+    }
+  }
+
 }

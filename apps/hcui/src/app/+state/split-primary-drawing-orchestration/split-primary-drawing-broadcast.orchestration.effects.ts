@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
@@ -5,6 +6,8 @@ import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-dra
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as TakeoffOrchestratorBroadcastActions from '@hcworkspace/takeoff/orchestrator/data-access';
+
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -15,7 +18,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     private actions$: Actions,
     private broadcastService: BroadcastService,
     private licenseFacade: LicenseFacade
-  ) {}
+  ) { }
 
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
@@ -68,4 +71,18 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       ),
     { dispatch: false }
   );
+
+
+  broadcastUpdateScale$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale),
+      withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+      filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+      map(([action, _]) => {
+        
+        return GraphicalTakeoffActions.updateScale({ drawingId: action.payload.drawingId, scaleMultiplierRatio: action.payload.scaleMultiplier })
+      })
+    )
+  );
+
 }
