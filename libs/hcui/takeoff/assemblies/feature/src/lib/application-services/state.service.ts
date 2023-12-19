@@ -11,4 +11,5 @@ export abstract class TakeoffAssembliesFeatureStateServiceInterface {
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
+  abstract recommendedProductsEnabled$: Observable<boolean>;
 }

@@ -1,7 +1,6 @@
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createReducer, on } from '@ngrx/store';
-import * as TakeoffOrchestratorBroadcastActions from './takeoff-orchestrator-broadcast.actions';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
@@ -11,7 +10,7 @@ export interface TakeoffOrchestratorState {
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
   unlinkInformation: { success: boolean };
   unlinkErrorInformation: { errorMessage?: string };
-  linkInformation: { success: boolean };
+  linkInformation: { success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string };
   linkErrorInformation: { errorMessage?: string };
   deleteTakeoffInformation: { success: boolean; annotationGroupId?: string };
   deleteErrorInformation: { errorMessage?: string };
@@ -74,14 +73,10 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     deleteTakeoffInformation: action.deleteInformation,
   })),
-  on(
-    TakeoffOrchestratorActions.deleteTakeoffFailed,
-    TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed,
-    (state, action) => ({
-      ...state,
-      deleteErrorInformation: action.deleteErrorInformation,
-    })
-  ),
+  on(TakeoffOrchestratorActions.deleteTakeoffFailed, (state, action) => ({
+    ...state,
+    deleteErrorInformation: action.deleteErrorInformation,
+  })),
   on(TakeoffOrchestratorActions.deleteTakeoffCompleted, (state, _) => ({
     ...state,
     deleteTakeoffInformation: undefined,
