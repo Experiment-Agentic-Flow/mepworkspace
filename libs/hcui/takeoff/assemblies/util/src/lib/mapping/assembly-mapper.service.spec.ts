@@ -98,8 +98,10 @@ describe('AssemblyMapperService', () => {
       priceQuantity: 100,
       sizeString: 'item-size',
       unitPrice: 123,
-      assemblyItemFrequency: 12,
-      assemblyItemQuantity: 4,
+      assemblyProperties: {
+        assemblyItemFrequency: 12,
+        assemblyItemQuantity: 4,
+      },
       quantity: 9,
     };
     
@@ -208,8 +210,22 @@ describe('AssemblyMapperService', () => {
     
     let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: 5, assemblyCount: 10, assemblyLength: 100};
     let content = [
-      {...mockEstimateLineItem(), assemblyItemFrequency: 3, assemblyItemQuantity: 2, quantity: 14}, 
-      {...mockEstimateLineItem(), assemblyItemFrequency: 5, assemblyItemQuantity: 4, quantity: 19}
+      {
+        ...mockEstimateLineItem(),
+        assemblyProperties: {
+          assemblyItemFrequency: 3, 
+          assemblyItemQuantity: 2, 
+        }, 
+        quantity: 14
+      }, 
+      {
+        ...mockEstimateLineItem(), 
+        assemblyProperties: {
+          assemblyItemFrequency: 5, 
+          assemblyItemQuantity: 4, 
+        },
+        quantity: 19
+      }
     ];
 
     //"old" assemblies don't have an assemblyItemFrequency property
@@ -343,8 +359,10 @@ describe('AssemblyMapperService', () => {
     // Assert
     expect(result).toEqual(jasmine.objectContaining({
       id: assemblyItem.estimateLineItemId,
-      assemblyItemFrequency: assemblyItem.frequency,
-      assemblyItemQuantity: assemblyItem.quantity,
+      assemblyProperties:{
+        assemblyItemFrequency: assemblyItem.frequency,
+        assemblyItemQuantity: assemblyItem.quantity,
+      },
       catalog: assemblyItem.catalog,
       catalogNumber: assemblyItem.catalogNumber,
       itemDescription: assemblyItem.itemDescription,

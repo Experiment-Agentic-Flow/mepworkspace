@@ -228,7 +228,10 @@ describe('TakeoffContentService', () => {
               unitPrice: 3,
               sizeString: 'item-size',
               isAssembly: false,
-              assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
+              assemblyProperties:{
+                assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
+                assemblyItemQuantity: 1
+              }
             })
           );
         });
@@ -274,7 +277,10 @@ describe('TakeoffContentService', () => {
                   unitPrice: 3,
                   sizeString: 'item-size',
                   isAssembly: false,
+                  assemblyProperties:{
                   assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
+                    assemblyItemQuantity: 1
+                  }
                 }),
               ]),
             })
