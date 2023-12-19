@@ -9,7 +9,7 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  region: '-',
+  region: 'NA',
   type: 'dev',
   production: false,
   showToasts: true,

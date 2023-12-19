@@ -1,10 +1,8 @@
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
-  region: '-',
+  region: 'NA',
   type: 'dev',
   productId: 'a21ccc1d-215a-4453-afa8-69a0ddbc3b1b',
   tpaasUrl:

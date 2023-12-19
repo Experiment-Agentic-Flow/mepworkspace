@@ -6,6 +6,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment = {
   env: 'dev',
+  region: 'NA',
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: false,

@@ -1,18 +1,20 @@
 import { InjectionToken, inject } from '@angular/core';
 
-/*
-  The current environment in which the application is running
-*/
+/**
+ * The current environment in which the application is running
+ */
 export const ENVIRONMENT_TYPE = new InjectionToken<'dev' | 'stg' | 'prod'>('ENVIRONMENT_TYPE');
 
-/*
-  The current region in which the application is running
-*/
+/**
+ * The current region in which the application is running
+ */
 export const ENVIRONMENT_REGION = new InjectionToken<'NA' | 'EU'>('ENVIRONMENT_REGION');
 
-/*
-  Base URI for making requests to platform services.
-*/
+/**
+  Base URI for making requests to platform services
+
+  If your service is deployed in a static region then use the appropriate PLATFORM_SERVICES_\<REGION\> token.
+**/
 export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVICES_URI', {
   providedIn: 'root',
   factory: () => {
@@ -27,13 +29,13 @@ export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVIC
   },
 });
 
-/*
+/**
   Base URI for making requests to platform services deployed within North America.
   This token is required for services that do not have multi region deployment and are fixed to 
   North America regardless of the environment e.g. Authorization, License, Featureflags.
 
   If your service is deployed across regions then the PLATFORM_SERVICES_URI is the appropriate token to use.
-*/
+**/
 export const PLATFORM_SERVICES_NA_URI = new InjectionToken<string>('PLATFORM_SERVICES_NA_URI', {
   providedIn: 'root',
   factory: platformServicesNaTokenFactory,
