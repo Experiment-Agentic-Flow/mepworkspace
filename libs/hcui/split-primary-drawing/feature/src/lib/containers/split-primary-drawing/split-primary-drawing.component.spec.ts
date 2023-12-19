@@ -11,7 +11,7 @@ import {
   MainGraphicalTakeoffComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -31,6 +31,7 @@ describe('SplitPrimaryDrawingComponent', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let component: SplitPrimaryDrawingComponent;
   let fixture: ComponentFixture<SplitPrimaryDrawingComponent>;
+  let canvasManagerService: CanvasManager;
 
   beforeEach(() => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
@@ -45,6 +46,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         takeoffTool: CanvasCommand;
       };
     }>();
+    splitPrimaryDrawingFacade.isTakeoffStarted$ = new Subject();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -59,6 +61,9 @@ describe('SplitPrimaryDrawingComponent', () => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
+    canvasManagerService = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManagerService);
+
     TestBed.configureTestingModule({
       declarations: [
         SplitPrimaryDrawingComponent,
@@ -71,6 +76,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: CanvasManager, useValue: canvasManagerService },
       ],
     }).compileComponents();
   });
@@ -189,6 +195,38 @@ describe('SplitPrimaryDrawingComponent', () => {
         (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
 
         expect(component.isSpinnerVisible).toEqual(false);
+      });
+
+      it('should call setTakeoffTool from the canvas manager when starting takeoff drawing', () => {
+        const takeoffTool: CanvasCommand = {
+          tool: {
+            name: 'test',
+          },
+        } as CanvasCommand;
+        const estimateLineItemId = '1';
+
+        initComponent();
+
+        let isTakeoffStarted = {
+          payload: {
+            takeoffTool: takeoffTool,
+            estimateLineItemId: estimateLineItemId,
+          },
+        };
+
+        (
+          splitPrimaryDrawingFacade.isTakeoffStarted$ as Subject<{
+            payload: {
+              takeoffTool: CanvasCommand;
+              estimateLineItemId: string;
+            };
+          }>
+        ).next(isTakeoffStarted);
+
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          isTakeoffStarted.payload.takeoffTool,
+          isTakeoffStarted.payload.estimateLineItemId
+        );
       });
     });
 

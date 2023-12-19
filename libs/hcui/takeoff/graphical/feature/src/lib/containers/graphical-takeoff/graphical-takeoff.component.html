@@ -8,6 +8,7 @@
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
   class="hasBreadcrumbs"
+  [ngClass]="!isCanvasVisible ? 'panel-takeoff-canvas-not-visible' : ''"
 >
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
@@ -56,7 +57,7 @@
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-              [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"                 
+              [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
               [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
               [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
               [(activeToolbarItem)]="activeToolbarItem"
