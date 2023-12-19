@@ -10,7 +10,7 @@ import {
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -41,11 +41,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateNoteTextValue$ = this.updateNoteTextValue.asObservable();
   private updateCustomDescriptionTextValue: Subject<string> = new Subject();
   private updateCustomDescriptionTextValue$ = this.updateCustomDescriptionTextValue.asObservable();
+  private updateSourceNameValue: Subject<string> = new Subject();
+  private updateSourceNameValue$ = this.updateSourceNameValue.asObservable();
   unsubscribe = new Subject<void>();
   selectedAnnotationSegment: Annotation;
   includeInLength: boolean;
   groupId: string;
   customDescription: string = '';
+  sourceName: string = '';
   canDisplayAreaAndPerimeter = false;
 
   get detailScale() {
@@ -61,6 +64,12 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   canApplyCustomDescription$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
     map((annotationGroup) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]);
+    })
+  );
+
+  canApplySourceName$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureRecommendedProducts$]).pipe(
+    map(([annotationGroup, featureRecommendedProducts]) => {
+      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureRecommendedProducts;
     })
   );
 
@@ -101,6 +110,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
           this.previousNoteTextValue = firstAnnotation.text;
           this.text.setValue(firstAnnotation.text);
         }
+        this.sourceName = this.annotationGroupDetails.sourceName || "";
       }
     });
 
@@ -142,6 +152,19 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         this.annotationsFacade.updateAnnotationProperties({
           groupId: this.groupId,
           customDescription: customDescription,
+        });
+      });
+
+      this.updateSourceNameValue$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged(),
+        debounceTime(1000)
+      )
+      .subscribe((sourceName: string) => {
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          sourceName: sourceName,
         });
       });
 
@@ -208,6 +231,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
   onChangeCustomDescriptionText(description: string) {
     this.updateCustomDescriptionTextValue.next(description);
+  }
+
+  onChangeSourceNameText(sourceName: string) {
+    this.updateSourceNameValue.next(sourceName);
   }
 
   private setCanDisplayAreaAndPerimeter() {

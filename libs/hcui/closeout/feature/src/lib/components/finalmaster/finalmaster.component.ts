@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { diff } from 'deep-object-diff';
 import {
   MaterialPricingModel,
@@ -49,27 +49,23 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   index: number;
 
   ngOnInit() {
-    this.closeoutFacade.finalPricing$
-      .pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe((x) => {
-        //making copy so component values are immutable and redux takes care of state change
-        //without the if, page gets f12 errors
-        if (x) {
-          this.materialPricingModel = { ...x.materialPricing };
-          this.laborPricingModel = { ...x.laborPricing };
-          this.rentalEquipmentPricingModel = { ...x.rentalEquipmentPricing };
-          this.generalExpensePricingModel = { ...x.generalExpensePricing };
-          this.subContractorsPricingModel = { ...x.subContractorsPricing };
+    this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
+      //making copy so component values are immutable and redux takes care of state change
+      //without the if, page gets f12 errors
+      if (x) {
+        this.materialPricingModel = { ...x.materialPricing };
+        this.laborPricingModel = { ...x.laborPricing };
+        this.rentalEquipmentPricingModel = { ...x.rentalEquipmentPricing };
+        this.generalExpensePricingModel = { ...x.generalExpensePricing };
+        this.subContractorsPricingModel = { ...x.subContractorsPricing };
 
-          this.geModelState = { ...x.generalExpensePricing };
-          this.reModelState = { ...x.rentalEquipmentPricing };
-          this.subModelState = { ...x.subContractorsPricing };
-          this.laborPricingState = { ...x.laborPricing };
-          this.materialPricingState = { ...x.materialPricing };
-        }
-      });
+        this.geModelState = { ...x.generalExpensePricing };
+        this.reModelState = { ...x.rentalEquipmentPricing };
+        this.subModelState = { ...x.subContractorsPricing };
+        this.laborPricingState = { ...x.laborPricing };
+        this.materialPricingState = { ...x.materialPricing };
+      }
+    });
     this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       if (selectedEstimate?.version === 2) {
         this.isV2Estimate = true;
