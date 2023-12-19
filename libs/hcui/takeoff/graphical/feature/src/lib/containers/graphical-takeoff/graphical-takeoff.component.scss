@@ -128,4 +128,11 @@
       }
     }
   }
+
+  &.hasBreadcrumbs.panel-takeoff-canvas-is-not-visible {
+    .side-panel-right {
+      height: calc(100% - 137px) !important;
+      margin-top: 137px !important;
+    }
+  }
 }
