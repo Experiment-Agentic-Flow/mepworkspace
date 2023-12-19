@@ -92,7 +92,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   extendedProjectsURI = null;
   profilesURI = null;
-  envType = null;
   applicationHome = null;
   applicationId = null;
   production = null;
