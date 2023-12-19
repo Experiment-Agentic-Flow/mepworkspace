@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -43,7 +43,7 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe(([x, lr]) => {
         if (lr) {
-          this.aptrinsicService.initializeGainsight();
+          this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
           this.logRocketService.initLogRocket();
         }
       });
