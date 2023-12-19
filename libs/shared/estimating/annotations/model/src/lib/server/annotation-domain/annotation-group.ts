@@ -23,6 +23,7 @@ export interface AnnotationGroupProps {
   subJobId?: string;
   totalIsoLength?: number;
   workspaceId?: string;
+  sourceName?: string;
 }
 
 export interface AnnotationGroupUser {
