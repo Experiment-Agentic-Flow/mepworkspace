@@ -58,6 +58,7 @@ export class SharedAnnotationStateService extends StateService {
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
   }
+  featureRecommendedProducts$: Observable<boolean>;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -93,6 +94,7 @@ export class SharedAnnotationStateService extends StateService {
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
+    this.featureRecommendedProducts$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
