@@ -5,6 +5,7 @@ export const environment: IEnvironment = {
   ...devEnvironment,
   ...{
     type: "dev",
+    envName: "dev",
     tpaasUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_beethoven_qa&response_type=code&redirect_uri=",
     productId: "a5e27c1b-3a91-47b0-8e71-0fce0fd40e98",
     redirectUrl: "https://qabeethoven-hcui.trimbleplatform.ninja/login",
