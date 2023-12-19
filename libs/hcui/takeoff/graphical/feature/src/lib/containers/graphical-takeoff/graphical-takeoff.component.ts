@@ -809,7 +809,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.isCanvasVisible) {
       this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
     } else {
-      this.graphicalTakeoffFacade.startTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
+      this.graphicalTakeoffFacade.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
     }
   }
 

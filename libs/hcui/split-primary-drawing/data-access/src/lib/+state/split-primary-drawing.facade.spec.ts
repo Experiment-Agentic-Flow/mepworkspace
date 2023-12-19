@@ -157,13 +157,13 @@ describe('PrimaryDrawingFacade', () => {
       estimateLineItemId,
     };
 
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastStartTakeoffTool(mockPayload));
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetTakeoffTool(mockPayload));
 
-    facade.isTakeoffStarted$.subscribe((isDrawingTakeoffStarted) => emits.push(isDrawingTakeoffStarted));
+    facade.isTakeoffStarted$.subscribe((isTakeoffStarted) => emits.push(isTakeoffStarted));
 
     expect(emits[0]).toEqual({
       payload: mockPayload,
-      type: '[Split Primary Drawing Broadcast] Start Takeoff Tool',
+      type: '[Split Primary Drawing Broadcast] Set Takeoff Tool',
     });
   });
 });
