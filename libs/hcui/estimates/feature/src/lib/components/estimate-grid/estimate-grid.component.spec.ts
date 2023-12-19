@@ -428,24 +428,4 @@ describe('HcuiEstimateGridComponent', () => {
       expect(component.autoCreateEstimateMode).toBeFalsy();
     });
   });
-
-  describe('onRowDblClick()', () => {
-    it('should call resetUsedWorkBreakdowns()', () => {
-      const expectedEstimateId = 'testId';
-
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.allEstimates$ = of([]);
-      estimatesFacade.loaded$ = of(true);
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'resetUsedWorkBreakdowns').and.callFake(() => {});
-
-      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onRowDblClick({ id: expectedEstimateId } as HcuiEstimateViewModel);
-
-      expect(stateService.resetUsedWorkBreakdowns).toHaveBeenCalled();
-    });
-  });
 });

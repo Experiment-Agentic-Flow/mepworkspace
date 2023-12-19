@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
@@ -61,12 +61,12 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
   const dummyEstimate = <any>{
     version: 1,
-  }
+  };
 
   let estimatesFacadeStub: HcuiEstimatesFacade;
   estimatesFacadeStub = <any>{
-    selectedEstimate$:of(dummyEstimate)
-  }
+    selectedEstimate$: of(dummyEstimate),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -153,7 +153,10 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
     component.onSaveGeneralExpense(generalExpenseModelMock);
 
-    expect(closeoutFacade.saveGeneralExpenseUsingLineItemData).toHaveBeenCalledWith(generalExpenseModelMock, estimateId);
+    expect(closeoutFacade.saveGeneralExpenseUsingLineItemData).toHaveBeenCalledWith(
+      generalExpenseModelMock,
+      estimateId
+    );
   });
 
   it('ngOnDestroy() should set alive to false', () => {

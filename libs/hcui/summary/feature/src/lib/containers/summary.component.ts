@@ -108,7 +108,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     cxProcurementStatus: boolean
   ) {
     if (
-      selectedEstimateRegion === Discriminator.US &&
+      (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
       selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
       cxProcurementStatus === true
     ) {

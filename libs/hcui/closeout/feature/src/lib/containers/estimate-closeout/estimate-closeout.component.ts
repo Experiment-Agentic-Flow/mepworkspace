@@ -8,7 +8,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({

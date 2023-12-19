@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, Observable, ReplaySubject, of } from 'rxjs';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { SplitPrimaryDrawingFacade } from './split-primary-drawing.facade';
 import { PrimaryDrawingPartialState, initialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('PrimaryDrawingFacade', () => {
   let facade: SplitPrimaryDrawingFacade;
@@ -141,5 +141,29 @@ describe('PrimaryDrawingFacade', () => {
     facade.linkLineItemAnnotation(linkItem);
 
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
+  });
+
+  it('should listen for broadcastStartDrawingTakeoff action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+    const takeoffTool: CanvasCommand = {
+      tool: {
+        name: 'test',
+      },
+    } as CanvasCommand;
+    const estimateLineItemId = '1';
+    const mockPayload = {
+      takeoffTool,
+      estimateLineItemId,
+    };
+
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetTakeoffTool(mockPayload));
+
+    facade.isTakeoffStarted$.subscribe((isTakeoffStarted) => emits.push(isTakeoffStarted));
+
+    expect(emits[0]).toEqual({
+      payload: mockPayload,
+      type: '[Split Primary Drawing Broadcast] Set Takeoff Tool',
+    });
   });
 });
