@@ -207,11 +207,21 @@ describe('SplitPrimaryDrawingComponent', () => {
 
         initComponent();
 
-        const isTakeoffStarted = {
-          payload: { takeoffTool: takeoffTool, estimateLineItemId: estimateLineItemId },
+        let isTakeoffStarted = {
+          payload: {
+            takeoffTool: takeoffTool,
+            estimateLineItemId: estimateLineItemId,
+          },
         };
 
-        (splitPrimaryDrawingFacade.isTakeoffStarted$ as Subject<any>).next(isTakeoffStarted);
+        (
+          splitPrimaryDrawingFacade.isTakeoffStarted$ as Subject<{
+            payload: {
+              takeoffTool: CanvasCommand;
+              estimateLineItemId: string;
+            };
+          }>
+        ).next(isTakeoffStarted);
 
         expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
           isTakeoffStarted.payload.takeoffTool,
