@@ -1,0 +1,145 @@
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, Observable, ReplaySubject, of } from 'rxjs';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
+import { SplitPrimaryDrawingFacade } from './split-primary-drawing.facade';
+import { PrimaryDrawingPartialState, initialState } from './split-primary-drawing.reducer';
+import { primaryDrawingQuery } from './split-primary-drawing.selector';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+
+describe('PrimaryDrawingFacade', () => {
+  let facade: SplitPrimaryDrawingFacade;
+  let store: MockStore<PrimaryDrawingPartialState>;
+  let actions$: ReplaySubject<any>;
+
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      providers: [SplitPrimaryDrawingFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+    });
+
+    store = TestBed.inject(Store) as MockStore<PrimaryDrawingPartialState>;
+  });
+
+  it('should be created', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    expect(facade).toBeTruthy();
+  });
+
+  it('should select isPrimaryDrawingDetached$', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === primaryDrawingQuery.getIsPrimaryDrawingDetached) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+
+    const emits = [];
+    facade.isPrimaryDrawingDetached$.subscribe((isDetached) => {
+      emits.push(isDetached);
+    });
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should subscribe to SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted and linkLineItemAnnotationCompleted$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.linkLineItemAnnotationCompleted$.subscribe((completed) => emits.push(completed));
+
+    actions$.next(SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted());
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing] Link LineItem Annotation Completed',
+    });
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed and linkLineItemAnnotationFailed$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.linkLineItemAnnotationFailed$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed());
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing Broadcast] Link LineItem Annotation Failed',
+    });
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation and selectedLineItemToBeLinked$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+    const selectedLineItemId = '1';
+    const itemDescription = 'item';
+    const takeoffTool: CanvasCommand = {
+      tool: {
+        name: 'test',
+      },
+    } as CanvasCommand;
+    const mockPayload = {
+      selectedLineItemId,
+      itemDescription,
+      takeoffTool,
+    };
+    facade.selectedLineItemToBeLinked$.subscribe((selectedLineItemToBeLinked) =>
+      emits.push(selectedLineItemToBeLinked)
+    );
+
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation(mockPayload));
+
+    expect(emits[0]).toEqual({
+      payload: mockPayload,
+      type: '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
+    });
+  });
+
+  it('should dispatch splitPrimaryDrawing action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.splitPrimaryDrawing();
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.splitPrimaryDrawing());
+  });
+
+  it('should dispatch combinePrimaryDrawing action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.combinePrimaryDrawing();
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.combinePrimaryDrawing());
+  });
+
+  it('should dispatch setIsPrimaryDrawingDetached action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.setIsPrimaryDrawingDetached();
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.setIsPrimaryDrawingDetached());
+  });
+
+  it('should dispatch linkLineItemAnnotation action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+    const linkItem = {
+      annotationGroupId: 'annotationGroupId1',
+      count: 3,
+      estimateId: 'estId1',
+      estimateLineItemId: 'estimateLineItemId1',
+      length: 0,
+      itemDescription: 'itemDescription',
+    };
+
+    facade.linkLineItemAnnotation(linkItem);
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
+  });
+});

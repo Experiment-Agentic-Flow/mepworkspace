@@ -277,6 +277,21 @@ describe('ExportService', () => {
         expect(jsPdfDoc.save).toHaveBeenCalled();
       });
 
+      it('should export canvas to png and save the pdf when pdf export fails', async () => {
+        const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
+        drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
+        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
+        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.reject(Error('💣')));
+        const service = TestBed.inject(ExportService);
+
+        await service.exportDrawings(['drawing-1'], 'test-estimate');
+
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(jsPdfDoc.save).toHaveBeenCalled();
+      });
+
       it('should export canvas to jpeg and save the pdf when drawing rotated', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf', rotation: 15 } as Drawing;
         drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);

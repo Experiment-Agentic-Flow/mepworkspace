@@ -234,7 +234,33 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       component.addCustomItemToAssembly();
 
-      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any);
+      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any, false);
+      expect(component.shouldDeselectRow.next).toHaveBeenCalledWith(true);
+      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
+    });
+
+    it('should add custom item, and set the edit mode to true if in edit mode', () => {
+      const toastService = TestBed.inject(MepToastService);
+      const successSpy = spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      component.inEditMode = true;
+      component.selectedCustomItems.push(<any>{ itemId: 'abc' });
+      const itemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(itemsFacade, 'customItemAdded');
+
+      const mapper = TestBed.inject(AssemblyMapperService);
+      spyOn(mapper, 'mapLineItemToAssemblyItem').and.returnValue({ id: '1' } as any);
+
+      spyOn(translocoService, 'translate')
+        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+        .and.returnValue('Successfully added item to the assembly');
+      spyOn(component.shouldDeselectRow, 'next');
+
+      component.addCustomItemToAssembly();
+
+      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any,true);
       expect(component.shouldDeselectRow.next).toHaveBeenCalledWith(true);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
     });
@@ -266,7 +292,36 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat');
+      expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat', false);
+    });
+
+    it('should add library item to the assembly and set the edit mode to true if in edit mode', () => {
+      const toastService = TestBed.inject(MepToastService);
+      const successSpy = spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      component.inEditMode = true;
+      const itemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(itemsFacade, 'libraryItemAdded');
+      const contentSearchOptions = <any>{
+        api: <any>{
+          events: <any>{
+            searchItemsAdded$: of({ data: [{ id: 'abc123' }], providerKey: 'cat' }),
+          },
+          clearSelectedResults() {},
+        },
+      };
+      spyOn(translocoService, 'translate')
+        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+        .and.returnValue('Successfully added item to the assembly');
+      spyOn(contentSearchOptions.api, 'clearSelectedResults');
+      component.onLibraryContentSearchReady(contentSearchOptions);
+
+      expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
+      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
+      expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat', true);
     });
   });
 
@@ -298,7 +353,38 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat', false);
+    });
+
+    it('should add favorite item to the assembly, and set the edit mode to true if in edit mode', () => {
+      const toastService = TestBed.inject(MepToastService);
+      const successSpy = spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+
+      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      component.inEditMode = true;
+      const itemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(itemsFacade, 'favoriteItemAdded');
+
+      const contentSearchOptions = <any>{
+        api: <any>{
+          events: <any>{
+            searchItemsAdded$: of({ data: [{ sourceId: 'abc456', source: 'cat' }] }),
+          },
+          clearSelectedResults() {},
+        },
+      };
+      spyOn(contentSearchOptions.api, 'clearSelectedResults');
+      spyOn(translocoService, 'translate')
+        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+        .and.returnValue('Successfully added item to the assembly');
+
+      component.onFavoritesContentSearchReady(contentSearchOptions);
+
+      expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
+      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat', true);
     });
 
     it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result when new UX favorites enabled', () => {
@@ -333,7 +419,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat', false);
     });
   });
 

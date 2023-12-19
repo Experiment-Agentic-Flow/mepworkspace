@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { EditRelationshipComponent } from './edit-relationship.component';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import {
@@ -16,7 +16,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { AddressResponse } from '../../../../../model/src/lib/models/address-response.model';
-
 
 describe('EditRelationshipComponent', () => {
   let component: EditRelationshipComponent;
@@ -45,6 +44,7 @@ describe('EditRelationshipComponent', () => {
     companyAddress: 'Rancho Bernard',
     status: RelationshipStatusEnum.Approved,
     statusDate: '2012-04-30T02:15:12.356Z',
+    relationshipId: '1',
     priceColumn: 'Test YE',
     requestedDate: '2012-04-30T02:15:12.356Z',
     companyCode: 5535,
@@ -102,6 +102,16 @@ describe('EditRelationshipComponent', () => {
     pageSize: 1
   } as Paginated<DistributorResponse>;
 
+
+  const mockPriceColumns = {
+    items: ['100', '200'],
+    itemCount: 1,
+    totalPages: 2,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 1
+  } as Paginated<string>;
+
   const checkBoxStatus = [true, false];
 
   const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
@@ -128,8 +138,9 @@ describe('EditRelationshipComponent', () => {
       },
       closeEditPopUp: () => {
       },
-      editRelationshipData$: EMPTY,
-      getDistributorBranches$: EMPTY
+      editRelationshipData$: of(),
+      getDistributorBranches$: of(),
+      getPriceColumns$: of(),
     };
     const toastServiceStub = MockService(MepToastService, {
       success: () => {
@@ -163,10 +174,7 @@ describe('EditRelationshipComponent', () => {
 
   describe('isUpdatedRelationshipDetailsSuccess$', () => {
     it('should update showSpinner to true on FormSubmit', () => {
-      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.editRelationshipData$ = of(mockData);
-      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
-
+      component.relationshipData = mockData;
       component.updatedFormData = [mockUpdateRelationshipOperation];
       component.ngOnInit();
       component.onFormSubmit();
@@ -250,6 +258,7 @@ describe('EditRelationshipComponent', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
       manageContractorsFacade.editRelationshipData$ = of(mockData);
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
+      manageContractorsFacade.getPriceColumns$ = of(mockPriceColumns);
 
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       fixture.detectChanges();
@@ -419,7 +428,6 @@ describe('EditRelationshipComponent', () => {
 
       component.updatedRowData = { status: RelationshipStatusEnum.Approved };
       component.relationshipData = mockData;
-
       component.ngOnInit();
       isUpdatedRelationshipDetailsSuccess$.next(true);
       tick();
@@ -443,6 +451,7 @@ describe('EditRelationshipComponent', () => {
       manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ = isUpdatedRelationshipDetailsFailure$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
+      component.relationshipData = mockData;
       component.ngOnInit();
       isUpdatedRelationshipDetailsFailure$.next(true);
       tick();

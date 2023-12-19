@@ -14,10 +14,12 @@ import {
   selectSystemInfo,
   selectToolBeltItems,
   selectFittings,
-  selectFolderPath
+  selectTreeViewItems,
+  selectUpdatedTreeViewItem
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -41,7 +43,11 @@ describe('toolbelt Selectors', () => {
             curateSearchLastIndex: 0,
             hideGetMoreCurateSearchResult: false,
             folderPath: '',
-            statusCode: ConfigurationLocationReturnCodes.Success
+            statusCode: ConfigurationLocationReturnCodes.Success,
+            treeViewItems:[
+              {name:"test",children:[{name:"test1",children:[]}]}
+            ],
+            updatedTreeViewItem: new FittingTreeView(),
           },
         }),
       ],
@@ -69,12 +75,6 @@ describe('toolbelt Selectors', () => {
   it('should select the selectHangerSpecifications', () => {
     const result = selectHangerSpecifications.projector(state);
     expect(result).toEqual([]);
-  });
-
-  it('should select the folder path and status code', () => {
-    const result = selectFolderPath.projector(state);
-    expect(result.folderPath).toEqual('');
-    expect(result.statusCode).toEqual(ConfigurationLocationReturnCodes.Success);
   });
 
   it('should select the selectSysquePopup', () => {
@@ -125,5 +125,15 @@ describe('toolbelt Selectors', () => {
   it('should select the fittings', () => {
     const result = selectFittings.projector(state);
     expect(result).toEqual(undefined);
+  });
+
+  it('should select the tool belt state', () => {
+    const result = selectTreeViewItems.projector(state);
+    expect(result).toEqual(state.treeViewItems);
+  });
+
+  it('should select the expanded nodes', () => {
+    const result = selectUpdatedTreeViewItem.projector(state);
+    expect(result).toEqual(state.updatedTreeViewItem);
   });
 });

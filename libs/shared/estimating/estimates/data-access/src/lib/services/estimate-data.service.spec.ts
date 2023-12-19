@@ -494,7 +494,7 @@ describe('EstimateDataService', () => {
       const projectInfo = {
         projectId: '112',
         projectName: 'proj1',
-        trimbleConnectLicenseId: 'id1'
+        trimbleConnectLicenseId: 'id1',
       };
 
       subject.duplicateEstimate(estimateIdToCopyFrom, estimate, isNewEstimate, projectInfo).subscribe();
@@ -508,6 +508,53 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
       expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);
       expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
+    });
+  });
+
+  describe('loadCustomerEstimates', () => {
+    it('should return the estimates for customer from the server', () => {
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
+
+      const subject = TestBed.inject(EstimateDataService);
+      const estimates = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'project 1',
+          projectId: '231231',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+        {
+          id: 'ab',
+          name: 'estimate 2',
+          projectName: 'project 2',
+          projectId: '231231',
+          estimatorName: 'test 2',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+        {
+          id: 'abc',
+          name: 'estimate 3',
+          projectName: 'project 3',
+          projectId: '231231',
+          estimatorName: 'test 3',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ];
+      const emissions = [];
+      subject.loadCustomerEstimates(['123']).subscribe((e) => emissions.push(e));
+
+      expect(emissions[0].length).toEqual(estimates.length);
+      emissions[0].forEach((estimate) => {
+        expect(estimates).toContain(estimate);
+      });
     });
   });
 });

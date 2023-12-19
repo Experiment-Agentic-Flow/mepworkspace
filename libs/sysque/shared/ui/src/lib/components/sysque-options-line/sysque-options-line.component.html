@@ -1,0 +1,40 @@
+<div class="expander-list">
+    <div *ngFor="let item of items" class="expander-item">
+        <div class="header">
+            <div class="left-content">
+                <head class="expender-title">
+                    {{item.title}}
+                </head>
+            </div>
+
+            <div class="right-content">
+                <div class="actions">
+                    <div class="toggle-switch">
+                        <div class="text-wrapper">
+                            <span class="switch-state">{{ item.enabled ? 'On' : 'Off' }}</span>
+                        </div>
+
+                        <label class="switch">
+                            <input type="checkbox" [(ngModel)]="item.enabled" />
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    
+                </div>
+                <button [disabled]="!item.enabled">
+                    <i
+                    class="fas"
+                    [ngClass]="{ 'fa-chevron-up': item.expanded, 'fa-chevron-down': !item.expanded }"
+                    (click)="toggleItem(item)">
+                    </i>
+                </button>
+                
+            </div>
+        </div>
+
+        <div class="content" *ngIf="item.expanded">
+            {{ item.content }}
+        </div>
+    </div>
+</div>
