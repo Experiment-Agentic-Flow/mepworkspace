@@ -22,7 +22,6 @@ export class WbsFacade {
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
-  lastUsedWorkBreakdowns$ = this.store.select(wbsQuery.getLastUsedWorkBreakdowns);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
 
   constructor(private store: Store<WbsPartialState>) {}
@@ -61,10 +60,6 @@ export class WbsFacade {
 
   createNode(wbsNode: WbsNode) {
     this.store.dispatch(WbsActions.createNode({ node: wbsNode }));
-  }
-
-  resetUsedWorkBreakdowns() {
-    this.store.dispatch(WbsActions.resetUsedWorkBreakdowns());
   }
 
   setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
