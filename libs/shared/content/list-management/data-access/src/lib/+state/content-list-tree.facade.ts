@@ -22,55 +22,37 @@ export class ContentListTreeFacade {
 
   lists$ = this.store.select(contentListManagementQuery.getLists);
   selectedList$ = this.store.select(contentListManagementQuery.getSelectedList);
+  expandedListIds$ = this.store.select(contentListManagementQuery.getExpandedListIds);
   listsLoaded$ = this.store.select(contentListManagementQuery.getListsLoadedStatus);
   categories$ = this.store.select(contentListManagementQuery.getCategories);
   isSpinnerVisible$ = this.store.select(contentListManagementQuery.getIsSpinnerVisible);
 
   categoriesUpdated(categories: string[]) {
-    this.store.dispatch(ContentListManagementActions.categoriesUpdated({ categories: categories }));
+    this.store.dispatch(ContentListManagementActions.categoriesUpdated({ categories }));
   }
 
   listSelected(selectedList: ContentList) {
-    this.store.dispatch(
-      ContentListManagementActions.listSelected({
-        selectedList: selectedList,
-      })
-    );
+    this.store.dispatch(ContentListManagementActions.listSelected({ selectedList }));
   }
 
-  listsLoaded(categories: string[], parentId: string) {
-    this.store.dispatch(
-      ContentListManagementActions.listsLoaded({
-        categories: categories,
-        parentId: parentId,
-      })
-    );
+  listCollapsed(listId: string) {
+    this.store.dispatch(ContentListManagementActions.listCollapsed({ listId }));
+  }
+
+  listExpanded(listId: string) {
+    this.store.dispatch(ContentListManagementActions.listExpanded({ listId }));
   }
 
   listAdded(categories: string[], list: ContentList) {
-    this.store.dispatch(
-      ContentListManagementActions.listAdded({
-        categories: categories,
-        list: list,
-      })
-    );
+    this.store.dispatch(ContentListManagementActions.listAdded({ categories, list }));
   }
 
   listDeleted(listId: string) {
-    this.store.dispatch(
-      ContentListManagementActions.listDeleted({
-        listId: listId,
-      })
-    );
+    this.store.dispatch(ContentListManagementActions.listDeleted({ listId }));
   }
 
   listMoved(sourceListId: string, destinationListId?: string) {
-    this.store.dispatch(
-      ContentListManagementActions.listMoved({
-        sourceListId: sourceListId,
-        destinationListId: destinationListId,
-      })
-    );
+    this.store.dispatch(ContentListManagementActions.listMoved({ sourceListId, destinationListId }));
   }
 
   listRenamed(listId: string, newName: string) {

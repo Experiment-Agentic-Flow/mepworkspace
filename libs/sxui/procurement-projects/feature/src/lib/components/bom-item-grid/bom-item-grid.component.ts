@@ -192,6 +192,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
 
     // event handlers

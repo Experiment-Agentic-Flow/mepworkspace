@@ -77,7 +77,9 @@
     "unlinked": "Dissocié",
     "stylePresetLabel": "Style prédéfini",
     "customDescription": "Description",
-    "enterDescription": "Entrer une description"
+    "enterDescription": "Entrer une description",
+    "sourceName": "[Source Name]",
+    "enterSourceName": "[Enter source name]"
   },
   "sidebar": {
     "annotationDetails": "Détails de l'annotation",
