@@ -6,6 +6,7 @@ body {
   font-weight: 400 !important;
   line-height: 20px !important;
   word-wrap: break-word !important;
+  min-width: 500px !important;
 }
 
 .dx-device-desktop .dx-device-generic {
@@ -154,7 +155,7 @@ body {
 /* width */
 ::-webkit-scrollbar {
   width: 2px;
-  height: 50px;
+  height: 5px;
 }
 
 

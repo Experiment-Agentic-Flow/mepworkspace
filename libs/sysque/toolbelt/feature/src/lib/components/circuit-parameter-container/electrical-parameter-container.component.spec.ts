@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import {  ElectricalParameterContainerComponent } from './electrical-parameter-container.component';
+import {  CircuitParameterContainerComponent } from './circuit-parameter-container.component';
 
-describe('RootPathSelectorComponent', () => {
-  let component: ElectricalParameterContainerComponent;
-  let fixture: ComponentFixture<ElectricalParameterContainerComponent>;
+describe('CircuitParameterContainerComponent', () => {
+  let component: CircuitParameterContainerComponent;
+  let fixture: ComponentFixture<CircuitParameterContainerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ElectricalParameterContainerComponent],
+      declarations: [CircuitParameterContainerComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
      
 
@@ -16,7 +16,7 @@ describe('RootPathSelectorComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ElectricalParameterContainerComponent);
+    fixture = TestBed.createComponent(CircuitParameterContainerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
