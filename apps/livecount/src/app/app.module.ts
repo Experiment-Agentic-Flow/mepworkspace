@@ -193,7 +193,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
@@ -206,7 +206,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: env.environment.envType === 'dev',
+        strictStateImmutability: env.environment.type === 'dev',
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
@@ -287,7 +287,11 @@ import { AppEndpointModule } from './app-endpoint.module';
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: ENVIRONMENT_TYPE, useFactory: () => env.environment.envType },
+    { provide: ENVIRONMENT_TYPE, useFactory: () => env.environment.type },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     {
       provide: SharedEstimatingDrawingsDataAccessStateServiceInterface,

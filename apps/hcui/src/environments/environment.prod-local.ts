@@ -1,5 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { environment as prodEnvironment } from './environment.prod';
@@ -10,8 +9,8 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
+  region: 'NA',
   type: 'prod',
-  envName: 'prod',
   showToasts: true,
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
@@ -19,26 +18,6 @@ export const environment: IEnvironment = {
   consumerKey: 'c7cd95a1-05e7-4b16-9019-6c47cc6f87f6',
   productId: '314cfd7d-4691-400d-b143-fc8f766ef8f3',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-  productSKUs: [
-    <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
-    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-ESTMEP-PRO-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-ESTDEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-EST-ALL-D-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-ESTMEP-PRO-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-ABEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-ACEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-VDCPROPLUS-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-CADPROPLUS-NFR', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-  ],
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {

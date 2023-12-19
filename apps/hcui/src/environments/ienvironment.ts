@@ -7,8 +7,8 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly production: boolean;
-  readonly type: string;
-  readonly envName: string;
+  readonly region: '-' | 'NA' | 'EU';
+  readonly type: 'dev' | 'stg' | 'prod';
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly redirectUrl: string;
@@ -129,7 +129,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationId = null;
   production = null;
   type = null;
-  envName = null;
+  region = null;
   showToasts = null;
   tpaasUrl = null;
   redirectUrl = null;

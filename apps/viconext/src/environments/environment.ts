@@ -4,6 +4,8 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
+  region: '-',
+  type: 'dev',
   productId: 'a21ccc1d-215a-4453-afa8-69a0ddbc3b1b',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-viconext-localhost&response_type=code&redirect_uri=',
@@ -13,7 +15,6 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
-  type: 'dev',
   aptrinsicKey: ' ',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   VicoNext_Access: 'VicoNext_Access',
