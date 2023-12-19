@@ -11,6 +11,7 @@ export const environment: IEnvironment = {
   applicationId: 'mep',
   production: true,
   type: 'prod',
+  envName: 'prod',
   showToasts: true,
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',

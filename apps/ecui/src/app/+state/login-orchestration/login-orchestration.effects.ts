@@ -9,8 +9,8 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import {
   CustomerActions,
   CustomerFacade,

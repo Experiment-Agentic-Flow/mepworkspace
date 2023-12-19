@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
@@ -15,7 +15,6 @@ import { EstimatesFacade } from './estimates.facade';
 
 @Injectable()
 export class EstimatesEffects implements OnInitEffects {
-
   ngrxOnInitEffects(): Action {
     return { type: EstimateActions.estimatesEffectsInit.type };
   }
@@ -104,7 +103,12 @@ export class EstimatesEffects implements OnInitEffects {
       switchMap(([action, estimates]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
-            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: data, removeFromActiveEstimates: Boolean(action.removeFromActiveEstimates) })];
+            const emits: Action[] = [
+              EstimateActions.editEstimateSuccess({
+                estimate: data,
+                removeFromActiveEstimates: Boolean(action.removeFromActiveEstimates),
+              }),
+            ];
             const estimate = estimates.find((estimate) => estimate.id === action.estimate.id);
             if (
               action.estimate.region === 'US' &&

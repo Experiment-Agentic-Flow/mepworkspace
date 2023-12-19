@@ -1,4 +1,4 @@
-<div id="split-primary-drawing-component" 
+<div id="split-primary-drawing-component"
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre">
@@ -7,6 +7,7 @@
   *ngIf="drawingSnackbarService.annotationLinkConfig"
   [config]="drawingSnackbarService.annotationLinkConfig"
   (snackbarOk)="onAnnotationLinkBtnClicked()"
+  (snackbarCancel)="onAnnotationLinkCancelled()"
   [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null"
 ></mep-snackbar>
 </div>
