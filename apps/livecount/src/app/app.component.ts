@@ -4,7 +4,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AUX_OUTLET_NAME, UserSetting } from '@hcworkspace/shared/application/navigation/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -122,7 +122,7 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.logRocketService.initLogRocket();
-    this.aptrinsicService.initializeGainsight();
+    this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
   }
 
   ngOnDestroy(): void {
