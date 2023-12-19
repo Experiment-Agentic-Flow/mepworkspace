@@ -5,7 +5,7 @@ import { MEASUREMENT_REPORT_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estima
 @NgModule({
   providers: [
     // Overrides
-    { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
+    // { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
   ],
 })
 export class AppEndpointModule {}
