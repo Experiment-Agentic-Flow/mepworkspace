@@ -134,7 +134,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   it('should set groupInfo when onGroupingApplied is called', () => {
     const event = ['group1', 'group2'];
-    component.onGroupingApplied(event);
+    component.updateGroupingAndHiddenColumnInfo({groupInfo:event});
     expect(component.groupInfo).toEqual(event);
   });
 });

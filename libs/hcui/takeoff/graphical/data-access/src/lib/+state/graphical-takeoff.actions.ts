@@ -1,6 +1,6 @@
-import { createAction, props } from '@ngrx/store';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
   '[GraphicalTakeoff] Save Annotations Failure',
@@ -79,5 +79,10 @@ export const initializeStateForCreateLineItemsAnnotation = createAction(
 
 export const showDrawingSnackbarInPrimaryDrawingWindow = createAction(
   '[GraphicalTakeoff] Show Drawing Snackbar In Split Window',
-  props<{ selectedLineItemId: string; itemDescription: string, takeoffTool: CanvasCommand }>()
+  props<{ selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }>()
+);
+
+export const setTakeoffToolInSplitWindow = createAction(
+  '[GraphicalTakeoff] Set Takeoff Tool In Split Window',
+  props<{ takeoffTool: CanvasCommand; estimateLineItemId: string }>()
 );
