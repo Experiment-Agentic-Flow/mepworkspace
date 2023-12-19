@@ -49,6 +49,10 @@ export class AppShellComponent implements OnInit {
   showClearButton = false;
   systemPlaceHolder = 'System';
   updatedRootPath: string = "";
+  msgobject: any;
+  dummyVisible: boolean=false;
+  msgPopupTitle: string="";
+  msgPopupContent: string="";
   constructor(
     private store: Store<ToolBeltState>,
     private cdr: ChangeDetectorRef,
@@ -68,6 +72,7 @@ export class AppShellComponent implements OnInit {
     this.showAddFittingResultPanel$ = this.store.select(selectShowAddFittingResultPanel);
     this.store.select(selectSysquePopup).subscribe((comp) => this.resolvePopupVisibility(comp));
     this.cdr.detectChanges();
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   resolvePopupVisibility(config: SysquePopupConfig) {
@@ -97,4 +102,27 @@ export class AppShellComponent implements OnInit {
     this.store.dispatch(setAddFittingModeAction({ mode: false }));
     this.store.dispatch(showAddFittingResultPanelAction({ mode: false }));
   }
+
+  public handleStorageEvent(event: StorageEvent): void {
+    console.log('event', event);
+debugger;
+    if (event.key === 'msgPopUp') {
+      if (event.newValue === '') {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
+      console.log('msgPopUp');
+      console.log(response);
+      this.msgobject = response;
+      this.dummyVisible = true;
+      this.msgPopupTitle = this.msgobject['title'];
+      this.msgPopupContent=this.msgobject['content'];
+     // this.msgPopupTitle  = this.localStorageService.getStorage('msgPopUp');
+
+      
+    }
+
+    
+}
+
 }

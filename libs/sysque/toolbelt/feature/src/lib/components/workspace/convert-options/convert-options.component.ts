@@ -41,7 +41,7 @@ export class ConvertOptionsComponent implements OnInit {
   convertSystemInfo: ConvertSystemInfo;
   systemState: SystemState = new SystemState();
   alertVisible: boolean = false;
-  componentAlertTitle: string = 'FabConduit Type Required.';
+  componentAlertTitle: string = '';
   msgcontent: string = '';
   dummyVisible = false;
 
@@ -78,101 +78,119 @@ export class ConvertOptionsComponent implements OnInit {
   public handleStorageEvent(event: StorageEvent): void {
     console.log('event', event);
     debugger;
-    if (event.key === 'PlaceCouplingResponse') {
+    if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
       if (event.newValue === '') {
         return;
       } else {
-        this.showAlertForPlaceCoupling(event);
-      }
-    }
-
-    if (event.key === 'ConvertSystemResponse') {
-      if (event.newValue === '') {
-        return;
-      } else {
+        
         this.showAlertForConvertSystem(event);
       }
+      console.log('savedata22');
 
-      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-      this.localStorageService.updateStorage('msgContent', this.msgcontent);
+      //for separate popup
+      // if (event.key === 'PlaceCouplingResponse') {
+      //   this.componentAlertTitle = 'Place Couplings';
+      // } else {
+      //   this.componentAlertTitle = 'Convert System';
+      // }
+      // this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+      // this.localStorageService.updateStorage('msgContent', this.msgcontent);-->
+
+     //for appshell popup
+      this.localStorageService.updateStorage('msgPopUp', {title:this.componentAlertTitle,content:this.msgcontent});
+      this.dummyVisible = true;
     }
-    //this.router.navigate(['/sysque-msg-popup']);
-    console.log('savedata22');
+
+    // if (event.key === 'ConvertSystemResponse') {
+    //   if (event.newValue === '') {
+    //     return;
+    //   } else {
+    //     this.showAlertForConvertSystem(event);
+    //   }
+    // }
+   
+    console.log('savedata23');
   }
 
   showAlertForConvertSystem(event: StorageEvent) {
-    const response = JSON.parse(event.newValue);
+    const response :keyof typeof ConvertOptionReturnCodes = JSON.parse(event.newValue);
     console.log(this.alertVisible);
 
     switch (response) {
-      case ConvertOptionReturnCodes.Success:
-        this.alertVisible = true;
+      case ConvertOptionReturnCodes.Success.toString():
+        this.componentAlertTitle = this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
         this.msgcontent = 'Conduit ID successfully applied.';
         console.log(this.msgcontent + '1');
         break;
-      case ConvertOptionReturnCodes.NoFittingSupport:
-        this.alertVisible = true;
+      case ConvertOptionReturnCodes.NoFittingSupport.toString():
+        this.componentAlertTitle = this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
+        this.msgcontent = 'Some Fittings do not support Convert System functionality.';
+        console.log(this.msgcontent + '2');
+        break;
+      case ConvertOptionReturnCodes.NoSelection.toString():
+        this.componentAlertTitle = this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
+        this.msgcontent = 'Please Select at least one FabConduit.';
+        console.log(this.msgcontent + '3');
+        break;
+      case ConvertOptionReturnCodes.ConduitTypeRequired.toString():
+        this.componentAlertTitle = 'FabConduit Type Required.';
+        this.msgcontent = 'This Fab Conduit Type is not Available.';
+        console.log(this.msgcontent + '3');
+        break;
+      case ConvertOptionReturnCodes.Success.toString():
+        this.componentAlertTitle = this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
+       this.msgcontent = 'Successfully applied.';
+        console.log(this.msgcontent + '1');
+        break;
+      case ConvertOptionReturnCodes.NoFittingSupport.toString():
+        this.componentAlertTitle = this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
         this.msgcontent = 'Some Fittings do not support Convert System functionality.';
         console.log(this.msgcontent + '1');
         break;
-      case ConvertOptionReturnCodes.NoSelection:
-        this.alertVisible = true;
-        this.msgcontent = 'Please Select at least one FabConduit.';
+      case ConvertOptionReturnCodes.NoSelectionCt.toString():
+        this.componentAlertTitle = this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
+        this.msgcontent = 'Please select at least one CableTray.';
+        console.log(this.msgcontent + '2');
+        break;
+      case ConvertOptionReturnCodes.IsWireMeshAndClearance.toString():
+        this.componentAlertTitle = this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
+        this.msgcontent = 'Selected structure does not support.';
         console.log(this.msgcontent + '3');
+        break;
+      case ConvertOptionReturnCodes.CableTrayTypeRequired.toString():
+        this.componentAlertTitle = 'CableTray Type Required.';
+        this.msgcontent = 'This CableTray Type is not Available.';
+        console.log(this.msgcontent + '4');
+        break;
+      case ConvertOptionReturnCodes.CableTraySizeMismatch.toString():
+        this.componentAlertTitle = 'Convert System';
+        this.msgcontent = 'CableTray Size not found for the Selected System.';
+        console.log(this.msgcontent + '5');
 
         break;
       default:
         break;
     }
+    
   }
-  showAlertForPlaceCoupling(event: StorageEvent) {
-    const response = JSON.parse(event.newValue);
-    console.log(this.alertVisible);
-
-    switch (response) {
-      case ConvertOptionReturnCodes.Success:
-        this.alertVisible = true;
-        this.msgcontent = 'Conduit ID successfully applied.';
-        console.log(this.msgcontent + '1');
-        break;
-      case ConvertOptionReturnCodes.NoFittingSupport:
-        this.alertVisible = true;
-        this.msgcontent = 'Some Fittings do not support Convert System functionality.';
-        console.log(this.msgcontent + '1');
-        break;
-      case ConvertOptionReturnCodes.NoSelection:
-        this.alertVisible = true;
-        this.msgcontent = 'Please Select at least one FabConduit.';
-        console.log(this.msgcontent + '3');
-
-        break;
-      default:
-        break;
-    }
-  }
+  
 
   closeWindow() {
     this.visible = false;
     const response = this.messageHandler.sendRequest('CloseBtnClick');
     this.close.emit();
   }
-  savedata(event) {
+  async savedata(event) {
     this.convertSystemInfo = new ConvertSystemInfo();
     debugger;
     this.convertSystemInfo.SystemName = this.systemName;
     this.convertSystemInfo.IsIgnoreChecked = this.isIgnore;
     this.convertSystemInfo.IsRetainChecked = this.isRetain;
-    this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
-
+   await this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
+   
     this.closeWindow();
     console.log('savedata123');
-   
-   
-    this.alertVisible = true;
-    this.dummyVisible = true;
 
-    // this.router.navigate(['/sysque-msg-popup']);
-    // console.log(this.router.url);
   }
   showAlert(message: string, alertType: string) {
     this.warningMessage =
@@ -183,11 +201,7 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   getButtonContent() {
-    if (this.componentTitle == 'Convert System') {
-      this.btnContent = 'Convert';
-    } else {
-      this.btnContent = 'Place';
-    }
+    this.btnContent = this.componentTitle === 'Convert System' ? 'Convert' : 'Place';
   }
   okAlertClick() {
     this.alertVisible = false;
@@ -204,8 +218,11 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   initializeData() {
-    localStorage.setItem('ConvertSystemResponse', '');
-    localStorage.setItem('PlaceCouplingResponse', '');
+    this.localStorageService.updateStorage('ConvertSystemResponse', '');
+    this.localStorageService.updateStorage('PlaceCouplingResponse', '');
+    this.localStorageService.updateStorage('msgTitle', '');
+    this.localStorageService.updateStorage('msgContent', '');
+    this.dummyVisible = false;
     const response = this.messageHandler.sendRequest('InitializeData', [this.systemName]);
     console.log(response);
     if (response != null) {

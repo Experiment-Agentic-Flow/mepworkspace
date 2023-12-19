@@ -54,7 +54,8 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueAlertComponent,
     SysqueTooltipComponent,
     SysqueTabComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
+    SysqueMsgPopupComponent
   ],
   exports: [
     SysQuePopupComponent,
