@@ -127,5 +127,18 @@
         height: calc(100% - 153px) !important;
       }
     }
+
+    #annotationPropertiesSlider.source-name {
+      > .side-panel-right {
+        height: calc(100% - 197px) !important;
+      }
+    }
+  }
+
+  &.hasBreadcrumbs.panel-takeoff-canvas-not-visible {
+    .side-panel-right {
+      height: calc(100% - 137px) !important;
+      margin-top: 137px !important;
+    }
   }
 }

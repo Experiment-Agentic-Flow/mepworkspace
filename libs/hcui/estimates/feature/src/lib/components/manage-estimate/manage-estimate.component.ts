@@ -437,7 +437,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.isFormSubmitted = true;
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
-        this.estimateStateService.resetUsedWorkBreakdowns();
       } else {
         this.estimateFacade.editEstimate(this.estimateViewModel);
       }

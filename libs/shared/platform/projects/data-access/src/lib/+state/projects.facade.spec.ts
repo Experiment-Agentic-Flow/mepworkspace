@@ -27,6 +27,7 @@ describe('ProjectsFacade', () => {
     selectedProject: undefined,
     filesAndFolders: [],
     address: undefined,
+    loaded:false
   };
 
   let actions$: ReplaySubject<any>;

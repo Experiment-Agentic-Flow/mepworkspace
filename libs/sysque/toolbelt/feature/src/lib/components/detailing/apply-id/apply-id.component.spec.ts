@@ -11,7 +11,7 @@ import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { By } from '@angular/platform-browser';
 import { Store } from '@ngrx/store';
-import { ApplyIdState } from '../../../+state/apply-id-reducer';
+import { ApplyIdState } from '../../../+state/apply-id/apply-id-reducer';
 import { of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 
