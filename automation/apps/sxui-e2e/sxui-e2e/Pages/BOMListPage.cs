@@ -20,6 +20,7 @@ namespace sxui_e2e.Pages
     private By _byBOMFormatDropDownIcon = By.Id("dropDownBomFormat");
     private By _byBOMFormatDropDownItem = By.CssSelector(".bom-format-item");
     private By _byBOMName = By.Id("bomName");
+    private By _byBreadcrumbBOMList = By.Id("bomList");
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCostCodeDropDownIcon = By.Id("dropDownCostCode");
     private By _byCostCodeDropDownItem = By.CssSelector(".cost-code-item");
@@ -34,7 +35,6 @@ namespace sxui_e2e.Pages
     private By _byNameHeader = By.CssSelector("[data-test-header='name']");
     private By _byProjectName = By.Id("projectName");
     private By _bySourceTypeHeader = By.CssSelector("[data-test-header='applicationName']");
-    //private By _byToolbarItemsContainer = By.CssSelector("div.dx-toolbar-items-container");
 
     private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
     private By _byBomListNoDataElement = By.CssSelector("div.dx-empty > span");
@@ -47,12 +47,10 @@ namespace sxui_e2e.Pages
     private By _byToastSuccessElement = By.CssSelector(".dx-toast-success");
     #endregion
 
-    public IWebElement bomListFirstRow => WebDriver.FindElement(By.CssSelector("tbody[role= 'presentation'] > tr.dx-data-row"));
-    public IWebElement bomListDatagrid => WebDriver.FindElement(By.CssSelector("div.dx-scrollable-content table > tbody[role= 'presentation']"));
-
     #region Methods Delete BOM modal
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
     public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
+    public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
     public string ReturnTextFromToastPopup() => ActionsHelper.ReturnText(_byToastSuccessElement);
     #endregion
 
@@ -68,8 +66,6 @@ namespace sxui_e2e.Pages
     public void SingleClickFirstBOM() => ActionsHelper.Click(_byBOM);
     //public void WaitUntilBOMFirstRowIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byBOMFirstRow);
     public void SelectBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
-
-    //public void ClickToolbarItemsElement() => ActionsHelper.Click(_byToolbarItemsContainer);
     public void ClickBOMDeleteButton() => ActionsHelper.Click(_byBOMDelete);
     public void EnterAssignToProject(string project)
     {

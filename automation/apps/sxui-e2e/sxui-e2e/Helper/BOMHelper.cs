@@ -10,6 +10,7 @@ using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
+using MEP.automation.core;
 
 namespace sxui_e2e.Helper
 {
@@ -25,8 +26,10 @@ namespace sxui_e2e.Helper
     private WaitHelper _waitHelper;
     private ITestOutputHelper _output;
     private ProjectHelper _projectHelper;
+    private WebDriverManager _webDriverManager;
     public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext, Spinners spinner,
-      ProjectsPage projectsPage, WaitHelper waitHelper, ITestOutputHelper output, ProjectHelper projectHelper)
+      ProjectsPage projectsPage, WaitHelper waitHelper, ITestOutputHelper output, ProjectHelper projectHelper,
+      WebDriverManager webDriverManager)
     {
       _bOMDetailPage = bOMDetailPage;
       _bOMListPage = bOMListPage;
@@ -38,6 +41,7 @@ namespace sxui_e2e.Helper
       _waitHelper = waitHelper;
       _output = output;
       _projectHelper = projectHelper;
+      _webDriverManager = webDriverManager;
     }
 
     public void CreateBOM(BOMCreation bOMFields)
@@ -72,25 +76,20 @@ namespace sxui_e2e.Helper
       _projectDetailPage.WaitUntilCreateNewBomButtonIsVisible();
       _projectDetailPage.ClickShowAllBomsButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilElementStalenessOf(_bOMListPage.bomListFirstRow);
+      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _webDriverManager.WebDriver.Navigate().Refresh();
       _bOMListPage.SelectBOMFirstRow();
       _bOMListPage.ClickBOMDeleteButton();
       _bOMListPage.ClickConfirmBomDeleteButton();
       _bOMListPage.WaitUntilToastPopupIsVisible();
-      string toastMessage = _bOMListPage.ReturnTextFromToastPopup();
-      return toastMessage;
+      return _bOMListPage.ReturnTextFromToastPopup();
     }
 
-    public bool ValidateProjectHasNoBom()
+    public string ValidateProjectHasNoBom()
     {
-      string textBomPage = _bOMListPage.ReturnTextBomListNoDataElement();
-      if(textBomPage == "No data") _bOMListPage.ClickProjectNameBreadCrumb();
+      _bOMListPage.ClickProjectNameBreadCrumb();
       _projectDetailPage.WaitUntilCreateNewBomButtonIsVisible();
-      string totalBomsCount = _projectDetailPage.ReturnTextTotalBomsCount();
-      string textBomGridContainer = _projectDetailPage.ReturnTextBomGridContainerNoData();
-      _output.WriteLine("~~~~ BOMHelper: on Project Detail page, totalBomsCount= {0}, textBromGrid= {1}", totalBomsCount, textBomGridContainer);
-      if (totalBomsCount == "0" && textBomGridContainer == "No data") return false;
-      else return true;
+      return _projectDetailPage.ReturnTextTotalBomsCount();
     }
   }
 }
