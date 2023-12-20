@@ -163,14 +163,18 @@ const estimatesReducer = createReducer(
     };
   }),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
-    const index = state.loadedEstimates.findIndex((estimate: Estimate) => estimate.id === action.id);
+    const estimateIndex = state.loadedEstimates.findIndex((estimate: Estimate) => estimate.id === action.id);
+    const estimateInfoIndex = state.allEstimatesInfo.findIndex((estimate: Estimate) => estimate.id === action.id);
     const oldEstimates = [...state.loadedEstimates];
-    oldEstimates.splice(index, 1);
+    const oldEstimatesInfo = [...state.allEstimatesInfo];
+    oldEstimates.splice(estimateIndex, 1);
+    oldEstimatesInfo.splice(estimateInfoIndex, 1);
 
     return {
       ...state,
       selectedId: null,
       loadedEstimates: oldEstimates,
+      allEstimatesInfo: oldEstimatesInfo,
     };
   }),
   on(EstimateActions.editEstimate, (state) => ({

@@ -101,9 +101,7 @@ import {
   HcuiAutomaticFittingsDataAccessModule,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { StateService as AutomaticFittingsFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import {
-  StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import {
   HcuiTakeoffEstimateAssembliesDataAccessModule,
   StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface,
@@ -139,6 +137,7 @@ import {
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ContractorIntegrationConfig,
+  DistributorConfig,
   RelationshipManagerConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
@@ -181,7 +180,12 @@ import {
   SharedAssembliesDataAccessModule,
   StateService as SharedAssembliesDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesComponent, AssembliesGuard, AssemblyBuilderComponent, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import {
+  AssembliesComponent,
+  AssembliesGuard,
+  AssemblyBuilderComponent,
+  StateService as SharedAssembliesStateServiceInterface,
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -212,7 +216,7 @@ import {
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -257,6 +261,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
+import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './+state/split-primary-drawing-orchestration/split-primary-drawing-broadcast.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -280,10 +285,10 @@ import { relationshipManagerConfig } from './module-configs/realtionship-manager
 import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
+import { distributorConfig } from './module-configs/disrtibutor.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -390,7 +395,7 @@ import { AppEndpointModule } from './app-endpoint.module';
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.type,
+      useFactory: () => env.environment.envName,
     },
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
@@ -520,16 +525,16 @@ import { AppEndpointModule } from './app-endpoint.module';
       useValue: contractorIntegrationConfig,
     },
     {
+      provide: DistributorConfig,
+      useValue: distributorConfig,
+    },
+    {
       provide: RelationshipManagerConfig,
       useValue: relationshipManagerConfig,
     },
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
-    },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
@@ -618,8 +623,9 @@ import { AppEndpointModule } from './app-endpoint.module';
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
+      SplitPrimaryDrawingBroadcastOrchestrationEffects,
     ]),
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
@@ -653,6 +659,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
       distributorManagementConfig,
+      distributorConfig,
       relationshipManagerConfig,
       contractorIntegrationConfig
     ),

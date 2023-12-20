@@ -43,7 +43,7 @@ describe('Service: TakeoffOrchestrator', () => {
     const expectedHubConnection = {
       hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
-      automaticReconnect: true
+      automaticReconnect: true,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
@@ -100,7 +100,11 @@ describe('Service: TakeoffOrchestrator', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const item = { estimateLineItemId: 'estimateLineItemId1', estimateId: 'estId1',  annotationGroupId: 'annotationGroupId'  };
+    const item = {
+      estimateLineItemId: 'estimateLineItemId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId',
+    };
 
     subject.unlinkLineItemAnnotation(item);
 
@@ -130,7 +134,11 @@ describe('Service: TakeoffOrchestrator', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+    const item = {
+      estimateLineItemId: 'estimateLineItemId1',
+      annotationGroupId: 'annotationGroupId1',
+      estimateId: 'estId1',
+    };
 
     subject.startDeleteTakeoff(item);
 
@@ -149,7 +157,7 @@ describe('Service: TakeoffOrchestrator', () => {
       estimateId: 'estId1',
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
-      itemDescription: 'itemDescription'
+      itemDescription: 'itemDescription',
     };
 
     subject.linkLineItemAnnotation(item);
@@ -159,11 +167,12 @@ describe('Service: TakeoffOrchestrator', () => {
     );
   });
 
-  it('isLinkedSuccessfully$ should return true if the link is successfully', () => {
+  it('linkSuccessResult$ should return true if the link is successfully', () => {
+    const linkSuccessResult = { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' };
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
       if (selector === TakeoffOrchestratorSelectors.getLinkSuccessResult) {
-        return of(true);
+        return of(linkSuccessResult);
       }
       return EMPTY;
     });
@@ -171,7 +180,7 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const emits = [];
-    subject.isLinkedSuccessfully$.subscribe((result) => emits.push(result));
+    subject.linkSuccessResult$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
@@ -179,12 +188,12 @@ describe('Service: TakeoffOrchestrator', () => {
   it('linkErrorInformation$ should return an error message if the link failed', () => {
     const storeMock = TestBed.inject(Store);
     const linkErrorInformation = {
-      errorMessage: "error message"
+      errorMessage: 'error message',
     };
 
     spyOn(storeMock, 'select').and.callFake((selector) => {
       if (selector === TakeoffOrchestratorSelectors.getLinkErrorInformation) {
-        return of({linkErrorInformation: linkErrorInformation });
+        return of({ linkErrorInformation: linkErrorInformation });
       }
       return EMPTY;
     });
@@ -199,7 +208,7 @@ describe('Service: TakeoffOrchestrator', () => {
   it('deleteErrorInformation$ should return an error message if the delete failed', () => {
     const storeMock = TestBed.inject(Store);
     const deleteErrorInformation = {
-      errorMessage: 'error message'
+      errorMessage: 'error message',
     };
 
     spyOn(storeMock, 'select').and.callFake((selector) => {
