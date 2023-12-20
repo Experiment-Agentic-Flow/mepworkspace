@@ -25,3 +25,13 @@ Scenario: The quantity field's value as well as the linked annotation should be 
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
 
+Scenario: The quantity field can't be manually edited once the estimator has started annotating the drawing
+  Given the estimator for LcSelenium has logged in
+  And created a new job, uploaded the drawing, set the scale, and navigated to the Quantity Takeoff page
+  When the estimator opens the Add Takeoff Item side panel, enters the Item Description, selects Window from the Item Type dropdown, and links the Count quantity to an annotation
+  Then the Count quantity field should be disabled for editing
+
+  Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      | 
+    | Metric (centimeters, meters) |
