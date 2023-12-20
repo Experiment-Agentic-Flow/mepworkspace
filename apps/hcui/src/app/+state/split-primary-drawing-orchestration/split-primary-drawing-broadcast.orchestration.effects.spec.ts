@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject } from 'rxjs';
 
@@ -20,14 +20,14 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let broadcastService: BroadcastService;
   let licenseFacade: LicenseFacade;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
 
     licenseFacade = MockService(LicenseFacade);
     licenseFacade.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
 
-    TestBed.configureTestingModule({
+     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: LicenseFacade, useValue: licenseFacade },
@@ -245,7 +245,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastUpdateScale$).toBeObservable(expected);
     });
 
-    it('should NOT call GraphicalTakeoffActions.updateScale when do NOT have featureSplitPrimaryDrawing', () => {
+    it('should NOT call GraphicalTakeoffActions.updateScale when do NOT have featureSplitPrimaryDrawing',fakeAsync(() => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -256,10 +256,8 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       effects.broadcastUpdateScale$.subscribe(data => {
         updateScaleResult = data;
       });
-
-      getTestScheduler().flush();
-
+      tick();
       expect(updateScaleResult).toEqual({});
-    });
+    }));
   });
 });
