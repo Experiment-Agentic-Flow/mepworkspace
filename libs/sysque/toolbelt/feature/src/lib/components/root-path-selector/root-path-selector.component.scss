@@ -1,3 +1,4 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .group-btn-container {
     width: 26.43px;
     margin-top: 55px;
@@ -40,7 +41,7 @@
     text-align: center;
     color: rgba(0, 0, 0, 0.90);
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word
@@ -68,7 +69,7 @@
 .rp-3 {
     color: rgba(0, 0, 0, 0.61);
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word
@@ -108,7 +109,7 @@
     position: absolute;
     color: rgba(0, 0, 0, 0.36);
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
 }

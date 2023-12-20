@@ -3,9 +3,10 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  envType: 'prod-eu',
   applicationHome: 'assemblies',
   applicationId: 'livecount-next',
+  region: 'EU',
+  type: 'prod',
   production: true,
   productId: '0fee42c1-bb9d-46cb-b558-528f3f5ff724',
   tpaasUrl:
@@ -18,7 +19,6 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   patternURI: 'https://euservices.trimbleplatform.com/autocount',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
-  annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
   copyJobOrchestratorURI: 'https://euservices.trimbleplatform.com/copyjoborchestrators',
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
