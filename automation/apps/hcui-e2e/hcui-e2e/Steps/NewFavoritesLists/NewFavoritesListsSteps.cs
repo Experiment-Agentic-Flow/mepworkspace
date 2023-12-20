@@ -18,22 +18,23 @@ namespace hcui_e2e.Steps.NewFavoritesLists
   [Binding]
   public class NewFavoritesListsSteps
   {
+    private static List<NewFavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
+    private NewFavoritesListsHelper _newFavoritesListsHelper;
+    private NewFavoritesListsPage _newFavoritesPage;
+    private string _scenarioRegionIndustry;
+    private Spinners _spinner;
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomAssembly.json"));
     private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private List<NewFavoritesDataModel> favoritesListsData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
+    private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
     private List<EstimateLineItemData> itemLibraryList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
-    private List<NewFavoritesDataModel> favoritesListsData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
-    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    private NewFavoritesListsHelper _newFavoritesListsHelper;
-    private NewFavoritesListsPage _newFavoritesPage;
-    private Spinners _spinner;
-    private static List<NewFavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
-    private string _scenarioRegionIndustry;
-    private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string secondFavoriteListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
     public NewFavoritesListsSteps(
        CommonHelper commonHelper, NewFavoritesListsPage newFavoritesPage,
@@ -49,6 +50,30 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _spinner = spinner;
     }
 
+    [Given(@"the estimator add a count based Item Library item to favorite")]
+    public void GivenTheEstimatorAddACountBasedItemLibraryItemToFavorite()
+    {
+      _commonHelper.CommonStepsToAddACountBasedItemLibraryItemToFavorite();
+    }
+
+    [Given(@"the estimator add a count based Trade service item to favorite")]
+    public void GivenTheEstimatorAddACountBasedTradeServiceItemToFavorite()
+    {
+      _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[6]);
+    }
+
+    [Given(@"the estimator add a length based Item Library item to favorite")]
+    public void GivenTheEstimatorAddALengthBasedItemLibraryItemToFavorite()
+    {
+      _commonHelper.CommonStepsToAddALengthBasedItemLibraryItemToFavorite();
+    }
+
+    [Given(@"the estimator add a length based Trade service item to favorite")]
+    public void GivenTheEstimatorAddALengthtBasedTradeServiceItemToFavorite()
+    {
+      _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[10]);
+    }
+
     [Then(@"all the new favorites lists are deleted")]
     public void ThenAllTheNewFavoritesListsAreDeleted()
     {
@@ -59,6 +84,18 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     public void ThenTheCountBasedItemLibraryItemIsDisplayedInTheAuditTrail()
     {
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[0], 0);
+    }
+
+    [Then(@"the custom length and count assembly is displayed in the audit trail")]
+    public void ThenTheCustomLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[1], 0);
+    }
+
+    [Then(@"the Audit trail is displayed with the custom length and count assembly")]
+    public void ThenTheCustomLnCAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[0], 0);
     }
 
     [Then(@"the favorite item is removed")]
@@ -103,6 +140,12 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     public void ThenTheNewFavoritesListIsCreated()
     {
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 0));
+    }
+
+    [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
+    public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
     }
 
     [When(@"the estimator choose to move the favorite lists")]

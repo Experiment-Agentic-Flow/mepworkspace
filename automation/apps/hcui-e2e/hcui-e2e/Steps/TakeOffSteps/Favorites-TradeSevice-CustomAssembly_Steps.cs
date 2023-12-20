@@ -64,7 +64,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffCustomAssembly(lncAssembly02, quantity, true);
     }
 
-    [When(@"the estimator choose to take off a Custom Length only assembly and length based Favorites item")]
+    [When(@"the estimator takeoff after adding a length based Favorites item to a Length only assembly")]
     public void WhenTheEstimatorChooseToTakeOffACustomLengthOnlyAssemblyAndLengthBasedFavoritesItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();

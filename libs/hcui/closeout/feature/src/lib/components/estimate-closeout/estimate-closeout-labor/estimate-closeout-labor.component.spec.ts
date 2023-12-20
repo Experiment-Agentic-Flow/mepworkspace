@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 
 import { EstimateCloseoutLaborComponent } from './estimate-closeout-labor.component';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CloseoutFacade,
   IndirectLaborCrewItemModel,
@@ -46,12 +46,12 @@ const aptrinsicStub = <any>{
 
 const dummyEstimate = <any>{
   version: 1,
-}
+};
 
 let estimatesFacadeStub: HcuiEstimatesFacade;
 estimatesFacadeStub = <any>{
-  selectedEstimate$:of(dummyEstimate)
-}
+  selectedEstimate$: of(dummyEstimate),
+};
 
 describe('EstimateCloseoutLaborComponent', () => {
   let component: EstimateCloseoutLaborComponent;

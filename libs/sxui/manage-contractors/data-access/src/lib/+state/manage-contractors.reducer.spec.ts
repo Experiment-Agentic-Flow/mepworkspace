@@ -5,6 +5,7 @@ import {
   Contractor,
   ContractorResponse,
   DistributorResponse,
+  Price,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -14,6 +15,7 @@ import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
+
 
 let mockDistributorSummary: DistributorSummary;
 let mockContractorSummary: ContractorSummary;
@@ -27,6 +29,7 @@ let mockContactResponse: ContactResponse;
 let mockContractorResponse: ContractorResponse;
 let mockContactResponseItem: ContactResponseItem;
 let mockContractorDetails: BatchResponse<ContactResponseItem>;
+let mockPriceColumns: Paginated<string>;
 
 beforeEach(() => {
   mockDistributorSummary = {
@@ -66,6 +69,15 @@ beforeEach(() => {
     pageNumber: 1,
     pageSize: 100
   } as Paginated<Relationship>;
+
+  mockPriceColumns = {
+    items: ['100', '200'],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  } as Paginated<string>;
 
   mockAddressResponse = {
     address1: 'address-1-test',
@@ -261,7 +273,11 @@ describe('ManageContractors Reducer', () => {
 
   describe('load all relationships', () => {
     it('should get all relationships', () => {
-      const action = ManageContractorsActions.loadAllRelationships({ pageNumber: 1, pageSize: 100, distributorIds: [] });
+      const action = ManageContractorsActions.loadAllRelationships({
+        pageNumber: 1,
+        pageSize: 100,
+        distributorIds: []
+      });
 
       const result = manageContractorsReducer(
         { relationships: null } as ManageContractorsState,
@@ -334,6 +350,32 @@ describe('ManageContractors Reducer', () => {
       );
 
       expect(result.contractorDetails).toEqual(mockContractorDetails);
+    });
+  });
+
+  describe('load price columns', () => {
+    it('should get price columns', () => {
+      const action = ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 });
+
+      const result = manageContractorsReducer(
+        { priceColumns: null } as ManageContractorsState,
+        action
+      );
+
+      expect(result.priceColumns).toEqual(null);
+    });
+  });
+
+  describe('load price columns', () => {
+    it('should get price columns with  success', () => {
+      const action = ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+
+      const result = manageContractorsReducer(
+        { priceColumns: mockPriceColumns } as ManageContractorsState,
+        action
+      );
+
+      expect(result.priceColumns).toEqual(mockPriceColumns);
     });
   });
 });

@@ -11,7 +11,7 @@ import {
   setManageModeAction,
   showAddFittingResultPanelAction,
   getCategoryListActionSuccess,
-  getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, GetFolderPathSuccess, getFittingsListActionSuccess,
+  getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
    UpdateRootPathSuccess,
   InitializeRootPathSuccess,
   GetTreeViewRootDirectorySucces,
@@ -25,7 +25,6 @@ import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { ResultInformation } from '../models/result-information';
 
@@ -67,15 +66,6 @@ describe('ToolBelt Reducer', () => {
     const action = UpdateSystemInfoSuccess({ systemInfo: systemInfo });
     const result = toolbeltReducer(state, action);
     expect(result.systemInfo).toEqual(systemInfo);
-  });
-
-  it('should handle GetFolderPathSuccess', () => {
-    const folderPath = '';
-    const statusCode = ConfigurationLocationReturnCodes.Success;
-    const action = GetFolderPathSuccess({ folderPath: folderPath, statusCode: statusCode });
-    const result = toolbeltReducer(state, action);
-    expect(result.folderPath).toEqual(folderPath);
-    expect(result.statusCode).toEqual(statusCode);
   });
 
   it('should handle InitializeHangerSpecificationsSuccess', () => {
@@ -175,6 +165,10 @@ describe('ToolBelt Reducer', () => {
   it('should show fittings list', () => {
     const fittingsList: Item[] = [
       {
+        name: '',
+        fittingType: '',
+        category: '',
+        unit: '',
         description: '',
         id: '',
         isDefault: false,
@@ -191,6 +185,18 @@ describe('ToolBelt Reducer', () => {
         bendRadius: '',
         leadLength: '',
         angle: '',
+        tooltipItems: [],
+        spacing: '',
+        distFromFittings: '',
+        distFromCouplings: '',
+        distFromBeam: '',
+        diameter: '', 
+        depth: '',
+        width: '',
+        errorRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '', 
+        noOverride: false
       }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });

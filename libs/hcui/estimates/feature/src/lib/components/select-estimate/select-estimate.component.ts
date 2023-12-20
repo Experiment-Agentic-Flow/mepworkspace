@@ -2,8 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angu
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { take } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-select-estimate',
@@ -19,14 +20,21 @@ export class SelectEstimateComponent implements OnInit {
   @Output() estimateSelectionChanged: EventEmitter<EstimateInfo> = new EventEmitter();
   allEstimates: EstimateInfo[];
 
+  ngUnsubscribe$ = new Subject<void>();
+
   constructor(private estimateFacade: HcuiEstimatesFacade) { }
   ngOnInit(): void {
     this.estimateFacade.allEstimatesInfo$
-      .pipe(take(1))
+      .pipe(takeUntil(this.ngUnsubscribe$))
       .subscribe((allEstimates) => {
         const estimatesCopy = cloneDeep(allEstimates);
         this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));;
       });
+  }
+
+  ngOnDestroy(): void {
+    this.ngUnsubscribe$.next();
+    this.ngUnsubscribe$.complete();
   }
 
   onEstimateSelectionChanged(event) {

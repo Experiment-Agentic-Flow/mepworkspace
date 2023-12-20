@@ -102,7 +102,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      featureSaveOverlays$: of(false),
       selectedDrawing$: of(drawing),
       setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
       setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),

@@ -165,7 +165,7 @@ import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -177,7 +177,6 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { patternConfig } from './module-configs/pattern.config';
@@ -210,6 +209,8 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -217,6 +218,10 @@ const env = browserWindow['__environment'] || {};
 @NgModule({
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => environment.env,
+    },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
@@ -275,10 +280,6 @@ const env = browserWindow['__environment'] || {};
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
-    },
     BnNgIdleService,
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
@@ -287,6 +288,7 @@ const env = browserWindow['__environment'] || {};
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     HttpClientModule,
     SharedProjectsDataAccessModule.forRoot(projectConfig),
@@ -369,7 +371,7 @@ const env = browserWindow['__environment'] || {};
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
