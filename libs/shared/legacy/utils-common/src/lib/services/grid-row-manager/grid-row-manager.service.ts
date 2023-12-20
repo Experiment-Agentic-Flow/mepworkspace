@@ -6,7 +6,7 @@ import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debo
 import { Injectable } from '@angular/core';
 import { NewRowModel } from './new-row.model';
 import { NewRowConfig } from './new-row.config';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.

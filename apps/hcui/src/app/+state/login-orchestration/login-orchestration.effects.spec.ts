@@ -27,7 +27,7 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
   CustomerFacade,

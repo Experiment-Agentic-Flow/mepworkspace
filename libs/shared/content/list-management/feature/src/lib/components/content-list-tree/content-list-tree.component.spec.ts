@@ -28,6 +28,7 @@ describe('ContentListTreeComponent', () => {
     contentListTreeFacade.categories$ = new Subject<string[]>();
     contentListTreeFacade.lists$ = new Subject<ContentList[]>();
     contentListTreeFacade.selectedList$ = new Subject<ContentList>();
+    contentListTreeFacade.expandedListIds$ = new Subject<string[]>();
     contentListTreeFacade.isSpinnerVisible$ = new Subject<boolean>();
     contentListTreeFacade.listAddedSuccess$ = EMPTY;
     contentListTreeFacade.listDeletedSuccess$ = EMPTY;
@@ -131,6 +132,16 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       expect(component.selectedList).toEqual(expectedList);
+    });
+
+    it('should set expandedRowKeys', () => {
+      const expectedListIds = ['1234'];
+
+      contentListTreeFacade.expandedListIds$ = of(expectedListIds);
+
+      initComponent();
+
+      expect(component.expandedRowKeys).toEqual(expectedListIds);
     });
 
     describe('setupToolbarItems', () => {
@@ -357,7 +368,7 @@ describe('ContentListTreeComponent', () => {
   });
 
   describe('onRowExpanded', () => {
-    it('should call contentListTreeFacade listsLoaded if current row children were not loaded already', () => {
+    it('should call contentListTreeFacade listExpanded', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
       contentListTreeFacade.lists$ = of([
         {
@@ -381,7 +392,35 @@ describe('ContentListTreeComponent', () => {
 
       component.onRowExpanded({ key: expectedList.id });
 
-      expect(contentListTreeFacade.listsLoaded).toHaveBeenCalledWith(component.categories, expectedList.id);
+      expect(contentListTreeFacade.listExpanded).toHaveBeenCalledWith(expectedList.id);
+    });
+  });
+
+  describe('onRowCollapsed', () => {
+    it('should call contentListTreeFacade listsCollapsed', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.lists$ = of([
+        {
+          id: '1',
+          description: 'test1',
+        },
+        {
+          id: '2',
+          description: 'test2',
+          parentId: '1',
+        },
+      ] as ContentList[]);
+
+      initComponent();
+
+      const expectedList = {
+        id: '1',
+        description: 'test1',
+      } as ContentList;
+
+      component.onRowCollapsed({ key: expectedList.id });
+
+      expect(contentListTreeFacade.listCollapsed).toHaveBeenCalledWith(expectedList.id);
     });
   });
 
