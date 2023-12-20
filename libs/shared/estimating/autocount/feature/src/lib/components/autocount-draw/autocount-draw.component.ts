@@ -47,7 +47,7 @@ export class AutocountDrawComponent implements OnDestroy {
     this.unsubscribe$.next();
   }
 
-  init(searchId: string, subSearchId?: string, rotation: number = 0) {
+  init(searchId: string, subSearchId: string, rotation: number) {
     this.drawingRotation = rotation;
     this.searchId = undefined;
     this.subSearchId = undefined;
@@ -195,8 +195,13 @@ export class AutocountDrawComponent implements OnDestroy {
     }
   }
 
+  /**
+   * @param state true to select all, false to deselect all
+   */
   selectAll(state: boolean) {
-    const confidence = state ? this.currentSearchConfidence : 101; //(100+1 to ensure deselect also matches with confidence 100)
+    const confidence = state
+      ? -1 // select all (every match confidence is higher than -1)
+      : 101; // deselect all (every match confidence is lower than 101)
     this.updateSelectedMatches(confidence);
   }
 
@@ -229,10 +234,6 @@ export class AutocountDrawComponent implements OnDestroy {
     });
 
     return matchSelections;
-  }
-
-  onReviewOnDrawing() {
-    this.autocountFacade.reviewOnDrawing();
   }
 
   getSearchTitle(searchResult: SearchResult) {

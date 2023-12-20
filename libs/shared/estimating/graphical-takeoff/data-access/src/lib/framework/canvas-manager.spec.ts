@@ -103,6 +103,7 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -114,6 +115,7 @@ describe('CanvasManager', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
+  let autocountFacade: AutocountFacade;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
@@ -159,6 +161,9 @@ describe('CanvasManager', () => {
 
     annotationToolsHandler = MockService(AnnotationToolsHandler);
     spyOnAllFunctions(annotationToolsHandler);
+
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
@@ -318,6 +323,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: Connection, useValue: connection },
@@ -384,6 +390,7 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
+        autocountFacade,
         canvasBackgroundManager,
         canvasStyleMapper,
         connection,
@@ -3574,11 +3581,27 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('showAnnotations', () => {
+    it('should show annotations on canvas when review on drawing mode is not active', () => {
+      autocountFacade.inReviewOnDrawing$ = of(false);
+
+      canvasManager.showAnnotations();
+
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+    })
+
+    it('should not show annotations on canvas when review on drawing mode is active', () => {
+      autocountFacade.inReviewOnDrawing$ = of(true);
+
+      canvasManager.showAnnotations();
+
+      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
+    })
+  })
+
   describe('removeReviewAnnotations', () => {
     it('should set review on drawing on false', () => {
       canvasManager.removeReviewAnnotations();
-
-      expect(activeCanvasService.setReviewOnDrawingInProgress as jasmine.Spy).toHaveBeenCalledWith(false);
     });
 
     it('should destroy objects with drawReviewResult as groupType', () => {

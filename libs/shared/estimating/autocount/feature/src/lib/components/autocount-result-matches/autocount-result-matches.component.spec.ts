@@ -27,6 +27,7 @@ describe('AutocountResultMatchesComponent', () => {
       selectedSearch$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
+    
     autocountImageService = MockService(AutocountImageService);
 
     mepDialogService = MockService(MepDialogService);
@@ -78,6 +79,24 @@ describe('AutocountResultMatchesComponent', () => {
       tick();
 
       expect(component.imgDataUrls).toEqual(['new value']);
+    }));
+
+    it('should not add images to matches if not selected search', fakeAsync(() => {
+      const changes: SimpleChanges = {
+        matches: new SimpleChange('old value', 'new value', false),
+      };      
+      component.drawingRotation = 180;
+      autocountFacade.selectedSearch$ = of(undefined);
+      component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
+      spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['new value']));
+
+      component.ngOnChanges(changes);
+
+      expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+
+      tick();
+
+      expect(component.imgDataUrls).toEqual([]);
     }));
   });
 
