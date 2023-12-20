@@ -50,10 +50,6 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  get measurementReportURI() {
-    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
-    // return "https://localhost:50020";
-  },
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',

@@ -276,6 +276,14 @@ import { AppEndpointModule } from './app-endpoint.module';
   ],
   providers: [
     JobsGuard,
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
     translocoLoader,
     { provide: Window, useFactory: () => window },
     {
@@ -286,11 +294,6 @@ import { AppEndpointModule } from './app-endpoint.module';
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
-    },
-    { provide: ENVIRONMENT_TYPE, useFactory: () => env.environment.type },
-    {
-      provide: ENVIRONMENT_REGION,
-      useFactory: () => env.environment.region,
     },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     {

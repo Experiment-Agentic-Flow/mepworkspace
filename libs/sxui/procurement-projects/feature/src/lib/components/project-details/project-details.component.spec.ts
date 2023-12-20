@@ -4,6 +4,7 @@ import { MockComponent } from 'ng-mocks';
 
 import { ProjectDistributorsGridComponent } from '../project-distributors-grid/project-distributors-grid.component';
 import { ProjectDetailsComponent } from './project-details.component';
+import { AddressResponse } from "@hcworkspace/shared/platform/projects/model";
 
 describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
@@ -40,5 +41,46 @@ describe('ProjectDetailsComponent', () => {
     component.onEditClicked();
 
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should patch value for startDateControl, completionDateControl and disable them on input property changes', () => {
+    const fixture = TestBed.createComponent(ProjectDetailsComponent);
+    const component = fixture.componentInstance;
+
+    const startDateControlSpy = spyOn(component.startDateControl, 'disable');
+    const completionDateControlSpy = spyOn(component.completionDateControl, 'disable');
+
+    component.ngOnChanges({
+      projectDetails: {
+        currentValue: {
+          startDate: '2023-12-11',
+          completionDate: '2023-12-30',
+        },
+        isFirstChange: () => true,
+        firstChange: true,
+        previousValue: null
+      }
+    });
+
+    expect(component.startDateControl.value).toBe('2023-12-11');
+    expect(component.completionDateControl.value).toBe('2023-12-30');
+
+    expect(startDateControlSpy).toHaveBeenCalled();
+    expect(completionDateControlSpy).toHaveBeenCalled();
+  });
+
+  it('should show Project Details Addresses', () => {
+    const fixture = TestBed.createComponent(ProjectDetailsComponent);
+    const component = fixture.componentInstance;
+    const mockAddress = {
+      country: 'country',
+    } as AddressResponse;
+    component.addressResponse = mockAddress;
+    expect(component.showProjectDetailsAddresses()).toBeTrue();
+  });
+
+  it('should set showMore to false', () => {
+    component.showMoreClick();
+    expect(component.showMore).toBeFalse();
   });
 });

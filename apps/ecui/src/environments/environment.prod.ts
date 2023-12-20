@@ -57,7 +57,6 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  measurementReportURI: 'https://services.trimbleplatform.com/measurementreports',
   get estimateDataURI() {
     return 'https://services.trimbleplatform.com/estimatedata/estimate';
   },
