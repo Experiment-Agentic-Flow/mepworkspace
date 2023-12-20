@@ -9,7 +9,6 @@ describe('DrawingCompareService', () => {
       drawingCompareManualURI: '',
       drawingCompareAutoURI: '',
     },
-    measurementReportURI: '',
   };
 
   beforeEach(() =>

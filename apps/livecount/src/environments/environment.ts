@@ -58,10 +58,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  get measurementReportURI() {
-    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
-    // return "https://localhost:50020";
-  },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
     return 'https://dev-services.trimbleplatform.ninja/conversion';

@@ -195,10 +195,13 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
+    AppEndpointModule,
     CommonModule,
     NgSelectModule,
     HttpClientModule,
@@ -278,6 +281,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     JobsGuard,
     translocoLoader,
     { provide: Window, useFactory: () => window },
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.envType,
+    },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig,
