@@ -299,7 +299,7 @@ export class TakeoffContainerComponent implements OnInit {
       this.bottomPanelSplitSize = 46;
     }
   }
-  
+
   private expandBottomPanel() {
     this.isBottomPanelOpen = true;
     if (this.splitArea && this.splitComponent) {
@@ -319,7 +319,6 @@ export class TakeoffContainerComponent implements OnInit {
         }
       });
   }
-
 
   toShow3DViewer($event: boolean) {
     this.show3DViewer = $event;
