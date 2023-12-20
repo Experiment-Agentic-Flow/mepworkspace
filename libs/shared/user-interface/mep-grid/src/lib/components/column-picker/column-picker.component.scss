@@ -5,30 +5,36 @@
   height: 100%;
   border-radius: 3px;
 }
-// .select-item {
-//   font-family: Helvetica Neue, Segoe UI, helvetica, verdana, sans-serif;
-//   padding: 5px;
-//   height: 40px;
-// }
 
 .theme-checkbox-label {
   font-size: 14px;
   font-family: Helvetica Neue, Segoe UI, helvetica, verdana, sans-serif;
-  &:hover {
-    background: $col_blue_palest;
-    cursor: pointer;
-  }
 }
 
-:host ::ng-deep .dx-item.dx-treeview-item.dx-state-hover {
+:host ::ng-deep .dx-item.dx-treeview-item .dx-state-hover {
   background: $col_blue_palest;
   cursor: pointer;
 }
 
 :host ::ng-deep .dx-treeview-toggle-item-visibility {
   margin-left: 5px;
+  margin-top: 4px;
 }
 
-:host ::ng-deep .dx-treeview-item{
+:host ::ng-deep .dx-treeview-node {
+  padding-left: 0px !important;
+}
+
+:host ::ng-deep .dx-treeview-node .dx-state-hover {
+  background: $col_blue_palest;
+  cursor: pointer;
+}
+
+:host ::ng-deep .dx-treeview-item {
   min-height: 40px;
+  padding: 9px 0px 0px 20px;
+}
+
+:host ::ng-deep .dx-treeview-node-is-leaf[aria-level="2"] .dx-treeview-item-content {
+  margin-left: 15px !important;
 }
