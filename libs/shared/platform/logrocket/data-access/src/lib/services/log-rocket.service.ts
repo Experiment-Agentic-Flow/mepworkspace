@@ -9,6 +9,7 @@ import { LogRocketDataAccessConfig } from '../config/log-rocket-data-access.conf
 })
 export class LogRocketService {
   public logRocketKey: string;
+  exclusions = ['aptrinsic', 'nr-data.net'];
 
   constructor(
     @Inject(LogRocketDataAccessConfig) private env: LogRocketDataAccessConfig,
@@ -30,11 +31,11 @@ export class LogRocketService {
 
           LogRocket.init(this.logRocketKey, {
             network: {
-              requestSanitizer: (request) => this.requestSanitizer(request)
+              requestSanitizer: (request) => this.requestSanitizer(request),
             },
             dom: {
               privateClassNameBlocklist: ['logRocket-hide'],
-            }
+            },
           });
 
           LogRocket.identify(userName, { name: userName, email: userEmail });
@@ -42,10 +43,11 @@ export class LogRocketService {
       });
   }
 
-  requestSanitizer(request){
+  requestSanitizer(request) {
     const myreq = <any>request;
 
-    if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
+    // check if the request url contains any of the excluded urls
+    if (this.exclusions.some((exclusion) => myreq.url.toLowerCase().includes(exclusion))) {
       // ignore the request response pair
       return null;
     }
