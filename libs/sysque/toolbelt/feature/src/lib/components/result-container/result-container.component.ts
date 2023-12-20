@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { selectLastCurateSearchQuery, selectHideGetMoreCurateSearchResult, selectTreeViewResultInformation } from '../../+state/tool-belt.selector';
