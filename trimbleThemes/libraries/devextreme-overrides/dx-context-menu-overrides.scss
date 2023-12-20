@@ -1,5 +1,5 @@
 ::ng-deep .dx-menu-base .dx-menu-item-content {
-  padding: 0px;
+  padding: 0;
 }
 
 ::ng-deep .dx-context-menu .dx-submenu {
@@ -13,7 +13,6 @@
   font-family: $primary-font;
   font-size: $font-size-small;
   font-weight: $font-weight-regular;
-  font: $sans-serif;
   font-style: normal;
   line-height: 18px;
 

@@ -1,5 +1,5 @@
 import cloneDeep from 'lodash/cloneDeep';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { Component, OnDestroy, OnInit } from '@angular/core';

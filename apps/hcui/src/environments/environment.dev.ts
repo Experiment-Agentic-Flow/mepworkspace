@@ -10,6 +10,7 @@ export const environment: IEnvironment = {
   applicationId: 'mep',
   production: false,
   type: 'dev',
+  envName: 'dev',
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_dev&response_type=code&redirect_uri=',
@@ -99,7 +100,6 @@ export const environment: IEnvironment = {
   listManagementURI: 'https://dev-services.trimbleplatform.ninja/contentlistmanager',
   luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
-  measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',

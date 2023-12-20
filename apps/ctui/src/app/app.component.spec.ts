@@ -6,7 +6,7 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platfor
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -15,6 +15,7 @@ import { EMPTY, of } from 'rxjs';
 
 import { AppComponent } from './app.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
   const navigationFacadeStub = {
@@ -68,8 +69,8 @@ describe('AppComponent', () => {
     TestBed.overrideComponent(AppComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
 
@@ -147,7 +148,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
 
-    expect(initializeGainsightSpy).toHaveBeenCalled();
+    expect(initializeGainsightSpy).toHaveBeenCalledWith(environment.aptrinsicKey);
   });
 
   it('it should set user settings after the translations are loaded', () => {
@@ -198,28 +199,28 @@ describe('AppComponent', () => {
   });
 
   it('it should set locale based on application settings region', () => {
-      const fixture = TestBed.createComponent(AppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
 
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'UK' });
+    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'UK' });
 
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
-      fixture.detectChanges();
+    const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+    const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+    fixture.detectChanges();
 
-      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-GB');
-    });
+    expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-GB');
+  });
 
-    it('it should set locale to en-US when unknows region is set in application settings', () => {
-      const fixture = TestBed.createComponent(AppComponent);
+  it('it should set locale to en-US when unknows region is set in application settings', () => {
+    const fixture = TestBed.createComponent(AppComponent);
 
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
+    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
 
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
-      fixture.detectChanges();
+    const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+    const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+    fixture.detectChanges();
 
-      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
-    });
+    expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
+  });
 });

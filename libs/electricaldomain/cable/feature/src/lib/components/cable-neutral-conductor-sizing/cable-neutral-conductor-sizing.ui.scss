@@ -1,0 +1,25 @@
+@import '../cable-details/cable-details.component.scss';
+
+.neutral-size-container {
+    display: flex;
+    padding-left: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    border-radius: 2px;
+}
+
+.neutral-size-dropdown-set-container {
+    display: flex;
+    padding: 0px 16px 16px 16px;
+    align-items: flex-end;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.neutral-size-dropdown {
+    display: flex;
+    width: 240px;
+    flex-direction: column;
+    align-items: flex-start;
+}
