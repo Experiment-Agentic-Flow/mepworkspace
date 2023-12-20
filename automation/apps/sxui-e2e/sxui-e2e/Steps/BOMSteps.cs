@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
+using Microsoft.VisualStudio.TestPlatform.CommunicationUtilities;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
@@ -29,6 +31,7 @@ namespace sxui_e2e.Steps
     private BOMCreation _bOMFieldsExcelModelTemplate;
     private BOMCreation _bOMFieldsSysqueFabrication;
     private BOMHelper _bOMHelper;
+    private BOMListPage _bOMListPage;
     private static List<BOMResults> _bOMResults;
     private BOMResults _bOMResults500Items;
     private BOMResults _bOMResultsAccubidClassic;
@@ -38,7 +41,9 @@ namespace sxui_e2e.Steps
     private BOMResults _bOMResultsExcelEstimateTemplate;
     private BOMResults _bOMResultsExcelModelTemplate;
     private BOMResults _bOMResultsSysqueFabrication;
+    private Messages _messages;
     private PricingHelper _pricingHelper;
+    private ProjectDetailPage _projectDetailPage;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
@@ -48,8 +53,9 @@ namespace sxui_e2e.Steps
     private int[] xyCoords = { 0, 0, 500, 0 };
     private ITestOutputHelper _output;
 
-    public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bOmDetailPage,
-                    ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper, ProjectsPage projectsPage, ITestOutputHelper output)
+    public BOMSteps(BOMHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
+      ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
+      WebDriverManager webDriverManager, WaitHelper waitHelper, ProjectsPage projectsPage, ITestOutputHelper output)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -65,6 +71,7 @@ namespace sxui_e2e.Steps
       _bOMFieldsExcelEstimateTemplate = _bOMCreationDataAll[6];
       _bOMFieldsExcelModelTemplate = _bOMCreationDataAll[7];
       _bOMFieldsSysqueFabrication = _bOMCreationDataAll[5];
+      _bOMListPage = bOMListPage;
       _bOMDetailPage = bOmDetailPage;
       _bOMResults500Items = _bOMResults[1];
       _bOMResultsAccubidClassic = _bOMResults[0];
@@ -74,11 +81,13 @@ namespace sxui_e2e.Steps
       _bOMResultsExcelEstimateTemplate = _bOMResults[4];
       _bOMResultsExcelModelTemplate = _bOMResults[4];
       _bOMResultsSysqueFabrication = _bOMResults[4];
+      _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
       _output = output;
       _projectsPage = projectsPage;
+      _projectDetailPage = projectDetailPage;
     }
 
     [Then(@"the Accubid Anywhere BOM is created")]
@@ -123,24 +132,24 @@ namespace sxui_e2e.Steps
       AssertBom(_bOMResults500Items);
     }
 
-    [When(@"the user deletes a BOM")]
-    public void WhenTheUserDeletesABOM()
+    [When(@"the user deletes a BOM from a project")]
+    public void WhenTheUserDeletesABOMFromAProject()
     {
       SetupBOM(_bOMFieldsAccubidClassic);
-      string bomd = _bOMHelper.DeleteBOMFromProject();
-      _output.WriteLine(" The BOM is deleted,  text on toast message= " + bomd);
+      string bomDelete = _bOMHelper.DeleteBOMFromProject();
     }
 
     [Then(@"the BOM is deleted")]
     public void ThenTheNewAccubidClassicBOMIsDeleted()
     {
-      bool test = _bOMHelper.ValidateProjectHasNoBom();
-      _output.WriteLine(" ~~~~~ BOM validation  -false is BOM is deleted, true is BOM not deleted: " + test);
-      Assert.False(test);
+      Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
+      string result = _bOMHelper.ValidateProjectHasNoBom();
+      Assert.Equal("0", result);
+      string textBomGridContainer = _projectDetailPage.ReturnTextBomGridContainerNoData();
+      Assert.Equal(_messages.NoDataMessage, textBomGridContainer);
       _projectsPage.ClickProjectsLink();
-      _projectHelper.DeleteProject("Delete a BOM");
+      _projectHelper.DeleteAllProjects();
     }
-
 
     [Then(@"the Sysque/Fabrication BOM is created")]
     public void ThenTheSysqueFabricationBomIsCreated()
