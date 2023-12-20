@@ -49,15 +49,13 @@ export abstract class GraphicalTakeoffToolbar implements OnDestroy {
       });
     });
 
-    this.activeCanvasService.drawingCompareMode$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((value) => {
-        this.drawingTools.forEach((tool) => {
-          if (tool.command === COMMAND.drawingCompare) {
-            tool.state = value;
-          }
-        });
+    this.activeCanvasService.drawingCompareMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
+      this.drawingTools.forEach((tool) => {
+        if (tool.command === COMMAND.drawingCompare) {
+          tool.state = value;
+        }
       });
+    });
 
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
       this.modeTools.forEach((tool) => {
@@ -76,17 +74,11 @@ export abstract class GraphicalTakeoffToolbar implements OnDestroy {
     });
 
     this.activeCanvasService.pointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      for (let i = 0; i < this.modeTools.length; i++) {
-        const tool = this.modeTools[i];
+      this.modeTools.forEach((tool) => {
         if (tool.command === COMMAND.togglePointText) {
-          this.modeTools[i] = { ...tool, state: value };
+          tool.state = value;
         }
-      }
-      // this.modeTools.forEach((tool) => {
-      //   if (tool.command === COMMAND.togglePointText) {
-      //     tool.state = value;
-      //   }
-      // });
+      });
     });
   }
 }
