@@ -198,10 +198,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
-    this.activeCanvasService.reviewOnDrawingInProgress$,
+    this.autocountFacade.inReviewOnDrawing$,
   ]).pipe(
-    map(([isDigitalDrawingLoaded, reviewOnDrawingInProgress]) => {
-      return !isDigitalDrawingLoaded || reviewOnDrawingInProgress;
+    map(([isDigitalDrawingLoaded, inReviewOnDrawing]) => {
+      return !isDigitalDrawingLoaded || inReviewOnDrawing;
     })
   );
 
@@ -615,11 +615,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeUntil(this.unsubscribe), skip(1))
       .subscribe(([isAutoCountSearchPatternVisible, isAutoCountReviewInGrid, inReviewOnDrawing]) => {
-        this.isAutoCountPanelOpen = !(
-          isAutoCountSearchPatternVisible ||
-          isAutoCountReviewInGrid ||
-          inReviewOnDrawing
-        );
+        this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountReviewInGrid || inReviewOnDrawing);
       });
 
     this.stateService.selectedSearchId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchId) => {
@@ -768,7 +764,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   handleAutoCountDrawingReviewInProgressChange() {
-    this.activeCanvasService.reviewOnDrawingInProgress$
+    this.autocountFacade.inReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((isReviewOnDrawingInProgress) => {
         this.isReviewOnDrawing = isReviewOnDrawingInProgress;
@@ -1659,26 +1655,28 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private annotationFilterChange() {
-    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-      return;
-    }
+    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
+      if (inReviewOnDrawing) {
+        return;
+      }
 
-    this.cancelMerge();
-    this.cancelSplit();
+      this.cancelMerge();
+      this.cancelSplit();
 
-    this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
-      this.annotationGroups,
-      this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
-    );
+      this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
+        this.annotationGroups,
+        this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
+      );
 
-    const objects = this.filteredAnnotationGroups
-      .map((group) => this.annotationSerializer.ungroup(group))
-      .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+      const objects = this.filteredAnnotationGroups
+        .map((group) => this.annotationSerializer.ungroup(group))
+        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
-    this.activeAnnotations = { objects };
-    this.drawingChanged = false;
-    this.annotationFiltersInUse = this.checkFiltersInUse();
-    this.setCanRotate();
+      this.activeAnnotations = { objects };
+      this.drawingChanged = false;
+      this.annotationFiltersInUse = this.checkFiltersInUse();
+      this.setCanRotate();
+    });
   }
 
   setCanRotate() {

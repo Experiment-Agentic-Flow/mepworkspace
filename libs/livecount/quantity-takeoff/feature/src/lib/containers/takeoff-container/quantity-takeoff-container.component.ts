@@ -16,6 +16,7 @@ import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -48,7 +49,7 @@ export class TakeoffContainerComponent implements OnInit {
   showIframeHider: boolean;
 
   constructor(
-    private activeCanvasService: ActiveCanvasService,
+    private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -308,7 +309,7 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   private closeAndOpenBottomPanelDuringReviewOnDrawing() {
-    this.activeCanvasService.reviewOnDrawingInProgress$
+    this.autocountFacade.inReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isReviewOnDrawingInProgress) => {
         if (isReviewOnDrawingInProgress) {
