@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableEuroClassification, ReducedNeutral } from './cable.models';
+import { CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
 
 @Injectable()
 export class CableFacade {
@@ -47,6 +47,8 @@ export class CableFacade {
   cableEuroClass$ = this.store.pipe(select(CableSelectors.cableEuroClass));
   neutralSizeSetting$ = this.store.pipe(select(CableSelectors.neutralSizeSetting));
 
+  installMethod$ = this.store.pipe(select(CableSelectors.instMethod));
+
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     console.log("Facade dispatching setCableTypeId with value:", typeId);
@@ -71,6 +73,10 @@ export class CableFacade {
 
   reducedNeutralSizeUpdated(reducedNeutralSizeId:number) : void {
     this.store.dispatch(CableActions.setReducedNeutralSizeId({reducedNeutralSizeId}));
+  }
+
+  instMethodUpdated(installationMethod: InstallationMethod) : void {
+    this.store.dispatch(CableActions.setInstallationMethod({installationMethod}));
   }
  
 

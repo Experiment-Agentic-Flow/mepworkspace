@@ -1,7 +1,6 @@
-<div class="neutral-size-container"
-    *ngIf="{setting: neutralSizeConductor$ | async, opts: neutralSizeConductorOpts$ | async} as nsc">
+<div *ngIf="{setting: neutralSizeConductor$ | async, opts: neutralSizeConductorOpts$ | async} as nsc">
 
-    <div *ngIf="nsc.opts.showReducedNeutralSizeSettings">
+    <div class="neutral-size-container" *ngIf="nsc.opts.showReducedNeutralSizeSettings">
         <div class="details-section-header-container">
             <div class="details-section-header-label-icon-sub-container">
                 <div class="details-section-header-label-icon-container">
