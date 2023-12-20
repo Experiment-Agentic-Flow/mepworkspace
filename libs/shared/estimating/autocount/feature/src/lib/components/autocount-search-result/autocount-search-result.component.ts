@@ -74,7 +74,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   onReviewOnDrawing() {
-    this.autoDrawComponent.onReviewOnDrawing();
+    this.autocountFacade.reviewOnDrawing();
   }
 
   onClose() {
