@@ -41,8 +41,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     {
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      decimal actualQuantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(Quantity.width.ToString(), 0);
-      Assert.Equal(decimal.Parse("1"), actualQuantityGridCellValue);
+      string actualQuantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(Quantity.width.ToString(), 0);
+      Assert.Equal("1", actualQuantityGridCellValue);
     }
 
     [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]

@@ -1,7 +1,7 @@
 import cloneDeep from 'lodash/cloneDeep';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, Input, HostListener } from '@angular/core';
 import { Observable } from 'rxjs';

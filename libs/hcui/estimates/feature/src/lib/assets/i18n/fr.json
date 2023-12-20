@@ -86,7 +86,8 @@
       "electrical": "Électricité",
       "hvac": "CVC",
       "search": "Rechercher",
-      "lastUpdatedDate": "Last Updated"
+      "lastUpdatedDate": "Last Updated",
+      "projectName": "[Project]"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",

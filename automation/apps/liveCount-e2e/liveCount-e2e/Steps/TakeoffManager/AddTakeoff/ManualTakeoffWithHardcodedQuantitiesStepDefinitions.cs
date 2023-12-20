@@ -39,15 +39,10 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _windowBasedTakeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithHardcodedQuantities/TakeoffItemData.json"));
     }
 
-    [Given(@"created a new job, uploaded the drawing, and set the scale")]
-    public void GivenCreatedANewJobUsingUploadedTheDrawingAndSetTheScale()
+    [Given(@"created a new job, uploaded the drawing, set the scale, and navigated to the Quantity Takeoff page")]
+    public void GivenCreatedANewJobUsingUploadedTheDrawingSetTheScaleAndNavigatedToTheQuantityTakeoffPage()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-    }
-
-    [Given(@"navigated to the Quantity Takeoff page")]
-    public void GivenNavigatedToTheQuantityTakeoffPage()
-    {
       _takeoffManagerHelper.ClickQuantityTakeoffLink();
     }
 
@@ -81,7 +76,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
         List<Quantity> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeToQuantities[_windowBasedTakeoffItemDataJson.ItemType];
         foreach (var quantity in quantitiesForTheGivenItemType)
         {
-          decimal quantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity.ToString(), 0);
+          string valueReturnedFromQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity.ToString(), 0);
+          decimal quantityGridCellValue = Math.Round(decimal.Parse(valueReturnedFromQtyCell), 2);
           takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
         }
 

@@ -32,6 +32,7 @@ export class EstimatesStateService extends StateService {
   allUserProjects$ = this.projectsFacade.allUserProjects$;
   userId$: Observable<string>;
   trimbleConnectLicenseId$: Observable<string>;
+  isProjectsLoaded$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -51,11 +52,15 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.applicationSettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.isProjectsLoaded$ = this.projectsFacade.isLoaded$;
+
   }
 
   setProjectId(projectId: string) {
     this.projectsFacade.selectProject(projectId);
   }
 
-  resetUsedWorkBreakdowns() {}
+  loadCustomerProjects(){
+    this.projectsFacade.loadCustomerProjects();
+  }
 }

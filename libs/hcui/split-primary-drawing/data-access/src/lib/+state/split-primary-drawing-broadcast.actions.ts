@@ -31,3 +31,7 @@ export const broadcastUpdateScale = createAction(
   (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
 );
 
+export const broadcastSetTakeoffTool = createAction(
+  '[Split Primary Drawing Broadcast] Set Takeoff Tool',
+  (payload: { takeoffTool: CanvasCommand; estimateLineItemId: string }) => ({ payload })
+);
