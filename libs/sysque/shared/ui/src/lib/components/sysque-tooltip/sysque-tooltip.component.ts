@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, SecurityContext } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
@@ -23,7 +23,9 @@ export class SysqueTooltipComponent {
         const hasEmptyValue = tooltipItem.value === null || tooltipItem.value === '';
         const hasEmptyOrUndefined = hasEmptyValue || tooltipItem.value === undefined;
         if (hasEmptyOrUndefined) {
-            return this.sanitizer.bypassSecurityTrustHtml('');
+            const emptyString = ''; 
+            const sanitizedEmptyString = this.sanitizer.sanitize(SecurityContext.HTML, emptyString);
+            return this.sanitizer.bypassSecurityTrustHtml(sanitizedEmptyString);
         }
 
         const isSizesHeader = tooltipItem.header === 'Sizes';
@@ -42,13 +44,21 @@ export class SysqueTooltipComponent {
                     newSize += '<span>' + element + '</span>,' + '\t';
             });
             newSize = newSize.slice(0, -2);
-            return this.sanitizer.bypassSecurityTrustHtml(newSize);
+            const sanitizedSize = this.sanitizer.sanitize(SecurityContext.HTML, newSize);
+            return this.sanitizer.bypassSecurityTrustHtml(sanitizedSize);
         }
         else if (this.hasColor(tooltipItem)) {
             var content = '<div style="background-color:' + tooltipItem.value + '; height: 15px; width: 15px;"></div>';
-            return this.sanitizer.bypassSecurityTrustHtml(content);
+            const sanitizedContent = this.sanitizer.sanitize(SecurityContext.HTML, content);
+            return this.sanitizer.bypassSecurityTrustHtml(sanitizedContent);
         }
-        else return this.sanitizer.bypassSecurityTrustHtml('<span>' + tooltipItem.value + '</span>');
+        else {
+            var content = '<span>' + tooltipItem.value + '</span>';
+            const sanitizedContent = this.sanitizer.sanitize(SecurityContext.HTML, content);
+            return this.sanitizer.bypassSecurityTrustHtml(sanitizedContent);
+
+        }
+
     }
 
     getValue(tooltipItem: TooltipItem) {
