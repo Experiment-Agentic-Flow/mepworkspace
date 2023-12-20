@@ -16,6 +16,7 @@ import {
   InitializeRootPathSuccess,
   GetTreeViewRootDirectorySucces,
   UpdateTreeViewNodeOnExpansionChangedSuccess,
+  GetResultInformationFromTreeViewFolderSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -25,6 +26,7 @@ import { TabDescription } from '../../../../data-access/src/lib/domain/tab-descr
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
+import { ResultInformation } from '../models/result-information';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -243,9 +245,48 @@ describe('ToolBelt Reducer', () => {
     });
 
     it('should update state with expanded node on UpdateTreeViewNodeOnExpansionChangedSuccess action', () => {
-      const expandedNode = { id: '1', name: 'node', children: [], text: '', isFolder: false } as FittingTreeView;
+      const expandedNode ={
+        id: '1',
+        text: 'label1',
+        expanded: false,
+        isFolder: true,
+        scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        items: [
+          {
+            id: '1_1',
+            text: 'label1_1',
+            expanded: false,
+            isFolder: false,
+            scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
+            fittingEntryID: 1,
+            manufacturerName: 'manufacturer1',
+            items: [],
+          },
+        ],
+      } as FittingTreeView;;
       const action = UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: expandedNode });
       const state = toolbeltReducer(initialState, action);
       expect(state.updatedTreeViewItem).toBe(expandedNode);
+    });
+
+    it('should update state with result information on GetResultInformationFromTreeViewFolderSuccess action', () => {
+      const resultInformation = [{ 
+        ManufacturerResult: 'manufacturer1',
+        NameResult: 'name1',
+        Path: 'path1',
+        Discipline: 1,
+        FittingId: 1,
+        FittingIdNumber: '123',
+        sizes: []
+        }] as ResultInformation[];
+      const action = GetResultInformationFromTreeViewFolderSuccess({ resultInformation: resultInformation });
+      const state = toolbeltReducer(initialState, action);
+      expect(state.treeViewResultInformation).toEqual(resultInformation);
     });
 });

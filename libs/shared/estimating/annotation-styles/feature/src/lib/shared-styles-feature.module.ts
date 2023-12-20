@@ -24,6 +24,7 @@ import {
   DxTextBoxModule,
   DxTooltipModule,
 } from 'devextreme-angular';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { AddCompanyStylesComponent } from './components/add-company-styles/add-company-styles.component';
@@ -49,6 +50,7 @@ import { featureScopeFactory } from './transloco.scope';
     NgSelectModule,
     ReactiveFormsModule,
     SharedLegacyUiModule,
+    SharedStylesDataAccessModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,

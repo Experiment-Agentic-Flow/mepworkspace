@@ -10,3 +10,4 @@ export * from './lib/models/check-box-config';
 
 export * from './lib/components/sysque-alert/sysque-alert.component';
 export * from './lib/components/sysque-tab/sysque-tab.component';
+export * from './lib/components/sysque-select-color/sysque-select-color.component';
