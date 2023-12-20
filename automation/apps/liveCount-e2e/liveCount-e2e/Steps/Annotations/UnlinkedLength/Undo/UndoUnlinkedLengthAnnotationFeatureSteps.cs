@@ -138,9 +138,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
         xy85CanvasCoordinates.yCoord,
       };
 
-      _assertHelper.ValidateReturnTextTotalCountAnnotationFlyoutBeforeUndo();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForFlyoutText("Total Count: 5 of 5");
       _canvasKeyboardShortcutsHelper.UndoDefaultKeyboardShortcut();
-      _assertHelper.ValidateReturnTextTotalCountAnnotationFlyoutAfterUndo();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForFlyoutText("Total Count: 4 of 4");
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("medium");
