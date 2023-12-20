@@ -7,3 +7,4 @@ export * from './lib/options/add-list-item-options';
 export * from './lib/resolved-list-item.model';
 export * from './lib/content-list-item-resolver';
 export * from './lib/content-list-items-response.model';
+export * from './lib/content-list-tree-state.model';

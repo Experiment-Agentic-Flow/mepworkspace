@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -34,7 +34,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly store: Store<AppState>,
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
-    private logRocketService: LogRocketService,
+    private logRocketService: LogRocketService
   ) {}
 
   ngOnInit(): void {
@@ -101,7 +101,7 @@ export class AppComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        this.aptrinsicService.initializeGainsight();
+        this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
       });
 
     this.logRocketService.initLogRocket();
