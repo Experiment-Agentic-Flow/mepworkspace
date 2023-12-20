@@ -29,6 +29,7 @@ export const fetchedParallelCablesSettingsOptions = createSelector(getCableState
 
 export const cableTypeId = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableType?.id);
 export const cableEuroClass = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.euroClassification);
+export const neutralSizeSetting = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableNeutralSetting);
 export const groupedCablesSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings);
 export const groupedCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings);
 
