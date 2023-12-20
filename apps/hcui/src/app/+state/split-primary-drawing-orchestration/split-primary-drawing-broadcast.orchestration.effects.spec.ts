@@ -230,4 +230,36 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(broadcastService.publish).not.toHaveBeenCalled();
     });
   });
+
+  describe('broadcastUpdateScale$', () => {
+    it('should call GraphicalTakeoffActions.updateScale when have featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
+      });
+
+      const expected = hot('a', {
+        a: GraphicalTakeoffActions.updateScale({ drawingId: 'test', scaleMultiplierRatio: 1.4 }),
+      });
+      expect(effects.broadcastUpdateScale$).toBeObservable(expected);
+    });
+
+    it('should NOT call GraphicalTakeoffActions.updateScale when do NOT have featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
+      });
+      let updateScaleResult = {};
+
+      effects.broadcastUpdateScale$.subscribe(data => {
+        updateScaleResult = data;
+      });
+
+      getTestScheduler().flush();
+
+      expect(updateScaleResult).toEqual({});
+    });
+  });
 });
