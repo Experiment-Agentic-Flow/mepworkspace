@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AnnotationsConfig } from '../config/annotations.config';
 import { MeasurementReportService } from './measurement-report.service';
 import { MeasurementReportRequest } from '@hcworkspace/shared/estimating/annotations/model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { MEASUREMENT_REPORT_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 
 describe('MeasurementReportService', () => {
   const config: AnnotationsConfig = <any>{
@@ -11,13 +11,12 @@ describe('MeasurementReportService', () => {
       drawingCompareManualURI: '',
       drawingCompareAutoURI: '',
     },
-    measurementReportURI: '',
   };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [MeasurementReportService, { provide: AnnotationsConfig, useFactory: () => config }],
+      providers: [MeasurementReportService, { provide: MEASUREMENT_REPORT_BASE_URI, useFactory: () => 'http://measurement.report.service/measurementreport' }],
     })
   );
 
@@ -28,9 +27,7 @@ describe('MeasurementReportService', () => {
 
   describe('getMeasurementReportData', () => {
     it('should call the measurement report service to get the measurement report', () => {
-      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://measurement.report.service/measurementreport';
-      config.measurementReportURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: MeasurementReportService = TestBed.inject(MeasurementReportService);
