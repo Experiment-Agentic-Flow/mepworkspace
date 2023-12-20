@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_OBJECT_GROUP_TYPE, FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { filter } from 'rxjs/operators';
 import { AttachPoint } from '../models/attach-point';
 import DataSerializer from './data-serializer';
 import { ObjectFactory } from './object-factory';
@@ -28,17 +29,46 @@ export class AnnotationMergeProcessor {
     private utilities: Utilities
   ) {}
 
-  startMerge(startObj) {
-    this.subscription = this.pendingSelectionManager.annotationsSelected$.subscribe((selections) => {
-      const { firstItemSelected, secondItemSelected } = selections;
-      if (secondItemSelected.takeoffId && !firstItemSelected.takeoffId) {
-        this.mergeGroupsFromObjects(secondItemSelected, firstItemSelected);
-      } else {
-        this.mergeGroupsFromObjects(firstItemSelected, secondItemSelected);
-      }
-    });
+  startMerge(startObj: FabricObject) {
+    this.subscription = this.pendingSelectionManager.annotationsSelected$
+      .pipe(filter((selections) => Boolean(selections.firstItemSelected && selections.secondItemSelected)))
+      .subscribe((selections) => {
+        const { firstItemSelected, secondItemSelected } = selections;
+        if (secondItemSelected.takeoffId && !firstItemSelected.takeoffId) {
+          this.mergeGroupsFromObjects(secondItemSelected, firstItemSelected);
+        } else {
+          this.mergeGroupsFromObjects(firstItemSelected, secondItemSelected);
+        }
+      });
 
-    this.pendingSelectionManager.startSelection(startObj);
+    this.pendingSelectionManager.startSelection({
+      firstItemSelected: startObj,
+      verifySelectionCallback: this.verifySelection.bind(this),
+    });
+  }
+
+  verifySelection(firstItemSelected: FabricObject, secondSelections: FabricObject[]): boolean {
+    if (!secondSelections) {
+      return false;
+    }
+
+    if (secondSelections.length < 1) {
+      return false;
+    }
+
+    const groupId = 'groupId' in secondSelections[0] && secondSelections[0].groupId;
+
+    if (!groupId) {
+      return false;
+    }
+
+    const isSameGroup = secondSelections.every((selection) => 'groupId' in selection && selection.groupId === groupId);
+
+    if (!isSameGroup) {
+      this.toastService.warning(this.translocoService.translate('canvas.selection.onlyPointsFromSameGroup'));
+    }
+
+    return isSameGroup;
   }
 
   endMerge() {
