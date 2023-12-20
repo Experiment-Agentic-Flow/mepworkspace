@@ -107,7 +107,7 @@ namespace MEP.automation.quantityTakeoff.Helper
 
     public bool IsQuantityFieldEnabled(Quantity quantityFieldName)
     {
-      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "']");
+      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "'] div div input");
       return _actionsHelper.IsElementEnabled(quantityField, 5000);
     }
 
