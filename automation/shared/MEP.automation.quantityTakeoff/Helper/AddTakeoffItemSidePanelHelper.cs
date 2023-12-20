@@ -42,6 +42,7 @@ namespace MEP.automation.quantityTakeoff.Helper
 
     #region
 
+    // Clears the quantity field by clicking the corresponding Clear button
     public void ClearQuantityField(Quantity quantityFieldName)
     {
       var clearButton = By.CssSelector("span[id^='" + quantityFieldName + "'][id$='ClearBtn']");
@@ -102,6 +103,12 @@ namespace MEP.automation.quantityTakeoff.Helper
     {
       var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "'] div div input");
       return _actionsHelper.ReturnText(quantityField);
+    }
+
+    public bool IsQuantityFieldEnabled(Quantity quantityFieldName)
+    {
+      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "']");
+      return _actionsHelper.IsElementEnabled(quantityField, 5000);
     }
 
     // Links the quantity field in the side panel to the annotation on the drawing
