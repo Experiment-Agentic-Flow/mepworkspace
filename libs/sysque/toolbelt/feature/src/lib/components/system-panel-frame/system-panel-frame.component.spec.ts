@@ -7,6 +7,8 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { NgZone } from '@angular/core';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -19,13 +21,13 @@ describe('SystemPanelFrameComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [ SystemPanelFrameComponent ],
+      declarations: [SystemPanelFrameComponent],
       providers: [
         provideMockStore(),
-        { provide: LocalStorageService, useValue: localStorageService}
+        { provide: LocalStorageService, useValue: localStorageService }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -94,5 +96,85 @@ describe('SystemPanelFrameComponent', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Remove System');
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: width, height: height }));
+  });
+
+  describe('getTooltipItemInfo', () => {
+    it('should return an array of TooltipItem objects', () => {
+      // Arrange
+      const fittingItem: Item = {
+        description: 'Test Description',
+        angle: '45',
+        connectors: '2',
+        displayPosition: 'Test Position',
+        manufacturer: 'Test Manufacturer',
+        sizeRange: 'Test Size Range',
+        serviceColor: 'Test Service Color',
+        shape: 'Test Shape',
+        serviceType: 'Test Service Type',
+        leadLength: '5',
+        bendRadius: '2',
+        id: '123',
+        isDefault: false,
+        image: '',
+        isEnabled: false,
+        tooltipItems: [],
+        lengthTooltip: '10',
+        name: 'Test Name',
+        fittingType: 'Elbow',
+        category: 'Test Category',
+        unit: '',
+        spacing: '',
+        distFromFittings: '',
+        distFromCouplings: '',
+        distFromBeam: '',
+        diameter: '',
+        depth: '',
+        width: '',
+        errorRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '',
+        noOverride: false
+      };
+      const expectedTooltipItems: TooltipItem[] = [
+        { header: 'FittingType', value: 'Elbow' },
+        { header: 'Angle', value: '45' },
+        { header: 'Connectors', value: '2' },
+        { header: 'Position', value: 'Test Position' },
+        { header: 'Manufacturer', value: 'Test Manufacturer' },
+        { header: 'Sizes', value: 'Test Size Range' },
+        { header: 'Shape', value: 'Test Shape' },
+        { header: 'Length', value: '10' },
+        { header: 'Service Type', value: 'Test Service Type' },
+        { header: 'Service Color', value: 'Test Service Color' },
+        { header: 'Lead Length', value: '5' },
+        { header: 'Bend Radius', value: '2' }
+      ];
+
+      // Act
+      const result = component.getTooltipItemInfo(fittingItem);
+
+      // Assert
+      expect(result).toEqual(expectedTooltipItems);
+    });
+  });
+
+  describe('menuItems', () => {
+    it('should have the correct labels', () => {
+      expect(component.menuItems[0].label).toBe('Create System');
+      expect(component.menuItems[1].label).toBe('Rename System');
+      expect(component.menuItems[2].label).toBe('Remove System');
+    });
+
+    it('should have the correct initial disabled values', () => {
+      expect(component.menuItems[0].disabled).toBe(false);
+      expect(component.menuItems[1].disabled).toBe(true);
+      expect(component.menuItems[2].disabled).toBe(true);
+    });
+
+    it('should update the disabled value when system is empty', () => {
+      component.system = '';
+      expect(component.menuItems[1].disabled).toBe(true);
+      expect(component.menuItems[2].disabled).toBe(true);
+    });
   });
 });

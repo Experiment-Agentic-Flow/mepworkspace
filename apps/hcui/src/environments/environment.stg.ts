@@ -10,6 +10,7 @@ export const environment: IEnvironment = {
   applicationId: 'mep',
   production: true,
   type: 'stg',
+  envName: 'stg',
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
@@ -59,13 +60,14 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
-  contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
+  contentPricingSignalrURI: 'https://stg-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
   copyJobSagaHubConfig: {
       hubName: 'DuplicateHub',
       url: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub'
   },
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
+  distributorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   distributorPricingURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
@@ -99,7 +101,6 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://stg-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://stg-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://stg-services.trimbleplatform.ninja/mcaaweblems',
-  measurementReportURI: 'https://stg-services.trimbleplatform.ninja/measurementreports',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

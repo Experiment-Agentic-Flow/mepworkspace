@@ -38,4 +38,5 @@ export interface DocumentResult {
   valveClass: string;
   valveClassID: number;
   _id: string;
+  sizes:any;
 }

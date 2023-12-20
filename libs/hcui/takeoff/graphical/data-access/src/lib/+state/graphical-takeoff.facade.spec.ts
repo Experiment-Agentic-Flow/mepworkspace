@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -120,5 +121,57 @@ describe('ItemManagerFacade', () => {
     subject.initializeStateForCreateLineItemsAnnotation();
 
     expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
+  });
+
+  describe('showDrawingSnackbarInPrimaryDrawingWindow', () => {
+    it('should dispatch an action that show drawing snackbar in primary drawing window', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      const takeoffTool = {
+        id: 'manualCountTakeoff',
+        executeImmediately: true,
+        name: 'manualCountTakeoff',
+        tool: {
+          isAddition: false,
+          groupId: '',
+          takeoffId: null,
+        },
+        svgIcon: '',
+        enabled: true,
+        active: false,
+      } as CanvasCommand;
+
+      subject.showDrawingSnackbarInPrimaryDrawingWindow('id1', 'description', takeoffTool);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({
+          selectedLineItemId: 'id1',
+          itemDescription: 'description',
+          takeoffTool: takeoffTool,
+        })
+      );
+    });
+  });
+
+  describe('setTakeoffToolInSplitWindow', () => {
+    it('should dispatch an action to start drawing takeoff in split window', () => {
+      const takeoffTool = <CanvasCommand>{ id: 'test-id' };
+      const estimateLineItemId = 'test-id';
+
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      subject.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.setTakeoffToolInSplitWindow({
+          takeoffTool: takeoffTool,
+          estimateLineItemId: estimateLineItemId,
+        })
+      );
+    });
   });
 });

@@ -94,7 +94,7 @@ import {
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
@@ -140,7 +140,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { jobsConfig } from './module-configs/jobs.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
@@ -196,10 +195,13 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
+    AppEndpointModule,
     CommonModule,
     NgSelectModule,
     HttpClientModule,
@@ -224,7 +226,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     LivecountJobsDataAccessModule.forRoot(jobsConfig),
     HotkeyModule.forRoot(),
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
@@ -280,6 +282,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     translocoLoader,
     { provide: Window, useFactory: () => window },
     {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.envType,
+    },
+    {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
@@ -324,7 +330,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     { provide: EstimatesConfig, useValue: estimatesConfig },
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: ProfilesConfig, useValue: profilesConfig },
-    { provide: GainsightConfigService, useValue: gainsightConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,

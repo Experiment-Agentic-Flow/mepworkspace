@@ -102,6 +102,7 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
     this.options.baseVertexStroke = lastPoint.baseVertexStroke;
     this.options.circleStyle = lastPoint.circleStyle;
     this.options.customDescription = lastPoint.customDescription;
+    this.options.sourceName = lastPoint.sourceName;
     this.options.description = lastPoint.description;
     this.options.fill = lastPoint.fill;
     this.options.layerId = lastPoint.layerId;

@@ -12,6 +12,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.CancelTakeoff
   public class CancelTakeoffStepDefinitions
   {
     private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
+
     public CancelTakeoffStepDefinitions(AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage)
     {
       _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;

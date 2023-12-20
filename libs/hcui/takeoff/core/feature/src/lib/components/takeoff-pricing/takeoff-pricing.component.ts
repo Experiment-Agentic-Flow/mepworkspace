@@ -1,8 +1,8 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -32,6 +32,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   @Input() currency: string;
   @Input() priceColumnCaption: string = null;
   @Input() showPriceQuantity = true;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   unsubscribe$ = new Subject<void>();
 
   private priceArrayStore: ArrayStore;
@@ -108,6 +109,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
           ...pricing,
         },
       ];
+      this.mepGrid?.dxGrid?.instance.refresh();
     });
   }
 
