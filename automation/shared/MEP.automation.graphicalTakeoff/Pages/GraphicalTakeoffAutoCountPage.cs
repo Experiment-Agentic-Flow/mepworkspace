@@ -4,6 +4,7 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
+using System.Xml.Serialization;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -23,6 +24,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
     private By _byClickCloseAutoCountSidePanelButton = By.CssSelector("[class=\"ticons ticons-content_close\"]");
+    private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.Id("createSearchConfidence");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
     private By _byCreateSearchNameAutoCount = By.Id("createSearchNameInput");
@@ -35,13 +37,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
     private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
+    private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
+    private By _byPrimarySearchResultRowHovered = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-accordion-item-title\"]");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
+    private By _bySecondarySearchFirstResult = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
+    private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
 
     #endregion By Locators
 
     #region Methods
+
+    public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
     public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton, index: 2);
 
@@ -77,6 +85,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickRotationOptionDropdown() => ActionsHelper.Click(_byRotationOptions);
 
+    public void ClickSecondarySearchIcon() => ActionsHelper.Click(_bySecondarySearchIcon);
+
+    public void ClickToExpandPrimarySearchResultPanel() => ActionsHelper.Click(_byPrimarySearchResultRowHovered);
+
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
     {
       string directionToMoveSlider = "right";
@@ -105,6 +117,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       MoveSlider(_byIntervalSlider, By.CssSelector("[aria-valuenow='" + intervalSliderValue + "']"));
     }
+
+    public void MoveToPrimarySearchResultPanel() => ActionsHelper.MoveToElement(_byPrimarySearchResultRow);
 
     public int ReturnCountOfDeselectedSearchResults() => ActionsHelper.ReturnCount(_byDeselectedResultCheckbox);
 
@@ -135,6 +149,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
 
     public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+
+    public void WaitForVisibilityOfFirstReturnedSecondarySearchResult() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResult, 300000);
 
     private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")
     {
