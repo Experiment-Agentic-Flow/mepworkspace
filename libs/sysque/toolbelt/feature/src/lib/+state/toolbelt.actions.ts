@@ -53,10 +53,10 @@ export const setManageModeAction = createAction(
   props<{ mode: boolean }>()
 );
 
-export const showAddFittingResultPanelAction = createAction(
-  ToolbeltActionsNames.showAddFittingResultPanelAction(),
-  props<{ mode: boolean }>()
-);
+// export const showAddFittingResultPanelAction = createAction(
+//   ToolbeltActionsNames.showAddFittingResultPanelAction(),
+//   props<{ mode: boolean }>()
+// );
 
 export const sendPopupRoutingAction = createAction(
   ToolbeltActionsNames.sendPopupRoutingAction(),
@@ -81,29 +81,29 @@ export const getCategoryListAction = createAction(
   ToolbeltActionsNames.getCategoryListAction(),
   props<{ systemName: string }>()
 );
-export const searchForCurateSearchAction = createAction(
-  ToolbeltActionsNames.searchForCurateSearchAction(),
-  props<{ query: CurateSearchVm, resetIndex: boolean }>()
-);
+// export const searchForCurateSearchAction = createAction(
+//   ToolbeltActionsNames.searchForCurateSearchAction(),
+//   props<{ query: CurateSearchVm, resetIndex: boolean }>()
+// );
 
 export const getCategoryListActionSuccess = createAction(
   ToolbeltActionsNames.getCategoryListActionSuccess(),
   props<{ categoryList: TabDescription[] }>()
 );
 
-export const searchForCurateSearchActionSuccess = createAction(
-  ToolbeltActionsNames.searchForCurateSearchActionSuccess(),
-  props<{ response: ResultInformation[], lastCurateSearchQuery: CurateSearchVm, resetIndex: boolean }>()
-);
+// export const searchForCurateSearchActionSuccess = createAction(
+//   ToolbeltActionsNames.searchForCurateSearchActionSuccess(),
+//   props<{ response: ResultInformation[], lastCurateSearchQuery: CurateSearchVm, resetIndex: boolean }>()
+// );
 
-export const getCurateSearchOptionsAction = createAction(
-  ToolbeltActionsNames.getCurateSearchOptionsAction()
-);
+// export const getCurateSearchOptionsAction = createAction(
+//   ToolbeltActionsNames.getCurateSearchOptionsAction()
+// );
 
-export const getCurateSearchOptionsActionSuccess = createAction(
-  ToolbeltActionsNames.getCurateSearchOptionsActionSuccess(),
-  props<{ response: any }>()
-);
+// export const getCurateSearchOptionsActionSuccess = createAction(
+//   ToolbeltActionsNames.getCurateSearchOptionsActionSuccess(),
+//   props<{ response: any }>()
+// );
 
 export const getFittingsListAction = createAction(
   ToolbeltActionsNames.getFittingsListAction(),
@@ -135,23 +135,23 @@ export const GetTreeViewRootDirectory = createAction(ToolbeltActionsNames.getTre
 export const GetTreeViewRootDirectorySucces = createAction(ToolbeltActionsNames.getTreeViewRootDirectorySuccess(),
   props<{ response: any }>());
 
-  export const UpdateTreeViewNodeOnExpansionChanged = createAction(
-    ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChanged(),
-    props<{ treeViewItem: FittingTreeView }>()
-  );
-  
-  export const UpdateTreeViewNodeOnExpansionChangedSuccess = createAction(
-    ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChangedSuccess(),
-    props<{ updatedTreeViewItem: FittingTreeView }>()
-  );
+  // export const UpdateTreeViewNodeOnExpansionChanged = createAction(
+  //   ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChanged(),
+  //   props<{ treeViewItem: FittingTreeView }>()
+  // );
 
-  export const GetResultInformationFromTreeViewFolder = createAction(
-    ToolbeltActionsNames.getResultInformationFromTreeViewFolderItems(),
-    props<{ treeViewItems: FittingTreeView[] }>()
-  );
+  // export const UpdateTreeViewNodeOnExpansionChangedSuccess = createAction(
+  //   ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChangedSuccess(),
+  //   props<{ updatedTreeViewItem: FittingTreeView }>()
+  // );
 
-  export const GetResultInformationFromTreeViewFolderSuccess = createAction(
-    ToolbeltActionsNames.getResultInformationFromTreeViewFolderItemsSuccess(),
-    props<{ resultInformation: ResultInformation[] }>()
-  );
+  // export const GetResultInformationFromTreeViewFolder = createAction(
+  //   ToolbeltActionsNames.getResultInformationFromTreeViewFolderItems(),
+  //   props<{ treeViewItems: FittingTreeView[] }>()
+  // );
+
+  // export const GetResultInformationFromTreeViewFolderSuccess = createAction(
+  //   ToolbeltActionsNames.getResultInformationFromTreeViewFolderItemsSuccess(),
+  //   props<{ resultInformation: ResultInformation[] }>()
+  // );
 

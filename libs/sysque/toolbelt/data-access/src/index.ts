@@ -6,3 +6,6 @@ export * from './lib/domain/hanger-specification';
 export * from './lib/domain/data/tool-items.data';
 export * from './lib/domain/document-result';
 export * from './lib/domain/curate-search-result';
+export * from './lib/domain/facades-models/curate-search-facade-interface';
+export * from './lib/domain/facades-models/fitting-tree-view-facade-interface';
+export * from './lib/domain/facades-models/add-fitting-tab-facade-interface';

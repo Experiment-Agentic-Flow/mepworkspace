@@ -12,12 +12,12 @@ import {
   InitializeToolbeltAccordionGroups,
   ShowSysquePopupAction,
   setAddFittingModeAction,
-  showAddFittingResultPanelAction,
+
 } from '../+state/toolbelt.actions';
 import {
   selectAddFittingMode,
   selectRootPath,
-  selectShowAddFittingResultPanel,
+ 
   selectSysquePopup,
   selectSystemInfo,
   selectToolBeltItems,
@@ -25,6 +25,8 @@ import {
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { showAddFittingResultPanelAction } from '../+state/curate-search/curate-search-actions';
+import { selectShowAddFittingResultPanel } from '../+state/curate-search/curate-search-selector';
 
 
 @Component({

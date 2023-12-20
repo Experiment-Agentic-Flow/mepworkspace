@@ -12,10 +12,6 @@ import {
   UpdateSystemInfoSuccess,
   getCategoryListAction,
   getCategoryListActionSuccess,
-  getCurateSearchOptionsAction,
-  getCurateSearchOptionsActionSuccess,
-  searchForCurateSearchAction,
-  searchForCurateSearchActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
   sendClosePopupAction,
@@ -26,10 +22,10 @@ import {
   InitializeRootPathSuccess,
   GetTreeViewRootDirectory,
   GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChanged,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
-  GetResultInformationFromTreeViewFolder,
-  GetResultInformationFromTreeViewFolderSuccess,
+  // UpdateTreeViewNodeOnExpansionChanged,
+  // UpdateTreeViewNodeOnExpansionChangedSuccess,
+  // GetResultInformationFromTreeViewFolder,
+  // GetResultInformationFromTreeViewFolderSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
@@ -121,46 +117,46 @@ export class ToolbeltEffects {
     );
   });
 
-  searchForCurateSearchAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(searchForCurateSearchAction),
-      concatMap((action) =>
-        from(this.curateSearchService.getFittingDataByQuery(action.query, action.resetIndex)).pipe(
-          map(
-            (data) =>
-              data &&
-              searchForCurateSearchActionSuccess({
-                response: data,
-                lastCurateSearchQuery: action.query,
-                resetIndex: action.resetIndex,
-              })
-          )
-        )
-      )
-    );
-  });
+  // searchForCurateSearchAction$ = createEffect(() => {
+  //   return this.actions$.pipe(
+  //     ofType(searchForCurateSearchAction),
+  //     concatMap((action) =>
+  //       from(this.curateSearchService.getFittingDataByQuery(action.query, action.resetIndex)).pipe(
+  //         map(
+  //           (data) =>
+  //             data &&
+  //             searchForCurateSearchActionSuccess({
+  //               response: data,
+  //               lastCurateSearchQuery: action.query,
+  //               resetIndex: action.resetIndex,
+  //             })
+  //         )
+  //       )
+  //     )
+  //   );
+  // });
 
-  getResultInformationFromTreeViewFolderItemsAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(GetResultInformationFromTreeViewFolder),
-      concatMap((action) =>
-        from(this.curateSearchService
-          .getResultInformationFromTreeViewFolderItems(action.treeViewItems))
-          .pipe(map((data) => data && GetResultInformationFromTreeViewFolderSuccess({ resultInformation: data })))
-      )
-    )
-  });
+  // getResultInformationFromTreeViewFolderItemsAction$ = createEffect(() => {
+  //   return this.actions$.pipe(
+  //     ofType(GetResultInformationFromTreeViewFolder),
+  //     concatMap((action) =>
+  //       from(this.curateSearchService
+  //         .getResultInformationFromTreeViewFolderItems(action.treeViewItems))
+  //         .pipe(map((data) => data && GetResultInformationFromTreeViewFolderSuccess({ resultInformation: data })))
+  //     )
+  //   )
+  // });
 
-  getCurateSearchOptionsAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(getCurateSearchOptionsAction),
-      concatMap(() =>
-        this.curateSearchService
-          .getCurateSearchOption()
-          .pipe(map((data) => data && getCurateSearchOptionsActionSuccess({ response: data })))
-      )
-    );
-  });
+  // getCurateSearchOptionsAction$ = createEffect(() => {
+  //   return this.actions$.pipe(
+  //     ofType(getCurateSearchOptionsAction),
+  //     concatMap(() =>
+  //       this.curateSearchService
+  //         .getCurateSearchOption()
+  //         .pipe(map((data) => data && getCurateSearchOptionsActionSuccess({ response: data })))
+  //     )
+  //   );
+  // });
 
   RootPath$ = createEffect(() => {
     return this.actions$.pipe(
@@ -194,14 +190,14 @@ export class ToolbeltEffects {
     );
   });
 
-  UpdateTreeViewNodeOnExpansionChanged$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(UpdateTreeViewNodeOnExpansionChanged),
-      concatMap((action) =>
-        this.backendService
-          .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
-          .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
-      )
-    );
-  });
+  // UpdateTreeViewNodeOnExpansionChanged$ = createEffect(() => {
+  //   return this.actions$.pipe(
+  //     ofType(UpdateTreeViewNodeOnExpansionChanged),
+  //     concatMap((action) =>
+  //       this.backendService
+  //         .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
+  //         .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
+  //     )
+  //   );
+  // });
 }
