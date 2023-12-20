@@ -46,6 +46,7 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -108,6 +109,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
+    private autocountFacade: AutocountFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
     private canvasManager: CanvasManager,
@@ -320,38 +322,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
 
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(
-      (takeoff) => {
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length);
-      }
-    );
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+      this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length);
+    });
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
-      this.shouldGenerateFittings$
+      this.shouldGenerateFittings$,
     ])
       .pipe(
         filter(
-          ([
-            featureDevAutomaticFittingsPreview,
-            isFittingGenerationEnabled,
-            shouldGenerateFittings
-          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) =>
+            featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
-        map(
-          ([
-            featureDevAutomaticFittingsPreview,
-            isFittingGenerationEnabled,
-            shouldGenerateFittings
-          ]) => {
-            //enable/disable AF process
-            return (
-              isFittingGenerationEnabled &&
-              shouldGenerateFittings
-            );
-          }
-        ),
+        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) => {
+          //enable/disable AF process
+          return isFittingGenerationEnabled && shouldGenerateFittings;
+        }),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((enableAutomaticFittings) => {
@@ -416,7 +404,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
 
       if (this.isAutomaticFittings) {
-        const isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+        const isAssemblyItemTakeoff =
+          takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
 
         this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !isAssemblyItemTakeoff);
       }
@@ -887,7 +876,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private closeAndOpenBottomPanelDuringReviewOnDrawing() {
-    this.activeCanvasService.reviewOnDrawingInProgress$
+    this.autocountFacade.inReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isReviewOnDrawingInProgress) => {
         if (isReviewOnDrawingInProgress) {
