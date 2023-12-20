@@ -95,4 +95,14 @@ export class EstimateGridColumnDefinition {
     allowFiltering: false,
     width: '15%',
   });
+
+  projectName = createColumnOptions({
+    dataField: 'projectName',
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.projectName'),
+    cssClass: 'read-only-cell',
+    allowSorting: true,
+    allowSearch: true,
+    allowFiltering: false,
+    width: '15%',
+  });
 }
