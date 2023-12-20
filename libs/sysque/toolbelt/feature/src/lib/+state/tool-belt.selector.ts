@@ -20,9 +20,9 @@ export const selectAddFittingMode= createSelector(selectElectricalToolBeltState,
 
 export const selectManageMode = createSelector(selectElectricalToolBeltState, (state) => state.manageMode);
 
-export const selectShowAddFittingResultPanel = createSelector(selectElectricalToolBeltState, (state) => state.showAddFittingResultPanel);
+// export const selectShowAddFittingResultPanel = createSelector(selectElectricalToolBeltState, (state) => state.showAddFittingResultPanel);
 
-export const selectCreateSearchOptions= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchOptions);
+// export const selectCreateSearchOptions= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchOptions);
 
 export const selectCurateSearchLastIndex= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchLastIndex);
 
@@ -30,12 +30,12 @@ export const selectLastCurateSearchQuery= createSelector(selectElectricalToolBel
 
 export const selectHideGetMoreCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.hideGetMoreCurateSearchResult);
 
-export const selectCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchResult);
+// export const selectCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchResult);
 
 export const selectRootPath = createSelector(selectElectricalToolBeltState, (state) => state.rootPath);
 
-export const selectTreeViewItems = createSelector(selectElectricalToolBeltState, (state) => state.treeViewItems);
+// export const selectTreeViewItems = createSelector(selectElectricalToolBeltState, (state) => state.treeViewItems);
 
-export const selectUpdatedTreeViewItem = createSelector(selectElectricalToolBeltState, (state) => state.updatedTreeViewItem);
+// export const selectUpdatedTreeViewItem = createSelector(selectElectricalToolBeltState, (state) => state.updatedTreeViewItem);
 
 export const selectTreeViewResultInformation = createSelector(selectElectricalToolBeltState, (state) => state.treeViewResultInformation);

@@ -19,6 +19,11 @@ import {
   ImportScheduleKey,
   ImportScheduleReducer,
   ImportScheduleEffects,
+  CurateSearchReducer,
+  CurateSearchEffects,
+  FittingTreeViewEffects,
+
+
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -30,6 +35,15 @@ import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sys
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 import { ConfigurationLocationFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-facade';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/change-configuration-location-facade';
+
+
+import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
+import { FittingTreeViewFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-treeview/fitting-tree-view-facade';
+import { ADD_FITTING_TAB_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
+import { AddFittingTabFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-tab/add-fitting-tab-facade';
+import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-reducer';
+import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-treeview/fitting-tree-view-reducer';
+
 
 
 @NgModule({
@@ -54,13 +68,18 @@ import { CONFIGURATION_LOCATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-a
     StoreModule.forFeature(ApplyIdKey, ApplyIdReducer),
     StoreModule.forFeature(ImportScheduleKey, ImportScheduleReducer),
     StoreModule.forFeature(ConfigurationLocationKey, ConfigurationLocationReducer),
+    StoreModule.forFeature(CurateSearchKey, CurateSearchReducer),
+    StoreModule.forFeature(FittingTreeViewKey, FittingTreeViewReducer),
 
     EffectsModule.forFeature([
       ToolbeltEffects,
       ApplyPanelDataEffects,
       ApplyIdEffects,
       ImportScheduleEffects,
-      ConfigurationLocationEffects]),
+      ConfigurationLocationEffects,
+      CurateSearchEffects,
+      FittingTreeViewEffects,
+    ]),
     StoreDevtoolsModule.instrument({ maxAge: 25 }),
   ],
 
@@ -74,7 +93,11 @@ import { CONFIGURATION_LOCATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-a
     BuildingDataApiService,
     CurateSearchService,
     LocalStorageService,
-    [{ provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },]
+    {provide: CURATE_SEARCH_FACADE_TOKEN, useClass: CurateSearchFacade},
+    { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },
+    { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: FittingTreeViewFacade },
+    { provide: ADD_FITTING_TAB_FACADE_TOKEN, useClass: AddFittingTabFacade },
+  
   ],
   bootstrap: [AppComponent],
 })

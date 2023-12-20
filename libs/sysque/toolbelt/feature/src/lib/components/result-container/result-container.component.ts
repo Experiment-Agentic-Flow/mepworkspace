@@ -1,10 +1,11 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
-import { selectCurateSearchResult, selectLastCurateSearchQuery, selectHideGetMoreCurateSearchResult, selectTreeViewResultInformation } from '../../+state/tool-belt.selector';
-import { searchForCurateSearchAction, showAddFittingResultPanelAction } from '../../+state/toolbelt.actions';
+import { selectLastCurateSearchQuery, selectHideGetMoreCurateSearchResult, selectTreeViewResultInformation } from '../../+state/tool-belt.selector';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
+import { searchForCurateSearchAction, showAddFittingResultPanelAction } from '../../+state/curate-search/curate-search-actions';
+import { selectCurateSearchResult } from '../../+state/curate-search/curate-search-selector';
 
 @Component({
   selector: 'hcworkspace-result-container',
