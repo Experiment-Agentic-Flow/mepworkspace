@@ -12,5 +12,4 @@ export interface Assembly {
   length?: number;
   count?: number;
   annotationGroupId?: string,
-  estimateLineItemId?: string,
 }

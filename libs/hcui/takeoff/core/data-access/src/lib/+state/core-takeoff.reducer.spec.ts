@@ -56,6 +56,12 @@ describe('CoreTakeoffReducer', () => {
 
       expect(result.id.value).toBeDefined();
     });
+
+    it('should use existing id when takeoff content is being loaded for edit', () => {
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForEdit({id: 'test-id'} as any));
+
+      expect(result.id.value).toEqual('test-id');
+    });
   });
 
   describe('Metareducer clearFeatureState', () => {
