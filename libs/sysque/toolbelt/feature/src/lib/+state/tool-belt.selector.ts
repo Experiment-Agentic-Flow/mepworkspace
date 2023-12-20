@@ -39,3 +39,5 @@ export const selectRootPath = createSelector(selectElectricalToolBeltState, (sta
 export const selectTreeViewItems = createSelector(selectElectricalToolBeltState, (state) => state.treeViewItems);
 
 export const selectUpdatedTreeViewItem = createSelector(selectElectricalToolBeltState, (state) => state.updatedTreeViewItem);
+
+export const selectTreeViewResultInformation = createSelector(selectElectricalToolBeltState, (state) => state.treeViewResultInformation);

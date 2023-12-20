@@ -156,3 +156,13 @@ export const GetTreeViewRootDirectorySucces = createAction(ToolbeltActionsNames.
     props<{ updatedTreeViewItem: FittingTreeView }>()
   );
 
+  export const GetResultInformationFromTreeViewFolder = createAction(
+    ToolbeltActionsNames.getResultInformationFromTreeViewFolderItems(),
+    props<{ treeViewItems: FittingTreeView[] }>()
+  );
+
+  export const GetResultInformationFromTreeViewFolderSuccess = createAction(
+    ToolbeltActionsNames.getResultInformationFromTreeViewFolderItemsSuccess(),
+    props<{ resultInformation: ResultInformation[] }>()
+  );
+

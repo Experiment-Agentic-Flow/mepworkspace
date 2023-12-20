@@ -69,4 +69,8 @@ export class ToolbeltActionsNames {
   static UpdateTreeViewNodeOnExpansionChanged = (): string => '[Tree view] Update tree view node on expansion changed';
 
   static UpdateTreeViewNodeOnExpansionChangedSuccess = (): string => '[Tree view] Update tree view node on expansion changed success';
+
+  static getResultInformationFromTreeViewFolderItems = (): string => '[Tree view] Get result information from tree view folder';
+
+  static getResultInformationFromTreeViewFolderItemsSuccess = (): string => '[Tree view] Get result information from tree view folder success';
 }

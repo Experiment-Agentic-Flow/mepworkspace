@@ -18,6 +18,7 @@ import {
   showAddFittingResultPanelAction,
   GetTreeViewRootDirectorySucces,
   UpdateTreeViewNodeOnExpansionChangedSuccess,
+  GetResultInformationFromTreeViewFolderSuccess,
 } from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -52,6 +53,7 @@ export interface ToolBeltState {
   rootPath:string;
   treeViewItems:any;
   updatedTreeViewItem: FittingTreeView;
+  treeViewResultInformation: ResultInformation[];
 }
 
 export const initialState: ToolBeltState = {
@@ -81,6 +83,7 @@ export const initialState: ToolBeltState = {
   statusCode: 0,
   treeViewItems:[],
   updatedTreeViewItem: new FittingTreeView(),
+  treeViewResultInformation: [],
   };
  
  
@@ -188,6 +191,11 @@ export const toolbeltReducer = createReducer(
   on(UpdateTreeViewNodeOnExpansionChangedSuccess, (state, action) => ({
     ...state,
     updatedTreeViewItem: action.updatedTreeViewItem,
+  })),
+
+  on(GetResultInformationFromTreeViewFolderSuccess, (state, action) => ({
+    ...state,
+    treeViewResultInformation: action.resultInformation,
   }))
 
 );
