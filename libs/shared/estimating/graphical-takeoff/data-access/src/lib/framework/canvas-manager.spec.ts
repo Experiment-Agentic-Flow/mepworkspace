@@ -3575,50 +3575,37 @@ describe('CanvasManager', () => {
   });
 
   describe('removeReviewAnnotations', () => {
-    [undefined, null, '', '  ', '_test_'].forEach((value) =>
-      it('should set review on drawing on false', () => {
-        canvasManager.removeReviewAnnotations(value);
+    it('should set review on drawing on false', () => {
+      canvasManager.removeReviewAnnotations();
 
-        expect(activeCanvasService.setReviewOnDrawingInProgress as jasmine.Spy).toHaveBeenCalledWith(false);
-      })
-    );
-
-    it('should call deleteTemporaryObjects for valid review group id', () => {
-      const reviewGroupId = '_reviewGroupId_';
-      const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
-
-      canvasManager.removeReviewAnnotations(reviewGroupId);
-
-      expect(spy).toHaveBeenCalledWith(reviewGroupId);
+      expect(activeCanvasService.setReviewOnDrawingInProgress as jasmine.Spy).toHaveBeenCalledWith(false);
     });
 
-    [undefined, null, '', '  '].forEach((value) =>
-      it(`should not call deleteTemporaryObjects for invalid reviewGroupId = "${value}"`, () => {
-        const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
+    it('should destroy objects with drawReviewResult as groupType', () => {
+      const objects = [
+        { id: 'expectedToBeDeletedObjectId', groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult },
+        { id: 'objectId', groupType: AnnotationGroupType.lengthTakeoff },
+        { id: 'anotherObjectId' },
+      ];
+      const spy = (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+      spyOn(ObjectUtils, 'destroy');
 
-        canvasManager.removeReviewAnnotations(value);
+      canvasManager.removeReviewAnnotations();
 
-        expect(spy).not.toHaveBeenCalled();
-      })
-    );
-
-    it('should not show annotations on canvas if review groupId is not defined', () => {
-      canvasManager.removeReviewAnnotations(null);
-
-      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
-    });
-
-    it('should show annotations on canvas when ActiveCanvas.canvas is defined', () => {
-      canvasManager.removeReviewAnnotations('reviewGroupId');
-
+      expect(spy).toHaveBeenCalled();
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith({
+        id: 'expectedToBeDeletedObjectId',
+        groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+      });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalledWith({
+        id: 'objectId',
+        groupType: AnnotationGroupType.lengthTakeoff,
+      });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalledWith({ id: 'anotherObjectId' });
       expect(Utilities.showAnnotations).toHaveBeenCalled();
+      expect(utilities.enableAll).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('should set showSegmentLength to config', () => {
-    canvasManager.setShowSegmentLength(true);
-
-    expect(Config.showSegmentLength).toBeTruthy();
   });
 
   describe('updateAnnotationReviewStyle', () => {
