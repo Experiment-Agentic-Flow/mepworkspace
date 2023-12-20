@@ -1,0 +1,20 @@
+ <dx-tab-panel
+  #tabPanel
+  [dataSource]="content"
+  [selectedIndex]="0"
+
+>
+  <div *dxTemplate="let item of 'title'">
+    <span>{{ item.name }}</span>
+  </div>
+  <div *dxTemplate="let item of 'item'">
+    <ng-container *ngComponentOutlet="
+        item.component;
+        inputs: item.inputs;
+      " />
+    </div>
+
+</dx-tab-panel> 
+
+
+

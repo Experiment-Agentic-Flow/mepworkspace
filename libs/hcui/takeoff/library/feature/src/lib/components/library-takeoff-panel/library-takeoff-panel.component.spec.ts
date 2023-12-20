@@ -3,7 +3,11 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import {
+  TakeoffPanelComponent,
+  MEPFormTemplateDirective,
+  TakeoffPricingAndLaborComponent,
+} from '@hcworkspace/hcui/takeoff/core/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
@@ -14,13 +18,13 @@ import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component'
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('LibraryTakeoffPanelComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const libraryTakeoffPanelFacade = MockService(LibraryTakeoffPanelFacade);
     const stateService = MockService(HcuiTakeoffLibraryFeatureStateService, {
       currency$: of('CHF'),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({})],
       declarations: [
         LibraryTakeoffPanelComponent,
@@ -29,7 +33,7 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
         MockComponent(WbsExtendedSelectionComponent),
-        MockComponent(TakeoffPricingAndLaborComponent)
+        MockComponent(TakeoffPricingAndLaborComponent),
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
@@ -38,7 +42,7 @@ describe('LibraryTakeoffPanelComponent', () => {
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffPanelFacade, { useFactory: () => libraryTakeoffPanelFacade });
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
@@ -79,6 +83,7 @@ describe('LibraryTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
       ngMocks.render(mockDirective, mockDirective, expectedForm);
+      fixture.detectChanges();
 
       let detailsComponent = fixture.debugElement
         .query(By.directive(LibraryTakeoffDetailComponent))
@@ -93,9 +98,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.componentInstance.isAutoFittingsEnabled = true;
       fixture.detectChanges();
 
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -109,9 +112,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.componentInstance.isAutoFittingsEnabled = false;
       fixture.detectChanges();
 
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective);
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
@@ -139,9 +140,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const wbsComponent = fixture.debugElement
@@ -159,10 +158,8 @@ describe('LibraryTakeoffPanelComponent', () => {
       stateService.currency$ = of(expectedCurrency);
       const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
       fixture.detectChanges();
-     
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let pricingAndLaborComponent = fixture.debugElement

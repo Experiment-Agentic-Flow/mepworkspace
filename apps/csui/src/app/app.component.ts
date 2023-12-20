@@ -1,4 +1,4 @@
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -7,13 +7,14 @@ import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
+import { environment } from '../environments/environment';
 
 @Component({
-    selector: 'mep-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    standalone: true,
-    imports: [SharedApplicationNavigationFeatureModule],
+  selector: 'mep-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  standalone: true,
+  imports: [SharedApplicationNavigationFeatureModule],
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'CSUI';
@@ -24,7 +25,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private logRocketService: LogRocketService,
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
-    private navigationFacade: NavigationFacade,
+    private navigationFacade: NavigationFacade
   ) {}
 
   ngOnInit(): void {
@@ -36,7 +37,7 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe(([x, lr]) => {
         if (lr) {
-          this.aptrinsicService.initializeGainsight();
+          this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
         }
       });
 

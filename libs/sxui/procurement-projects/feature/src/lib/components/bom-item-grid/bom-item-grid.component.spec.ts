@@ -41,6 +41,7 @@ import { PhaseTypeEnum, Pricing as OrderPricing } from '@hcworkspace/sxui/orders
 import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
 import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
 import { AssignProjectPopupComponent } from '../assign-project-dialog/assign-project-popup.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -196,7 +197,7 @@ describe('BomGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxTooltipModule],
 
       declarations: [
         BomItemGridComponent,
@@ -298,6 +299,12 @@ describe('BomGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.showColumnGrouping).toBeTruthy();
+    });
+
+    it('should enable filter row', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
     });
 
     describe('groupItems', () => {

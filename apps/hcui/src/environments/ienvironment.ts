@@ -8,6 +8,7 @@ export interface IEnvironment {
   readonly applicationId: string;
   readonly production: boolean;
   readonly type: string;
+  readonly envName: string;
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly redirectUrl: string;
@@ -40,6 +41,7 @@ export interface IEnvironment {
   readonly copyJobOrchestratorURI: string;
   readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorManagementURI: string;
+  readonly distributorURI: string;
   readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
   readonly distributorPricingURI: string;
@@ -72,7 +74,6 @@ export interface IEnvironment {
   readonly listManagementURI: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
-  readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
@@ -128,6 +129,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationId = null;
   production = null;
   type = null;
+  envName = null;
   showToasts = null;
   tpaasUrl = null;
   redirectUrl = null;
@@ -160,6 +162,7 @@ export class IEnvironmentTest implements IEnvironment {
   copyJobOrchestratorURI = null;
   copyJobSagaHubConfig = null;
   distributorManagementURI = null;
+  distributorURI = null;
   relationshipManagerURI = null;
   contractorIntegrationURI = null;
   distributorPricingURI = null;
@@ -187,7 +190,6 @@ export class IEnvironmentTest implements IEnvironment {
   listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
-  measurementReportURI = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
   nodesolverURI = null;

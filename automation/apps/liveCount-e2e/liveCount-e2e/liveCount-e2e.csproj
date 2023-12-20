@@ -141,6 +141,9 @@
     <Compile Update="TestData\LinkedLength\Merge\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\LinkedLength\MoveLinkedLength\MoveLinkedLengthData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LinkedLength\MultiPage\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -429,6 +432,9 @@
     <None Update="TestData\LinkedLength\Merge\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\LinkedLength\MoveLinkedLength\MoveLinkedLengthData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\LinkedLength\MultiPage\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -633,6 +639,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Features\Annotations\AutoCount\ReviewOnDrawing\" />
     <Folder Include="Features\Annotations\AutoCount\RepeatPrimaryAutoCountSearch\" />
     <Folder Include="Features\Annotations\Circle\BasicDraw\" />
     <Folder Include="Features\Annotations\Circle\CopyPaste\" />
@@ -647,6 +654,7 @@
     <Folder Include="Features\Annotations\LinkedArea\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
+    <Folder Include="Features\Annotations\LinkedLength\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />

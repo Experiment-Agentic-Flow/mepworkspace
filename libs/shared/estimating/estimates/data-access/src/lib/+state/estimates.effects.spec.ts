@@ -13,7 +13,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
@@ -246,7 +246,7 @@ describe('EstimatesEffects', () => {
       const estimateResponse = of([
         <any>{
           id: 'estimate-1',
-          name: 'estimate-name'
+          name: 'estimate-name',
         },
       ]);
 

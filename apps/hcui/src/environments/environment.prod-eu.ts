@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   applicationId: 'mep',
   production: true,
   type: 'prod',
+  envName: 'prod-eu',
   showToasts: true,
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationmep-eu.trimble.com/login',
@@ -64,6 +65,7 @@ export const environment: IEnvironment = {
     url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub'
   },
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
+  distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   distributorPricingURI: 'https://eu1.api.trimble.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
@@ -96,7 +98,6 @@ export const environment: IEnvironment = {
   listManagementURI: 'https://euservices.trimbleplatform.com/contentlistmanager',
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
-  measurementReportURI: 'https://euservices.trimbleplatform.com/measurementreports',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',

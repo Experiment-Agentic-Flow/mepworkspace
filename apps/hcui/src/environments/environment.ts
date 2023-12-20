@@ -11,6 +11,7 @@ export const environment: IEnvironment = {
   applicationId: 'mep',
   production: false,
   type: 'dev',
+  envName: 'dev',
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
@@ -127,6 +128,10 @@ export const environment: IEnvironment = {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
     //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
   },
+  get distributorURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
+    //return 'https://localhost:10025/distributor';
+  },
   get relationshipManagerURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager';
@@ -227,10 +232,6 @@ export const environment: IEnvironment = {
   get luckinsURIv2() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2';
     //return "http://localhost:59792/luckinsservice/v2";
-  },
-  get measurementReportURI() {
-    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
-    // return "https://localhost:50020";
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
