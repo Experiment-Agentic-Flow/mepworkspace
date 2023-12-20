@@ -1,11 +1,10 @@
-import { OnDestroy } from '@angular/core';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
 
-export abstract class GraphicalTakeoffToolbar implements OnDestroy {
+export abstract class GraphicalTakeoffToolbar {
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
@@ -26,10 +25,6 @@ export abstract class GraphicalTakeoffToolbar implements OnDestroy {
     this.drawingTools = toolsService.getDrawingTools();
 
     this.startSubscribes();
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 
   private startSubscribes() {
