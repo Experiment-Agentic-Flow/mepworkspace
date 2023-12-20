@@ -39,12 +39,15 @@ import {
   GetTreeViewRootDirectorySucces,
   UpdateTreeViewNodeOnExpansionChanged,
   UpdateTreeViewNodeOnExpansionChangedSuccess,
+  GetResultInformationFromTreeViewFolder,
+  GetResultInformationFromTreeViewFolderSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { FileOrFolder } from "libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder";
+import { ResultInformation } from '../models/result-information';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -231,6 +234,8 @@ describe('ToolbeltEffects', () => {
     ],
   } as FittingTreeView));
 
+  curateSearchService.getResultInformationFromTreeViewFolderItems = jest.fn(async () => []);
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -358,6 +363,15 @@ describe('ToolbeltEffects', () => {
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
+
+   it('should get result information from TreeViewFolderItems', () => {
+    actions$ = of(GetResultInformationFromTreeViewFolder);
+    const spy = jest.spyOn(curateSearchService, 'getResultInformationFromTreeViewFolderItems');
+    effects.getResultInformationFromTreeViewFolderItemsAction$.subscribe((res) => {
+      expect(res).toEqual(GetResultInformationFromTreeViewFolderSuccess({ resultInformation: res.resultInformation }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+   });
 
   it('should send routing', () => {
     actions$ = of(InitializeRootPath);
