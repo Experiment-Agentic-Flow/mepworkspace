@@ -52,6 +52,7 @@ export * from './lib/+state/fitting-tree-view/fitting-tree-view-actions';
 export * from './lib/+state/fitting-tree-view/fitting-tree-view-effects';
 export * from './lib/+state/fitting-tree-view/fitting-tree-view-selector';
 export * from './lib/+state/fitting-tree-view/fitting-tree-view-reducer';
+export * from './lib/+state/fitting-tree-view/fitting-tree-view-facade';
 
 export * from './lib/models/fileOrFolder';
 export * from './lib/models/fitting-tree-view-vm';

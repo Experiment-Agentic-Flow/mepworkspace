@@ -22,6 +22,7 @@ import {
   CurateSearchReducer,
   CurateSearchEffects,
   FittingTreeViewEffects,
+  FittingTreeViewFacade,
 
 
 } from '@hcworkspace/sysque/toolbelt/feature';
@@ -38,11 +39,10 @@ import { CONFIGURATION_LOCATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-a
 
 
 import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
-import { FittingTreeViewFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-treeview/fitting-tree-view-facade';
 import { ADD_FITTING_TAB_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
 import { AddFittingTabFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-tab/add-fitting-tab-facade';
 import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-reducer';
-import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-treeview/fitting-tree-view-reducer';
+import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-tree-view/fitting-tree-view-reducer';
 
 
 
