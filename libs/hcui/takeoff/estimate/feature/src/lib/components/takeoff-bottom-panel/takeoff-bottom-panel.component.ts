@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import {
-  TakeoffAuditTrailComponent,
-} from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
-import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { TakeoffBottomPanelType } from '../../../../../../graphical/feature/src/lib/models/takeoff-bottom-panel-type.model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+
 
 @Component({
   selector: 'mep-takeoff-bottom-panel',

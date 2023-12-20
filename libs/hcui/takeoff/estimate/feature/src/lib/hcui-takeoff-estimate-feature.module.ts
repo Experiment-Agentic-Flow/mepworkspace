@@ -50,6 +50,10 @@ import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate
 import { featureScopeFactory } from './transloco.scope';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
+import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -181,7 +185,10 @@ export const estimateTakeoffRoutes = (menuType) => [
     HcuiTakeoffEstimateAssembliesFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     HcuiTakeoffCoreFeatureModule,
-    HcuiTakeoffAssembliesFeatureModule
+    HcuiTakeoffAssembliesFeatureModule,
+    HcuiTakeoffFavoritesFeatureModule,
+    HcuiTakeoffHvacFeatureModule,
+    HcuiTakeoffLibraryFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -197,6 +204,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
+    TakeoffBottomPanelComponent
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
@@ -209,6 +217,7 @@ export const estimateTakeoffRoutes = (menuType) => [
   exports: [
     TakeoffAuditTrailComponent,
     TakeoffReplaceItemComponent,
+    TakeoffBottomPanelComponent
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {
