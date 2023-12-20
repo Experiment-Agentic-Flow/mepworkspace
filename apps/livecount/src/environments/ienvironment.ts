@@ -49,7 +49,6 @@ export interface IEnvironment {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
-  readonly measurementReportURI: string;
   readonly termsCommonTag: string;
   readonly lmpURI: string;
   readonly myTrimbleURI: string;
@@ -127,7 +126,6 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
   termsURI = null;
   drawingCompareSettings = null;
-  measurementReportURI = null;
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;

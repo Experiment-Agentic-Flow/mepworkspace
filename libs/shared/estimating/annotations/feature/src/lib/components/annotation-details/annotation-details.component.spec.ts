@@ -57,6 +57,7 @@ describe('AnnotationDetailsComponent', () => {
     stateService = MockService(StateService, {
       selectedDrawing$: EMPTY,
       isCurrentDrawingScaleIsometric$: EMPTY,
+      featureRecommendedProducts$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -317,6 +318,43 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
+  it('selectedAnnotationGroup$ should set sourceName if user types an input', (done) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureRecommendedProducts$ = of(true);
+    annotationsFacade.selectedAnnotationGroup$ = of({
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: [{}],
+      sourceName: 'inputTestAnnotationGroup',
+    } as AnnotationGroup);
+
+    createComponent();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+      expect(component.sourceName).toEqual('inputTestAnnotationGroup');
+      done();
+    });
+  });
+
+  it('selectedAnnotationGroup$ should NOT set sourceName if user does NOT types an input', (done) => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureRecommendedProducts$ = of(true);
+    annotationsFacade.selectedAnnotationGroup$ = of({
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: [{}],
+      sourceName: "",
+    } as AnnotationGroup);
+
+    createComponent();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+      expect(component.sourceName).toEqual('');
+      done();
+    });
+  });
+
+
   it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', (done) => {
     const mockAnnotations = [{ text: 'text data', groupType: AnnotationsConstants.GROUP_TYPE.stickyNote }];
     annotationsFacade.selectedAnnotationGroup$ = of(<any>{
@@ -369,6 +407,28 @@ describe('AnnotationDetailsComponent', () => {
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
         jasmine.objectContaining({ customDescription: customDescription })
+      );
+    }));
+  });
+
+  describe('updateSourceNameValue$', () => {
+    it('should update the value from annotation tag section after 1000ms if user types an input', fakeAsync(() => {
+      const sourceName = 'tagTest';
+
+      createComponent();
+
+      component.onChangeSourceNameText(sourceName);
+
+      tick(1);
+
+      expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalledWith(
+        jasmine.objectContaining({ sourceName: sourceName })
+      );
+
+      tick(1000);
+
+      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
+        jasmine.objectContaining({ sourceName: sourceName })
       );
     }));
   });
@@ -601,6 +661,47 @@ describe('AnnotationDetailsComponent', () => {
 
         component.canApplyCustomDescription$.subscribe((allowed) => {
           expect(allowed).toEqual(isTakeoff);
+          done();
+        });
+      });
+    });
+  });
+
+  describe('canApplySourceName$', () => {
+    [true, false].forEach((isTakeoff) => {
+      it(`should ${isTakeoff ? 'allow' : 'NOT allow'} annotation tag section in side panel`, (done) => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureRecommendedProducts$ = of(true);
+        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          id: 'gid',
+          annotations: [{}],
+        } as AnnotationGroup);
+
+        createComponent();
+
+        component.canApplySourceName$.subscribe((allowed) => {
+          expect(allowed).toEqual(isTakeoff);
+          done();
+        });
+      });
+    });
+
+    [true, false].forEach((hasFeatureFlag) => {
+      it(`should ${hasFeatureFlag ? 'allow' : 'NOT allow'} annotation tag section in side
+       panel if recommended products feature flag is ${hasFeatureFlag} and is take off type of annotation`, (done) => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureRecommendedProducts$ = of(true);
+        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(hasFeatureFlag);
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          id: 'gid',
+          annotations: [{}],
+        } as AnnotationGroup);
+
+        createComponent();
+
+        component.canApplySourceName$.subscribe((allowed) => {
+          expect(allowed).toEqual(hasFeatureFlag);
           done();
         });
       });
