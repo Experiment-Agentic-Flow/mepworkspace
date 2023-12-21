@@ -23,6 +23,7 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
+apps/content-command-portal/                        @@Clams
 apps/analytics-portal/                              @@Analytics
 apps/csui/		                                    @@Atom
 apps/ctui/                                          @@Atom
@@ -41,24 +42,6 @@ apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/viconext/                                      @@BlackPanthers
 
-apps/construction-content-portal/    @@Clams
-apps/content-command-portal/       @@Clams
-apps/csui/		                     @@Atom
-apps/ctui/                           @@Beethoven
-apps/ecui/                           @@Twine
-apps/electricaldomain/               @@Rocket
-apps/electricaldomain-e2e/           @@Rocket
-apps/hangers/			  	         @@Pulsar
-apps/hangers-e2e/		             @@Pulsar
-apps/hcui/                           @@EstimationGroup
-apps/hcui/src/app/+state/            @@Quantum
-apps/livecount/                      @@PinkPanther
-apps/spdui/                          @@Atom
-apps/sxui/                           @@Blaze
-apps/fmsconnect/                     @@A-Team
-apps/viconext/                       @@BlackPanthers
-apps/sysque-electrical/              @@SysQue
-apps/sysque-electrical-e2e/          @@SysQue
 automation/                                         @@EstimationQAGroup
 
 assets/estimation/                                  @@EstimationMepGroup
