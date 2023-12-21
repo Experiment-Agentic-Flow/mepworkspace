@@ -38,21 +38,10 @@ namespace sxui_e2e.Pages
 
     private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
     private By _byBomListNoDataElement = By.CssSelector("div.dx-empty > span");
-
-    #endregion By Locators
-
-    #region By Locators DeleteBOM modal
-    
     private By _byModalDelete = By.Id("modalSubmit");
     private By _byToastSuccessElement = By.CssSelector(".dx-toast-success");
-    #endregion
 
-    #region Methods Delete BOM modal
-    public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
-    public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
-    public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
-    public string ReturnTextFromToastPopup() => ActionsHelper.ReturnText(_byToastSuccessElement);
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
@@ -64,7 +53,6 @@ namespace sxui_e2e.Pages
 
     public void DoubleClickFirstBOM() => ActionsHelper.DoubleClick(_byBOM);
     public void SingleClickFirstBOM() => ActionsHelper.Click(_byBOM);
-    //public void WaitUntilBOMFirstRowIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byBOMFirstRow);
     public void SelectBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
     public void ClickBOMDeleteButton() => ActionsHelper.Click(_byBOMDelete);
     public void EnterAssignToProject(string project)
@@ -102,6 +90,10 @@ namespace sxui_e2e.Pages
     public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
 
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
+    public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
+    public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
+    public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
+    public string ReturnTextFromToastPopup() => ActionsHelper.ReturnText(_byToastSuccessElement);
     public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_byBomListNoDataElement);
 
     #endregion Methods
