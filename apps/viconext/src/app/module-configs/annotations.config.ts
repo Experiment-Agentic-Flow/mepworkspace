@@ -3,7 +3,6 @@ import { AnnotationsConfig } from '@hcworkspace/shared/estimating/annotations/da
 
 export const annotationsConfig: AnnotationsConfig = {
   annotationsURI: environment.annotationsURI,
-  measurementReportURI:'',
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: '',

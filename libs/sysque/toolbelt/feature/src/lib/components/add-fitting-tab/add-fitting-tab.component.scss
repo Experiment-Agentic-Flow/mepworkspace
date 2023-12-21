@@ -1,3 +1,4 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .add-f-treeview{
   width:321px;
   height: 700px;
@@ -7,7 +8,7 @@
 .add-fitt-h {
   color: rgba(0, 0, 0, 0.90);
   font-size: 20px;
-  font-family: "Segoe UI Variable", system-ui, sans-serif;
+  font-family: $primary-font;
   font-weight: 600;
   line-height: 36px;
   word-wrap: break-word;
