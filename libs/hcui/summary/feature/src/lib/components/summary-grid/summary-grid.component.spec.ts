@@ -6,10 +6,8 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
-  ProcurementService,
   QuoteCreateRequestModel,
   StateService,
-  SummaryDataAccessConfig,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -22,7 +20,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -34,6 +31,7 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
+import DataSource from 'devextreme/data/data_source';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -129,9 +127,6 @@ describe('SummaryGridComponent', () => {
 
     const toastServiceStub = MockService(ToastService);
 
-    const dialogServiceStub = <any>{ open() {} };
-    const procurementServiceStub = { publishItemsForContentProcurement() {} };
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -158,12 +153,9 @@ describe('SummaryGridComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: Router, useFactory: () => routerStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: FilteringService, useFactory: () => filteringServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
-        { provide: DialogService, useFactory: () => dialogServiceStub },
-        { provide: ProcurementService, useFactory: () => procurementServiceStub },
         provideTranslocoLocale(),
       ],
     })
@@ -285,6 +277,60 @@ describe('SummaryGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
     });
+
+    it('should emit an emptyGridStatus event with a false value when the content is ready and the grid is not empty', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 10;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const emptyGridStatusSpy = spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.dataSource = new DataSource(['item 1', 'item 2']);
+      mepGrid.gridOptions.dataSource.items = () => ['item 1', 'item 2'];
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      tick(100);
+
+      expect(emptyGridStatusSpy).toHaveBeenCalledWith(false);
+    }));
+
+    it('should emit an emptyGridStatus event with a true value when the content is ready and the grid is empty', fakeAsync(() => {
+      const grid = document.createElement('div');
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 10;
+          },
+        },
+      };
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const emptyGridStatusSpy = spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.dataSource = new DataSource([]);
+      mepGrid.gridOptions.dataSource.items = () => [];
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      tick(100);
+
+      expect(emptyGridStatusSpy).toHaveBeenCalledWith(true);
+    }));
   });
 
   describe('Notify Empty Value Change', () => {
@@ -1548,6 +1594,26 @@ describe('SummaryGridComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('translated-partial-success-message');
     });
+
+    it('should emit a gridSelectionChanged event with a true value when there is a selection change in the grid and the number of selected rows is > 0', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: ['1', '2'] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(true);
+    });
+  
+    it('should emit a gridSelectionChanged event with a false value when there is a selection change in the grid and the number of selected rows is === 0', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('Get Supplier Prices', () => {
@@ -1667,6 +1733,22 @@ describe('SummaryGridComponent', () => {
       })
     );
 
+    it('should emit a gridSelectionChanged event with a true value when there is a selection change in the grid and the number of selected rows is > 0', () => {
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: ['1', '2'] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(true);
+    });
+  
+    it('should emit a gridSelectionChanged event with a false value when there is a selection change in the grid and the number of selected rows is === 0', () => {
+      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
+  
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+  
+      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(false);
+    });
+
     it('should get grid columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -1686,7 +1768,7 @@ describe('SummaryGridComponent', () => {
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(emit).toEqual(true);
     });
@@ -1723,7 +1805,7 @@ describe('SummaryGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
     });
@@ -1815,10 +1897,6 @@ describe('SummaryGridComponent', () => {
 
         [
           {
-            item: { id: ['1', '2'], itemId: 'bd-001', catalog: Catalog.BuildingData },
-            expected: { componentInstanceIds: ['1', '2'], identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
-          },
-          {
             item: { id: ['3', '4'], itemId: 'luckins-001', catalog: Catalog.Luckins },
             expected: { componentInstanceIds: ['3', '4'], identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
           },
@@ -1868,13 +1946,14 @@ describe('SummaryGridComponent', () => {
           });
         });
 
-        it(`custom items should be omitted from publishing for distributor pricing`, () => {
+        it(`custom items and building data items should be omitted from publishing for distributor pricing`, () => {
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
             ],
           });
 
@@ -1894,9 +1973,12 @@ describe('SummaryGridComponent', () => {
             jasmine.anything(),
             jasmine.anything(),
             [
-              jasmine.objectContaining({
-                identifier: 'item-id2',
-              }),
+              jasmine.objectContaining([
+                {
+                  identifier: 'item-id2',
+                },
+                { identifier: 'item-id3' },
+              ]),
             ]
           );
         });
@@ -2026,7 +2108,7 @@ describe('SummaryGridComponent', () => {
     it('should disable send for quote button if no row selected from the grid', () => {
       let emit: boolean;
       sendQuoteToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
       expect(emit).toEqual(true);
     });
@@ -2207,44 +2289,6 @@ describe('SummaryGridComponent', () => {
           expect(toastService.error).toHaveBeenCalledWith('error');
         });
       });
-    });
-  });
-
-  describe('Send To Procurement', () => {
-    let fixture: ComponentFixture<SummaryGridComponent>;
-    let sendToProcurementToolbarItem: MEPToolbarItem;
-    beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.sessionToken$ = of(<SessionToken>{ name: 'name', email: 'test@example.com' });
-      fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      sendToProcurementToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'summary-send-to-procurement'
-      );
-    });
-
-    it('should disable send to procurement button if any rows are selected from the grid', () => {
-      let emit: boolean;
-      sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
-
-      expect(emit).toEqual(true);
-    });
-
-    it('should not disable send to procurement button if no rows are selected in the grid', () => {
-      let emit: boolean;
-      sendToProcurementToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: undefined });
-
-      expect(emit).toEqual(false);
-    });
-
-    it('should handle item click', () => {
-      fixture.componentInstance.onSendToProcurementClicked = jasmine.createSpy('onSendToProcurementClicked');
-      sendToProcurementToolbarItem.itemClicked({});
-      fixture.detectChanges();
-      expect(fixture.componentInstance.onSendToProcurementClicked).toHaveBeenCalled();
     });
   });
 

@@ -16,7 +16,6 @@ export interface AssemblyTakeoffState {
   assemblyCount: number;
   assemblyLength: number;
   annotationGroupId: string;
-  estimateLineItemId: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -26,7 +25,6 @@ export const initialState: AssemblyTakeoffState = {
   assemblyCount: undefined,
   assemblyLength: undefined,
   annotationGroupId: undefined,
-  estimateLineItemId: undefined
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -45,7 +43,6 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyLength: action.assembly.length,
     assemblyType: action.assembly.assemblyType,
     annotationGroupId: action.assembly.annotationGroupId,
-    estimateLineItemId: action.assembly.estimateLineItemId,
     assemblyItems: action.assembly.items.map((item) => {
       return {
         ...item,
@@ -177,6 +174,13 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
+    let measureType = action.item.measureType;
+
+    if (action.inEditMode && state.annotationGroupId){
+      measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
+      : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
+    }
+
     const assemblyItem: AssemblyItem = {
       ...action.item,
       totalQuantity: 0,
@@ -184,6 +188,7 @@ export const assemblyTakeoffReducer = createReducer(
       laborQuantity: action.item.laborQuantity ?? 1,
       frequency: 1,
       quantity: action.item.quantity ?? 1,
+      measureType: measureType
     };
 
     let totalQuantity = 0;
@@ -217,6 +222,15 @@ export const assemblyTakeoffReducer = createReducer(
     const assemblyItem :AssemblyItem = cloneDeep(action.item);
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
+
+    let measureType = action.item.measureType;
+
+    if (action.inEditMode && state.annotationGroupId){
+      measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
+      : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
+    }
+
+    assemblyItem.measureType = measureType;
 
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {

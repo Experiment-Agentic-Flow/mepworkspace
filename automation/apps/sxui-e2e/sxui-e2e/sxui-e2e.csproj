@@ -184,6 +184,9 @@
     <None Update="TestData\BOMImportFiles\Excel_Model_Nine_Items.xlsx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\QuotesData\QuotesData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

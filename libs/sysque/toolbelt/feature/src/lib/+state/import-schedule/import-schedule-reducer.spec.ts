@@ -1,6 +1,5 @@
 import { ImportScheduleReducer, initialImportScheduleState, ImportScheduleState } from './import-schedule-reducer';
 import { BrowseClickSuccess } from './import-schedule-actions';
-import { ImportScheduleReturnCodes } from '../../models/import-schedule-return-codes';
 
 describe('ImportScheduleReducer', () => {
   it('should return the default state', () => {

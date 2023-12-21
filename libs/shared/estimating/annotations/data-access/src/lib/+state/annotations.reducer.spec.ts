@@ -21,8 +21,8 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
-import * as annotationsActions from './annotations.actions';
 import * as annotationsBroadcastActions from './annotations-broadcast.actions';
+import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 
 describe('Annotations Reducer', () => {
@@ -2516,7 +2516,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('broadcastedDeleteTakeoffSuccess', () => {
+  describe('broadcastDeleteTakeoffSuccess', () => {
     it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
@@ -2670,49 +2670,55 @@ describe('Annotations Reducer', () => {
   });
 
   describe('linkAnnotationSuccess', () => {
-    it('should update the annotationGroups with linkedAnnotationGroup on linkAnnotationSuccess', () => {
-      const state = {
-        annotationGroups: [
-          {
+    [annotationsActions.linkAnnotationSuccess, annotationsBroadcastActions.broadcastLinkAnnotationSuccess].forEach(
+      (value) => {
+        it(`should update the annotationGroups with linkedAnnotationGroup on ${value.type}`, () => {
+          const state = {
+            annotationGroups: [
+              {
+                id: '111',
+                annotations: [{ takeoffId: null }, { takeoffId: null }],
+                drawingId: '222',
+                estimateId: '333',
+                estimateLineItemId: null,
+              },
+              {
+                id: '222',
+                annotations: [{ takeoffId: '123456' }, { takeoffId: '123456' }],
+                drawingId: '222',
+                estimateId: '333',
+                estimateLineItemId: '123456',
+              },
+            ],
+          } as AnnotationsState;
+
+          const linkedAnnotationGroup = {
             id: '111',
-            annotations: [{ takeoffId: undefined }, { takeoffId: '999' }],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: null,
-          },
-          {
-            id: '222',
-            annotations: [{ takeoffId: '123456' }, { takeoffId: '999' }],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '123456',
-          },
-        ],
-      } as AnnotationsState;
+            estimateLineItemId: '999',
+            annotations: [{ takeoffId: '999' }, { takeoffId: '999' }],
+            itemDescription: 'itemDescription',
+          };
 
-      const linkedAnnotationGroup = {
-        id: '111',
-        estimateLineItemId: '999',
-        annotations: [{ takeoffId: '999' }, { takeoffId: '999' }],
-        itemDescription: 'itemDescription',
-      };
+          const estimateLineItemDescription = 'estimateLineItemDescription';
+          const action = value(
+            linkedAnnotationGroup.estimateLineItemId,
+            linkedAnnotationGroup.id,
+            estimateLineItemDescription
+          );
+          const result: AnnotationsState = annotationsReducer(state, action);
 
-      const action = annotationsActions.linkAnnotationSuccess(
-        linkedAnnotationGroup.estimateLineItemId,
-        linkedAnnotationGroup.id,
-        linkedAnnotationGroup.itemDescription
-      );
-      const result: AnnotationsState = annotationsReducer(state, action);
+          expect(result.annotationGroups[0].estimateLineItemId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+          expect(result.annotationGroups[0].description).toBe(estimateLineItemDescription);
+          result.annotationGroups[0].annotations.forEach((annotation: TakeoffAnnotation) => {
+            expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+          });
+          expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
+          expect((result.annotationGroups[1].annotations[0] as TakeoffAnnotation).takeoffId).toEqual('123456');
+          expect((result.annotationGroups[1].annotations[1] as TakeoffAnnotation).takeoffId).toEqual('123456');
+        });
+      }
+    );
 
-      expect(result.annotationGroups[0].estimateLineItemId).toEqual(linkedAnnotationGroup.estimateLineItemId);
-      expect(result.annotationGroups[0].description).toBe('itemDescription');
-      result.annotationGroups[0].annotations.forEach((annotation: TakeoffAnnotation) => {
-        expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
-      });
-      expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
-      expect((result.annotationGroups[1].annotations[0] as TakeoffAnnotation).takeoffId).toEqual('123456');
-      expect((result.annotationGroups[1].annotations[1] as TakeoffAnnotation).takeoffId).toEqual('999');
-    });
   });
 
   describe('deleteAnnotationGroupsByItemIdsSuccess', () => {

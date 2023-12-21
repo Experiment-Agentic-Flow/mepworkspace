@@ -11,6 +11,8 @@ import {
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  FabricObject,
+  FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -53,6 +55,7 @@ describe('AnnotationSplitProcessor', () => {
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
 
     toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
 
     pendingSelectionManager = MockService(PendingSelectionManager);
     spyOnAllFunctions(pendingSelectionManager);
@@ -69,38 +72,14 @@ describe('AnnotationSplitProcessor', () => {
         }),
       ],
       providers: [
-        {
-          provide: DataSerializer,
-          useValue: dataSerializer,
-        },
-        {
-          provide: Utilities,
-          useValue: utilities,
-        },
-        {
-          provide: AnnotationObjectInfo,
-          useValue: annotationObject,
-        },
-        {
-          provide: Connection,
-          useValue: connection,
-        },
-        {
-          provide: AnnotationAddPointProcessor,
-          useValue: annotationAddPointProcessor,
-        },
-        {
-          provide: AnnotationDeleteProcessor,
-          useValue: annotationDeleteProcessor,
-        },
-        {
-          provide: PendingSelectionManager,
-          useValue: pendingSelectionManager,
-        },
-        {
-          provide: ToastService,
-          useValue: toastService,
-        },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Utilities, useValue: utilities },
+        { provide: AnnotationObjectInfo, useValue: annotationObject },
+        { provide: Connection, useValue: connection },
+        { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
+        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: PendingSelectionManager, useValue: pendingSelectionManager },
+        { provide: ToastService, useValue: toastService },
       ],
     }).inject(AnnotationSplitProcessor);
   });
@@ -213,7 +192,7 @@ describe('AnnotationSplitProcessor', () => {
           { id: '3', groupId: '123456', takeoffId: '3', groupType: AnnotationGroupType.lengthTakeoff },
           { id: '4', groupId: '123457', takeoffId: '4', groupType: AnnotationGroupType.lengthTakeoff },
           { id: '5', groupId: '1234568', takeoffId: '5', groupType: AnnotationGroupType.lengthTakeoff },
-        ];
+        ] as FabricTakeoffAnnotation[];
         const event = {
           objects: [group[0]],
           selectedObject: { id: '123', type: 'circle' },
@@ -465,12 +444,10 @@ describe('AnnotationSplitProcessor', () => {
 
   describe('activateSplitMode()', () => {
     it('should show a toast warning message is the firstItemSelected has a different group id to the second item selected', () => {
-      const toastMock = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastMock, 'warning');
       const subject = new Subject<any>();
 
       pendingSelectionManager.annotationsSelected$ = subject;
-      annotationSplitProcessor.activateSplitMode({}, {});
+      annotationSplitProcessor.activateSplitMode({} as FabricObject, []);
       spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
 
       subject.next({
@@ -479,16 +456,14 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
     });
 
     it('should show a toast warning message if the firstItemSelected point is the same as the second point selected', () => {
-      const toastMock = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastMock, 'warning');
       const subject = new Subject<any>();
 
       pendingSelectionManager.annotationsSelected$ = subject;
-      annotationSplitProcessor.activateSplitMode({}, {});
+      annotationSplitProcessor.activateSplitMode({} as FabricObject, []);
       spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
       subject.next({
         firstItemSelected: { groupId: '12345', id: '78910' },
@@ -496,17 +471,15 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
     });
 
     it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
-      const toastMock = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastMock, 'warning');
       spyOn(annotationSplitProcessor, 'splitLinkedLengthConnectedLineAtACirclePoint');
       const subject = new Subject<any>();
 
       pendingSelectionManager.annotationsSelected$ = subject;
-      annotationSplitProcessor.activateSplitMode({}, { groupId: 'test' });
+      annotationSplitProcessor.activateSplitMode({} as FabricObject, [{ groupId: 'test' } as FabricTakeoffAnnotation]);
       spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
 
       subject.next({
@@ -514,8 +487,8 @@ describe('AnnotationSplitProcessor', () => {
         secondItemSelected: { groupId: '12345', id: '4567' },
       });
 
-      expect(toastSpy).not.toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
-      expect(toastSpy).not.toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastService.warning).not.toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastService.warning).not.toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
 
       expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith(
@@ -523,14 +496,66 @@ describe('AnnotationSplitProcessor', () => {
           firstItemSelected: { groupId: '12345', id: '78910' },
           secondItemSelected: { groupId: '12345', id: '4567' },
         },
-        { groupId: 'test' }
+        [{ groupId: 'test' } as FabricTakeoffAnnotation]
       );
     });
 
     it('should call startSelection with the selectedObject', () => {
-      annotationSplitProcessor.activateSplitMode('test', null);
+      annotationSplitProcessor.activateSplitMode({ id: 'test' } as FabricObject, null);
 
-      expect(pendingSelectionManager.startSelection).toHaveBeenCalledWith('test');
+      expect(pendingSelectionManager.startSelection).toHaveBeenCalledWith({
+        firstItemSelected: { id: 'test' } as FabricObject,
+        verifySelectionCallback: jasmine.any(Function),
+      });
+    });
+  });
+
+  describe('verifySelection', () => {
+    it('should return falsy if there are no selections', () => {
+      const result = annotationSplitProcessor.verifySelection({} as FabricObject, null);
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should return falsy if selections is empty', () => {
+      const result = annotationSplitProcessor.verifySelection({} as FabricObject, null);
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should return falsy if groupId is not present on the first selection', () => {
+      const result = annotationSplitProcessor.verifySelection({} as FabricObject, [{} as FabricObject]);
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should return falsy if groupId is not present on the second selection', () => {
+      const result = annotationSplitProcessor.verifySelection({} as FabricObject, [
+        { groupId: '12345' } as FabricObject,
+        {} as FabricObject,
+      ]);
+
+      expect(result).toBeFalsy();
+    });
+
+    it('should return falsy if the groupId is not the same on both selections', () => {
+      const result = annotationSplitProcessor.verifySelection({ groupId: '12345' } as FabricObject, [
+        { groupId: '12345' } as FabricObject,
+        { groupId: '67890' } as FabricObject,
+      ]);
+
+      expect(result).toBeFalsy();
+      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+    });
+
+    it('should return truthy if the groupId is the same on both selections', () => {
+      const result = annotationSplitProcessor.verifySelection({ groupId: '12345' } as FabricObject, [
+        { groupId: '12345' } as FabricObject,
+        { groupId: '12345' } as FabricObject,
+      ]);
+
+      expect(result).toBeTruthy();
+      expect(toastService.warning).not.toHaveBeenCalled();
     });
   });
 

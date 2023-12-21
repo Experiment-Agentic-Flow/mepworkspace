@@ -85,4 +85,19 @@ describe('SelectEstimateComponent', () => {
       expect(component.estimateSelector.close).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should call next and complete on the ngUnsubscribe subject', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(component.ngUnsubscribe$, 'next');
+      spyOn(component.ngUnsubscribe$, 'complete');
+
+      component.ngOnDestroy();
+
+      expect(component.ngUnsubscribe$.next).toHaveBeenCalled();
+      expect(component.ngUnsubscribe$.complete).toHaveBeenCalled();
+    });
+  });
 });

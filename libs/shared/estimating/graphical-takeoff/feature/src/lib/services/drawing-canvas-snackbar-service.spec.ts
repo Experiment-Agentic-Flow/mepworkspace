@@ -205,41 +205,6 @@ describe('DrawingCanvasSnackbarService', () => {
     });
   });
 
-  describe('toggleAutoCountReview', () => {
-    it(`should set the autocount review config if argument is true`, () => {
-      const expected: SnackbarConfig = {
-        id: SnackbarNames.AutoCountReview,
-        content: 'translatedContent',
-        type: 'snack-info',
-        cancelBtnText: 'translatedCancel',
-      };
-
-      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
-
-      service.toggleAutoCountReview(true);
-
-      expect(service.autoCountReviewConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('autoCount.toast.contentReviewOnDrawing');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('autoCount.toast.cancelButtonReviewOnDrawing');
-    });
-
-    it(`should set the autocount review config to null if argument is false`, () => {
-      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      service.toggleAutoCountReview(false);
-
-      expect(service.autoCountReviewConfig).toBeNull();
-      expect(translateSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('toggleLinkExistingTakeoff', () => {
     it(`should set the link existing takeoff config if argument is true`, () => {
       const expected: SnackbarConfig = {
@@ -461,7 +426,6 @@ describe('DrawingCanvasSnackbarService', () => {
       const annotationSplitSpy = spyOn(service, 'toggleAnnotationSplit');
       const autoCountDrawSpy = spyOn(service, 'toggleAutoCountDraw');
       const autoCountDrawSecondarySpy = spyOn(service, 'toggleAutoCountDrawSecondary');
-      const autoCountReviewSpy = spyOn(service, 'toggleAutoCountReview');
       const linkExistingTakeoffSpy = spyOn(service, 'toggleLinkExistingTakeoff');
       const linkToEstimatingSpy = spyOn(service, 'toggleLinkToEstimating');
       const multiPageRunSelectSpy = spyOn(service, 'toggleMultiPageRunSelect');
@@ -476,7 +440,6 @@ describe('DrawingCanvasSnackbarService', () => {
       expect(annotationSplitSpy).toHaveBeenCalledOnceWith(false);
       expect(autoCountDrawSpy).toHaveBeenCalledOnceWith(false);
       expect(autoCountDrawSecondarySpy).toHaveBeenCalledOnceWith(false);
-      expect(autoCountReviewSpy).toHaveBeenCalledOnceWith(false);
       expect(linkExistingTakeoffSpy).toHaveBeenCalledOnceWith(false);
       expect(linkToEstimatingSpy).toHaveBeenCalledOnceWith(false);
       expect(multiPageRunSelectSpy).toHaveBeenCalledOnceWith(false);

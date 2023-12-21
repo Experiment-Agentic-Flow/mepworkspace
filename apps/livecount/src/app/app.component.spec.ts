@@ -6,7 +6,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -18,6 +18,7 @@ import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -164,7 +165,7 @@ describe('AppComponent', () => {
 
     it('should initialize Aptrinsic', () => {
       createComponent();
-      expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
+      expect(aptrinsicService.initializeGainsight).toHaveBeenCalledWith(environment.aptrinsicKey);
     });
 
     it('should set user settings including "Invite Others to this Project" item if the feature flag for projects is enabled, project is selected and LiveCount is used from desktop application', () => {

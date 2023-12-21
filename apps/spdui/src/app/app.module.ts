@@ -18,7 +18,7 @@ import {
   SharedProjectsDesktopUiProjectsFeatureModule,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/spdui/projects/feature';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -53,7 +53,6 @@ import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
@@ -79,10 +78,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
-    },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
     },
     {
       provide: ProjectSharedFeatureStateServiceInterface,
@@ -139,7 +134,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedProjectsDesktopUiProjectsDataAccessModule,
     SharedProjectsDesktopUiProjectsFeatureModule,
   ],

@@ -88,6 +88,14 @@ namespace hcui_e2e.Helpers.SearchReplace
       ClickOnReplaceItemButton();
     }
 
+    public void SearchReplaceWithFavoriteItemInAuditTrail(int itemToReplaceindex, bool shouldReplaceMultipleInstance = false)
+    {
+      NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
+      CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
+      SearchAndSelectFavoriteItem();
+      ClickOnReplaceItemButton();
+    }
+
     public void SearchReplaceWithSecondItemLibraryItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
@@ -118,6 +126,16 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.ClickFirstItemListName();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRow();
+    }
+
+    public void SearchAndSelectFavoriteItem()
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _searchAndReplacePage.ClickFavoritesLink();
+      //_waitHelper.WaitUntilUrlContains("estimate-takeoff/favorite/favorite-takeoff");
+      _searchAndReplacePage.ClickFirstItemListName();
+      _searchAndReplacePage.ClickFirstDataRow();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void SearchAndSelectSecondItemLibraryItem(EstimateLineItemData item)

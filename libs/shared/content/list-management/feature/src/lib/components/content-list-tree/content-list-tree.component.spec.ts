@@ -28,6 +28,7 @@ describe('ContentListTreeComponent', () => {
     contentListTreeFacade.categories$ = new Subject<string[]>();
     contentListTreeFacade.lists$ = new Subject<ContentList[]>();
     contentListTreeFacade.selectedList$ = new Subject<ContentList>();
+    contentListTreeFacade.expandedListIds$ = new Subject<string[]>();
     contentListTreeFacade.isSpinnerVisible$ = new Subject<boolean>();
     contentListTreeFacade.listAddedSuccess$ = EMPTY;
     contentListTreeFacade.listDeletedSuccess$ = EMPTY;
@@ -136,6 +137,16 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       expect(component.selectedList).toEqual(expectedList);
+    });
+
+    it('should set expandedRowKeys', () => {
+      const expectedListIds = ['1234'];
+
+      contentListTreeFacade.expandedListIds$ = of(expectedListIds);
+
+      initComponent();
+
+      expect(component.expandedRowKeys).toEqual(expectedListIds);
     });
 
     describe('setupToolbarItems', () => {
@@ -362,7 +373,7 @@ describe('ContentListTreeComponent', () => {
   });
 
   describe('onRowExpanded', () => {
-    it('should call contentListTreeFacade listsLoaded if current row children were not loaded already', () => {
+    it('should call contentListTreeFacade listExpanded', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
       contentListTreeFacade.lists$ = of([
         {
@@ -386,11 +397,39 @@ describe('ContentListTreeComponent', () => {
 
       component.onRowExpanded({ key: expectedList.id });
 
-      expect(contentListTreeFacade.listsLoaded).toHaveBeenCalledWith(component.categories, expectedList.id);
+      expect(contentListTreeFacade.listExpanded).toHaveBeenCalledWith(expectedList.id);
     });
   });
 
-  describe('onDragEnd', () => {
+  describe('onRowCollapsed', () => {
+    it('should call contentListTreeFacade listsCollapsed', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.lists$ = of([
+        {
+          id: '1',
+          description: 'test1',
+        },
+        {
+          id: '2',
+          description: 'test2',
+          parentId: '1',
+        },
+      ] as ContentList[]);
+
+      initComponent();
+
+      const expectedList = {
+        id: '1',
+        description: 'test1',
+      } as ContentList;
+
+      component.onRowCollapsed({ key: expectedList.id });
+
+      expect(contentListTreeFacade.listCollapsed).toHaveBeenCalledWith(expectedList.id);
+    });
+  });
+
+  describe('onAdd', () => {
     it('should not allow to drag a list into itself', () => {
       initComponent();
       const componentStub = {
@@ -976,6 +1015,45 @@ describe('ContentListTreeComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('error');
       expect(component.expandedRowKeys).toEqual([]);
+    });
+  });
+
+  describe('setCellDescription', () => {
+    it('should return the cell text if the list description is not Trimble Recommendations', () => {
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'test',
+        } as ContentList,
+        text: 'test',
+      });
+
+      expect(result).toEqual('test');
+    });
+
+    it('should return the translated text if the list description is Trimble Recommendations', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.trimbleRecommendations`) {
+          return 'Trimble Recommendations Translation';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const result = component.setCellDescription({
+        data: {
+          id: '123',
+          description: 'Trimble Recommendations',
+        } as ContentList,
+        text: 'Trimble Recommendations',
+      });
+
+      expect(result).toEqual('Trimble Recommendations Translation');
     });
   });
 });

@@ -14,7 +14,7 @@ import {
   ApplicationSettingsConfigService,
   ApplicationSettingsConfig,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -29,6 +29,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { menuType } from './menu/menu-type';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { environment } from '../environments/environment';
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -271,7 +272,7 @@ describe('AppComponent', () => {
       const subject = fixture.componentInstance;
       subject.ngOnInit();
 
-      expect(aptrinsicSpyOn).toHaveBeenCalled();
+      expect(aptrinsicSpyOn).toHaveBeenCalledWith(environment.aptrinsicKey);
 
       aptrinsicSpyOn.calls.reset();
 

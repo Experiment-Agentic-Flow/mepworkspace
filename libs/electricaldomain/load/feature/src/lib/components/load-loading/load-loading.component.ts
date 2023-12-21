@@ -32,10 +32,10 @@ export class LoadLoadingComponent implements OnInit {
 
   getStringDesignCurrent(): string {
     // en string
-    return "Design Current"
+    return "Design Current (A)"
 
     // nl string
-    //return "Design Current"
+    //return "Design Current (A)"
   }
 
   getStringPowerFactor(): string {
@@ -48,10 +48,10 @@ export class LoadLoadingComponent implements OnInit {
 
   getStringThirdHarmonic(): string {
     // en string
-    return "Third Harmonic"
+    return "Third Harmonic (%)"
 
     // nl string
-    //return "Third Harmonic"
+    //return "Third Harmonic (%)"
   }
 
   getStringLoading(): string {

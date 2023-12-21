@@ -132,7 +132,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -164,7 +163,7 @@ import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -176,12 +175,10 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -209,6 +206,8 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -220,6 +219,14 @@ const env = browserWindow['__environment'] || {};
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.env,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -274,10 +281,6 @@ const env = browserWindow['__environment'] || {};
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
-    },
     BnNgIdleService,
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
@@ -286,6 +289,7 @@ const env = browserWindow['__environment'] || {};
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     HttpClientModule,
     SharedProjectsDataAccessModule.forRoot(projectConfig),
@@ -298,7 +302,6 @@ const env = browserWindow['__environment'] || {};
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
@@ -368,7 +371,7 @@ const env = browserWindow['__environment'] || {};
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],

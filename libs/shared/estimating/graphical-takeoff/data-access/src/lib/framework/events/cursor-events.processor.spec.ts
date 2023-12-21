@@ -12,10 +12,13 @@ import { MODES, MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { EMPTY, of } from 'rxjs';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
 
+  let autocountFacade: AutocountFacade;
   let contextProcessor: ContextProcessor;
   let activeCanvasService: ActiveCanvasService;
 
@@ -24,6 +27,11 @@ describe('CursorEventsProcessor', () => {
   let target;
 
   beforeEach(() => {
+    autocountFacade = MockService(AutocountFacade, {
+      inReviewOnDrawing$: EMPTY,
+    });
+    spyOnAllFunctions(autocountFacade);
+
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
 
@@ -51,6 +59,10 @@ describe('CursorEventsProcessor', () => {
 
     subject = TestBed.configureTestingModule({
       providers: [
+        {
+          provide: AutocountFacade,
+          useValue: autocountFacade,
+        },
         {
           provide: ContextProcessor,
           useValue: contextProcessor,
@@ -100,9 +112,8 @@ describe('CursorEventsProcessor', () => {
         selected: true,
         set() {},
       };
+      autocountFacade.inReviewOnDrawing$ = of(false);
 
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
       subject.onMouseDown(mouseEvent, target);
 
       expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
@@ -125,9 +136,8 @@ describe('CursorEventsProcessor', () => {
           counted: false,
           set() {},
         };
+        autocountFacade.inReviewOnDrawing$ = of(true);
 
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
         subject.onMouseDown(mouseEvent, target);
 
         expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
@@ -141,9 +151,8 @@ describe('CursorEventsProcessor', () => {
       const target: any = {
         counted: true,
       };
+      autocountFacade.inReviewOnDrawing$ = of(false);
 
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
       subject.onMouseDown(mouseEvent, target);
 
       expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
@@ -153,9 +162,8 @@ describe('CursorEventsProcessor', () => {
       mouseEvent = {
         button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
+      autocountFacade.inReviewOnDrawing$ = of(true);
 
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
       subject.onMouseDown(mouseEvent, target);
 
       expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
@@ -172,9 +180,8 @@ describe('CursorEventsProcessor', () => {
           selected: selected,
           set() {},
         };
+        autocountFacade.inReviewOnDrawing$ = of(true);
 
-        const canvasService = TestBed.inject(ActiveCanvasService);
-        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
         subject.onMouseDown(mouseEvent, target);
 
         target.selected = !selected;
@@ -195,9 +202,8 @@ describe('CursorEventsProcessor', () => {
         selected: selected,
         set: jasmine.createSpy('set'),
       };
+      autocountFacade.inReviewOnDrawing$ = of(true);
 
-      const canvasService = TestBed.inject(ActiveCanvasService);
-      spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
       subject.onMouseDown(mouseEvent, target);
 
       expect(target.set).toHaveBeenCalledWith(

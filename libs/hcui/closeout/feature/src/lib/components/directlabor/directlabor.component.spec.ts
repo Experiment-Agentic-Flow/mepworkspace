@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
@@ -35,19 +35,19 @@ describe('DirectlaborComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false
-  }
+    breakdownStarted: false,
+  };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
+    translate() {},
     config: {
       availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: true
+      reRenderOnLangChange: true,
     },
-    getActiveLang() { },
-    langChanges$: of()
-  }
+    getActiveLang() {},
+    langChanges$: of(),
+  };
 
   @Component({ template: '', selector: 'mep-blendedrate' })
   class BlendedRateMockComponent {
@@ -63,16 +63,17 @@ describe('DirectlaborComponent', () => {
   }
 
   closeoutFacadeStub = <any>{
-    labor$: of(dummyPayload)
-  }
+    labor$: of(dummyPayload),
+  };
 
   mockAptrinsic = <any>{
-    aptrinsicTrack(event, params) { }
+    aptrinsicTrack(event, params) {},
   };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [CommonModule,
+      imports: [
+        CommonModule,
         FormsModule,
         NgSelectModule,
         TranslocoTestingModule.forRoot({
@@ -83,18 +84,14 @@ describe('DirectlaborComponent', () => {
           }
         }),
       ],
-      declarations: [DirectlaborComponent,
-        BlendedRateMockComponent,
-        CrewRateMockComponent
-      ],
+      declarations: [DirectlaborComponent, BlendedRateMockComponent, CrewRateMockComponent],
 
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: AptrinsicService, useFactory: () => mockAptrinsic },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -108,7 +105,7 @@ describe('DirectlaborComponent', () => {
   });
 
   it('should emit with switchLaborRate', () => {
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => { });
+    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => {});
     component.laborModel = dummyPayload;
     spyOn(component.saveLabor, 'emit');
 
@@ -117,7 +114,7 @@ describe('DirectlaborComponent', () => {
   });
 
   it('should still emit with switchLaborRate if value is not 1', () => {
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => { });
+    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => {});
     component.laborModel = dummyPayload;
     spyOn(component.saveLabor, 'emit');
 
@@ -137,7 +134,7 @@ describe('DirectlaborComponent', () => {
       cost: 0,
       burden: 0,
       fringe: 0,
-      total: 0
+      total: 0,
     };
 
     component.laborModel = <any>{ blended: foo };
@@ -146,7 +143,16 @@ describe('DirectlaborComponent', () => {
   });
 
   it('should show calculated filled in as false', () => {
-    const foo: LaborCrewItemModel = { id: '', description: '', quantity: 0, cost: 0, burden: 0, fringe: 0, total: 0, delete: false };
+    const foo: LaborCrewItemModel = {
+      id: '',
+      description: '',
+      quantity: 0,
+      cost: 0,
+      burden: 0,
+      fringe: 0,
+      total: 0,
+      delete: false,
+    };
     component.laborModel = <any>{ crewItemList: [foo] };
     const result = component.isCalculatedFilledIn();
     expect(result).toBe(false);
@@ -161,7 +167,16 @@ describe('DirectlaborComponent', () => {
 
   it('should show calculated filled as true', () => {
     component.laborModel = dummyPayload;
-    component.laborModel.crewItemList[0] = { id: '', description: '', quantity: 1, cost: 1, burden: 1, fringe: 1, total: 1, delete: false };
+    component.laborModel.crewItemList[0] = {
+      id: '',
+      description: '',
+      quantity: 1,
+      cost: 1,
+      burden: 1,
+      fringe: 1,
+      total: 1,
+      delete: false,
+    };
     const result = component.isCalculatedFilledIn();
     expect(result).toBe(true);
   });

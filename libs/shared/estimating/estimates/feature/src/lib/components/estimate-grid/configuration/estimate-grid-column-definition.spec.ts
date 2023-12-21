@@ -111,6 +111,17 @@ describe('EstimateGridColumnDefinition', () => {
         allowFiltering: false,
       },
     },
+    {
+      propertyName: 'projectName',
+      expected: {
+        dataField: 'projectName',
+        cssClass: 'read-only-cell',
+        allowSorting: true,
+        allowSearch: true,
+        allowFiltering: false,
+        width: '15%'
+      },
+    },
   ];
   cases.forEach((testData) => {
     it(`should provide the ${testData.propertyName} column`, () => {

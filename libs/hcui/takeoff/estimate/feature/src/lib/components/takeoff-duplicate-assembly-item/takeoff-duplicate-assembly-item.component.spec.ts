@@ -44,7 +44,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
   let component: TakeoffDuplicateAssemblyItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateAssemblyItemComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
       customerWbsNodes$: of([]),
@@ -73,7 +73,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       isLineItemError$: EMPTY,
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -103,7 +103,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
