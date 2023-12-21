@@ -1,0 +1,47 @@
+@import 'trimbleThemes/theme.scss';
+@import 'trimbleStyles/font.scss';
+
+#reviewOnDrawingBottomPanel {
+  width: 100%;
+  background-color: $col_white;
+  box-shadow: 0 0 4px 0 rgba($col_trimble_gray, 0.3);
+  padding-left: $spacing-03;
+  padding-right: $spacing-03;
+  padding-bottom: $spacing-03;
+  padding-top: $spacing-02;
+
+  #reviewOnDrawingBottomPanelUpperSide {
+    display: flex;
+    justify-content: space-between;
+    margin-top: $spacing-03;
+    margin-bottom: $spacing-03;
+
+    #reviewOnDrawingSearchResultAndSelectionCount {
+      #autoCountSearchResultName {
+        font-size: $font-size-18;
+        font-weight: $font-weight-semi-bold;
+        font-style: $sans-serif;
+      }
+
+      #remainingSelectionCount {
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
+        font-style: $sans-serif;
+      }
+    }
+
+    #autoCountReviewSymbolsInGridButton {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+  }
+}
+
+:host ::ng-deep mep-autocount-draw {
+  #searchConfidence {
+    .dx-overlay-content.dx-popup-normal[role='tooltip'] {
+      transform: translate(-1px, -15px) !important;
+    }
+  }
+}

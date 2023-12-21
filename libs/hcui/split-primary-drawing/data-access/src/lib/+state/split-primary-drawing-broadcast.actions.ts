@@ -26,6 +26,11 @@ export const broadcastLinkLineItemAnnotationFailed = createAction(
   '[Split Primary Drawing Broadcast] Link LineItem Annotation Failed'
 );
 
+export const broadcastUpdateScale = createAction(
+  '[Split Primary Drawing Broadcast] Update Scale',
+  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
+);
+
 export const broadcastSetTakeoffTool = createAction(
   '[Split Primary Drawing Broadcast] Set Takeoff Tool',
   (payload: { takeoffTool: CanvasCommand; estimateLineItemId: string }) => ({ payload })

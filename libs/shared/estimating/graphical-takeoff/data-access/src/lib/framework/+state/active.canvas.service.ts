@@ -65,12 +65,6 @@ export class ActiveCanvasService {
   private pointTextSubject = new BehaviorSubject<boolean>(false);
   pointText$ = this.pointTextSubject.asObservable();
 
-  private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
-  reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
-  get isReviewOnDrawingInProgress(): boolean {
-    return this.reviewOnDrawingInProgressSubject.getValue();
-  }
-
   private secondarySearchAreaInProgressSubject = new BehaviorSubject<boolean>(false);
   get isSecondarySearchAreaInProgress(): boolean {
     return this.secondarySearchAreaInProgressSubject.getValue();
@@ -159,10 +153,6 @@ export class ActiveCanvasService {
 
   toggleAnnotations(state: boolean) {
     this.toggleAnnotationsSubject.next(state);
-  }
-
-  setReviewOnDrawingInProgress(state: boolean) {
-    this.reviewOnDrawingInProgressSubject.next(state);
   }
 
   setSecondarySearchAreaInProgress(state: boolean) {
