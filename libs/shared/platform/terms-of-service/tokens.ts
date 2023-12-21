@@ -15,3 +15,5 @@ export const TERMS_OF_SERVICE_HOST_URI_OVERRIDE = new InjectionToken<string>('TE
   providedIn: 'root',
   factory: () => '',
 });
+
+export const ENVIRONMENT_TERMS_COMMON_TAG = new InjectionToken<string>('ENVIRONMENT_TERMS_COMMON_TAG');
