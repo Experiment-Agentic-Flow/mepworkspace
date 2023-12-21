@@ -343,4 +343,28 @@ describe('SplitPrimaryDrawingComponent', () => {
       });
     });
   });
+
+
+  describe('onScaleChanged', () => {
+    it('should call primaryDrawingFacade.updateScale  when scaleMultiplier !== 1', () => {
+      initComponent();
+      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: 1.4 }
+      component.onScaleChanged(scale);
+
+      expect(splitPrimaryDrawingFacade.updateScale).toHaveBeenCalled();
+    });
+  });
+
+  [
+    { scaleMultiplier: 1 },
+    { scaleMultiplier: Infinity },
+  ].forEach((testCase) => {
+    it('should not call primaryDrawingFacade.updateScale  when scaleMultiplier is 1 or Infinity', () => {
+      initComponent();
+      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: testCase.scaleMultiplier }
+      component.onScaleChanged(scale);
+
+      expect(splitPrimaryDrawingFacade.updateScale).not.toHaveBeenCalled();
+    });
+  });
 });

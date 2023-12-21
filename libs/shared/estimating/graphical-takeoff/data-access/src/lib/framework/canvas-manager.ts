@@ -21,6 +21,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -44,7 +45,7 @@ import { fabric } from 'fabric';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { distinctUntilChanged, map, take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -143,6 +144,7 @@ export class CanvasManager {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
+    private autocountFacade: AutocountFacade,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
     private connection: Connection,
@@ -1632,9 +1634,11 @@ export class CanvasManager {
   }
 
   showAnnotations() {
-    if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
-      Utilities.showAnnotations();
-    }
+    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
+      if (!inReviewOnDrawing) {
+        Utilities.showAnnotations();
+      }
+    });
   }
 
   disableSelectionByGroupType(groupType: string) {
@@ -1822,16 +1826,14 @@ export class CanvasManager {
     this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
-  removeReviewAnnotations(reviewGroupId: string) {
-    this.activeCanvasService.setReviewOnDrawingInProgress(false);
+  removeReviewAnnotations() {
+    const allCanvasObjects = ActiveCanvas.canvas.getObjects();
+    allCanvasObjects.forEach((obj) => {
+      if ('groupType' in obj && obj.groupType === AnnotationsConstants.GROUP_TYPE.drawReviewResult) {
+        ObjectUtils.destroy(obj);
+      }
+    });
 
-    const isValid = reviewGroupId && reviewGroupId.trim() !== '';
-
-    if (!isValid) {
-      return;
-    }
-
-    DataSerializer.deleteTemporaryObjects(reviewGroupId);
     Utilities.showAnnotations();
     this.utilities.enableAll();
   }
@@ -2017,7 +2019,6 @@ export class CanvasManager {
   }
 
   drawReviewResults(results: ResultsToDraw) {
-    this.activeCanvasService.setReviewOnDrawingInProgress(true);
     const matches = results.matches;
     const searchId = results.searchId;
     const options: any = {};
