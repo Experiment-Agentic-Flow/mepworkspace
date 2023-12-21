@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -36,7 +36,7 @@ export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
 
   toggleGainsightBot() {
     if (!this.isGainsightBotPopoverVisible) {
-      this.showGainsightBot()
+      this.showGainsightBot();
     } else {
       // must be started and shown, so only remaining intention is to hide
       this.navigationFacade.setGainsightPopover(false);
@@ -47,6 +47,6 @@ export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
     this.navigationFacade.setUserSettingsPopover(false);
     this.navigationFacade.setGainsightPopover(true);
     this.aptrinsicService.aptrinsicBot('show');
-    this.aptrinsicService.aptrinsicBot('open')
+    this.aptrinsicService.aptrinsicBot('open');
   }
 }

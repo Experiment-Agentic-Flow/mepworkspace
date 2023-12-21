@@ -78,7 +78,7 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
         true,
       ]);
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(deleteErrorInformation)
+        TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed({annotationGroupId: deletedAnnotationGroupId})
       );
     });
 
@@ -104,11 +104,11 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
 
       const deletedAnnotationGroupId = 'test-id';
-      const deleteErrorInformation = {
-        deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: deletedAnnotationGroupId },
-      };
+
       actions$ = hot('a', {
-        a: TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed(deleteErrorInformation),
+        a: TakeoffOrchestratorBroadcastActions.broadcastDeleteTakeoffFailed({
+          annotationGroupId: deletedAnnotationGroupId,
+        }),
       });
 
       expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(

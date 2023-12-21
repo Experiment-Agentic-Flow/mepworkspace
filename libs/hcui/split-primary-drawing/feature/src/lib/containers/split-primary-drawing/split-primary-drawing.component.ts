@@ -4,6 +4,12 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { filter } from 'rxjs';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -11,7 +17,19 @@ import {
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent {
-  constructor(private primaryDrawingFacade: SplitPrimaryDrawingFacade) {
+  private selectedLineItemId: string;
+  private selectedLineItemDescription: string;
+  private selectedAnnotationGroup: AnnotationGroup;
+  isSpinnerVisible = false;
+
+  constructor(
+    private primaryDrawingFacade: SplitPrimaryDrawingFacade,
+    public drawingSnackbarService: DrawingCanvasSnackbarService,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private stateService: PrimaryDrawingStateService,
+    private activeCanvasService: ActiveCanvasService,
+    private canvasManager: CanvasManager
+  ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
     this.primaryDrawingFacade.isPrimaryDrawingDetached$
@@ -21,6 +39,58 @@ export class SplitPrimaryDrawingComponent {
           window.self.close();
           this.focusMainApplicationWindow();
         }
+      });
+
+    this.prepareAnnotationLink();
+    this.prepareDrawingTakeoff();
+
+    this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.activeCanvasService.clearNextTakeoff();
+      this.drawingSnackbarService.toggleAnnotationLink(false);
+      this.isSpinnerVisible = false;
+    });
+
+    this.primaryDrawingFacade.linkLineItemAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isSpinnerVisible = false;
+    });
+
+    this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    });
+  }
+
+  private prepareAnnotationLink() {
+    this.primaryDrawingFacade.selectedLineItemToBeLinked$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((selectedLineItemToBeLinked) => !!selectedLineItemToBeLinked)
+      )
+      .subscribe((selectedLineItemToBeLinked) => {
+        this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
+        this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
+
+        this.activeCanvasService.setNextTakeoff({
+          takeoffId: this.selectedLineItemId,
+          command: selectedLineItemToBeLinked.payload.takeoffTool,
+          isLinkToEstimatingStep: true,
+          canDraw: false,
+        });
+
+        this.drawingSnackbarService.toggleAnnotationLink(true);
+      });
+  }
+
+  private prepareDrawingTakeoff() {
+    this.primaryDrawingFacade.isTakeoffStarted$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((isTakeoffStarted) => !!isTakeoffStarted)
+      )
+      .subscribe((isTakeoffStarted) => {
+        this.canvasManager.setTakeoffTool(
+          isTakeoffStarted.payload.takeoffTool,
+          isTakeoffStarted.payload.estimateLineItemId
+        );
       });
   }
 
@@ -32,5 +102,24 @@ export class SplitPrimaryDrawingComponent {
 
   private focusMainApplicationWindow() {
     window.open('', PRIMARY_APPLICATION_WINDOW_NAME).focus();
+  }
+
+  onAnnotationLinkBtnClicked() {
+    this.isSpinnerVisible = true;
+
+    let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
+    this.primaryDrawingFacade.linkLineItemAnnotation({
+      estimateLineItemId: this.selectedLineItemId,
+      annotationGroupId: this.selectedAnnotationGroup.id,
+      estimateId: this.selectedAnnotationGroup.estimateId,
+      count: groupQuantities.countedCount,
+      length: groupQuantities.countedLength,
+      itemDescription: this.selectedLineItemDescription,
+    });
+  }
+
+  onAnnotationLinkCancelled() {
+    this.activeCanvasService.clearNextTakeoff();
+    this.drawingSnackbarService.toggleAnnotationLink(false);
   }
 }

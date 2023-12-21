@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableTypeUi } from '../cable-type/cable-type.ui';
 import { CableEuroClassUi } from '../cable-euro-class/cable-euro-class.ui';
+import { CableNeutralConductorSizingUi } from '../cable-neutral-conductor-sizing/cable-neutral-conductor-sizing.ui';
+import { CableInstallationMethodUi } from '../cable-installation-method/cable-installation-method.ui';
 
 @Component({
   selector: 'mep-cable-details',
@@ -10,6 +12,8 @@ import { CableEuroClassUi } from '../cable-euro-class/cable-euro-class.ui';
     CommonModule,
     CableTypeUi,
     CableEuroClassUi,
+    CableNeutralConductorSizingUi,
+    CableInstallationMethodUi,
   ],
   templateUrl: './cable-details.component.html',
   styleUrls: ['./cable-details.component.scss'],

@@ -12,7 +12,7 @@ import { DxContextMenuComponent } from 'devextreme-angular';
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList$: Observable<Item[]>;
+  @Input() fittingsList: Item[];
   @Input() manageMode: boolean;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
   takeOffItems = [
