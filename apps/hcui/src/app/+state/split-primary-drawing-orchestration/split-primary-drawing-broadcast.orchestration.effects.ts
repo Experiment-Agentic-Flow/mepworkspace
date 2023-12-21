@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
@@ -15,7 +16,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     private actions$: Actions,
     private broadcastService: BroadcastService,
     private licenseFacade: LicenseFacade
-  ) {}
+  ) { }
 
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
@@ -67,6 +68,19 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
         })
       ),
     { dispatch: false }
+  );
+
+
+  broadcastUpdateScale$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale),
+      withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+      filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+      map(([action, _]) => {
+
+        return GraphicalTakeoffActions.updateScale({ drawingId: action.payload.drawingId, scaleMultiplierRatio: action.payload.scaleMultiplier })
+      })
+    )
   );
 
   setTakeoffToolInSplitWindow$ = createEffect(
