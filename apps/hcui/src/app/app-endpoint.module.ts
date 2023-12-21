@@ -5,7 +5,7 @@ import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/
 @NgModule({
   providers: [
     // Overrides
-    //{ provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
+    { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
   ],
 })
 export class AppEndpointModule {}

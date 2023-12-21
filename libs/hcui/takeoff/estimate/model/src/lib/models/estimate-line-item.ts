@@ -57,6 +57,6 @@ export interface EstimateLineItem {
 }
 
 export interface AssemblyProperties {
-  assemblyItemFrequency?: number; // how often
-  assemblyItemQuantity?: number; // how many
+  itemFrequency?: number; // how often
+  itemQuantity?: number; // how many
 }

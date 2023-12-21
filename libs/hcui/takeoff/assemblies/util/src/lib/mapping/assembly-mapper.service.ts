@@ -56,7 +56,7 @@ export class AssemblyMapperService {
       estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
-      frequency: lineItem.assemblyProperties.assemblyItemFrequency,
+      frequency: lineItem.assemblyProperties?.itemFrequency,
       itemDescription: lineItem.itemDescription,
       itemId: lineItem.itemId,
       itemType: lineItem.itemType,
@@ -66,7 +66,7 @@ export class AssemblyMapperService {
       material: lineItem.material,
       measureType: lineItem.measureType,
       priceQuantity: lineItem.priceQuantity,
-      quantity: lineItem.assemblyProperties.assemblyItemQuantity,
+      quantity: lineItem.assemblyProperties?.itemQuantity,
       size: lineItem.sizeString,
       totalQuantity: lineItem.quantity,
       unitPrice: lineItem.unitPrice,
@@ -79,8 +79,8 @@ export class AssemblyMapperService {
     const lineItem: Partial<EstimateLineItem> = {
       id: assemblyItem.assemblyItemId,
       assemblyProperties: {
-        assemblyItemFrequency: assemblyItem.frequency,
-        assemblyItemQuantity: assemblyItem.quantity,
+        itemFrequency: assemblyItem.frequency,
+        itemQuantity: assemblyItem.quantity,
       },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
@@ -123,7 +123,7 @@ export class AssemblyMapperService {
       assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      frequency: item.assemblyProperties.assemblyItemFrequency, //howOften
+      frequency: item.assemblyProperties?.itemFrequency, //howOften
       frequencyManuallyChanged: false, 
       itemDescription: item.itemDescription,
       itemId: item.itemId,
@@ -134,7 +134,7 @@ export class AssemblyMapperService {
       material: item.material,
       measureType: item.measureType,
       priceQuantity: item.priceQuantity,
-      quantity: item.assemblyProperties.assemblyItemQuantity, //howMany
+      quantity: item.assemblyProperties?.itemQuantity, //howMany
       quantityManuallyChanged: false,
       size: item.sizeString,
       totalQuantity: item.quantity,
