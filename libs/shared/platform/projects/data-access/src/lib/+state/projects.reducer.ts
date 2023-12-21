@@ -13,6 +13,7 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface ProjectsState {
   projects: ProjectResponse[];
+  loaded:boolean;
   projectStatus: ProjectStatus;
   selectedProjectId: string;
   selectedProject: ProjectResponse;
@@ -28,6 +29,7 @@ export interface ProjectsPartialState {
 
 export const initialState: ProjectsState = {
   projects: [],
+  loaded: false,
   projectStatus: ProjectStatus.Undefined,
   selectedProjectId: undefined,
   selectedProject: undefined,
@@ -55,6 +57,7 @@ export const reducer = createReducer(
   on(ProjectsActions.loadProjectsSuccess, (state, action) => ({
     ...state,
     projects: action.projects ?? [],
+    loaded: true
   })),
   on(ProjectsActions.createProjectSuccess, (state, action) => ({
     ...state,

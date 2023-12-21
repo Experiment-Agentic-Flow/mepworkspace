@@ -101,9 +101,7 @@ import {
   HcuiAutomaticFittingsDataAccessModule,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { StateService as AutomaticFittingsFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import {
-  StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import {
   HcuiTakeoffEstimateAssembliesDataAccessModule,
   StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface,
@@ -161,7 +159,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -182,7 +179,12 @@ import {
   SharedAssembliesDataAccessModule,
   StateService as SharedAssembliesDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesComponent, AssembliesGuard, AssemblyBuilderComponent, StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import {
+  AssembliesComponent,
+  AssembliesGuard,
+  AssemblyBuilderComponent,
+  StateService as SharedAssembliesStateServiceInterface,
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -213,7 +215,7 @@ import {
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -258,6 +260,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
+import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './+state/split-primary-drawing-orchestration/split-primary-drawing-broadcast.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -285,7 +288,6 @@ import { distributorConfig } from './module-configs/disrtibutor.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -304,7 +306,6 @@ import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
@@ -385,7 +386,7 @@ import { stateSanitizer } from './stateSanitizer';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -393,6 +394,10 @@ import { AppEndpointModule } from './app-endpoint.module';
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
     },
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
@@ -533,10 +538,6 @@ import { AppEndpointModule } from './app-endpoint.module';
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
-    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     { provide: AutomaticFittingsFeatureStateServiceInterface, useExisting: AutomaticFittingsFeatureStateService },
@@ -624,8 +625,9 @@ import { AppEndpointModule } from './app-endpoint.module';
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
+      SplitPrimaryDrawingBroadcastOrchestrationEffects,
     ]),
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
@@ -651,7 +653,6 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),

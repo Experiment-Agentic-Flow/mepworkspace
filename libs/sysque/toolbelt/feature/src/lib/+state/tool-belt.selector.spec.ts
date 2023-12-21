@@ -14,7 +14,6 @@ import {
   selectSystemInfo,
   selectToolBeltItems,
   selectFittings,
-  selectFolderPath,
   selectTreeViewItems,
   selectUpdatedTreeViewItem
 } from './tool-belt.selector';
@@ -78,12 +77,6 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual([]);
   });
 
-  it('should select the folder path and status code', () => {
-    const result = selectFolderPath.projector(state);
-    expect(result.folderPath).toEqual('');
-    expect(result.statusCode).toEqual(ConfigurationLocationReturnCodes.Success);
-  });
-
   it('should select the selectSysquePopup', () => {
     const result = selectSysquePopup.projector(state);
     expect(result).toEqual(undefined);
@@ -142,5 +135,10 @@ describe('toolbelt Selectors', () => {
   it('should select the expanded nodes', () => {
     const result = selectUpdatedTreeViewItem.projector(state);
     expect(result).toEqual(state.updatedTreeViewItem);
+  });
+
+  it('should select the tree view result information', () => {
+    const result = selectTreeViewItems.projector(state);
+    expect(result).toEqual(state.treeViewItems);
   });
 });
