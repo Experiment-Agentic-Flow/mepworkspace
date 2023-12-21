@@ -21,7 +21,6 @@ class MepSpinnerDirectiveStub {
 
 jest.mock('lodash/cloneDeep', () => ({
   cloneDeep: (options: any) => options
-
 }));
 
 describe('DimensionsComponent', () => {
@@ -92,7 +91,7 @@ describe('DimensionsComponent', () => {
     describe('events', () => {
       it('should define gridOptions.onSaved', () => {
         component.gridOptions.onSaved = null;
-        jest.spyOn(component, 'onSaved').mockImplementation(() => { });
+        jest.spyOn(component, 'onSaved').mockImplementation();
 
         component.ngOnInit();
         component.gridOptions.onSaved(null);
@@ -103,7 +102,7 @@ describe('DimensionsComponent', () => {
 
       it('should define gridOptions.onFocusedCellChanged', () => {
         component.gridOptions.onFocusedCellChanged = null;
-        jest.spyOn(component, 'onFocusedCellChanged').mockImplementation(() => { });;
+        jest.spyOn(component, 'onFocusedCellChanged').mockImplementation();
 
         component.ngOnInit();
         component.gridOptions.onFocusedCellChanged(null);
@@ -114,7 +113,7 @@ describe('DimensionsComponent', () => {
 
       it('should define gridOptions.onContentReady', () => {
         component.gridOptions.onContentReady = null;
-        jest.spyOn(component, 'onContentReady').mockImplementation(() => { });
+        jest.spyOn(component, 'onContentReady').mockImplementation();
 
         component.ngOnInit();
         component.gridOptions.onContentReady(null);
@@ -125,7 +124,7 @@ describe('DimensionsComponent', () => {
 
       it('should define gridOptions.onSelectionChanged', () => {
         component.gridOptions.onSelectionChanged = null;
-        jest.spyOn(component, 'onSelectionChanged').mockImplementation(() => { });
+        jest.spyOn(component, 'onSelectionChanged').mockImplementation();
 
         component.ngOnInit();
         component.gridOptions.onSelectionChanged(null);
@@ -152,7 +151,7 @@ describe('DimensionsComponent', () => {
 
         hvacFacade.selectedPressureClassId$ = of(pressureClassId);
         hvacFacade.loadDimensions = (pressureClassId) => { };
-        jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
+        jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation();
       });
 
       it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
@@ -192,7 +191,7 @@ describe('DimensionsComponent', () => {
       it('should call dimensionPanel.closePanel if dimensionPanel is defined', () => {
         component.dimensionPanel = { closePanel() { } } as any;
 
-        jest.spyOn(component.dimensionPanel, 'closePanel').mockImplementation(() => { });
+        jest.spyOn(component.dimensionPanel, 'closePanel').mockImplementation();
 
         component.ngOnInit();
 
@@ -256,7 +255,7 @@ describe('DimensionsComponent', () => {
 
     it('should call dimensionPanel.openPanel if the add button is clicked', () => {
       component.dimensionPanel = { openPanel() { } } as any;
-      const openSpy = jest.spyOn(component.dimensionPanel, 'openPanel').mockImplementation(() => { });
+      const openSpy = jest.spyOn(component.dimensionPanel, 'openPanel').mockImplementation();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'addAction');
       item.itemClicked({} as any);
@@ -273,7 +272,7 @@ describe('DimensionsComponent', () => {
       beforeEach(() => {
         const dialogService = TestBed.inject(MepDialogService);
         jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
-        jest.spyOn(component, 'setSelectedDimensionId').mockImplementation(() => { });
+        jest.spyOn(component, 'setSelectedDimensionId').mockImplementation();
 
         component.selectedDimensionId = id;
         component.gridOptions.dataSource = dimensions;
@@ -366,7 +365,7 @@ describe('DimensionsComponent', () => {
     });
 
     it('should call setSelectedDimensionId with null if no row is selected', () => {
-      const setSpy = jest.spyOn(component, 'setSelectedDimensionId').mockImplementation(() => { });
+      const setSpy = jest.spyOn(component, 'setSelectedDimensionId').mockImplementation();
       const event = { selectedRowsData: [] };
 
       component.onSelectionChanged(event);
@@ -392,7 +391,7 @@ describe('DimensionsComponent', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassId = pressureClassId;
       component.gridOptions.dataSource = [{ pressureClassId }] as any;
-      const focusSpy = jest.spyOn(component, 'setFocusedCell').mockImplementation(() => { });
+      const focusSpy = jest.spyOn(component, 'setFocusedCell').mockImplementation();
 
       component.onContentReady(null);
 
@@ -462,7 +461,7 @@ describe('DimensionsComponent', () => {
 
   describe('onPanelOpened', () => {
     it('should emit openPanelEvent', () => {
-      const emitSpy = jest.spyOn(component.openPanelEvent, 'emit').mockImplementation(() => { });
+      const emitSpy = jest.spyOn(component.openPanelEvent, 'emit').mockImplementation();
 
       component.onPanelOpened();
 
@@ -472,7 +471,7 @@ describe('DimensionsComponent', () => {
 
   describe('onPanelClosed', () => {
     it('should emit closePanelEvent', () => {
-      const emitSpy = jest.spyOn(component.closePanelEvent, 'emit').mockImplementation(() => { });
+      const emitSpy = jest.spyOn(component.closePanelEvent, 'emit').mockImplementation();
 
       component.onPanelClosed();
 

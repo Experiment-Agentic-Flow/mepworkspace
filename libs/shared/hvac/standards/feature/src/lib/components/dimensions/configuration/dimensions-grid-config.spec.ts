@@ -6,7 +6,6 @@ import { UnitConversionService } from '../../../services/unit-conversion.service
 
 jest.mock('lodash/cloneDeep', () => ({
   cloneDeep: (options: any) => options 
-
 }));
 
 describe('DimensionsGridConfig', () => {

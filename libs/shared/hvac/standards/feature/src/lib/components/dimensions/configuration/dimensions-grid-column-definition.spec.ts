@@ -6,8 +6,7 @@ import { PropertiesConfigurationService } from '../../../services/properties-con
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
-
+  cloneDeep: (options: any) => options
 }));
 
 describe('DimensionsGridColumnDefinition', () => {

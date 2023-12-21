@@ -3,10 +3,8 @@ import { DimensionCellTemplateComponent } from './dimension-cell-template.compon
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-
 jest.mock('lodash/cloneDeep', () => ({
   cloneDeep: (options: any) => options 
-
 }));
 
 describe('DimensionCellTemplateComponent', () => {

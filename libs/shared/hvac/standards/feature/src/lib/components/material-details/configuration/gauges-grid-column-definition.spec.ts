@@ -9,7 +9,6 @@ import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 jest.mock('lodash/cloneDeep', () => ({
   cloneDeep: (options: any) => options 
-
 }));
 
 describe('GaugesGridColumnDefinition', () => {
