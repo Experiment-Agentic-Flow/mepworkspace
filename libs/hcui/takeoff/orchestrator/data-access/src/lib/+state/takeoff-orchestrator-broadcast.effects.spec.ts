@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -41,7 +41,6 @@ describe('TakeoffOrchestratorBroadcastEffects', () => {
         { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
 
