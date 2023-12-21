@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject } from 'rxjs';
 
@@ -22,14 +22,14 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let broadcastService: BroadcastService;
   let licenseFacade: LicenseFacade;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
 
     licenseFacade = MockService(LicenseFacade);
     licenseFacade.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
 
-    TestBed.configureTestingModule({
+     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: LicenseFacade, useValue: licenseFacade },
@@ -298,5 +298,35 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
     });
+  });
+
+  describe('broadcastUpdateScale$', () => {
+    it('should call GraphicalTakeoffActions.updateScale when have featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
+      });
+
+      const expected = hot('a', {
+        a: GraphicalTakeoffActions.updateScale({ drawingId: 'test', scaleMultiplierRatio: 1.4 }),
+      });
+      expect(effects.broadcastUpdateScale$).toBeObservable(expected);
+    });
+
+    it('should NOT call GraphicalTakeoffActions.updateScale when do NOT have featureSplitPrimaryDrawing',fakeAsync(() => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
+      });
+      let updateScaleResult = {};
+
+      effects.broadcastUpdateScale$.subscribe(data => {
+        updateScaleResult = data;
+      });
+      tick();
+      expect(updateScaleResult).toEqual({});
+    }));
   });
 });

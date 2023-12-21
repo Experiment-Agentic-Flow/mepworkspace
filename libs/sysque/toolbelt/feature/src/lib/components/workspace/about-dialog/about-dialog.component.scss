@@ -1,3 +1,4 @@
+@import '../../../../../.././../shared/ui/src/lib/libraries/sysque-themes.scss';
 ::ng-deep #sysque-popup {
     .component-title {
 		height: 0px;
@@ -15,7 +16,7 @@
 	left: 0px;
 	border-radius: 0px 7px 0px 0px;
 	background-color: rgba(255, 255, 255, 0);
-	font-family: "Segoe UI Variable", system-ui, sans-serif;
+	font-family: $primary-font;
 }
 
 .chromeclose {
@@ -127,7 +128,7 @@
 	text-align: right;
 	color: rgba(0, 0, 0, 0.90);
 	font-size: 10px;
-	font-family: "Segoe UI Variable", system-ui, sans-serif;
+	font-family: $primary-font;
 	font-weight: 400;
 
 	line-height: 20px;
@@ -182,13 +183,13 @@
 	flex-direction: column;
 	align-items: flex-start;
 	justify-content: space-between;
-	font-family: "Segoe UI Variable", system-ui, sans-serif;
+	font-family: $primary-font;
 }
 
 .text1 {
 	position: relative;
 	line-height: 20px;
-	font-family: "Segoe UI Variable", system-ui, sans-serif;
+	font-family: $primary-font;
 }
 
 .text-wrapper {
@@ -426,7 +427,7 @@
 	text-align: center;
 	color: white;
 	font-size: 14px;
-	font-family: "Segoe UI Variable", system-ui, sans-serif;
+	font-family:$primary-font;
 	font-weight: 400;
 	line-height: 20px;
 	width: 120px;
@@ -468,7 +469,7 @@
 .sysque-about {
 	font-size: 10px;
 	color: rgba(0, 0, 0, 0.9);
-	font-family: "Segoe UI Variable", system-ui, sans-serif;
+	font-family: $primary-font;
 }
 
 ::ng-deep .dx-popup-content {
@@ -487,5 +488,5 @@
 {
 	padding: 0%; 
 	height: fit-content;  
-	font-family: Segoe UI Variable, system-ui, sans-serif; 
+	font-family: $primary-font; 
 }

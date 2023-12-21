@@ -117,4 +117,19 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });
+
+  describe('broadcastUpdateScale$ $', () => {
+    it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
+
+      const action = SplitPrimaryDrawingActions.updateScale({drawingId:'drawingId', scaleMultiplier:1.4});
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastUpdateScale$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({drawingId:'drawingId', scaleMultiplier:1.4})
+      );
+    });
+  });
 });
