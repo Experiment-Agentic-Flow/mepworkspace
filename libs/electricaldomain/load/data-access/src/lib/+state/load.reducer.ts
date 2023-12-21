@@ -63,19 +63,7 @@ const reducer = createReducer(
 
   /* Region Load Type*/
   
-  on(LoadActions.setLoadType, (state, { loadType }) => ({
-    ...state,
-    loadEntity:
-    {
-      ...state.loadEntity,
-      currentState:
-      {
-        ...state.loadEntity?.currentState, loadType: loadType
-      }
-    }
-  })),
-
-  on(LoadActions.setLoadTypeId, (state, { Id }) => ({
+  on(LoadActions.setLoadTypeId, (state, { id }) => ({
     ...state,
     loadEntity:
     {
@@ -85,7 +73,7 @@ const reducer = createReducer(
         ...state.loadEntity?.currentState,
         loadType:
         {
-          ...state.loadEntity?.currentState?.loadType!, id: Id
+          ...state.loadEntity?.currentState?.loadType!, id: id
         }
       }
     }
@@ -106,6 +94,103 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setLoadTypeLengthToFirstFitting, (state, { lengthToFirstFitting }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, lengthToFirstFitting: lengthToFirstFitting
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeInstalledInLocationWhichRequiresAfdd, (state, { installedInLocationWhichRequiresAfdd }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, installedInLocationWhichRequiresAfdd: installedInLocationWhichRequiresAfdd
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketIsForSpecificEquipment, (state, { socketIsForSpecificEquipment }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketIsForSpecificEquipment: socketIsForSpecificEquipment
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketUsedByInstructedOrSkilledPerson, (state, { socketUsedByInstructedOrSkilledPerson }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketUsedByInstructedOrSkilledPerson: socketUsedByInstructedOrSkilledPerson
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketUsedUnderSupervision, (state, { socketUsedUnderSupervision }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketUsedUnderSupervision: socketUsedUnderSupervision
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketNotInDwelling, (state, { socketNotInDwelling }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketNotInDwelling: socketNotInDwelling
+        }
+      }
+    }
+  })),
+
   /* End of Region Load Type*/
 
   on(LoadActions.setLoading, (state, { loading }) => ({

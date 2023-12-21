@@ -35,7 +35,7 @@
   display: flex;
   flex-direction: column;
   margin-top: 20px;
-  height: calc(100vh - 220px);
+  height: calc(100vh - 240px);
 
   .mep-spinner-background {
     position: absolute;
@@ -48,4 +48,8 @@
 
 :host ::ng-deep .distributors-grid-container mep-grid .dx-sort {
   display: none !important;
+}
+
+:host ::ng-deep .infographic-content {
+  height: 225px !important;
 }

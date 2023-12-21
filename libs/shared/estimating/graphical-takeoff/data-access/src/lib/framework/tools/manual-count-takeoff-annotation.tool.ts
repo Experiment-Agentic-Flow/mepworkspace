@@ -154,6 +154,7 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
       baseVertexStroke: lastPoint.baseVertexStroke,
       circleStyle: lastPoint.circleStyle,
       customDescription: lastPoint.customDescription,
+      sourceName: lastPoint.sourceName,
       description: lastPoint.description,
       fill: lastPoint.fill as string,
       layerId: lastPoint.layerId,

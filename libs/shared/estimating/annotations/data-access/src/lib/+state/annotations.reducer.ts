@@ -11,6 +11,11 @@ import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
 import {
+  AnnotationBroadcastActionsUnion,
+  broadcastDeleteTakeoffSuccess,
+  broadcastLinkAnnotationSuccess,
+} from './annotations-broadcast.actions';
+import {
   AnnotationActionsUnion,
   annotationsError,
   automaticallyAlignDrawingsError,
@@ -26,6 +31,9 @@ import {
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
+  deleteAnnotationGroupsByItemIds,
+  deleteAnnotationGroupsByItemIdsError,
+  deleteAnnotationGroupsByItemIdsSuccess,
   deleteLinkedViewAnnotationsSuccess,
   deleteTakeoffSuccess,
   getMeasurementReportData,
@@ -46,6 +54,7 @@ import {
   setActiveCanvasCommand,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
+  setCurrentAnnotationGroup,
   setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
@@ -58,12 +67,8 @@ import {
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
   updateCurrentAdderOrElevationValue,
-  setCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
-  deleteAnnotationGroupsByItemIds,
-  deleteAnnotationGroupsByItemIdsSuccess,
-  deleteAnnotationGroupsByItemIdsError,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -143,7 +148,7 @@ export interface AnnotationsPartialState {
 
 export function annotationsReducer(
   state: AnnotationsState = initialState,
-  action: AnnotationActionsUnion
+  action: AnnotationActionsUnion | AnnotationBroadcastActionsUnion
 ): AnnotationsState {
   switch (action.type) {
     case setCurrentAnnotationGroup.type: {
@@ -713,7 +718,8 @@ export function annotationsReducer(
       break;
     }
 
-    case linkAnnotationSuccess.type: {
+    case linkAnnotationSuccess.type:
+    case broadcastLinkAnnotationSuccess.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId
@@ -809,7 +815,8 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteTakeoffSuccess.type: {
+    case deleteTakeoffSuccess.type:
+    case broadcastDeleteTakeoffSuccess.type: {
       const annotationGroups = state.annotationGroups.filter((group) => {
         if (group.id === action.deletedAnnotationGroupId) {
           return false;
@@ -836,7 +843,6 @@ export function annotationsReducer(
         return true;
       });
 
-
       const annotationsDeleted = buildAnnotationsDeleted(drawingId, listWithDeletedGroupRemoved);
 
       state = {
@@ -846,8 +852,8 @@ export function annotationsReducer(
         annotationsDeleted,
       };
       break;
+    }
   }
-}
   return state;
 }
 
