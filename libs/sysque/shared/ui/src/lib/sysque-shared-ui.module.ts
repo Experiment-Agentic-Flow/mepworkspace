@@ -43,8 +43,8 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     SysqueTooltipComponent,
     SysqueTabComponent,
     SysqueOptionsLineComponent,
-    ContextMenuComponent
-    SysqueOptionsLineComponent,
+    ContextMenuComponent,
+    SysqueOptionsLineComponent
   ],
   exports: [
     SysQuePopupComponent,
@@ -55,8 +55,8 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     SysqueTabComponent,
     SysqueTooltipComponent,
     SysqueOptionsLineComponent,
-    ContextMenuComponent
-    SysqueOptionsLineComponent,
+    ContextMenuComponent,
+    SysqueOptionsLineComponent
     
   ],
 })

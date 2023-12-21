@@ -152,12 +152,10 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     NoAccessComponent,
     ResultContainerComponent,
     ElectricalSettingsComponent,
-    ContextMenuComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
     RangeNumberBoxComponent
-    ElectricalParameterContainerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
