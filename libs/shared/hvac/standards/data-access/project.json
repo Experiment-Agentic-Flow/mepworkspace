@@ -17,7 +17,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/hvac/standards/data-access/jest.config.js"
+        "jestConfig": "libs/shared/hvac/standards/data-access/jest.config.ts"
       },
       "configurations": {
         "ci": {

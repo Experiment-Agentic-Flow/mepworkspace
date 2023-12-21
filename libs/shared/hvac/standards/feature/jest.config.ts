@@ -1,25 +1,10 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+import baseConfig from '../../../../../jest.config';
 
-module.exports = {
-  preset: 'jest-preset-angular',
-  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  "moduleDirectories": [
-    "node_modules"
-  ],
-  automock: false,
-  globals: {
-    'ts-jest': {
-      tsconfig: '<rootDir>/tsconfig.spec.json',
-      stringifyContentPathRegex: '\\.html$',
-      astTransformers: [
-        "jest-preset-angular/build/InlineFilesTransformer",
-        "jest-preset-angular/build/StripStylesTransformer"
-      ],
-    },
-  },
-  testMatch: ['**/+(*.)+(spec).+(ts)'],
+export default {
+  ...baseConfig,
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageDirectory: '<rootDir>../../../../../testreports/hvac-standards-feature/coverage',
@@ -32,10 +17,6 @@ module.exports = {
     }
   },
 
-  moduleNameMapper: {
-    "^@/(.*)$": "<rootDir>/src/$1",
-    "^@hcworkspace/(.*)$": '<rootDir>../../../../../libs/$1/src/index.ts',
-  },
   reporters: [
     'default',
     [

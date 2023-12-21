@@ -3,7 +3,7 @@ import { DimensionPanelComponent } from './dimension-panel.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CreateDimensionRequest, Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
@@ -25,8 +25,8 @@ describe('DimensionPanelComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
-    hvacFacade = MockService(HvacStandardsFacade);
-    hvacFacade.selectedPressureClassId$ = of("dummyString");
+    hvacFacade = MockService(HvacStandardsFacade);    
+
 
     TestBed.configureTestingModule({
       imports: [FormsModule, TranslocoTestingModule, DimensionPanelComponent],
@@ -52,7 +52,9 @@ describe('DimensionPanelComponent', () => {
     fixture = TestBed.createComponent(DimensionPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
+    
+    hvacFacade.selectedPressureClassId$ = new Observable<string>();
+    hvacFacade.dimensions$ = new Observable<Dimension[]>();
     jest.spyOn(hvacFacade, "createDimension").mockImplementation();
     jest.spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').mockReturnValue(25);
     jest.spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').mockReturnValue(9982);

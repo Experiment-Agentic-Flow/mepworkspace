@@ -17,7 +17,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/hvac/standards/feature/jest.config.js",
+        "jestConfig": "libs/shared/hvac/standards/feature/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/csui/src/styles"]
         }
