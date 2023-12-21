@@ -63,6 +63,11 @@
     }
       
     .image-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        width: 100%;
         top: 35px;
         position: absolute;
         text-align: center;
@@ -137,15 +142,17 @@
         background-color: transparent !important;
     }
 
+    ::ng-deep .dx-texteditor-input{
+        width: calc(100% - 30px) !important;
+    }
+
     ::ng-deep .dx-texteditor-container {
 
-        width: 110px !important;
+        width: 190px !important;
     }
 
     ::ng-deep .dx-dropdowneditor-button {
-
         padding: 5px !important;
-
     }
 
     /* width */

@@ -59,7 +59,6 @@ export class CategoryScopeComponent {
     }
   }
 
-
   onContextMenuShowing(event) {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
