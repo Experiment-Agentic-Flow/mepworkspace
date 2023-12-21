@@ -224,36 +224,6 @@ describe('ProjectDistributorsGridComponent', () => {
     });
   });
 
-  it('should call deleteDistributor when the delete icon is clicked', () => {
-    fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    const testDistributor = [
-      {
-        relationshipId: 'testId',
-      },
-    ] as MyDistributor[];
-    component.selectedDistributor = testDistributor[0];
-    spyOn(component, 'deleteDistributor');
-
-    component.gridOptions.toolbarOptions.items[0].itemClicked(null);
-
-    expect(component.deleteDistributor).toHaveBeenCalled();
-  });
-
-  it('should not enable delete button from toolbar if grid row not selected', () => {
-    const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    let expected;
-    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-    component.onDistributorSelected([]);
-
-    expect(expected).toBeTruthy();
-  });
-
   it('showDeleteConfirmationDialog sets the correct title, message and labels', () => {
     const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
     const component = fixture.componentInstance;

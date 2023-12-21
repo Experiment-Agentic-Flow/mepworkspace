@@ -5,10 +5,14 @@
   background-color: $col_white;
   padding: 20px 20px 0 20px;
   font-family: $primary-font;
-  font-size: $font-size-small;
+  font-size: $font-size-regular;
 
-  .label-pair {
-    padding-top: 5px;
+  #projectDetailsName {
+    margin-bottom: 0;
+  }
+
+  .project-details-item {
+    margin-top: 24px;
   }
 
   .title {
@@ -25,7 +29,18 @@
   }
 
   .label-text {
-    font-weight: 300;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-small;
+    line-height: 21px;
+  }
+
+  #startDateTitle, #completionDateTitle {
+    font-weight: $font-weight-regular;
+    padding-bottom: 7px;
+  }
+
+  .project-details-value {
+    line-height: 21px;
   }
 
   .label-text-address {
@@ -36,14 +51,17 @@
     word-break: break-all;
   }
 
-  #distributorsTitle, #addressTitle {
+  #distributorsTitle {
     color: $col_gray_8;
     font-family: $sans-serif;
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-14;
     line-height: 21px;
     padding-bottom: 10px;
-    padding-top: 6px;
+    margin-top: 48px;
+    .suppliers-text {
+      margin-left: 10px;
+    }
   }
 
   .editProjectDetailsButtonContainer {
@@ -56,6 +74,51 @@
     width: 32px;
     height: 32px;
   }
+
+  #projectDateForm {
+    justify-content: space-between;
+  }
+
+  #projectDetailsShowMoreContainer {
+    margin-top: 24px;
+
+    .label-pair {
+      padding: 0 8px;
+      font-size: $font-size-small;
+      height: 28px;
+
+      &:nth-child(even) {
+        background-color: $col_trimble_gray_light;
+      }
+
+      span {
+        line-height: 26px;
+      }
+
+      .label-pair-value {
+        font-weight: $font-weight-bold;
+        float: right;
+      }
+    }
+
+    .fx-flex-46 {
+      @include  fx-flex-width(46%);
+    }
+
+    .fx-flex-54{
+      @include  fx-flex-width(54%);
+    }
+  }
+
+  :host ::ng-deep #projectDetailsShowMoreContainer mep-grid .dx-sort {
+    display: none !important;
+  }
+
+  :host ::ng-deep .dx-toolbar {
+    .dx-toolbar-items-container {
+      height: 36px !important;
+    }
+  }
 }
 
 .fx-flex-90{
@@ -64,6 +127,10 @@
 
 .fx-flex-46{
   @include  fx-flex-width(46%);
+}
+
+.fx-flex-47 {
+  @include  fx-flex-width(47%);
 }
 
 .fx-flex-54{

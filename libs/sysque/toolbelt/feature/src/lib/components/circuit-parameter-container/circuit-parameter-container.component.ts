@@ -2,12 +2,15 @@ import { Component } from '@angular/core';
 
 
 @Component({
-  selector: 'hcworkspace-electrical-parameter-container',
-  templateUrl: './electrical-parameter-container.component.html',
-  styleUrls: ['./electrical-parameter-container.component.scss'],
+  selector: 'hcworkspace-circuit-parameter-container',
+  templateUrl: './circuit-parameter-container.component.html',
+  styleUrls: ['./circuit-parameter-container.component.scss'],
 })
-export class ElectricalParameterContainerComponent {
+export class CircuitParameterContainerComponent {
+
   menuState:Map<string,boolean>=new Map<string,boolean>();
+  showFilter=false;
+  projects = ['project1', 'project2', 'project3'];
   constructor(){
     this.menuState.set("circuit",true);
     this.menuState.set("conduitData",false);
@@ -22,6 +25,19 @@ export class ElectricalParameterContainerComponent {
         this.menuState.set(key, false);
       }
     });
+
+    if(targetKey=="viewPanel"){
+      this.showFilter=true;
+    }
+    else{
+      this.showFilter=false;
+    }
     
   }
+
+  onColorValueChange(e: any) {
+   console.log(e);
+
+   
+    }
 }

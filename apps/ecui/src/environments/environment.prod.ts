@@ -2,6 +2,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment = {
   env: 'prod',
+  region: 'NA',
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: true,
@@ -56,11 +57,9 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  measurementReportURI: 'https://services.trimbleplatform.com/measurementreports',
   get estimateDataURI() {
     return 'https://services.trimbleplatform.com/estimatedata/estimate';
   },
-  annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',

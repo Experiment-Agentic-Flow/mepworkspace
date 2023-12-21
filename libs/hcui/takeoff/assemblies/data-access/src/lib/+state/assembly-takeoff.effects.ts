@@ -116,7 +116,7 @@ export class AssemblyTakeoffEffects {
   assemblyLoadingForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
-      map((action) => CoreTakeoffAction.contentLoadingForEdit())
+      map((action) => CoreTakeoffAction.contentLoadingForEdit({ id: action.assembly.id }))
     )
   );
 
@@ -158,9 +158,8 @@ export class AssemblyTakeoffEffects {
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true,
           annotationGroupId: assemblyTakeoff.annotationGroupId,
-          id: assemblyTakeoff.estimateLineItemId
+          id: coreTakeoff.id
         };
-        
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
       })
     )
