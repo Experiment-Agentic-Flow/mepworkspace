@@ -117,7 +117,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       //_waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountResultsDialogButton();
       _waitHelper.PowerNap("large");
-      //_graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResult();
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
     }
   }
 }

@@ -38,11 +38,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
-    private By _byPrimarySearchResultRowHovered = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-accordion-item-title\"]");
+
+    //private By _byPrimarySearchResultRowHovered = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-accordion-item-title\"]");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
+
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
-    private By _bySecondarySearchFirstResult = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
+    private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
 
     #endregion By Locators
@@ -87,12 +89,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickSecondarySearchIcon() => ActionsHelper.Click(_bySecondarySearchIcon);
 
-    public void ClickToExpandPrimarySearchResultPanel() => ActionsHelper.Click(_byPrimarySearchResultRowHovered);
+    //public void ClickToExpandPrimarySearchResultPanel() => ActionsHelper.Click(_byPrimarySearchResultPanel);
+
+    public void ClickToExpandPrimarySearchResultPanel()
+    {
+      ActionsHelper.MoveToElement(_byDeleteAutoCountButton);
+      _actions.MoveByOffset(50, 0).Click().Build().Perform();
+    }
 
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
     {
       string directionToMoveSlider = "right";
-      if (confidenceSliderValue == 50)
+      if (confidenceSliderValue == 30)
       {
         directionToMoveSlider = "left";
         MoveSlider(_byConfidenceSlider, By.CssSelector("[aria-valuenow='" + confidenceSliderValue + "']"), directionToMoveSlider);
@@ -150,7 +158,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
 
-    public void WaitForVisibilityOfFirstReturnedSecondarySearchResult() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResult, 300000);
+    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
 
     private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")
     {
