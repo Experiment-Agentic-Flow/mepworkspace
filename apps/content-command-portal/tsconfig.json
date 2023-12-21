@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "types": ["jasmine"],
     "target": "es2022",
     "useDefineForClassFields": false,
     "forceConsistentCasingInFileNames": true,

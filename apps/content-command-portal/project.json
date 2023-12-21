@@ -72,10 +72,10 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "executor": "@angular-devkit/build-angular:karma",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "apps/content-command-portal/jest.config.ts",
+        "karmaConfig": "apps/csui/karma.conf.js",
         "passWithNoTests": true
       },
       "configurations": {
