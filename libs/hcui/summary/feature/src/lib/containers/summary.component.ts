@@ -16,6 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DialogService } from '@ngneat/dialog';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 
 @Component({
   selector: 'mep-summary',
@@ -33,6 +34,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   toolbarItems = [];
   estimateId: string;
   estimateName: string;
+  progress = 0;
 
   constructor(
     private summaryFacade: SummaryFacade,
@@ -166,6 +168,9 @@ export class SummaryComponent implements CanComponentDeactivate {
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
         id: 'updatePricesButtonToolbarItem',
+        itemClicked: () => {
+          this.onUpdatePricesButtonClicked();
+        },
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
@@ -207,6 +212,24 @@ export class SummaryComponent implements CanComponentDeactivate {
           });
       }
     });
+  }
+
+  onUpdatePricesButtonClicked() {
+    /*const dialogRef = this.dialog.open(MepProgressDialogComponent, {
+      closeButton: false,
+      enableClose: false,
+      data: {
+        title: this.translocoService.translate('summaryFeature.updatePricesText'),
+        progress: this.progress,
+        progressText: 'first step',
+      },
+    });
+
+    dialogRef.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.toastService.success('MESAJ');
+      }
+    });*/
   }
 
   ngOnInit() {
