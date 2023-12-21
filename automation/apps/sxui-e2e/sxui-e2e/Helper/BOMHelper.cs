@@ -69,10 +69,10 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.ClickGetPricesButton();
     }
 
-    public string DeleteBOMFromProject()
+    public string DeleteBOMFromProject(string bomName)
     {
       _projectsPage.ClickProjectsLink();
-      _projectsPage.DoubleClickOnProjectName("Delete a BOM");
+      _projectsPage.DoubleClickOnProjectName(bomName);
       _projectDetailPage.WaitUntilCreateNewBomButtonIsVisible();
       _projectDetailPage.ClickShowAllBomsButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

@@ -136,7 +136,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserDeletesABOMFromAProject()
     {
       SetupBOM(_bOMFieldsAccubidClassic);
-      string bomDelete = _bOMHelper.DeleteBOMFromProject();
+      string bomDelete = _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     }
 
     [Then(@"the BOM is deleted")]

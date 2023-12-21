@@ -1,9 +1,9 @@
-Feature: BOMDelete
-An operation to create a Project, create a new BOM in that project, then delete the BOM
+Feature: BOMModifications
+Following the setup of a BOM to be deleted, an operation to delete a BOM
 
 
   @BOM
-  Scenario: Delete a BOM
+  Scenario: Delete a BOM from a project
     Given the <user> has logged in
     When the user deletes a BOM from a project
     Then the BOM is deleted
