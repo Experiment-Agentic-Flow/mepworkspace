@@ -3,7 +3,7 @@ import { DimensionPanelComponent } from './dimension-panel.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { CreateDimensionRequest, Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
@@ -26,25 +26,7 @@ describe('DimensionPanelComponent', () => {
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
-    
-    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
-   jest.spyOn(hvacFacade,"dimensions$", "get").mockReturnValue(new Observable<Dimension[]>());
-   jest.spyOn(hvacFacade,"selectedPressureClassId$", "get").mockReturnValue( new Observable<string>());
-  
-   
+    hvacFacade.selectedPressureClassId$ = of("dummyString");
 
     TestBed.configureTestingModule({
       imports: [FormsModule, TranslocoTestingModule, DimensionPanelComponent],
@@ -70,6 +52,11 @@ describe('DimensionPanelComponent', () => {
     fixture = TestBed.createComponent(DimensionPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    jest.spyOn(hvacFacade, "createDimension").mockImplementation();
+    jest.spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').mockReturnValue(25);
+    jest.spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').mockReturnValue(9982);
+
   });
 
   it('should create', () => {

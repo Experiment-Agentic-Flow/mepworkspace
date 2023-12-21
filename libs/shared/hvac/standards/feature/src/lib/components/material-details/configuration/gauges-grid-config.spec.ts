@@ -2,9 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { GaugesGridConfig } from './gauges-grid-config';
-import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
+
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+}));
 
 describe('GaugesGridConfig', () => {
 

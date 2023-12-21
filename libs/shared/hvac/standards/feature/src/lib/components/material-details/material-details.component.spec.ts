@@ -21,6 +21,10 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+}));
+
 describe('MaterialDetailsComponent', () => {
   let component: MaterialDetailsComponent;
   let fixture: ComponentFixture<MaterialDetailsComponent>;
@@ -52,7 +56,7 @@ describe('MaterialDetailsComponent', () => {
   };
   beforeEach(
     waitForAsync(() => {
-   //   hvacFacade = MockService(HvacStandardsFacade);
+      hvacFacade = MockService(HvacStandardsFacade);
 
    
       hvacFacade.selectedMaterialId$ = new Observable<string>();
@@ -94,20 +98,6 @@ describe('MaterialDetailsComponent', () => {
 
       fixture = TestBed.createComponent(MaterialDetailsComponent);
       component = fixture.componentInstance;
-      jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
-      jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
       fixture.detectChanges();
     })
   );
@@ -128,6 +118,7 @@ describe('MaterialDetailsComponent', () => {
     it('should set isGaugesGridVisible to false on selectedMaterialId$', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalsy();
@@ -138,7 +129,8 @@ describe('MaterialDetailsComponent', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.gauges$ = of(gauges);
-
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
+      
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeTruthy();
@@ -151,6 +143,7 @@ describe('MaterialDetailsComponent', () => {
 
       const gauges: Gauge[] = [];
       hvacFacade.gauges$ = of(gauges);
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
 
       component.ngOnInit();
 
@@ -161,6 +154,7 @@ describe('MaterialDetailsComponent', () => {
     it('should set isGaugesGridVisible to false on invalid selectedMaterialId$', () => {
       hvacFacade.selectedMaterialId$ = of(undefined);
       hvacFacade.gauges$ = of(gauges);
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
 
       component.ngOnInit();
 
@@ -172,6 +166,7 @@ describe('MaterialDetailsComponent', () => {
       hvacFacade.selectedMaterialId$ = of('materialId');
       const gaugesSubject$ = new BehaviorSubject(undefined);
       hvacFacade.gauges$ = gaugesSubject$;
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
 
       component.ngOnInit();
 
@@ -192,7 +187,7 @@ describe('MaterialDetailsComponent', () => {
 
     it('should define gridOptions.onSaved', () => {
       component.gridOptions.onSaved = null;
-      jest.spyOn(component, 'onSaved');
+      jest.spyOn(component, 'onSaved').mockImplementation();
 
       component.ngOnInit();
       component.gridOptions.onSaved(null);
@@ -221,6 +216,7 @@ describe('MaterialDetailsComponent', () => {
       component.gauges = [{ id, weight: '10', cost: '12' }] as any;
 
       jest.spyOn(unitConversionServiceStub, 'convertToSave').mockReturnValue(5);
+      jest.spyOn(hvacFacade, 'editGauge').mockImplementation();
 
       const expectedRequest: UpdateGaugeRequest = {
         label: undefined,

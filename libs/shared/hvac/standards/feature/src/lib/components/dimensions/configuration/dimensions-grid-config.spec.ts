@@ -4,6 +4,11 @@ import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definit
 import { DimensionsGridConfig } from './dimensions-grid-config';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
 
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+
+}));
+
 describe('DimensionsGridConfig', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,

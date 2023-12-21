@@ -1,7 +1,7 @@
 import { Material } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MaterialsComponent } from './materials.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -21,20 +21,18 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+}));
+
 describe('MaterialsComponent', () => {
   let component: MaterialsComponent;
   let fixture: ComponentFixture<MaterialsComponent>;
   let hvacFacade: HvacStandardsFacade;
 
   beforeEach(waitForAsync(() => {
-   // hvacFacade = MockService(HvacStandardsFacade);
-  // hvacFacade = jest.mock('../../../../../data-access/src/lib/+state/hvac-standards.facade')
-    // jest.mocked(HvacStandardsFacade).mockImplementation(() => {
-    //   return {
-       
-    //   };
-    // });
-   // jest.spyOnAllFunctions(hvacFacade);
+    hvacFacade = MockService(HvacStandardsFacade);
+ 
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.materials$ = new Observable<Material[]>();
@@ -68,20 +66,6 @@ describe('MaterialsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialsComponent);
     component = fixture.componentInstance;
-    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
     fixture.detectChanges();
   });
 
@@ -161,7 +145,7 @@ describe('MaterialsComponent', () => {
   describe('setToolbarItems', () => {
     describe('edit', () => {
       it('should call openManageDialog on item clicked', () => {
-        const openDialogSpy = jest.spyOn(component, 'openManageDialog');
+        const openDialogSpy = jest.spyOn(component, 'openManageDialog').mockImplementation();
         component.setToolbarItems();
         fixture.detectChanges();
 
@@ -245,8 +229,8 @@ describe('MaterialsComponent', () => {
 
     describe('dialogCallback', () => {
       it('should call editMaterial with the input string and call dialogHide', () => {
-        const editSpy = jest.spyOn(component, 'editMaterial');
-        const hideSpy = jest.spyOn(component, 'dialogHide');
+        const editSpy = jest.spyOn(component, 'editMaterial').mockImplementation();
+        const hideSpy = jest.spyOn(component, 'dialogHide').mockImplementation();;
         const data = {
           inputField: {
             input: 'materialName'
@@ -306,6 +290,7 @@ describe('MaterialsComponent', () => {
         const materialName = 'materialName';
         const request = { name: materialName };
         component.selectedMaterialItem = { id: materialId, name: "DummyMaterial" };
+        jest.spyOn(hvacFacade, 'editMaterial').mockImplementation();
 
         component.editMaterial(materialName);
 
@@ -378,6 +363,7 @@ describe('MaterialsComponent', () => {
 
       it('should call setSelectedMaterial on the facade with the selected materialId', fakeAsync(() => {
         let event = { itemData: { id: 'materialId' }, component: componentStub };
+        jest.spyOn(hvacFacade, 'setSelectedMaterial').mockImplementation();
 
         component.onItemClick(event);
         tick();

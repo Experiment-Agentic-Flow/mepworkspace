@@ -1,16 +1,34 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreatePopoverMenuComponent } from './create-popover-menu.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of } from 'rxjs';
 
 describe('CreatePopoverMenuComponent', () => {
   let component: CreatePopoverMenuComponent;
   let fixture: ComponentFixture<CreatePopoverMenuComponent>;
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [   { provide: TranslocoService, useFactory: () => translocoServiceStub }],
       imports: [
           TranslocoTestingModule, TranslocoLocaleModule,
           CreatePopoverMenuComponent,

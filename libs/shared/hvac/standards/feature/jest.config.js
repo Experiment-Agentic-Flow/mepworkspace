@@ -19,7 +19,7 @@ module.exports = {
       ],
     },
   },
-  testMatch: ['**/+(dimensions-grid-column-definition.)+(spec).+(ts)'],
+  testMatch: ['**/+(*.)+(spec).+(ts)'],
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageDirectory: '<rootDir>../../../../../testreports/hvac-standards-feature/coverage',

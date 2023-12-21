@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardPropertiesComponent } from './standard-properties.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -18,23 +18,38 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
-fdescribe('StandardPropertiesComponent', () => {
+describe('StandardPropertiesComponent', () => {
   let component: StandardPropertiesComponent;
   let fixture: ComponentFixture<StandardPropertiesComponent>;
-  let hvacFacade:  HvacStandardsFacade;
+  let hvacFacade: HvacStandardsFacade;
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
 
   beforeEach(
     waitForAsync(() => {
+      hvacFacade = MockService(HvacStandardsFacade);
 
-      hvacFacade.selectedStandardId$ = new Observable<string>();
-
-      hvacFacade.selectedShopId$ = new Observable<string>();
-      hvacFacade.standards$ = new Observable<UiStandard[]>();
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, StandardPropertiesComponent, MepSpinnerDirectiveStub],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -49,22 +64,11 @@ fdescribe('StandardPropertiesComponent', () => {
       id: 'standardId',
       pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
     } as UiStandard;
-    fixture.detectChanges();
+    hvacFacade.selectedStandardId$ = new Observable<string>();
 
-    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
+    hvacFacade.selectedShopId$ = new Observable<string>();
+    hvacFacade.standards$ = new Observable<UiStandard[]>();
+    fixture.detectChanges();
   });
 
   it('should create', () => {
