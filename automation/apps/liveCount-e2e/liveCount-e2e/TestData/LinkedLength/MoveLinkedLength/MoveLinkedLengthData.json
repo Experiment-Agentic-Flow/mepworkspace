@@ -1,0 +1,18 @@
+[
+  {
+    //run 1 - imperial
+    "totalLength": "7.05 ft"
+  },
+  {
+    //run 2 - imperial
+    "totalLength": "6.69 ft"
+  },
+  {
+    // run 1 -  metric
+    "totalLength": "11.18 m"
+  },
+  {
+    // run 2 -  metric
+    "totalLength": "10.62 m"
+  }
+]

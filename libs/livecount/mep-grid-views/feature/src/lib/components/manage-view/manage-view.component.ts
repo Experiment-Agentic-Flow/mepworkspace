@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 export class ManageViewComponent implements OnInit {
   @Input() gridState: any;
   @Input() groupInfo: string[];
+  @Input() hiddenColumnsInfo: string[];
 
   isPopupVisible$: Observable<boolean>;
 

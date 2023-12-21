@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -32,5 +32,35 @@ describe('CategoryScopeComponent', () => {
     component.onCategoryChanged(event);
 
     expect(spy).toHaveBeenCalledWith(event);
+  });
+
+  it('should close all context menus on document click', () => {
+    const contextMenu1 = { visible: true };
+    const contextMenu2 = { visible: true };
+  
+    const contextMenus = new QueryList<DxContextMenuComponent>();
+    contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
+  
+    component.contextMenus = contextMenus;
+  
+    component.onDocumentClick(new MouseEvent('click'));
+  
+    expect(contextMenu1.visible).toBe(false);
+    expect(contextMenu2.visible).toBe(false);
+  });
+
+  it('should close all other context menus on context menu showing', () => {
+    const contextMenu1 = { visible: true };
+    const contextMenu2 = { visible: true };
+  
+    const contextMenus = new QueryList<DxContextMenuComponent>();
+    contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
+  
+    component.contextMenus = contextMenus;
+  
+    component.onContextMenuShowing({ component: contextMenu1 });
+  
+    expect(contextMenu1.visible).toBe(true);
+    expect(contextMenu2.visible).toBe(false);
   });
 });

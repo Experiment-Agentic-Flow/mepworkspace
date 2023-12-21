@@ -34,18 +34,21 @@ export class BomGridColumnDefinition {
     dataField: 'manufacturerName',
     name: 'manufacturerName',
     allowGrouping: true,
+    allowFiltering: true
   });
 
   catalogNumber = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.catalogNumber'),
     dataField: 'catalogNumber',
     name: 'catalogNumber',
+    allowFiltering: true
   });
 
   description = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.itemDescription'),
     dataField: 'description',
     name: 'description',
+    allowFiltering: true,
     customCellTemplate: {
       templateName: 'itemDescriptionCellTemplate',
       component: ItemDescriptionCellTemplateComponent,
@@ -57,6 +60,7 @@ export class BomGridColumnDefinition {
     dataField: 'productType',
     name: 'productType',
     allowGrouping: true,
+    allowFiltering: true
   });
 
   costCode = createColumnOptions({
@@ -65,6 +69,7 @@ export class BomGridColumnDefinition {
     name: 'costCode',
     allowGrouping: true,
     allowEditing: true,
+    allowFiltering: true,
     dataType: 'string',
     minWidth: 100
   });
@@ -74,6 +79,7 @@ export class BomGridColumnDefinition {
     dataField: 'sourcePrice',
     name: 'sourcePrice',
     alignment: 'right',
+    allowFiltering: true,
     customCellTemplate: {
       templateName: 'supplierPriceCellTemplate',
       component: SupplierPriceCellTemplateComponent,
@@ -84,6 +90,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.uom'),
     dataField: 'priceQuantity',
     name: 'priceQuantity',
+    allowFiltering: true
   });
 
   supplier = createColumnOptions({
@@ -92,6 +99,7 @@ export class BomGridColumnDefinition {
     name: 'supplierName',
     allowEditing: false,
     allowGrouping: true,
+    allowFiltering: true,
     calculateDisplayValue: this.calculateSupplierNameValue.bind(this),
     calculateCellValue: this.calculateSupplierNameCellValue.bind(this),
     customGroupCellTemplate: {
@@ -105,6 +113,7 @@ export class BomGridColumnDefinition {
     dataField: 'supplierPrice',
     name: 'supplierPrice',
     allowEditing: false,
+    allowFiltering: true,
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
     editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     alignment: 'right',
@@ -125,6 +134,7 @@ export class BomGridColumnDefinition {
     format: getDateFormatter(false, this.translocoService.getActiveLang()),
     dataField: 'lastUpdatedDate',
     name: 'lastUpdatedDate',
+    allowFiltering: true
   });
 
   requiredQuantity = createColumnOptions({
@@ -132,6 +142,7 @@ export class BomGridColumnDefinition {
     dataField: 'requiredQuantity',
     name: 'requiredQuantity',
     alignment: 'right',
+    allowFiltering: true
   });
 
   orderedQuantity = createColumnOptions({
@@ -139,6 +150,7 @@ export class BomGridColumnDefinition {
     dataField: 'orderedQuantity',
     name: 'orderedQuantity',
     alignment: 'right',
+    allowFiltering: true,
     calculateCellValue: (rowData) => {
       return this.bomOrderCalculationService.calculateOrderedQuantity(rowData.orders);
     },
@@ -149,6 +161,7 @@ export class BomGridColumnDefinition {
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
     alignment: 'right',
+    allowFiltering: true,
     calculateCellValue: (rowData) => {
       return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData.requiredQuantity, rowData.orders);
     },

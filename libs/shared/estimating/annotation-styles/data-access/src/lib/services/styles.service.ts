@@ -1,21 +1,21 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { StylesConfig } from '../config/stylesConfig';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { ANNOTATION_STYLES_BASE_URI } from '@hcworkspace/shared/estimating/annotation-styles/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class StylesService {
-  constructor(private http: HttpClient, @Inject(StylesConfig) private env: StylesConfig) {}
+  constructor(private http: HttpClient, @Inject(ANNOTATION_STYLES_BASE_URI) private annotationStylesBaseURI) {}
 
   getJobStyles(jobId: string): Observable<Style[]> {
-    return this.http.get<Style[]>(`${this.env.annotationsStylesURI}/styles/jobStyles?jobId=${jobId}`);
+    return this.http.get<Style[]>(`${this.annotationStylesBaseURI}/styles/jobStyles?jobId=${jobId}`);
   }
 
   getCompanyStyles(): Observable<Style[]> {
-    return this.http.get<Style[]>(`${this.env.annotationsStylesURI}/styles/companyStyles`);
+    return this.http.get<Style[]>(`${this.annotationStylesBaseURI}/styles/companyStyles`);
   }
 
   copyCompanyStylesToJob(jobId: string, industry: string): Observable<any> {
@@ -24,19 +24,19 @@ export class StylesService {
       industry: industry,
     };
 
-    return this.http.post(`${this.env.annotationsStylesURI}/styles/copyCompanyStylesToJob`, body);
+    return this.http.post(`${this.annotationStylesBaseURI}/styles/copyCompanyStylesToJob`, body);
   }
 
   createStyle(style: Style): Observable<Style> {
-    return this.http.post<Style>(`${this.env.annotationsStylesURI}/styles`, style);
+    return this.http.post<Style>(`${this.annotationStylesBaseURI}/styles`, style);
   }
 
   updateStyle(style: Style): Observable<boolean> {
-    return this.http.put<boolean>(`${this.env.annotationsStylesURI}/styles`, style);
+    return this.http.put<boolean>(`${this.annotationStylesBaseURI}/styles`, style);
   }
 
   deleteStyle(styleId: string): Observable<boolean> {
-    const url = `${this.env.annotationsStylesURI}/styles/${styleId}`;
+    const url = `${this.annotationStylesBaseURI}/styles/${styleId}`;
     return this.http.delete<boolean>(url);
   }
 
@@ -46,6 +46,6 @@ export class StylesService {
       jobId: jobId,
     };
 
-    return this.http.post(`${this.env.annotationsStylesURI}/styles/addCompanyStylesToJob`, body);
+    return this.http.post(`${this.annotationStylesBaseURI}/styles/addCompanyStylesToJob`, body);
   }
 }

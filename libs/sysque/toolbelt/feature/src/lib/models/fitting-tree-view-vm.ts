@@ -1,9 +1,13 @@
 export class FittingTreeView {
-    id: string;
+    id!: string;
+    text!: string;
+    expanded!: boolean;
+    isFolder!: boolean;
+    image!: string;
+    scheduleID!: string;
+    fittingEntryID!: number;
+    fittingIDNumber!: string;
+    manufacturerName!: string;
+    items!: FittingTreeView[];
   
-    name: string;
-  
-    expanded?: boolean;
-  
-    parentId?: string ;
   }

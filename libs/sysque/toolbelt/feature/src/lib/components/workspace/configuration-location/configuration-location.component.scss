@@ -44,7 +44,7 @@
     .path-label ::ng-deep {
       color: var(--light-fill-color-text-secondary, rgba(0, 0, 0, 0.61));
       font-feature-settings: 'rclt' off;
-      font-family:"Segoe UI Variable", system-ui, sans-serif;
+      font-family:$primary-font;
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
@@ -55,7 +55,7 @@
     .folder-label{
       color: var(--light-fill-color-text-secondary, rgba(0, 0, 0, 0.61));
       font-feature-settings: 'rclt' off;
-      font-family:"Segoe UI Variable", system-ui, sans-serif;
+      font-family:$primary-font;;
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
@@ -70,7 +70,7 @@
     .path-file-disabled {
         color: var(--light-fill-color-text-disabled, rgba(0, 0, 0, 0.36));
         font-feature-settings: 'rclt' off;
-        font-family: "Segoe UI Variable", system-ui, sans-serif;
+        font-family: $primary-font;;
         width: 399px;
         height: 30px;
         font-size: 14px;
@@ -82,7 +82,7 @@
     .path-file-disabled ::content{
       color: var(--light-fill-color-text-disabled, rgba(0, 0, 0, 0.36));
       font-feature-settings: 'rclt' off;
-      font-family: "Segoe UI Variable", system-ui, sans-serif;
+      font-family: $primary-font;;
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
@@ -102,7 +102,7 @@
     .path-file-enabled ::content{
       color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
       font-feature-settings: 'rclt' off;
-      font-family: "Segoe UI Variable", system-ui, sans-serif;
+      font-family: $primary-font;;
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
@@ -172,7 +172,7 @@
       .warning-alert ::content{
         color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
         font-feature-settings: 'rclt' off;
-        font-family: "Segoe UI Variable", system-ui, sans-serif;
+        font-family: $primary-font;;
         font-size: 14px;
         font-style: normal;
         font-weight: 400;
@@ -216,7 +216,7 @@
     color: var(--light-fill-color-text-on-accent-primary, #FFF);
     text-align: center;
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family:$primary-font;;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -236,7 +236,7 @@
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     text-align: center;
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -258,7 +258,7 @@
     color: var(--light-fill-color-text-disabled, rgba(0, 0, 0, 0.36));
     text-align: center;
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;

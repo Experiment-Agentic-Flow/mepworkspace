@@ -1,7 +1,7 @@
-@LcProjects @ignore
+@LcProjects 
 Feature: LiveCount Projects
 
-@ignore
+
 Scenario: Create Project
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator clicks on Create Project button and enters Project Name and clicks on Create button
@@ -11,7 +11,6 @@ Scenario: Create Project
     | regionIndustry     |
     | LcSeleniumProject  |
 
-@ignore
 Scenario: Open Project
   Given the estimator for <regionIndustry> has logged in
 	When the estimator double click on the project in the grid
@@ -19,7 +18,8 @@ Scenario: Open Project
     Examples: 
     | regionIndustry     |
     | LcSeleniumProject  |
-@ignore
+
+
 Scenario: Edit Project
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator click on the project and click on edit icon and update data in the fields and click on save button
@@ -28,7 +28,6 @@ Scenario: Edit Project
     | regionIndustry     |
     | LcSeleniumProject  |
 
-@ignore
 Scenario: Cancel edit Project
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator click on the project and click on edit icon and update data in the fields and click on cancel button
@@ -37,7 +36,7 @@ Scenario: Cancel edit Project
     | regionIndustry     |
     | LcSeleniumProject  |
 
-@ignore
+
 Scenario: Delete Project
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator click on the project and click on delete icon and click Yes,Delete button in the prompt
@@ -46,7 +45,7 @@ Scenario: Delete Project
     | regionIndustry     |
     | LcSeleniumProject  |
 
-@ignore
+
 Scenario: Cancel delete Project
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator click on the project and click on delete icon and click Cancel button in the prompt

@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
-import { selectCurateSearchResult, selectLastCurateSearchQuery, selectHideGetMoreCurateSearchResult } from '../../+state/tool-belt.selector';
+import { selectCurateSearchResult, selectLastCurateSearchQuery, selectHideGetMoreCurateSearchResult, selectTreeViewResultInformation } from '../../+state/tool-belt.selector';
 import { searchForCurateSearchAction, showAddFittingResultPanelAction } from '../../+state/toolbelt.actions';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
@@ -15,38 +15,24 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   resultInformation$ : Observable<ResultInformation[]>;
   resultInformation : ResultInformation[] = [];
   resultInformationSub$ : Subscription;
+  treeViewResultInformationSub$ : Subscription;
   lastCurateSearchQuery: CurateSearchVm;
-  dataSource = [{
-          text: 'Add to System',
-         
-        },
-        { 
-        text: 'Sizes', 
-        items: [
-          { text: '0.5x0.5', },
-          { text: '1.25x1.25' , },
-          { text: '2.25x1.25' , },
-          { text: '3.25x1.25' , },
-          { text: '3.25x1.25' , },
-          { text: '5.25x1.25' , },
-          { text: '6.25x1.25' , },
-          { text: '7.25x1.25' , },
-          { text: '8.25x1.25' , },
-          { text: '9.25x1.25' , },
-          { text: '0.25x1.25' , },
-        
-        ]},
-        ];
-      
+
   constructor(private store:Store){}
 
   ngOnInit(): void {
     this.resultInformation$ = this.store.select(selectCurateSearchResult);
-    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>this.resultInformation = data??[]);
+    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>{
+      this.resultInformation = data??[];
+    });
     this.store.select(selectLastCurateSearchQuery).subscribe((data) =>this.lastCurateSearchQuery = data);
+    this.treeViewResultInformationSub$ = this.store.select(selectTreeViewResultInformation).subscribe((data) => {
+      this.resultInformation = data??[];
+    });
   }
   ngOnDestroy(): void {
     this.resultInformationSub$.unsubscribe();
+    this.treeViewResultInformationSub$.unsubscribe();
   }
 
   getNext(){
@@ -57,6 +43,5 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   itemClick(e:any){
     console.log(e.itemData.text);
   }
-
 
 }

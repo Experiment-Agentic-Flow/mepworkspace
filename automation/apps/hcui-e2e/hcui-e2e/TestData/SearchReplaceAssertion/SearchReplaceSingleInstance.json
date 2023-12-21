@@ -388,7 +388,7 @@
   },
   //After replacing count based trade service item with count based trade service item
   {
-    "ItemDescription": "262 Deep Square Box FKO",
+    "ItemDescription": "262 Deep Square Box FKO_FB",
     "CatalogNumber": "262",
     "MeasureType": "Count Based",
     "Quantity": "10.00",
@@ -437,7 +437,7 @@
   },
   //After replacing length based trade service item with count based trade service item
   {
-    "ItemDescription": "262 Deep Square Box FKO",
+    "ItemDescription": "262 Deep Square Box FKO_FB",
     "CatalogNumber": "262",
     "MeasureType": "Length Based",
     "Quantity": "10.00",
@@ -752,5 +752,74 @@
     "Drawing": "No drawing",
     "Length": "",
     "Count": "10.00"
+  },
+  // After replacing length based trade service item with favorite count based trade service item
+  {
+    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "CatalogNumber": "54C3-1-1/4",
+    "MeasureType": "Length Based",
+    "Quantity": "10.00",
+    "WorkBreakdown": "WBS",
+    "Size": "1-1/4\" D",
+    "Manufacturer": "ABB Steel City",
+    "Price": "19,029.20",
+    "PriceUnit": "100",
+    "Labor": "10.000",
+    "LaborUnit": "100",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "19,029.20",
+    "TotalPrice": "1,902.92",
+    "TotalLabor": "1.000",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Measure": "L",
+    "Length": "10.00",
+    "Drawing": "No drawing"
+  },
+  // After replacing length based custom item with favorite count based trade service item
+  {
+    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "CatalogNumber": "54C3-1-1/4",
+    "MeasureType": "Length Based",
+    "Quantity": "10.00",
+    "WorkBreakdown": "WBS",
+    "Size": "1-1/4\" D",
+    "Manufacturer": "ABB Steel City",
+    "Price": "19,029.20",
+    "PriceUnit": "100",
+    "Labor": "10.000",
+    "LaborUnit": "100",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "19,029.20",
+    "TotalPrice": "1,389.13",
+    "TotalLabor": "0.730",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Measure": "L",
+    "Length": "7.30",
+    "Drawing": "No drawing"
+  },
+  // After replacing length based custom item with favorite count based trade service item
+  {
+    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "CatalogNumber": "54C3-1-1/4",
+    "MeasureType": "Length Based",
+    "Quantity": "10.00",
+    "WorkBreakdown": "WBS",
+    "Size": "1-1/4\" D",
+    "Manufacturer": "ABB Steel City",
+    "Price": "19,029.20",
+    "PriceUnit": "100",
+    "Labor": "10.000",
+    "LaborUnit": "100",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "19,029.20",
+    "TotalPrice": "633.67",
+    "TotalLabor": "0.333",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Measure": "L",
+    "Length": "3.33",
+    "Drawing": "No drawing"
   }
 ]
