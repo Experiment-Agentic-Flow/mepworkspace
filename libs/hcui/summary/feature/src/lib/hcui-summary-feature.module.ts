@@ -52,6 +52,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SummaryDescriptionCellTemplateComponent } from './components/summary-grid/templates/summary-description-template/summary-description-template.component';
 import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 
 export const summaryRoutes: Route[] = [
   {
@@ -133,7 +134,8 @@ export const summaryRoutes: Route[] = [
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepItemInfoModule,
-    SharedUserInterfaceMepToolbarModule
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepProgressDialogModule,
   ],
   declarations: [
     SummaryComponent,
