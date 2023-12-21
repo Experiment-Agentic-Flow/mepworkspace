@@ -29,7 +29,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   id: string = '';
   isApplyButtonDisabled: boolean = true;
   invalidSelection: boolean = false;
-  validSelection$: Observable<ApplyConduitIdReturnCodes | ApplyEquipmentDeviceIdReturnCodes>;
+  validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
   alertType: string;
   warningMessage: string;
