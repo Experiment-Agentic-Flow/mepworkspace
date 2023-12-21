@@ -5,7 +5,7 @@ import { ResultInformation } from "../../models/result-information";
 
 export const searchForCurateSearchAction = createAction(
     CurateSearchActionsNames.searchForCurateSearchAction(),
-    props<{ query: CurateSearchVm, resetIndex: boolean }>()
+    props<{ query: CurateSearchVm, resetIndex: boolean, count:number }>()
   );
 
   export const searchForCurateSearchActionSuccess = createAction(

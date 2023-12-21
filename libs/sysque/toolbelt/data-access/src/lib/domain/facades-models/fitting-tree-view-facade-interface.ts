@@ -6,6 +6,7 @@ export interface IFittingTreeViewFacade{
   GetResultInformationFromTreeViewFolder(validItems: FittingTreeView[]): unknown;
   updateTreeViewNodeOnExpansionChanged(itemData: any): Observable<any>  ;
   getTreeViewItems(): Observable<any>;
+  updateSelectorForResult(): void;
 
 }
 

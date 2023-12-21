@@ -8,4 +8,8 @@ export class CurateSearchActionsNames {
 
     static UpdateTreeViewNodeOnExpansionChangedSuccess = (): string => '[Tree view] Update tree view node on expansion changed success';
   
+    static getTreeViewRootDirectory = (): string => '[Tree view] Get tree view root directory action';
+
+    static getTreeViewRootDirectorySuccess = (): string => '[Tree view] Get tree view root directory action success';
+  
 }

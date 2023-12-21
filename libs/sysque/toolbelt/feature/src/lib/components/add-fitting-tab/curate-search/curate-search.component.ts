@@ -62,8 +62,9 @@ export class CurateSearchComponent implements OnInit {
   }
 
   onSearchClick() {
-    this.curateSearchFacade.notifySearchFor(this.curateSearchVm, true);
-   
+    this.curateSearchFacade.notifySearchFor(this.curateSearchVm, true, 0);
+    localStorage.setItem('selectorForResult', 'curateSearch');
+
   }
 
   setSearchButtonVisibility() {

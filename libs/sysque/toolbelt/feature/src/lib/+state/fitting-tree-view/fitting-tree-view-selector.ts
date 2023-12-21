@@ -7,3 +7,5 @@ export const selectFittingTreeViewState = createFeatureSelector<FittingTreeViewS
 export const selectUpdatedTreeViewItem = createSelector(selectFittingTreeViewState, (state) => state.updatedTreeViewItem);
 
 export const selectTreeViewItems = createSelector(selectFittingTreeViewState, (state) => state.treeViewItems);
+
+export const selectTreeViewResultInformation = createSelector(selectFittingTreeViewState, (state) => state.treeViewResultInformation);

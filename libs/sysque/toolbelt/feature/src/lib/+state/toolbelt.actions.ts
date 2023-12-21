@@ -130,28 +130,4 @@ export const InitializeRootPathSuccess = createAction(
   props<{ filePath: string }>()
 );
 
-export const GetTreeViewRootDirectory = createAction(ToolbeltActionsNames.getTreeViewRootDirectory());
-
-export const GetTreeViewRootDirectorySucces = createAction(ToolbeltActionsNames.getTreeViewRootDirectorySuccess(),
-  props<{ response: any }>());
-
-  // export const UpdateTreeViewNodeOnExpansionChanged = createAction(
-  //   ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChanged(),
-  //   props<{ treeViewItem: FittingTreeView }>()
-  // );
-
-  // export const UpdateTreeViewNodeOnExpansionChangedSuccess = createAction(
-  //   ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChangedSuccess(),
-  //   props<{ updatedTreeViewItem: FittingTreeView }>()
-  // );
-
-  // export const GetResultInformationFromTreeViewFolder = createAction(
-  //   ToolbeltActionsNames.getResultInformationFromTreeViewFolderItems(),
-  //   props<{ treeViewItems: FittingTreeView[] }>()
-  // );
-
-  // export const GetResultInformationFromTreeViewFolderSuccess = createAction(
-  //   ToolbeltActionsNames.getResultInformationFromTreeViewFolderItemsSuccess(),
-  //   props<{ resultInformation: ResultInformation[] }>()
-  // );
 

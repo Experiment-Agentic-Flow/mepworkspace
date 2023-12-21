@@ -44,7 +44,8 @@ export class CurateSearchService {
 
   public async getFittingDataByQuery(
     fittingDataQuery: CurateSearchVm,
-    resetIndex: boolean
+    resetIndex: boolean,
+    resultcount: number
   ): Promise<ResultInformation[]> {
     let count = 100;
     const resultInformation: ResultInformation[] = [];
@@ -80,7 +81,7 @@ export class CurateSearchService {
       while (true) {
         var isFirstIteration = page <= 0;
         resetIndex = page <= 0 ? resetIndex : false;
-        const result = await this.buildDataApiService.GetFittingDataByQuery(query, queryIndex, resetIndex, isFirstIteration);
+        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, resetIndex, isFirstIteration);
         for (const doc of result) {
           doc.base64Image = "test"
           if (doc.base64Image !== null && doc.base64Image !== undefined) {

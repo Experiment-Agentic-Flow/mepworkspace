@@ -12,15 +12,19 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
 
-  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) private fittingTreeViewFacade: IFittingTreeViewFacade) {}
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) private fittingTreeViewFacade: IFittingTreeViewFacade, ) {}
 
   ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
       this.dataSource = items;
     });
+
+   // this.fittingTreeViewFacade.updateSelectorForResult= this.fittingTreeViewFacade.updateSelectorForResult.bind(this);
   }
 
   onItemExpanded(e: any) {
+  
+    this.fittingTreeViewFacade.updateSelectorForResult()
     if (e.itemData.scheduleID != null) {
       this.subscription = this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(e.itemData).subscribe((x) => {
         var currentItem = e.itemData as FittingTreeView;
@@ -41,8 +45,10 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
       e.itemData.id.includes('\\Custom\\') ||
       e.itemData.id.includes('\\Assemblies\\')
     ) {
+
       this.fittingTreeViewFacade.GetResultInformationFromTreeViewFolder(validItems);
     }
+    localStorage.setItem('selectorForResult', 'treeView');
   }
 
   onItemClick(e: any) {
