@@ -23,3 +23,8 @@ export const linkLineItemAnnotation = createAction(
 export const linkLineItemAnnotationCompleted = createAction(
   '[Split Primary Drawing] Link LineItem Annotation Completed'
 );
+
+export const updateScale = createAction(
+  '[Split Primary Drawing] Update Scale',
+  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
+);
