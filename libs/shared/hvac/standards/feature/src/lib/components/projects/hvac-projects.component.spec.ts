@@ -15,7 +15,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
+  cloneDeep: (options: any) => options
 }));
 
 describe('ProjectsComponent', () => {
@@ -340,9 +340,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      //TODO: fix these 
-      // expect(translateSpy.calls.argsFor(0)[0]).toEqual('hvacStandards.projects.tooltips.editProjectDisabled');
-      //  expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProjectDisabled');
+      expect(translateSpy.mock.calls[0][0]).toEqual('hvacStandards.projects.tooltips.editProjectDisabled');
+      expect(translateSpy.mock.calls[1][0]).toEqual('hvacStandards.projects.tooltips.selectProjectDisabled');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
@@ -362,9 +361,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      //TODO: fix these
-      // expect(translateSpy.calls.argsFor(0)[0]).toEqual('hvacStandards.projects.tooltips.editProject');
-      //expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProject');
+      expect(translateSpy.mock.calls[0][0]).toEqual('hvacStandards.projects.tooltips.editProject');
+      expect(translateSpy.mock.calls[1][0]).toEqual('hvacStandards.projects.tooltips.selectProject');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
@@ -384,9 +382,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      //TODO: fix these
-      // expect(translateSpy.calls.argsFor(0)[0]).toEqual('hvacStandards.projects.tooltips.editProjectDisabled');
-      // expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProject');
+      expect(translateSpy.mock.calls[0][0]).toEqual('hvacStandards.projects.tooltips.editProjectDisabled');
+      expect(translateSpy.mock.calls[1][0]).toEqual('hvacStandards.projects.tooltips.selectProject');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
@@ -406,9 +403,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      // TODO: Fix these in Jest 
-      //expect(translateSpy.calls.argsFor(0)[0]).toEqual('hvacStandards.projects.tooltips.editProject');
-      //expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProjectDisabled');
+       expect(translateSpy.mock.calls[0][0]).toEqual('hvacStandards.projects.tooltips.editProject');
+      expect(translateSpy.mock.calls[1][0]).toEqual('hvacStandards.projects.tooltips.selectProjectDisabled');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
