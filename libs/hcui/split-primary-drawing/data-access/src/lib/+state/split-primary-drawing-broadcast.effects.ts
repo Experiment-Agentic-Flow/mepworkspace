@@ -65,4 +65,21 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastUpdateScale$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.updateScale),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({
+              drawingId: action.payload.drawingId,
+              scaleMultiplier: action.payload.scaleMultiplier,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
 }

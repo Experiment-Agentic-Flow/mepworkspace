@@ -98,6 +98,20 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     { dispatch: false }
   );
 
+  broadcastUpdateScale$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale),
+      withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+      filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+      map(([action, _]) => {
+        return GraphicalTakeoffActions.updateScale({
+          drawingId: action.payload.drawingId,
+          scaleMultiplierRatio: action.payload.scaleMultiplier,
+        });
+      })
+    )
+  );
+
   setTakeoffToolInSplitWindow$ = createEffect(
     () =>
       this.actions$.pipe(
