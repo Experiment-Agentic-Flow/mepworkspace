@@ -20,7 +20,6 @@ import { SysqueTooltipComponent } from './components/sysque-tooltip/sysque-toolt
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
-
 @NgModule({
   imports: [
     CommonModule, 

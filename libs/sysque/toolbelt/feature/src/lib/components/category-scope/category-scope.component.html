@@ -1,19 +1,21 @@
 <div [ngClass]="{ 'category-container': true, 'category-container-manage-mode': manageMode ? true : false }">
   <div *ngIf="!addFittingMode" class="category-opt">
-    <dx-select-box
-      width="185px"
-      [items]="categoryList$ | async"
-      [readOnly]="false"
-      [disabled]="false"
-      [value]="defaultCategory"
-      displayExpr="tabName"
-      valueExpr="tabName"
-      (onValueChanged)="onCategoryChanged($event)"
-    >
-      <div *dxTemplate="let data of 'dropDownButton'">
-        <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
-      </div>
-    </dx-select-box>
+    <div class="select-box-container" #selectBoxContainer>
+      <dx-select-box
+        width="185px"
+        [items]="categoryList$ | async"
+        [readOnly]="false"
+        [disabled]="false"
+        [value]="defaultCategory"
+        displayExpr="tabName"
+        valueExpr="tabName"
+        (onValueChanged)="onCategoryChanged($event)"
+      >
+        <div *dxTemplate="let data of 'dropDownButton'">
+          <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+        </div>
+      </dx-select-box>
+    </div>
   </div>
   <div class="category-img-container">
     <div class="mds-btn-img">
