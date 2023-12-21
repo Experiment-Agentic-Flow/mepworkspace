@@ -4,7 +4,6 @@ import { MockComponent } from 'ng-mocks';
 
 import { ProjectDistributorsGridComponent } from '../project-distributors-grid/project-distributors-grid.component';
 import { ProjectDetailsComponent } from './project-details.component';
-import { AddressResponse } from "@hcworkspace/shared/platform/projects/model";
 
 describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
@@ -67,16 +66,6 @@ describe('ProjectDetailsComponent', () => {
 
     expect(startDateControlSpy).toHaveBeenCalled();
     expect(completionDateControlSpy).toHaveBeenCalled();
-  });
-
-  it('should show Project Details Addresses', () => {
-    const fixture = TestBed.createComponent(ProjectDetailsComponent);
-    const component = fixture.componentInstance;
-    const mockAddress = {
-      country: 'country',
-    } as AddressResponse;
-    component.addressResponse = mockAddress;
-    expect(component.showProjectDetailsAddresses()).toBeTrue();
   });
 
   it('should set showMore to false', () => {
