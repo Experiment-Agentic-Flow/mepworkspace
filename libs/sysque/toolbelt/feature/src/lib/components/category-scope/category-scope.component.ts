@@ -1,8 +1,8 @@
-import { Component, EventEmitter, HostListener, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { DxContextMenuComponent } from 'devextreme-angular';
+import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'hcworkspace-category-scope',
@@ -37,8 +37,11 @@ export class CategoryScopeComponent {
       { text: 'Edit' },
       { text: 'Delete' }
   ];
+  isSelectBoxVisible = false;
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
+  @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
+  @ViewChild('selectBoxContainer', { read: ElementRef }) selectBoxContainer: ElementRef;
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
@@ -47,7 +50,15 @@ export class CategoryScopeComponent {
         contextMenu.visible = false;
       }
     });
+
+    if (this.dxSelectBox && this.dxSelectBox.opened) {
+      const clickedInside = this.selectBoxContainer.nativeElement.contains(event.target);
+      if (!clickedInside) {
+        this.dxSelectBox.opened = false;
+      }
+    }
   }
+
 
   onContextMenuShowing(event) {
     this.contextMenus.forEach((contextMenu) => {

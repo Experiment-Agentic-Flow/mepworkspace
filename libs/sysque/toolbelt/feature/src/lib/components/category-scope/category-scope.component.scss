@@ -22,7 +22,7 @@
     .dx-context-menu {
         border-radius: 8px; 
         width: 200px;
-      }
+    }
 
     .panel_name {
         color: rgba(0, 0, 0, 0.90);
@@ -96,6 +96,10 @@
         display: block;
     }
 
+    .category-opt{
+        width: 200px;
+    }
+
     .mds-btn-img {
         width: 112px;
         height: 150px;
@@ -118,7 +122,6 @@
         border-color: transparent;
         color: transparent !important;
         opacity: unset;
-
     }
 
     .dx-dropdowneditor .dx-dropdowneditor-active .dx-dropdowneditor-icon {
