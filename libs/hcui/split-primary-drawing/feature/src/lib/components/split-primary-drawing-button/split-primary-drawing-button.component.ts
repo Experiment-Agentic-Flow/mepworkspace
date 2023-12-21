@@ -22,7 +22,27 @@ export class SplitPrimaryDrawingButtonComponent {
     private router: Router
   ) {
     this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
+      if (this.isThisWindowPrimaryDrawing()) {
+        return;
+      }
+
       this.isPrimaryDrawingDetached = isDetached;
+      // if (isDetached) {
+      //   const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
+
+      //   window.name = PRIMARY_APPLICATION_WINDOW_NAME;
+      //   const primaryDrawingWindow = window.open(url, '_blank');
+      //   primaryDrawingWindow['stateOptions'] = { isPrimaryDrawing: true };
+
+      //   console.log('splitPrimaryDrawingWindow');
+      //   this.router.navigate(['split-window-takeoff']);
+      // } else {
+      //   // console.log('combinePrimaryDrawingWindow');
+      //   this.router.navigate(['graphical-takeoff']);
+      // }
+      if (!isDetached) {
+        this.router.navigate(['graphical-takeoff']);
+      }
     });
   }
 
@@ -30,13 +50,16 @@ export class SplitPrimaryDrawingButtonComponent {
     if (this.isPrimaryDrawingDetached) {
       return;
     }
+    this.primaryDrawingFacade.splitPrimaryDrawing();
+
     const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
 
     window.name = PRIMARY_APPLICATION_WINDOW_NAME;
     const primaryDrawingWindow = window.open(url, '_blank');
     primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true };
 
-    this.primaryDrawingFacade.splitPrimaryDrawing();
+    console.log('splitPrimaryDrawingWindow');
+    this.router.navigate(['split-window-takeoff']);
   }
 
   combinePrimaryDrawingWindow() {
@@ -44,5 +67,9 @@ export class SplitPrimaryDrawingButtonComponent {
       return;
     }
     this.primaryDrawingFacade.combinePrimaryDrawing();
+  }
+
+  private isThisWindowPrimaryDrawing(): boolean {
+    return Boolean(window['stateOptions'] && window['stateOptions'].isPrimaryDrawing);
   }
 }

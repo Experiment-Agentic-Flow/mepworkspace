@@ -1,4 +1,5 @@
 export * from './lib/hcui-takeoff-estimate-feature.module';
+export * from './lib/hcui-takeoff-split-window-feature.module';
 export * from './lib/application-services/state.service';
 export * from './lib/services/estimate-v2.guard';
 export * from './lib/services/wbs-nodes-resolver.service';

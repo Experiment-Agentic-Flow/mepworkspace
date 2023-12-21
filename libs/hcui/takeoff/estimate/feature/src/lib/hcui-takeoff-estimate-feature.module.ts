@@ -204,7 +204,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
-    TakeoffBottomPanelComponent
+    TakeoffBottomPanelComponent,    
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
