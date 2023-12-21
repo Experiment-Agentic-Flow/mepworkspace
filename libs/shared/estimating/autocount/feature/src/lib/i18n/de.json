@@ -16,7 +16,8 @@
   "panel": {
     "autoCount": "Automatische Zählung",
     "newSearch": "Neue Suche",
-    "repeatSearch": "Suche wiederholen"
+    "repeatSearch": "Suche wiederholen",
+    "automateTakeoffCannotBeDeleted": "[Searches found using the Automate Takeoff process cannot be deleted]"
   },
   "search": {
     "cancelButton": "Abbrechen",

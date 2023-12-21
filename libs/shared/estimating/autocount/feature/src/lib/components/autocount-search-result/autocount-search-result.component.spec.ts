@@ -21,7 +21,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -284,6 +284,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: null,
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
     });
 
@@ -663,6 +664,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: 'layerId',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
 
       createComponent();
@@ -903,6 +905,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: 'layerId',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
     });
 
@@ -995,6 +998,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: 'layerId',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
 
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
@@ -1084,6 +1088,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: null,
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
       selectedMatches = [{ searchId: searchResult.searchId, className: 'match2', selected: true }];
       jobStyles = [
@@ -1402,6 +1407,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: null,
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
       selectedMatches = [{ searchId: searchResult.searchId, className: 'match2', selected: true }];
       styles = [
@@ -1594,6 +1600,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: 'layerId',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
     });
 
