@@ -5,12 +5,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsFeatureStateService extends StateService {
-  featureDevAutomaticFittingsPreview$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
   ) {
     super();
-    this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
   }
 }

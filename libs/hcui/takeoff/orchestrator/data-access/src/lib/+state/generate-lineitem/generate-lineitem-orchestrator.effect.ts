@@ -19,7 +19,7 @@ import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimati
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
-  
+
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -44,10 +44,9 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
-          this.stateService.featureDevAutomaticFittingsPreview$,
           this.automaticFittingsFacade.fittingsSolutions$,
         ).pipe(take(1),
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, isFeatureDevAfPreviewEnabled, fittingsSolutions]) => {
+          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, fittingsSolutions]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
@@ -58,12 +57,11 @@ export class GenerateLineItemOrchestratorEffects {
             const estimateLineItem: EstimateLineItem = {
               ...this.mapWbs(partialEstimateLineItem, selectedNodesExtended),
             } as EstimateLineItem;
-            
+
             //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
             //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action
             if (
               isAutoFittingsEnabled &&
-              isFeatureDevAfPreviewEnabled &&
               estimateLineItem.annotationGroupId &&
               estimateLineItem.measureType === ItemMeasureType.Length
             ) {
@@ -165,8 +163,8 @@ export class GenerateLineItemOrchestratorEffects {
   ): Partial<EstimateLineItem> {
     this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
     return estimateLineItem;
-  } 
-   
+  }
+
   private updateLineItemFittingsSolutions(
     estimateLineItem: EstimateLineItem,
     lineItemsfittings: Partial<EstimateLineItem>[]

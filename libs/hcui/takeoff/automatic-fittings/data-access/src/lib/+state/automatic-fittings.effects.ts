@@ -49,8 +49,8 @@ export class AutomaticFittingsEffects {
   getAnnotationDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.getAnnotationDetails),
-      withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.featureDevNodeSolver$),
-      map(([action, currentAnnotation, featureDevNodeSolver]) => {
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, currentAnnotation]) => {
         let annotationDetails: AutomaticFittingsAnnotationDetails;
         let annotationDetailsList: AutomaticFittingsAnnotationDetails[] = [];
 
@@ -66,7 +66,7 @@ export class AutomaticFittingsEffects {
           }
         });
 
-        if (featureDevNodeSolver && annotationDetailsList.length > 0) {
+        if (annotationDetailsList.length > 0) {
           return AutomaticFittingsActions.getNodeSolverSolution({
             annotationDetails: annotationDetailsList,
             estimateLineItem: action.estimateLineItem,
@@ -208,8 +208,8 @@ export class AutomaticFittingsEffects {
   getFittingSolution$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.getFittingSolution),
-      withLatestFrom(this.automaticFittingsFacade.lineSegments$, this.stateService.featureDevNodeSolver$),
-      map(([action, lineSegments, isNodeSolverEnabled]) => {
+      withLatestFrom(this.automaticFittingsFacade.lineSegments$),
+      map(([action, lineSegments]) => {
         const firstLineConnection = lineSegments.find((item) => item.id === action.connector.connectionIds[0].lineId);
         const secondLineConnection = lineSegments.find((item) => item.id === action.connector.connectionIds[1].lineId);
 
@@ -217,15 +217,15 @@ export class AutomaticFittingsEffects {
           return AutomaticFittingsActions.noSolutionForUncountedElements();
         }
 
-        if (isNodeSolverEnabled) {
-          return AutomaticFittingsActions.generateNodeSolverSolution();
-        } else {
+        // if (isNodeSolverEnabled) {
+        //   return AutomaticFittingsActions.generateNodeSolverSolution();
+        // } else {
           return AutomaticFittingsActions.generateCustomSolution({
             lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
             groupInformation: action.groupInformation,
             connectorId: action.connector.id,
           });
-        }
+        //}
       })
     )
   );
