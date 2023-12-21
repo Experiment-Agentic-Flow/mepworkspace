@@ -190,15 +190,13 @@ describe('UnitConversionService', () => {
       it('Should call unitConversionService', () => {
         const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
         const unitConversionService = TestBed.inject(UnitConversionService);
-        jest.spyOn(translocoLocaleService, 'localizeNumber');
+        jest.spyOn(translocoLocaleService, 'localizeNumber').mockClear();
         unitConversionService.convertToLocaleNumberFormat(testData.valueToConvert, testData.measurementType);
 
         if (!Number.isNaN(testData.valueToConvert)) {
           expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testData.valueToConvert, 'decimal', 'en-US', testData.formatOptions);
         } else {
-         
-         //TODO: Fix this 
-          // expect(translocoLocaleService.localizeNumber).not.toHaveBeenCalled();
+          expect(translocoLocaleService.localizeNumber).not.toHaveBeenCalled();
         }
       });
     });

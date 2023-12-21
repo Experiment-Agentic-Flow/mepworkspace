@@ -30,21 +30,6 @@ describe('ManageDialogHandler', () => {
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
-    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });    
-    jest.spyOn(hvacFacade, 'importShopStandards').mockImplementation(() => { });
 
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedStandardId$ = new Observable<string>();
@@ -339,6 +324,7 @@ describe('ManageDialogHandler', () => {
       it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
         hvacFacade.selectedProjectId$ = of(testCase.projectId);
         hvacFacade.selectedShopId$ = of(shopId);
+        jest.spyOn(hvacFacade, "createStandard").mockImplementation();
 
         const request: CreateStandardRequest = testCase.request; // The pressure classes are not available when a standard is created
 
@@ -360,6 +346,7 @@ describe('ManageDialogHandler', () => {
       const standardName = 'standardName';
       manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
       const request = { name: pressureClassName, standardId };
+      jest.spyOn(hvacFacade, "createPressureClass").mockImplementation();
 
       manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName }] as UiStandard[];
 
@@ -381,13 +368,13 @@ describe('ManageDialogHandler', () => {
       const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
       const updateStandardModel: UpdateStandard = { name: standardName, projectId: testCase.projectId, pressureClasses: pressureClasses };
       hvacFacade.selectedProjectId$ = of(testCase.projectId);
-
       manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
       manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
+      jest.spyOn(hvacFacade, "editStandard").mockImplementation();
 
       manageDialogHandler.editStandard(standardName);
-//TODO:Fix 
-    //  expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, updateStandardModel);
+
+      expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, updateStandardModel);
     }));
   });
 
@@ -399,12 +386,12 @@ describe('ManageDialogHandler', () => {
       const standardName = 'standardName';
       const request: ReplacePressureClassRequest = { name: pressureClassName };
       manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: [{ id: pressureClassId, name: pressureClassName }] }] as UiStandard[];
-      manageDialogHandler.selectedPressureClassItem = { id: pressureClassId } as PressureClass;
+      manageDialogHandler.selectedPressureClassItem = { id: pressureClassId } as PressureClass; 
+      jest.spyOn(hvacFacade, "editPressureClass").mockImplementation();
 
       manageDialogHandler.editPressure(pressureClassName);
 
-      //TODO: fix this issue
-      //expect(hvacFacade.editPressureClass).toHaveBeenCalledWith(pressureClassId, request);
+      expect(hvacFacade.editPressureClass).toHaveBeenCalledWith(pressureClassId, request);
     });
   });
 });

@@ -7,33 +7,33 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
+  cloneDeep: (options: any) => options
 }));
 
 describe('AdditionalProjectFieldsComponent', () => {
 
   beforeEach(async () => {
-    const formBuilder:FormBuilder = new FormBuilder();
+    const formBuilder: FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
-    imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule, AdditionalProjectFieldsComponent],
-    providers: [
+      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule, AdditionalProjectFieldsComponent],
+      providers: [
         {
-            provide: AdditionalProjectFieldsService,
-            useFactory: () => MockService(AdditionalProjectFieldsService, {
-                getProjectForm() {
-                    return formBuilder.group({
-                        estimator: [],
-                        projectManager: [],
-                        internalProjectId: [],
-                        accountProjectId: [],
-                        erpJobCode: []
-                    });
-                },
-            }),
+          provide: AdditionalProjectFieldsService,
+          useFactory: () => MockService(AdditionalProjectFieldsService, {
+            getProjectForm() {
+              return formBuilder.group({
+                estimator: [],
+                projectManager: [],
+                internalProjectId: [],
+                accountProjectId: [],
+                erpJobCode: []
+              });
+            },
+          }),
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-    ],
-}).compileComponents();
+      ],
+    }).compileComponents();
   });
 
   it('should create', () => {
@@ -46,14 +46,12 @@ describe('AdditionalProjectFieldsComponent', () => {
 
   it('should get the project form', () => {
     const additionalProjectFieldsService = TestBed.inject(AdditionalProjectFieldsService);
-    //TODO: Fix this test
-    // jest.spyOn(additionalProjectFieldsService, 'getProjectForm');
-
+    let getProjectFormSpy = jest.spyOn(additionalProjectFieldsService, 'getProjectForm');
     const fixture = TestBed.createComponent(AdditionalProjectFieldsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component.projectForm.controls.internalProjectId).toBeDefined();
-    //expect(getProjectFormSpy).toHaveBeenCalled();
+    expect(getProjectFormSpy).toHaveBeenCalled();
   });
 });
