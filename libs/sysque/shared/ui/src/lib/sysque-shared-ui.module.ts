@@ -44,6 +44,7 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     SysqueTabComponent,
     SysqueOptionsLineComponent,
     ContextMenuComponent
+    SysqueOptionsLineComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -55,6 +56,8 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     SysqueTooltipComponent,
     SysqueOptionsLineComponent,
     ContextMenuComponent
+    SysqueOptionsLineComponent,
+    
   ],
 })
 export class SysQueSharedUiModule {}
