@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #projectDetailsPanel {
-  height: calc(100vh - 60px);
+  min-height: calc(100vh - 60px);
   background-color: $col_white;
   padding: 20px 20px 0 20px;
   font-family: $primary-font;
@@ -26,6 +26,11 @@
     border-top: 1px solid $col_gray_1;
     padding-top: 10px;
     margin-top: 10px;
+  }
+
+  #projectDescriptionValue {
+    display: inline-block;
+    word-break: break-word;
   }
 
   .label-text {
