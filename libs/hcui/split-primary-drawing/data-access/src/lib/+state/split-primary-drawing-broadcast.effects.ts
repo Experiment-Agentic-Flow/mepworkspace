@@ -52,4 +52,17 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastUnlinkAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed),
+        map(() => {
+          this.toastService.error(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.unlinkAnnotation.failedUnlink')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
 }
