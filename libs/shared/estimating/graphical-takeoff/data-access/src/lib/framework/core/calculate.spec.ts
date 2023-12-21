@@ -75,6 +75,14 @@ describe('Calculate', () => {
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       });
     });
+
+    it('should not set area for polygon if it is in group', () => {
+      polygon.group = new fabric.Group();
+      Calculate.setAndRenderPolygonArea(polygon);
+
+      expect(ActiveCanvas.polygonAreaText.set).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
+    });
   });
 
   describe('setAndRenderPolygonPerimeter()', () => {
@@ -124,6 +132,14 @@ describe('Calculate', () => {
         expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       });
+    });
+
+    it('should not set perimeter for polygon if it is in group', () => {
+      polygon.group = new fabric.Group();
+      Calculate.setAndRenderPolygonPerimeter(polygon);
+
+      expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
     });
   });
 

@@ -2,10 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { AuthenticatedLogin, MepAuthenticateFacade, SetToken, TokenParserService} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  AuthenticatedLogin,
+  MepAuthenticateFacade,
+  SetToken,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { of } from 'rxjs';
 
 describe('LoginOrchestrationEffects', () => {
@@ -46,7 +51,7 @@ describe('LoginOrchestrationEffects', () => {
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a',  { a: new SetToken({token: 'dummyToken'} as any) });
+    actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
 
     expect(subject.setToken$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['projects']);

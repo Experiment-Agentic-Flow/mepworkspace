@@ -32,6 +32,7 @@
 }
 
 :host ::ng-deep #noDataInfographic {
-  position: relative;
-  top: -63%;
+  position: absolute;
+  top: 53%;
+  left: 45%;
 }

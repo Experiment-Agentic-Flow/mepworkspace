@@ -16,7 +16,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Location } from '@angular/common';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   ComboTitleComponent,
   HeaderComponent,
@@ -41,7 +41,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { UtilityService } from './services/Utility.Service';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { ROUTE_PATHS } from './app.constants';
-import { LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { environment } from '../environments/environment';
 
@@ -161,7 +161,7 @@ describe('AppComponent', () => {
   let sharedUserSettingsFacade: SharedUserSettingsFacade;
   let multiWindowService: MultiWindowService;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
       sessionToken$: of({}),
@@ -217,11 +217,17 @@ describe('AppComponent', () => {
       },
       setItem: (key: string, value: string) => {
         store[key] = `${value}`;
-      }
+      },
     };
 
-    routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
-    { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
+    routes = [
+      { path: 'libraries', component: AppComponent },
+      { path: 'estimates', component: AppComponent },
+      { path: 'projects', component: AppComponent },
+      { path: 'drawings', component: AppComponent },
+      { path: 'eula', component: AppComponent },
+      { path: 'graphical-takeoff', component: AppComponent },
+    ];
 
     await TestBed.configureTestingModule({
       imports: [
@@ -298,7 +304,7 @@ describe('AppComponent', () => {
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
     component.twine_2DTO = 'Twine_2DTO';
-    component.activeEstimate = {id: 'Est-1', name: 'Estimate 1'} as MEPEstimateDto;
+    component.activeEstimate = { id: 'Est-1', name: 'Estimate 1' } as MEPEstimateDto;
 
     const location = TestBed.inject(Location);
     locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
@@ -469,7 +475,7 @@ describe('AppComponent', () => {
     subject.alive = true;
     subject.ngOnInit();
 
-    expect(aptrinsicSpyOn).toHaveBeenCalled();
+    expect(aptrinsicSpyOn).toHaveBeenCalledWith(environment.aptrinsicKey);
   });
 
   it('should check addEventListener', () => {
@@ -484,7 +490,7 @@ describe('AppComponent', () => {
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
     window.dispatchEvent(se);
     localStorage.setItem = jasmine.createSpy('setItem');
-    spyOn(localStorage,'getItem').and.returnValue('browserRefresh');
+    spyOn(localStorage, 'getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
     spyOn(window, 'addEventListener').and.returnValue(
       se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
@@ -494,7 +500,7 @@ describe('AppComponent', () => {
   });
 
   it('should check constructor calls', async () => {
-    const mockEstimate = {id: '1', name: 'Estimate 1'};
+    const mockEstimate = { id: '1', name: 'Estimate 1' };
     const mockUrl = '/drawings?estimateId=1';
     const router: Router = TestBed.inject(Router);
 
@@ -562,7 +568,7 @@ describe('AppComponent', () => {
     const location = TestBed.inject(Location);
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'serializeUrl');
-    component.estimateId = "1213";// = new Estimate('1213', 'est');
+    component.estimateId = '1213'; // = new Estimate('1213', 'est');
 
     component.navigateTo(component.drawingsURL);
     expect(routerSpy).toHaveBeenCalled();
@@ -570,26 +576,26 @@ describe('AppComponent', () => {
 
   it('should switchTitleBarItem', () => {
     component.testing = true;
-    component.titleBarItem = new Estimate("abc");
-    component.switchTitleBarItem("");
+    component.titleBarItem = new Estimate('abc');
+    component.switchTitleBarItem('');
     component.setTitleBarMode(TitleBarMode.Estimate);
-    component.switchTitleBarItem("123");
+    component.switchTitleBarItem('123');
     component.returnToParent();
 
     component.titleBarItem = new LabEqRateTableDto();
     component.setTitleBarMode(TitleBarMode.LabEqRateTable);
-    component.switchTitleBarItem("123");
+    component.switchTitleBarItem('123');
     component.returnToParent();
 
     component.setTitleBarMode(TitleBarMode.LabEqDatabase);
-    component.switchTitleBarItem("123");
+    component.switchTitleBarItem('123');
     component.returnToParent();
 
     expect(component.dropPanelLabelNavigateBack).toBeFalsy();
   });
 
   it('should titleBarItemChanged', () => {
-    let titleBarItem = new Estimate("abc");
+    let titleBarItem = new Estimate('abc');
     component.titleBarItemChanged(undefined);
     component.setTitleBarMode(TitleBarMode.Estimate);
     component.titleBarItemChanged(titleBarItem);
@@ -616,7 +622,7 @@ describe('AppComponent', () => {
     component.loadMenuItems();
 
     locationSpy.and.returnValue('/drawings');
-    localStorage.setItem(component.estimateId + "-parentTabId", undefined);
+    localStorage.setItem(component.estimateId + '-parentTabId', undefined);
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
 
@@ -672,13 +678,13 @@ describe('AppComponent', () => {
     // expect(component.estimateDtos.length).toBe(1);
   });
 
-  it('should call beforeUnloadHandler and unloadHandler',()=>{
+  it('should call beforeUnloadHandler and unloadHandler', () => {
     locationSpy.and.returnValue('/estimates');
     let multiWindowService = TestBed.inject(MultiWindowService);
-    let clearSpy = spyOn(multiWindowService,'clear');
-    let spy = spyOn(multiWindowService,'saveWindow');
+    let clearSpy = spyOn(multiWindowService, 'clear');
+    let spy = spyOn(multiWindowService, 'saveWindow');
     component.estimateId = '1';
-    localStorage.setItem(component.estimateId + "-parentTabId", multiWindowService.id);
+    localStorage.setItem(component.estimateId + '-parentTabId', multiWindowService.id);
 
     component.beforeUnloadHandler(undefined);
     expect(locationSpy).toHaveBeenCalled();
@@ -695,23 +701,25 @@ describe('AppComponent', () => {
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
     spyOn(window, 'open');
-    component.estimateId = "1213";// = new Estimate('1213', 'est');
+    component.estimateId = '1213'; // = new Estimate('1213', 'est');
 
     component.navigateToDrawingsPage();
 
-    let expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'], { queryParams: { estimateId: component.estimateId } });
+    let expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'], {
+      queryParams: { estimateId: component.estimateId },
+    });
 
-    expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree)
+    expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
   });
 
-  it('should disable the application, if the parent tab is closed',() => {
-    const mockEstimate = {id: '1', name: 'Estimate 2'} as MEPEstimateDto;
+  it('should disable the application, if the parent tab is closed', () => {
+    const mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
     component.activeEstimate = undefined;
     component.allEstimates = [];
     component.allEstimates.push(mockEstimate);
 
     locationSpy.and.returnValue('/drawings?estimateId=1');
-    spyOn(localStorage,'getItem').and.returnValue('undefined');
+    spyOn(localStorage, 'getItem').and.returnValue('undefined');
 
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
@@ -811,36 +819,37 @@ describe('AppComponent', () => {
     expect(localStorage).toBeDefined();
   });
 
-  it('should de-select drawings menu, if the drawings tab is closed',()=>{
+  it('should de-select drawings menu, if the drawings tab is closed', () => {
     locationSpy.and.returnValue('/estimates');
     windowsSpy.and.returnValue(of([{ id: '1111', name: '11111', heartbeat: 1, stalled: true, self: false }]));
-    spyOn(component.knownWindowsList,'filter').and.returnValue([]);
-    component.featureMenuItems =  [{
-      text: 'drawings.title',
-      link: '/drawings',
-      icon: 'icon-drawings.svg',
-      isSvgIcon: true,
-      selected: false,
-      featureName: component.twine_2DTO,
-      id: 'left-nav-menu-item-drawings',
-    }];
+    spyOn(component.knownWindowsList, 'filter').and.returnValue([]);
+    component.featureMenuItems = [
+      {
+        text: 'drawings.title',
+        link: '/drawings',
+        icon: 'icon-drawings.svg',
+        isSvgIcon: true,
+        selected: false,
+        featureName: component.twine_2DTO,
+        id: 'left-nav-menu-item-drawings',
+      },
+    ];
 
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
 
-    expect(component.isSidebarShow({url : component.settingsURL} as NavigationEnd)).toBeFalsy();
-
+    expect(component.isSidebarShow({ url: component.settingsURL } as NavigationEnd)).toBeFalsy();
   });
 
-  it("should update the name on the header on name change",fakeAsync(()=>{
-    let setSpy = spyOn(component, "setTitleBarItem");
-    let titleSpy = spyOn(component, "titleBarItemNameChange");
+  it('should update the name on the header on name change', fakeAsync(() => {
+    let setSpy = spyOn(component, 'setTitleBarItem');
+    let titleSpy = spyOn(component, 'titleBarItemNameChange');
 
-    component.titleBarItem = {id: '1', name: "new"};
+    component.titleBarItem = { id: '1', name: 'new' };
     spyOnProperty(router, 'url', 'get').and.returnValue('/ratetable/1');
     let titleBarService = TestBed.inject(TitleBarService);
-    spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({id: '1', name: "name"}));
-    titleBarService.updateTitleBarItemName('1','name');
+    spyOnProperty(titleBarService, 'titleBarItemName$').and.returnValue(of({ id: '1', name: 'name' }));
+    titleBarService.updateTitleBarItemName('1', 'name');
     tick(0);
     expect(setSpy).toHaveBeenCalled();
     expect(titleSpy).toHaveBeenCalled();
@@ -848,18 +857,18 @@ describe('AppComponent', () => {
     //expect(component.titleBarItem.name).toEqual("name");
   }));
 
-  it("should update the title bar name",  fakeAsync(() => {
+  it('should update the title bar name', fakeAsync(() => {
     const router = TestBed.inject(Router);
     spyOnProperty(router, 'url', 'get').and.returnValue('/estimates/1');
 
-    let titleBarItem = { id: '1', name: "new" };
+    let titleBarItem = { id: '1', name: 'new' };
     component.allTitleBarItems = [titleBarItem];
 
     let titleBarService = TestBed.inject(TitleBarService);
-    spyOnProperty(titleBarService, "titleBarItemName$").and.returnValue(of({ id: '1', name: "name" }));
+    spyOnProperty(titleBarService, 'titleBarItemName$').and.returnValue(of({ id: '1', name: 'name' }));
     component.ngOnInit();
     tick(0);
-    expect(component.titleBarItem.name).toEqual("name");
+    expect(component.titleBarItem.name).toEqual('name');
   }));
 
   it('should update estimates store and title bar item when est info name changes', () => {
@@ -889,9 +898,8 @@ describe('AppComponent', () => {
     expect(component.titleBarItem.name).toBe(mockEstimate.name);
   });
 
-  it("coverage",()=>{
+  it('coverage', () => {
     expect(environment.drawingCompareSettings).toBeDefined();
-    expect(environment.measurementReportURI).toBeDefined();
   });
 
   it('should set false to drawingsMenu selected and set false opening canvas tab when drawingsMenu is selected', () => {

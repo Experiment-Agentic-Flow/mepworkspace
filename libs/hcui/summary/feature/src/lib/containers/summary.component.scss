@@ -4,6 +4,22 @@
   position: absolute;
 }
 
+:host ::ng-deep .dx-template-wrapper {
+  #updatePricesButtonToolbarItem, 
+  #sendBomButtonToolbarItem {
+    color: $col_white;
+    &:hover {
+      color: $col_white !important;
+    }
+    &:disabled {
+      color: $col_white !important;
+    }
+    &:focus {
+      color: $col_white !important;
+    }
+  }
+}
+
 .summary-container {
   height: 100%;
   margin: 0;

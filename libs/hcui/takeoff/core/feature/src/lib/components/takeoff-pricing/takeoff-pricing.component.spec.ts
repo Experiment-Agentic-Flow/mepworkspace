@@ -137,11 +137,19 @@ describe('TakeoffPricingComponent', () => {
       );
     });
 
-    it('should reload the datasource when pricing is updated', () => {
+    it('should reload the datasource when pricing is updated and refresh the grid', () => {
       initComponent();
       component.currency = 'USD';
 
       component.ngOnInit();
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
 
       takeoffPricingSubject.next({
         price: 10,
@@ -149,6 +157,7 @@ describe('TakeoffPricingComponent', () => {
         priceTotal: 20,
       });
 
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
       expect(component.gridOptions.dataSource).toEqual([{ price: 10, priceQuantity: 5, priceTotal: 20 }]);
     });
 

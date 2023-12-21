@@ -175,7 +175,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('createEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject, createEstimate and resetUsedWorkBreakdowns when createProjectFromEstimateCreationSuccess is dispatched', () => {
+    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
@@ -187,10 +187,9 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
-        hot('(abc)', {
+        hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
           b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
-          c: WbsActions.resetUsedWorkBreakdowns(),
         })
       );
     });
@@ -681,7 +680,6 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree}
         and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
-        and ${WbsActions.resetUsedWorkBreakdowns}
     actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
@@ -690,11 +688,10 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.duplicateEstimateSuccess$).toBeObservable(
-        cold('(abcd)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: ItemManagerActions.clearSelectedFavorite(),
-          d: WbsActions.resetUsedWorkBreakdowns(),
         })
       );
     });

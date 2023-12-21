@@ -43,7 +43,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let toastService: ToastService;
   let multiWindowService: MultiWindowService;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
     (annotationSerializer.ungroup as jasmine.Spy).and.returnValue([]);
@@ -87,7 +87,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       },
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [FeatureToggleModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -117,7 +117,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { provide: MultiWindowService, useValue: multiWindowService },
       ],
     }).compileComponents();
-  }));
+  });
 
   // the "component" variable should be initialized on each test
   // it should not have the "component" variable from previous unit test

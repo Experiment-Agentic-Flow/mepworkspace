@@ -99,10 +99,18 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.dataSource).toBeDefined();
     });
 
-    it('should set the datasource with takeoffLabor from state', () => {
+    it('should set the datasource with takeoffLabor from state and resfresh the grid', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
+     
       fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
 
       takeoffLaborSubject.next({
         labor: 10,
@@ -112,6 +120,7 @@ describe('TakeoffLaborComponent', () => {
 
       component.ngOnInit();
 
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
       expect(component.gridOptions.dataSource).toEqual([{ labor: 10, laborQuantity: 5, laborTotal: 20 }]);
     });
 

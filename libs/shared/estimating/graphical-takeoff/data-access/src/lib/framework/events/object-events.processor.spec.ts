@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
   CanvasTool,
-  FabricCountTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
@@ -12,6 +11,7 @@ import {
   MiscFabricGroupType,
   MiscFabricType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -30,10 +30,6 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
-import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { MepCanvas } from 'fabric/fabric-impl';
-
-const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
@@ -188,6 +184,9 @@ describe('ObjectEventsProcessor', () => {
             const eventTarget = AnnotationsHelper.generateAnnotationObject({
               groupId: 'test-group-id',
               groupType: testCase,
+              calcTransformMatrix: () => [],
+              _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+              points: [],
             });
             spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
@@ -224,6 +223,7 @@ describe('ObjectEventsProcessor', () => {
               groupId: 'test-group-id',
             },
             canvas: {},
+            groupType: testCase,
           } as FabricPolygonCircle;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
@@ -335,6 +335,119 @@ describe('ObjectEventsProcessor', () => {
         });
       });
     });
+
+    describe('when polygon is not in group', () => {
+      [
+        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
+        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
+        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+      ].forEach(({ type, groupType }) => {
+        it(`should update points and position when move an annotation with groupType=${groupType}`, () => {
+          const initialPolygonPoints = [
+            { x: 100, y: 100 },
+            { x: 200, y: 200 },
+            { x: 100, y: 300 },
+          ];
+          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
+          const polygon = {
+            id: 'test-id',
+            type: type,
+            points: initialPolygonPoints,
+            pathOffset: { x: 1, y: 1 },
+            left: 2,
+            top: 2,
+            groupType,
+            strokeWidth: 2,
+            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+            calcTransformMatrix: () => [],
+            canvas: {},
+            resizeToScale: () => {},
+          };
+          const calcDimensionsSpy = spyOn(polygon, '_calcDimensions').and.returnValue(newDimensionsPolygon);
+          const calcTransformMatrixSpy = spyOn(polygon, 'calcTransformMatrix').and.returnValue([1, 2]);
+
+          const transformPointSpy = spyOn(fabric.util, 'transformPoint').and.callFake((point, matrix) => point);
+
+          objectEventsProcessor.onObjectsModified({ target: polygon });
+
+          expect(calcTransformMatrixSpy).toHaveBeenCalled();
+          expect(transformPointSpy).toHaveBeenCalledTimes(polygon.points.length);
+          expect(polygon.points).toEqual([
+            new fabric.Point(99, 99),
+            new fabric.Point(199, 199),
+            new fabric.Point(99, 299),
+          ]);
+          expect(calcDimensionsSpy).toHaveBeenCalled();
+          expect(polygon.pathOffset).toEqual(
+            new fabric.Point(
+              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
+              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
+            )
+          );
+
+          // left and top are updated because polygon is not in group
+          expect(polygon.left).toEqual(newDimensionsPolygon.left - polygon.strokeWidth / 2);
+          expect(polygon.top).toEqual(newDimensionsPolygon.top - polygon.strokeWidth / 2);
+        });
+      });
+    });
+
+    describe('when polygon is in group', () => {
+      [
+        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
+        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
+        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+      ].forEach(({ type, groupType }) => {
+        it(`should update points when move an annotation with groupType=${groupType}`, () => {
+          const initialPolygonPoints = [
+            { x: 100, y: 100 },
+            { x: 200, y: 200 },
+            { x: 100, y: 300 },
+          ];
+          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
+          const polygon = {
+            id: 'test-id',
+            type: type,
+            points: initialPolygonPoints,
+            pathOffset: { x: 1, y: 1 },
+            left: 2,
+            top: 2,
+            groupType,
+            group: {},
+            strokeWidth: 2,
+            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+            calcTransformMatrix: () => [],
+            canvas: {},
+            resizeToScale: () => {},
+          };
+          const calcDimensionsSpy = spyOn(polygon, '_calcDimensions').and.returnValue(newDimensionsPolygon);
+          const calcTransformMatrixSpy = spyOn(polygon, 'calcTransformMatrix').and.returnValue([1, 2]);
+
+          const transformPointSpy = spyOn(fabric.util, 'transformPoint').and.callFake((point, matrix) => point);
+
+          objectEventsProcessor.onObjectsModified({ target: polygon });
+
+          expect(calcTransformMatrixSpy).toHaveBeenCalled();
+          expect(transformPointSpy).toHaveBeenCalledTimes(polygon.points.length);
+          expect(polygon.points).toEqual([
+            new fabric.Point(99, 99),
+            new fabric.Point(199, 199),
+            new fabric.Point(99, 299),
+          ]);
+          expect(calcDimensionsSpy).toHaveBeenCalled();
+          expect(polygon.pathOffset).toEqual(
+            new fabric.Point(
+              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
+              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
+            )
+          );
+
+          // left and top are not updated because polygon is  in group
+          expect(polygon.left).toEqual(2);
+          expect(polygon.top).toEqual(2);
+        });
+      });
+    });
   });
 
   describe('onSelectionCreated events', () => {
@@ -344,31 +457,31 @@ describe('ObjectEventsProcessor', () => {
 
     [
       // TODO: { groupType: 'highlighterLine', type: 'circle', expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, type: 'polygonWorkspaceCircle', expected: false },
-      { groupType: GROUP_TYPE.polygonCircle, type: 'polygonCircle', expected: false },
+      { groupType: MiscFabricGroupType.polygonWorkspaceCircle, type: 'polygonWorkspaceCircle', expected: false },
+      { groupType: MiscFabricGroupType.polygonCircle, type: 'polygonCircle', expected: false },
 
       { groupType: MiscFabricGroupType.patternSearchBox, type: 'rectangle', expected: true },
-      { groupType: GROUP_TYPE.arrow, type: 'line', expected: true },
-      { groupType: GROUP_TYPE.arrow, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.arrow, type: 'triangle', expected: true },
+      { groupType: AnnotationGroupType.arrow, type: 'line', expected: true },
+      { groupType: AnnotationGroupType.arrow, type: 'circle', expected: true },
+      { groupType: AnnotationGroupType.arrow, type: 'triangle', expected: true },
       { groupType: MiscFabricGroupType.scaleCalibration, type: 'circle', expected: true },
       { groupType: MiscFabricGroupType.scaleCalibration, type: 'line', expected: true },
-      { groupType: GROUP_TYPE.connectedPolygon, type: 'polyVertex', expected: true },
-      { groupType: GROUP_TYPE.connectedPolygon, type: 'polygon', expected: true },
-      { groupType: GROUP_TYPE.circle, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.dimensionLine, type: 'amorphousVertex', expected: true },
-      { groupType: GROUP_TYPE.dimensionLine, type: 'line', expected: true },
-      { groupType: GROUP_TYPE.highlighter, type: 'path', expected: true },
-      { groupType: GROUP_TYPE.highlighterLine, type: 'line', expected: true },
-      { groupType: GROUP_TYPE.linkedView, type: 'group', expected: true },
-      { groupType: GROUP_TYPE.rectangleWorkspace, type: 'rectangle', expected: true },
-      { groupType: GROUP_TYPE.polygonWorkspace, type: 'polygonWorkspace', expected: true },
-      { groupType: GROUP_TYPE.stickyNote, type: 'stickyNote', expected: true },
-      { groupType: GROUP_TYPE.connectedLine, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.connectedLine, type: 'line', expected: true },
-      { groupType: GROUP_TYPE.rectangle, type: 'rect', expected: true },
-      { groupType: GROUP_TYPE.searchResults, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.pointGroup, type: 'circle', expected: true },
+      { groupType: AnnotationGroupType.polygon, type: 'polyVertex', expected: true },
+      { groupType: AnnotationGroupType.polygon, type: 'polygon', expected: true },
+      { groupType: AnnotationGroupType.circle, type: 'circle', expected: true },
+      { groupType: AnnotationGroupType.dimension, type: 'amorphousVertex', expected: true },
+      { groupType: AnnotationGroupType.dimension, type: 'line', expected: true },
+      { groupType: AnnotationGroupType.freehandHighlighter, type: 'path', expected: true },
+      { groupType: AnnotationGroupType.lineHighlighter, type: 'line', expected: true },
+      { groupType: AnnotationGroupType.linkedView, type: 'group', expected: true },
+      { groupType: AnnotationGroupType.rectangularWorkspace, type: 'rectangle', expected: true },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: 'polygonWorkspace', expected: true },
+      { groupType: AnnotationGroupType.note, type: 'stickyNote', expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: 'circle', expected: true },
+      { groupType: AnnotationGroupType.lengthTakeoff, type: 'line', expected: true },
+      { groupType: AnnotationGroupType.rectangle, type: 'rect', expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, type: 'circle', expected: true },
+      { groupType: AnnotationGroupType.manualCountTakeoff, type: 'circle', expected: true },
       { groupType: MiscFabricGroupType.legend, type: 'group', expected: true },
     ].forEach((testCase) => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
@@ -407,8 +520,8 @@ describe('ObjectEventsProcessor', () => {
         }
 
         if (
-          testCase.groupType === GROUP_TYPE.polygonWorkspaceCircle ||
-          testCase.groupType === GROUP_TYPE.polygonCircle
+          testCase.groupType === MiscFabricGroupType.polygonWorkspaceCircle ||
+          testCase.groupType === MiscFabricGroupType.polygonCircle
         ) {
           expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         } else {
@@ -473,8 +586,8 @@ describe('ObjectEventsProcessor', () => {
 
       addedCirclesOnCanvas.forEach((circle, index) => {
         expect(circle.polygon).toBe(polygon);
-        expect(circle.type).toEqual('polygonCircle');
-        expect(circle.groupType).toEqual(GROUP_TYPE.polygonCircle);
+        expect(circle.type).toEqual(MiscFabricType.polygonCircle);
+        expect(circle.groupType).toEqual(MiscFabricGroupType.polygonCircle);
         expect(circle.left).toEqual(polygon.points[index].x);
         expect(circle.top).toEqual(polygon.points[index].y);
         expect(circle.originX).toEqual('center');
@@ -564,66 +677,116 @@ describe('ObjectEventsProcessor', () => {
       expect(annotationOutlineManager.clear).toHaveBeenCalled();
     });
 
-    describe('polygon', () => {
-      let connectedPolygon;
-      let connectedPolygonCircle: FabricPolygonCircle;
-      let initialConnectedPolygonPoints;
-      let movePoint = { x: 850, y: 750 };
+    [
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
+      { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+    ].forEach(({ type, groupType }) => {
+      it(`should clear objectsToRemove from canvas for annotationType=${type} and groupType=${groupType}`, () => {
+        const points = [{ x: 100, y: 100 }];
+        const mouseDownEventArgs = { target: { canvas: {}, type: type, points, selectable: true, groupType } };
+        const mouseMoveEventArgs = { target: { canvas: {}, type: type, points, selectable: true, groupType } };
 
-      beforeEach(() => {
-        connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
-        initialConnectedPolygonPoints = connectedPolygon.points.map((p) => Object.assign({}, p));
+        // create objectsToRemove
+        objectEventsProcessor.onMouseDown(mouseDownEventArgs);
+        objectEventsProcessor.onObjectsMoving(mouseMoveEventArgs);
 
-        connectedPolygonCircle = {
-          type: MiscFabricType.polygonCircle,
-          getCenterPoint: () => movePoint,
-          id: 3,
-          polygon: connectedPolygon,
-          canvas: {},
-        } as FabricPolygonCircle;
+        const circleType =
+          type === AnnotationType.polygonWorkspace
+            ? MiscFabricGroupType.polygonWorkspaceCircle
+            : MiscFabricGroupType.polygonCircle;
 
-        spyOn(connectedPolygon, 'initialize');
-        spyOn(connectedPolygon, '_calcDimensions').and.callFake(() => ({ left: movePoint.x, top: movePoint.y }));
+        expect(ActiveCanvas.canvas.add).toHaveBeenCalledTimes(points.length);
+        expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            type: circleType,
+            groupType: circleType,
+            originX: 'center',
+            originY: 'center',
+            fill: 'green',
+            radius: 5,
+          })
+        );
+
+        expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(points.length);
+        expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            type: circleType,
+            groupType: circleType,
+            originX: 'center',
+            originY: 'center',
+            fill: 'green',
+            radius: 5,
+          })
+        );
+
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(2);
       });
+    });
 
-      it('should set coordinates of connectedPolygon when the last point is moved', () => {
-        const event = { target: connectedPolygonCircle };
+    describe('when polygon is not in group', () => {
+      [
+        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
+        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
+        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+      ].forEach(({ type, groupType }) => {
+        it(`should update polygon's points and position when a polygon's circle is moved for annotationType=${type} and groupType=${groupType}`, () => {
+          const polygonPoints = [
+            { x: 100, y: 100 },
+            { x: 200, y: 200 },
+            { x: 100, y: 300 },
+          ];
+          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
+          const polygon = {
+            type: type,
+            points: polygonPoints,
+            pathOffset: { x: 1, y: 1 },
+            left: 2,
+            top: 2,
+            groupType,
+            strokeWidth: 2,
+            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+          };
+          const calcDimensionsSpy = spyOn(polygon, '_calcDimensions').and.returnValue(newDimensionsPolygon);
+          const circleType =
+            type === AnnotationType.polygonWorkspace
+              ? MiscFabricGroupType.polygonWorkspaceCircle
+              : MiscFabricGroupType.polygonCircle;
+          const circleIndex = 2;
+          const circlePolygon = {
+            id: circleIndex,
+            type: circleType,
+            polygon: polygon,
+            canvas: {},
+            getCenterPoint: () => ({ x: 1, y: 1 }),
+          };
+          const circleCenter = { x: 150, y: 250 };
+          const getCenterPointSpy = spyOn(circlePolygon, 'getCenterPoint').and.returnValue(circleCenter);
 
-        objectEventsProcessor.onObjectsMoving(event);
+          objectEventsProcessor.onObjectsMoving({ target: circlePolygon });
 
-        expect(connectedPolygon.points[connectedPolygonCircle.id].x).toEqual(movePoint.x);
-        expect(connectedPolygon.points[connectedPolygonCircle.id].y).toEqual(movePoint.y);
+          expect(getCenterPointSpy).toHaveBeenCalled();
+          expect(polygon.points[circleIndex]).toEqual(circleCenter);
+          expect(calcDimensionsSpy).toHaveBeenCalled();
+          expect(polygon.pathOffset).toEqual(
+            new fabric.Point(
+              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
+              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
+            )
+          );
 
-        expect(connectedPolygon.setCoords).toHaveBeenCalled();
-        expect(connectedPolygon.initialize).toHaveBeenCalledWith(connectedPolygon.points, {
-          detailScaleMultiplier: 'detailScaleMultiplierTest',
-          workspaceId: 'workspaceIdTest',
+          // left and top are updated because polygon is not in group
+          expect(polygon.left).toEqual(newDimensionsPolygon.left - polygon.strokeWidth / 2);
+          expect(polygon.top).toEqual(newDimensionsPolygon.top - polygon.strokeWidth / 2);
+
+          if (circleType === MiscFabricGroupType.polygonCircle) {
+            expect(Calculate.setAndRenderPolygonArea).toHaveBeenCalled();
+            expect(Calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
+          } else {
+            expect(Calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
+            expect(Calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+          }
         });
-
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      });
-
-      it('should set coordinates of connectedPolygon when move it', () => {
-        const initialLeft = connectedPolygon.left;
-        const initialTop = connectedPolygon.top;
-
-        const event = { target: connectedPolygon };
-        objectEventsProcessor.onObjectsMoving(event);
-        const diffX = initialLeft - movePoint.x;
-        const diffY = initialTop - movePoint.y;
-
-        connectedPolygon.points.forEach((point, index) => {
-          expect(point.x).toBe(initialConnectedPolygonPoints[index].x + diffX);
-          expect(point.y).toBe(initialConnectedPolygonPoints[index].y + diffY);
-        });
-
-        expect(connectedPolygon.setCoords).toHaveBeenCalled();
-        expect(connectedPolygon.initialize).toHaveBeenCalledWith(connectedPolygon.points, {
-          detailScaleMultiplier: 'detailScaleMultiplierTest',
-          workspaceId: 'workspaceIdTest',
-        });
-        expect(connectedPolygon._calcDimensions).toHaveBeenCalled();
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
     });
   });
@@ -702,7 +865,7 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not invoke sortLegend if target is not legend', () => {
-      legend.groupType = AnnotationsConstants.GROUP_TYPE.areaAnnotation;
+      legend.groupType = AnnotationGroupType.areaTakeoff;
       objectEventsProcessor.onMouseDown({ target: legend });
 
       expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
@@ -809,7 +972,7 @@ describe('ObjectEventsProcessor', () => {
       objectEventsProcessor.onObjectSelected(event);
 
       expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
-      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object);
+      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith([object]);
       expect(pendingSelectionManager.completeSelection).toHaveBeenCalledWith(object);
     });
 
@@ -876,7 +1039,7 @@ describe('ObjectEventsProcessor', () => {
       objectEventsProcessor.onObjectSelected(event);
 
       expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
-      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object);
+      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith([object]);
       expect(pendingSelectionManager.completeSelection).not.toHaveBeenCalled();
       expect(object.canvas.discardActiveObject).toHaveBeenCalled();
     });

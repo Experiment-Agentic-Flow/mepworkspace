@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -11,6 +11,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
   const navigationFacadeStub = {
@@ -149,7 +150,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
 
-    expect(initializeGainsightSpy).toHaveBeenCalled();
+    expect(initializeGainsightSpy).toHaveBeenCalledWith(environment.aptrinsicKey);
   });
 
   it('it should set user settings after the translations are loaded', () => {

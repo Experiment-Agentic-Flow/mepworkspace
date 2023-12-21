@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   FabricAreaTakeoffAnnotation,
@@ -30,7 +29,6 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
@@ -93,34 +91,46 @@ export class ObjectEventsProcessor {
 
     this.setObjectDimensions(object);
 
-    this.notifyToEstimating ||= object.groupType === GROUP_TYPE.connectedLine;
+    this.notifyToEstimating ||= object.groupType === AnnotationGroupType.lengthTakeoff;
 
-    if (
-      object.groupType === GROUP_TYPE.connectedPolygon ||
-      object.groupType === GROUP_TYPE.connectedLine ||
-      object.groupType === GROUP_TYPE.dimensionLine ||
-      object.groupType === GROUP_TYPE.pointGroup ||
-      object.groupType === GROUP_TYPE.searchResults ||
-      object.groupType === GROUP_TYPE.highlighterLine ||
-      object.groupType === GROUP_TYPE.highlighter ||
-      object.groupType === GROUP_TYPE.arrow
-    ) {
-      Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
-        objectsToSave.add(objToSave);
-      });
-    } else {
-      if (object.type === 'polygonWorkspaceCircle' || object.type === 'polygonCircle') {
+    switch (object.groupType) {
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.dimension:
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.autoCountTakeoff:
+      case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.arrow: {
+        Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
+          objectsToSave.add(objToSave);
+        });
+        break;
+      }
+
+      case AnnotationGroupType.polygon:
+      case AnnotationGroupType.polygonWorkspace:
+      case AnnotationGroupType.areaTakeoff: {
+        this.setPointsAndPositionForPolygonOnCanvas(object);
+
+        ActiveCanvas.canvas.requestRenderAll();
+
+        objectsToSave.add(object);
+        break;
+      }
+      case MiscFabricGroupType.polygonCircle:
+      case MiscFabricGroupType.polygonWorkspaceCircle: {
         if (object.polygon) {
           objectsToSave.add(object.polygon);
 
-          if (object.polygon.groupType === GROUP_TYPE.areaAnnotation) {
+          if (object.polygon.groupType === AnnotationGroupType.areaTakeoff) {
             this.notifyToEstimating = true;
           }
         }
 
         this.clearObjectsToRemove();
-      } else {
-        this.notifyToEstimating = true;
+        break;
+      }
+      default: {
         objectsToSave.add(object);
       }
     }
@@ -183,7 +193,7 @@ export class ObjectEventsProcessor {
 
     // this is used for the second item to confirm that it was a valid selection after merge was clicked
     if (this.pendingSelectionManager.anyPendingSelection()) {
-      if (!this.pendingSelectionManager.verifySelection(firstSelectedObject)) {
+      if (!this.pendingSelectionManager.verifySelection(selectedObjects)) {
         // discard unwanted selection to prevent unexpected move or delete
         firstSelectedObject.canvas.discardActiveObject();
       } else {
@@ -224,14 +234,15 @@ export class ObjectEventsProcessor {
     Utilities.displayAreaAndPerimeter(firstSelectedObject);
 
     if (
-      firstSelectedObject.type === AnnotationType.polygon ||
-      firstSelectedObject.type === AnnotationType.polygonWorkspace
+      selectedObjects.length === 1 &&
+      (firstSelectedObject.type === AnnotationType.polygon ||
+        firstSelectedObject.type === AnnotationType.polygonWorkspace)
     ) {
       this.buildPolygonCircles(firstSelectedObject);
 
       if (
-        firstSelectedObject.groupType === GROUP_TYPE.areaAnnotation ||
-        firstSelectedObject.groupType === GROUP_TYPE.connectedPolygon
+        firstSelectedObject.groupType === AnnotationGroupType.areaTakeoff ||
+        firstSelectedObject.groupType === AnnotationGroupType.polygon
       ) {
         Calculate.setAndRenderPolygonArea(firstSelectedObject);
         Calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
@@ -314,109 +325,68 @@ export class ObjectEventsProcessor {
     objects.forEach((o) => this.onObjectMoving(o));
   }
 
-  private onObjectMoving(p: FabricObject) {
-    if (!p || !p.canvas) {
+  private onObjectMoving(fabricObject: FabricObject) {
+    if (!fabricObject || !fabricObject.canvas) {
       return;
     }
 
-    if ('decorations' in p) {
-      p.showDecorations(false);
+    if ('decorations' in fabricObject) {
+      fabricObject.showDecorations(false);
     }
 
-    switch (p.type) {
+    switch (fabricObject.type) {
       case AnnotationType.circle: {
-        if ('decorations' in p) {
-          p.updateDecorations();
-          p.showDecorations(true);
+        if ('decorations' in fabricObject) {
+          fabricObject.updateDecorations();
+          fabricObject.showDecorations(true);
         }
-        if ('connections' in p) {
-          p.updateConnections(p.groupType === GROUP_TYPE.highlighterLine);
+        if ('connections' in fabricObject) {
+          fabricObject.updateConnections(fabricObject.groupType === AnnotationGroupType.lineHighlighter);
         }
         break;
       }
       case AnnotationType.triangle: {
-        if ('connections' in p) {
-          p.updateConnections(true);
+        if ('connections' in fabricObject) {
+          fabricObject.updateConnections(true);
         }
         break;
       }
       case AnnotationType.amorphousVertex: {
-        if ('connections' in p) {
-          p.updateConnections();
+        if ('connections' in fabricObject) {
+          fabricObject.updateConnections();
         }
         break;
       }
       case MiscFabricType.polygonWorkspaceCircle: {
-        const centerCircle = p.getCenterPoint();
+        const centerCircle = fabricObject.getCenterPoint();
 
-        p.polygon.points[p.id].x = centerCircle.x;
-        p.polygon.points[p.id].y = centerCircle.y;
+        fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
+        fabricObject.polygon.points[fabricObject.id].y = centerCircle.y;
 
-        const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
-        (p.polygon as any).initialize(p.polygon.points, this.getObjectProperties(p.polygon, properties));
-        p.polygon.setCoords();
-
-        ActiveCanvas.canvas.requestRenderAll();
-        break;
-      }
-      case AnnotationType.polygonWorkspace: {
-        this.clearObjectsToRemove();
-
-        const calcDim = p._calcDimensions();
-
-        const diffX = p.left - calcDim.left;
-        const diffY = p.top - calcDim.top;
-
-        p.points.forEach((point) => {
-          point.x += diffX;
-          point.y += diffY;
-        });
-
-        p.setCoords();
-
-        const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
-        (p as any).initialize(p.points, this.getObjectProperties(p, properties));
+        this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
       }
       case MiscFabricType.polygonCircle: {
-        const centerCircle = p.getCenterPoint();
+        const centerCircle = fabricObject.getCenterPoint();
 
-        p.polygon.points[p.id].x = centerCircle.x;
-        p.polygon.points[p.id].y = centerCircle.y;
+        fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
+        fabricObject.polygon.points[fabricObject.id].y = centerCircle.y;
 
-        const properties = ['detailScaleMultiplier', 'workspaceId'];
-        (p.polygon as any).initialize(p.polygon.points, this.getObjectProperties(p.polygon, properties));
-        p.polygon.setCoords();
+        this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
 
-        Calculate.setAndRenderPolygonPerimeter(p.polygon);
-        Calculate.setAndRenderPolygonArea(p.polygon);
+        Calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
+        Calculate.setAndRenderPolygonArea(fabricObject.polygon);
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
       }
-      case AnnotationType.polygon: {
-        if (p.groupType === AnnotationGroupType.areaTakeoff || p.groupType === AnnotationGroupType.polygon) {
-          this.clearObjectsToRemove();
+      case AnnotationType.polygon:
+      case AnnotationType.polygonWorkspace: {
+        this.clearObjectsToRemove();
 
-          const calcDim = p._calcDimensions();
-
-          const diffX = p.left - calcDim.left;
-          const diffY = p.top - calcDim.top;
-
-          p.points.forEach((point) => {
-            point.x += diffX;
-            point.y += diffY;
-          });
-
-          p.setCoords();
-
-          const properties = ['detailScaleMultiplier', 'workspaceId'];
-          (p as any).initialize(p.points, this.getObjectProperties(p, properties));
-
-          ActiveCanvas.canvas.requestRenderAll();
-        }
+        ActiveCanvas.canvas.requestRenderAll();
         break;
       }
     }
@@ -430,13 +400,10 @@ export class ObjectEventsProcessor {
 
     if (ActiveTool.tool.name === '') {
       if (this.objectsToRemove.length === 0) {
-        if (object.type === 'polygonWorkspace') {
-          this.buildPolygonCircles(object);
-        }
-
         if (
-          (object.groupType === GROUP_TYPE.connectedPolygon || object.groupType === GROUP_TYPE.areaAnnotation) &&
-          object.type === 'polygon'
+          [AnnotationGroupType.areaTakeoff, AnnotationGroupType.polygon, AnnotationGroupType.polygonWorkspace].includes(
+            object.groupType
+          )
         ) {
           this.buildPolygonCircles(object);
         }
@@ -479,14 +446,6 @@ export class ObjectEventsProcessor {
       this.objectsToRemove.forEach((toRemove) => ActiveCanvas.canvas.remove(toRemove));
       this.objectsToRemove.length = 0;
     }
-  }
-
-  private getObjectProperties(object: Object, properties: string[]) {
-    const newObject = {};
-    properties.forEach((prop) => {
-      newObject[prop] = object[prop];
-    });
-    return newObject;
   }
 
   private buildPolygonCircles(
@@ -533,8 +492,9 @@ export class ObjectEventsProcessor {
 
   private isCircleOfPolygon(obj) {
     return (
-      (obj.groupType === GROUP_TYPE.polygonWorkspaceCircle && obj.type === 'polygonWorkspaceCircle') ||
-      (obj.groupType === GROUP_TYPE.polygonCircle && obj.type === 'polygonCircle')
+      (obj.groupType === MiscFabricGroupType.polygonWorkspaceCircle &&
+        obj.type === MiscFabricGroupType.polygonWorkspaceCircle) ||
+      (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricGroupType.polygonCircle)
     );
   }
 
@@ -557,18 +517,18 @@ export class ObjectEventsProcessor {
         .set('area', newDimensions.area);
     }
 
-    if (object.type === 'circle') {
+    if (object.type === AnnotationType.circle) {
       object.resizeToScale();
       Calculate.setCircleDimensions(object, object.radius);
     }
 
-    if (object.type === 'polygon') {
+    if (object.type === AnnotationType.polygon) {
       object.resizeToScale();
       Calculate.setAndRenderPolygonArea(object);
       Calculate.setAndRenderPolygonPerimeter(object);
     }
 
-    if (object.type === 'polygonCircle' && object.groupType === GROUP_TYPE.polygonCircle) {
+    if (object.type === MiscFabricType.polygonCircle && object.groupType === MiscFabricType.polygonCircle) {
       Calculate.setAndRenderPolygonArea(object.polygon);
       Calculate.setAndRenderPolygonPerimeter(object.polygon);
     }
@@ -618,6 +578,53 @@ export class ObjectEventsProcessor {
           scaleX: this.MIN_LEGEND_SCALE,
         })
         .setCoords();
+    }
+  }
+
+  private setPointsAndPositionForPolygonOnCanvas(
+    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+  ) {
+    const transformedPoints = this.getTransformedPointsForPolygon(polygon);
+    polygon.points = transformedPoints;
+
+    this.setPolygonPositionBasedOnPoints(polygon);
+  }
+
+  private getTransformedPointsForPolygon(
+    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+  ) {
+    const matrix = polygon.calcTransformMatrix();
+    const transformedPoints = polygon.points
+      .map((point) => {
+        return new fabric.Point(point.x - polygon.pathOffset.x, point.y - polygon.pathOffset.y);
+      })
+      .map((pct) => {
+        return fabric.util.transformPoint(pct, matrix);
+      });
+
+    return transformedPoints;
+  }
+
+  private setPolygonPositionBasedOnPoints(
+    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+  ) {
+    // _calcDimensions() use the points of polygon to calculate the dimensions and position
+    const calcDimensions = polygon._calcDimensions();
+
+    polygon.width = calcDimensions.width;
+    polygon.height = calcDimensions.height;
+
+    // pathOffset is the center of the polygon
+    polygon.pathOffset = new fabric.Point(
+      calcDimensions.left + calcDimensions.width / 2,
+      calcDimensions.top + calcDimensions.height / 2
+    );
+
+    // if polygon is not in a group (multi-select), set the left and top properties
+    // otherwise, the left and top properties are relative to the group
+    if (!polygon.group) {
+      polygon.left = calcDimensions.left - polygon.strokeWidth / 2;
+      polygon.top = calcDimensions.top - polygon.strokeWidth / 2;
     }
   }
 }

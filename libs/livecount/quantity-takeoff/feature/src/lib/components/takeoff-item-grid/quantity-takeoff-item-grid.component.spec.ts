@@ -49,7 +49,7 @@ describe('TakeoffItemGridComponent', () => {
       itemDescription: 'item',
       itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
-      origin: OriginType.manual
+      origin: OriginType.manual,
     }),
     isTakeoffManagerLoaded$: EMPTY,
     isTakeoffItemDeleted$: EMPTY,
@@ -99,9 +99,10 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffCommitted$: EMPTY,
   });
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [NgSelectModule, 
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        NgSelectModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -109,7 +110,8 @@ describe('TakeoffItemGridComponent', () => {
              defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, RouterTestingModule
+        TranslocoLocaleModule,
+        RouterTestingModule
       ],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -125,7 +127,7 @@ describe('TakeoffItemGridComponent', () => {
         provideMockActions(() => actions$),
       ],
     }).compileComponents();
-  }));
+  });
 
   // the "component" variable should be initialized on each test
   // it should not have the "component" variable from previous unit test
@@ -147,37 +149,37 @@ describe('TakeoffItemGridComponent', () => {
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
 
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
-        dataField: 'itemDescription',
-        caption: 'Item Description',
-        allowEditing: true,
-        allowSorting: true,
-        cssClass: 'item-description-class',
-        width: '30%',
-      });
+    takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+      dataField: 'itemDescription',
+      caption: 'Item Description',
+      allowEditing: true,
+      allowSorting: true,
+      cssClass: 'item-description-class',
+      width: '30%',
+    });
 
-      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
-        dataField: 'itemType',
-        caption: 'Item Type',
-        allowSorting: true,
-        cssClass: 'item-type-class',
-        width: '30%',
-      });
+    takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+      dataField: 'itemType',
+      caption: 'Item Type',
+      allowSorting: true,
+      cssClass: 'item-type-class',
+      width: '30%',
+    });
 
-      takeoffItemGridColumnDefinition['origin'] = createColumnOptions({
-        dataField: 'origin',
-        caption: 'Origin',
-        allowSorting: true,
-        width: '30%',
-      });
-      
-      takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
-        dataField: 'instanceId',
-        name: 'documentName',
-        dataType: 'string',
-        filterOperations: ['contains'],
-        allowFiltering: true,
-      });
+    takeoffItemGridColumnDefinition['origin'] = createColumnOptions({
+      dataField: 'origin',
+      caption: 'Origin',
+      allowSorting: true,
+      width: '30%',
+    });
+
+    takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
+      dataField: 'instanceId',
+      name: 'documentName',
+      dataType: 'string',
+      filterOperations: ['contains'],
+      allowFiltering: true,
+    });
 
     fixture = TestBed.createComponent(TakeoffItemGridComponent);
     component = fixture.componentInstance;
@@ -190,10 +192,11 @@ describe('TakeoffItemGridComponent', () => {
         endUpdate: jasmine.createSpy('endUpdate'),
         refresh: jasmine.createSpy('refresh'),
         on: jasmine.createSpy('on'),
+        repaint: jasmine.createSpy('repaint'),
         state: jasmine.createSpy('state'),
         getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
           { name: 'itemDescription', caption: 'Item Description' },
-          { name: 'itemType', caption: 'Item Type', groupIndex : 0 },
+          { name: 'itemType', caption: 'Item Type', groupIndex: 0 },
         ]),
       },
       _setOption: jasmine.createSpy('_setOption'),
@@ -208,7 +211,7 @@ describe('TakeoffItemGridComponent', () => {
 
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
 
-    let row = { id: '1', itemDescription: 'item 1', itemType: 1, origin: OriginType.manual};
+    let row = { id: '1', itemDescription: 'item 1', itemType: 1, origin: OriginType.manual };
     dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -370,7 +373,13 @@ describe('TakeoffItemGridComponent', () => {
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: OriginType.manual, estimateId: '1' };
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+      };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
@@ -408,7 +417,7 @@ describe('TakeoffItemGridComponent', () => {
         caption: 'Origin',
         allowSorting: true,
         width: '30%',
-      }
+      },
     ];
 
     let row1 = { id: '1', itemDescription: 'item', itemType: 'window', origin: OriginType.manual, estimateId: '1' };
@@ -422,7 +431,7 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
 
     component.selectedRow = row1;
-   
+
     component.isGroupingApplied = false;
     component.setUpColumnsByRowsItemType();
 
@@ -461,7 +470,7 @@ describe('TakeoffItemGridComponent', () => {
         caption: 'Origin',
         allowSorting: true,
         width: '30%',
-      }
+      },
     ];
 
     component.itemTypes = [
@@ -698,7 +707,13 @@ describe('TakeoffItemGridComponent', () => {
     stateService.selectedEstimateId$ = of(null);
     const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', origin: OriginType.manual, count: { value: 1, annotationId: '1234' } };
+    const row = {
+      id: '1',
+      itemDescription: 'Test 1',
+      itemType: 'window',
+      origin: OriginType.manual,
+      count: { value: 1, annotationId: '1234' },
+    };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -727,7 +742,13 @@ describe('TakeoffItemGridComponent', () => {
 
     stateService.selectedEstimateId$ = of(null);
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', origin: OriginType.manual, count: { value: 1, annotationId: '1234' } };
+    const row = {
+      id: '1',
+      itemDescription: 'Test 1',
+      itemType: 'window',
+      origin: OriginType.manual,
+      count: { value: 1, annotationId: '1234' },
+    };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -755,7 +776,13 @@ describe('TakeoffItemGridComponent', () => {
 
     stateService.selectedEstimateId$ = of(null);
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', origin: OriginType.manual, count: { value: 1, annotationId: '1234' } };
+    const row = {
+      id: '1',
+      itemDescription: 'Test 1',
+      itemType: 'window',
+      origin: OriginType.manual,
+      count: { value: 1, annotationId: '1234' },
+    };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -794,13 +821,13 @@ describe('TakeoffItemGridComponent', () => {
     const view: View = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] }, groupInfo: groupInfo };
     stateService.selectedView$ = of(view);
     const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
-    let spy = spyOn(component.onGroupingApplied, 'emit');
+    let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
     component.ngOnInit();
     expect(component.selectedView).toBe(view);
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
     expect(component.mepGrid.groupByColumns).toEqual(groupInfo);
     expect(component.isGroupingApplied).toBeTrue();
-    expect(spy).toHaveBeenCalledWith(groupInfo);
+    expect(spy).toHaveBeenCalledWith({ groupInfo: groupInfo, hiddenColumnInfo: undefined });
   });
 
   it('should assign created view from state service', () => {
@@ -933,7 +960,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', {
       gridConfig: expectedGridState,
       isDefaultView: true,
-      groupInfo: ['itemType'],
+      groupInfo: ['itemType']
     });
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
     expect(component.currentGridStateInfo).toEqual(expectedGridState);
@@ -1021,8 +1048,8 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
 
-      const columnName = 'itemType'; 
-      const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
+      const columnName = 'itemType';
+      const onGroupingAppliedEmitSpy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
@@ -1040,7 +1067,7 @@ describe('TakeoffItemGridComponent', () => {
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
       expect(component.groupKeys).toEqual([columnName]);
-      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith([columnName]);
+      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith({ groupInfo: [columnName], hiddenColumnInfo: [] });
     });
 
     it("should show not edited tag and update groupKeys if there isn't any change", () => {
@@ -1050,8 +1077,8 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isGridLoaded).toBeTruthy();
       expect(component.isGridEdited).toBeFalsy();
 
-      const columnName = 'itemType'; 
-      const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
+      const columnName = 'itemType';
+      const onGroupingAppliedEmitSpy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       let optionChangedArgs = <any>{
@@ -1069,7 +1096,7 @@ describe('TakeoffItemGridComponent', () => {
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeFalsy();
       expect(component.groupKeys).toEqual([columnName]);
-      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith([columnName]);
+      expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith({ groupInfo: [columnName], hiddenColumnInfo: [] });
     });
   });
 
@@ -1088,11 +1115,13 @@ describe('TakeoffItemGridComponent', () => {
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
     component.groupKeys = ['itemType'];
+    component.hiddenColumnsList = [{ name: 'origin', caption: 'Origin' }];
 
     component.saveCurrentGridState();
     expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
       gridConfig: { columns: [] },
       groupInfo: ['itemType'],
+      hiddenColumnsInfo: ['origin'],
     });
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
@@ -1100,7 +1129,7 @@ describe('TakeoffItemGridComponent', () => {
   it('should have group panel on toolbar items', () => {
     createComponent();
 
-    expect(component.gridOptions.toolbarOptions.items.find(x => x.name === 'groupPanel')).toBeDefined();
+    expect(component.gridOptions.toolbarOptions.items.find((x) => x.name === 'groupPanel')).toBeDefined();
   });
 
   it('should update groupKeys if group has been removed from the group panel', () => {
@@ -1108,7 +1137,9 @@ describe('TakeoffItemGridComponent', () => {
 
     const columnName = 'itemType';
     component.groupKeys = [columnName];
-    const onGroupingAppliedEmitSpy = spyOn(component.onGroupingApplied, 'emit');
+    component.hiddenColumnsList = [{ name: 'origin', caption: 'Origin' }];
+    
+    const onGroupingAppliedEmitSpy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
     let optionChangedArgs = <any>{
@@ -1126,7 +1157,7 @@ describe('TakeoffItemGridComponent', () => {
     mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
 
     expect(component.groupKeys).toEqual([]);
-    expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith(undefined);
+    expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: ['origin'] });
   });
 
   describe('Column Options', () => {
@@ -1135,5 +1166,45 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
     });
+
+    it('should apply the hidden and visible columns settings on Apply changes', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+
+      const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
+      let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
+      component.hiddenColumnsList = undefined;
+      component.onApplyChanges({ visibleList: [{ name: 'itemDescription', caption: 'Item Description' }] });
+
+      expect(spy).not.toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
+      expect(setGridEditedSpy).not.toHaveBeenCalledWith(true);
+
+      component.onApplyChanges({ visibleList: [{ name: 'count', caption: 'count' }] });
+
+      expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
+      expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+
+      component.hiddenColumnsList = [{ name: 'itemType', caption: 'Item Type' }];
+      component.isGroupingApplied  = true;
+      let updateListSpy = spyOn(component, 'updateVisibleAndHiddenList');
+      component.onApplyChanges({ visibleList: [{ name: 'count', caption: 'count' }] });
+
+      expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: ['itemType'] });
+      expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+      expect(updateListSpy).toHaveBeenCalled();
+    });
   });
+
+    it('should update the hidden and visible columns settings on panel close', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+
+      const getVisibleSpy = spyOn(component, 'getVisibleColumnsList');
+      const getHiddenSpy = spyOn(component, 'getHiddenColumnsList');
+
+      component.updateVisibleAndHiddenList();
+      expect(getVisibleSpy).toHaveBeenCalled();
+      expect(getHiddenSpy).toHaveBeenCalled();
+    });
 });
+ 

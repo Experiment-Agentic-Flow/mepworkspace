@@ -6,7 +6,6 @@ import { Component, EventEmitter, Output, Input } from '@angular/core';
   styleUrls: ['./context-menu.component.scss'],
 })
 export class ContextMenuComponent {
-  @Input() system: string;
   @Input() menuItems: any[];
   @Output() contextMenuItemSelected = new EventEmitter<string>();
   isContextMenuVisible = false;

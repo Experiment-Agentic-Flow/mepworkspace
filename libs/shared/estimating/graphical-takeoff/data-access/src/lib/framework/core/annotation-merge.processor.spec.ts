@@ -31,17 +31,20 @@ describe('AnnotationMergeProcessor', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    pendingSelectionManager = MockService(PendingSelectionManager);
+    pendingSelectionManager = MockService(PendingSelectionManager, {
+      annotationsSelected$: new Subject<{ firstItemSelected: any; secondItemSelected: any }>(),
+    });
     spyOnAllFunctions(pendingSelectionManager);
-    pendingSelectionManager.annotationsSelected$ = new Subject();
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
@@ -55,10 +58,11 @@ describe('AnnotationMergeProcessor', () => {
         }),
       ],
       providers: [
-        { provide: DataSerializer, useValue: dataSerializer },
-        { provide: Utilities, useValue: utilities },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: DataSerializer, useValue: dataSerializer },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
+        { provide: ToastService, useValue: toastService },
+        { provide: Utilities, useValue: utilities },
       ],
     }).inject(AnnotationMergeProcessor);
   });
@@ -67,9 +71,12 @@ describe('AnnotationMergeProcessor', () => {
     beforeEach(() => {});
 
     it('should call startSelection on the pendingSelectionManager passing the selectedItem', () => {
-      annotationMergeProcessor.startMerge({ id: '123456' });
+      annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
 
-      expect(pendingSelectionManager.startSelection).toHaveBeenCalledWith({ id: '123456' });
+      expect(pendingSelectionManager.startSelection).toHaveBeenCalledWith({
+        firstItemSelected: { id: '123456' } as FabricObject,
+        verifySelectionCallback: jasmine.any(Function),
+      });
     });
 
     it('should subscribe to pendingSelectionManager.annotationSelected$ and call mergeGroupsFromObjects when the next value is emitted', () => {
@@ -77,7 +84,7 @@ describe('AnnotationMergeProcessor', () => {
         return;
       });
 
-      annotationMergeProcessor.startMerge({ id: '123456' });
+      annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
 
       expect(annotationMergeProcessor.mergeGroupsFromObjects).not.toHaveBeenCalled();
       pendingSelectionManager.annotationsSelected$.next({ firstItemSelected: 'item1', secondItemSelected: 'item2' });
@@ -85,9 +92,50 @@ describe('AnnotationMergeProcessor', () => {
     });
   });
 
+  describe('verifySelection()', () => {
+    it('should return false if the selections are null', () => {
+      const result = annotationMergeProcessor.verifySelection({ id: '123456' } as FabricObject, null);
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if the selections are less than 1', () => {
+      const result = annotationMergeProcessor.verifySelection({ id: '123456' } as FabricObject, []);
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if the selections do not have a groupId', () => {
+      const result = annotationMergeProcessor.verifySelection({ id: '123456' } as FabricObject, [
+        { id: 'abc' } as FabricObject,
+      ]);
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if the selections are not in the same group', () => {
+      const result = annotationMergeProcessor.verifySelection({ id: '123456', groupId: 'group1' } as FabricObject, [
+        { id: 'abc', groupId: 'group2' } as FabricObject,
+        { id: 'def', groupId: 'group3' } as FabricObject,
+      ]);
+
+      expect(result).toEqual(false);
+      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.selection.onlyPointsFromSameGroup');
+    });
+
+    it('should return true if the selections are in the same group', () => {
+      const result = annotationMergeProcessor.verifySelection({ id: '123456', groupId: 'group1' } as FabricObject, [
+        { id: 'abc', groupId: 'group1' } as FabricObject,
+      ]);
+
+      expect(result).toEqual(true);
+      expect(toastService.warning).not.toHaveBeenCalled();
+    });
+  });
+
   describe('endMerge()', () => {
     it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', () => {
-      annotationMergeProcessor.startMerge({ id: '123456' });
+      annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
       spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
 
       annotationMergeProcessor.endMerge();
@@ -143,8 +191,6 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should create warning toast with message if the first groups groupId is the same as the second groups groupId', () => {
-      const toastMock = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastMock, 'warning');
       (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       annotationMergeProcessor.isMergeSelectionValid(
@@ -152,12 +198,10 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test1' }]
       );
 
-      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.cannotBeSelf');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBeSelf');
     });
 
     it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
-      const toastMock = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastMock, 'warning');
       (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
@@ -165,13 +209,11 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine }]
       );
 
-      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.mustBeSameType');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.mustBeSameType');
       expect(mergeValid).toEqual(false);
     });
 
     it('should return true if verifying pointGroup against searchResults', () => {
-      const toastMock = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastMock, 'warning');
       (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
@@ -179,13 +221,11 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults }]
       );
 
-      expect(toastSpy).not.toHaveBeenCalled();
+      expect(toastService.warning).not.toHaveBeenCalled();
       expect(mergeValid).toEqual(true);
     });
 
     it('should create warning toast with message if both the groups that are selected is linked annotations', () => {
-      const toastMock = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastMock, 'warning');
       (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       annotationMergeProcessor.isMergeSelectionValid(
@@ -193,7 +233,7 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', takeoffId: '2' }]
       );
 
-      expect(toastSpy).toHaveBeenCalledWith('canvas.toast.warning.cannotBothBeLinked');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBothBeLinked');
     });
 
     it('should return false if the first group selected doesnt support the merge', () => {
@@ -311,7 +351,7 @@ describe('AnnotationMergeProcessor', () => {
       spyOn(annotationMergeProcessor, 'endMerge');
       spyOn(annotationMergeProcessor, 'mergeGroups');
       spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(true);
-      annotationMergeProcessor.startMerge({ id: '123456' });
+      annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
 
       annotationMergeProcessor.mergeGroupsFromObjects(
         { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, groupId: 'group1' },
@@ -554,7 +594,7 @@ describe('AnnotationMergeProcessor', () => {
           groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           type: 'circle',
           canvas: {
-            add(annotation) {},
+            add() {},
           },
         },
       ];

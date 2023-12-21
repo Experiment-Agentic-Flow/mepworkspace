@@ -8,7 +8,6 @@ import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
@@ -16,7 +15,6 @@ import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-t
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
-  let stateService: StateService;
   let toolsService: ToolsService;
   let scalesService: ScalesService;
 
@@ -24,10 +22,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     scalesService = MockService(ScalesService, {
       selectedScale$: EMPTY,
     });
-    stateService = MockService(StateService, {
-      featureSaveOverlays$: of(true),
-    });
-
+    
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
     (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
@@ -48,7 +43,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
         { provide: ScalesService, useValue: scalesService },
-        { provide: StateService, useValue: stateService },
         { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();

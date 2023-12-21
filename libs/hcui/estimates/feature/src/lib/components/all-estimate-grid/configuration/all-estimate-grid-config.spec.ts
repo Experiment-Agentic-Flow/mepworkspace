@@ -24,13 +24,15 @@ describe('AllEstimateGridConfig', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should provide the right columns to Estimate grid', () => {
-    const dataFields = ['name', 'estimateid'];
+  it('should provide the right columns to All Estimates grid', () => {
+    const dataFields = ['name','projectName','status','estimatorName','createdDate','dueDate', ];
     const config = TestBed.inject(AllEstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
+      expect(config.options.columns[index].allowResizing).toBeTruthy();
+      expect(config.options.columns[index].allowReordering).toBeTruthy();
     });
   });
 

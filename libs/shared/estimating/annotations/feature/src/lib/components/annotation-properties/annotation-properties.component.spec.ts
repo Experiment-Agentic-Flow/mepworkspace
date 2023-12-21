@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -16,12 +16,22 @@ import { AnnotationDetailsComponent } from '../annotation-details/annotation-det
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
+import { StateService } from '../../application-services/state.service';
 
 describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
   let fixture: ComponentFixture<AnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let stateService: StateService;
+  let annotationObjectInfo: AnnotationObjectInfo;
+
+
   beforeEach(async () => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    stateService = MockService(StateService);
+
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationGroupType$: EMPTY,
       isAnnotationDetailsPanelPinned$: of(true),
@@ -52,6 +62,8 @@ describe('AnnotationPropertiesComponent', () => {
       ],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
       ],
     }).compileComponents();
   });
@@ -77,6 +89,49 @@ describe('AnnotationPropertiesComponent', () => {
       );
     });
   });
+
+  describe('showSourceName$', () => {
+    [true, false].forEach((isTakeoff) => {
+      it(`should set showSourceName$ to ${isTakeoff} if user has the recommended products feature 
+      flag and the annotation is of type takeoff is ${isTakeoff}`, (done) => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRecommendedProducts$ = of(true);
+        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          id: 'gid',
+          annotations: [{}],
+        } as AnnotationGroup);
+
+        createComponent();
+
+        component.showSourceName$.subscribe((allowed) => {
+          expect(allowed).toEqual(isTakeoff);
+          done();
+        });
+      });
+    });
+
+    [true, false].forEach((isFeatureFlagSet) => {
+      it(`should set showSourceName$ to ${isFeatureFlagSet} if the annotation is of type takeoff and the recommended products feature 
+        flag is ${isFeatureFlagSet}`, (done) => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRecommendedProducts$ = of(isFeatureFlagSet);
+        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          id: 'gid',
+          annotations: [{}],
+        } as AnnotationGroup);
+
+        createComponent();
+
+        component.showSourceName$.subscribe((allowed) => {
+          expect(allowed).toEqual(isFeatureFlagSet);
+          done();
+        });
+      });
+    });
+  });
+
 
   describe('isAnnotationPropertiesOpen', () => {
     [

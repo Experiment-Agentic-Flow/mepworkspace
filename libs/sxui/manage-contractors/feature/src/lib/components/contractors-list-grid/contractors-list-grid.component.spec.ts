@@ -15,8 +15,8 @@ import {
   DxTemplateModule
 } from 'devextreme-angular';
 import {
+  ContractorConfig,
   ContractorService,
-  ContractorsManagerDataAccessConfig,
   ManageContractorsFacade
 } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
@@ -213,7 +213,7 @@ describe('ContractorsListGridComponent', () => {
       providers: [
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
         { provide : ContractorService ,  useFactory: () => contractorServiceStub},
-        [ContractorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
+        [ContractorService, { provide: ContractorConfig, useFactory: () => config }],
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
       schemas: [NO_ERRORS_SCHEMA]

@@ -15,7 +15,14 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule, DxScrollViewModule, DxPopupModule } from 'devextreme-angular';
+import {
+  DxTooltipModule,
+  DxSelectBoxModule,
+  DxFileUploaderModule,
+  DxScrollViewModule,
+  DxPopupModule,
+  DxDateBoxModule
+} from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
@@ -51,6 +58,14 @@ import {
   ProjectNameCellTemplateComponent
 } from "./components/bom-list-grid/templates/project-name-cell-template.component";
 import { AssignProjectPopupComponent } from "./components/assign-project-dialog/assign-project-popup.component";
+import { ShowMoreComponent } from "./components/project-details/show-more/show-more.component";
+import {
+  ProjectDetailsAddressesComponent
+} from "./components/project-details/project-details-addresses/project-details-addresses.component";
+import {
+  EditProjectAddressPopupComponent
+} from "./components/project-details/project-details-addresses/edit-project-address-popup/edit-project-address-popup.component";
+import {SharedMepCivicAddressModule} from "@hcworkspace/shared/user-interface/mep-civic-address";
 
 export const projectRoutes: Route[] = [
   {
@@ -124,11 +139,16 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepAlternateDialogModule,
-    SxuiOrdersFeatureModule
+    SxuiOrdersFeatureModule,
+    DxDateBoxModule,
+    SharedMepCivicAddressModule
   ],
   declarations: [
     ProjectsComponent,
     ProjectDetailsComponent,
+    ShowMoreComponent,
+    ProjectDetailsAddressesComponent,
+    EditProjectAddressPopupComponent,
     LandingPageComponent,
     ProjectDistributorsGridComponent,
     BomListGridComponent,

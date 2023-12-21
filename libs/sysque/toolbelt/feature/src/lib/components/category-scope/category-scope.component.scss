@@ -1,3 +1,4 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .category-container {
     display: flex;
     flex-direction: column;
@@ -18,10 +19,15 @@
         margin-top: 2px;
     }
 
+    .dx-context-menu {
+        border-radius: 8px; 
+        width: 200px;
+      }
+
     .panel_name {
         color: rgba(0, 0, 0, 0.90);
         font-size: 14px;
-        font-family: "Segoe UI Variable", system-ui, sans-serif;
+        font-family: $primary-font;
         font-weight: 400;
         line-height: 20px;
         word-wrap: break-word
@@ -62,11 +68,25 @@
         text-align: center;
         color: rgba(0, 0, 0, 0.90);
         font-size: 14px;
-        font-family: "Segoe UI Variable", system-ui, sans-serif;
+        font-family: $primary-font;;
         font-weight: 400;
         line-height: 20px;
         word-wrap: break-word;
         object-fit: contain;
+    }
+
+    .item-container {
+        display: flex;
+        flex-direction: row;
+        height: 40px;
+        gap:15px;
+        vertical-align: middle;
+        padding: 10px;
+    }
+
+    .menu-icon-font-size{
+        font-size: 20px !important;
+        width: 60px;
     }
 
     .image-container {

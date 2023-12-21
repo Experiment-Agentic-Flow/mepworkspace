@@ -9,8 +9,6 @@
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
     "toastContentDefineSecondarySearchArea": "Zeichnen Sie ein Rechteck um den grafischen Bereich, den Sie für Ihre Sekundärsuche verwenden möchten",
     "cancelButton": "Abbrechen",
-    "contentReviewOnDrawing": "Überprüfung auf Zeichnung läuft",
-    "cancelButtonReviewOnDrawing": "Überprüfung beenden",
     "secondarySearchAreaOutside": "Der sekundäre Suchbereich darf nicht ausserhalb des festgelegten primären Suchbereichs liegen. Zeichnen Sie bitte ein Rechteck innerhalb des Bereichs, den Sie für Ihre bestehende Primärsuche verwendet haben"
   },
   "panel": {
@@ -53,6 +51,7 @@
     "drawAndContinue": "Zeichnen & Fortfahren",
     "drawAndCloseResults": "Zeichnen & Schliessen",
     "uncountedResults": "ungezählte Suchergebnisse",
+    "reviewInGrid": "[Review in Grid]",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen",
     "deleteSelectedResults": "Ausgewählte Ergebnisse löschen",

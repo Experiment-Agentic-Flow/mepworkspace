@@ -14,8 +14,6 @@ export const selectFittings = createSelector(selectElectricalToolBeltState, (sta
 
 export const selectHangerSpecifications = createSelector(selectElectricalToolBeltState, (state) => state.hangerSpecifications);
 
-export const selectFolderPath = createSelector(selectElectricalToolBeltState, (state) => {return { folderPath : state.folderPath, statusCode : state.statusCode}});
-
 export const selectSysquePopup = createSelector(selectElectricalToolBeltState, (state) => state.sysquePopupConfig);
 
 export const selectAddFittingMode= createSelector(selectElectricalToolBeltState, (state) => state.addFittingMode);
@@ -35,3 +33,9 @@ export const selectHideGetMoreCurateSearchResult= createSelector(selectElectrica
 export const selectCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchResult);
 
 export const selectRootPath = createSelector(selectElectricalToolBeltState, (state) => state.rootPath);
+
+export const selectTreeViewItems = createSelector(selectElectricalToolBeltState, (state) => state.treeViewItems);
+
+export const selectUpdatedTreeViewItem = createSelector(selectElectricalToolBeltState, (state) => state.updatedTreeViewItem);
+
+export const selectTreeViewResultInformation = createSelector(selectElectricalToolBeltState, (state) => state.treeViewResultInformation);

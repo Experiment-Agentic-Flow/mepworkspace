@@ -1,0 +1,28 @@
+  <div class="sc-scope">
+  <dx-select-box
+    [dataSource]="data"
+    (onValueChanged)="onValueChanged($event)"
+    displayExpr="name"
+    fieldTemplate="field"
+    width="130px"
+    [value]="data[0]"
+  >
+    <div *dxTemplate="let data of 'dropDownButton'">
+      <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+    </div>
+    <div *dxTemplate="let data of 'field'">
+      <div class="color-item">
+        <div class="color-div2" [ngStyle]="{ 'background-color': data.color }"></div>
+        <dx-text-box [value]="data?.name"> </dx-text-box>
+      </div>
+    </div>
+
+    <div *dxTemplate="let data of 'item'">
+      <div class="color-item">
+        <div class="color-div" [ngStyle]="{ 'background-color': data.color }"></div>
+
+        <div>{{ data.name }}</div>
+      </div>
+    </div>
+  </dx-select-box>
+  </div>

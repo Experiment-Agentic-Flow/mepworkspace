@@ -1,36 +1,36 @@
 <div style="display: flex; flex-direction: column">
   <div class="result-container">
     <div *ngFor="let item of resultInformation">
-      <img   id="f_{{ item.FittingId }}" src="assets/img/ItemImage.png" style="transform: rotate(-90deg)" />
-      <dx-context-menu [dataSource]="dataSource" target="#f_{{ item.FittingId }}"   (onItemClick)="itemClick($event)">
+      <div style="display: flex; flex-direction: column;  align-items: center;">
+      <img   id="f_{{ item.FittingId }}" src="{{item.Path}}" style="transform: rotate(-90deg); width: 58px; height: 58px" />
+      <label >{{ item.NameResult.substring(0,5) }}...</label>
+      <dx-context-menu 
+        [dataSource]="item.sizes" 
+        target="#f_{{ item.FittingId }}"   
+        (onItemClick)="itemClick($event)">
         <div *dxTemplate="let e of 'item'">
           <div class="item-container">
-            <div>
-            <input
-              *ngIf="e.selectable"
-              type="checkbox"
-              id="vehicle1"
-              name="vehicle1"
-              value="Bike"
-              class="checkbox-round"
-            />
+            <div> 
             </div>
             <div>
             {{ e.text }}</div>
-            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto;"></span>
+            <span *ngIf="e.items" 
+            class="dx-icon-spinright menu-icon-font-size" 
+            style="margin-left: auto;"></span>
           </div>
-         
         </div>
       </dx-context-menu>
+    </div>
+     
     </div>
   </div>
   <button
     id="showMoreBnt"
-    [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 1000 > 0 ? 'show-more-button' : 'show-more-button-enable'"
-    [disabled]="resultInformation.length === 0 || resultInformation.length % 1000 > 0"
+    [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 100 > 0 ? 'show-more-button' : 'show-more-button-enable'"
+    [disabled]="resultInformation.length === 0 || resultInformation.length % 100 > 0"
     (click)="getNext()"
   >
-    <div [ngClass]="resultInformation.length ===  0 ||  resultInformation.length % 1000 > 0 ? 'show-more-label' : 'show-more-label-enable'">
+    <div [ngClass]="resultInformation.length ===  0 ||  resultInformation.length % 100 > 0 ? 'show-more-label' : 'show-more-label-enable'">
       Show More..
     </div>
   </button>
