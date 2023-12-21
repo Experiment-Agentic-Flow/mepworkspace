@@ -26,7 +26,7 @@ export const selectManageMode = createSelector(selectElectricalToolBeltState, (s
 
 export const selectCurateSearchLastIndex= createSelector(selectElectricalToolBeltState, (state) => state.curateSearchLastIndex);
 
-export const selectLastCurateSearchQuery= createSelector(selectElectricalToolBeltState, (state) => state.lastCurateSearchQuery);
+// export const selectLastCurateSearchQuery= createSelector(selectElectricalToolBeltState, (state) => state.lastCurateSearchQuery);
 
 export const selectHideGetMoreCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.hideGetMoreCurateSearchResult);
 
@@ -38,4 +38,4 @@ export const selectRootPath = createSelector(selectElectricalToolBeltState, (sta
 
 // export const selectUpdatedTreeViewItem = createSelector(selectElectricalToolBeltState, (state) => state.updatedTreeViewItem);
 
-export const selectTreeViewResultInformation = createSelector(selectElectricalToolBeltState, (state) => state.treeViewResultInformation);
+// export const selectTreeViewResultInformation = createSelector(selectElectricalToolBeltState, (state) => state.treeViewResultInformation);

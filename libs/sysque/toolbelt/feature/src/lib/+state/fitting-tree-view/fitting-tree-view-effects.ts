@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map } from 'rxjs/operators';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
-import { CurateSearchService } from '@hcworkspace/sysque/toolbelt/utils';
+import { CurateSearchService } from '../../../../../utils/src/lib/sysque-backend/curate-search.service';
 import { from } from 'rxjs';
-import { GetResultInformationFromTreeViewFolder, GetResultInformationFromTreeViewFolderSuccess, UpdateTreeViewNodeOnExpansionChanged, UpdateTreeViewNodeOnExpansionChangedSuccess } from './fitting-tree-view-actions';
+import { GetResultInformationFromTreeViewFolder, GetResultInformationFromTreeViewFolderSuccess, GetTreeViewRootDirectory, GetTreeViewRootDirectorySucces, UpdateTreeViewNodeOnExpansionChanged, UpdateTreeViewNodeOnExpansionChangedSuccess } from './fitting-tree-view-actions';
 
 
 @Injectable()
@@ -29,6 +29,18 @@ export class FittingTreeViewEffects {
         this.backendService
           .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
           .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
+      )
+    );
+  });
+
+  
+  GetTreeViewRootDirectory$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetTreeViewRootDirectory),
+      concatMap((action) =>
+        this.backendService
+          .getTreeViewRootDirectory()
+          .pipe(map((data) => GetTreeViewRootDirectorySucces({ response: data })))
       )
     );
   });

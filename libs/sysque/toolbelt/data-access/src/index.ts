@@ -9,3 +9,4 @@ export * from './lib/domain/curate-search-result';
 export * from './lib/domain/facades-models/curate-search-facade-interface';
 export * from './lib/domain/facades-models/fitting-tree-view-facade-interface';
 export * from './lib/domain/facades-models/add-fitting-tab-facade-interface';
+export * from './lib/domain/facades-models/result-container-facade-interface';

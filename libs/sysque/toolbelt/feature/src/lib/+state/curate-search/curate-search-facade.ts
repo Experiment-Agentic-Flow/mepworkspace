@@ -1,9 +1,9 @@
 import { Store } from "@ngrx/store";
 import { Observable } from "rxjs";
 import { ResultInformation } from "../../models/result-information";
-import { Injectable } from "@angular/core";
+import { Inject, Injectable } from "@angular/core";
 import { CurateSearchVm } from "../../models/curate-search-vm";
-import { ICurateSearchFacade } from "@hcworkspace/sysque/toolbelt/data-access";
+import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade, ICurateSearchFacade } from "@hcworkspace/sysque/toolbelt/data-access";
 import { getCurateSearchOptionsAction, searchForCurateSearchAction, showAddFittingResultPanelAction } from "./curate-search-actions";
 import { selectCreateSearchOptions } from "./curate-search-selector";
 
@@ -11,13 +11,13 @@ import { selectCreateSearchOptions } from "./curate-search-selector";
     {providedIn:'root'}
 )
 export class CurateSearchFacade implements ICurateSearchFacade{
-    constructor(private store: Store){
+    constructor(private store: Store, @Inject(ADD_FITTING_TAB_FACADE_TOKEN)  private addFittingTabFacade: IAddFittingTabFacade){
         
     }
-    notifySearchFor(curateSearchVm: CurateSearchVm, arg1: boolean) {
-        this.store.dispatch(searchForCurateSearchAction({ query: curateSearchVm, resetIndex: true }));
+    notifySearchFor(curateSearchVm: CurateSearchVm,reset:boolean,  count:number) {
+        this.store.dispatch(searchForCurateSearchAction({ query: curateSearchVm, resetIndex: true, count:count }));
         this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
-    }
+    } 
 
     searchForCurateSearch(): ResultInformation[] {
         return [];
@@ -28,5 +28,9 @@ export class CurateSearchFacade implements ICurateSearchFacade{
         return this.store.select(selectCreateSearchOptions)
 
     }
+
+    updateSelectorForResult(){
+        this.addFittingTabFacade.notifySelectorChange.next('treeView');    
+      }
 
 }

@@ -9,3 +9,6 @@ export const selectCreateSearchOptions= createSelector(selectCurateSearchState, 
 export const selectCurateSearchResult= createSelector(selectCurateSearchState, (state) => state?.curateSearchResult);
 
 export const selectShowAddFittingResultPanel = createSelector(selectCurateSearchState, (state) => state?.showAddFittingResultPanel);
+
+export const selectLastCurateSearchQuery= createSelector(selectCurateSearchState, (state) => state.lastCurateSearchQuery);
+

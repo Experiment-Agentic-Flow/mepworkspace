@@ -23,3 +23,8 @@ export const GetResultInformationFromTreeViewFolderSuccess = createAction(
   CurateSearchActionsNames.getResultInformationFromTreeViewFolderItemsSuccess(),
   props<{ resultInformation: ResultInformation[] }>()
 );
+
+export const GetTreeViewRootDirectory = createAction(CurateSearchActionsNames.getTreeViewRootDirectory());
+
+export const GetTreeViewRootDirectorySucces = createAction(CurateSearchActionsNames.getTreeViewRootDirectorySuccess(),
+  props<{ response: any }>());

@@ -20,12 +20,6 @@ import {
   sendPopupRoutingActionSuccess,
   InitializeRootPath,
   InitializeRootPathSuccess,
-  GetTreeViewRootDirectory,
-  GetTreeViewRootDirectorySucces,
-  // UpdateTreeViewNodeOnExpansionChanged,
-  // UpdateTreeViewNodeOnExpansionChangedSuccess,
-  // GetResultInformationFromTreeViewFolder,
-  // GetResultInformationFromTreeViewFolderSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
@@ -117,47 +111,6 @@ export class ToolbeltEffects {
     );
   });
 
-  // searchForCurateSearchAction$ = createEffect(() => {
-  //   return this.actions$.pipe(
-  //     ofType(searchForCurateSearchAction),
-  //     concatMap((action) =>
-  //       from(this.curateSearchService.getFittingDataByQuery(action.query, action.resetIndex)).pipe(
-  //         map(
-  //           (data) =>
-  //             data &&
-  //             searchForCurateSearchActionSuccess({
-  //               response: data,
-  //               lastCurateSearchQuery: action.query,
-  //               resetIndex: action.resetIndex,
-  //             })
-  //         )
-  //       )
-  //     )
-  //   );
-  // });
-
-  // getResultInformationFromTreeViewFolderItemsAction$ = createEffect(() => {
-  //   return this.actions$.pipe(
-  //     ofType(GetResultInformationFromTreeViewFolder),
-  //     concatMap((action) =>
-  //       from(this.curateSearchService
-  //         .getResultInformationFromTreeViewFolderItems(action.treeViewItems))
-  //         .pipe(map((data) => data && GetResultInformationFromTreeViewFolderSuccess({ resultInformation: data })))
-  //     )
-  //   )
-  // });
-
-  // getCurateSearchOptionsAction$ = createEffect(() => {
-  //   return this.actions$.pipe(
-  //     ofType(getCurateSearchOptionsAction),
-  //     concatMap(() =>
-  //       this.curateSearchService
-  //         .getCurateSearchOption()
-  //         .pipe(map((data) => data && getCurateSearchOptionsActionSuccess({ response: data })))
-  //     )
-  //   );
-  // });
-
   RootPath$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeRootPath),
@@ -178,26 +131,4 @@ export class ToolbeltEffects {
       )
     );
   });
-
-  GetTreeViewRootDirectory$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(GetTreeViewRootDirectory),
-      concatMap((action) =>
-        this.backendService
-          .getTreeViewRootDirectory()
-          .pipe(map((data) => GetTreeViewRootDirectorySucces({ response: data })))
-      )
-    );
-  });
-
-  // UpdateTreeViewNodeOnExpansionChanged$ = createEffect(() => {
-  //   return this.actions$.pipe(
-  //     ofType(UpdateTreeViewNodeOnExpansionChanged),
-  //     concatMap((action) =>
-  //       this.backendService
-  //         .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
-  //         .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
-  //     )
-  //   );
-  // });
 }
