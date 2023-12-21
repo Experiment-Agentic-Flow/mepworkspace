@@ -3,6 +3,10 @@ import { FlatSheetPriceCellTemplateComponent } from './flat-sheet-price-cell-tem
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+}));
+
 describe('FlatSheetPriceCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,

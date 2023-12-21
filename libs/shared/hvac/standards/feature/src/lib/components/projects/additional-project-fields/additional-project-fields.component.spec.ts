@@ -6,6 +6,10 @@ import { AdditionalProjectFieldsService } from '../../../services/additional-pro
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+}));
+
 describe('AdditionalProjectFieldsComponent', () => {
 
   beforeEach(async () => {

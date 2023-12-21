@@ -14,6 +14,10 @@ import { AdditionalProjectFieldsComponent } from './additional-project-fields/ad
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
+jest.mock('lodash/cloneDeep', () => ({
+  cloneDeep: (options: any) => options 
+}));
+
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
     toolbarItemDisabled$: of('toolbarItemDisabled'),
@@ -47,7 +51,7 @@ describe('ProjectsComponent', () => {
   let hvacFacade: HvacStandardsFacade;
 
   beforeEach(async () => {
-   // hvacFacade = MockService(HvacStandardsFacade);
+    hvacFacade = MockService(HvacStandardsFacade);
 
     const routerStub: Router = <any>{
       navigate() { },
@@ -95,21 +99,6 @@ describe('ProjectsComponent', () => {
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
-
-    jest.spyOn(hvacFacade, 'loadStandards').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'createStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deleteDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'deletePressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editDimension').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editGauge').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editMaterial').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editPressureClass').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'editStandard').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadDimensions').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadMaterials').mockImplementation(() => { });
-    jest.spyOn(hvacFacade, 'loadPressureClasses').mockImplementation(() => { });
   });
 
   it('should create', () => {
@@ -327,6 +316,7 @@ describe('ProjectsComponent', () => {
       const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       component.selectedProjectId = 'test';
+      jest.spyOn(hvacFacade, 'setSelectedProject').mockImplementation();
 
       component.selectProject();
 
