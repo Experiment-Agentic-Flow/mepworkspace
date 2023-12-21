@@ -34,6 +34,7 @@ import {
   FabricDecoration,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  FabricObject,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MultiPageRunInfo,
@@ -2014,7 +2015,7 @@ describe('CanvasManager', () => {
       canvasManager.activateMergeMode(contextInfo);
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateMergeModeCallback);
-      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' });
+      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' } as FabricObject);
     });
   });
 

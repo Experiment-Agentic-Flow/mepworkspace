@@ -193,7 +193,7 @@ export class ObjectEventsProcessor {
 
     // this is used for the second item to confirm that it was a valid selection after merge was clicked
     if (this.pendingSelectionManager.anyPendingSelection()) {
-      if (!this.pendingSelectionManager.verifySelection(firstSelectedObject)) {
+      if (!this.pendingSelectionManager.verifySelection(selectedObjects)) {
         // discard unwanted selection to prevent unexpected move or delete
         firstSelectedObject.canvas.discardActiveObject();
       } else {
