@@ -118,6 +118,12 @@ export class SplitPrimaryDrawingComponent {
     });
   }
 
+  onScaleChanged(scaleData) {
+    if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
+      this.primaryDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
+    }
+  }
+
   onAnnotationLinkCancelled() {
     this.activeCanvasService.clearNextTakeoff();
     this.drawingSnackbarService.toggleAnnotationLink(false);
