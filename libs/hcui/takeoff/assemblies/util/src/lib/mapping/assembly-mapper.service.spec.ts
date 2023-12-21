@@ -65,7 +65,7 @@ describe('AssemblyMapperService', () => {
       wbsMetadata: {},
       catalog: Catalog.Custom,
       catalogNumber: 'item-catalog-number',
-      assemblyItemFrequency: undefined,
+      assemblyProperties: undefined,
       itemDescription: 'item-description',
       itemId: 'item-item-id',
       itemType: 'item-item-type',
@@ -99,8 +99,8 @@ describe('AssemblyMapperService', () => {
       sizeString: 'item-size',
       unitPrice: 123,
       assemblyProperties: {
-        assemblyItemFrequency: 12,
-        assemblyItemQuantity: 4,
+        itemFrequency: 12,
+        itemQuantity: 4,
       },
       quantity: 9,
     };
@@ -208,28 +208,28 @@ describe('AssemblyMapperService', () => {
   it('should map a line item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     
-    let assembly = {...mockEstimateLineItem(), assemblyItemFrequency: 5, assemblyCount: 10, assemblyLength: 100};
+    let assembly = {...mockEstimateLineItem(), assemblyCount: 10, assemblyLength: 100};
     let content = [
       {
         ...mockEstimateLineItem(),
         assemblyProperties: {
-          assemblyItemFrequency: 3, 
-          assemblyItemQuantity: 2, 
+          itemFrequency: 3, 
+          itemQuantity: 2, 
         }, 
         quantity: 14
       }, 
       {
         ...mockEstimateLineItem(), 
         assemblyProperties: {
-          assemblyItemFrequency: 5, 
-          assemblyItemQuantity: 4, 
+          itemFrequency: 5, 
+          itemQuantity: 4, 
         },
         quantity: 19
       }
     ];
 
     //"old" assemblies don't have an assemblyItemFrequency property
-    assembly.assemblyItemFrequency = undefined;
+    assembly.assemblyProperties = undefined;
     content[1].measureType = ItemMeasureType.Count;
     content[1].id = undefined;
 
@@ -360,8 +360,8 @@ describe('AssemblyMapperService', () => {
     expect(result).toEqual(jasmine.objectContaining({
       id: assemblyItem.estimateLineItemId,
       assemblyProperties:{
-        assemblyItemFrequency: assemblyItem.frequency,
-        assemblyItemQuantity: assemblyItem.quantity,
+        itemFrequency: assemblyItem.frequency,
+        itemQuantity: assemblyItem.quantity,
       },
       catalog: assemblyItem.catalog,
       catalogNumber: assemblyItem.catalogNumber,

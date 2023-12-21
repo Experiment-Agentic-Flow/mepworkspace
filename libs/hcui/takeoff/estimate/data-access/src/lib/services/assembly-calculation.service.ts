@@ -14,7 +14,7 @@ export class AssemblyCalculationService {
     assemblyCount: number
   ) {
 
-    if (!estimateLineItem.assemblyProperties.assemblyItemFrequency){
+    if (!estimateLineItem.assemblyProperties.itemFrequency){
       //unsure if this existing code is the correct calculation buut left in for now for older assemblies
       if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
         return estimateLineItem.quantity * assemblyLength;
@@ -24,8 +24,8 @@ export class AssemblyCalculationService {
     }
 
     if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-      return ((assemblyLength || 0) * estimateLineItem.assemblyProperties.assemblyItemQuantity) / estimateLineItem.assemblyProperties.assemblyItemFrequency;
+      return ((assemblyLength || 0) * estimateLineItem.assemblyProperties.itemQuantity) / estimateLineItem.assemblyProperties.itemFrequency;
     }
-    return ((assemblyCount || 0) * estimateLineItem.assemblyProperties.assemblyItemQuantity) / estimateLineItem.assemblyProperties.assemblyItemFrequency;
+    return ((assemblyCount || 0) * estimateLineItem.assemblyProperties.itemQuantity) / estimateLineItem.assemblyProperties.itemFrequency;
   }
 }
