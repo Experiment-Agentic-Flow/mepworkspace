@@ -155,18 +155,5 @@ namespace liveCount_e2e.Helper
         Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
       }
     }
-
-    // temporary code for investigate the problem of failed tests that use shortcut keys
-    public void ValidateReturnTextTotalCountAnnotationFlyoutBeforeUndo()
-    {
-      string totalCountValue = "Total Count: 5 of 5";
-      Assert.Equal(totalCountValue, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCountAnnotationFlyout());
-    }
-    // temporary code for investigate the problem of failed tests that use shortcut keys
-    public void ValidateReturnTextTotalCountAnnotationFlyoutAfterUndo()
-    {
-      string totalCountValue = "Total Count: 4 of 4";
-      Assert.Equal(totalCountValue, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCountAnnotationFlyout());
-    }
   }
 }
