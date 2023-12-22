@@ -12,6 +12,14 @@ import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { UnitConversionService } from '../../services/unit-conversion.service';
 
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
+
 @Directive({
   selector: '[mepSpinner]',
   standalone: true
@@ -20,10 +28,6 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
-
-jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
-}));
 
 describe('MaterialDetailsComponent', () => {
   let component: MaterialDetailsComponent;

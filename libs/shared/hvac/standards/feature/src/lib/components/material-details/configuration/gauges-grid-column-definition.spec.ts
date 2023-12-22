@@ -7,9 +7,13 @@ import { ValidationRule } from 'devextreme/common';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
-jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
-}));
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
 
 describe('GaugesGridColumnDefinition', () => {
   const unitConversionServiceStub = <any>{

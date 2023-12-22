@@ -11,7 +11,7 @@ import { createStateStoreOptions } from './state-store-options';
 import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
-import { cloneDeep } from 'lodash/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 import { createGroupPanelOptions } from './group-panel-options';
 

@@ -1,4 +1,4 @@
-import {cloneDeep} from 'lodash/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface dxGroupingOptions {
   allowCollapsing?: boolean;
@@ -21,7 +21,7 @@ export interface MEPGroupingOptions extends dxGroupingOptions {
 export const defaultGroupingOptions: MEPGroupingOptions = {
   autoExpandAll: false,
   contextMenuEnabled: false,
-  onGroupingSelectionChanged(groupKeys: string[]) {},
+  onGroupingSelectionChanged(groupKeys: string[]) { },
 };
 
 /**

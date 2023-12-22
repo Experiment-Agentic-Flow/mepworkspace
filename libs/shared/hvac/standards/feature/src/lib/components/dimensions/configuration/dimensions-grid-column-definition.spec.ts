@@ -5,9 +5,13 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
-jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options
-}));
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
 
 describe('DimensionsGridColumnDefinition', () => {
 

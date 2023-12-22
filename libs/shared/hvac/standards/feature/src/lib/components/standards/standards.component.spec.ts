@@ -1,7 +1,7 @@
 import { PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TranslocoService} from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -16,6 +16,14 @@ import { ActivatedRoute } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
+
 @Directive({
   selector: '[mepSpinner]',
   standalone: true
@@ -24,9 +32,6 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
-jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
-}));
 
 describe('StandardsComponent', () => {
   let component: StandardsComponent;
@@ -761,8 +766,8 @@ describe('StandardsComponent', () => {
     it('should not call setSelectedPressureClass when pressureClasses property is truthy', () => {
       const pressureClasses = 'pressureClasses';
       const event = { itemData: { pressureClasses }, component: componentStub };
-      
-      jest.spyOn(hvacFacade,"setSelectedPressureClass").mockImplementation();
+
+      jest.spyOn(hvacFacade, "setSelectedPressureClass").mockImplementation();
 
       component.onItemClick(event);
 
@@ -770,8 +775,8 @@ describe('StandardsComponent', () => {
     });
 
     it('should call setSelectedPressureClass when pressureClasses property is falsy', () => {
-      const event = { itemData: { id: 'id' }, component: componentStub };   
-      jest.spyOn(hvacFacade,"setSelectedPressureClass").mockImplementation();
+      const event = { itemData: { id: 'id' }, component: componentStub };
+      jest.spyOn(hvacFacade, "setSelectedPressureClass").mockImplementation();
 
       component.onItemClick(event);
 
@@ -793,7 +798,7 @@ describe('StandardsComponent', () => {
     it('should not set selectedStandardItem when the selectedStandardItem.id and the passed in id have the same value', () => {
       const id = 'id';
       const standard = { id } as UiStandard;
-      jest.spyOn(hvacFacade,"loadPressureClasses").mockImplementation();
+      jest.spyOn(hvacFacade, "loadPressureClasses").mockImplementation();
       component.selectedStandardItem = standard;
 
       component.setSelectedStandard(id);
@@ -804,8 +809,8 @@ describe('StandardsComponent', () => {
 
     it('should call hvacFacade.setselectedStandard when selectedStandardItem is undefined and the passed in id is defined', () => {
       const id = 'id';
-      
-      jest.spyOn(hvacFacade,"setSelectedStandard").mockImplementation();
+
+      jest.spyOn(hvacFacade, "setSelectedStandard").mockImplementation();
       component.selectedStandardItem = undefined;
 
       component.setSelectedStandard(id);
@@ -816,7 +821,7 @@ describe('StandardsComponent', () => {
     it('should call hvacFacade.setselectedStandard when selectedStandardItem.id has a different value than the passed in id', () => {
       const id = 'id';
       const newStandardId = 'newStandardId';
-      jest.spyOn(hvacFacade,"setSelectedStandard").mockImplementation();
+      jest.spyOn(hvacFacade, "setSelectedStandard").mockImplementation();
       component.selectedStandardItem = { id } as any;
 
       component.setSelectedStandard(newStandardId);
@@ -826,7 +831,7 @@ describe('StandardsComponent', () => {
 
     it('should call loadStandard on the facade with the selected id', () => {
       const id = 'id';
-      jest.spyOn(hvacFacade,"loadPressureClasses").mockImplementation();
+      jest.spyOn(hvacFacade, "loadPressureClasses").mockImplementation();
       component.setSelectedStandard(id);
 
       expect(hvacFacade.loadPressureClasses).toHaveBeenCalledWith(id);
@@ -1069,8 +1074,8 @@ describe('StandardsComponent', () => {
     });
 
     it('should call hvacStandardsFacade.deleteStandard with the selected standard Id', () => {
-      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });     
-      jest.spyOn(hvacFacade,"deleteStandard").mockImplementation();
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
+      jest.spyOn(hvacFacade, "deleteStandard").mockImplementation();
 
       component.deleteStandard(standard);
 
@@ -1149,8 +1154,8 @@ describe('StandardsComponent', () => {
 
     it('should not call hvacStandardsFacade.deleteStandard if the deletion is not confirmed', () => {
       const dialogService = TestBed.inject(MepDialogService);
-      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });    
-      jest.spyOn(hvacFacade,"deleteStandard").mockImplementation();
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
+      jest.spyOn(hvacFacade, "deleteStandard").mockImplementation();
 
       component.deleteStandard(standard);
 
@@ -1178,7 +1183,7 @@ describe('StandardsComponent', () => {
 
     it('should call hvacStandardsFacade.deletePressureClass with the selected pressure class id', () => {
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
-      jest.spyOn(hvacFacade,"deletePressureClass").mockImplementation();
+      jest.spyOn(hvacFacade, "deletePressureClass").mockImplementation();
       component.deletePressureClass(pressureClassId);
 
       expect(hvacFacade.deletePressureClass).toHaveBeenCalledWith(pressureClassId);
@@ -1246,7 +1251,7 @@ describe('StandardsComponent', () => {
     it('should not call hvacStandardsFacade.deletePressureClass if the deletion is not confirmed', () => {
       const dialogService = TestBed.inject(MepDialogService);
       jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
-      jest.spyOn(hvacFacade,"deletePressureClass").mockImplementation();
+      jest.spyOn(hvacFacade, "deletePressureClass").mockImplementation();
 
       component.deletePressureClass(pressureClassId);
 
