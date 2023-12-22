@@ -170,7 +170,7 @@ bootstrapApplication(AppComponent, {
     },
     {
       provide: ENVIRONMENT_REGION,
-      useFactory: () => 'NA',
+      useFactory: () => environment.region,
     },
     {
       provide: TERMS_CONFIG_COMMON_TAG,
