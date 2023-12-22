@@ -7,14 +7,12 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
-  class="hasBreadcrumbs"
-  [ngClass]="!isCanvasVisible ? 'panel-takeoff-canvas-not-visible' : ''"
+  class="hasBreadcrumbs"  
 >
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area
-        id="takeoffCanvasSplitArea"
-        *ngIf="isCanvasVisible"
+        id="takeoffCanvasSplitArea"        
         [size]="canvasSplitSize"
         [maxSize]="defaultCanvasSplit"
         style="overflow: hidden"
