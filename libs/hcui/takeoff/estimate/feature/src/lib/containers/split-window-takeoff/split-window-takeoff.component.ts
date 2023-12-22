@@ -1,11 +1,11 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { TakeoffBottomPanelType } from 'libs/hcui/takeoff/estimate/model/src/lib/models/takeoff-bottom-panel-type.model';
-import { Observable, combineLatest, filter, map, takeUntil } from 'rxjs';
+import { Observable, combineLatest, filter, map, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -17,10 +17,12 @@ export class SplitWindowTakeoffComponent implements OnInit {
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
+
+  private isAutomaticFittings: boolean;
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
-  constructor(private stateService: StateService, private toolsProvider: ToolsProvider,) {
-     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+  constructor(private stateService: StateService, private coreTakeoffFacade: CoreTakeoffFacade) {
+    this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
   ngOnInit(): void {
@@ -49,7 +51,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
     this.showEstimateAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,
       this.stateService.selectedEstimate$,
-      this.stateService.featureSaveEditedAssembly$,      
+      this.stateService.featureSaveEditedAssembly$,
     ]).pipe(
       filter(([_, selectedEstimate, featureSaveEditedAssembly]) => Boolean(selectedEstimate)),
       takeUntilDestroyed(this.destroy),
@@ -58,6 +60,12 @@ export class SplitWindowTakeoffComponent implements OnInit {
       })
     );
 
+    //TODO: check the automatic fitting implementation
+    this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
+    });
+
+    this.createRunOnTakeoffStarted();
   }
 
   onTakeOffToolbarSearch() {
@@ -102,12 +110,24 @@ export class SplitWindowTakeoffComponent implements OnInit {
     //   lineItemType === AnnotationGroupType.lengthTakeoff
     //     ? this.toolsProvider.lengthTakeoffAnnotation
     //     : this.toolsProvider.manualCountTakeoffAnnotation;
-
     //     this.graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow(
     //       linkSnackBarDetails.lineItem.id,
     //       linkSnackBarDetails.lineItem.itemDescription,
     //           takeoffTool
-    //         );        
+    //         );
+  }
+
+  private createRunOnTakeoffStarted() {
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
+    
+      if (this.isAutomaticFittings) {
+        //   this.isAssemblyItemTakeoff =
+        //     takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+        //   this.shouldGenerateFittings$.next(
+        //     takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
+        //   );
+      }
+    });
   }
 
 }

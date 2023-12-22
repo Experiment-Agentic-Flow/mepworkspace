@@ -1,8 +1,8 @@
-
 import { Injectable } from '@angular/core';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
@@ -16,7 +16,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     private actions$: Actions,
     private broadcastService: BroadcastService,
     private licenseFacade: LicenseFacade
-  ) { }
+  ) {}
 
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
@@ -70,30 +70,32 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     { dispatch: false }
   );
 
-
   broadcastUpdateScale$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale),
       withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
       filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
       map(([action, _]) => {
-
-        return GraphicalTakeoffActions.updateScale({ drawingId: action.payload.drawingId, scaleMultiplierRatio: action.payload.scaleMultiplier })
+        return GraphicalTakeoffActions.updateScale({
+          drawingId: action.payload.drawingId,
+          scaleMultiplierRatio: action.payload.scaleMultiplier,
+        });
       })
     )
   );
 
-  setTakeoffToolInSplitWindow$ = createEffect(
+  setActiveTakeoff$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.setTakeoffToolInSplitWindow),
+        ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
         withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
         filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
         tap(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastSetTakeoffTool({
-              takeoffTool: action.takeoffTool,
-              estimateLineItemId: action.estimateLineItemId,
+            SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
+              itemDescription: action.details.description,
+              estimateLineItemId: action.details.itemId,
+              measureType: action.details.measureType,
             })
           );
         })

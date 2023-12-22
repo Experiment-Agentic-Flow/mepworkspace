@@ -77,8 +77,4 @@ export class GraphicalTakeoffFacade {
       })
     );
   }
-
-  setTakeoffToolInSplitWindow(takeoffTool: CanvasCommand, estimateLineItemId: string) {
-    this.store.dispatch(GraphicalTakeoffActions.setTakeoffToolInSplitWindow({ takeoffTool, estimateLineItemId }));
-  }
 }
