@@ -36,7 +36,7 @@ export const environment: IEnvironment = {
   productId: '',
   production: true,
   redirectUrl: '',
-  region: 'NA',
+  region: 'EU',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
