@@ -28,6 +28,8 @@ import {
   GetTreeViewRootDirectorySucces,
   UpdateTreeViewNodeOnExpansionChanged,
   UpdateTreeViewNodeOnExpansionChangedSuccess,
+  GetResultInformationFromTreeViewFolder,
+  GetResultInformationFromTreeViewFolderSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
@@ -136,6 +138,17 @@ export class ToolbeltEffects {
         )
       )
     );
+  });
+
+  getResultInformationFromTreeViewFolderItemsAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetResultInformationFromTreeViewFolder),
+      concatMap((action) =>
+        from(this.curateSearchService
+          .getResultInformationFromTreeViewFolderItems(action.treeViewItems))
+          .pipe(map((data) => data && GetResultInformationFromTreeViewFolderSuccess({ resultInformation: data })))
+      )
+    )
   });
 
   getCurateSearchOptionsAction$ = createEffect(() => {

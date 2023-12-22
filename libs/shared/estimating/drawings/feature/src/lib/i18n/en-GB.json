@@ -85,7 +85,7 @@
     "addDrawingsCreateProject": "Create New Project",
     "addDrawingsSelectProject": "Select Existing Project",
     "addDrawingsProjectAreaDescription": "Associate this job with a Trimble Connect project, or manually upload drawings from your local machine.",
-    "addDrawingsProjectMessageLeft": "In order to add files to the",
+    "addDrawingsProjectMessageLeft": "In order to add files to the ",
     "addDrawingsProjectMessageMiddle": "Document Manager ",
     "addDrawingsProjectMessageRight": "you need to associate this job with a Trimble Connect project.",
     "selectProjects": "Select Project",
