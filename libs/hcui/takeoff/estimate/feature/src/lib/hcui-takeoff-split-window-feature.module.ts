@@ -7,6 +7,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { Route, RouterModule } from '@angular/router';
 import { SplitPrimaryDrawingButtonComponent } from '@hcworkspace/hcui/split-primary-drawing/feature';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const splitWindowTakeoffRoutes: Route[] = [
   {
@@ -26,6 +27,8 @@ export const splitWindowTakeoffRoutes: Route[] = [
   imports: [
     CommonModule,
     RouterModule.forChild(splitWindowTakeoffRoutes),
+    TranslocoModule,    
+    TranslocoLocaleModule.forRoot(),
     HcuiTakeoffEstimateUiModule,
     HcuiTakeoffEstimateFeatureModule,
   ],
