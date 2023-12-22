@@ -161,16 +161,19 @@ export class LoadTypeComponent implements OnInit {
       this.loadTypeOptions.installedInLocationWhichRequiresAfdd.available;
   }
 
-  onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichRequiresAfdd: boolean) {
+  onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd: boolean) {
     //console.log("Entered the \"onUpdateInstalledInLocationWhichRequiresAfdd\" function");
 
-    this.loadType!.installedInLocationWhichRequiresAfdd = installedInLocationWhichRequiresAfdd;
+    // The reason why we supply "installedInLocationWhichRequiresAfdd" with the reverse value of "installedInLocationWhichDoesNotRequireAfdd"
+    // is because of the "getStringInstalledInLocationWhichDoesNotRequireAfdd()" string that is used for this checkbox,
+    // that specifies that the checkbox is true when the load type is installed in a location which does NOT require an AFDD.
+    this.loadType!.installedInLocationWhichRequiresAfdd = !installedInLocationWhichDoesNotRequireAfdd;
 
     //console.log("Called the \"setLoadTypeInstalledInLocationWhichRequiresAfdd\" action");
     this.store.dispatch(setLoadTypeInstalledInLocationWhichRequiresAfdd({ installedInLocationWhichRequiresAfdd: this.loadType!.installedInLocationWhichRequiresAfdd }));
   }
 
-  getStringInstalledInLocationWhichRequiresAfdd(): string {
+  getStringInstalledInLocationWhichDoesNotRequireAfdd(): string {
     // en string
     return "Not in" +
       "\n- Higher Risk Residential Buildings (HRRB)" +
