@@ -1,3 +1,4 @@
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction } from '@ngrx/store';
 
@@ -31,7 +32,7 @@ export const broadcastUpdateScale = createAction(
   (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
 );
 
-export const broadcastSetTakeoffTool = createAction(
-  '[Split Primary Drawing Broadcast] Set Takeoff Tool',
-  (payload: { takeoffTool: CanvasCommand; estimateLineItemId: string }) => ({ payload })
+export const broadcastSetActiveTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Set Active Takeoff',
+  (payload: { estimateLineItemId: string; measureType: ItemMeasureType; itemDescription: string }) => ({ payload })
 );

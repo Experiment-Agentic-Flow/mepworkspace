@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { Observable } from 'rxjs';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -23,10 +24,11 @@ export class SplitPrimaryDrawingFacade {
       takeoffTool: CanvasCommand;
     };
   }>;
-  isTakeoffStarted$: Observable<{
+  activeTakeoff$: Observable<{
     payload: {
-      takeoffTool: CanvasCommand;
       estimateLineItemId: string;
+      measureType: ItemMeasureType;
+      itemDescription: string;
     };
   }>;
 
@@ -45,7 +47,7 @@ export class SplitPrimaryDrawingFacade {
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
     );
 
-    this.isTakeoffStarted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetTakeoffTool));
+    this.activeTakeoff$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetActiveTakeoff));
   }
 
   splitPrimaryDrawing() {
@@ -71,11 +73,7 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }
 
-
-  updateScale(
-    drawingId: string,
-    scaleMultiplier: number
-) {
-    this.store.dispatch(SplitPrimaryDrawingActions.updateScale({drawingId, scaleMultiplier}));
+  updateScale(drawingId: string, scaleMultiplier: number) {
+    this.store.dispatch(SplitPrimaryDrawingActions.updateScale({ drawingId, scaleMultiplier }));
   }
 }
