@@ -95,7 +95,6 @@ import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { termsConfig } from './module-configs/terms.config';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -209,7 +208,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
-import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -223,15 +222,15 @@ const env = browserWindow['__environment'] || {};
     // Since it is abstract class, I'm providing it as service here and returning empty value.
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.env,
+      useFactory: () => environment.env,
     },
     {
       provide: ENVIRONMENT_REGION,
-      useFactory: () => env.environment.region,
+      useFactory: () => environment.region,
     },
     {
-      provide: ENVIRONMENT_TERMS_COMMON_TAG,
-      useFactory: () => env.environment.termsCommonTag,
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => environment.termsCommonTag,
     },
     {
       provide: HTTP_INTERCEPTORS,
@@ -374,7 +373,7 @@ const env = browserWindow['__environment'] || {};
     SharedMepLicenseFeatureModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceDataAccessModule,
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedPlatformGainsightUtilModule,

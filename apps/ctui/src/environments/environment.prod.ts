@@ -25,6 +25,7 @@ export const environment: IEnvironment = {
   productId: 'ab0cbbb3-7c4f-49ef-9734-68391444bc1f',
   production: true,
   redirectUrl: 'https://workbench-na.trimble.com/login',
+  region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   regionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
@@ -32,7 +33,6 @@ export const environment: IEnvironment = {
   ],
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workbench_prod&response_type=code&redirect_uri=',
   type: 'prod',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',

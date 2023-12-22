@@ -107,7 +107,6 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { profilesConfig } from './module-configs/profiles.config';
-import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
@@ -152,6 +151,10 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
     },
     {
       provide: TERMS_CONFIG_COMMON_TAG,
@@ -278,7 +281,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),

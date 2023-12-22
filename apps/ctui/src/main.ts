@@ -64,7 +64,6 @@ import { mepAuthenticateDataAccessConfig } from './app/module-configs/mep-authen
 import { mepLicenseConfig } from './app/module-configs/mep-license.config';
 import { applicationSettingsConfig } from './app/module-configs/application-settings.config';
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
-import { termsConfig } from './app/module-configs/terms.config';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
 import { assembliesConfig } from './app/module-configs/assemblies.config';
@@ -83,9 +82,7 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
 import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
@@ -133,7 +130,7 @@ bootstrapApplication(AppComponent, {
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-      SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+      SharedTermsOfServiceDataAccessModule,
       SharedApplicationLoginOrchestrationDataAccessModule,
       TranslocoModule,
       TranslocoLocaleModule.forRoot(),
@@ -155,6 +152,10 @@ bootstrapApplication(AppComponent, {
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => environment.region,
     },
     {
       provide: TERMS_CONFIG_COMMON_TAG,

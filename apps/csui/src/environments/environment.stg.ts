@@ -28,9 +28,9 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://stg-csui.trimbleplatform.ninja/login',
   regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  region: 'NA',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-preprod&response_type=code&redirect_uri=',
   type: 'stg',

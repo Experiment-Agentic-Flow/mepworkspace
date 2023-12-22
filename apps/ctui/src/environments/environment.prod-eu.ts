@@ -25,13 +25,13 @@ export const environment: IEnvironment = {
   productId: '7e2d0811-adc9-4b59-b126-bf49967f05c4',
   production: true,
   redirectUrl: 'https://workbench-eu.trimble.com/login',
+  region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   regionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpassUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workbench_prod_eu&response_type=code&redirect_uri=',
   type: 'prod',
