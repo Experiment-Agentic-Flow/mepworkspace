@@ -9,6 +9,16 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { UnitConversionService } from '../../services/unit-conversion.service';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DimensionsGridConfig } from './configuration/dimensions-grid-config';
+
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
 
 @Directive({
   selector: '[mepSpinner]',
@@ -19,14 +29,29 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
-jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options
-}));
-
 describe('DimensionsComponent', () => {
   let component: DimensionsComponent;
   let fixture: ComponentFixture<DimensionsComponent>;
   let hvacFacade: HvacStandardsFacade;
+  let gridConfigStub: DimensionsGridConfig;
+
+  const mockGridOptions: MEPGridOptions = {
+    columns: null,
+    editing: {
+      mode: 'cell'
+    },
+    wordWrapEnabled: true,
+    height: '100%',
+    width: '100%',
+    scrolling: {
+      showScrollbar: 'onHover'
+    },
+    dataSource: null,
+    showBorders: false,
+    hoverStateEnabled: false,
+    showColumnLines: true,
+    showRowLines: true
+  };
   const unitConversionServiceStub = <any>{
     isMetric: true,
     convertToDisplay() { return 0.0 },
@@ -35,6 +60,10 @@ describe('DimensionsComponent', () => {
     getDisplayMaxLongSideDimension() { return 9982 },
   };
 
+  gridConfigStub = MockService(DimensionsGridConfig, {
+    getGridOptions: () => {
+      return mockGridOptions;
+    }});
   const translocoServiceStub = MockService(TranslocoService, <any>{
     selectTranslate(key) {
       return of(key);
@@ -52,7 +81,7 @@ describe('DimensionsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
-
+   
     TestBed.configureTestingModule({
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
@@ -64,6 +93,10 @@ describe('DimensionsComponent', () => {
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
+        },
+        {
+          provide: DimensionsGridConfig,
+          useValue: gridConfigStub
         }
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule, DimensionsComponent, MepSpinnerDirectiveStub],
@@ -80,6 +113,10 @@ describe('DimensionsComponent', () => {
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.dimensions$ = new Observable<Dimension[]>();
 
+    // temporary
+    jest.spyOn(component as any, "setupGridOptions").mockImplementation();
+    component.gridOptions = mockGridOptions;
+    
     fixture.detectChanges();
   });
 

@@ -12,6 +12,15 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
+
+
 @Directive({
   selector: '[mepSpinner]',
   standalone: true
@@ -21,16 +30,12 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
-jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
-}));
-
 describe('MaterialsComponent', () => {
   let component: MaterialsComponent;
   let fixture: ComponentFixture<MaterialsComponent>;
   let hvacFacade: HvacStandardsFacade;
-
   beforeEach(waitForAsync(() => {
+
     hvacFacade = MockService(HvacStandardsFacade);
  
     hvacFacade.selectedShopId$ = new Observable<string>();

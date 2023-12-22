@@ -1,8 +1,8 @@
 import { Properties } from 'devextreme/ui/toolbar';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import {cloneDeep} from 'lodash/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 
-export interface MEPToolbarOptions extends Omit<Properties , 'items'> {
+export interface MEPToolbarOptions extends Omit<Properties, 'items'> {
   toolbarItemClicked?: (e: string) => any;
   items: MEPToolbarItem[];
   showColumnPicker: boolean;

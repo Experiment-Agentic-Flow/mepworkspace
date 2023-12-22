@@ -6,9 +6,13 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-jest.mock('lodash/cloneDeep', () => ({
-  cloneDeep: (options: any) => options 
-}));
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
 
 describe('PressureClassesComponent', () => {
   let component: PressureClassesComponent;

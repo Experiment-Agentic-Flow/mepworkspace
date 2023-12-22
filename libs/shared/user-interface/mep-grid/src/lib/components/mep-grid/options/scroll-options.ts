@@ -1,5 +1,5 @@
 import { dxDataGridScrolling } from 'devextreme/ui/data_grid';
-import {cloneDeep} from 'lodash/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const defaultScrollOptions: dxDataGridScrolling = {
   columnRenderingMode: 'standard',
