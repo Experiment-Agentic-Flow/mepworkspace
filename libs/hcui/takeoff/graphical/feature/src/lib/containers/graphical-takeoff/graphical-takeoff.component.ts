@@ -24,7 +24,6 @@ import {
   LegacyAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
-  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
@@ -39,6 +38,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
@@ -121,7 +121,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private takeoffPanelFacade: TakeoffPanelFacade
+    private takeoffPanelFacade: TakeoffPanelFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -475,32 +476,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
-    if (this.isAutomaticFittings) {
-      const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
-        return annotationGroup.estimateLineItemId === estimateLineItemId;
-      }) as AnnotationGroup<TakeoffAnnotation>;
-
-      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
-      if (annotationGroup != null) {
-        const annotationsList = annotationGroup?.annotations;
-
-        //get all the takeoff ids from an annotation, including fittings and line item ids
-        const takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))];
-
-        this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
-      } else if (estimateLineItemId) {
-        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
-      }
-    } else {
-      if (estimateLineItemId) {
-        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
-      }
-    }
-  }
-
   onRemoveRowFromAuditTrail(estimateLineItem) {
-    this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
+    this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
   }
 
   onSelectItemIdFromAuditTrail(id: string) {

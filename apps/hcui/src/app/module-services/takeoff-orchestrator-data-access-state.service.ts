@@ -17,14 +17,15 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   selectedDrawing$: Observable<Drawing>;
   currentAnnotation$: Observable<AnnotationGroup>;
   selectedNodesExtended$: Observable<WbsNodeExtended[]>;
+  featureAutomaticFittings$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private estimateFacade: EstimatesFacade,
     private drawingFacade: DrawingsFacade,
     private annotationsFacade: AnnotationsFacade,
-    private wbsFacade: WbsFacade   
-    ) {
+    private wbsFacade: WbsFacade
+  ) {
     super();
 
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
@@ -32,5 +33,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.selectedNodesExtended$ = this.wbsFacade.selectedNodesExtended$;
+    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
   }
 }
