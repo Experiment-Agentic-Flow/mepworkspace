@@ -12,7 +12,9 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -125,6 +127,73 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
 
       effects.linkLineItemAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('unlinkAnnotationSuccess$', () => {
+    it('should publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when the user has featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
+        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
+      ];
+      actions$ = hot('a', {
+        a: AnnotationActions.unlinkAnnotationSuccess({ unlinkTakeoffIds }),
+      });
+
+      effects.unlinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds)
+      );
+    });
+
+    it('should not publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when the user does not have featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [];
+      actions$ = hot('a', {
+        a: AnnotationActions.unlinkAnnotationSuccess({ unlinkTakeoffIds }),
+      });
+
+      effects.unlinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('unlinkAnnotationFailed$', () => {
+    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when the user has featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+      const unlinkErrorInformation = { errorMessage: 'error message' };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.unlinkAnnotationFailed({
+          unlinkErrorInformation: unlinkErrorInformation,
+        }),
+      });
+
+      effects.unlinkAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed()
+      );
+    });
+
+    it('should not publish SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed  via broadcastService when the user does not have featureSplitPrimaryDrawing', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
+      const unlinkErrorInformation = { errorMessage: 'error message' };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.unlinkAnnotationFailed({
+          unlinkErrorInformation: unlinkErrorInformation,
+        }),
+      });
+
+      effects.unlinkAnnotationFailed$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
