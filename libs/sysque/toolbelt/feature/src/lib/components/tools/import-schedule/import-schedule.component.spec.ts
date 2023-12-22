@@ -6,16 +6,13 @@ import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
-import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ImportScheduleState } from '../../../+state/import-schedule/import-schedule-reducer';
 import { of } from 'rxjs';
 import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
   let fixture: ComponentFixture<ImportScheduleComponent>;
-  let store: Store<ImportScheduleState>;
   const mockImportScheduleFacade = {
     importSchedule: jest.fn(),
     windowResize: jest.fn(),
@@ -32,7 +29,6 @@ describe('ImportScheduleComponent', () => {
   });
 
   beforeEach(() => {
-    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ImportScheduleComponent);
     component = fixture.componentInstance;
     component.data = new ImportScheduleInfo();
