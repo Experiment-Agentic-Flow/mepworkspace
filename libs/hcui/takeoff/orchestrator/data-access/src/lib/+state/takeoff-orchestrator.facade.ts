@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
-import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Store } from '@ngrx/store';
+import { createSignalRHub, findHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
 
 export const ngrxSignalr = {
@@ -70,5 +70,11 @@ export class TakeoffOrchestratorFacade {
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem }));
+  }
+
+  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
+    this.store.dispatch(
+      TakeoffOrchestratorActions.deleteLineItem({ lineItem: { estimateLineItemId, estimateLineItemDescription } })
+    );
   }
 }
