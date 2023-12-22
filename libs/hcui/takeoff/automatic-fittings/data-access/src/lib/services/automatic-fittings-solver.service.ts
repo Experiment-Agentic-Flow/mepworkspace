@@ -11,73 +11,10 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Vector } from '@hcworkspace/takeoff/graphical/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
-
-export type AutomaticFittingsAnnotationDetails = ReturnType<AutomaticFittingsSolverService['getAnnotationDetails']>;
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
   constructor(private translocoService: TranslocoService) {}
-
-  getAnnotationDetails(
-    connectorPoint: LengthTakeoffCircleAnnotation,
-    annotationGroup: AnnotationGroup<LengthTakeoffAnnotation>
-  ) {
-    const annotationLines: LengthTakeoffLineAnnotation[] = [];
-    let jsonNode = null;
-    let bendAngle: number = null;
-    connectorPoint.connectionIds.forEach((connectionId) => {
-      const annotationLine = annotationGroup.annotations.find(
-        (annotation): annotation is LengthTakeoffLineAnnotation => {
-          return annotation.id === connectionId.lineId;
-        }
-      );
-      if (annotationLine.counted) {
-        annotationLines.push(annotationLine);
-      }
-
-      if (annotationLines.length === 2) {
-        bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
-
-        if (bendAngle > 0) {
-          if (bendAngle === 45) {
-            jsonNode = jsonNode45;
-          } else {
-            jsonNode = jsonNode90;
-          }
-
-          jsonNode.Elements[0].PropertySet.pipeLength = annotationLines[0].rawLength;
-          jsonNode.Elements[1].PropertySet.pipeLength = annotationLines[1].rawLength;
-        }
-      }
-    });
-    const annotationDetails = { jsonNode: jsonNode, connectorId: connectorPoint.id, bendAngle: bendAngle };
-    return annotationDetails;
-  }
-
-  getLineItemBendSolution(
-    bendAngle: number,
-    annotationGroupId: string,
-    annotationId: string,
-    estimateLineItem: EstimateLineItem
-  ): EstimateLineItem {
-    let lineItem: Partial<EstimateLineItem> = this.getLineItemPartialSolution(bendAngle, annotationGroupId, annotationId);
-    let itemDescription = lineItem.itemDescription.concat(` | ${estimateLineItem.itemDescription}`);
-    if (estimateLineItem.sizeString) {
-      itemDescription = itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
-    }
-    
-    lineItem.itemDescription = itemDescription;
-    lineItem.drawingId = estimateLineItem.drawingId;
-    lineItem.estimateId = estimateLineItem.estimateId;
-    lineItem.wbsMetadata = estimateLineItem.wbsMetadata;
-    lineItem.workBreakdown1 = estimateLineItem.workBreakdown1;
-    lineItem.workBreakdown2 = estimateLineItem.workBreakdown2;
-    lineItem.workBreakdown3 = estimateLineItem.workBreakdown3;
-    lineItem.workBreakdown4 = estimateLineItem.workBreakdown4;
-    
-    return lineItem as EstimateLineItem;
-  }
 
   getLineItemPartialSolution(
     bendAngle: number,
@@ -115,24 +52,6 @@ export class AutomaticFittingsSolverService {
       sizes: [],
       unitPrice: 0
     };
-  }
-
-  getConnectorPoints(annotationGroup: AnnotationGroup<LengthTakeoffAnnotation>): LengthTakeoffCircleAnnotation[] {
-    if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
-      return [];
-    }
-
-    // find the circles (connectorPoints) which indicate the bends locations
-    let connectorPoints = annotationGroup.annotations.filter(
-      (a): a is LengthTakeoffCircleAnnotation => a.type === AnnotationType.circle
-    );
-    if (connectorPoints[connectorPoints.length - 1].counted) {
-      connectorPoints = connectorPoints.slice(0, connectorPoints.length - 1);
-    }
-    if (connectorPoints[0].counted) {
-      connectorPoints = connectorPoints.slice(1);
-    }
-    return connectorPoints.filter((c) => c.counted);
   }
 
   getBendAngle(line1: LengthTakeoffLineAnnotation, line2: LengthTakeoffLineAnnotation): number {
