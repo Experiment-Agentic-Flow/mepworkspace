@@ -4,6 +4,8 @@ import { Observable, combineLatest, filter, map, takeUntil } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -17,7 +19,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
-  constructor(private stateService: StateService) {
+  constructor(private stateService: StateService, private toolsProvider: ToolsProvider,) {
      this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
@@ -89,4 +91,23 @@ export class SplitWindowTakeoffComponent implements OnInit {
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
     this.activeBottomPanel = panel;
   }
+
+  onLinkChange(linkSnackBarDetails: {
+    isOpen: boolean;
+    lineItem: EstimateLineItem;
+    isAnnotationDetailsPanelVisible: boolean;
+  }) {
+    // const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
+    // const takeoffTool =
+    //   lineItemType === AnnotationGroupType.lengthTakeoff
+    //     ? this.toolsProvider.lengthTakeoffAnnotation
+    //     : this.toolsProvider.manualCountTakeoffAnnotation;
+
+    //     this.graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow(
+    //       linkSnackBarDetails.lineItem.id,
+    //       linkSnackBarDetails.lineItem.itemDescription,
+    //           takeoffTool
+    //         );        
+  }
+
 }

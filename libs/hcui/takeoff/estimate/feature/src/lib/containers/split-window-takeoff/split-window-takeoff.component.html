@@ -1,4 +1,4 @@
-<div id="splitWindowTakeoffComponent" class="estimate-takeoff hasBreadcrumbs">
+<div id="splitWindowTakeoffComponent" class="split-window-takeoff hasBreadcrumbs">
   <div id="split-window-takeoff-toolbar" class="col-12">
     <mep-takeoff-toolbar
       [allowCombinePrimaryDrawing]="true"
@@ -16,6 +16,11 @@
     </mep-takeoff-toolbar>
   </div>
   <div class="col-12 takeoff-container">
-    <mep-takeoff-bottom-panel [isPanelOpen]="true" [activePanel]="activeBottomPanel"> </mep-takeoff-bottom-panel>
+    <mep-takeoff-bottom-panel
+      [isPanelOpen]="true"
+      [activePanel]="activeBottomPanel"
+      (linkAnnotationChanged)="onLinkChange($event)"
+    >
+    </mep-takeoff-bottom-panel>
   </div>
 </div>

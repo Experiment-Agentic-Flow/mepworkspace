@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-  :host .estimate-takeoff {
+  :host .split-window-takeoff {
     background-color: $col_white;
     height: 100%;
   
@@ -18,7 +18,7 @@
     }
   }
   
-  :host ::ng-deep .estimate-takeoff {
+  :host ::ng-deep .split-window-takeoff {
     .takeoff-toolbar-container {
       .toolbar-button {
         margin-bottom: 0 !important;
