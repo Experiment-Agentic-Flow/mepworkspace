@@ -144,7 +144,7 @@ import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspac
 import { distributorFilesConfig } from './module-configs/distributor-files.config';
 import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access/src/lib/config/distributor-files.config';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [AppComponent],
@@ -154,7 +154,7 @@ import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms
       useFactory: () => env.environment.type,
     },
     {
-      provide: ENVIRONMENT_TERMS_COMMON_TAG,
+      provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => env.environment.termsCommonTag,
     },
     {

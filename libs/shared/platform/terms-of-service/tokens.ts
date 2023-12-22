@@ -16,4 +16,4 @@ export const TERMS_OF_SERVICE_HOST_URI_OVERRIDE = new InjectionToken<string>('TE
   factory: () => '',
 });
 
-export const ENVIRONMENT_TERMS_COMMON_TAG = new InjectionToken<string>('ENVIRONMENT_TERMS_COMMON_TAG');
+export const TERMS_CONFIG_COMMON_TAG = new InjectionToken<string>('TERMS_CONFIG_COMMON_TAG');

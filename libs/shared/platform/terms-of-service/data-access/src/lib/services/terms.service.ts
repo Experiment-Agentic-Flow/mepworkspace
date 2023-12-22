@@ -4,11 +4,11 @@ import { HttpClient } from '@angular/common/http';
 import { Terms } from '../models/terms.model';
 import { Observable } from 'rxjs';
 import { AcceptedTerms } from '../models/accepted-terms.model';
-import { ENVIRONMENT_TERMS_COMMON_TAG, TERMS_OF_SERVICE_BASE_URI } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { TERMS_CONFIG_COMMON_TAG, TERMS_OF_SERVICE_BASE_URI } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @Injectable({ providedIn: 'root' })
 export class TermsService {
-  constructor(@Inject(TERMS_OF_SERVICE_BASE_URI) private termsOfServiceURI, @Inject(ENVIRONMENT_TERMS_COMMON_TAG) private termsCommonTag,  private httpClient: HttpClient) {}
+  constructor(@Inject(TERMS_OF_SERVICE_BASE_URI) private termsOfServiceURI, @Inject(TERMS_CONFIG_COMMON_TAG) private termsCommonTag,  private httpClient: HttpClient) {}
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
