@@ -80,4 +80,10 @@ describe('ProjectDetailsComponent', () => {
     const expected = description.substring(0, 115) + '...';
     expect(component.getProjectDescription()).toBe(expected);
   });
+
+  it('should get project description without ellipsis', () => {
+    const description = 'Project description. '.repeat(5);
+    component.projectDetails = { description } as ProcurementProject;
+    expect(component.getProjectDescription()).toBe(description);
+  });
 });
