@@ -67,6 +67,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -75,6 +76,7 @@ describe('GraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
+  let autocountFacade: AutocountFacade;
   let canvasManager: CanvasManager;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -179,6 +181,11 @@ describe('GraphicalTakeoffComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
 
+    autocountFacade = MockService(AutocountFacade, {
+      inReviewOnDrawing$: EMPTY,
+    });
+    spyOnAllFunctions(autocountFacade);
+
     toolsProvider = MockService(ToolsProvider, {
       get manualCountTakeoffAnnotation(): CanvasCommand {
         return {
@@ -263,6 +270,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
@@ -280,14 +288,23 @@ describe('GraphicalTakeoffComponent', () => {
           ],
         },
       })
-
       .compileComponents();
   });
 
-  it('should create component', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
+  beforeEach(() => {
+    // reset so that they are not retained between tests
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+  }
+
+  it('should create component', () => {
+    createComponent();
 
     expect(component).toBeTruthy();
   });
@@ -2321,9 +2338,7 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffId: 'takeoffId',
       } as NextTakeoff);
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -2338,9 +2353,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
       activeCanvasService.nextTakeoff$ = of(null);
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -2350,6 +2363,38 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isCanvasToolbarDisabled).toBe(false);
       expect(component.isAnnotationDetailsPanelOpen).toBe(true);
       expect(results[0]).toBe(false);
+    });
+  });
+
+  describe('closeAndOpenBottomPanelDuringReviewOnDrawing()', () => {
+    it('should close and disable bottom panel when review is in progress', () => {
+      const inReviewOnDrawing$ = new BehaviorSubject(false);
+      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+
+      createComponent();
+      inReviewOnDrawing$.next(true);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(true);
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
+
+    it('should open and enable bottom panel when review is no longer progress', () => {
+      const inReviewOnDrawing$ = new BehaviorSubject(true);
+      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+
+      createComponent();
+      inReviewOnDrawing$.next(false);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(false);
+      expect(component.isBottomPanelOpen).toBe(true);
     });
   });
 

@@ -54,7 +54,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
@@ -153,7 +152,6 @@ import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { termsConfig } from './module-configs/terms.config';
 import { defaultsTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
@@ -195,7 +193,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
@@ -208,7 +206,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: env.environment.envType === 'dev',
+        strictStateImmutability: env.environment.type === 'dev',
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
@@ -239,7 +237,6 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
@@ -279,12 +276,16 @@ import { AppEndpointModule } from './app-endpoint.module';
   ],
   providers: [
     JobsGuard,
-    translocoLoader,
-    { provide: Window, useFactory: () => window },
     {
       provide: ENVIRONMENT_TYPE,
-      useFactory: () => env.environment.envType,
+      useFactory: () => env.environment.type,
     },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    translocoLoader,
+    { provide: Window, useFactory: () => window },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig,

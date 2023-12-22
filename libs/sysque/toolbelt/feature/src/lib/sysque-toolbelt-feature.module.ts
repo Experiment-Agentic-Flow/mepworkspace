@@ -16,7 +16,8 @@ import {
   DxTreeViewModule,
   DxTreeListModule,
   DxTooltipModule,
-  DxContextMenuModule
+  DxContextMenuModule,
+  DxTextBoxModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -55,7 +56,10 @@ import { ResultContainerComponent } from './components/result-container/result-c
 import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
 import { MatTabsModule } from '@angular/material/tabs';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { ElectricalParameterContainerComponent } from './components/electrical-parameter-container/electrical-parameter-container.component';
+import { CircuitParameterContainerComponent } from './components/circuit-parameter-container/circuit-parameter-container.component';
+import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
+import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
+import {RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
 
 @NgModule({
   imports: [
@@ -82,7 +86,8 @@ import { ElectricalParameterContainerComponent } from './components/electrical-p
     DxSwitchModule,
     DxContextMenuModule,
     DxSwitchModule,
-    DxTooltipModule
+    DxTooltipModule,
+    DxTextBoxModule,
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -117,7 +122,10 @@ import { ElectricalParameterContainerComponent } from './components/electrical-p
     NoAccessComponent,
     ElectricalSettingsComponent,
     ResultContainerComponent,
-    ElectricalParameterContainerComponent
+    CircuitParameterContainerComponent,
+    SysqueSelectColorComponent,
+    CircuitFilterComponent,
+    RangeNumberBoxComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -149,7 +157,10 @@ import { ElectricalParameterContainerComponent } from './components/electrical-p
     ResultContainerComponent,
     ElectricalSettingsComponent,
     ContextMenuComponent,
-    ElectricalParameterContainerComponent
+    CircuitParameterContainerComponent,
+    SysqueSelectColorComponent,
+    CircuitFilterComponent,
+    RangeNumberBoxComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
