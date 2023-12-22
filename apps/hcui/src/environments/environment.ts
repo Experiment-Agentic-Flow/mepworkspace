@@ -319,4 +319,11 @@ export const environment: IEnvironment = {
   get requestSupplierToName() {
     return 'Supplier To Name';
   },
+  get pricingUpdateHubConfig() {
+    /*return {
+      hubName: 'PricingUpdateSignalRHub',
+      url: 'https://dev-services.trimbleplatform.ninja/pricingupdatesignalrhub',
+    };*/
+    return { hubName: 'PricingUpdateSignalRHub', url: 'https://localhost:50649/pricingupdatesignalrhub' };
+  },
 };
