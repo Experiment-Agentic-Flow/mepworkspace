@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { CANVAS_CALLBACK_NAME, DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
+import { take } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextProcessor } from './context.processor';
@@ -16,7 +17,7 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(private contextProcessor: ContextProcessor, private activeCanvasService: ActiveCanvasService) {}
+  constructor(private contextProcessor: ContextProcessor, private autocountFacade: AutocountFacade) {}
 
   onContextMenu(e: MouseEvent) {
     const pointer = new fabric.Point(e.offsetX, e.offsetY);
@@ -32,19 +33,21 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTON.left) {
-      //TODO: create annotation-review.processor
-      if (!target || target.counted) {
-        return;
+    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
+      if (inReviewOnDrawing && e.button === MOUSE_EVENT_BUTTON.left) {
+        //TODO: create annotation-review.processor
+        if (!target || target.counted) {
+          return;
+        }
+
+        target.set({
+          baseFill: target.selected === true ? REVIEW_COLOR.red : REVIEW_COLOR.green,
+        });
+        target.selected = !target.selected;
+
+        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback, { target });
       }
-
-      target.set({
-        baseFill: target.selected === true ? REVIEW_COLOR.red : REVIEW_COLOR.green,
-      });
-      target.selected = !target.selected;
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback, { target });
-    }
+    });
   }
 
   onMouseUp(e: MouseEvent) {

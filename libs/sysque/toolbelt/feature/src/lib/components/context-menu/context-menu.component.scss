@@ -1,3 +1,4 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 :host {
   .context-menu {
     border-radius: 8px; 
@@ -29,7 +30,7 @@
     list-style: none;
     margin-left: 0;
     color: rgba(0, 0, 0, 0.90) !important;
-    font-family: "Segoe UI Variable", system-ui, sans-serif !important;
+    font-family: $primary-font !important;
     font-weight: 400;
     line-height: 20px;
     font-size: 14px;
