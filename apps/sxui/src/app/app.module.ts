@@ -1,3 +1,4 @@
+import { AppEndpointModule } from './app-endpoint.module';
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -142,10 +143,20 @@ import { discoveryDataAccessConfig } from './module-configs/discovery-data-acces
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { distributorFilesConfig } from './module-configs/distributor-files.config';
 import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access/src/lib/config/distributor-files.config';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [AppComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_TERMS_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -245,6 +256,7 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,

@@ -1,3 +1,4 @@
+import { AppEndpointModule } from './app/app-endpoint.module';
 import { enableProdMode, importProvidersFrom } from '@angular/core';
 
 import { environment } from './environments/environment';
@@ -105,6 +106,8 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 if (environment.production) {
   enableProdMode();
@@ -115,6 +118,7 @@ bootstrapApplication(AppComponent, {
     RedirectGuard,
     DatePipe,
     importProvidersFrom(
+      AppEndpointModule,
       BrowserModule,
       BrowserAnimationsModule,
       CommonModule,
@@ -161,6 +165,14 @@ bootstrapApplication(AppComponent, {
       SharedPlatformProjectsModelModule,
       SharedPlatformProjectsFeatureModule
     ),
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => environment.type,
+    },
+    {
+      provide: ENVIRONMENT_TERMS_COMMON_TAG,
+      useFactory: () => environment.termsCommonTag,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,

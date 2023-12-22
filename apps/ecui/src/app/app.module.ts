@@ -209,6 +209,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
+import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -227,6 +228,10 @@ const env = browserWindow['__environment'] || {};
     {
       provide: ENVIRONMENT_REGION,
       useFactory: () => env.environment.region,
+    },
+    {
+      provide: ENVIRONMENT_TERMS_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
     },
     {
       provide: HTTP_INTERCEPTORS,

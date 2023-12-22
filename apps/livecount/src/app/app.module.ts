@@ -195,6 +195,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
+import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -283,6 +284,10 @@ import { AppEndpointModule } from './app-endpoint.module';
     {
       provide: ENVIRONMENT_REGION,
       useFactory: () => env.environment.region,
+    },
+    {
+      provide: ENVIRONMENT_TERMS_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
     },
     translocoLoader,
     { provide: Window, useFactory: () => window },

@@ -1,3 +1,4 @@
+import { AppEndpointModule } from './app/app-endpoint.module';
 import { enableProdMode, importProvidersFrom } from '@angular/core';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -87,6 +88,8 @@ import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 if (environment.production) {
   enableProdMode();
@@ -97,6 +100,7 @@ bootstrapApplication(AppComponent, {
     AssembliesGuard,
     DatePipe,
     importProvidersFrom(
+      AppEndpointModule,
       BrowserModule,
       CommonModule,
       RouterModule.forRoot(routes, {}),
@@ -148,6 +152,14 @@ bootstrapApplication(AppComponent, {
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedEstimatingUtilitiesRegionsIndustriesModule
     ),
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => environment.type,
+    },
+    {
+      provide: ENVIRONMENT_TERMS_COMMON_TAG,
+      useFactory: () => environment.termsCommonTag,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
