@@ -1,13 +1,13 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
-import { ImportScheduleReceiveController } from '../../../receive-controllers/import-schedule-receive-controller';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { Store } from '@ngrx/store';
-import { BrowseClick, ChangeDialogHeight, ImportScheduleClick } from '../../../+state/import-schedule/import-schedule-actions';
 import { Observable, Subscription } from 'rxjs';
-import { selectFileName } from '../../../+state/import-schedule/import-schedule-selector';
+import { IImportScheduleFacade, IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -37,11 +37,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   selectedFileName$: Observable<string>;
   selectedFileNameSub: Subscription;
 
-  constructor(
-    private readonly receiveMessageService: ReceiveMessageHandler,
-    public store: Store
-  ) {
-    this.receiveMessageService.registerController(new ImportScheduleReceiveController());
+  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade) {
   }
 
   ngOnInit(): void {
@@ -50,14 +46,13 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
-    if(this.selectedFileNameSub){
+    if (this.selectedFileNameSub) {
       this.selectedFileNameSub.unsubscribe();
     }
   }
 
   onBrowseClick() {
-    this.store.dispatch(BrowseClick());
-    this.selectedFileName$ = this.store.select(selectFileName);
+    this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule();
     this.selectedFileNameSub = this.selectedFileName$.subscribe((response) => {
       this.selectedFileName = response;
       const fileExtension = this.selectedFileName.split('.').pop();
@@ -93,14 +88,14 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   }
 
   showAlert(message: string, alertType: string) {
-    this.store.dispatch(ChangeDialogHeight({ height: this.alertHeight }));
+    this.importScheduleFacade.windowResize(this.alertHeight);
     this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
   }
 
   hideAlert() {
-    this.store.dispatch(ChangeDialogHeight({ height: this.nonAlertHeight }));
+    this.importScheduleFacade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
     this.height = this.nonAlertHeight;
   }
@@ -111,13 +106,12 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   }
 
   importSchedule() {
-    localStorage.setItem('importScheduleResult', '');
-    this.store.dispatch(ImportScheduleClick({scheduleName: this.scheduleName}));    
+    this.importScheduleFacade.importSchedule(this.scheduleName);
   }
 
-  public handleStorageEvent(event: StorageEvent): void {    
-    if (event.key === 'importScheduleResult') {      
-      if(event.newValue === ''){
+  public handleStorageEvent(event: StorageEvent): void {
+    if (event.key === 'importScheduleResult') {
+      if (event.newValue === '') {
         return;
       }
       const result = JSON.parse(event.newValue);

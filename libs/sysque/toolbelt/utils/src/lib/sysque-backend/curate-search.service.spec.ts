@@ -8,6 +8,7 @@ import { Discipline, ResultInformation } from '../../../../feature/src/lib/model
 
 import { CurateSearchVm } from '../../../..//feature/src/lib/models/curate-search-vm';
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
+import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
 
 const backendService = <BackendService>{};
 const buildDataApiService = <BuildingDataApiService>{};
@@ -242,6 +243,53 @@ describe('CurateSearchService', () => {
       const result = service.getDataSource(sizes);
   
       expect(result).toEqual(expectedDataSource);
+    });
+
+    it('should return the correct result information from tree view folder items', async () => {
+      const treeViewItems = [{
+        id: '1',
+        text: 'label1',
+        expanded: false,
+        isFolder: true,
+        scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
+        fittingEntryID: 0,
+        manufacturerName: 'manufacturer1',
+        items: [
+          {
+            id: '1_1',
+            text: 'label1_1',
+            expanded: false,
+            isFolder: false,
+            scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
+            fittingEntryID: 0,
+            manufacturerName: 'manufacturer1',
+            items: [],
+          },
+        ],
+      }] as FittingTreeView[];
+    
+      const result = await service.getResultInformationFromTreeViewFolderItems(treeViewItems);
+    
+      const expectedInformation = [{
+        Discipline: 0,
+        FittingId: 0,
+        FittingIdNumber: '123',
+        ManufacturerResult: 'manufacturer1',
+        NameResult: 'label1',
+        Path: "data:image/png;base64,image1",
+        sizes: [{
+          text: 'Add to System',
+        },
+        {
+          text: 'Sizes',
+          items: []
+        }],
+      }];
+      expect(result).toEqual(expectedInformation);
     });
   
 });

@@ -12,11 +12,13 @@ import {
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  FabricObject,
+  FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, Subscription } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
@@ -53,7 +55,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       return;
     }
 
-    const selectedObject = contextInfo.selectedObject;
+    const selectedObject: FabricObject = contextInfo.selectedObject;
     if (!selectedObject) {
       return;
     }
@@ -75,20 +77,20 @@ export class AnnotationSplitProcessor implements OnDestroy {
         // Add new potential split point to line
         const { group: newGroup, addedPoint: newPoint } = this.annotationAddPointProcessor.addPointToLine(
           selectedLengthTakeoffGroup,
-          selectedObject,
+          selectedObject as FabricLengthTakeoffLineAnnotation,
           contextInfo.canvasClickPoint
         );
 
         // Re-select the annotation group. This is required for the temporary point to display.
         this.utilities.clearSelection();
-        this.utilities.selectObjectsByGroup(selectedObject.groupId);
+        this.utilities.selectObjectsByGroup('groupId' in selectedObject && selectedObject.groupId);
         this.temporaryPoint = newPoint;
         this.activateSplitMode(newPoint, newGroup);
       } else if (selectedAnnotationGroup.length >= 5 && selectedObject.type === AnnotationType.circle) {
-        this.activateSplitMode(selectedObject, selectedAnnotationGroup);
+        this.activateSplitMode(selectedObject, selectedLengthTakeoffGroup);
       }
     } else {
-      if (selectedObject.groupType === 'connectedLine') {
+      if ('groupType' in selectedObject && selectedObject.groupType === AnnotationGroupType.lengthTakeoff) {
         const selectedLengthTakeoffGroup = selectedAnnotationGroup as FabricLengthTakeoffAnnotation[];
         if (selectedObject.type === 'line') {
           const clickLocation = contextInfo.canvasClickPoint;
@@ -108,9 +110,12 @@ export class AnnotationSplitProcessor implements OnDestroy {
     }
   }
 
-  activateSplitMode(selectedObject, selectedAnnotationGroup): void {
+  activateSplitMode(selectedObject: FabricObject, selectedAnnotationGroup: FabricTakeoffAnnotation[]): void {
     this.subscription = this.pendingSelectionManager.annotationsSelected$
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((selections) => Boolean(selections.firstItemSelected && selections.secondItemSelected))
+      )
       .subscribe((selections) => {
         if (selections.firstItemSelected.id === selections.secondItemSelected.id) {
           this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
@@ -125,7 +130,36 @@ export class AnnotationSplitProcessor implements OnDestroy {
           this.splitLinkedLengthConnectedLineAtACirclePoint(selections, selectedAnnotationGroup);
         }
       });
-    this.pendingSelectionManager.startSelection(selectedObject);
+    this.pendingSelectionManager.startSelection({
+      firstItemSelected: selectedObject,
+      verifySelectionCallback: this.verifySelection.bind(this),
+    });
+  }
+
+  verifySelection(firstItemSelected: FabricObject, secondSelections: FabricObject[]): boolean {
+    if (!secondSelections) {
+      return false;
+    }
+
+    if (secondSelections.length < 1) {
+      return false;
+    }
+
+    const firstSelectionGroupId = 'groupId' in firstItemSelected && firstItemSelected.groupId;
+
+    if (!firstSelectionGroupId) {
+      return false;
+    }
+
+    const isDifferentGroup = secondSelections.some(
+      (selection) => 'groupId' in selection && selection.groupId !== firstSelectionGroupId
+    );
+
+    if (isDifferentGroup) {
+      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
+    }
+
+    return !isDifferentGroup;
   }
 
   splitConnectedLineAtACirclePoint(

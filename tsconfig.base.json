@@ -306,6 +306,7 @@
       "@hcworkspace/shared/estimating/annotation-styles/model": [
         "libs/shared/estimating/annotation-styles/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/annotation-styles/tokens": ["libs/shared/estimating/annotation-styles/tokens.ts"],
       "@hcworkspace/shared/estimating/annotations/data-access": [
         "libs/shared/estimating/annotations/data-access/src/index.ts"
       ],
