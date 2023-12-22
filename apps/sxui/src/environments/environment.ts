@@ -46,11 +46,11 @@ export const environment: IEnvironment = {
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
+  region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   type: 'dev',

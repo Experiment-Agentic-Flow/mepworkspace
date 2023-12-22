@@ -36,11 +36,11 @@ export const environment: IEnvironment = {
   productId: '',
   production: true,
   redirectUrl: '',
+  region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl: '',
   type: 'prod',
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',

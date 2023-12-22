@@ -17,7 +17,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoModule } from '@ngneat/transloco';
 import { userSettingsConfig } from './app/module-configs/user-settings.config';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { termsConfig } from './app/module-configs/terms.config';
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { applicationSettingsConfig } from './app/module-configs/application-settings.config';
 import { mepLicenseConfig } from './app/module-configs/mep-license.config';
@@ -148,7 +147,7 @@ bootstrapApplication(AppComponent, {
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
       SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-      SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+      SharedTermsOfServiceDataAccessModule,
       SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
       TranslocoModule,
       TranslocoLocaleModule.forRoot(),
@@ -168,6 +167,10 @@ bootstrapApplication(AppComponent, {
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => 'NA',
     },
     {
       provide: TERMS_CONFIG_COMMON_TAG,
