@@ -44,11 +44,9 @@ export interface IFeatureToggle {
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
-  LC_TrimbleConnectProjects: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LC_OrganizeDrawings: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_Alternates: boolean;
@@ -122,12 +120,10 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
   SX_MyBomsGrid: boolean;
-  LC_TrimbleConnectProjects: boolean;
   LC_TrimbleConnectProjects_OptOut: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LC_OrganizeDrawings: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_OpenFromProjectSight: boolean;
@@ -204,12 +200,10 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
   SX_MyBomsGrid: false,
-  LC_TrimbleConnectProjects: false,
   LC_TrimbleConnectProjects_OptOut: false,
   TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
-  TruEst_LC_OrganizeDrawings: false,
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
   TruEst_OpenFromProjectSight: false,
