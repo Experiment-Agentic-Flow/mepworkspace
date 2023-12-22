@@ -9,9 +9,9 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  production: false,
+  region: 'NA',
   type: 'dev',
-  envName: 'dev',
+  production: false,
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
@@ -61,10 +61,6 @@ export const environment: IEnvironment = {
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     //return "http://localhost:12485/annotations";
-  },
-  get annotationsStylesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-    //return "http://localhost:36713/annotationsstyles";
   },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';

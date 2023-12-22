@@ -22,14 +22,16 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
 import { Guid } from 'guid-typescript';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('TakeoffContainerComponent', () => {
+  let autocountFacade: AutocountFacade;
   let canvasManager: CanvasManager;
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
   let stateService: StateService;
@@ -46,6 +48,11 @@ describe('TakeoffContainerComponent', () => {
       estimateId: '1',
       origin: OriginType.manual,
     };
+
+    autocountFacade = MockService(AutocountFacade, {
+      inReviewOnDrawing$: EMPTY,
+    });
+    spyOnAllFunctions(autocountFacade);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -88,6 +95,7 @@ describe('TakeoffContainerComponent', () => {
         MockDirective(SplitAreaDirective),
       ],
       providers: [
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: QuantityTakeoffFacade, useValue: quantityTakeoffFacade },
         { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
@@ -161,6 +169,30 @@ describe('TakeoffContainerComponent', () => {
     expect(component.isSplitDisabled).toBeFalse();
     expect(component.isBottomPanelOpen).toBeTrue();
     expect(component.splitComponent.unit).toEqual('percent');
+  });
+
+  describe('closeAndOpenBottomPanelDuringReviewOnDrawing()', () => {
+    it('should collapse bottom panel when review is in progress', () => {
+      const inReviewOnDrawing$ = new BehaviorSubject(false);
+      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+
+      createComponent();
+      fixture.detectChanges();
+      inReviewOnDrawing$.next(true);
+
+      component.isBottomPanelOpen = false;
+    });
+
+    it('should expand bottom panel when review is no longer progress', () => {
+      const inReviewOnDrawing$ = new BehaviorSubject(true);
+      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+
+      createComponent();
+      fixture.detectChanges();
+      inReviewOnDrawing$.next(false);
+
+      component.isBottomPanelOpen = true;
+    });
   });
 
   describe('onCanvasCallback', () => {
