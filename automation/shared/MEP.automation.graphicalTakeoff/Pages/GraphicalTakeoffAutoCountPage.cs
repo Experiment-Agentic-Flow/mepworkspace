@@ -38,10 +38,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
-
-    //private By _byPrimarySearchResultRowHovered = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-accordion-item-title\"]");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
-
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
@@ -75,7 +72,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(_byNewSearchAutoCountButton);
 
-    public void ClickOnReturnedPrimarySearchResult(int index) => ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index: index);
+    public void ClickOnReturnedPrimarySearchResult(int index)
+    {
+      try
+      {
+        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index: index);
+      }
+    }
 
     public void ClickRepeatSearchButton() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount, index: 1);
 
@@ -89,12 +96,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickSecondarySearchIcon() => ActionsHelper.Click(_bySecondarySearchIcon);
 
-    //public void ClickToExpandPrimarySearchResultPanel() => ActionsHelper.Click(_byPrimarySearchResultPanel);
-
     public void ClickToExpandPrimarySearchResultPanel()
     {
       ActionsHelper.MoveToElement(_byDeleteAutoCountButton);
-      _actions.MoveByOffset(50, 0).Click().Build().Perform();
+      _actions.MoveByOffset(25, 0).Click().Build().Perform();
     }
 
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
