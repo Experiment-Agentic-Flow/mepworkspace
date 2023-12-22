@@ -19,6 +19,7 @@ export interface SummaryState {
   filterMissingLaborItems: boolean;
   replacedItemDetails: ReplacedItemDetail[];
   selectedReplacedItemDetail: ReplacedItemDetail;
+  pricingUpdateStatus: { progress: number; progressText: string };
 }
 
 export interface SummaryPartialState {
@@ -38,6 +39,7 @@ export const initialState: SummaryState = {
   filterMissingLaborItems: false,
   replacedItemDetails: [],
   selectedReplacedItemDetail: null,
+  pricingUpdateStatus: undefined,
 };
 
 export function summaryReducer(
@@ -45,6 +47,49 @@ export function summaryReducer(
   action: SummaryAction | RouterNavigatedAction
 ): SummaryState {
   switch (action.type) {
+
+    case SummaryActionTypes.StartUpdatePricing: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 0, progressText: '' },
+      };
+    }
+
+    case SummaryActionTypes.EstimateLineItemsRetrieved: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 20, progressText: 'EstimateLineItemsRetrieved' },
+      };
+    }
+
+    case SummaryActionTypes.NewPricesRetrieved: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 40, progressText: 'NewPricesRetrieved' },
+      };
+    }
+
+    case SummaryActionTypes.ComputedNewPricesForEstimateLineItems: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 60, progressText: 'ComputedNewPricesForEstimateLineItems' },
+      };
+    }
+
+    case SummaryActionTypes.ComputedNewPricesAssemblyLineItems: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 80, progressText: 'ComputedNewPricesAssemblyLineItems' },
+      };
+    }
+
+    case SummaryActionTypes.PricingUpdateCompleted: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 100, progressText: 'PricingUpdateCompleted' },
+      };
+    }
+
     case SummaryActionTypes.SummaryGridLoadSuccess: {
       state = {
         ...state,

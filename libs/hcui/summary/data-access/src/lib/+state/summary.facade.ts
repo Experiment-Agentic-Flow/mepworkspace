@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
@@ -12,8 +12,17 @@ import {
   ClearNotificationsFilter,
   CheckingPriceUpdateForEstimateLineItems,
   PriceUpdateEstimateLineItemsLoaded,
+  StartUpdatePricing,
 } from './summary.actions';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
+import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
+import { SummaryDataAccessConfig } from '../config/summary.config';
+
+export const ngrxSignalr = {
+  createSignalRHub,
+  stopSignalRHub,
+  findHub,
+};
 
 @Injectable({
   providedIn: 'root',
@@ -24,8 +33,12 @@ export class SummaryFacade {
 
   priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
   priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
-  isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsInProgress);
-  isPriceUpdateForEstimateLineItemsCompleted$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted);
+  isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(
+    summaryQuery.getPriceUpdateEstimateLineItemsInProgress
+  );
+  isPriceUpdateForEstimateLineItemsCompleted$ = this.store.select(
+    summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted
+  );
 
   arePricingUpdateItemsFiltered$ = this.store.select(summaryQuery.getArePricingUpdateItemsFiltered);
   areMissingPriceItemsFiltered$ = this.store.select(summaryQuery.getAreMissingPriceItemsFiltered);
@@ -33,12 +46,38 @@ export class SummaryFacade {
 
   summaryGridLoaded$ = this.store.select(summaryQuery.getSummaryGridLoaded);
 
-  constructor(private store: Store<SummaryPartialState>) { }
+  pricingUpdateStatus$ = this.store.select(summaryQuery.getPricingUpdateStatus);
+
+  constructor(
+    @Inject(SummaryDataAccessConfig) private summaryDataAccessConfig: SummaryDataAccessConfig,
+    private store: Store<SummaryPartialState>
+  ) {}
+
+  createPricingUpdateHubConnection(userId: string) {
+    const hub = {
+      url: `${this.summaryDataAccessConfig.pricingUpdateHubConfig.url}?groupId=${userId}`,
+      hubName: this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName,
+      automaticReconnect: true,
+    };
+    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
+  }
+
+  disconnectPricingUpdateHub(userId: string) {
+    const hub = {
+      url: `${this.summaryDataAccessConfig.pricingUpdateHubConfig.url}?groupId=${userId}`,
+      hubName: this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName,
+    };
+    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
+  }
+
+  startUpdatePricing(userId: string, estimateId: string) {
+    this.store.dispatch(new StartUpdatePricing(userId, estimateId));
+  }
 
   loadSummaryNotifications() {
     this.store.dispatch(new LoadSummaryNotification());
   }
-  
+
   loadContacts() {
     this.store.dispatch(new LoadContacts());
   }
@@ -67,7 +106,7 @@ export class SummaryFacade {
     this.store.dispatch(new FilterSummaryMissingLaborItems(filterActive));
   }
 
-  clearNotificationsFilter(){
+  clearNotificationsFilter() {
     this.store.dispatch(new ClearNotificationsFilter());
   }
 }

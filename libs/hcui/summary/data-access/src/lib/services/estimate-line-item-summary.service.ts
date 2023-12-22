@@ -129,4 +129,14 @@ export class EstimateLineItemSummaryService {
         `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
     );
   }
+
+  startPricingUpdate(userId: string, estimateId: string){
+    return this.httpClient.get<any>(
+      //`${this.estimateLineItemBaseURI}/pricingUpdate/${userId}/${estimateId}`
+      //`https://localhost:50649/EstimateLineItem/pricingUpdate/${userId}/${estimateId}`
+      `https://localhost:50649/v2/pricingUpdate/${userId}/${estimateId}`
+      //`${this.estimateLineItemBaseURI}/v2/estimatelineitem/pricingUpdate/${userId}/${estimateId}`
+
+    );
+  }
 }

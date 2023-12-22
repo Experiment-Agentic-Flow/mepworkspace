@@ -99,6 +99,7 @@ export interface IEnvironment {
   readonly requestSupplierFromName: string;
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
+  readonly pricingUpdateHubConfig: { hubName: string; url: string };
 }
 
 interface IEnvironmentFeatures {
@@ -215,4 +216,5 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierFromName = null;
   requestSupplierToAddress = null;
   requestSupplierToName = null;
+  pricingUpdateHubConfig = null;
 }

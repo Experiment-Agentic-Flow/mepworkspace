@@ -1,8 +1,10 @@
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import {
+  PricingUpdateDisconnected,
+  PricingUpdateCompleted,
   SummaryActionTypes,
   SummaryNotificationLoaded,
   SummaryNotificationError,
@@ -13,25 +15,119 @@ import {
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
+  EstimateLineItemsRetrieved,
+  NewPricesRetrieved,
+  ComputedNewPricesForEstimateLineItems,
+  ComputedNewPricesAssemblyLineItems,
+  PricingUpdateFailed,
 } from './summary.actions';
-import { map, take, mergeMap, switchMap, catchError, withLatestFrom, delay } from 'rxjs/operators';
-import { combineLatest, of } from 'rxjs';
+import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter } from 'rxjs/operators';
+import { combineLatest, merge, of } from 'rxjs';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
 import { summaryQuery } from './summary.selectors';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
+import {
+  HubAction,
+  switchMapHubToAction,
+  signalrDisconnected,
+  signalrHubUnstarted,
+  startSignalRHub,
+} from 'ngrx-signalr-core';
+import { SummaryDataAccessConfig } from '../config/summary.config';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+};
 
 @Injectable()
 export class SummaryEffects {
   constructor(
     private actions$: Actions,
+    private actionsHub$: Actions<HubAction>,
     private estimatesFacade: HcuiEstimatesFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private summaryFacade: SummaryFacade,
-    private store: Store<SummaryPartialState>
+    private store: Store<SummaryPartialState>,
+    @Inject(SummaryDataAccessConfig) private summaryDataAccessConfig: SummaryDataAccessConfig
   ) {}
+
+  listenToPricingUpdateEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onEstimateLineItemsRetrieved$ = hub.on('EstimateLineItemsRetrieved').pipe(
+          map(() => {
+            return new EstimateLineItemsRetrieved();
+          })
+        );
+
+        const onNewPricesRetrieved$ = hub.on('NewPricesRetrieved').pipe(
+          map(() => {
+            return new NewPricesRetrieved();
+          })
+        );
+
+        const onComputedNewPricesForEstimateLineItems$ = hub.on('ComputedNewPricesForEstimateLineItems').pipe(
+          map(() => {
+            return new ComputedNewPricesForEstimateLineItems();
+          })
+        );
+
+        const onComputedNewPricesAssemblyLineItems$ = hub.on('ComputedNewPricesAssemblyLineItems').pipe(
+          map(() => {
+            return new ComputedNewPricesAssemblyLineItems();
+          })
+        );
+
+        const onPricingUpdateCompleted$ = hub.on('PricingUpdateCompleted').pipe(
+          map(() => {
+            return new PricingUpdateCompleted();
+          })
+        );
+
+        const onPricingUpdateFailed$ = hub.on('PricingUpdateFailed').pipe(
+          map(() => {
+            return new PricingUpdateFailed();
+          })
+        );
+
+        return merge(
+          onEstimateLineItemsRetrieved$,
+          onNewPricesRetrieved$,
+          onComputedNewPricesForEstimateLineItems$,
+          onComputedNewPricesAssemblyLineItems$,
+          onPricingUpdateCompleted$,
+          onPricingUpdateFailed$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
+      })
+    )
+  );
+
+  hubDisconnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrDisconnected),
+      filter((action) => action.hubName === this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName),
+      map(() => {
+        return new PricingUpdateDisconnected();
+      })
+    )
+  );
+
+  startUpdatePricing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.StartUpdatePricing),
+      switchMap((action: any)=> {
+        this.lineItemSummaryService.startPricingUpdate(action.userId, action.estimateId);
+        return of({ type: 'EMPTY' });
+      })
+    )
+  );
 
   loadSummaryNotifications$ = createEffect(() =>
     this.actions$.pipe(
