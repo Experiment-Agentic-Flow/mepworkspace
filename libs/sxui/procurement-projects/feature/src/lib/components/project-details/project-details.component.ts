@@ -3,11 +3,13 @@ import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Subject } from 'rxjs';
 import { FormBuilder, FormGroup } from "@angular/forms";
+import { SlicePipe } from "@angular/common";
 
 @Component({
   selector: 'mep-project-details',
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
+  providers: [SlicePipe]
 })
 export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() projectDetails: ProcurementProject;
@@ -19,7 +21,8 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   projectDateForm: FormGroup;
   showMore: boolean = true;
 
-  constructor(private formBuilder: FormBuilder) {
+  constructor(private formBuilder: FormBuilder,
+              private slicePipe: SlicePipe) {
     this.createProjectForm();
   }
 
@@ -57,6 +60,12 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
 
   showMoreClick(): void {
     this.showMore = !this.showMore;
+  }
+
+  getProjectDescription(): string {
+    return this.projectDetails.description.length > 115
+      ? this.slicePipe.transform(this.projectDetails.description, 0, 115) + '...'
+      : this.projectDetails.description;
   }
 
   ngOnDestroy(): void {

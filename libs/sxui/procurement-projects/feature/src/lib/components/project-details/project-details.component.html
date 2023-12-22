@@ -34,11 +34,12 @@
         </div>
         <div class="fx-flex-54">
           <div id="modifiedByTitle" class="label-text">{{ t('projectDetails.modifiedBy') }}</div>
-          <div id="modifiedByValue" class="project-details-value">
-            {{ (projectDetails.createdBy.length > 25) ? (projectDetails.createdBy | slice:0:25) + '...' : (projectDetails.createdBy) }}
+          <div id="modifiedByValue" class="project-details-value text-wrap">
+            {{ projectDetails.createdBy }}
           </div>
           <dx-tooltip
             *ngIf="projectDetails.createdBy.length > 25"
+            id="modifiedByValueTooltip"
             target="#modifiedByValue"
             showEvent="dxhoverstart"
             hideEvent="dxhoverend"
@@ -53,7 +54,7 @@
           <div id="projectDescriptionTitle" class="label-text">{{ t('projectDetails.projectDescription') }}</div>
           <div id="projectDescriptionValue" class="project-details-value">
             <ng-container *ngIf="showMore">
-              {{ (projectDetails.description.length > 95) ? (projectDetails.description | slice:0:95) + '...' : (projectDetails.description) }}
+              {{ getProjectDescription() }}
             </ng-container>
             <ng-container *ngIf="!showMore">
               {{ projectDetails.description }}
