@@ -33,6 +33,7 @@ export const neutralSizeSetting = createSelector(getCableState, (state: CableSta
 export const groupedCablesSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings);
 export const groupedCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings);
 export const instMethod = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.installationMethod);
+export const cableConfig = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.configuration);
 
 export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
