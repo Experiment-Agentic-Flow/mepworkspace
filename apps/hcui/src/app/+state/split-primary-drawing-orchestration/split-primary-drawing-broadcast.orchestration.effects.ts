@@ -100,4 +100,47 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastStartDeleteTakeoff$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff),
+    withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+    filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+    map(([action, _]) => {
+       const deleteItem = {
+        estimateLineItemId: action.payload.estimateLineItemId,
+        annotationGroupId: action.payload.annotationGroupId,
+        estimateId: action.payload.estimateId,
+      }
+      return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem });
+    })
+  )
+);
+
+deleteAnnotationFailed$ = createEffect(
+  () =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
+      withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+      filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+      map(() => {
+        this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteAnnotationFailed());
+      })
+    ),
+  { dispatch: false }
+);
+
+deleteAnnotationSuccess$ = createEffect(
+  () =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
+      withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
+      filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+      map(() => {
+        this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteAnnotationSuccess());
+      })
+    ),
+  { dispatch: false }
+);
+
 }
