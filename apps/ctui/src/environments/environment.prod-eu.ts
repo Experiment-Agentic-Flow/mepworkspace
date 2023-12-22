@@ -25,7 +25,7 @@ export const environment: IEnvironment = {
   productId: '7e2d0811-adc9-4b59-b126-bf49967f05c4',
   production: true,
   redirectUrl: 'https://workbench-eu.trimble.com/login',
-  region: 'NA',
+  region: 'EU',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   regionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },

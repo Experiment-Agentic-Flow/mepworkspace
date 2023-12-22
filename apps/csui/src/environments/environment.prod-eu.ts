@@ -28,7 +28,7 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://csui-eu.trimbleplatform.com/login',
   regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  region: 'NA',
+  region: 'EU',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-prod&response_type=code&redirect_uri=',
