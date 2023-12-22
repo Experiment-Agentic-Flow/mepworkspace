@@ -89,7 +89,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { ENVIRONMENT_TERMS_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 if (environment.production) {
   enableProdMode();
@@ -157,7 +157,7 @@ bootstrapApplication(AppComponent, {
       useFactory: () => environment.type,
     },
     {
-      provide: ENVIRONMENT_TERMS_COMMON_TAG,
+      provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => environment.termsCommonTag,
     },
     {
