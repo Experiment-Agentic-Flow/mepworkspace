@@ -2,7 +2,10 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre">
-  <mep-main-graphical-takeoff/>
+  <mep-main-graphical-takeoff
+  (scaleChanged)="onScaleChanged($event)"
+  >
+    </mep-main-graphical-takeoff>
   <mep-snackbar
   *ngIf="drawingSnackbarService.annotationLinkConfig"
   [config]="drawingSnackbarService.annotationLinkConfig"

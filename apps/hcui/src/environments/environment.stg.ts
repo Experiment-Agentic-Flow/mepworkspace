@@ -9,8 +9,8 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
+  region: 'NA',
   type: 'stg',
-  envName: 'stg',
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
@@ -47,7 +47,6 @@ export const environment: IEnvironment = {
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
-  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   assembliesURI: 'https://stg-services.trimbleplatform.ninja/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
