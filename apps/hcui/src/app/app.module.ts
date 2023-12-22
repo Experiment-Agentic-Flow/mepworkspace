@@ -273,7 +273,6 @@ import { assembliesConfig } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
-import { autoFittingsConfig } from './module-configs/automatic-fittings.config';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contactsConfig } from './module-configs/contacts.config';
@@ -673,7 +672,6 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
-    HcuiAutomaticFittingsDataAccessModule.forRoot(autoFittingsConfig),
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,

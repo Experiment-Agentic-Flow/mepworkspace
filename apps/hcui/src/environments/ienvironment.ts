@@ -75,7 +75,6 @@ export interface IEnvironment {
   readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
-  readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
   readonly symbolPointsURI: string;
@@ -190,7 +189,6 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURIv2 = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
-  nodesolverURI = null;
   organizerURI = null;
   scalesURI = null;
   symbolPointsURI = null;

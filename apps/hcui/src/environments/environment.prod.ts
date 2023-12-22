@@ -100,7 +100,6 @@ export const environment: IEnvironment = {
   luckinsURIv2: 'https://services.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://services.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
-  nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
