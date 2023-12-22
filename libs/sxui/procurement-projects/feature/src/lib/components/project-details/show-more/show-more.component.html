@@ -1,0 +1,4 @@
+<div class="show-more-wrapper" [ngClass]="{'show-less-wrapper' : !showMore}" *transloco="let t; read: 'procurementProjects.projectDetails'">
+  <span id="showMoreTxt">{{ showMore ? t('showMore') : t('showLess') }}</span>
+  <img id="showMoreImg" src="assets/shared/images/caret-down.svg" [ngClass]="{'show-less' : !showMore}">
+</div>

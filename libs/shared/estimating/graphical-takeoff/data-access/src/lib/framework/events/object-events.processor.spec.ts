@@ -972,7 +972,7 @@ describe('ObjectEventsProcessor', () => {
       objectEventsProcessor.onObjectSelected(event);
 
       expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
-      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object);
+      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith([object]);
       expect(pendingSelectionManager.completeSelection).toHaveBeenCalledWith(object);
     });
 
@@ -1039,7 +1039,7 @@ describe('ObjectEventsProcessor', () => {
       objectEventsProcessor.onObjectSelected(event);
 
       expect(pendingSelectionManager.anyPendingSelection).toHaveBeenCalled();
-      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith(object);
+      expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith([object]);
       expect(pendingSelectionManager.completeSelection).not.toHaveBeenCalled();
       expect(object.canvas.discardActiveObject).toHaveBeenCalled();
     });

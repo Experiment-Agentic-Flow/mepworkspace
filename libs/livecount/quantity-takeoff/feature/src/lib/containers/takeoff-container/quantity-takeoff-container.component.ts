@@ -5,7 +5,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -14,8 +14,9 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -48,6 +49,7 @@ export class TakeoffContainerComponent implements OnInit {
   showIframeHider: boolean;
 
   constructor(
+    private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -75,6 +77,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.resetOnQuantityCleared();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.closeAndOpenBottomPanelDuringReviewOnDrawing();
   }
 
   ngOnDestroy(): void {
@@ -296,12 +299,25 @@ export class TakeoffContainerComponent implements OnInit {
       this.bottomPanelSplitSize = 46;
     }
   }
+
   private expandBottomPanel() {
     this.isBottomPanelOpen = true;
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'percent';
       this.getLatestSplitSize();
     }
+  }
+
+  private closeAndOpenBottomPanelDuringReviewOnDrawing() {
+    this.autocountFacade.inReviewOnDrawing$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isReviewOnDrawingInProgress) => {
+        if (isReviewOnDrawingInProgress) {
+          this.collapseBottomPanel();
+        } else {
+          this.expandBottomPanel();
+        }
+      });
   }
 
   toShow3DViewer($event: boolean) {

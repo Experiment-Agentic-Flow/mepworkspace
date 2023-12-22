@@ -1,22 +1,22 @@
 import { Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { filter } from 'rxjs';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { filter } from 'rxjs';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-primary-drawing',
   templateUrl: './split-primary-drawing.component.html',
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
-export class SplitPrimaryDrawingComponent  {  
+export class SplitPrimaryDrawingComponent {
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
@@ -27,7 +27,8 @@ export class SplitPrimaryDrawingComponent  {
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: PrimaryDrawingStateService,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private canvasManager: CanvasManager
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -41,6 +42,7 @@ export class SplitPrimaryDrawingComponent  {
       });
 
     this.prepareAnnotationLink();
+    this.prepareDrawingTakeoff();
 
     this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
@@ -78,6 +80,20 @@ export class SplitPrimaryDrawingComponent  {
       });
   }
 
+  private prepareDrawingTakeoff() {
+    this.primaryDrawingFacade.isTakeoffStarted$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((isTakeoffStarted) => !!isTakeoffStarted)
+      )
+      .subscribe((isTakeoffStarted) => {
+        this.canvasManager.setTakeoffTool(
+          isTakeoffStarted.payload.takeoffTool,
+          isTakeoffStarted.payload.estimateLineItemId
+        );
+      });
+  }
+
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler() {
     this.primaryDrawingFacade.combinePrimaryDrawing();
@@ -100,5 +116,16 @@ export class SplitPrimaryDrawingComponent  {
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
     });
+  }
+
+  onScaleChanged(scaleData) {
+    if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
+      this.primaryDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
+    }
+  }
+
+  onAnnotationLinkCancelled() {
+    this.activeCanvasService.clearNextTakeoff();
+    this.drawingSnackbarService.toggleAnnotationLink(false);
   }
 }
