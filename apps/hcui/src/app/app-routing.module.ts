@@ -380,25 +380,21 @@ const appRoutes: Routes = [
   {
     path: 'split-window-takeoff',
     loadChildren: () =>
-    import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
-    //import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
-    
-    // loadChildren: () => import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
+    import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),          
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: {
-      breadcrumb: { skip: true },
-      // breadcrumb: {
-      //   label: (breadcrumb, activatedRouteSnapshot) => {
-      //     return activatedRouteSnapshot.data.breadcrumbData;
-      //   },
-      // },
-      // breadcrumbScopeName: estimateTakeoffScope,
-      // routeTranslationKey: 'takeoff',
-      // estimatesGuard: { redirectTo: 'estimates' },
-      // estimateV2Guard: {
-      //   routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
-      //   routeGraphicalTakeoff: 'graphical-takeoff',
-      // },
+    data: {      
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      breadcrumbScopeName: estimateTakeoffScope,
+      routeTranslationKey: 'takeoff',
+      estimatesGuard: { redirectTo: 'estimates' },
+      estimateV2Guard: {
+        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeGraphicalTakeoff: 'graphical-takeoff',
+      },
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
       featureFlagGuard: {
@@ -408,9 +404,9 @@ const appRoutes: Routes = [
       },
     },
     resolve: {
-      // WbsNodesResolverService,
-      // breadcrumbData: BreadcrumbRoutingResolver,
-      // AssembliesTakeoffResolver,
+      WbsNodesResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
     },
   },
   {
