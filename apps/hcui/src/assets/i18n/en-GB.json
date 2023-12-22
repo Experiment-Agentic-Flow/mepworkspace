@@ -576,6 +576,9 @@
     },
     "linkAnnotation": {
       "successLink": "Successfully linked item to annotation"
+    },
+    "unlinkAnnotation": {
+      "successUnlink": "Successfully unlinked item from annotation"
     }
   },
   "graphicalTakeoff": {

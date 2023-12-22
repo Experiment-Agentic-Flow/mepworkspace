@@ -23,6 +23,12 @@ export class SplitPrimaryDrawingFacade {
       takeoffTool: CanvasCommand;
     };
   }>;
+  isTakeoffStarted$: Observable<{
+    payload: {
+      takeoffTool: CanvasCommand;
+      estimateLineItemId: string;
+    };
+  }>;
 
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
 
@@ -38,6 +44,8 @@ export class SplitPrimaryDrawingFacade {
     this.selectedLineItemToBeLinked$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
     );
+
+    this.isTakeoffStarted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetTakeoffTool));
   }
 
   splitPrimaryDrawing() {
@@ -61,5 +69,13 @@ export class SplitPrimaryDrawingFacade {
     itemDescription: string;
   }) {
     this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
+  }
+
+
+  updateScale(
+    drawingId: string,
+    scaleMultiplier: number
+) {
+    this.store.dispatch(SplitPrimaryDrawingActions.updateScale({drawingId, scaleMultiplier}));
   }
 }
