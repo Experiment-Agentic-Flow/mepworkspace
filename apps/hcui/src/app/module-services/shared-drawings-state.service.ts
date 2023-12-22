@@ -10,7 +10,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -30,8 +29,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   shouldResolveProject = false;
-  enableOrganizeDrawings$: Observable<boolean>;
-  enableTrimbleConnectProjects$: Observable<boolean>;
+  enableTrimbleConnectProjects$ = of(true);
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = '/attachments';
@@ -59,12 +57,6 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
-    );
-    this.enableTrimbleConnectProjects$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.LC_TrimbleConnectProjects)
-    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
