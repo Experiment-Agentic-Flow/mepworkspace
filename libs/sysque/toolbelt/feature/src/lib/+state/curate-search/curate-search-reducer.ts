@@ -37,7 +37,7 @@ on(searchForCurateSearchActionSuccess, (state, action) => ({
   ...state,
   curateSearchResult: addCurateSearchResult(state, action.response, action.resetIndex),
   lastCurateSearchQuery: action.lastCurateSearchQuery,
-  curateSearchLastIndex: action.resetIndex ? 1000 : state.curateSearchLastIndex + 1000,
+  //curateSearchLastIndex: action.resetIndex && state.curateSearchLastIndex ? 100 : state.curateSearchLastIndex + 100,
 
 })),
 
@@ -50,7 +50,7 @@ on(getCurateSearchOptionsActionSuccess, (state, action) => ({
 );
 
 
-function addCurateSearchResult(state: CurateSearchState, response: ResultInformation[], resetIndex: boolean): ResultInformation[] {
+export function addCurateSearchResult(state: CurateSearchState, response: ResultInformation[], resetIndex: boolean): ResultInformation[] {
   var oldResult = state.curateSearchResult;
   if (resetIndex) {
     oldResult = [];

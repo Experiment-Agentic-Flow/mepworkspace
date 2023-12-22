@@ -1,39 +1,35 @@
-import { initialFittingTreeViewState } from "./fitting-tree-view-reducer";
-import { selectTreeViewItems, selectTreeViewResultInformation, selectUpdatedTreeViewItem } from "./fitting-tree-view-selector";
-
+import { FittingTreeView } from '../../models/fitting-tree-view-vm';
+import { ResultInformation } from '../../models/result-information';
+import { FittingTreeViewState } from './fitting-tree-view-reducer';
+import * as fromSelectors from './fitting-tree-view-selector';
 describe('FittingTreeViewSelectors', () => {
-    describe('selectUpdatedTreeViewItem', () => {
-      it('should select the updatedTreeViewItem from the state', () => {
-        const state =initialFittingTreeViewState
-        state.updatedTreeViewItem = null;
-        state.treeViewResultInformation=[];
-        state.treeViewItems=[];
-        state.updatedTreeViewItem = null;    
-  
-        expect(selectUpdatedTreeViewItem.projector(state)).toEqual(null);
-      });
-    });
-  
-    describe('selectTreeViewItems', () => {
-      it('should select the treeViewItems from the state', () => {
-        const state ={
-        updatedTreeViewItem :null,
-        treeViewResultInformation:[],
-        treeViewItems:null,
-        }
-  
-        expect(selectTreeViewItems.projector(state.treeViewItems)).toEqual(null);
-      });
-    });
-  
-    describe('selectTreeViewResultInformation', () => {
-      it('should select the treeViewResultInformation from the state', () => {
-        const state = {        
-            updatedTreeViewItem: null,
-            treeViewResultInformation:null,
-            treeViewItems:[],
-        }
-        expect(selectTreeViewResultInformation.projector(state.treeViewResultInformation)).toEqual(null);
-      });
-    });
+  const state: FittingTreeViewState = {
+    updatedTreeViewItem: new FittingTreeView(),
+    treeViewResultInformation: [new ResultInformation()],
+    treeViewItems: null,
+  };
+  it('should select the updatedTreeViewItem from the state', () => {
+    expect(fromSelectors.selectUpdatedTreeViewItem.projector(state)).toBeTruthy();
   });
+
+  it('should select the treeViewItems from the state', () => {
+    const treeViewItems = [new FittingTreeView()];
+    state.treeViewItems = treeViewItems;
+
+    expect(fromSelectors.selectTreeViewItems.projector(state)).toEqual(treeViewItems);
+  });
+
+  it('should select the updatedTreeViewItem from the state', () => {
+    const updatedTreeViewItem = new FittingTreeView();
+    state.updatedTreeViewItem = updatedTreeViewItem;
+
+    expect(fromSelectors.selectUpdatedTreeViewItem.projector(state)).toEqual(updatedTreeViewItem);
+  });
+
+  it('should select the treeViewResultInformation from the state', () => {
+    const treeViewResultInformation = [new ResultInformation()];
+    state.treeViewResultInformation = treeViewResultInformation;
+
+    expect(fromSelectors.selectTreeViewResultInformation.projector(state)).toEqual(treeViewResultInformation);
+  });
+});

@@ -1,6 +1,6 @@
 <div style="display: flex; flex-direction: column">
   <div class="result-container">
-    <div *ngFor="let item of resultInformation">
+    <div *ngFor="let item of this.resultInformation">
       <div style="display: flex; flex-direction: column;  align-items: center;">
       <img   id="f_{{ item.FittingId }}" src="{{item.Path}}" style="transform: rotate(-90deg); width: 58px; height: 58px" />
       <label >{{ item.NameResult.substring(0,5) }}...</label>

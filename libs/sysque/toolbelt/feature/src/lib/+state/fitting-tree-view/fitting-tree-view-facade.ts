@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { GetResultInformationFromTreeViewFolder, UpdateTreeViewNodeOnExpansionChanged } from './fitting-tree-view-actions';
 import { selectTreeViewItems, selectUpdatedTreeViewItem } from './fitting-tree-view-selector';
-import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from '@hcworkspace/sysque/toolbelt/data-access';
+import {ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade  } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 
 @Injectable({
   providedIn: 'root',

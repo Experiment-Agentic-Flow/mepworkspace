@@ -1,7 +1,7 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { Subscription } from 'rxjs';
-import { FITTING_TREE_VIEW_FACADE_TOKEN, IFittingTreeViewFacade } from '@hcworkspace/sysque/toolbelt/data-access';
+import { FITTING_TREE_VIEW_FACADE_TOKEN, IFittingTreeViewFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 
 @Component({
   selector: 'hcworkspace-fitting-tree-view',
@@ -12,14 +12,13 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
 
-  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) private fittingTreeViewFacade: IFittingTreeViewFacade, ) {}
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade, ) {}
 
   ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
       this.dataSource = items;
     });
 
-   // this.fittingTreeViewFacade.updateSelectorForResult= this.fittingTreeViewFacade.updateSelectorForResult.bind(this);
   }
 
   onItemExpanded(e: any) {

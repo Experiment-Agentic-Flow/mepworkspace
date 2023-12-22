@@ -3,9 +3,11 @@ import { Observable } from "rxjs";
 import { ResultInformation } from "../../models/result-information";
 import { Inject, Injectable } from "@angular/core";
 import { CurateSearchVm } from "../../models/curate-search-vm";
-import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade, ICurateSearchFacade } from "@hcworkspace/sysque/toolbelt/data-access";
 import { getCurateSearchOptionsAction, searchForCurateSearchAction, showAddFittingResultPanelAction } from "./curate-search-actions";
 import { selectCreateSearchOptions } from "./curate-search-selector";
+import { ICurateSearchFacade } from "../../../../../data-access/src/lib/domain/facades-models/curate-search-facade-interface";
+
+import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface";
 
 @Injectable(
     {providedIn:'root'}

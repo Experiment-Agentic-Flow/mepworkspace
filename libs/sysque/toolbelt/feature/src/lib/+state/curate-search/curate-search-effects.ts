@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map } from 'rxjs/operators';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { getCurateSearchOptionsAction, getCurateSearchOptionsActionSuccess, searchForCurateSearchAction, searchForCurateSearchActionSuccess } from './curate-search-actions';
-import { CurateSearchService } from '@hcworkspace/sysque/toolbelt/utils';
+import { CurateSearchService } from '../../../../../../../../libs/sysque/toolbelt/utils/src/lib/sysque-backend/curate-search.service';
 import { from } from 'rxjs';
 
 

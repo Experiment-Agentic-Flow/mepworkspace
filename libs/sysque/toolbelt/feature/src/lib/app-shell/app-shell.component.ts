@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import {  ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import {
   InitializeHangerSpecifications,
   InitializeRootPath,

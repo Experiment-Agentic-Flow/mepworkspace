@@ -2,11 +2,12 @@ import { Store } from "@ngrx/store";
 import { BehaviorSubject, Observable } from "rxjs";
 import { ResultInformation } from "../../models/result-information";
 import { Inject, Injectable } from "@angular/core";
-import {  ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade, IResultContainerFacade } from "@hcworkspace/sysque/toolbelt/data-access";
+import {  ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface";
+import {  IResultContainerFacade } from "../../../../../data-access/src/lib/domain/facades-models/result-container-facade-interface";
 import { selectCurateSearchResult, selectLastCurateSearchQuery } from "../curate-search/curate-search-selector";
 import { CurateSearchVm } from "../../models/curate-search-vm";
 import { searchForCurateSearchAction, showAddFittingResultPanelAction } from "../curate-search/curate-search-actions";
-import { LocalStorageService } from "@hcworkspace/sysque/toolbelt/utils";
+import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { selectTreeViewResultInformation } from "../fitting-tree-view/fitting-tree-view-selector";
 
 @Injectable(
@@ -17,7 +18,7 @@ export class ResultContainerFacade implements IResultContainerFacade{
      result$: Observable<ResultInformation[]> ;
      notifySelectorChange$: BehaviorSubject<string> = new BehaviorSubject<string>('curateSearch');
 
-    constructor(private store: Store, private localStorage: LocalStorageService, @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade){
+    constructor(private store: Store, @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade){
         this.addFittingTabFacade.notifySelectorChange.subscribe((data) => {
             
                 if(data.toLowerCase() === 'treeview'){
@@ -44,11 +45,6 @@ export class ResultContainerFacade implements IResultContainerFacade{
     selectCurateSearchResult(): Observable<ResultInformation[]> {
         return this.store.select(selectCurateSearchResult);
     }
-
-    getSelectorForResult(): string {
-        return this.localStorage.getStorage('selectorForResult');
-    }
-
   
 
 }
