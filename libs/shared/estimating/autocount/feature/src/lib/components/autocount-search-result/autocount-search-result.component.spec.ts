@@ -281,6 +281,7 @@ describe('AutoCountSearchResultComponent', () => {
         layerId: 'layerId',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
     });
 
