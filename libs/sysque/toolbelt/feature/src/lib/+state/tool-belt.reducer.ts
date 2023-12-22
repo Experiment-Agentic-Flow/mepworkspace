@@ -15,7 +15,7 @@ import {
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
-import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import {  SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
 ;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';

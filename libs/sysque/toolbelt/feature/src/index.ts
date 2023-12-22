@@ -57,5 +57,7 @@ export * from './lib/+state/fitting-tree-view/fitting-tree-view-facade';
 export * from './lib/models/fileOrFolder';
 export * from './lib/models/fitting-tree-view-vm';
 export * from './lib/+state/curate-search/curate-search-facade';
+export * from './lib/+state/add-fitting-tab/add-fitting-tab-facade';
+export * from './lib/+state/result-container/result-container-facade';
 
 
