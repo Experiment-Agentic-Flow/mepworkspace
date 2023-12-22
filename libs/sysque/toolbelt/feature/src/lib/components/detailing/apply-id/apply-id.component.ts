@@ -2,16 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
-import { Store } from '@ngrx/store';
-import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from '../../../+state/apply-id/apply-id-actions';
 import { Observable, Subscription } from 'rxjs';
-import { selectValidSelection } from '../../../+state/apply-id/apply-id-selector';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ApplyIdReceiveController } from '../../../receive-controllers/apply-id-receive-controller';
+import { APPLY_ID_FACADE_TOKEN, IApplyIdFacade } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
 @Component({
   selector: 'apply-id',
   templateUrl: './apply-id.component.html',
@@ -35,7 +31,6 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   invalidSelection: boolean = false;
   validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
-  applyIdClickResponse$: Observable<any>;
   alertType: string;
   warningMessage: string;
   alertHeight = 264;
@@ -43,9 +38,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   alertWidth = 416;
   nonAlertWidth = 320;
 
-  constructor(public store: Store, private readonly receiveMessageHandler: ReceiveMessageHandler) {
-
-    this.receiveMessageHandler.registerController(new ApplyIdReceiveController());
+  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade) {
     this.verifySelection();
   }
 
@@ -62,8 +55,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
     this.validateApplyButton();
   }
 
-  public  handleStorageEvent(event: StorageEvent): void {
-    console.log('event', event);
+  public handleStorageEvent(event: StorageEvent): void {
     if (event.key === 'applyIdResponse') {
       if (event.newValue === '') {
         return;
@@ -87,7 +79,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   }
 
   showAlert(message: string, alertType: string) {
-    this.store.dispatch(ChangeDialogDimensions({ width: this.alertWidth, height: this.alertHeight }));
+    this.applyIdFacade.windowResize(this.alertHeight, this.alertWidth);
     this.width = this.alertWidth;
     this.height = this.alertHeight;
     this.warningMessage = message;
@@ -95,15 +87,14 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   }
 
   hideAlert() {
-    this.store.dispatch(ChangeDialogDimensions({ width: this.nonAlertWidth, height: this.nonAlertHeight }));
+    this.applyIdFacade.windowResize(this.nonAlertHeight, this.nonAlertWidth);
     this.warningMessage = '';
     this.width = this.nonAlertWidth;
-    this.height = this.nonAlertHeight;
+    this.height = this.nonAlertHeight;  
   }
 
   verifySelection() {
-    this.store.dispatch(ValidateSelection());
-    this.validSelection$ = this.store.select(selectValidSelection);
+    this.validSelection$ = this.applyIdFacade.validateApplySelection();
     this.validSelectionSubscription = this.validSelection$.subscribe((response) => {
       if (response == ApplyConduitIdReturnCodes.ValidSelection || response == ApplyEquipmentDeviceIdReturnCodes.ValidSelection) {
         this.hideAlert();
@@ -122,8 +113,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   }
 
   applyId() {
-    localStorage.setItem('applyIdResponse', '');
-    this.store.dispatch(ApplyIdClick({ id: this.id }));
+    this.applyIdFacade.applyIdClick(this.id);
   }
 
   ngOnDestroy(): void {
