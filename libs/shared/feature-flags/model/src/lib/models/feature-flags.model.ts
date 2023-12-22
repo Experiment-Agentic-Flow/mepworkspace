@@ -86,7 +86,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_LayerTemplates: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
@@ -168,7 +167,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_SymbolPoints: false,
-  TruEst_LC_LayerTemplates: false,
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_2DCanvas_AutomateTakeoff: false,
@@ -229,5 +227,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing_NAMech: false,
   TruEst_DEV_EstimatesLandingPage: false,
   TruEst_DEV_TopazPriceUpdate: false,
-  TruEst_DEV_RecommendedProducts: false
+  TruEst_DEV_RecommendedProducts: false,
 };

@@ -74,14 +74,14 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         length: 0,
         itemDescription: 'itemDescription',
       };
-      const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({linkItem});
+      const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem });
       actions$ = hot('-a', { a: action });
 
       effects.linkLineItemAnnotation$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({linkItem})
+        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem })
       );
     });
   });
@@ -96,6 +96,21 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       actions$ = hot('-a', { a: action });
 
       effects.broadcastLinkLineItemAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('broadcastUnlinkAnnotationFailed$', () => {
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
+      const message = 'failed unlink annotation message';
+      const args = 'splitPrimaryDrawingDataAccess.unlinkAnnotation.failedUnlink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
+
+      effects.broadcastUnlinkAnnotationFailed$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
