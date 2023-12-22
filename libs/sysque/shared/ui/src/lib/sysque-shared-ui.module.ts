@@ -41,7 +41,7 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueAlertComponent,
     SysqueTooltipComponent,
     SysqueTabComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -51,7 +51,8 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueAlertComponent,
     SysqueTabComponent,
     SysqueTooltipComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
+    
   ],
 })
 export class SysQueSharedUiModule {}

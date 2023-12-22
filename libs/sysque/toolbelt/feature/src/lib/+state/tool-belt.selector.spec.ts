@@ -136,4 +136,9 @@ describe('toolbelt Selectors', () => {
     const result = selectUpdatedTreeViewItem.projector(state);
     expect(result).toEqual(state.updatedTreeViewItem);
   });
+
+  it('should select the tree view result information', () => {
+    const result = selectTreeViewItems.projector(state);
+    expect(result).toEqual(state.treeViewItems);
+  });
 });
