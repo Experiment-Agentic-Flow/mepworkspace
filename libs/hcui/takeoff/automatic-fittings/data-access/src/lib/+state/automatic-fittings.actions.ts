@@ -33,16 +33,6 @@ export const getCurrentAnnotationSolution = createAction(
   props<{ annotationDetails: AutomaticFittingsAnnotationDetails[]; estimateLineItem: EstimateLineItem }>()
 );
 
-export const getNodeSolverSolution = createAction(
-  '[AutomaticFittings] Get Node Solver Solution',
-  props<{ annotationDetails: AutomaticFittingsAnnotationDetails[]; estimateLineItem: EstimateLineItem }>()
-);
-
-export const setNodeSolverResults = createAction(
-  '[AutomaticFittings] Set NodeSolver Results',
-  props<{ nodeSolverResults: any[] }>()
-);
-
 export const clearNodes = createAction('[AutomaticFittings] Clear Nodes');
 
 export const addConnector = createAction('[Automatic Fittings] Add Connector', props<{
@@ -78,5 +68,3 @@ export const generateCustomSolutionSuccess = createAction(
 export const skipZeroDegreesBendSolution = createAction(
   '[Automatic Fittings] Skip Zero Degrees Bend Solution',
 );
-
-export const generateNodeSolverSolution = createAction('[Automatic Fittings] Generate Node Solver Solution');

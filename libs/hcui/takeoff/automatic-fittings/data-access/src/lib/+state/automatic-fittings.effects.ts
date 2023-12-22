@@ -17,7 +17,6 @@ import {
   AutomaticFittingsAnnotationDetails,
   AutomaticFittingsSolverService,
 } from '../services/automatic-fittings-solver.service';
-import { NodeSolverService } from '../services/nodesolver.service';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 
@@ -66,13 +65,6 @@ export class AutomaticFittingsEffects {
           }
         });
 
-        if (annotationDetailsList.length > 0) {
-          return AutomaticFittingsActions.getNodeSolverSolution({
-            annotationDetails: annotationDetailsList,
-            estimateLineItem: action.estimateLineItem,
-          });
-        }
-
         return AutomaticFittingsActions.getCurrentAnnotationSolution({
           annotationDetails: annotationDetailsList,
           estimateLineItem: action.estimateLineItem,
@@ -102,54 +94,6 @@ export class AutomaticFittingsEffects {
           estimateLineItem: action.estimateLineItem,
           automaticFittings: lineItemsBends,
         });
-      })
-    )
-  );
-
-  getNodeSolverSolution$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AutomaticFittingsActions.getNodeSolverSolution),
-      withLatestFrom(this.annotationsFacade.currentAnnotation$),
-      switchMap(([action, currentAnnotation]) => {
-        let nodeResponse: Observable<any>[] = [];
-
-        action.annotationDetails.forEach((detail) => {
-          const response = this.nodeSolverService.getSolution(detail.jsonNode).pipe(
-            map((response) => {
-              return { ...response, connectorId: detail.connectorId, bendAngle: detail.bendAngle };
-            })
-          );
-          nodeResponse.push(response);
-        });
-
-        return zip(...nodeResponse).pipe(
-          map((nsResults) => {
-            const lineItemsBends: EstimateLineItem[] = [];
-
-            this.automaticFittingsFacade.setNodeSolverResults(nsResults);
-
-            nsResults.forEach((nodeResult) => {
-              const angle = this.automaticFittingsSolverService.getAngleFromNodeSolverResult(nodeResult);
-              const lineItemBendSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
-                angle ?? nodeResult.bendAngle,
-                currentAnnotation.id,
-                nodeResult.connectorId,
-                action.estimateLineItem
-              );
-
-              lineItemsBends.push(lineItemBendSolution);
-            });
-
-            return AutomaticFittingsActions.generateLineItemFittings({
-              estimateLineItem: action.estimateLineItem,
-              automaticFittings: lineItemsBends,
-            });
-          }),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('takeoffAutomaticFittings.failedInsert'));
-            return of(AutomaticFittingsActions.generateLineItemFittingsFailure({ error: error }));
-          })
-        );
       })
     )
   );
@@ -217,15 +161,11 @@ export class AutomaticFittingsEffects {
           return AutomaticFittingsActions.noSolutionForUncountedElements();
         }
 
-        // if (isNodeSolverEnabled) {
-        //   return AutomaticFittingsActions.generateNodeSolverSolution();
-        // } else {
-          return AutomaticFittingsActions.generateCustomSolution({
-            lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
-            groupInformation: action.groupInformation,
-            connectorId: action.connector.id,
-          });
-        //}
+        return AutomaticFittingsActions.generateCustomSolution({
+           lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
+           groupInformation: action.groupInformation,
+           connectorId: action.connector.id,
+         });
       })
     )
   );
@@ -261,7 +201,6 @@ export class AutomaticFittingsEffects {
     private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private automaticFittingsSolverService: AutomaticFittingsSolverService,
-    private nodeSolverService: NodeSolverService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private stateService: StateService

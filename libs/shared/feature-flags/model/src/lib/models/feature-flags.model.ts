@@ -34,7 +34,6 @@ export interface IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   CX_Distributor_Management_UK: boolean;
@@ -108,7 +107,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_Alternates: boolean;
@@ -189,7 +187,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_WBSQuantities: false,
   Twine_KeyQuantities: false,
   Twine_LaborRate: false,
-  TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_Alternates: false,

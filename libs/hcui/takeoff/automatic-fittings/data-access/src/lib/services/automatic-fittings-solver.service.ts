@@ -55,18 +55,6 @@ export class AutomaticFittingsSolverService {
     return annotationDetails;
   }
 
-  getAngleFromNodeSolverResult(nsResult: any) {
-    let angle = null;
-    nsResult?.solution?.forEach((solution) => {
-      solution.elements?.find((element) => {
-        if (element?.propertySet?.isMainElement === true && element.propertySet.angle != null) {
-          angle = element.propertySet.angle;
-        }
-      });
-    });
-    return angle;
-  }
-
   getLineItemBendSolution(
     bendAngle: number,
     annotationGroupId: string,
