@@ -577,6 +577,9 @@
     },
     "linkAnnotation": {
       "successLink": "L'article a bien été associé à l'annotation"
+    },
+    "unlinkAnnotation": {
+      "successUnlink": "Article dissocié de l'annotation avec succès"
     }
   },
   "graphicalTakeoff": {
