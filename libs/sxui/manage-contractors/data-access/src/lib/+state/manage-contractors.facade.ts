@@ -10,6 +10,9 @@ import {
   UploadPopupRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Actions, ofType } from '@ngrx/effects';
+import {
+  DistributorContactCreateRequestModel
+} from '../../../../model/src/lib/models/distributor-contact-create-request.model';
 
 @Injectable()
 export class ManageContractorsFacade {
@@ -24,6 +27,7 @@ export class ManageContractorsFacade {
   getContractorDetails$ = this.store.select(ManageContractorsSelectors.getContractorDetails);
   getDistributorBranches$ = this.store.select(ManageContractorsSelectors.getDistributorBranches);
   getPriceColumns$ = this.store.select(ManageContractorsSelectors.getPriceColumns);
+  getDistributorUsers$ = this.store.select(ManageContractorsSelectors.getDistributorUsers);
   getDistributorContacts$ = this.store.select(ManageContractorsSelectors.getDistributorContacts);
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
   editRelationshipData$ = this.store.select(ManageContractorsSelectors.getRelationshipData);
@@ -31,6 +35,9 @@ export class ManageContractorsFacade {
 
   isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
   isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsFailure));
+  isLoadDistributorUsersFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorUsersFailure));
+  isUpdateDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsSuccess));
+  isUpdateDistributorContactsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsFailure));
 
   constructor(private readonly store: Store, protected actions$: Actions) {
   }
@@ -63,8 +70,12 @@ export class ManageContractorsFacade {
     this.store.dispatch(ManageContractorsActions.loadContractorDetails({ contractorIds }));
   }
 
-  loadDistributorContacts(pageNumber: number, pageSize:number) {
-    this.store.dispatch(ManageContractorsActions.loadDistributorContacts({pageNumber, pageSize}));
+  loadDistributorUsers(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ManageContractorsActions.loadDistributorUsers({ pageNumber, pageSize }));
+  }
+
+  loadDistributorContacts(pageNumber: number, pageSize: number, relationshipId: string) {
+    this.store.dispatch(ManageContractorsActions.loadDistributorContacts({ pageNumber, pageSize, relationshipId }));
   }
 
   updateRelationshipDetails(relationshipId: string, relationshipDetails: UpdateRelationshipDetailsRequest[]) {
@@ -72,5 +83,9 @@ export class ManageContractorsFacade {
       relationshipId,
       operations: relationshipDetails
     }));
+  }
+
+  updateDistributorContacts(users: DistributorContactCreateRequestModel[], relationshipId: string, distributorId: string) {
+    this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ users, relationshipId, distributorId }));
   }
 }

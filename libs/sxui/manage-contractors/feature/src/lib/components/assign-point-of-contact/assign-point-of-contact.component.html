@@ -1,88 +1,125 @@
-<div id="point-of-contact-div" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
-  <div class="fx-layout-column">
-    <div class="fx-layout-row">
-      <div class="fx-flex">
-        <div class="details-wrapper margin-right-10">
-          <label id="pointOfContactBranchTitle" class="contact-detail-label">{{ t('myCompanyBranch') }}</label>
-          <div id="pointOfContactBranchValue" class="contact-detail-value">{{ assignPopupData.branch }}</div>
-        </div>
-      </div>
-      <div class="fx-flex fx-layout-align-start">
-        <div class="details-wrapper">
-          <label id="pointOfContactContractorTitle" class="contact-detail-label">{{ t('contractor') }}</label>
-          <div id="pointOfContactContractorValue" class="contact-detail-value">{{ assignPopupData.contractorName }}</div>
-        </div>
-      </div>
-    </div>
-    <div class="fx-layout-row">
-      <div class="fx-flex">
-        <div class="details-wrapper margin-right-10">
-          <label id="pointOfContactStatusTitle" class="contact-detail-label">{{ t('status') }}</label>
-          <div class="contact-detail-value status-wrapper">
-            <ng-select
-              id="pointOfContactStatusValue"
-              [searchable]="false"
-              [clearable]="false"
-              [ngModelOptions]="{ standalone: true }"
-              [(ngModel)]="assignPopupData.status"
-              [ngClass]="getStatusClass(assignPopupData.status)"
-            >
-              <ng-option id="selectedPointOfContactStatus" *ngFor="let status of statusList | keyvalue" [value]="status.value">
-               <span attr.data-test-field="pointOfContactStatusDropdownValue">{{status.value}}</span></ng-option>
-            </ng-select>
+<dx-popup
+  id='assignPointOfContactPopUp'
+  [width]='575'
+  [height]='400'
+  [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
+  [dragEnabled]='false'
+  [hideOnOutsideClick]='true'
+  [showCloseButton]='false'
+  title='Assign Points of Contact'
+  [visible]='true'
+  contentTemplate='popup-content'
+  (onHiding)='onAssignPopUpClose()'
+>
+  <dxi-toolbar-item toolbar='top' location='after'>
+    <button id='pointOfContactCloseBtn' type='button' class='btn close-icon-holder point-of-contact-close-btn'
+            (click)='onAssignPopUpClose()'>
+      <i class='ticons ticons-content_close'></i>
+    </button>
+  </dxi-toolbar-item>
+  <div *dxTemplate="let data of 'popup-content'">
+    <dx-scroll-view [height]='250' [width]='auto' direction='vertical'>
+      <div id='point-of-contact-div' *transloco="let t; read: 'manageContractors.contractorsListGrid'"
+           [mepSpinner]='showSpinner'
+           mepSpinnerSize='medium'>
+        <div class='fx-layout-column'>
+          <div class='fx-layout-row'>
+            <div class='fx-flex'>
+              <div class='details-wrapper margin-right-10'>
+                <label id='pointOfContactBranchTitle' class='contact-detail-label'>{{ t('myCompanyBranch') }}</label>
+                <div id='pointOfContactBranchValue' class='contact-detail-value'>{{ assignPopupData.branch }}</div>
+              </div>
+            </div>
+            <div class='fx-flex fx-layout-align-start'>
+              <div class='details-wrapper'>
+                <label id='pointOfContactContractorTitle' class='contact-detail-label'>{{ t('contractor') }}</label>
+                <div id='pointOfContactContractorValue' class='contact-detail-value'>{{ assignPopupData.contractorName }}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      <div class="fx-flex fx-layout-align-start">
-        <div class="details-wrapper">
-          <label id="pointOfContactStatusDateTitle" class="contact-detail-label">{{ t('statusDate') }}</label>
-          <div id="pointOfContactStatusDateValue" class="contact-detail-value">{{ assignPopupData.statusDate | translocoDate }}</div>
-        </div>
-      </div>
-    </div>
-    <div class="fx-layout-row">
-      <div class="fx-flex">
-        <div class="details-wrapper margin-right-10">
-          <label id="pointOfContactUserTitle" class="contact-detail-label">{{ t('userToAssign') }}</label>
-          <div class="contact-detail-value">
-            <div>
-              <dx-tag-box
-                [inputAttr]="{id: 'pointOfContactUserValue'}"
-                [elementAttr]="{id: 'pointOfContactUserSelectTag'}"
-                [showDropDownButton]="true"
-                width="250px"
-                [multiline]="false"
-                displayExpr="userName"
-                [hideSelectedItems]="true"
-                [value]="seletedUsers"
-                [dataSource]="users"
-                [searchEnabled]="true"
-                #usersList
-                [maxDisplayedTags]="0"
-                valueExpr="id"
-                itemTemplate="userItem"
-                placeholder="{{ t('typeOrSelect') }}"
-              >
-                <div *dxTemplate="let user of 'userItem'">
-                  <div class="user-item fx-layout-row">
-                    <img [src]="user.imageSrc" />
-                    <div class="user-name">
-                     <span attr.data-test-field="pointOfContactUserDropdownValue">{{ user.userName }}</span>
-                    </div>
+          <div class='fx-layout-row'>
+            <div class='fx-flex'>
+              <div class='details-wrapper margin-right-10'>
+                <label id='pointOfContactStatusTitle' class='contact-detail-label'>{{ t('status') }}</label>
+                <div class='contact-detail-value status-wrapper'>
+                  <ng-select
+                    id='pointOfContactStatusValue'
+                    [searchable]='false'
+                    [clearable]='false'
+                    [ngModelOptions]='{ standalone: true }'
+                    [(ngModel)]='assignPopupData.status'
+                    [ngClass]='getStatusClass(assignPopupData.status)'
+                  >
+                    <ng-option id='selectedPointOfContactStatus' *ngFor='let status of statusList | keyvalue'
+                               [value]='status.value'>
+                      <span attr.data-test-field='pointOfContactStatusDropdownValue'>{{ status.value }}</span></ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+            <div class='fx-flex fx-layout-align-start'>
+              <div class='details-wrapper'>
+                <label id='pointOfContactStatusDateTitle' class='contact-detail-label'>{{ t('statusDate') }}</label>
+                <div id='pointOfContactStatusDateValue'
+                     class='contact-detail-value'>{{ assignPopupData.statusDate | translocoDate }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class='fx-layout-row'>
+            <div class='fx-flex'>
+              <div class='details-wrapper margin-right-10'>
+                <label id='pointOfContactUserTitle' class='contact-detail-label'>{{ t('userToAssign') }}</label>
+                <div class='contact-detail-value'>
+                  <div>
+                    <dx-tag-box
+                      [inputAttr]="{id: 'pointOfContactUserValue'}"
+                      [elementAttr]="{id: 'pointOfContactUserSelectTag'}"
+                      [showDropDownButton]='true'
+                      width='250px'
+                      [multiline]='false'
+                      displayExpr='userName'
+                      [hideSelectedItems]='true'
+                      [value]='selectedUsers'
+                      [dataSource]='users'
+                      [searchEnabled]='true'
+                      #usersList
+                      [maxDisplayedTags]='0'
+                      valueExpr='id'
+                      itemTemplate='userItem'
+                      placeholder="{{ t('typeOrSelect') }}"
+                    >
+                      <div *dxTemplate="let user of 'userItem'">
+                        <div class='user-item fx-layout-row'>
+                          <img [src]='user.imageSrc' />
+                          <div class='user-name'>
+                            <span attr.data-test-field='pointOfContactUserDropdownValue'>{{ user.userName }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </dx-tag-box>
                   </div>
                 </div>
-              </dx-tag-box>
+              </div>
+            </div>
+            <div class='fx-flex margin-top-25 margin-right-10'>
+              <mep-sxui-point-of-contact-list
+                [userList]='usersList.selectedItems'
+                (updatedUserList)='updatedUserList($event)'
+                [showDeleteIcon]='true'
+              ></mep-sxui-point-of-contact-list>
             </div>
           </div>
         </div>
       </div>
-      <div class="fx-flex margin-top-25 margin-right-10">
-        <mep-sxui-point-of-contact-list
-          [userList]="usersList.selectedItems"
-          (updatedUserList)="updatedUserList($event)"
-          [showDeleteIcon]="true"
-        ></mep-sxui-point-of-contact-list>
-      </div>
-    </div>
+    </dx-scroll-view>
   </div>
-</div>
+  <dxi-toolbar-item toolbar='bottom' location='after'>
+    <button id='pointOfContactCancelBtn' class='theme-button-outline' (click)='onAssignPopUpClose()' >Cancel</button>
+  </dxi-toolbar-item>
+
+  <dxi-toolbar-item toolbar='bottom' location='after'>
+    <button id='pointOfContactSubmitBtn' class='theme-button-primary' (click)='onSubmit()'>Submit</button>
+  </dxi-toolbar-item>
+</dx-popup>
