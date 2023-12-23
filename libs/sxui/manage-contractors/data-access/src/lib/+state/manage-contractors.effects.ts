@@ -14,7 +14,6 @@ import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
 import { DistributorFilesService } from '../services/distributor-files.service';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 const mockPriceColumns = {
   items: ['100', '200'],
@@ -118,15 +117,37 @@ export class ManageContractorsEffects {
       ))
   );
 
+  getDistributorUsers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadDistributorUsers),
+      switchMap((action) =>
+        this.relationshipMangerService.getDistributorUsers(action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'No users were found' });
+            }
+
+            return ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: response.body });
+          }),
+          catchError(() => of(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' })))
+        )
+      )
+    )
+  );
+
   getDistributorContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.loadDistributorContacts),
       switchMap((action) =>
-        this.distributorService.getContacts(action.pageNumber, action.pageSize).pipe(
-          map((distributorContacts: Paginated<DistributorUserResponseModel>) => ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts })),
-          catchError(() => {
-            return of(ManageContractorsActions.loadDistributorContactsFailure());
-          })
+        this.relationshipMangerService.getDistributorContacts(action.pageNumber, action.pageSize, action.relationshipId).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'No users were found' });
+            }
+
+            return ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: response.body });
+          }),
+          catchError(() => of(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' })))
         )
       )
     )

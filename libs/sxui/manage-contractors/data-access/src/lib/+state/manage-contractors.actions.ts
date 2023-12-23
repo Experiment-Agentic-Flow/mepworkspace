@@ -7,10 +7,14 @@ import {
   EditPopupRequest,
   Relationship,
   UpdateRelationshipDetailsRequest,
-  UploadPopupRequest
+  UploadPopupRequest,
+  UserName
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
+import {
+  DistributorContactCreateRequestModel
+} from '../../../../model/src/lib/models/distributor-contact-create-request.model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',
@@ -85,18 +89,6 @@ export const updatedRelationshipDetailsSuccess = createAction('[ManageContractor
 
 export const updatedRelationshipDetailsFailure = createAction('[ManageContractors/API] Edit Relationship Details Failure');
 
-export const loadDistributorContacts = createAction(
-  '[ManageContractors/API] Get Distributor Contacts',
-  props<{ pageNumber: number, pageSize: number }>()
-);
-
-export const loadDistributorContactsSuccess = createAction(
-  '[ManageContractors/API] Get Distributor Contacts Success',
-  props<{ distributorContacts: Paginated<DistributorUserResponseModel> }>()
-);
-
-export const loadDistributorContactsFailure = createAction('[ManageContractors/API] Get Distributor Contacts Failure');
-
 export const loadPriceColumns = createAction(
   '[DistributorFiles/API] Get Price Columns',
   props<{ pageNumber: number, pageSize: number }>()
@@ -108,4 +100,41 @@ export const loadPriceColumnsSuccess = createAction(
 );
 
 export const loadPriceColumnsFailure = createAction('[DistributorFiles/API] Get Price Columns Failure');
+
+export const loadDistributorUsers = createAction(
+  '[ManageContractors/API] Get Distributor Users',
+  props<{ pageNumber: number, pageSize: number }>()
+);
+
+export const loadDistributorUsersSuccess = createAction(
+  '[ManageContractors/API] Get Distributor Users Success',
+  props<{ distributorUsers: Paginated<DistributorUserResponseModel> }>()
+);
+
+export const loadDistributorUsersFailure = createAction('[ManageContractors/API] Get Distributor Users Failure', props<{
+  errorMessage: string
+}>());
+
+export const loadDistributorContacts = createAction(
+  '[ManageContractors/API] Get Distributor Contacts',
+  props<{ pageNumber: number, pageSize: number, relationshipId: string }>()
+);
+
+export const loadDistributorContactsSuccess = createAction(
+  '[ManageContractors/API] Get Distributor Contacts Success',
+  props<{ distributorContacts: Paginated<UserName> }>()
+);
+
+export const loadDistributorContactsFailure = createAction('[ManageContractors/API] Get Distributor Contacts Failure', props<{
+  errorMessage: string
+}>());
+
+export const updateDistributorContacts = createAction(
+  '[DistributorContacts/API] Update Distributor Contacts',
+  props<{ users: DistributorContactCreateRequestModel[], relationshipId: string, distributorId: string }>()
+);
+
+export const updateDistributorContactsSuccess = createAction('[DistributorContacts/API] Update Distributor Contacts Success');
+
+export const updateDistributorContactsFailure = createAction('[DistributorContacts/API] Update Distributor Contacts Failure');
 

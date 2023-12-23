@@ -116,4 +116,13 @@ describe('AssignPointOfContactComponent', () => {
       });
     });
   });
+
+  describe('onAssignPopUpClose', () => {
+    it(`should close assign popup`, () => {
+      const fixture = TestBed.createComponent(AssignPointOfContactComponent);
+      const component = fixture.componentInstance;
+
+      component.onAssignPopUpClose();
+    });
+  });
 });

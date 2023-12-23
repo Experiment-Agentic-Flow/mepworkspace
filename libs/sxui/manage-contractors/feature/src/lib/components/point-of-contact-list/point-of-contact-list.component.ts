@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { UserName } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
@@ -7,7 +7,6 @@ import { UserName } from '@hcworkspace/sxui/manage-contractors/model';
   styleUrls: ['./point-of-contact-list.component.scss']
 })
 export class PointOfContactListComponent implements OnInit {
-
   basePath: string = '/assets/images/';
   @Input() userList: UserName[];
   @Input() showDeleteIcon: boolean = false;
@@ -24,6 +23,7 @@ export class PointOfContactListComponent implements OnInit {
 
   onClickNotification(selectedUser: UserName) {
     selectedUser.notificationFlag = !selectedUser.notificationFlag;
+    
     if (!selectedUser.notificationFlag) {
       selectedUser.attachmentFlag = false;
     }

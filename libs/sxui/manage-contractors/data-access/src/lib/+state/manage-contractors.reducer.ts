@@ -29,6 +29,7 @@ export interface ManageContractorsState {
   editPopupVisible: boolean;
   uploadPriceData: Contractor;
   distributorUsers: Paginated<UserName>;
+  distributorContacts: Paginated<UserName>;
 }
 
 export interface ManageContractorsPartialState {
@@ -48,7 +49,8 @@ export const initialManageContractorsState: ManageContractorsState = {
   editPopupVisible: false,
   editRelationshipData: null,
   uploadPriceData: null,
-  distributorUsers: null
+  distributorUsers: null,
+  distributorContacts: null
 };
 
 const reducer = createReducer(
@@ -122,14 +124,20 @@ const reducer = createReducer(
     contractorDetails: action.contractorDetails
   })),
 
+  on(ManageContractorsActions.loadDistributorUsers, (state) => ({ ...state, undefined })),
+  on(ManageContractorsActions.loadDistributorUsersSuccess, (state, action) => ({
+    ...state,
+    distributorUsers: {
+      ...action.distributorUsers,
+      items: action.distributorUsers?.items.map((contact: DistributorUserResponseModel) =>
+        ({ ...contact, userName: contact.name, imageSrc: '/assets/images/profile.svg', attachmentFlag: false, notificationFlag: false }))
+    }
+  })),
+
   on(ManageContractorsActions.loadDistributorContacts, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadDistributorContactsSuccess, (state, action) => ({
     ...state,
-    distributorUsers: {
-      ...action.distributorContacts,
-      items: action.distributorContacts?.items.map((contact: DistributorUserResponseModel) =>
-        ({ ...contact, userName: contact.name, imageSrc: '', attachmentFlag: false, notificationFlag: false }))
-    }
+    distributorContacts: action.distributorContacts
   }))
 );
 
