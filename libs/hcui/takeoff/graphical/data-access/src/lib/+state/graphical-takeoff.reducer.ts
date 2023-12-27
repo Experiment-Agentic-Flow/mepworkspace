@@ -35,14 +35,6 @@ const graphicalTakeoffReducer = createReducer(
   on(GraphicalTakeoffActions.saveAnnotationsFailure, (state) => ({
     ...state,
     saveAnnotationsFailure: true,
-  })),
-  on(GraphicalTakeoffActions.updateScaleSuccess, (state) => ({
-    ...state,
-    updateScaleSuccess: true,
-  })),
-  on(GraphicalTakeoffActions.auditTrailRefreshed, (state) => ({
-    ...state,
-    updateScaleSuccess: false,
   }))
 );
 

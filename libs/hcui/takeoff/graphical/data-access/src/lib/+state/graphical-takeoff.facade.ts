@@ -15,13 +15,6 @@ export class GraphicalTakeoffFacade {
 
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
-  updateScaleSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getUpdateScaleSuccess);
-
-  updateScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
-    );
-  }
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
     this.store.dispatch(

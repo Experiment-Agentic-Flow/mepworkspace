@@ -37,6 +37,7 @@ export abstract class StateService {
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
+  abstract updateScaleSuccess$: Observable<boolean>;
 
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {
@@ -55,4 +56,5 @@ export abstract class StateService {
     itemDescription: string;
   });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
+  abstract updateScale(drawingId, scaleMultiplier);
 }

@@ -24,51 +24,6 @@ export class GraphicalTakeoffEffects {
     private stateService: StateService
   ) {}
 
-  updateLineItemsForScaleChange$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateScale),
-      concatMap((action) => {
-        const drawingId = action.drawingId;
-        const scaleMultiplierRatio = action.scaleMultiplierRatio;
-        const inputs$ = of({ drawingId, scaleMultiplierRatio });
-        const updateEstimateLineItem$ = inputs$.pipe(
-          take(1),
-          switchMap(({ drawingId, scaleMultiplierRatio }) =>
-            this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
-              catchError((error) => {
-                this.toastService.error(
-                  this.translocoService.translate(
-                    'graphicalTakeoffFeature.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'
-                  )
-                );
-                return throwError(error);
-              })
-            )
-          ),
-          retry(3)
-        );
-
-        return updateEstimateLineItem$.pipe(
-          map((_) => {
-            return GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId });
-          }),
-          catchError((_) => {
-            return of(GraphicalTakeoffActions.updateScaleFailure({ message: null }));
-          })
-        );
-      })
-    )
-  );
-
-  updateScaleSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateScaleSuccess),
-      switchMap((action) => {
-        return of(GraphicalTakeoffActions.auditTrailRefreshed());
-      })
-    )
-  );
-
   updateAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateAnnotationGroup),

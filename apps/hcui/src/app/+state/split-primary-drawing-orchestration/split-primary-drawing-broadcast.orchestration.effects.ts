@@ -110,10 +110,16 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
   broadcastUpdateScale$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale),
-      withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
-      filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+      withLatestFrom(
+        this.licenseFacade.featureSplitPrimaryDrawing$,
+        this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+      ),
+      filter(
+        ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
+          isPrimaryDrawingDetachable && isPrimaryDrawingDetached
+      ),
       map(([action, _]) => {
-        return GraphicalTakeoffActions.updateScale({
+        return TakeoffOrchestratorActions.updateScale({
           drawingId: action.payload.drawingId,
           scaleMultiplierRatio: action.payload.scaleMultiplier,
         });
@@ -133,7 +139,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
           ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
             isPrimaryDrawingDetachable && isPrimaryDrawingDetached
         ),
-        tap(([action, _]) => {
+        map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
               itemDescription: action.details.description,

@@ -171,7 +171,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.applyLatestSplitSize();
 
-    combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
+    combineLatest([this.stateService.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
       .pipe(
         filter(
           ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
@@ -657,7 +657,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+      this.stateService.updateScale(drawingId, scaleMultiplier);      
     }
   }
 

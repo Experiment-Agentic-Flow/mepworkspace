@@ -7,23 +7,6 @@ export const saveAnnotationsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const updateScale = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale',
-  props<{ drawingId: string; scaleMultiplierRatio: number }>()
-);
-
-export const updateScaleSuccess = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale Success',
-  props<{ drawingId: string }>()
-);
-
-export const updateScaleFailure = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale Failure',
-  props<{ message: any }>()
-);
-
-export const auditTrailRefreshed = createAction('[GraphicalTakeoff] Audit Trail Refreshed');
-
 export const updateAnnotationGroup = createAction(
   '[GraphicalTakeoff] Update Annotation Group',
   props<{ annotationGroup: AnnotationGroup; quantity: number }>()
