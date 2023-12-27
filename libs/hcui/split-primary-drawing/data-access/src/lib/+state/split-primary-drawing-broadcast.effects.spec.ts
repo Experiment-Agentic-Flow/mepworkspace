@@ -121,14 +121,29 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   describe('broadcastUpdateScale$ $', () => {
     it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
 
-      const action = SplitPrimaryDrawingActions.updateScale({drawingId:'drawingId', scaleMultiplier:1.4});
+      const action = SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
       actions$ = hot('-a', { a: action });
 
       effects.broadcastUpdateScale$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({drawingId:'drawingId', scaleMultiplier:1.4})
+        SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
+      );
+    });
+  });
+
+  describe('broadcastStartDeleteTakeoff$', () => {
+    it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
+
+      const action = SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastStartDeleteTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' })
       );
     });
   });
