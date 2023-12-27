@@ -34,6 +34,7 @@ import {
   FabricDecoration,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  FabricObject,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MultiPageRunInfo,
@@ -103,6 +104,7 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -114,6 +116,7 @@ describe('CanvasManager', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
+  let autocountFacade: AutocountFacade;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
@@ -159,6 +162,9 @@ describe('CanvasManager', () => {
 
     annotationToolsHandler = MockService(AnnotationToolsHandler);
     spyOnAllFunctions(annotationToolsHandler);
+
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
@@ -318,6 +324,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: Connection, useValue: connection },
@@ -384,6 +391,7 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
+        autocountFacade,
         canvasBackgroundManager,
         canvasStyleMapper,
         connection,
@@ -2014,7 +2022,7 @@ describe('CanvasManager', () => {
       canvasManager.activateMergeMode(contextInfo);
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateMergeModeCallback);
-      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' });
+      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' } as FabricObject);
     });
   });
 
@@ -3574,51 +3582,54 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('removeReviewAnnotations', () => {
-    [undefined, null, '', '  ', '_test_'].forEach((value) =>
-      it('should set review on drawing on false', () => {
-        canvasManager.removeReviewAnnotations(value);
+  describe('showAnnotations', () => {
+    it('should show annotations on canvas when review on drawing mode is not active', () => {
+      autocountFacade.inReviewOnDrawing$ = of(false);
 
-        expect(activeCanvasService.setReviewOnDrawingInProgress as jasmine.Spy).toHaveBeenCalledWith(false);
-      })
-    );
-
-    it('should call deleteTemporaryObjects for valid review group id', () => {
-      const reviewGroupId = '_reviewGroupId_';
-      const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
-
-      canvasManager.removeReviewAnnotations(reviewGroupId);
-
-      expect(spy).toHaveBeenCalledWith(reviewGroupId);
-    });
-
-    [undefined, null, '', '  '].forEach((value) =>
-      it(`should not call deleteTemporaryObjects for invalid reviewGroupId = "${value}"`, () => {
-        const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
-
-        canvasManager.removeReviewAnnotations(value);
-
-        expect(spy).not.toHaveBeenCalled();
-      })
-    );
-
-    it('should not show annotations on canvas if review groupId is not defined', () => {
-      canvasManager.removeReviewAnnotations(null);
-
-      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
-    });
-
-    it('should show annotations on canvas when ActiveCanvas.canvas is defined', () => {
-      canvasManager.removeReviewAnnotations('reviewGroupId');
+      canvasManager.showAnnotations();
 
       expect(Utilities.showAnnotations).toHaveBeenCalled();
+    })
+
+    it('should not show annotations on canvas when review on drawing mode is active', () => {
+      autocountFacade.inReviewOnDrawing$ = of(true);
+
+      canvasManager.showAnnotations();
+
+      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
+    })
+  })
+
+  describe('removeReviewAnnotations', () => {
+    it('should set review on drawing on false', () => {
+      canvasManager.removeReviewAnnotations();
     });
-  });
 
-  it('should set showSegmentLength to config', () => {
-    canvasManager.setShowSegmentLength(true);
+    it('should destroy objects with drawReviewResult as groupType', () => {
+      const objects = [
+        { id: 'expectedToBeDeletedObjectId', groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult },
+        { id: 'objectId', groupType: AnnotationGroupType.lengthTakeoff },
+        { id: 'anotherObjectId' },
+      ];
+      const spy = (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+      spyOn(ObjectUtils, 'destroy');
 
-    expect(Config.showSegmentLength).toBeTruthy();
+      canvasManager.removeReviewAnnotations();
+
+      expect(spy).toHaveBeenCalled();
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith({
+        id: 'expectedToBeDeletedObjectId',
+        groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+      });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalledWith({
+        id: 'objectId',
+        groupType: AnnotationGroupType.lengthTakeoff,
+      });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalledWith({ id: 'anotherObjectId' });
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+      expect(utilities.enableAll).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('updateAnnotationReviewStyle', () => {

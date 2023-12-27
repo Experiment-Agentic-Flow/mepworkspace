@@ -57,6 +57,24 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
     }
 
+    public void CreateNewSecondaryAutoCountSearchAreaWithParameters(int[] secondarySearchxyCoords, string secondarySearchName, string rotationOption)
+    {
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickSecondarySearchIcon();
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(secondarySearchxyCoords);
+      _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(secondarySearchName);
+      _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
+      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
+    }
+
     public void LaunchPrimaryAutoCountSearch()
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");

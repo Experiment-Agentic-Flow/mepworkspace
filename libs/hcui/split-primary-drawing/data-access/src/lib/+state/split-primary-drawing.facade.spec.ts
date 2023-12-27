@@ -166,4 +166,22 @@ describe('PrimaryDrawingFacade', () => {
       type: '[Split Primary Drawing Broadcast] Set Takeoff Tool',
     });
   });
+
+  it('should dispatch updateScale action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.updateScale('drawingId', 1.4);
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 }));
+  });
+
+  it('should dispatch startDeleteTakeoff action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.startDeleteTakeoff('estimateLineItemId', 'annotationGroupId', 'estimateId');
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId:'estimateId' }));
+  });
 });

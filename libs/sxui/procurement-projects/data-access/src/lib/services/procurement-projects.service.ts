@@ -2,13 +2,16 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { of } from "rxjs";
+import { BomConfig } from "../config/bomConfig";
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProcurementProjectsService {
-  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
+              private httpClient: HttpClient,
+              private bomConfig: BomConfig,
+  ) {}
 
   getAllProjects() {
     return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`);
@@ -61,7 +64,9 @@ export class ProcurementProjectsService {
   }
 
   assignProject(bomId: string, projectId: string) {
-    // todo: replace with appropriate api call
-    return of(true);
+    return this.httpClient.patch<any>(
+      `${this.bomConfig.contentProcurementManagerURI}/v2/boms/${bomId}`,
+      [{ op:'add', path:'/ProjectId', value: projectId }]
+    );
   }
 }

@@ -22,7 +22,7 @@ export class ApplyIdEffects {
   validateSelection$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ValidateSelection),
-      concatMap((action) =>
+      concatMap(() =>
         this.backendService
           .validateSelection()
           .pipe(map((data) => data && ValidateSelectionSuccess({ response: data })))
@@ -36,7 +36,7 @@ export class ApplyIdEffects {
       concatMap((action) =>
         this.backendService
           .applyButtonClick(action.id)
-          .pipe(map((data) => data && ApplyIdClickSuccess({ response: data})))
+          .pipe(map((data) => data && ApplyIdClickSuccess({ response: data })))
       )
     );
   });

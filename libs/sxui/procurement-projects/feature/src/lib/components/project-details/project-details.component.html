@@ -34,14 +34,32 @@
         </div>
         <div class="fx-flex-54">
           <div id="modifiedByTitle" class="label-text">{{ t('projectDetails.modifiedBy') }}</div>
-          <div id="modifiedByValue" class="project-details-value">{{ projectDetails.createdBy }}</div>
+          <div id="modifiedByValue" class="project-details-value text-wrap">
+            {{ projectDetails.createdBy }}
+          </div>
+          <dx-tooltip
+            *ngIf="projectDetails.createdBy.length > 25"
+            id="modifiedByValueTooltip"
+            target="#modifiedByValue"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            position="bottom">
+            <span>{{ projectDetails.createdBy }}</span>
+          </dx-tooltip>
         </div>
       </div>
 
       <div class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-100">
           <div id="projectDescriptionTitle" class="label-text">{{ t('projectDetails.projectDescription') }}</div>
-          <div id="projectDescriptionValue" class="project-details-value">{{ projectDetails.description }}</div>
+          <div id="projectDescriptionValue" class="project-details-value">
+            <ng-container *ngIf="showMore">
+              {{ getProjectDescription() }}
+            </ng-container>
+            <ng-container *ngIf="!showMore">
+              {{ projectDetails.description }}
+            </ng-container>
+          </div>
         </div>
       </div>
 
@@ -124,7 +142,7 @@
               <span id="projectDetailsGridLastModifiedTitle">{{ t('projectDetails.lastModified') }}</span>
             </div>
             <div class="fx-flex-54">
-              <span id="projectDetailsGridLastModifiedValue" class="label-pair-value">{{ projectDetails.createdOn | date: t('dateFormat') }}</span>
+              <span id="projectDetailsGridLastModifiedValue" class="label-pair-value">{{ projectDetails.updatedOn | date: t('dateFormat') }}</span>
             </div>
           </div>
 
@@ -133,7 +151,7 @@
               <span id="projectDetailsGridCostCenterTitle">{{ t('projectDetails.costCenter') }}</span>
             </div>
             <div class="fx-flex-54">
-              <span id="projectDetailsGridCostCenterValue" class="label-pair-value">{{ projectDetails.createdBy }}</span>
+              <span id="projectDetailsGridCostCenterValue" class="label-pair-value"></span>
             </div>
           </div>
 
@@ -152,7 +170,6 @@
       </div>
 
       <mep-sxui-project-details-addresses
-        *ngIf="showProjectDetailsAddresses()"
         [projectDetails]="projectDetails"
         [addressResponse]="addressResponse"
       ></mep-sxui-project-details-addresses>
