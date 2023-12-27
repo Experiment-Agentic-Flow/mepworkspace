@@ -233,7 +233,7 @@ describe('HcuiEstimateGridComponent', () => {
     });
 
     it('should set noValidGuidForQueryParamId on invalid estimate guid or missing guid', () => {
-      const ffData = { LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData;
+      const ffData = { TruEst_OpenFromProjectSight: true } as FeatureToggleData;
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
 
@@ -253,7 +253,7 @@ describe('HcuiEstimateGridComponent', () => {
     });
 
     it('should clear autoCreateEstimateMode when estimate guid matches existing estimate', () => {
-      const ffData = { LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData;
+      const ffData = { TruEst_OpenFromProjectSight: true } as FeatureToggleData;
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
 

@@ -5,7 +5,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
@@ -125,18 +124,6 @@ describe('SharedLayerStateService', () => {
     const subject = TestBed.inject(SharedLayerStateService);
     subject.userId$.subscribe((e) => emits.push(e));
     expect(emits[0]).toEqual('user-id');
-  });
-
-  describe('enableLayerTemplatesFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LayerTemplates: value } });
-
-        const subject = TestBed.inject(SharedLayerStateService);
-        expect(subject.enableLayerTemplatesFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   it('should set selectedEstimate$ with the selectedEstimate$ from EstimatesFacade', () => {

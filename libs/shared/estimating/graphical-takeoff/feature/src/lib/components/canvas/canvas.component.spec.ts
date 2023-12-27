@@ -132,7 +132,7 @@ describe('CanvasComponent', () => {
     component.userSettings = {
       userId: 'test-user-id',
       subJobId: 'test-sub-job-id',
-      userName:'test-user-name'
+      userName: 'test-user-name',
     };
     component.detachedMode = false;
     component.activeAnnotations = {};
@@ -415,14 +415,27 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
     }));
 
-    it('should get showPointText from stateService and set value to options object', () => {
+    [true, false].forEach((testValue) => {
+      it('should get showSegmentLength from stateService and set value to options object', fakeAsync(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.showSegmentLength$ = of(testValue);
+
+        component.ngOnInit();
+        tick();
+        fixture.detectChanges();
+        expect(component.canvasManager.setShowSegmentLength).toHaveBeenCalledWith(testValue);
+      }));
+    });
+
+    it('should get showPointText from stateService and set value to options object', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       stateService.showPointText$ = of(PointTexts.showAlways);
 
       component.ngOnInit();
+      tick();
       fixture.detectChanges();
       expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
-    });
+    }));
 
     describe('next takeoff', () => {
       it('should do nothing when detached window is used', fakeAsync(() => {
@@ -1115,15 +1128,6 @@ describe('CanvasComponent', () => {
         expect(component.crosshairTop).toEqual(value.offsetY + 'px');
       })
     );
-  });
-
-  it('should get showPointText from stateService and set value to options object', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.showPointText$ = of(PointTexts.showAlways);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
 
   describe('captureLogRocketCanvas', () => {
