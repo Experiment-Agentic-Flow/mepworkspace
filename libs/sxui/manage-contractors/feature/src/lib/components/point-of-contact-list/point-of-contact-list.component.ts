@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { UserName } from '@hcworkspace/sxui/manage-contractors/model';
+import { DistributorContactModel } from '@hcworkspace/sxui/manage-contractors/model';
 import isEqual from 'lodash/isEqual';
 
 @Component({
@@ -9,7 +9,7 @@ import isEqual from 'lodash/isEqual';
 })
 export class PointOfContactListComponent implements OnChanges {
   basePath: string = '/assets/images/';
-  @Input() userList: UserName[] = [];
+  @Input() userList: DistributorContactModel[] = [];
   @Input() showDeleteIcon: boolean = false;
   @Output() updatedUserList = new EventEmitter();
 
@@ -29,7 +29,7 @@ export class PointOfContactListComponent implements OnChanges {
     this.updatedUserList.emit(this.userList);
   }
 
-  onClickNotification(selectedUser: UserName) {
+  onClickNotification(selectedUser: DistributorContactModel) {
     selectedUser.notificationFlag = !selectedUser.notificationFlag;
 
     if (!selectedUser.notificationFlag) {
@@ -37,11 +37,11 @@ export class PointOfContactListComponent implements OnChanges {
     }
   }
 
-  onClickAttachment(selectedUser: UserName) {
+  onClickAttachment(selectedUser: DistributorContactModel) {
     selectedUser.attachmentFlag = !selectedUser.attachmentFlag;
   }
 
-  getNotificationImageUrl(selectedUser: UserName) {
+  getNotificationImageUrl(selectedUser: DistributorContactModel) {
     if (selectedUser?.notificationFlag) {
       return this.basePath + 'active-notification.svg';
     } else {
@@ -49,7 +49,7 @@ export class PointOfContactListComponent implements OnChanges {
     }
   }
 
-  getAttachmentImageUrl(selectedUser: UserName) {
+  getAttachmentImageUrl(selectedUser: DistributorContactModel) {
     if (selectedUser?.attachmentFlag) {
       return this.basePath + 'active-attachment.svg';
     } else {

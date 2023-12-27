@@ -4,15 +4,14 @@ import {
   AssignPopupRequest,
   Contractor,
   ContractorStatusEnum,
-  Relationship,
-  UserName
+  DistributorContactModel,
+  Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Subject } from 'rxjs';
 import { skip, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { DistributorUserResponseModel } from '../../../../../model/src/lib/models/distributor-user-response.model';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -22,9 +21,9 @@ import { DistributorUserResponseModel } from '../../../../../model/src/lib/model
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   statusList = ContractorStatusEnum;
   assignPopupData: Contractor;
-  users: UserName[] = [];
-  assignedContacts: UserName[] = [];
-  selectedUsers: UserName[] = [];
+  users: DistributorContactModel[] = [];
+  assignedContacts: DistributorContactModel[] = [];
+  selectedUsers: DistributorContactModel[] = [];
   selectedUsersIds: number[] = [];
   showSpinner = false;
   defaultPageSize = 100;
@@ -37,7 +36,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private distributorId: string;
 
-  get isNewlyAddedContacts(): UserName[] {
+  get isNewlyAddedContacts(): DistributorContactModel[] {
     return this.selectedUsers.filter((user) => {
       return !this.assignedContacts.some((assignedUser) => assignedUser.id === user.id);
     });
@@ -73,11 +72,11 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         this.users = distributorUsers?.items || [];
 
         if (distributorContacts?.items.length) {
-          this.selectedUsersIds = distributorContacts?.items.map((data: UserName & DistributorUserResponseModel) => {
+          this.selectedUsersIds = distributorContacts?.items.map((data: DistributorContactModel) => {
             return data.distributorUser.id;
           });
 
-          this.selectedUsers = this.users?.filter((user: UserName) => this.selectedUsersIds?.includes(user.id));
+          this.selectedUsers = this.users?.filter((user: DistributorContactModel) => this.selectedUsersIds?.includes(user.id));
 
           this.assignedContacts = [...this.selectedUsers];
         }
@@ -109,7 +108,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     return items.find((item: Relationship) => item.relationship?.id === relationshipId)?.relationship?.distributor?.id;
   }
 
-  updatedUserList(selectedUsers: UserName[]) {
+  updatedUserList(selectedUsers: DistributorContactModel[]) {
     this.selectedUsersIds = selectedUsers.map((data) => data.id);
     this.selectedUsers = [...selectedUsers];
   }

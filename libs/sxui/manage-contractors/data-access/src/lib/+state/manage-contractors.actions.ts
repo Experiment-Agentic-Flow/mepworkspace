@@ -3,12 +3,12 @@ import {
   AssignPopupRequest,
   BatchResponse,
   ContactResponseItem,
+  DistributorContactModel,
   DistributorResponse,
   EditPopupRequest,
   Relationship,
   UpdateRelationshipDetailsRequest,
-  UploadPopupRequest,
-  UserName
+  UploadPopupRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
@@ -119,7 +119,7 @@ export const loadDistributorContacts = createAction(
 
 export const loadDistributorContactsSuccess = createAction(
   '[ManageContractors/API] Get Distributor Contacts Success',
-  props<{ distributorContacts: Paginated<UserName> }>()
+  props<{ distributorContacts: Paginated<DistributorContactModel> }>()
 );
 
 export const loadDistributorContactsFailure = createAction('[ManageContractors/API] Get Distributor Contacts Failure', props<{
@@ -128,7 +128,7 @@ export const loadDistributorContactsFailure = createAction('[ManageContractors/A
 
 export const updateDistributorContacts = createAction(
   '[DistributorContacts/API] Update Distributor Contacts',
-  props<{ user: UserName, relationshipId: string }>()
+  props<{ contact: DistributorContactModel, relationshipId: string }>()
 );
 
 export const updateDistributorContactsSuccess = createAction('[DistributorContacts/API] Update Distributor Contacts Success');
