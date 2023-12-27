@@ -9,7 +9,7 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 @Injectable()
@@ -145,6 +145,32 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
               itemDescription: action.details.description,
               estimateLineItemId: action.details.itemId,
               measureType: action.details.measureType,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  measureTypeChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          TakeoffActions.MeasureTakeoffAction.measureTypeSelected,
+          TakeoffActions.CoreTakeoffAction.measureTypeChanged
+        ),
+        withLatestFrom(
+          this.licenseFacade.featureSplitPrimaryDrawing$,
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetachable && isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
+              measureType: action.measureType,
             })
           );
         })

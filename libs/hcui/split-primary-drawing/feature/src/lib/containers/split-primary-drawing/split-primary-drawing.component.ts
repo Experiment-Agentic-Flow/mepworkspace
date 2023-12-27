@@ -94,12 +94,12 @@ export class SplitPrimaryDrawingComponent {
         // }
 
         const takeoffTool =
-          activeTakeoff.payload.measureType === ItemMeasureType.Length
+          activeTakeoff.measureType === ItemMeasureType.Length
             ? this.toolsProvider.lengthTakeoffAnnotation
             : this.toolsProvider.manualCountTakeoffAnnotation;
-        takeoffTool.tool.itemDescription = activeTakeoff.payload.itemDescription;
+        takeoffTool.tool.itemDescription = activeTakeoff.itemDescription;
 
-        this.canvasManager.setTakeoffTool(takeoffTool, activeTakeoff.payload.estimateLineItemId);
+        this.canvasManager.setTakeoffTool(takeoffTool, activeTakeoff.estimateLineItemId);
       });
   }
 

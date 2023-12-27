@@ -40,3 +40,8 @@ export const broadcastSetActiveTakeoff = createAction(
   '[Split Primary Drawing Broadcast] Set Active Takeoff',
   (payload: { estimateLineItemId: string; measureType: ItemMeasureType; itemDescription: string }) => ({ payload })
 );
+
+export const broadcastChangeMeasureType = createAction(
+  '[Split Primary Drawing Broadcast] Change Measure Type',
+  (payload: { measureType: ItemMeasureType }) => ({ payload })
+);

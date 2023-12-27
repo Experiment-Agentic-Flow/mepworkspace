@@ -1,8 +1,8 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { TakeoffBottomPanelType } from 'libs/hcui/takeoff/estimate/model/src/lib/models/takeoff-bottom-panel-type.model';
-import { Observable, combineLatest, filter, map, take } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, filter, map, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -15,7 +15,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 })
 export class SplitWindowTakeoffComponent implements OnInit {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
-  
+
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
   activeBottomPanel: TakeoffBottomPanelType;
@@ -23,7 +23,6 @@ export class SplitWindowTakeoffComponent implements OnInit {
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
 
-  private isAutomaticFittings: boolean;  
   private selectedEstimateId: string;
   private userId: string;
 
@@ -66,26 +65,16 @@ export class SplitWindowTakeoffComponent implements OnInit {
       })
     );
 
-    //TODO: check the automatic fitting implementation
-    this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
-      this.isAutomaticFittings = featureAutomaticFittings;
-    });
-
-    this.createRunOnTakeoffStarted();
-
     combineLatest([this.stateService.updateScaleSuccess$])
-    .pipe(
-      filter(
-        (updateScaleSuccess) =>
-          (updateScaleSuccess) &&
-          this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-      ),
-      takeUntilDestroyed(this.destroy),
-    )
-    .subscribe(() => {
-      this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
-    });
-
+      .pipe(
+        filter(
+          (updateScaleSuccess) => updateScaleSuccess && this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+        ),
+        takeUntilDestroyed(this.destroy)
+      )
+      .subscribe(() => {
+        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+      });
 
     // combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
     //   .pipe(take(1))
@@ -145,20 +134,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
     //         );
   }
 
-  private createRunOnTakeoffStarted() {
-    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
-      if (this.isAutomaticFittings) {
-        //   this.isAssemblyItemTakeoff =
-        //     takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
-        //   this.shouldGenerateFittings$.next(
-        //     takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
-        //   );
-      }
-    });
-  }
-
   ngOnDestroy(): void {
-    //this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);    
+    //this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
   }
-
 }
