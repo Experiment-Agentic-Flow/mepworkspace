@@ -30,7 +30,7 @@ export class ScaleChangeOrchestratorEffects {
               catchError((error) => {
                 this.toastService.error(
                   this.translocoService.translate(
-                    'graphicalTakeoffFeature.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'
+                    'takeoffOrchestrator.scaleChange.failedScaleChangeQuantityUpdateOnEstimateItems'
                   )
                 );
                 return throwError(() => new Error(error));
