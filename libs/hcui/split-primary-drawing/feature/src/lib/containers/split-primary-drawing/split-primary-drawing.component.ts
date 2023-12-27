@@ -24,6 +24,7 @@ export class SplitPrimaryDrawingComponent {
   private selectedAnnotationGroup: AnnotationGroup;
   isSpinnerVisible = false;
   private activeDrawing: Drawing;
+  private selectedEstimateId: string;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -65,6 +66,16 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((selectedDrawing) => {
       this.activeDrawing = selectedDrawing;
     });
+    this.primaryDrawingFacade.deleteAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isSpinnerVisible = false;
+    });
+    this.primaryDrawingFacade.deleteAnnotationSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isSpinnerVisible = false;
+    });
+
+    this.stateService.selectedEstimateId$
+      .pipe(takeUntilDestroyed())
+      .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
   }
 
   private prepareAnnotationLink() {
@@ -142,5 +153,10 @@ export class SplitPrimaryDrawingComponent {
   onAnnotationLinkCancelled() {
     this.activeCanvasService.clearNextTakeoff();
     this.drawingSnackbarService.toggleAnnotationLink(false);
+  }
+
+  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
+    this.primaryDrawingFacade.startDeleteTakeoff(itemId, annotationGroupIdToDelete, this.selectedEstimateId);
+    this.isSpinnerVisible = true;
   }
 }

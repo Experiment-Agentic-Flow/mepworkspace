@@ -17,6 +17,9 @@ export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 export class SplitPrimaryDrawingFacade {
   linkLineItemAnnotationCompleted$: Observable<void>;
   linkLineItemAnnotationFailed$: Observable<void>;
+  deleteAnnotationFailed$: Observable<void>;
+  deleteAnnotationSuccess$: Observable<void>;
+
   selectedLineItemToBeLinked$: Observable<{
     payload: {
       selectedLineItemId: string;
@@ -39,6 +42,14 @@ export class SplitPrimaryDrawingFacade {
 
     this.selectedLineItemToBeLinked$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
+    );    
+
+    this.deleteAnnotationFailed$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteAnnotationFailed)
+    );
+
+    this.deleteAnnotationSuccess$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteAnnotationSuccess)
     );
   }
 
@@ -67,5 +78,13 @@ export class SplitPrimaryDrawingFacade {
 
   updateScale(drawingId: string, scaleMultiplier: number) {
     this.store.dispatch(SplitPrimaryDrawingActions.updateScale({ drawingId, scaleMultiplier }));
+  }
+
+  startDeleteTakeoff(
+    estimateLineItemId: string,
+    annotationGroupId: string,
+    estimateId : string
+) {
+    this.store.dispatch(SplitPrimaryDrawingActions.startDeleteTakeoff({estimateLineItemId, annotationGroupId,estimateId }));
   }
 }
