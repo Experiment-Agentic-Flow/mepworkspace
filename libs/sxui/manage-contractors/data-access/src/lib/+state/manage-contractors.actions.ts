@@ -12,9 +12,6 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import {
-  DistributorContactCreateRequestModel
-} from '../../../../model/src/lib/models/distributor-contact-create-request.model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',
@@ -131,10 +128,15 @@ export const loadDistributorContactsFailure = createAction('[ManageContractors/A
 
 export const updateDistributorContacts = createAction(
   '[DistributorContacts/API] Update Distributor Contacts',
-  props<{ users: DistributorContactCreateRequestModel[], relationshipId: string, distributorId: string }>()
+  props<{ user: UserName, relationshipId: string }>()
 );
 
 export const updateDistributorContactsSuccess = createAction('[DistributorContacts/API] Update Distributor Contacts Success');
 
-export const updateDistributorContactsFailure = createAction('[DistributorContacts/API] Update Distributor Contacts Failure');
+export const updateDistributorContactsFailure = createAction('[DistributorContacts/API] Update Distributor Contacts Failure', props<{
+  errorMessage: string
+}>());
+
+export const resetDistributorContactsData = createAction('[DistributorContacts/API] Reset Distributor Contacts');
+
 

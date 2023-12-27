@@ -7,12 +7,10 @@ import {
   AssignPopupRequest,
   EditPopupRequest,
   UpdateRelationshipDetailsRequest,
-  UploadPopupRequest
+  UploadPopupRequest,
+  UserName
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Actions, ofType } from '@ngrx/effects';
-import {
-  DistributorContactCreateRequestModel
-} from '../../../../model/src/lib/models/distributor-contact-create-request.model';
 
 @Injectable()
 export class ManageContractorsFacade {
@@ -85,7 +83,11 @@ export class ManageContractorsFacade {
     }));
   }
 
-  updateDistributorContacts(users: DistributorContactCreateRequestModel[], relationshipId: string, distributorId: string) {
-    this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ users, relationshipId, distributorId }));
+  updateDistributorContacts(user: UserName, relationshipId: string) {
+    this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ user, relationshipId }));
+  }
+
+  resetDistributorContactsData(): void {
+    this.store.dispatch(ManageContractorsActions.resetDistributorContactsData())
   }
 }
