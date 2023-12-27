@@ -113,6 +113,24 @@ export const linkLineItemAnnotationFailed = createAction(
 );
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
 
+
+export const updateScale = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale',
+  props<{ drawingId: string; scaleMultiplierRatio: number }>()
+);
+
+export const updateScaleSuccess = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale Success',
+  props<{ drawingId: string }>()
+);
+
+export const updateScaleFailure = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure',
+  props<{ message: any }>()
+);
+
+export const auditTrailRefreshed = createAction('[TakeoffOrchestrator] Audit Trail Refreshed');
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -128,6 +146,10 @@ const takeoffOrchestratorActions = union({
   deleteTakeoffSuccess,
   deleteTakeoffFailed,
   deleteTakeoffCompleted,
+  updateScale,
+  updateScaleSuccess,
+  updateScaleFailure,
+  auditTrailRefreshed
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

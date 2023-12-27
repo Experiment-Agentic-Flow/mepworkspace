@@ -10,6 +10,7 @@ import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config'
 import { EditLineItemOrchestratorEffects } from './+state/edit-lineitem/edit-lineitem-orchestrator.effect';
 import { TakeoffOrchestratorBroadcastEffects } from './+state/takeoff-orchestrator-broadcast.effects';
 import { LinkLineItemOrchestratorEffects } from './+state/link-lineitem/link-lineitem-orchestrator.effects';
+import { ScaleChangeOrchestratorEffects } from './+state/scale-change/scale-change-orchestrator.effects';
 
 @NgModule({
   imports: [
@@ -22,6 +23,7 @@ import { LinkLineItemOrchestratorEffects } from './+state/link-lineitem/link-lin
       GenerateLineItemOrchestratorEffects,
       EditLineItemOrchestratorEffects,
       LinkLineItemOrchestratorEffects,
+      ScaleChangeOrchestratorEffects
     ]),
   ],
 })

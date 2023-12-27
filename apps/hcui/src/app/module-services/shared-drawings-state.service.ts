@@ -8,10 +8,10 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -40,7 +40,7 @@ export class SharedDrawingsStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
     private projectsFacade: ProjectsFacade
@@ -77,7 +77,7 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+    this.takeoffOrchestratorFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 
   clearSession() {

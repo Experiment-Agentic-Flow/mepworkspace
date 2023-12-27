@@ -86,6 +86,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
+  updateScaleSuccess$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -222,6 +223,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
+
+    this.updateScaleSuccess$ = this.takeoffOrchestratorFacade.updateScaleSuccess$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

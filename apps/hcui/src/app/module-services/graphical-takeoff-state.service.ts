@@ -57,6 +57,7 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
+  updateScaleSuccess$ = this.takeoffOrchestratorFacade.updateScaleSuccess$;
 
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
 
@@ -122,7 +123,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
-    this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
+    this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;    
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
@@ -150,6 +151,10 @@ export class GraphicalTakeoffStateService extends StateService {
     itemDescription: string;
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
+  }
+
+  updateScale(drawingId, scaleMultiplier) {
+    this.takeoffOrchestratorFacade.updateScale(drawingId, scaleMultiplier);
   }
 
   updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds) {

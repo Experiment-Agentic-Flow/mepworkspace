@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { TakeoffBottomPanelType } from 'libs/hcui/takeoff/estimate/model/src/lib/models/takeoff-bottom-panel-type.model';
 import { Observable, combineLatest, filter, map, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -6,6 +6,7 @@ import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -13,6 +14,8 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
   styleUrls: ['./split-window-takeoff.component.scss'],
 })
 export class SplitWindowTakeoffComponent implements OnInit {
+  @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
+  
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
   activeBottomPanel: TakeoffBottomPanelType;
@@ -69,6 +72,20 @@ export class SplitWindowTakeoffComponent implements OnInit {
     });
 
     this.createRunOnTakeoffStarted();
+
+    combineLatest([this.stateService.updateScaleSuccess$])
+    .pipe(
+      filter(
+        (updateScaleSuccess) =>
+          (updateScaleSuccess) &&
+          this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+      ),
+      takeUntilDestroyed(this.destroy),
+    )
+    .subscribe(() => {
+      this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+    });
+
 
     // combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
     //   .pipe(take(1))

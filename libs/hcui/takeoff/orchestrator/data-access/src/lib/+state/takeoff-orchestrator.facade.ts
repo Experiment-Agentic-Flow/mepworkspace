@@ -24,6 +24,7 @@ export class TakeoffOrchestratorFacade {
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
+  updateScaleSuccess$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleSuccess);
 
   constructor(
     @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
@@ -70,5 +71,11 @@ export class TakeoffOrchestratorFacade {
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem }));
+  }
+
+  updateScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.store.dispatch(
+      TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
+    );
   }
 }
