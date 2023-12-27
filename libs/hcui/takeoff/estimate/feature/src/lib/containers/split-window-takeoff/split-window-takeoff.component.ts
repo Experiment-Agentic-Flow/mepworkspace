@@ -13,13 +13,16 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
   styleUrls: ['./split-window-takeoff.component.scss'],
 })
 export class SplitWindowTakeoffComponent implements OnInit {
+  private readonly destroy: DestroyRef = inject(DestroyRef);
+
   activeBottomPanel: TakeoffBottomPanelType;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
 
-  private isAutomaticFittings: boolean;
-  private readonly destroy: DestroyRef = inject(DestroyRef);
+  private isAutomaticFittings: boolean;  
+  private selectedEstimateId: string;
+  private userId: string;
 
   constructor(private stateService: StateService, private coreTakeoffFacade: CoreTakeoffFacade) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
@@ -66,6 +69,14 @@ export class SplitWindowTakeoffComponent implements OnInit {
     });
 
     this.createRunOnTakeoffStarted();
+
+    // combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+    //   .pipe(take(1))
+    //   .subscribe(([selectedEstimateId, userId]) => {
+    //     this.selectedEstimateId = selectedEstimateId;
+    //     this.userId = userId;
+    //     this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+    //   });
   }
 
   onTakeOffToolbarSearch() {
@@ -118,8 +129,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
   }
 
   private createRunOnTakeoffStarted() {
-    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
-    
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       if (this.isAutomaticFittings) {
         //   this.isAssemblyItemTakeoff =
         //     takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
@@ -128,6 +138,10 @@ export class SplitWindowTakeoffComponent implements OnInit {
         //   );
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    //this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);    
   }
 
 }

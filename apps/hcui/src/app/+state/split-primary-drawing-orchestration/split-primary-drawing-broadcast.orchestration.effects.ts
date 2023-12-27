@@ -10,21 +10,29 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {}
 
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow),
-        withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
-        filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+        withLatestFrom(
+          this.licenseFacade.featureSplitPrimaryDrawing$,
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetachable && isPrimaryDrawingDetached
+        ),
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastShowSnackbarToLinkAnnotation({
@@ -117,8 +125,14 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
-        withLatestFrom(this.licenseFacade.featureSplitPrimaryDrawing$),
-        filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable),
+        withLatestFrom(
+          this.licenseFacade.featureSplitPrimaryDrawing$,
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetachable && isPrimaryDrawingDetached
+        ),
         tap(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
