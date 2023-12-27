@@ -39,3 +39,17 @@ export const broadcastSetTakeoffTool = createAction(
   '[Split Primary Drawing Broadcast] Set Takeoff Tool',
   (payload: { takeoffTool: CanvasCommand; estimateLineItemId: string }) => ({ payload })
 );
+
+export const  broadcastStartDeleteTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Start DeleteTakeoff',
+  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
+);
+
+export const broadcastDeleteAnnotationFailed = createAction(
+  '[Split Primary Drawing Broadcast] Delete Annotation Failed'
+);
+
+export const broadcastDeleteAnnotationSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Delete Annotation Success'
+);
+
