@@ -657,7 +657,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.stateService.updateScale(drawingId, scaleMultiplier);      
+      this.stateService.updateScale(drawingId, scaleMultiplier);
     }
   }
 
@@ -791,11 +791,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         : this.toolsProvider.manualCountTakeoffAnnotation;
     takeoffTool.tool.itemDescription = itemDescription;
 
-    // if (this.isCanvasVisible) {
     this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
-    // } else {
-    //   this.graphicalTakeoffFacade.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
-    // }
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {

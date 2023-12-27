@@ -11,6 +11,7 @@ import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared
 import { filter } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -22,6 +23,7 @@ export class SplitPrimaryDrawingComponent {
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
   isSpinnerVisible = false;
+  private activeDrawing: Drawing;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -59,6 +61,10 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
     });
+
+    this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((selectedDrawing) => {
+      this.activeDrawing = selectedDrawing;
+    });
   }
 
   private prepareAnnotationLink() {
@@ -89,9 +95,9 @@ export class SplitPrimaryDrawingComponent {
         filter((activeTakeoff) => !!activeTakeoff)
       )
       .subscribe((activeTakeoff) => {
-        // if (!this.activeDrawing.isDigitalDrawing) {
-        //   return;
-        // }
+        if (!this.activeDrawing.isDigitalDrawing) {
+          return;
+        }
 
         const takeoffTool =
           activeTakeoff.measureType === ItemMeasureType.Length
