@@ -41,7 +41,7 @@ export class RelationshipManagerService {
   getDistributorUsers(pageNumber = 1, pageSize = 100): Observable<HttpResponse<Paginated<DistributorUserResponseModel>>> {
     const paramsObj = {
       PageNumber: pageNumber.toString(),
-      PageSize: pageSize.toString(),
+      PageSize: pageSize.toString()
     };
     const searchParams = new URLSearchParams(paramsObj);
 
@@ -62,5 +62,20 @@ export class RelationshipManagerService {
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts?${searchParams.toString()}`;
 
     return this.httpClient.get<Paginated<UserName>>(url, { observe: 'response' });
+  }
+
+  updateDistributorContacts(user: UserName, relationshipId: string) {
+    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorContacts`;
+
+    const contactPayload = {
+      RelationshipId: relationshipId,
+      DistributorUserId: user.id,
+      NotifyOfRequests: user.notificationFlag,
+      AttachAnalysisToNotification: user.attachmentFlag
+    };
+
+    return this.httpClient.post(url,
+      contactPayload
+    );
   }
 }

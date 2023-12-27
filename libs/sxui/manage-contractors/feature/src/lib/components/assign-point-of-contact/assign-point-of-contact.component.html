@@ -4,7 +4,7 @@
   [height]='400'
   [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
   [dragEnabled]='false'
-  [hideOnOutsideClick]='true'
+  [hideOnOutsideClick]='false'
   [showCloseButton]='false'
   title='Assign Points of Contact'
   [visible]='true'
@@ -33,7 +33,8 @@
             <div class='fx-flex fx-layout-align-start'>
               <div class='details-wrapper'>
                 <label id='pointOfContactContractorTitle' class='contact-detail-label'>{{ t('contractor') }}</label>
-                <div id='pointOfContactContractorValue' class='contact-detail-value'>{{ assignPopupData.contractorName }}
+                <div id='pointOfContactContractorValue'
+                     class='contact-detail-value'>{{ assignPopupData.contractorName }}
                 </div>
               </div>
             </div>
@@ -53,7 +54,8 @@
                   >
                     <ng-option id='selectedPointOfContactStatus' *ngFor='let status of statusList | keyvalue'
                                [value]='status.value'>
-                      <span attr.data-test-field='pointOfContactStatusDropdownValue'>{{ status.value }}</span></ng-option>
+                      <span attr.data-test-field='pointOfContactStatusDropdownValue'>{{ status.value }}</span>
+                    </ng-option>
                   </ng-select>
                 </div>
               </div>
@@ -81,7 +83,8 @@
                       [multiline]='false'
                       displayExpr='userName'
                       [hideSelectedItems]='true'
-                      [value]='selectedUsers'
+                      [value]='selectedUsersIds'
+                      [selectedItems]='selectedUsers'
                       [dataSource]='users'
                       [searchEnabled]='true'
                       #usersList
@@ -116,10 +119,11 @@
     </dx-scroll-view>
   </div>
   <dxi-toolbar-item toolbar='bottom' location='after'>
-    <button id='pointOfContactCancelBtn' class='theme-button-outline' (click)='onAssignPopUpClose()' >Cancel</button>
+    <button id='pointOfContactCancelBtn' class='theme-button-outline' (click)='onAssignPopUpClose()'>Cancel</button>
   </dxi-toolbar-item>
 
   <dxi-toolbar-item toolbar='bottom' location='after'>
-    <button id='pointOfContactSubmitBtn' class='theme-button-primary' (click)='onSubmit()'>Submit</button>
+    <button id='pointOfContactSubmitBtn' class='theme-button-primary' (click)='onSubmit()' [disabled]="!isNewlyAddedContacts.length">Submit
+    </button>
   </dxi-toolbar-item>
 </dx-popup>

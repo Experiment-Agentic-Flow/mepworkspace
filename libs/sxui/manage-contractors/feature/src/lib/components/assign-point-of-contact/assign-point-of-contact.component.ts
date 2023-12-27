@@ -12,6 +12,7 @@ import { skip, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorUserResponseModel } from '../../../../../model/src/lib/models/distributor-user-response.model';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -21,10 +22,12 @@ import { Paginated } from '@hcworkspace/shared/content/distributor/management/mo
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   statusList = ContractorStatusEnum;
   assignPopupData: Contractor;
-  users: UserName[];
-  selectedUsers = [];
+  users: UserName[] = [];
+  assignedContacts: UserName[] = [];
+  selectedUsers: UserName[] = [];
+  selectedUsersIds: number[] = [];
   showSpinner = false;
-  defaultPageSize = 1;
+  defaultPageSize = 100;
   paginationConfig = {
     page: 1,
     pageSize: this.defaultPageSize
@@ -34,7 +37,15 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private distributorId: string;
 
-  constructor(private manageContractorsFacade: ManageContractorsFacade, private translocoService: TranslocoService, private toastService: MepToastService) {
+  get isNewlyAddedContacts(): UserName[] {
+    return this.selectedUsers.filter((user) => {
+      return !this.assignedContacts.some((assignedUser) => assignedUser.id === user.id);
+    });
+  }
+
+  constructor(private manageContractorsFacade: ManageContractorsFacade,
+              private translocoService: TranslocoService,
+              private toastService: MepToastService) {
   }
 
   ngOnInit() {
@@ -42,7 +53,6 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([relationships, assignPopupData]) => {
         this.assignPopupData = JSON.parse(JSON.stringify(assignPopupData));
-        this.selectedUsers = assignPopupData.users.map((data) => data.id);
 
         this.manageContractorsFacade.loadDistributorUsers(this.paginationConfig.page, this.paginationConfig.pageSize);
         this.manageContractorsFacade.loadDistributorContacts(this.paginationConfig.page, this.paginationConfig.pageSize, assignPopupData.relationshipId);
@@ -50,19 +60,32 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         this.showSpinner = true;
       });
 
-    this.manageContractorsFacade.getDistributorUsers$.pipe(takeUntil(this.unsubscribe$), skip(1)).subscribe((res) => {
-      if (this.paginationConfig.pageSize < res.totalItems) {
-        this.paginationConfig.pageSize = res.totalItems;
-        this.manageContractorsFacade.loadDistributorUsers(this.paginationConfig.page, this.paginationConfig.pageSize);
+    combineLatest([this.manageContractorsFacade.getDistributorUsers$, this.manageContractorsFacade.getDistributorContacts$])
+      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .subscribe(([distributorUsers, distributorContacts]) => {
+        if (this.paginationConfig.pageSize < distributorUsers?.totalItems) {
+          this.paginationConfig.pageSize = distributorUsers.totalItems;
+          this.manageContractorsFacade.loadDistributorUsers(this.paginationConfig.page, this.paginationConfig.pageSize);
 
-        return;
-      }
+          return;
+        }
 
-      this.users = res.items;
-      this.showSpinner = false;
-      this.paginationConfig.pageSize = this.defaultPageSize;
-      this.manageContractorsFacade.getDistributorContacts$;
-    });
+        this.users = distributorUsers?.items || [];
+
+        if (distributorContacts?.items.length) {
+          this.selectedUsersIds = distributorContacts?.items.map((data: UserName & DistributorUserResponseModel) => {
+            return data.distributorUser.id;
+          });
+
+          this.selectedUsers = this.users?.filter((user: UserName) => this.selectedUsersIds?.includes(user.id));
+
+          this.assignedContacts = [...this.selectedUsers];
+        }
+
+        this.paginationConfig.pageSize = this.defaultPageSize;
+        this.showSpinner = false;
+
+      });
 
     this.manageContractorsFacade.isLoadDistributorUsersFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
       this.showSpinner = false;
@@ -78,9 +101,6 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       this.showSpinner = false;
       this.toastService.error('Update Failure');
     });
-
-    this.manageContractorsFacade.getDistributorContacts$.pipe(takeUntil(this.unsubscribe$), skip(1)).subscribe((res) => {
-    });
   }
 
   getDistributorId(relationshipId: string, relationships: Paginated<Relationship>): string {
@@ -90,11 +110,18 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   }
 
   updatedUserList(selectedUsers: UserName[]) {
-    this.selectedUsers = selectedUsers.map((data) => data.id);
+    this.selectedUsersIds = selectedUsers.map((data) => data.id);
+    this.selectedUsers = [...selectedUsers];
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+
+    this.resetDistributorContactsData();
+  }
+
+  resetDistributorContactsData(): void {
+    this.manageContractorsFacade.resetDistributorContactsData();
   }
 
   getStatusClass(status: string) {
@@ -118,13 +145,18 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       flag: false,
       data: null
     };
+
     this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
 
   onSubmit(): void {
-    this.showSpinner = false;
+    const addedUsers = this.isNewlyAddedContacts;
 
-    this.manageContractorsFacade.updateDistributorContacts(this.selectedUsers, this.assignPopupData.relationshipId, this.distributorId);
+    if (addedUsers.length) {
+      this.selectedUsers.forEach((value, index) => {
+          this.manageContractorsFacade.updateDistributorContacts(this.selectedUsers[index], this.assignPopupData.relationshipId);
+        }
+      );
+    }
   }
-
 }
