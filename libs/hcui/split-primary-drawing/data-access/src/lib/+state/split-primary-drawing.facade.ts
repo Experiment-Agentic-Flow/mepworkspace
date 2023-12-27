@@ -24,15 +24,9 @@ export class SplitPrimaryDrawingFacade {
       takeoffTool: CanvasCommand;
     };
   }>;
-  activeTakeoff$: Observable<{
-    payload: {
-      estimateLineItemId: string;
-      measureType: ItemMeasureType;
-      itemDescription: string;
-    };
-  }>;
 
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
+  activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
@@ -46,8 +40,6 @@ export class SplitPrimaryDrawingFacade {
     this.selectedLineItemToBeLinked$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
     );
-
-    this.activeTakeoff$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetActiveTakeoff));
   }
 
   splitPrimaryDrawing() {
