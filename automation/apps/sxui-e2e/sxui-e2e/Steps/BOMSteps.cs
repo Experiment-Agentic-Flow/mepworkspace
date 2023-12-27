@@ -1,19 +1,17 @@
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
-using Microsoft.VisualStudio.TestPlatform.CommunicationUtilities;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using sxui_e2e.TestData.ProjectData;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace sxui_e2e.Steps
 {
@@ -47,15 +45,15 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
+    private ProjectDetailsData _projectDetailsData;
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private int[] xyCoords = { 0, 0, 500, 0 };
-    private ITestOutputHelper _output;
 
     public BOMSteps(BOMHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
       ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
-      WebDriverManager webDriverManager, WaitHelper waitHelper, ProjectsPage projectsPage, ITestOutputHelper output)
+      WebDriverManager webDriverManager, WaitHelper waitHelper, ProjectsPage projectsPage)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -85,9 +83,9 @@ namespace sxui_e2e.Steps
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
-      _output = output;
       _projectsPage = projectsPage;
       _projectDetailPage = projectDetailPage;
+      _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
     }
 
     [Then(@"the Accubid Anywhere BOM is created")]
@@ -136,17 +134,15 @@ namespace sxui_e2e.Steps
     public void WhenTheUserDeletesABOMFromAProject()
     {
       SetupBOM(_bOMFieldsAccubidClassic);
-      string bomDelete = _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
+      _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     }
 
     [Then(@"the BOM is deleted")]
     public void ThenTheNewAccubidClassicBOMIsDeleted()
     {
       Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
-      string result = _bOMHelper.ValidateProjectHasNoBom();
-      Assert.Equal("0", result);
-      string textBomGridContainer = _projectDetailPage.ReturnTextBomGridContainerNoData();
-      Assert.Equal(_messages.NoDataMessage, textBomGridContainer);
+      Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _bOMHelper.ValidateProjectHasNoBom());
+      Assert.Equal(_messages.NoDataMessage, _projectDetailPage.ReturnTextBomGridContainerNoData());
       _projectsPage.ClickProjectsLink();
       _projectHelper.DeleteAllProjects();
     }

@@ -46,14 +46,10 @@ namespace sxui_e2e.Pages
     #region Methods
 
     public void ClickBOMCancelButton() => ActionsHelper.Click(_byCancelButton);
-
     public void ClickCreateBOMButton() => ActionsHelper.Click(_byCreateBOMButton);
-
     public void ClickCreateNewBOMButton() => ActionsHelper.Click(_byCreateNewBOMButton);
-
     public void DoubleClickFirstBOM() => ActionsHelper.DoubleClick(_byBOM);
-    public void SingleClickFirstBOM() => ActionsHelper.Click(_byBOM);
-    public void SelectBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
+    public void ClickBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
     public void ClickBOMDeleteButton() => ActionsHelper.Click(_byBOMDelete);
     public void EnterAssignToProject(string project)
     {
@@ -93,7 +89,6 @@ namespace sxui_e2e.Pages
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
     public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
     public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
-    public string ReturnTextFromToastPopup() => ActionsHelper.ReturnText(_byToastSuccessElement);
     public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_byBomListNoDataElement);
 
     #endregion Methods
