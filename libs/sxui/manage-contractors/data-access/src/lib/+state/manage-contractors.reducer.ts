@@ -2,9 +2,9 @@ import {
   BatchResponse,
   ContactResponseItem,
   Contractor,
+  DistributorContactModel,
   DistributorResponse,
-  Relationship,
-  UserName
+  Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -28,8 +28,8 @@ export interface ManageContractorsState {
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
   uploadPriceData: Contractor;
-  distributorUsers: Paginated<UserName>;
-  distributorContacts: Paginated<UserName>;
+  distributorUsers: Paginated<DistributorContactModel>;
+  distributorContacts: Paginated<DistributorContactModel>;
 }
 
 export interface ManageContractorsPartialState {

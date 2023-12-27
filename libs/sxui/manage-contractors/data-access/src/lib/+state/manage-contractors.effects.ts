@@ -158,7 +158,7 @@ export class ManageContractorsEffects {
       ofType(ManageContractorsActions.updateDistributorContacts),
       mergeMap(
         (action) =>
-          this.relationshipMangerService.updateDistributorContacts(action.user, action.relationshipId).pipe(
+          this.relationshipMangerService.updateDistributorContacts(action.contact, action.relationshipId).pipe(
             map(() => ManageContractorsActions.updateDistributorContactsSuccess()),
             catchError(() => of(ManageContractorsActions.updateDistributorContactsFailure({ errorMessage: 'Failed to update distributor contacts' })))
           )

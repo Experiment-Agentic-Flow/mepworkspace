@@ -5,10 +5,10 @@ import * as ManageContractorsActions from './manage-contractors.actions';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import {
   AssignPopupRequest,
+  DistributorContactModel,
   EditPopupRequest,
   UpdateRelationshipDetailsRequest,
-  UploadPopupRequest,
-  UserName
+  UploadPopupRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -83,8 +83,8 @@ export class ManageContractorsFacade {
     }));
   }
 
-  updateDistributorContacts(user: UserName, relationshipId: string) {
-    this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ user, relationshipId }));
+  updateDistributorContacts(contact: DistributorContactModel, relationshipId: string) {
+    this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ contact, relationshipId }));
   }
 
   resetDistributorContactsData(): void {

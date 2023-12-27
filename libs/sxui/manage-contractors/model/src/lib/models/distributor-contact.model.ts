@@ -1,6 +1,6 @@
 import { DistributorUserResponseModel } from './distributor-user-response.model';
 
-export class UserName {
+export class DistributorContactModel {
   userName!: string;
   notificationFlag!: boolean;
   attachmentFlag!: boolean;

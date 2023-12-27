@@ -5,7 +5,11 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
 import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Relationship, UpdateRelationshipDetailsRequest, UserName } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  DistributorContactModel,
+  Relationship,
+  UpdateRelationshipDetailsRequest
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 const defaultVersion = 'v1';
@@ -51,7 +55,7 @@ export class RelationshipManagerService {
   }
 
 
-  getDistributorContacts(pageNumber = 1, pageSize = 100, relationshipId: string): Observable<HttpResponse<Paginated<UserName>>> {
+  getDistributorContacts(pageNumber = 1, pageSize = 100, relationshipId: string): Observable<HttpResponse<Paginated<DistributorContactModel>>> {
     const paramsObj = {
       PageNumber: pageNumber.toString(),
       PageSize: pageSize.toString(),
@@ -61,10 +65,10 @@ export class RelationshipManagerService {
 
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts?${searchParams.toString()}`;
 
-    return this.httpClient.get<Paginated<UserName>>(url, { observe: 'response' });
+    return this.httpClient.get<Paginated<DistributorContactModel>>(url, { observe: 'response' });
   }
 
-  updateDistributorContacts(user: UserName, relationshipId: string) {
+  updateDistributorContacts(user: DistributorContactModel, relationshipId: string) {
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorContacts`;
 
     const contactPayload = {
