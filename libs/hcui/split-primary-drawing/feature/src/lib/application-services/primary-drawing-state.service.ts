@@ -6,4 +6,7 @@ export abstract class PrimaryDrawingStateService {
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract selectedDrawing$: Observable<Drawing>;
+  abstract selectedEstimateId$: Observable<string>;
+  abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
+  abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
 }

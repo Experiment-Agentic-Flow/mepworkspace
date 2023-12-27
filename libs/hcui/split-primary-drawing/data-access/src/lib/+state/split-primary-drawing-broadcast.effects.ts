@@ -82,4 +82,21 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastStartDeleteTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.startDeleteTakeoff),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({
+              estimateLineItemId: action.payload.estimateLineItemId,
+              annotationGroupId: action.payload.annotationGroupId,
+              estimateId: action.payload.estimateId,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
 }

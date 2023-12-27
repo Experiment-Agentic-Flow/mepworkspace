@@ -5,6 +5,8 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, map } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -13,15 +15,23 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
+  selectedEstimateId$: Observable<string>;
+  isDeleteTakeoffSuccessfully$: Observable<boolean>;
+  deleteErrorInformation$: Observable<{ errorMessage?: string }>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private annotationsFacade: AnnotationsFacade,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private estimatesFacade: EstimatesFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
       map((selectedAnnotationGroups) => (selectedAnnotationGroups.length > 0 ? selectedAnnotationGroups[0] : undefined))
     );
+    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
+    this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
   }
 }
