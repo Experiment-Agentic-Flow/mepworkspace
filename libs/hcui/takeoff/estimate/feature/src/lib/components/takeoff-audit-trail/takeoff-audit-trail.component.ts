@@ -74,7 +74,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
 
-    if (!this.hasGraphicalTakeoff) {
+    //TODO: have to check. why is not in estimate-takeoff.component or only here and remove from graphical-takeoff.component ?
+    //if (!this.hasGraphicalTakeoff) {
       combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
         .pipe(take(1))
         .subscribe(([selectedEstimateId, userId]) => {
@@ -82,7 +83,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.selectedEstimateId = selectedEstimateId;
           this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
         });
-    }
+    //}
   }
 
   onRemoveRow(estimateLineItem) {
@@ -125,9 +126,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (!this.hasGraphicalTakeoff) {
+   // if (!this.hasGraphicalTakeoff) {
       this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    }
+    //}
 
     this.stateService.toggleAttachmentsSlider(false);
     this.alive = false;

@@ -27,19 +27,7 @@ export class SplitPrimaryDrawingButtonComponent {
       }
 
       this.isPrimaryDrawingDetached = isDetached;
-      // if (isDetached) {
-      //   const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
 
-      //   window.name = PRIMARY_APPLICATION_WINDOW_NAME;
-      //   const primaryDrawingWindow = window.open(url, '_blank');
-      //   primaryDrawingWindow['stateOptions'] = { isPrimaryDrawing: true };
-
-      //   console.log('splitPrimaryDrawingWindow');
-      //   this.router.navigate(['split-window-takeoff']);
-      // } else {
-      //   // console.log('combinePrimaryDrawingWindow');
-      //   this.router.navigate(['graphical-takeoff']);
-      // }
       if (!isDetached) {
         this.router.navigate(['graphical-takeoff']);
       }

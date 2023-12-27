@@ -278,12 +278,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.username = username;
       });
 
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
-      .pipe(take(1))
-      .subscribe(([selectedEstimateId, userId]) => {
-        this.userId = userId;
-        this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
-      });
+    // combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+    //   .pipe(take(1))
+    //   .subscribe(([selectedEstimateId, userId]) => {
+    //     this.userId = userId;
+    //     this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+    //   });
 
     combineLatest([this.stateService.linkSuccessResult$, this.stateService.linkErrorInformation$])
       .pipe(
@@ -676,13 +676,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           ? this.toolsProvider.lengthTakeoffAnnotation
           : this.toolsProvider.manualCountTakeoffAnnotation;
 
-    //  if (this.isCanvasVisible) {
-        this.activeCanvasService.setNextTakeoff({
-          takeoffId: this.selectedLineItemId,
-          command: takeoffTool,
-          isLinkToEstimatingStep: true,
-          canDraw: false,
-        });
+      //  if (this.isCanvasVisible) {
+      this.activeCanvasService.setNextTakeoff({
+        takeoffId: this.selectedLineItemId,
+        command: takeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
       // } else {
       //   this.graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow(
       //     this.selectedLineItemId,
@@ -791,8 +791,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         : this.toolsProvider.manualCountTakeoffAnnotation;
     takeoffTool.tool.itemDescription = itemDescription;
 
-   // if (this.isCanvasVisible) {
-      this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
+    // if (this.isCanvasVisible) {
+    this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
     // } else {
     //   this.graphicalTakeoffFacade.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
     // }
@@ -916,7 +916,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    // this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     this.unsubscribe$.next();
   }
 }
