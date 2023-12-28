@@ -99,4 +99,16 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastDeleteTakeoffFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed),
+        map((_) => {
+          this.toastService.error(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteItem.failureDelete')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
 }
