@@ -123,6 +123,39 @@ namespace sxui_e2e.Steps
       AssertBom(_bOMResultsSysqueFabrication);
     }
 
+    [Then(@"the new (.*) BOM is created")]
+    public void ThenTheBomIsCreated(string bomName)
+    {
+      switch (bomName)
+      {
+        case "Sysque/Fabrication":
+          AssertBom(_bOMResultsSysqueFabrication);
+          break;
+        case "Five Hundred BOM":
+          AssertBom(_bOMResults500Items);
+          break;
+        case "Excel Estimate Template":
+          AssertBom(_bOMResultsExcelEstimateTemplate);
+          break;
+        case "Excel Model Template":
+          AssertBom(_bOMResultsExcelModelTemplate);
+          break;
+        case "Contract Master":
+          AssertBom(_bOMResultsContractMaster);
+          break;
+        case "Autobid":
+          AssertBom(_bOMResultsAutoBid);
+          break;
+        case "Accubid Classic":
+          AssertBom(_bOMResultsAccubidClassic);
+          break;
+        case "Accubid Anywhere":
+          AssertBom(_bOMResultsAccubidAnywhere);
+          break;
+      }
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
