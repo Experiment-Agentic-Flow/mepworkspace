@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.navigation.Pages;
@@ -19,7 +18,7 @@ namespace sxui_e2e.Steps
   {
     private static List<BOMCreation> _bOMCreationDataAll;
     private static List<BOMResults> _bOMResultsDataAll;
-    private BOMDetailPage _bomdetailPage;
+    private BOMDetailPage _bomDetailPage;
     private BOMCreation _bOMFieldsAccubidClassic;
     private BOMHelper _bOMHelper;
     private BOMResults _bOMResultsExistingBOM;
@@ -32,26 +31,23 @@ namespace sxui_e2e.Steps
     private SearchPage _searchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
-    private int[] xyCoords = { 0, 0, 500, 0 };
 
     public SearchSteps(BOMHelper bOMHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, NavigationPanelPage navigationPanelPage,
-                    ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper, SearchPage searchPage, Spinners spinner)
+                    ScenarioContext scenarioContext, WaitHelper waitHelper, SearchPage searchPage, Spinners spinner)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
-      _bOMResultsDataAll = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOM Data/BOMResults.json"));
-      _bOMCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOM Data/BOMCreation.json"));
+      _bOMResultsDataAll = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"));
+      _bOMCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"));
       _bOMFieldsAccubidClassic = _bOMCreationDataAll[0];
       _bOMResultsExistingBOM = _bOMResultsDataAll[1];
       _bOMResultsNewBOM = _bOMResultsDataAll[2];
-      _bomdetailPage = bomdetailPage;
+      _bomDetailPage = bomdetailPage;
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
-      _webDriverManager = webDriverManager;
       _searchPage = searchPage;
-      _searchFields = JsonConvert.DeserializeObject<List<SearchFields>>(File.ReadAllText(@"TestData/Search Data/SearchData.json"))[0];
+      _searchFields = JsonConvert.DeserializeObject<List<SearchFields>>(File.ReadAllText(@"TestData/SearchData/SearchData.json"))[0];
       _spinner = spinner;
       _navigationPanelPage = navigationPanelPage;
     }
@@ -59,27 +55,27 @@ namespace sxui_e2e.Steps
     [Then(@"the BOM is created using selected items")]
     public void ThenTheBOMIsCreatedUsingSelectedItems()
     {
-      Assert.Equal(_bOMResultsNewBOM.ExpectedNumberOfItems, _bomdetailPage.ReturnItemCount());
+      Assert.Equal(_bOMResultsNewBOM.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
       //Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnBOMName());
       //Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnProjectName());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedManufacturer, _bomdetailPage.ReturnManufacturerName(0));
-      Assert.Equal(_bOMResultsNewBOM.ExpectedCatalogNumber, _bomdetailPage.ReturnCatalogNumber(0));
-      Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomdetailPage.ReturnItemDescription());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedOrderedQuantity, _bomdetailPage.ReturnOrderedQuantity());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMResultsNewBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
+      Assert.Equal(_bOMResultsNewBOM.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMResultsNewBOM.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMResultsNewBOM.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity());
     }
 
     [Then(@"the BOM is updated with selected items")]
     public void ThenTheBOMIsUpdatedWithSelectedItms()
     {
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedNumberOfItems, _bomdetailPage.ReturnItemCount());
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnBOMName());
-      _bomdetailPage.ClickBreadcrumbDropdown();
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnProjectName());
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedManufacturer, _bomdetailPage.ReturnManufacturerName(4));
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedCatalogNumber, _bomdetailPage.ReturnCatalogNumber(4));
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomdetailPage.ReturnItemDescription());
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnBOMName());
+      _bomDetailPage.ClickBreadcrumbDropdown();
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectName());
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(4));
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(4));
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
     }
 
     [When(@"the user adds items to a new BOM")]
@@ -100,6 +96,7 @@ namespace sxui_e2e.Steps
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
+      _bomDetailPage.ClickCheckbox();
     }
 
     [When(@"the user adds items to an existing BOM")]
@@ -111,7 +108,7 @@ namespace sxui_e2e.Steps
       //_waitHelper.PowerNap("large");
       //_waitHelper.PowerNap("large");
       //_waitHelper.PowerNap("large");
-      _bomdetailPage.ClickAddNewItemsButton();
+      _bomDetailPage.ClickAddNewItemsButton();
       _searchPage.WaitUntilSearchButtonIsVisible();
       _searchPage.EnterSearchData(_searchFields.SearchInput);
       _searchPage.ClickSearchButton();
@@ -120,7 +117,7 @@ namespace sxui_e2e.Steps
       _searchPage.ClickAddItemButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _searchPage.WaitUntilToastSuccessAddItemIsInvisible();
-      _bomdetailPage.WaitUntilGetPricesButtonVisible();
+      _bomDetailPage.WaitUntilGetPricesButtonVisible();
     }
   }
 }

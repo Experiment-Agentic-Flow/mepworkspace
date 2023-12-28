@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace sxui_e2e.Pages
@@ -13,29 +12,27 @@ namespace sxui_e2e.Pages
     #region By Locators
 
     public By _bOMDeleteItem = By.Id("bom-delete-item");
-    private By _byBreadcrumbBOMName = By.Id("bomName");
-    private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
-    private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     public By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
-    private By _byColumnGrouping = By.Id("columnGroupingContainer");
+    private By _byBreadcrumbBOMName = By.Id("bomName");
+    private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
+    private By _byBreadcrumbProjectName = By.Id("projectName");
+    private By _byButtonAddNewItems = By.Id("bomOpenSearchPage");
+    private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
-    private By _byItemsSelected = By.Id("showItemsSelected");
+    private By _byButtonOrder = By.Id("bomOpenOrderPage");
+    private By _byColumnGrouping = By.Id("columnGroupingContainer");
+    private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridFieldItemDescription = By.CssSelector("[data-test-field='description']");
     private By _byGridFieldManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
-    private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
-    private By _byButtonOrder = By.Id("bomOpenOrderPage");
     private By _byGridFieldOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
     private By _byGridFieldOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
-    private By _byBreadcrumbProjectName = By.Id("projectName");
     private By _byGridFieldRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
-    private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
-    private By _byStatusBackground = By.CssSelector(".status-background");
     private By _byGridFieldSupplierName = By.CssSelector("[data-test-field='supplierName']");
     private By _byGridFieldSupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
-
-    private By _byButtonAddNewItems = By.Id("bomOpenSearchPage");
-    private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
-
+    private By _byItemsSelected = By.Id("showItemsSelected");
+    private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
+    private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
+    private By _byStatusBackground = By.CssSelector(".status-background");
 
     #endregion By Locators
 
@@ -44,7 +41,6 @@ namespace sxui_e2e.Pages
     public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddNewItems);
 
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
-
 
     public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
 
@@ -86,10 +82,9 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
-    public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
-
     public void WaitUntilGetPricesButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonGetPricesButton);
 
+    public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
 
     #endregion Methods
   }
