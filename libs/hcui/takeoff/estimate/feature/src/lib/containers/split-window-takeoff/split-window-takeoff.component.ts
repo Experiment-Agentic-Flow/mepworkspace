@@ -1,11 +1,10 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { TakeoffBottomPanelType } from 'libs/hcui/takeoff/estimate/model/src/lib/models/takeoff-bottom-panel-type.model';
-import { Observable, combineLatest, filter, map } from 'rxjs';
+import { Observable, combineLatest, filter, map, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
@@ -27,7 +26,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
   private selectedEstimateId: string;
   private userId: string;
 
-  constructor(private stateService: StateService, private coreTakeoffFacade: CoreTakeoffFacade) {
+  constructor(private stateService: StateService) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
@@ -77,13 +76,13 @@ export class SplitWindowTakeoffComponent implements OnInit {
         this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
       });
 
-    // combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
-    //   .pipe(take(1))
-    //   .subscribe(([selectedEstimateId, userId]) => {
-    //     this.selectedEstimateId = selectedEstimateId;
-    //     this.userId = userId;
-    //     this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
-    //   });
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+      .pipe(take(1))
+      .subscribe(([selectedEstimateId, userId]) => {
+        this.selectedEstimateId = selectedEstimateId;
+        this.userId = userId;
+        this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+      });
   }
 
   onTakeOffToolbarSearch() {
@@ -132,6 +131,6 @@ export class SplitWindowTakeoffComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
-    //this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
   }
 }

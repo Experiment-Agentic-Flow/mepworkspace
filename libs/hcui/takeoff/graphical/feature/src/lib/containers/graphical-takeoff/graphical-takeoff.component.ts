@@ -278,12 +278,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.username = username;
       });
 
-    // combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
-    //   .pipe(take(1))
-    //   .subscribe(([selectedEstimateId, userId]) => {
-    //     this.userId = userId;
-    //     this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
-    //   });
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+      .pipe(take(1))
+      .subscribe(([selectedEstimateId, userId]) => {
+        this.userId = userId;
+        this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+      });
 
     combineLatest([this.stateService.linkSuccessResult$, this.stateService.linkErrorInformation$])
       .pipe(
@@ -885,7 +885,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     this.unsubscribe$.next();
   }
 }
