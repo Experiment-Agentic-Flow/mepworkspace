@@ -4,5 +4,6 @@
   },
   "unlinkAnnotation": {
     "failedUnlink": "Failed to unlink item from annotation"
-  }
+  },
+  "deleteItem": {"failureDelete": "Failed to delete from Estimate"}
 }
