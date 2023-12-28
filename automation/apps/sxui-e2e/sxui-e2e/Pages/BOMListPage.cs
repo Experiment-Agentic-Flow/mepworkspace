@@ -14,10 +14,13 @@ namespace sxui_e2e.Pages
     private By _byAssignToProjectDropDownIcon = By.Id("dropDownAssignToProject");
     private By _byAssignToProjectDropDownItem = By.CssSelector(".project-item");
     private By _byBOM = By.CssSelector("[data-test-field='name']");
+    private By _byBOMDelete = By.Id("deleteContainer");
     private By _byBOMDescription = By.Id("bomDescription");
+    private By _byBOMFirstRow = By.CssSelector("tbody[role= 'presentation'] > tr.dx-data-row");
     private By _byBOMFormatDropDownIcon = By.Id("dropDownBomFormat");
     private By _byBOMFormatDropDownItem = By.CssSelector(".bom-format-item");
     private By _byBOMName = By.Id("bomName");
+    private By _byBreadcrumbBOMList = By.Id("bomList");
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCostCodeDropDownIcon = By.Id("dropDownCostCode");
     private By _byCostCodeDropDownItem = By.CssSelector(".cost-code-item");
@@ -34,20 +37,20 @@ namespace sxui_e2e.Pages
     private By _bySourceTypeHeader = By.CssSelector("[data-test-header='applicationName']");
 
     private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
-
+    private By _byBomListNoDataElement = By.CssSelector("div.dx-empty > span");
+    private By _byModalDelete = By.Id("modalSubmit");
+    private By _byToastSuccessElement = By.CssSelector(".dx-toast-success");
 
     #endregion By Locators
 
     #region Methods
 
     public void ClickBOMCancelButton() => ActionsHelper.Click(_byCancelButton);
-
     public void ClickCreateBOMButton() => ActionsHelper.Click(_byCreateBOMButton);
-
     public void ClickCreateNewBOMButton() => ActionsHelper.Click(_byCreateNewBOMButton);
-
     public void DoubleClickFirstBOM() => ActionsHelper.DoubleClick(_byBOM);
-
+    public void ClickBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
+    public void ClickBOMDeleteButton() => ActionsHelper.Click(_byBOMDelete);
     public void EnterAssignToProject(string project)
     {
       ActionsHelper.Click(_byAssignToProjectDropDownIcon);
@@ -77,12 +80,16 @@ namespace sxui_e2e.Pages
     public string ReturnNameHeader() => ActionsHelper.ReturnText(_byNameHeader);
     public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
     public string ReturnProjectNameHeader() => ActionsHelper.ReturnText(_byProjectNameHeader);
+    public void ClickProjectNameBreadCrumb() => ActionsHelper.Click(_byProjectName);
     public string ReturnSourceTypeHeader() => ActionsHelper.ReturnText(_bySourceTypeHeader);
 
     public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
 
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
-
+    public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
+    public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
+    public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
+    public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_byBomListNoDataElement);
 
     #endregion Methods
   }
