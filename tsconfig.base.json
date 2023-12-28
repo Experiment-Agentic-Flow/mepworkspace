@@ -238,6 +238,9 @@
       "@hcworkspace/shared/application/navigation/model": ["libs/shared/application/navigation/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
+      "@hcworkspace/shared/content/distributor/management/tokens": [
+        "libs/shared/content/distributor/management/tokens.ts"
+      ],
       "@hcworkspace/shared/content/distributor/management/data-access": [
         "libs/shared/content/distributor/management/data-access/src/index.ts"
       ],

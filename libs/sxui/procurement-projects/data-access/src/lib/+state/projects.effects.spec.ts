@@ -30,7 +30,6 @@ import {
   BatchResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
-import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
@@ -213,7 +212,6 @@ describe('ProjectsEffects', () => {
         { provide: ProcurementProjectsService, useFactory: () => MockService(ProcurementProjectsService) },
         { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
-        { provide: BomConfig, useValue: {} },
         { provide: JobContentsConfig, useValue: {}},
         { provide: DistributorIntegrationService, useFactory: () => MockService(DistributorIntegrationService) },
         { provide: ContractorIntegrationService, useFactory: () => MockService(ContractorIntegrationService) },

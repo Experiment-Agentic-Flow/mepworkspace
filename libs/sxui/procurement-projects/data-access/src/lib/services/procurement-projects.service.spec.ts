@@ -14,7 +14,6 @@ describe('ProcurementProjectsService', () => {
         HttpClientTestingModule,
         MockModule(
           SxuiProcurementProjectsDataAccessModule.forRoot(
-            { contentProcurementManagerURI: '', contentProcurementManagerSignalrURI: '' },
             { jobContentURI: '', modelItemURI: '' }
           )
         )
