@@ -75,55 +75,55 @@ namespace sxui_e2e.Steps
       _webDriverManager = webDriverManager;
     }
 
-    [Then(@"the Accubid Anywhere BOM is created")]
-    public void ThenTheAccubidAnywhereBomIsCreated()
-    {
-      AssertBom(_bOMResultsAccubidAnywhere);
-    }
+    //[Then(@"the Accubid Anywhere BOM is created")]
+    //public void ThenTheAccubidAnywhereBomIsCreated()
+    //{
+    //  AssertBom(_bOMResultsAccubidAnywhere);
+    //}
 
-    [Then(@"the Accubid Classic BOM is created")]
-    public void ThenTheAccubidClassicBomIsCreated()
-    {
-      AssertBom(_bOMResultsAccubidClassic);
-    }
+    //[Then(@"the Accubid Classic BOM is created")]
+    //public void ThenTheAccubidClassicBomIsCreated()
+    //{
+    //  AssertBom(_bOMResultsAccubidClassic);
+    //}
 
-    [Then(@"the Autobid BOM is created")]
-    public void ThenTheAutobidBomIsCreated()
-    {
-      AssertBom(_bOMResultsAutoBid);
-    }
+    //[Then(@"the Autobid BOM is created")]
+    //public void ThenTheAutobidBomIsCreated()
+    //{
+    //  AssertBom(_bOMResultsAutoBid);
+    //}
 
-    [Then(@"the Contract Master BOM is created")]
-    public void ThenTheContractMasterBomIsCreated()
-    {
-      AssertBom(_bOMResultsContractMaster);
-    }
+    //[Then(@"the Contract Master BOM is created")]
+    //public void ThenTheContractMasterBomIsCreated()
+    //{
+    //  AssertBom(_bOMResultsContractMaster);
+    //}
 
-    [Then(@"the Excel Estimate Template BOM is created")]
-    public void ThenTheExcelEstimateTemplateBomIsCreated()
-    {
-      AssertBom(_bOMResultsExcelEstimateTemplate);
-    }
+    //[Then(@"the Excel Estimate Template BOM is created")]
+    //public void ThenTheExcelEstimateTemplateBomIsCreated()
+    //{
+    //  AssertBom(_bOMResultsExcelEstimateTemplate);
+    //}
 
-    [Then(@"the Excel Model Template BOM is created")]
-    public void ThenTheExcelEstimateModelBomIsCreated()
-    {
-      AssertBom(_bOMResultsExcelModelTemplate);
-    }
+    //[Then(@"the Excel Model Template BOM is created")]
+    //public void ThenTheExcelEstimateModelBomIsCreated()
+    //{
+    //  AssertBom(_bOMResultsExcelModelTemplate);
+    //}
 
-    [Then(@"the Five Hundred BOM is created")]
-    public void ThenTheFiveHundredBomIsCreated()
-    {
-      AssertBom(_bOMResults500Items);
-    }
+    //[Then(@"the Five Hundred BOM is created")]
+    //public void ThenTheFiveHundredBomIsCreated()
+    //{
+    //  AssertBom(_bOMResults500Items);
+    //}
 
-    [Then(@"the Sysque/Fabrication BOM is created")]
-    public void ThenTheSysqueFabricationBomIsCreated()
-    {
-      AssertBom(_bOMResultsSysqueFabrication);
-    }
+    //[Then(@"the Sysque/Fabrication BOM is created")]
+    //public void ThenTheSysqueFabricationBomIsCreated()
+    //{
+    //  AssertBom(_bOMResultsSysqueFabrication);
+    //}
 
-    [Then(@"the new (.*) BOM is created")]
+    [Then(@"the (.*) BOM is created")]
     public void ThenTheBomIsCreated(string bomName)
     {
       switch (bomName)
@@ -153,7 +153,6 @@ namespace sxui_e2e.Steps
           AssertBom(_bOMResultsAccubidAnywhere);
           break;
       }
-      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"BOM pricing is initiated")]
@@ -222,6 +221,7 @@ namespace sxui_e2e.Steps
       Assert.Equal(bomResults.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity());
       Assert.Equal(bomResults.ExpectedOrderedQuantity, _bOMDetailPage.ReturnOrderedQuantity());
       Assert.Equal(bomResults.ExpectedOutstandingQuantity, _bOMDetailPage.ReturnOutstandingQuantity());
+      _projectHelper.DeleteAllProjects();
     }
     private void SetupBOM(BOMCreation bOMCreation)
     {
