@@ -1,5 +1,7 @@
 import { InjectionToken, inject } from '@angular/core';
 
+type EnvironmentRegionUriFactory = (env: 'dev' | 'stg' | 'prod', region?: 'NA' | 'EU') => string;
+
 /**
  * The current environment in which the application is running
  */
@@ -11,7 +13,7 @@ export const ENVIRONMENT_TYPE = new InjectionToken<'dev' | 'stg' | 'prod'>('ENVI
 export const ENVIRONMENT_REGION = new InjectionToken<'NA' | 'EU'>('ENVIRONMENT_REGION');
 
 /**
-  Base URI for making requests to platform services
+  URI for making requests to platform services
 
   If your service is deployed in a static region then use the appropriate PLATFORM_SERVICES_\<REGION\> token.
 **/
@@ -53,3 +55,58 @@ export function platformServicesNaTokenFactory() {
       throw new Error(`Unsupported environment type: ${env}`);
   }
 }
+
+/**
+  URI factory for platform services
+**/
+export const PLATFORM_SERVICES_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('PLATFORM_SERVICES_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+    switch (env) {
+      case 'dev':
+        return 'https://dev-services.trimbleplatform.ninja';
+      case 'stg':
+        return 'https://stg-services.trimbleplatform.ninja';
+      case 'prod':
+        return region === 'EU' ? 'https://euservices.trimbleplatform.com' : 'https://services.trimbleplatform.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
+  URI factory for the Trimble Cloud API
+**/
+export const TRIMBLE_CLOUD_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CLOUD_API_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+    switch (env) {
+      case 'dev':
+        return 'https://cloud.dev.api.trimblecloud.com';
+      case 'stg':
+        return 'https://cloud.stage.api.trimblecloud.com';
+      case 'prod':
+        return region === 'EU' ? 'https://eu1.api.trimble.com' : 'https://cloud.api.trimble.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
+  URI factory for services hosted @ mepdevelopment.net
+**/
+export const MEP_DEVELOPMENT_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('MEP_DEVELOPMENT_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string) => {
+    switch (env) {
+      case 'dev':
+        return 'https://dev-services.mepdevelopment.net';
+      case 'stg':
+        return 'https://stg-services.mepdevelopment.net';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
