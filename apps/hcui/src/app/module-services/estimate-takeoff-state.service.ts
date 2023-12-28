@@ -33,6 +33,7 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -223,8 +224,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
-
-    this.updateScaleSuccess$ = this.takeoffOrchestratorFacade.updateScaleSuccess$;
+    
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -247,6 +247,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
+  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, takeoffTool: CanvasCommand) { 
+    this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, takeoffTool);
+  }
+  
   initializeGraphicalTakeoffStateForSaga() {
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }

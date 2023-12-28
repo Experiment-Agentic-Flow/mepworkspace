@@ -33,7 +33,7 @@ import {
   NextTakeoff,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
@@ -665,31 +665,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
+    takeoffTool: CanvasCommand;
   }) {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.itemDescription = linkSnackBarDetails.lineItem.itemDescription;
 
     if (linkSnackBarDetails.isOpen) {
-      const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
-      const takeoffTool =
-        lineItemType === AnnotationGroupType.lengthTakeoff
-          ? this.toolsProvider.lengthTakeoffAnnotation
-          : this.toolsProvider.manualCountTakeoffAnnotation;
-
-      //  if (this.isCanvasVisible) {
       this.activeCanvasService.setNextTakeoff({
         takeoffId: this.selectedLineItemId,
-        command: takeoffTool,
+        command: linkSnackBarDetails.takeoffTool,
         isLinkToEstimatingStep: true,
         canDraw: false,
       });
-      // } else {
-      //   this.graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow(
-      //     this.selectedLineItemId,
-      //     this.itemDescription,
-      //     takeoffTool
-      //   );
-      // }
     } else {
       this.activeCanvasService.clearNextTakeoff();
     }
@@ -821,20 +808,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible.next(value);
   }
 
-  private getLineItemType(lineItem: EstimateLineItem) {
-    if (
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
-      lineItem.measureType === ItemMeasureType.Count
-    ) {
-      return AnnotationGroupType.manualCountTakeoff;
-    } else if (
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
-      lineItem.measureType === ItemMeasureType.Length
-    ) {
-      return AnnotationGroupType.lengthTakeoff;
-    }
-  }
 
   private setDetailWhenIsLinkToEstimateStep() {
     this.activeCanvasService.nextTakeoff$

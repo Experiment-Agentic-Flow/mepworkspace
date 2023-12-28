@@ -59,8 +59,3 @@ export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeof
 export const initializeStateForCreateLineItemsAnnotation = createAction(
   '[GraphicalTakeoff] Initialize State For Create Line Items Annotation'
 );
-
-export const showDrawingSnackbarInPrimaryDrawingWindow = createAction(
-  '[GraphicalTakeoff] Show Drawing Snackbar In Split Window',
-  props<{ selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }>()
-);

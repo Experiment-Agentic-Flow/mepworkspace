@@ -38,6 +38,9 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -87,6 +90,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
+    takeoffTool: CanvasCommand;
   }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -98,7 +102,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private toastService: ToastService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
-    private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition
+    private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
+    private toolsProvider: ToolsProvider
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -387,6 +392,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             isOpen: false,
             lineItem: linkedLineItem,
             isAnnotationDetailsPanelVisible: true,
+            takeoffTool: null,
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
@@ -508,12 +514,34 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
+    const lineItem = this.selectedRows.value[0];
+    const lineItemType = this.getLineItemType(lineItem);
+    const takeoffTool =
+      lineItemType === AnnotationGroupType.lengthTakeoff
+        ? this.toolsProvider.lengthTakeoffAnnotation
+        : this.toolsProvider.manualCountTakeoffAnnotation;    
     var linkSnackBarDetails = {
       isOpen: true,
       lineItem: this.selectedRows.value[0],
       isAnnotationDetailsPanelVisible: false,
+      takeoffTool: takeoffTool,
     };
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
+  }
+
+  private getLineItemType(lineItem: EstimateLineItem) {
+    if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
+      lineItem.measureType === ItemMeasureType.Count
+    ) {
+      return AnnotationGroupType.manualCountTakeoff;
+    } else if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
+      lineItem.measureType === ItemMeasureType.Length
+    ) {
+      return AnnotationGroupType.lengthTakeoff;
+    }
   }
 
   openAttachmentsPanel() {
