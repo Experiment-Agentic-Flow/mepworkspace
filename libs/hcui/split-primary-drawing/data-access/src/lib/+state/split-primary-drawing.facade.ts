@@ -7,7 +7,6 @@ import { Store } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { Observable } from 'rxjs';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 

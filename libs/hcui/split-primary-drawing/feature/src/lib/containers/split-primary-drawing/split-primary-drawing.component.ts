@@ -66,9 +66,11 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((selectedDrawing) => {
       this.activeDrawing = selectedDrawing;
     });
+
     this.primaryDrawingFacade.deleteAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
     });
+    
     this.primaryDrawingFacade.deleteAnnotationSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
     });

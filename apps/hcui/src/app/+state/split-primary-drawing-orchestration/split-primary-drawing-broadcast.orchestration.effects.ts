@@ -24,7 +24,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow),
+        ofType(TakeoffOrchestratorActions.showLinkLineItemSnackbar),
         withLatestFrom(
           this.licenseFacade.featureSplitPrimaryDrawing$,
           this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$

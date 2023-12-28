@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
@@ -57,17 +57,4 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  showDrawingSnackbarInPrimaryDrawingWindow(
-    selectedLineItemId: string,
-    itemDescription: string,
-    takeoffTool: CanvasCommand
-  ) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({
-        selectedLineItemId,
-        itemDescription,
-        takeoffTool,
-      })
-    );
-  }
 }

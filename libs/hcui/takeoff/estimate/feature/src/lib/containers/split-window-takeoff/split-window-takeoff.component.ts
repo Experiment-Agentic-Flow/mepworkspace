@@ -1,12 +1,13 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { TakeoffBottomPanelType } from 'libs/hcui/takeoff/estimate/model/src/lib/models/takeoff-bottom-panel-type.model';
-import { BehaviorSubject, Observable, combineLatest, filter, map, take } from 'rxjs';
+import { Observable, combineLatest, filter, map } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -121,17 +122,13 @@ export class SplitWindowTakeoffComponent implements OnInit {
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
+    takeoffTool: CanvasCommand;
   }) {
-    // const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
-    // const takeoffTool =
-    //   lineItemType === AnnotationGroupType.lengthTakeoff
-    //     ? this.toolsProvider.lengthTakeoffAnnotation
-    //     : this.toolsProvider.manualCountTakeoffAnnotation;
-    //     this.graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow(
-    //       linkSnackBarDetails.lineItem.id,
-    //       linkSnackBarDetails.lineItem.itemDescription,
-    //           takeoffTool
-    //         );
+    this.stateService.showLinkLineItemSnackbar(
+      linkSnackBarDetails.lineItem.id,
+      linkSnackBarDetails.lineItem.itemDescription,
+      linkSnackBarDetails.takeoffTool
+    );
   }
 
   ngOnDestroy(): void {
