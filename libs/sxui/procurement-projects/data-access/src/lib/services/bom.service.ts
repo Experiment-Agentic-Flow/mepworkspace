@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
   AddNewBomModel,
@@ -14,9 +14,9 @@ import {
   BatchResponse,
   GetBomLinesRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
+import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -24,20 +24,20 @@ import { Observable } from 'rxjs';
 export class BomService {
   constructor(
     private httpClient: HttpClient,
-    private config: BomConfig,
+    @Inject(PROCUREMENT_MANAGER_BASE_URI) private procurementManagerBaseUri: string,
     private jobContentsConfig: JobContentsConfig
   ) {}
 
   getBom(bomId: string) {
-    return this.httpClient.get<BomModel>(`${this.config.contentProcurementManagerURI}/v2/boms/${bomId}`);
+    return this.httpClient.get<BomModel>(`${this.procurementManagerBaseUri}/v2/boms/${bomId}`);
   }
 
   addNewBom(bom: AddNewBomModel) {
-    return this.httpClient.post<{bomId: string}>(`${this.config.contentProcurementManagerURI}/v2/boms`, bom);
+    return this.httpClient.post<{bomId: string}>(`${this.procurementManagerBaseUri}/v2/boms`, bom);
   }
 
   createBomDefinition(bomDefinition: CreateBomDefinitionRequest) {
-    return this.httpClient.post<string>(`${this.config.contentProcurementManagerURI}/v2/bomdefinitions`, bomDefinition);
+    return this.httpClient.post<string>(`${this.procurementManagerBaseUri}/v2/bomdefinitions`, bomDefinition);
   }
 
   getBoms(projectId: string, pageNumber: number, pageSize: number): Observable<Paginated<BomModel>> {
@@ -49,7 +49,7 @@ export class BomService {
 
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.contentProcurementManagerURI}/v2/boms?${searchParams.toString()}`;
+    const url = `${this.procurementManagerBaseUri}/v2/boms?${searchParams.toString()}`;
     return this.httpClient.get<Paginated<BomModel>>(url);
   }
 
@@ -105,37 +105,37 @@ export class BomService {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.contentProcurementManagerURI}/v2/bomLines/${bomId}?${searchParams.toString()}`;
+    const url = `${this.procurementManagerBaseUri}/v2/bomLines/${bomId}?${searchParams.toString()}`;
     return this.httpClient.get<Paginated<BomLineResponse>>(url);
   }
 
   getBomLinesByBomLineIds(request: GetBomLinesRequest): Observable<BatchResponse<BomLineResponse>> {
-    const url = `${this.config.contentProcurementManagerURI}/v2/bomLines`;
+    const url = `${this.procurementManagerBaseUri}/v2/bomLines`;
 
     return this.httpClient.post<BatchResponse<BomLineResponse>>(url, request);
   }
 
   updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
-    return this.httpClient.patch(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+    return this.httpClient.patch(`${this.procurementManagerBaseUri}/v2/bomLines/${bomLineId}`,
       operations,
       { observe: 'response' }
     );
   }
 
   addNewBomLines(value: BomLineInterface[], id: string) {
-    return this.httpClient.post(`${this.config.contentProcurementManagerURI}/v2/bomLines/${id}`, value, {
+    return this.httpClient.post(`${this.procurementManagerBaseUri}/v2/bomLines/${id}`, value, {
       observe: 'response',
     });
   }
 
   deleteBomLine(bomLineId: string) {
-    return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+    return this.httpClient.delete(`${this.procurementManagerBaseUri}/v2/bomLines/${bomLineId}`,
      { observe: 'response' }
     );
   }
 
   deleteBom(bomId: string) {
-    return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/boms/${bomId}`, {
+    return this.httpClient.delete(`${this.procurementManagerBaseUri}/v2/boms/${bomId}`, {
       observe: 'response',
     });
   }
