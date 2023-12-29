@@ -140,13 +140,11 @@ const reducer = createReducer(
     distributorContacts: action.distributorContacts
   })),
 
-  on(ManageContractorsActions.resetDistributorContactsData, (state) => {
-    return {
-      ...state,
-      distributorUsers: null,
-      distributorContacts: null
-    };
-  }),
+  on(ManageContractorsActions.resetDistributorContactsData, (state) => ({
+    ...state,
+    distributorUsers: null,
+    distributorContacts: null
+  })),
 );
 
 

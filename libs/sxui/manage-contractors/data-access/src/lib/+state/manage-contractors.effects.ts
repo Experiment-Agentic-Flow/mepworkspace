@@ -147,13 +147,13 @@ export class ManageContractorsEffects {
 
             return ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: response.body });
           }),
-          catchError(() => of(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load distributor contacts' })))
+          catchError(() => of(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'Failed to load distributor contacts' })))
         )
       )
     )
   );
 
-  updateDistributorContacts = createEffect(() =>
+  updateDistributorContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.updateDistributorContacts),
       mergeMap(

@@ -93,12 +93,12 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
     this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
-      this.toastService.success('Update successful');
+      this.toastService.success('Contact(s) successfully assigned');
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
-      this.toastService.error('Update Failure');
+      this.toastService.error('Contact(s) was not successfully assigned');
     });
   }
 
