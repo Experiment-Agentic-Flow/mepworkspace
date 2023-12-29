@@ -224,7 +224,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
-    
+   
+    this.updateScaleSuccess$ = this.takeoffOrchestratorFacade.updateScaleSuccess$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
