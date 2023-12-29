@@ -1,8 +1,9 @@
 <div *transloco="let t">
   <dx-popup
     [width]="415"
-    [height]="'auto'"
+    [height]="'80dvh'"
     [dragEnabled]="false"
+    [enableBodyScroll]="true"
     [hideOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
     title="{{ isNewEstimate ? t('mepEstimates.estimates.createEstimate') : t('mepEstimates.estimates.editEstimate') }}"
@@ -13,7 +14,6 @@
     (onShowing)="onShowing()"
     (onShown)="onShown()"
     (onContentReady)="onContentReady($event)"
-    [wrapperAttr]="{ class: 'estimate-hidden-overflow' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -27,205 +27,209 @@
       [mepSpinner]="isSpinnerVisible$ | async"
       mepSpinnerSize="medium"
     >
-      <ng-container>
-        <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
-          <input type="hidden" name="id" formControlName="id" />
-          <div class="form-group">
-            <label class="theme-input-label theme-input-required-asterisk">{{
-              t('mepEstimates.estimates.estimateNameLabel')
-            }}</label>
-            <input
-              #estimateName
-              id="estimateName"
-              data-product-input="estimateName"
-              class="theme-input input-with-clear"
-              [class.invalid]="showWarningForInvalidEstimateName"
-              name="estimateName"
-              formControlName="estimateName"
-              [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
-              mepClearButton
-            />
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
-              {{ t('mepEstimates.estimates.nameRequired') }}
-            </label>
-          </div>
-
-          <div class="form-group">
-            <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateID') }}</label>
-            <input
-              id="estimateId"
-              class="theme-input input-with-clear"
-              name="estimateId"
-              formControlName="estimateId"
-              [placeholder]="t('mepEstimates.estimates.estimateIdPlaceholder')"
-              mepClearButton
-            />
-          </div>
-
-          <div class="form-group" *ngIf="featureDuplicateEstimate">
-            <label class="theme-input-label">{{t('mepEstimates.estimates.createFromEstimate')}}</label>
-            <mep-select-estimate
-              [selectedEstimateForCopy]="selectedEstimateForCopy"
-              (notCopyFromEstimateOptionClicked)="onDoNotCopyFromEstimateOptionClicked()"
-              (estimateSelectionChanged)="onEstimateSelectionChanged($event)"
-            ></mep-select-estimate>
-          </div>
-
-          <div>
+      <dx-scroll-view width="100%" height="100%">
+        <div class="content">
+        <ng-container>
+          <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+            <input type="hidden" name="id" formControlName="id" />
             <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.industry') }}</label>
-              <ng-select
-                id="industry"
-                class="estimate-status-select"
-                [items]="availableIndustries"
-                [(ngModel)]="currentIndustry"
-                [ngModelOptions]="{ standalone: true }"
-                bindLabel="name"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-                (change)="onIndustryChanged($event)"
-                [disabled]="availableIndustries.length < 2"
-              >
-              </ng-select>
+              <label class="theme-input-label theme-input-required-asterisk">{{
+                t('mepEstimates.estimates.estimateNameLabel')
+              }}</label>
+              <input
+                #estimateName
+                id="estimateName"
+                data-product-input="estimateName"
+                class="theme-input input-with-clear"
+                [class.invalid]="showWarningForInvalidEstimateName"
+                name="estimateName"
+                formControlName="estimateName"
+                [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
+                mepClearButton
+              />
+              <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
+                {{ t('mepEstimates.estimates.nameRequired') }}
+              </label>
             </div>
 
-            <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }}</label>
-              <ng-select
-                id="laborUnits"
-                class="estimate-laborUnits-select"
-                [items]="allowedLaborUnits"
-                name="laborUnits"
-                [(ngModel)]="currentLaborUnit"
-                [ngModelOptions]="{ standalone: true }"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-              >
-                <ng-template ng-option-tmp let-item="item">
-                  <div class="ng-option-label">
-                    {{ getTranslatedLabor(item) }}
-                  </div>
-                </ng-template>
-                <ng-template ng-label-tmp let-item="item">
-                  <div class="estimate-laborUnits-select">
-                    {{ getTranslatedLabor(item) }}
-                  </div>
-                </ng-template>
-              </ng-select>
-              <div>
-                <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
-                  {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
-                  <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
-                    t('mepEstimates.estimates.mcaaNotSetOrExpiredPart2')
-                  }}</a>
-                  {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart3') }}
+            <div class="form-group">
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateID') }}</label>
+              <input
+                id="estimateId"
+                class="theme-input input-with-clear"
+                name="estimateId"
+                formControlName="estimateId"
+                [placeholder]="t('mepEstimates.estimates.estimateIdPlaceholder')"
+                mepClearButton
+              />
+            </div>
+
+            <div class="form-group" *ngIf="featureDuplicateEstimate">
+              <label class="theme-input-label">{{t('mepEstimates.estimates.createFromEstimate')}}</label>
+              <mep-select-estimate
+                [selectedEstimateForCopy]="selectedEstimateForCopy"
+                (notCopyFromEstimateOptionClicked)="onDoNotCopyFromEstimateOptionClicked()"
+                (estimateSelectionChanged)="onEstimateSelectionChanged($event)"
+              ></mep-select-estimate>
+            </div>
+
+            <div>
+              <div class="form-group">
+                <label class="theme-input-label">{{ t('mepEstimates.estimates.industry') }}</label>
+                <ng-select
+                  id="industry"
+                  class="estimate-status-select"
+                  [items]="availableIndustries"
+                  [(ngModel)]="currentIndustry"
+                  [ngModelOptions]="{ standalone: true }"
+                  bindLabel="name"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                  (change)="onIndustryChanged($event)"
+                  [disabled]="availableIndustries.length < 2"
+                >
+                </ng-select>
+              </div>
+
+              <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+                <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }}</label>
+                <ng-select
+                  id="laborUnits"
+                  class="estimate-laborUnits-select"
+                  [items]="allowedLaborUnits"
+                  name="laborUnits"
+                  [(ngModel)]="currentLaborUnit"
+                  [ngModelOptions]="{ standalone: true }"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                >
+                  <ng-template ng-option-tmp let-item="item">
+                    <div class="ng-option-label">
+                      {{ getTranslatedLabor(item) }}
+                    </div>
+                  </ng-template>
+                  <ng-template ng-label-tmp let-item="item">
+                    <div class="estimate-laborUnits-select">
+                      {{ getTranslatedLabor(item) }}
+                    </div>
+                  </ng-template>
+                </ng-select>
+                <div>
+                  <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
+                    {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
+                    <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
+                      t('mepEstimates.estimates.mcaaNotSetOrExpiredPart2')
+                    }}</a>
+                    {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart3') }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+                <label class="theme-input-label theme-input-required-asterisk">{{
+                  t('mepEstimates.estimates.measurementUnits')
+                }}</label>
+                <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
+                  <input
+                    [id]="choice"
+                    type="radio"
+                    [value]="choice"
+                    [class.invalid]="showWarningForInvalidMeasurementUnits"
+                    formControlName="measurementUnits"
+                    [checked]="currentMeasuringUnit == choice"
+                    [attr.disabled]="isNewEstimate ? null : true"
+                  />
+
+                  <label class="theme-radio-label" [for]="choice">{{
+                    t('mepEstimates.estimates.measurementUnitTypes.' + choice)
+                  }}</label>
+                </div>
+                <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
+                  {{ t('mepEstimates.estimates.unitsRequired') }}
                 </label>
               </div>
-            </div>
 
-            <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-              <label class="theme-input-label theme-input-required-asterisk">{{
-                t('mepEstimates.estimates.measurementUnits')
-              }}</label>
-              <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
-                <input
-                  [id]="choice"
-                  type="radio"
-                  [value]="choice"
-                  [class.invalid]="showWarningForInvalidMeasurementUnits"
-                  formControlName="measurementUnits"
-                  [checked]="currentMeasuringUnit == choice"
-                  [attr.disabled]="isNewEstimate ? null : true"
-                />
-
-                <label class="theme-radio-label" [for]="choice">{{
-                  t('mepEstimates.estimates.measurementUnitTypes.' + choice)
-                }}</label>
+              <div class="form-group">
+                <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
+                <ng-select
+                  id="estimateStatus"
+                  class="estimate-status-select"
+                  [items]="statuses"
+                  [(ngModel)]="currentStatus"
+                  [ngModelOptions]="{ standalone: true }"
+                  bindLabel="name"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                >
+                </ng-select>
               </div>
-              <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
-                {{ t('mepEstimates.estimates.unitsRequired') }}
-              </label>
-            </div>
 
-            <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
-              <ng-select
-                id="estimateStatus"
-                class="estimate-status-select"
-                [items]="statuses"
-                [(ngModel)]="currentStatus"
-                [ngModelOptions]="{ standalone: true }"
-                bindLabel="name"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-              >
-              </ng-select>
-            </div>
-
-            <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.submitDate') }}</label>
-              <dx-date-box
-                id="submitDate"
-                name="submitDate"
-                formControlName="submitDate"
-                type="date"
-                placeholder="{{ t('mepEstimates.estimates.submitDatePlaceholder') }}"
-                [useMaskBehavior]="true"
-                displayFormat="{{ t('mepEstimates.estimates.submitDateDisplayFormat') }}"
-                pickerType="calendar"
-                applyValueMode="useButtons"
-                cancelButtonText="{{ t('cancel') }}"
-                [showClearButton]="true"
-              >
-              </dx-date-box>
-            </div>
-          </div>
-
-          <div class="form-group" *ngIf="isCHLicense">
-            <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"></ng-container>
-
-            <ng-template #newEstimate>
-              <label class="theme-input-label theme-input-required-asterisk"
-                >{{ t('mepEstimates.estimates.contentLanguage') }}
-              </label>
-              <ng-select
-                id="estimateContentLanguage"
-                [items]="contentLanguages"
-                formControlName="contentLanguageSelector"
-                placeholder="{{ t('mepEstimates.estimates.contentLanguagePlaceholder') }}"
-                bindLabel="name"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-                [class.ng-invalid]="showWarningForInvalidContentLanguage"
-              >
-              </ng-select>
-              <label class="theme-input-error-message" *ngIf="showWarningForInvalidContentLanguage">
-                {{ t('mepEstimates.estimates.contentLanguageRequired') }}
-              </label>
-            </ng-template>
-
-            <ng-template #editEstimate>
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.contentLanguage') }}</label>
-              <div>
-                <label class="content-language-label">{{ currentContentLanguageName }}</label>
+              <div class="form-group">
+                <label class="theme-input-label">{{ t('mepEstimates.estimates.submitDate') }}</label>
+                <dx-date-box
+                  id="submitDate"
+                  name="submitDate"
+                  formControlName="submitDate"
+                  type="date"
+                  placeholder="{{ t('mepEstimates.estimates.submitDatePlaceholder') }}"
+                  [useMaskBehavior]="true"
+                  displayFormat="{{ t('mepEstimates.estimates.submitDateDisplayFormat') }}"
+                  pickerType="calendar"
+                  applyValueMode="useButtons"
+                  cancelButtonText="{{ t('cancel') }}"
+                  [showClearButton]="true"
+                >
+                </dx-date-box>
               </div>
-            </ng-template>
-          </div>
+            </div>
 
-          <div class="form-group" *ngIf="isProjectSelectionEnabled">
-            <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
-            <mep-select-project
-              [selectedProject]="selectedProject"
-              (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
-              (selectionChanged)="onSelectionChanged($event)"
-            ></mep-select-project>
-          </div>
-        </form>
-      </ng-container>
+            <div class="form-group" *ngIf="isCHLicense">
+              <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"></ng-container>
+
+              <ng-template #newEstimate>
+                <label class="theme-input-label theme-input-required-asterisk"
+                  >{{ t('mepEstimates.estimates.contentLanguage') }}
+                </label>
+                <ng-select
+                  id="estimateContentLanguage"
+                  [items]="contentLanguages"
+                  formControlName="contentLanguageSelector"
+                  placeholder="{{ t('mepEstimates.estimates.contentLanguagePlaceholder') }}"
+                  bindLabel="name"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                  [class.ng-invalid]="showWarningForInvalidContentLanguage"
+                >
+                </ng-select>
+                <label class="theme-input-error-message" *ngIf="showWarningForInvalidContentLanguage">
+                  {{ t('mepEstimates.estimates.contentLanguageRequired') }}
+                </label>
+              </ng-template>
+
+              <ng-template #editEstimate>
+                <label class="theme-input-label">{{ t('mepEstimates.estimates.contentLanguage') }}</label>
+                <div>
+                  <label class="content-language-label">{{ currentContentLanguageName }}</label>
+                </div>
+              </ng-template>
+            </div>
+
+            <div class="form-group" *ngIf="isProjectSelectionEnabled">
+              <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
+              <mep-select-project
+                [selectedProject]="selectedProject"
+                (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
+                (selectionChanged)="onSelectionChanged($event)"
+              ></mep-select-project>
+            </div>
+          </form>
+        </ng-container>
+        </div>
+      </dx-scroll-view>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
