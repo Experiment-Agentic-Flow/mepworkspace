@@ -48,8 +48,7 @@ namespace sxui_e2e.Steps
     private ProjectDetailsData _projectDetailsData;
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    private WebDriverManager _webDriverManager;    
 
     public BOMSteps(BOMHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
       ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,

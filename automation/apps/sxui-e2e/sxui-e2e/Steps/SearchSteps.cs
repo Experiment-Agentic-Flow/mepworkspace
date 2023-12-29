@@ -41,8 +41,8 @@ namespace sxui_e2e.Steps
       _bOMResultsDataAll = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"));
       _bOMCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"));
       _bOMFieldsAccubidClassic = _bOMCreationDataAll[0];
-      _bOMResultsExistingBOM = _bOMResultsDataAll[1];
-      _bOMResultsNewBOM = _bOMResultsDataAll[2];
+      _bOMResultsExistingBOM = _bOMResultsDataAll[5];
+      _bOMResultsNewBOM = _bOMResultsDataAll[6];
       _bomDetailPage = bomdetailPage;
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
@@ -95,7 +95,8 @@ namespace sxui_e2e.Steps
       _searchPage.EnterBOM(_searchFields.NewBOMName, _searchFields.NewBOMDescription);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
+      _searchPage.WaitUntilToastSuccessAddItemIsInvisible();
+      _bomDetailPage.WaitUntilCheckBoxClickable();
       _bomDetailPage.ClickCheckbox();
     }
 
@@ -118,6 +119,8 @@ namespace sxui_e2e.Steps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _searchPage.WaitUntilToastSuccessAddItemIsInvisible();
       _bomDetailPage.WaitUntilGetPricesButtonVisible();
+      _bomDetailPage.WaitUntilCheckBoxClickable();
+      _bomDetailPage.ClickCheckbox();
     }
   }
 }

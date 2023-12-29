@@ -78,6 +78,8 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
 
+    public void WaitUntilCheckBoxClickable() => WaitHelper.WaitUntilElementIsClickable(_byCheckbox);
+
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
