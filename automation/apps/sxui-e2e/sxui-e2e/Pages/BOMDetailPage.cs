@@ -38,7 +38,7 @@ namespace sxui_e2e.Pages
     #region Methods
 
     public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
-
+    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_bOMDeleteItem);
     public void ClickGetPricesButton() => ActionsHelper.Click(_byGetPricesButton);
 
     public void ClickOrderButton() => ActionsHelper.Click(_byOrderButton);
