@@ -31,4 +31,11 @@ describe('MyBomsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should reset selected project', () => {
+    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+    spyOn(projectsFacadeStub, 'resetSelectedProject');
+    component.ngOnInit();
+    expect(projectsFacadeStub.resetSelectedProject).toHaveBeenCalled();
+  });
 });
