@@ -67,11 +67,11 @@ export class SplitPrimaryDrawingComponent {
       this.activeDrawing = selectedDrawing;
     });
 
-    this.primaryDrawingFacade.deleteAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.primaryDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
     });
-    
-    this.primaryDrawingFacade.deleteAnnotationSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+
+    this.primaryDrawingFacade.deleteTakeoffCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
     });
 

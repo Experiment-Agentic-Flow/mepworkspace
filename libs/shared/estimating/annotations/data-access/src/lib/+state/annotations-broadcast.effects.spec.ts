@@ -54,37 +54,6 @@ describe('AnnotationsBroadcastEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('deleteTakeoffSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
-
-      const deletedAnnotationGroupId = 'test-id';
-      actions$ = hot('a', {
-        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
-      });
-
-      effects.deleteTakeoffSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
-      );
-    });
-
-    it('should not publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
-
-      const deletedAnnotationGroupId = 'test-id';
-      actions$ = hot('a', {
-        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
-      });
-
-      effects.deleteTakeoffSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
-    });
-  });
 
   describe('broadcastDeleteTakeoffSuccess$', () => {
     it('should show delete success toast message on broadcastDeleteTakeoffSuccess action', () => {

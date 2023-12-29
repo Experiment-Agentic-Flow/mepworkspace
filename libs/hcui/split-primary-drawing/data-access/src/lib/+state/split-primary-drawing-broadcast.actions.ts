@@ -51,14 +51,6 @@ export const  broadcastStartDeleteTakeoff = createAction(
   (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
 );
 
-export const broadcastDeleteAnnotationFailed = createAction(
-  '[Split Primary Drawing Broadcast] Delete Annotation Failed'
-);
-
-export const broadcastDeleteAnnotationSuccess = createAction(
-  '[Split Primary Drawing Broadcast] Delete Annotation Success'
-);
-
 export const broadcastDeleteTakeoffFailed = createAction(
   '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
   (payload:{ annotationGroupId: string }) => ({ payload })

@@ -123,6 +123,9 @@ export class SplitWindowTakeoffComponent implements OnInit {
     isAnnotationDetailsPanelVisible: boolean;
     takeoffTool: CanvasCommand;
   }) {
+    if (!linkSnackBarDetails.isOpen) {
+      return;
+    }
     this.stateService.showLinkLineItemSnackbar(
       linkSnackBarDetails.lineItem.id,
       linkSnackBarDetails.lineItem.itemDescription,
