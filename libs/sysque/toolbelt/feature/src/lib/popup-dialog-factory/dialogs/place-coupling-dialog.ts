@@ -15,7 +15,7 @@ export class PlaceCouplingDialog implements PopupDialog {
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 650;
-    sysquePopupConfig.height = 530;
+    sysquePopupConfig.height = 470;
     sysquePopupConfig.componentTitle = "Place Couplings";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
