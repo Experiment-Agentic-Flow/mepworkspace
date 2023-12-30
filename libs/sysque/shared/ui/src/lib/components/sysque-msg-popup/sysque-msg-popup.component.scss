@@ -16,7 +16,7 @@
 .body {
     align-self: stretch;
     position: relative;
-    font-size: 14px;
+    font-size: $font-size-14;
     line-height: 20px;
     width: 350px;
     
@@ -90,7 +90,7 @@
     justify-content: flex-start;
     padding: 24px;
     text-align: center;
-    font-size: 14px;
+    font-size: $font-size-14;
 }
 .dialog-base-fill-stroke {
     align-self: stretch;
@@ -119,9 +119,10 @@
     align-items: center;
     justify-content: center;
     text-align: left;
-    font-size: 20px;
+    font-size: $font-size-20;
     color: rgba(0, 0, 0, 0.9);
-    font-family: $Segoe-ui-variable;
+    font-family: $primary-font;
+    font-weight: $font-weight-regular;
 }
 
 ::ng-deep #sysque-msgpopup {
@@ -133,7 +134,7 @@
      .dx-popup-title.dx-toolbar {
         padding: 0px;
         overflow: visible;
-        background: var(--light-background-fill-color-layer-alt, blue);
+        background: var(--light-background-fill-color-layer-alt, #ffffff);
         min-height: 0px;
     }
 
