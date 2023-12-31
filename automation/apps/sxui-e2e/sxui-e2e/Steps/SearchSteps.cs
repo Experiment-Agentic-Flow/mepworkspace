@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.navigation.Pages;
 using MEP.automation.project.Helper;
@@ -28,12 +27,12 @@ namespace sxui_e2e.Steps
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private SearchFields _searchFields;
+    private SearchHelper _searchHelper;
     private SearchPage _searchPage;
     private Spinners _spinner;
-    private WaitHelper _waitHelper;
 
     public SearchSteps(BOMHelper bOMHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, NavigationPanelPage navigationPanelPage,
-                    ScenarioContext scenarioContext, WaitHelper waitHelper, SearchPage searchPage, Spinners spinner)
+                    ScenarioContext scenarioContext, SearchPage searchPage, Spinners spinner, SearchHelper searchHelper)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -45,25 +44,24 @@ namespace sxui_e2e.Steps
       _bOMResultsNewBOM = _bOMResultsDataAll[6];
       _bomDetailPage = bomdetailPage;
       _scenarioContext = scenarioContext;
-      _waitHelper = waitHelper;
       _searchPage = searchPage;
       _searchFields = JsonConvert.DeserializeObject<List<SearchFields>>(File.ReadAllText(@"TestData/SearchData/SearchData.json"))[0];
       _spinner = spinner;
       _navigationPanelPage = navigationPanelPage;
+      _searchHelper = searchHelper;
     }
 
     [Then(@"the BOM is created using selected items")]
     public void ThenTheBOMIsCreatedUsingSelectedItems()
     {
       Assert.Equal(_bOMResultsNewBOM.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
-      //Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnBOMName());
-      //Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnProjectName());
       Assert.Equal(_bOMResultsNewBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
       Assert.Equal(_bOMResultsNewBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
       Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
       Assert.Equal(_bOMResultsNewBOM.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity());
       Assert.Equal(_bOMResultsNewBOM.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity());
       Assert.Equal(_bOMResultsNewBOM.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity());
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the BOM is updated with selected items")]
@@ -72,10 +70,11 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bOMResultsExistingBOM.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnBOMName());
       _bomDetailPage.ClickBreadcrumbDropdown();
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectName());
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(4));
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(4));
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectNameFromDropdown());
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
       Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"the user adds items to a new BOM")]
@@ -83,21 +82,19 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _navigationPanelPage.ClickSearchLink();
-      _searchPage.WaitUntilSearchButtonIsVisible();
-      _searchPage.EnterSearchData(_searchFields.SearchInput);
-      _searchPage.ClickSearchButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _searchPage.ClickGridCheckBox(1);
-      _searchPage.ClickAddItemButton();
+      _searchHelper.EnterSearch(_searchFields.SearchInput);
       _searchPage.WaitUntilProjectsDropDownBoxIsVisible();
       _searchPage.EnterProject(_scenarioContext.ScenarioInfo.Title);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _searchPage.EnterBOM(_searchFields.NewBOMName, _searchFields.NewBOMDescription);
+      _searchPage.ClickBomDropdown();
+      _searchPage.ClickAddNewBOMButton();
+      _searchPage.WaitUntilAddNewBOMPopupIsVisible();
+      _searchPage.EnterNewBomName(_searchFields.NewBOMName);
+      _searchPage.EnterNewBomDescription(_searchFields.NewBOMDescription);
+      _searchPage.WaitUntilAddNewBomAddButtonClickable();
+      _searchPage.ClickAddNewBOMAddButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _searchPage.WaitUntilToastSuccessAddItemIsInvisible();
-      _bomDetailPage.WaitUntilCheckBoxClickable();
-      _bomDetailPage.ClickCheckbox();
+      _searchHelper.WaitForBOMDetailPageToLoad();
     }
 
     [When(@"the user adds items to an existing BOM")]
@@ -105,22 +102,9 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic);
-      //_waitHelper.PowerNap("medium");
-      //_waitHelper.PowerNap("large");
-      //_waitHelper.PowerNap("large");
-      //_waitHelper.PowerNap("large");
       _bomDetailPage.ClickAddNewItemsButton();
-      _searchPage.WaitUntilSearchButtonIsVisible();
-      _searchPage.EnterSearchData(_searchFields.SearchInput);
-      _searchPage.ClickSearchButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _searchPage.ClickGridCheckBox(1);
-      _searchPage.ClickAddItemButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _searchPage.WaitUntilToastSuccessAddItemIsInvisible();
-      _bomDetailPage.WaitUntilGetPricesButtonVisible();
-      _bomDetailPage.WaitUntilCheckBoxClickable();
-      _bomDetailPage.ClickCheckbox();
+      _searchHelper.EnterSearch(_searchFields.SearchInput);
+      _searchHelper.WaitForBOMDetailPageToLoad();
     }
   }
 }
