@@ -4,14 +4,12 @@ import {
   AssignPopupRequest,
   Contractor,
   ContractorStatusEnum,
-  DistributorContactModel,
-  Relationship
+  DistributorContactModel
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Subject } from 'rxjs';
-import { skip, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -22,7 +20,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   statusList = ContractorStatusEnum;
   assignPopupData: Contractor;
   users: DistributorContactModel[] = [];
-  assignedContacts: DistributorContactModel[] = [];
+  assignedContactsCopy: DistributorContactModel[] = [];
   selectedUsers: DistributorContactModel[] = [];
   selectedUsersIds: number[] = [];
   showSpinner = false;
@@ -34,11 +32,10 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   @Output() assignPointsOfContact = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject<void>();
-  private distributorId: string;
 
   get isNewlyAddedContacts(): DistributorContactModel[] {
     return this.selectedUsers.filter((user) => {
-      return !this.assignedContacts.some((assignedUser) => assignedUser.id === user.id);
+      return !this.assignedContactsCopy.some((assignedUser) => assignedUser.id === user.id);
     });
   }
 
@@ -48,20 +45,20 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([this.manageContractorsFacade.getAllRelationships$, this.manageContractorsFacade.assignPopupData$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([relationships, assignPopupData]) => {
+    this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((assignPopupData) => {
         this.assignPopupData = JSON.parse(JSON.stringify(assignPopupData));
 
         this.manageContractorsFacade.loadDistributorUsers(this.paginationConfig.page, this.paginationConfig.pageSize);
         this.manageContractorsFacade.loadDistributorContacts(this.paginationConfig.page, this.paginationConfig.pageSize, assignPopupData.relationshipId);
-        this.distributorId = this.getDistributorId(assignPopupData.relationshipId, relationships);
         this.showSpinner = true;
       });
 
     combineLatest([this.manageContractorsFacade.getDistributorUsers$, this.manageContractorsFacade.getDistributorContacts$])
-      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([distributorUsers, distributorContacts]) => {
+        if (distributorContacts === null) return;
+
         if (this.paginationConfig.pageSize < distributorUsers?.totalItems) {
           this.paginationConfig.pageSize = distributorUsers.totalItems;
           this.manageContractorsFacade.loadDistributorUsers(this.paginationConfig.page, this.paginationConfig.pageSize);
@@ -71,41 +68,40 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
         this.users = distributorUsers?.items || [];
 
-        if (distributorContacts?.items.length) {
-          this.selectedUsersIds = distributorContacts?.items.map((data: DistributorContactModel) => {
-            return data.distributorUser.id;
+        if (distributorContacts?.items.length > 0 && distributorUsers?.items.length > 0) {
+          this.selectedUsersIds = distributorContacts?.items.map((contact: DistributorContactModel) => {
+            return contact?.distributorUser?.id;
           });
 
-          this.selectedUsers = this.users?.filter((user: DistributorContactModel) => this.selectedUsersIds?.includes(user.id));
+          this.selectedUsers = this.users?.filter((user: DistributorContactModel) => this.selectedUsersIds?.includes(user?.id));
 
-          this.assignedContacts = [...this.selectedUsers];
+          this.assignedContactsCopy = [...this.selectedUsers];
         }
 
         this.paginationConfig.pageSize = this.defaultPageSize;
         this.showSpinner = false;
-
       });
 
     this.manageContractorsFacade.isLoadDistributorUsersFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
       this.showSpinner = false;
-      this.toastService.error(error.errorMessage);
+      this.toastService.error(error.errorMessage, null,
+        1200);
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
-      this.toastService.success('Contact(s) successfully assigned');
+      this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.assignPointOfContactsSuccess'
+        ),
+        null,
+        1200);
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
-      this.toastService.error('Contact(s) was not successfully assigned');
+      this.toastService.error(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.assignPointOfContactsFailure'),
+        null,
+        1200);
     });
-  }
-
-  getDistributorId(relationshipId: string, relationships: Paginated<Relationship>): string {
-    const { items } = relationships;
-
-    return items.find((item: Relationship) => item.relationship?.id === relationshipId)?.relationship?.distributor?.id;
   }
 
   updatedUserList(selectedUsers: DistributorContactModel[]) {
@@ -151,9 +147,11 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     const addedUsers = this.isNewlyAddedContacts;
 
+    this.showSpinner = true;
+    
     if (addedUsers.length) {
-      this.selectedUsers.forEach((value, index) => {
-          this.manageContractorsFacade.updateDistributorContacts(this.selectedUsers[index], this.assignPopupData.relationshipId);
+      addedUsers.forEach((value, index) => {
+          this.manageContractorsFacade.updateDistributorContacts(addedUsers[index], this.assignPopupData.relationshipId);
         }
       );
     }
