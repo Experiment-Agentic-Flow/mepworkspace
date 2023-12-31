@@ -15,11 +15,13 @@ namespace sxui_e2e.Pages
     public By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byBreadcrumbBOMName = By.Id("bomName");
     private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
+    private By _byBreadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
     private By _byBreadcrumbProjectName = By.Id("projectName");
     private By _byButtonAddNewItems = By.Id("bomOpenSearchPage");
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byButtonOrder = By.Id("bomOpenOrderPage");
+    private By _byCheckboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _byColumnGrouping = By.Id("columnGroupingContainer");
     private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridFieldItemDescription = By.CssSelector("[data-test-field='description']");
@@ -68,6 +70,8 @@ namespace sxui_e2e.Pages
 
     public string ReturnProjectName() => ActionsHelper.ReturnText(_byBreadcrumbProjectName);
 
+    public string ReturnProjectNameFromDropdown() => ActionsHelper.ReturnText(_byBreadcrumbDropdownItem);
+
     public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byGridFieldRequiredQuantity);
 
     public string ReturnSupplierName() => ActionsHelper.ReturnText(_byGridFieldSupplierName);
@@ -78,6 +82,8 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
 
+    public void WaitUntilCheckboxChecked() => WaitHelper.WaitUntilElementIsVisible(_byCheckboxChecked);
+
     public void WaitUntilCheckBoxClickable() => WaitHelper.WaitUntilElementIsClickable(_byCheckbox);
 
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
@@ -85,6 +91,8 @@ namespace sxui_e2e.Pages
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
     public void WaitUntilGetPricesButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonGetPricesButton);
+
+    public void WaitUntilManufacturerVisible() => WaitHelper.WaitUntilElementIsVisible(_byGridFieldManufacturerName);
 
     public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
 
