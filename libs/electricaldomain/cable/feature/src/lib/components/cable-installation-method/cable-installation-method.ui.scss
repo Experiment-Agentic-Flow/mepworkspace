@@ -1,0 +1,61 @@
+@import '../cable-details/cable-details.component.scss';
+
+.inst-method-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+}
+
+.inst-method-section-header {
+    display: flex;
+    padding: 16px;
+    align-items: center;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.inst-method-section-label-container {
+    display: flex;
+    padding: 7px 0px;
+    align-items: center;
+    gap: 8px;
+}
+
+.inst-method-section-label-text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-family: Open Sans;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.021px;
+}
+
+.inst-method-content-container {
+    display: flex;
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.inst-method-dropdown-position-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.inst-method-sub-container{
+    display: flex;
+    padding: 0px 16px 16px 16px;
+    align-items: flex-end;
+    gap: 16px;
+    align-self: stretch;
+}

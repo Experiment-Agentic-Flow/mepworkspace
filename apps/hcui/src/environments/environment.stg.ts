@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
+  region: 'NA',
   type: 'stg',
   showToasts: true,
   tpaasUrl:
@@ -46,7 +47,6 @@ export const environment: IEnvironment = {
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
-  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   assembliesURI: 'https://stg-services.trimbleplatform.ninja/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
@@ -59,7 +59,7 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
-  contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
+  contentPricingSignalrURI: 'https://stg-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
   copyJobSagaHubConfig: {
       hubName: 'DuplicateHub',
@@ -100,7 +100,6 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://stg-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://stg-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://stg-services.trimbleplatform.ninja/mcaaweblems',
-  measurementReportURI: 'https://stg-services.trimbleplatform.ninja/measurementreports',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

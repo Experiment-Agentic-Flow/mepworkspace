@@ -7,8 +7,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedLayerStateService extends StateService {
@@ -16,9 +14,6 @@ export class SharedLayerStateService extends StateService {
   companyStyles$ = this.stylesFacade.companyStyles$;
   jobStyles$ = this.stylesFacade.jobStyles$;
   userId$ = this.mepAuthenticateFacade.userId$;
-  enableLayerTemplatesFeature$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LayerTemplates || environment.features.layerTemplates)
-  );
   selectedEstimate$: Observable<Estimate> = this.estimatesFacade.selectedEstimate$;
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
 

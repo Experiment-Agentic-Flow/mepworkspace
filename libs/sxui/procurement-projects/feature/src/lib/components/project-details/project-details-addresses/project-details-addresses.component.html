@@ -1,0 +1,57 @@
+<div class="manage-addresses-wrapper" *transloco="let t; read: 'procurementProjects.projectDetails'">
+  <p class="manage-addresses-title">
+    <span>
+      <img src="assets/shared/images/address.svg">
+    </span>
+    <span class="manage-addresses-title-text">{{ t('manageAddresses') }}</span>
+  </p>
+  <div class="project-addresses-wrapper">
+    <div class="project-addresses-item">
+      <div class="project-addresses-item-heading">
+        <span class="project-addresses-item-status">
+          {{ t('project') }}
+        </span>
+        <span class="project-addresses-item-edit">
+            <button
+              id="editProjectAddressesButton"
+              type="button"
+              class="theme-input-icon ticons ticons-edit action-icon"
+              (click)="setEditAddressPopupVisible(true)"
+            ></button>
+            <dx-tooltip
+              target="#editProjectAddressesButton"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+              position="bottom"
+            >
+              <span>{{ t('editProjectAddressTooltip') }}</span>
+            </dx-tooltip>
+        </span>
+      </div>
+      <div class="project-addresses-item-content">
+        {{ addressResponse.address }}
+        {{ addressResponse.addressLine2 }}
+        {{ addressResponse.city }}
+        {{ addressResponse.state }}
+        {{ addressResponse.postalCode }}
+        {{ addressResponse.country }}
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="showMore">
+    <mep-show-more (click)="showMoreClick()"></mep-show-more>
+  </ng-container>
+
+  <ng-container *ngIf="!showMore">
+    <!-- More project address items will be displayed here-->
+    <!-- Currently we do not have the ability to add multiple addresses but this is coming so for now we just display the one address-->
+    <mep-show-more [showMore]="false" (click)="showMoreClick()"></mep-show-more>
+  </ng-container>
+</div>
+
+<mep-edit-project-address-popup
+  [addressResponse]="addressResponse"
+  (closePopup)="setEditAddressPopupVisible(false)"
+  [popupVisible]="editAddressPopupVisible"
+></mep-edit-project-address-popup>

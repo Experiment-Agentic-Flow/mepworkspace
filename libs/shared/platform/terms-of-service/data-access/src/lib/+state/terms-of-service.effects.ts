@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as TermsActions from './terms-of-service.actions';
 import { TermsService } from '../services/terms.service';
 import { map, switchMap, catchError, tap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -47,16 +47,20 @@ export class TermsOfServiceEffects {
   acceptTermsOfService$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TermsActions.acceptTermsOfService),
-      switchMap(action =>
-        this.termsService.acceptTermsOfService(action.payload).pipe(
+      switchMap(action => {
+        const observables = [
+          this.termsService.acceptTermsOfService(action.payload),
+          this.termsService.initializeCustomerId()
+        ];
+        return forkJoin(observables).pipe(
           map(() => {
             return TermsActions.acceptedTermsSuccess();
           }),
           catchError(error => {
-            return of(TermsActions.termsError({ message: 'Failed to accept terms of service', error }))
+            return of(TermsActions.termsError({message: 'Failed to accept terms of service', error}))
           })
         )
-      )
+      })
     )
   );
 

@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
   production: false,
+  region: 'NA',
   type: 'dev',
   showToasts: true,
   tpaasUrl:
@@ -46,7 +47,6 @@ export const environment: IEnvironment = {
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
-  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
@@ -99,7 +99,6 @@ export const environment: IEnvironment = {
   listManagementURI: 'https://dev-services.trimbleplatform.ninja/contentlistmanager',
   luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
-  measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',

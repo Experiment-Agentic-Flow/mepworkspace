@@ -9,14 +9,13 @@
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
     "toastContentDefineSecondarySearchArea": "Draw a rectangle around the graphical area you wish to use for your secondary search",
     "cancelButton": "Cancel",
-    "contentReviewOnDrawing": "Review on drawing in progress",
-    "cancelButtonReviewOnDrawing": "End Review",
     "secondarySearchAreaOutside": "The secondary search area cannot be outside the defined primary search area. Please draw a rectangle within the area that you have used for your existing primary search."
   },
   "panel": {
     "autoCount": "Auto Count",
     "newSearch": "New Search",
-    "repeatSearch": "Repeat Search"
+    "repeatSearch": "Repeat Search",
+    "automateTakeoffCannotBeDeleted": "Searches found using the Automate Takeoff process cannot be deleted"
   },
   "search": {
     "cancelButton": "Cancel",
@@ -53,6 +52,7 @@
     "drawAndContinue": "Draw & Continue",
     "drawAndCloseResults": "Draw & Close",
     "uncountedResults": "uncounted search results",
+    "reviewInGrid": "Review in Grid",
     "reviewOnDrawingButton": "Review on Drawing",
     "selectAllResults": "Select All Results",
     "deleteSelectedResults": "Delete Selected Results",

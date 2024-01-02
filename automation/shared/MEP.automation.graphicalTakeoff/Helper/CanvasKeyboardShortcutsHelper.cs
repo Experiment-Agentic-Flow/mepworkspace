@@ -18,37 +18,37 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void AddToRunDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.KeyDown(Keys.LeftControl).SendKeys("a").KeyUp(Keys.LeftControl).Build().Perform();
+      _actions.KeyDown(Keys.Control).SendKeys("a").KeyUp(Keys.Control).Perform();
     }
 
     public void DisconnectedDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.KeyDown("g").Build().Perform();
+      _actions.KeyDown("g").Perform();
     }
 
     public void ToggleVerticalTakeoffShortcut()
     {
       _actions.Reset();
-      _actions.SendKeys(Keys.Space).Build().Perform();
+      _actions.SendKeys(Keys.Space).Perform();
     }
 
     public void UncountDefaultShortcutKeyDown()
     {
       _actions.Reset();
-      _actions.KeyDown(Keys.Shift).Build().Perform();
+      _actions.KeyDown(Keys.Shift).Perform();
     }
 
     public void UncountDefaultShortcutKeyUp()
     {
       _actions.Reset();
-      _actions.KeyUp(Keys.Shift).Build().Perform();
+      _actions.KeyUp(Keys.Shift).Perform();
     }
 
     public void UndoDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.KeyDown(Keys.Control).SendKeys("z").KeyUp(Keys.Control).Build().Perform();
+      _actions.KeyDown(Keys.Control).SendKeys("z").KeyUp(Keys.Control).Perform();
     }
   }
 }
