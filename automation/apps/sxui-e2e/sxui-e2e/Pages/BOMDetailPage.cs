@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace sxui_e2e.Pages
@@ -12,15 +11,15 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    public By _bOMDeleteItem = By.Id("bom-delete-item");
+    public By ByAddItemsButton = By.Id("bomOpenSearchPage");
+    public By ByCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byBOMName = By.Id("bomName");
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
-    public By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byColumnGrouping = By.Id("columnGroupingContainer");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
-    private By _byItemsSelected = By.Id("showItemsSelected");
     private By _byItemDescription = By.CssSelector("[data-test-field='description']");
+    private By _byItemsSelected = By.Id("showItemsSelected");
     private By _byManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _byOrderButton = By.Id("bomOpenOrderPage");
@@ -37,7 +36,7 @@ namespace sxui_e2e.Pages
 
     #region Methods
 
-    public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
+    public void ClickCheckbox() => ActionsHelper.Click(ByCheckbox, index: 0);
 
     public void ClickGetPricesButton() => ActionsHelper.Click(_byGetPricesButton);
 
@@ -73,11 +72,12 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
 
-    public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
+    public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(ByCheckbox);
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
     public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
+    public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(ByAddItemsButton);
 
     #endregion Methods
   }
