@@ -1,6 +1,6 @@
 <div id="projectDetailsContainer" *ngIf="projectDetails"  class="fx-flex-fill">
   <div id="projectDetailsPanel" class="fx-flex-fill"  *transloco="let t; read: 'procurementProjects'">
-    <div class="projectAtributes">
+    <div class="projectAttributes">
       <div class="fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-90">
           <h2 id="projectDetailsName" class="title" title="{{ projectDetails.name }}">{{ projectDetails.name }}</h2>
@@ -27,128 +27,160 @@
         </div>
       </div>
 
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
+      <div class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
-          <label id="startDateTitle" class="label-text">{{ t('projectDetails.startDate') }}</label>
+          <div id="projectIdTitle" class="label-text">{{ t('projectDetails.projectIdTitle') }}</div>
+          <div id="projectIdValue" class="project-details-value">{{ projectDetails.id }}</div>
         </div>
         <div class="fx-flex-54">
-          <label id="startDateValue" >{{ projectDetails.startDate | date: t('dateFormat') }}</label>
+          <div id="modifiedByTitle" class="label-text">{{ t('projectDetails.modifiedBy') }}</div>
+          <div id="modifiedByValue" class="project-details-value text-wrap">
+            {{ projectDetails.createdBy }}
+          </div>
+          <dx-tooltip
+            *ngIf="projectDetails.createdBy.length > 25"
+            id="modifiedByValueTooltip"
+            target="#modifiedByValue"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            position="bottom">
+            <span>{{ projectDetails.createdBy }}</span>
+          </dx-tooltip>
         </div>
       </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="completionDateTitle" class="label-text">{{ t('projectDetails.completionDate') }}</label>
-        </div>
-        <div  class="fx-flex-54">
-          <label id="completionDateValue">{{ projectDetails.completionDate | date: t('dateFormat') }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="creationDateTitle" class="label-text">{{ t('projectDetails.creationDate') }}</label>
-        </div>
-        <div  class="fx-flex-54">
-          <label id="creationDateValue">{{ projectDetails.createdOn | date: t('dateFormat') }}</label>
+
+      <div class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none">
+        <div class="fx-flex-100">
+          <div id="projectDescriptionTitle" class="label-text">{{ t('projectDetails.projectDescription') }}</div>
+          <div id="projectDescriptionValue" class="project-details-value">
+            <ng-container *ngIf="showMore">
+              {{ getProjectDescription() }}
+            </ng-container>
+            <ng-container *ngIf="!showMore">
+              {{ projectDetails.description }}
+            </ng-container>
+          </div>
         </div>
       </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="createdByTitle" class="label-text">{{ t('projectDetails.createdBy') }}</label>
+
+      <div [formGroup]="projectDateForm" class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none" id="projectDateForm">
+        <div class="fx-flex-47">
+          <div id="startDateTitle" class="label-text">{{ t('projectDetails.startDate') }}</div>
+          <dx-date-box
+            id="startDate"
+            name="startDate"
+            class="custom-date-theme"
+            formControlName="startDate"
+            type="date"
+            placeholder="{{ t('projectDetails.datePlaceholder') }}"
+            [useMaskBehavior]="true"
+            displayFormat="{{ t('projectDetails.dateDisplayFormat') }}"
+            pickerType="calendar"
+            applyValueMode="useButtons"
+            cancelButtonText="{{ t('projectDetails.cancel') }}"
+            [showClearButton]="true"
+          >
+          </dx-date-box>
         </div>
-        <div  class="fx-flex-54">
-          <label id="createdByValue" title="{{ projectDetails.createdBy }}">{{ projectDetails.createdBy }}</label>
+        <div class="fx-flex-47">
+          <div id="completionDateTitle" class="label-text">{{ t('projectDetails.completionDate') }}</div>
+          <dx-date-box
+            id="completionDate"
+            name="completionDate"
+            class="custom-date-theme"
+            formControlName="completionDate"
+            type="date"
+            placeholder="{{ t('projectDetails.datePlaceholder') }}"
+            [useMaskBehavior]="true"
+            displayFormat="{{ t('projectDetails.dateDisplayFormat') }}"
+            pickerType="calendar"
+            applyValueMode="useButtons"
+            cancelButtonText="{{ t('projectDetails.cancel') }}"
+            [showClearButton]="true"
+          >
+          </dx-date-box>
         </div>
       </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="internalProjectIdTitle" class="label-text">{{ t('internalProjectId') }}</label>
-        </div>
-        <div  class="fx-flex-54">
-          <label id="internalProjectIdValue" title="{{ projectDetails.procurement?.internalProjectId }}">{{ projectDetails.procurement?.internalProjectId }}</label>
-        </div>
+
+      <div id="projectDetailsShowMoreContainer" class="mep-grid mep-grid-compact" *transloco="let t; read: 'procurementProjects'">
+
+        <ng-container *ngIf="showMore">
+          <mep-show-more (click)="showMoreClick()"></mep-show-more>
+        </ng-container>
+
+        <ng-container *ngIf="!showMore">
+
+          <div class="label-pair fx-layout-row fx-layout-align-none">
+            <div class="fx-flex-46">
+              <span id="projectDetailsGridCreatedOnTitle">{{ t('projectDetails.createdOn') }}</span>
+            </div>
+            <div class="fx-flex-54">
+              <span id="projectDetailsGridCreatedOnValue" class="label-pair-value">{{ projectDetails.createdOn | date: t('dateFormat') }}</span>
+            </div>
+          </div>
+
+          <div class="label-pair fx-layout-row fx-layout-align-none">
+            <div class="fx-flex-46">
+              <span id="projectDetailsGridCreatedByTitle">{{ t('projectDetails.createdBy') }}</span>
+            </div>
+            <div class="fx-flex-54">
+              <span id="projectDetailsGridCreatedByValue" class="label-pair-value">{{ projectDetails.createdBy }}</span>
+            </div>
+          </div>
+
+          <div class="label-pair fx-layout-row fx-layout-align-none">
+            <div class="fx-flex-46">
+              <span id="projectDetailsGridAccountingIdTitle">{{ t('projectDetails.accountingId') }}</span>
+            </div>
+            <div class="fx-flex-54">
+              <span id="projectDetailsGridAccountingIdValue" class="label-pair-value">{{ projectDetails.procurement?.accountProjectId }}</span>
+            </div>
+          </div>
+
+          <div class="label-pair fx-layout-row fx-layout-align-none">
+            <div class="fx-flex-46">
+              <span id="projectDetailsGridLastModifiedTitle">{{ t('projectDetails.lastModified') }}</span>
+            </div>
+            <div class="fx-flex-54">
+              <span id="projectDetailsGridLastModifiedValue" class="label-pair-value">{{ projectDetails.updatedOn | date: t('dateFormat') }}</span>
+            </div>
+          </div>
+
+          <div class="label-pair fx-layout-row fx-layout-align-none">
+            <div class="fx-flex-46">
+              <span id="projectDetailsGridCostCenterTitle">{{ t('projectDetails.costCenter') }}</span>
+            </div>
+            <div class="fx-flex-54">
+              <span id="projectDetailsGridCostCenterValue" class="label-pair-value"></span>
+            </div>
+          </div>
+
+          <div class="label-pair fx-layout-row fx-layout-align-none">
+            <div class="fx-flex-46">
+              <span id="projectDetailsGridErpJobCodeTitle">{{ t('projectDetails.erpJobCode') }}</span>
+            </div>
+            <div class="fx-flex-54">
+              <span id="projectDetailsGridErpJobCodeValue" class="label-pair-value">{{ projectDetails.procurement?.erpJobCode }}</span>
+            </div>
+          </div>
+
+          <mep-show-more [showMore]="false" (click)="showMoreClick()"></mep-show-more>
+
+        </ng-container>
       </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="accountProjectIdTitle" class="label-text">{{ t('accountProjectId') }}</label>
-        </div>
-        <div  class="fx-flex-54">
-          <label id="accountProjectIdValue" title="{{ projectDetails.procurement?.accountProjectId }}">{{ projectDetails.procurement?.accountProjectId }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="estimatorTitle" class="label-text">{{ t('estimator') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="estimatorValue" title="{{ projectDetails.procurement?.estimator }}">{{ projectDetails.procurement?.estimator }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="projectManagerTitle" class="label-text">{{ t('projectManager') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="projectManagerValue" title="{{ projectDetails.procurement?.projectManager }}">{{ projectDetails.procurement?.projectManager }}</label>
-        </div>
-      </div>
+
+      <mep-sxui-project-details-addresses
+        [projectDetails]="projectDetails"
+        [addressResponse]="addressResponse"
+      ></mep-sxui-project-details-addresses>
     </div>
-    <div class="separator"></div>
-    <div class="label-pair">
-      <div>
-        <label id="addressTitle" class="label-text-address">{{ t('projectDetails.address') }}</label>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="address1Title" class="label-text">{{ t('address.address1') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="address1Value" class="label-text-address-value">{{ addressResponse.address }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="address2Title" class="label-text">{{ t('address.address2') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="address2Value" class="label-text-address-value">{{ addressResponse.addressLine2 }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="cityTitle" class="label-text">{{ t('address.city') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="cityValue" class="label-text-address-value">{{ addressResponse.city }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="countryTitle" class="label-text">{{ t('address.country') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="countryValue" class="label-text-address-value">{{ addressResponse.country }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="postalCodeTitle" class="label-text">{{ t('address.postalCode') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="postalCodeValue" class="label-text-address-value">{{ addressResponse.postalCode }}</label>
-        </div>
-      </div>
-      <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
-        <div class="fx-flex-46">
-          <label id="stateTitle" class="label-text">{{ t('address.state') }}</label>
-        </div>
-        <div class="fx-flex-54">
-          <label id="stateValue" class="label-text-address-value">{{ addressResponse.state }}</label>
-        </div>
-      </div>
-    </div>
-    <div class="separator"></div>
     <div>
-      <div id="distributorsTitle">{{ t('projectDetails.suppliers') }}</div>
+      <div id="distributorsTitle">
+        <span>
+          <img src="assets/shared/images/suppliers.svg">
+        </span>
+        <span class="suppliers-text">{{ t('projectDetails.suppliers') }}</span>
+      </div>
       <mep-sxui-project-distributors-grid></mep-sxui-project-distributors-grid>
     </div>
   </div>

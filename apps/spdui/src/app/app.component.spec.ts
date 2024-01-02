@@ -5,7 +5,8 @@ import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feat
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
   const navigationFacadeStub = {
@@ -63,7 +64,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
 
-      expect(initializeGainsightSpy).toHaveBeenCalled();
+      expect(initializeGainsightSpy).toHaveBeenCalledWith(environment.aptrinsicKey);
     });
 
     it('should not call initializeGainsight on the aptrinsicService if the session token is not set', () => {
@@ -71,11 +72,11 @@ describe('AppComponent', () => {
       mepAuthenticateFacade.sessionToken$ = of(null);
       const aptrinsicService = TestBed.inject(AptrinsicService);
       const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-  
+
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
-  
+
       expect(initializeGainsightSpy).not.toHaveBeenCalled();
-      });
+    });
   });
 });

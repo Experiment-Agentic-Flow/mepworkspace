@@ -82,13 +82,15 @@ describe('LogRocketService', () => {
     expect(identifySpy).not.toHaveBeenCalled();
   });
 
-  it('should return null  when requestSanitizer is called with url with aptrinsic ', () => {
-    const service: LogRocketService = TestBed.inject(LogRocketService);
-    
-    const request = { url: 'data/aptrinsic' };
-    const result = service.requestSanitizer(request);
+  ['https://esp.aptrinsic.com/rte/v1/command', 'https://bam.nr-data.net/jserrors/'].forEach((url) => {
+    it('should return null  when requestSanitizer is called with excluded urls', () => {
+      const service: LogRocketService = TestBed.inject(LogRocketService);
+      const request = { url: url };
+      
+      const result = service.requestSanitizer(request);
 
-    expect(result).toEqual(null);
+      expect(result).toEqual(null);
+    });
   });
 
   it('should return the request when requestSanitizer is called', () => {

@@ -117,6 +117,54 @@ export class ManageContractorsEffects {
       ))
   );
 
+  getDistributorUsers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadDistributorUsers),
+      switchMap((action) =>
+        this.relationshipMangerService.getDistributorUsers(action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'No users were found' });
+            }
+
+            return ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: response.body });
+          }),
+          catchError(() => of(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' })))
+        )
+      )
+    )
+  );
+
+  getDistributorContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadDistributorContacts),
+      switchMap((action) =>
+        this.relationshipMangerService.getDistributorContacts(action.pageNumber, action.pageSize, action.relationshipId).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'No distributor contacts were found' });
+            }
+
+            return ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: response.body });
+          }),
+          catchError(() => of(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'Failed to load distributor contacts' })))
+        )
+      )
+    )
+  );
+
+  updateDistributorContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.updateDistributorContacts),
+      mergeMap(
+        (action) =>
+          this.relationshipMangerService.updateDistributorContacts(action.contact, action.relationshipId).pipe(
+            map(() => ManageContractorsActions.updateDistributorContactsSuccess()),
+            catchError(() => of(ManageContractorsActions.updateDistributorContactsFailure({ errorMessage: 'Failed to update distributor contacts' })))
+          )
+      )
+    )
+  );
 
   constructor(private actions$: Actions, private relationshipMangerService: RelationshipManagerService,
               private distributorService: DistributorService,

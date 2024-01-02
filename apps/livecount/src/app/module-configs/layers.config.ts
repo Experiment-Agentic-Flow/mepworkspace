@@ -3,7 +3,7 @@ import { LayersConfig } from '@hcworkspace/shared/estimating/annotation-layers/d
 
 export const layersConfig: LayersConfig = {
   organizerURI: environment.organizerURI,
-  environmentType: environment.envType,
+  environmentType: environment.type,
   connectEcomURI: environment.connectEcomURI,
   applicationName: environment.applicationId,
 };
