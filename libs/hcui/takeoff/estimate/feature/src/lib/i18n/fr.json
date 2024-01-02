@@ -67,14 +67,6 @@
   "auditTrailAttachments": {
     "title": "Pièces jointes"
   },
-  "customItem": {
-    "customItemTitle": "Créer et ajouter un article",
-    "commit": "Créer et valider",
-    "cancel": "Annuler",
-    "itemIs": "L'article est basé sur",
-    "takeoff": "Ajouter",
-    "createItem": "Créer un article"
-  },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
     "successDeleteGeneric": "Supprimé avec succès",
