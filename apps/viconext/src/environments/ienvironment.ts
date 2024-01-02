@@ -1,5 +1,3 @@
-import { LicenseV4Using } from "@hcworkspace/shared/platform/mep-license/model";
-
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   readonly production: boolean;
@@ -11,13 +9,13 @@ export interface IEnvironment {
   readonly consumerKey: string;
   readonly productId: string;
   readonly logoutUrl: string;
-  readonly type: string;
+  readonly region: 'NA' | 'EU';
+  readonly type: 'dev' | 'stg' | 'prod';
   readonly aptrinsicKey: string;
   readonly featureFlagURI: string;
   readonly VicoNext_Access: string;
   readonly applicationId : string;
   readonly quantityTakeoffURI: string;
-  readonly annotationsStylesURI: string;
   readonly annotationsURI: string;
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
@@ -28,6 +26,7 @@ export interface IEnvironment {
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
   production = null;
+  region = null;
   tpaasUrl = null;
   redirectUrl = null;
   authenticationURI = null;
@@ -42,7 +41,6 @@ export class IEnvironmentTest implements IEnvironment {
   VicoNext_Access = null;
   applicationId = null;
   quantityTakeoffURI = null;
-  annotationsStylesURI = null;
   annotationsURI = null;
   licenseURIv3 = null;
   licenseURIv4 = null;

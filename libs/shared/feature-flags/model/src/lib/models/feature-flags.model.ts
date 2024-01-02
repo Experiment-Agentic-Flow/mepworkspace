@@ -44,11 +44,9 @@ export interface IFeatureToggle {
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
-  LC_TrimbleConnectProjects: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LC_OrganizeDrawings: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_Alternates: boolean;
@@ -86,7 +84,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_LayerTemplates: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
@@ -122,12 +119,10 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
   SX_MyBomsGrid: boolean;
-  LC_TrimbleConnectProjects: boolean;
   LC_TrimbleConnectProjects_OptOut: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LC_OrganizeDrawings: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   LiveCount_Models: boolean;
@@ -167,7 +162,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_SymbolPoints: false,
-  TruEst_LC_LayerTemplates: false,
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_2DCanvas_AutomateTakeoff: false,
@@ -203,12 +197,10 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
   SX_MyBomsGrid: false,
-  LC_TrimbleConnectProjects: false,
   LC_TrimbleConnectProjects_OptOut: false,
   TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
-  TruEst_LC_OrganizeDrawings: false,
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
   LiveCount_Models: false,
@@ -227,5 +219,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing_NAMech: false,
   TruEst_DEV_EstimatesLandingPage: false,
   TruEst_DEV_TopazPriceUpdate: false,
-  TruEst_DEV_RecommendedProducts: false
+  TruEst_DEV_RecommendedProducts: false,
 };

@@ -73,9 +73,6 @@ describe('SettingsManagementComponent', () => {
     get userSettings$() {
       return of(settingsData);
     },
-    get enableLayerTemplatesFeature$() {
-      return of(true);
-    },
     saveUserSettings(any) {},
     updateUserSettings(propertyKey: string, propertyData: any) {},
   };
@@ -309,22 +306,7 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('Layer Templates feature', () => {
-    it('should not enable layer templates feature tab when enableLayerTemplatesFeature$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableLayerTemplatesFeature$').and.returnValue(of(false));
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.settingsToolbarSections = [];
-
-      expect(component.settingsToolbarSections.length).toEqual(0);
-    });
-
-    it('should enable layer templates features tab when enableLayerTemplatesFeature$', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableLayerTemplatesFeature$').and.returnValue(of(true));
-
-      fixture.detectChanges();
+    it('should add layer templates features tab', () => {
       const symbolPointsElement = fixture.debugElement.query(By.css('#layer-templates-settings'));
 
       expect(symbolPointsElement).toBeDefined();

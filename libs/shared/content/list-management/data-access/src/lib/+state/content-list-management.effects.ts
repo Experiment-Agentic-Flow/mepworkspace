@@ -88,7 +88,7 @@ export class ContentListManagementEffects {
         loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
         const expandedListIds = contentListTreeStatesByCategory[action.categories.join()]?.expandedListIds;
         if (expandedListIds) {
-          expandedListIds.map((id) =>
+          expandedListIds.forEach((id) =>
             loadListsCalls.push(this.contentListManagementService.loadLists(action.categories, id))
           );
         }

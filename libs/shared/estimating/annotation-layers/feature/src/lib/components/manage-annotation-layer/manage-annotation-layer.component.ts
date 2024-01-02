@@ -7,7 +7,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
-import { take, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
@@ -91,23 +91,18 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
       },
       {
         location: 'after',
+        template: 'customAction',
+        tooltipText: this.translocoService.translate(
+          `${featureScopeName}.importLayerTemplate.importLayerTemplateTitle`
+        ),
+        templateCssClass: 'theme-input-icon ticons ticons-content_export action-icon',
+      } as MEPToolbarItem,
+      {
+        location: 'after',
         template: 'addAction',
         tooltipText: this.translocoService.translate(`${featureScopeName}.manageLayer.createLayer`),
       },
     ] as MEPToolbarItem[];
-
-    this.stateService.enableLayerTemplatesFeature$.pipe(take(1)).subscribe((enableLayerTemplatesFeature) => {
-      if (enableLayerTemplatesFeature) {
-        this.toolbarItems.splice(this.toolbarItems.length - 1, 0, {
-          location: 'after',
-          template: 'customAction',
-          tooltipText: this.translocoService.translate(
-            `${featureScopeName}.importLayerTemplate.importLayerTemplateTitle`
-          ),
-          templateCssClass: 'theme-input-icon ticons ticons-content_export action-icon',
-        } as MEPToolbarItem);
-      }
-    });
 
     //Wanted to refresh the grid on any changes in layers or styles
     combineLatest([this.layersFacade.activeLayers$, this.stateService.jobStyles$])

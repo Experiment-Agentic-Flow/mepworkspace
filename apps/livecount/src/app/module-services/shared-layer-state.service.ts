@@ -16,9 +16,6 @@ export class SharedLayerStateService extends StateService {
   companyStyles$ = this.stylesFacade.companyStyles$;
   jobStyles$ = this.stylesFacade.jobStyles$;
   userId$ = this.mepAuthenticateFacade.userId$;
-  enableLayerTemplatesFeature$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LayerTemplates || environment.features.layerTemplates)
-  );
   selectedEstimate$: Observable<Estimate> = this.estimatesFacade.selectedEstimate$;
 
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
