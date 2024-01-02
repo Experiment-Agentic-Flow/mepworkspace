@@ -13,7 +13,7 @@
         "outputPath": "dist/apps/content-command-portal",
         "index": "apps/content-command-portal/src/index.html",
         "main": "apps/content-command-portal/src/main.ts",
-        "polyfills": ["zone.js"],
+        "polyfills": ["zone.js","zone.js/testing"],
         "tsConfig": "apps/content-command-portal/tsconfig.app.json",
         "assets": ["apps/content-command-portal/src/favicon.ico", "apps/content-command-portal/src/assets"],
         "styles": ["apps/content-command-portal/src/styles.scss"],
@@ -76,7 +76,8 @@
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "karmaConfig": "apps/csui/karma.conf.js",
-        "passWithNoTests": true
+        "tsConfig": "apps/content-command-portal/tsconfig.spec.json",
+        "polyfills": ["zone.js","zone.js/testing"]
       },
       "configurations": {
         "ci": {
