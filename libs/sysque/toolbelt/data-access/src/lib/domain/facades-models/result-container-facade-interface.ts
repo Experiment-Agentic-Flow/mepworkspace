@@ -10,6 +10,7 @@ export interface IResultContainerFacade{
   getNext(lastCurateSearchVm: CurateSearchVm, count:number): any;
   selectLastCurateSearchQuery(): Observable<CurateSearchVm>;
   selectCurateSearchResult(): Observable<ResultInformation[]>;
+  selectCurateSearchResultLength(): Observable<string>;
  // getSelectorForResult(): string;
 
 }
