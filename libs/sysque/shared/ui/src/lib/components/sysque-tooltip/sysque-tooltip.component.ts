@@ -12,6 +12,7 @@ export class SysqueTooltipComponent {
     @Input() tooltipItems: TooltipItem[];
     @Input() fittingName: string;
     @Input() target: string;
+    @Input() hide: boolean;
 
     constructor(private sanitizer: DomSanitizer) { }
 
