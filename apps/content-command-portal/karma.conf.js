@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../testreports/csui',
-      outputFile: 'csui.xml',
+      outputDir: '../../testreports/content-command-portal',
+      outputFile: 'content-command-portal.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../testreports/csui/coverage'),
+      dir: join(__dirname, '../../testreports/content-command-portal/coverage'),
       check: {
         emitWarning: false,
         global: {
