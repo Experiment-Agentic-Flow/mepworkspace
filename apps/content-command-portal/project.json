@@ -73,9 +73,9 @@
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": ["{workspaceRoot}/testreports/content-command-portal"],
       "options": {
-        "karmaConfig": "apps/csui/karma.conf.js",
+        "karmaConfig": "apps/content-command-portal/karma.conf.js",
         "tsConfig": "apps/content-command-portal/tsconfig.spec.json",
         "polyfills": ["zone.js","zone.js/testing"]
       },
