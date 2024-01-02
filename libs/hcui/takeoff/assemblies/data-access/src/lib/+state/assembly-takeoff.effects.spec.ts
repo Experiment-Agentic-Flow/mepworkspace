@@ -331,7 +331,6 @@ describe('AssemblyTakeoffEffects', () => {
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
         assemblyType: AssemblyType.LengthAndCount,
         annotationGroupId: '123',
-        estimateLineItemId: '567',
         assemblyItems: [
           { 
             itemId: '1234'
@@ -340,7 +339,8 @@ describe('AssemblyTakeoffEffects', () => {
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: 15,
-        length: 25
+        length: 25,
+        id: '567'
       } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -371,7 +371,6 @@ describe('AssemblyTakeoffEffects', () => {
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
         assemblyType: AssemblyType.LengthAndCount,
         annotationGroupId: '123',
-        estimateLineItemId: '567',
         assemblyItems: [
           { 
             itemId: '1234'
@@ -380,7 +379,8 @@ describe('AssemblyTakeoffEffects', () => {
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: null,
-        length: null
+        length: null,
+        id: '567'
       } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -473,6 +473,7 @@ describe('AssemblyTakeoffEffects', () => {
   
   describe('assemblyLoadingForEdit$', () => {
     it('should dispatch CoreTakeoffAction.contentLoadingForEdit action', fakeAsync(() => {
+      const selectedContent = { id: '123' };
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.assemblyLoadingForEdit$.subscribe((action) => emits.push(action));
@@ -482,7 +483,7 @@ describe('AssemblyTakeoffEffects', () => {
       tick(100);
 
       // Assert
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit());
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForEdit(selectedContent));
     }));
   });
 

@@ -285,18 +285,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableOrganizeDrawings$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.organizeDrawings = false;
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
       sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({

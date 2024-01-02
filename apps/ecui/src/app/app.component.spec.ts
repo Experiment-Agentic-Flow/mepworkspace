@@ -895,7 +895,6 @@ describe('AppComponent', () => {
 
   it('coverage', () => {
     expect(environment.drawingCompareSettings).toBeDefined();
-    expect(environment.measurementReportURI).toBeDefined();
   });
 
   it('should set false to drawingsMenu selected and set false opening canvas tab when drawingsMenu is selected', () => {

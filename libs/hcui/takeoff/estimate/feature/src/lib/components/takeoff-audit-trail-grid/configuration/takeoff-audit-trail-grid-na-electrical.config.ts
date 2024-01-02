@@ -4,7 +4,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
-import { take } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -61,7 +61,12 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
         key: Catalog.Assemblies,
         translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
       },
-      { key: Catalog.Custom, translation: this.translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        key: Catalog.Custom,
+        translation: !this.isEditAssemblyAfterTOEnabled 
+          ? this.translocoService.translate(`source.${Catalog.Custom}`) 
+          : this.translocoService.translate(`source.EstimateItems`),       
+      },
       {
         key: Catalog.ItemLibrary,
         translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),

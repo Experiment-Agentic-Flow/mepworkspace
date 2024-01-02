@@ -2,5 +2,5 @@ import { NavigationConfig } from '@hcworkspace/shared/application/navigation/dat
 import { environment } from '../../environments/environment';
 
 export const navigationConfig: NavigationConfig = {
-  isDevelopment: environment.envType === 'dev',
+  isDevelopment: environment.type === 'dev',
 };
