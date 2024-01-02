@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular';
+import { tr } from 'date-fns/locale';
 
 @Component({
   selector: 'hcworkspace-category-scope',
@@ -26,15 +27,15 @@ export class CategoryScopeComponent {
     { text: '3x3' },
     { text: '3.5x3.5' },
     { text: '4x4' },
-   ];
+  ];
   defaultItems: any = [
-      { text: 'Set As Default' },
-      { text: 'Download Latest Fitting' },
-      { text: 'Take Off', items: this.takeOffItems },
-      { text: 'Disable' },
-      { text: 'Copy' },
-      { text: 'Edit' },
-      { text: 'Delete' }
+    { text: 'Set As Default' },
+    { text: 'Download Latest Fitting' },
+    { text: 'Take Off', items: this.takeOffItems },
+    { text: 'Disable' },
+    { text: 'Copy' },
+    { text: 'Edit' },
+    { text: 'Delete' }
   ];
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -45,6 +46,10 @@ export class CategoryScopeComponent {
       if (contextMenu.visible) {
         contextMenu.visible = false;
       }
+    });
+
+    this.fittingsList.forEach((fitting) => {
+      fitting.tooltipVisible = false;
     });
   }
 
@@ -62,5 +67,23 @@ export class CategoryScopeComponent {
 
   itemClick(e:any){
     console.log(e.itemData.text);
+  }
+
+  tooltipMouseEnter(i: number) {
+    for (let index = 0; index < this.fittingsList.length; index++) {
+      index === i ? this.fittingsList[index].tooltipVisible = true :
+        this.fittingsList[index].tooltipVisible = false;
+    }
+  }
+
+  tooltipMouseLeave(e: any, i: number) {
+    for (let index = 0; index < this.fittingsList.length; index++) {
+      if (e.relatedTarget.classList.contains('dx-popover-arrow') && index === i) {
+        this.fittingsList[i].tooltipVisible = true;
+      }
+      else {
+        this.fittingsList[index].tooltipVisible = false;
+      }
+    }
   }
 }

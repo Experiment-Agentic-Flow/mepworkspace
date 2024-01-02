@@ -11,37 +11,39 @@
     <div class="mds-btn-img">
       <div
         [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
-      >
+        >
         <div
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
           *ngFor="let item of fittingsList; let i = index"
-        >
+          >
           <modus-button button-style="borderless" id="modus-button-{{i}}">
-            <img id ="s_{{item.displayPosition}}" [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo" />
+            <img id ="s_{{item.displayPosition}}" [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo"
+                 (mouseenter)="tooltipMouseEnter(i)" (mouseleave)="tooltipMouseLeave($event, i)" />
           </modus-button>
           <div class="image-label">{{item.description}}</div>
-          <sysque-tooltip target="#s_{{item.displayPosition}}" [tooltipItems]="item.tooltipItems" [fittingName]="item.description">
-          </sysque-tooltip>     
+          <sysque-tooltip target="#s_{{item.displayPosition}}" [tooltipItems]="item.tooltipItems" [fittingName]="item.description"
+               [hide]="item.tooltipVisible">
+          </sysque-tooltip>
 
-          <dx-context-menu 
+          <dx-context-menu
             class="context-menu"
-            [dataSource]="defaultItems" 
-            target="#modus-button-{{i}}"   
+            [dataSource]="defaultItems"
+            target="#modus-button-{{i}}"
             (onItemClick)="itemClick($event)"
             (onShowing)="onContextMenuShowing($event)">
             <div *dxTemplate="let e of 'item'">
               <div class="item-container" style="display: flex; align-items: center;">
-                <div> 
+                <div>
                 </div>
                 <div>
-                {{ e.text }}</div>
-                <span *ngIf="e.items" 
-                class="dx-icon-spinright menu-icon-font-size" 
-                style="margin-left: auto;"></span>
+                  {{ e.text }}</div>
+                <span *ngIf="e.items"
+                      class="dx-icon-spinright menu-icon-font-size"
+                      style="margin-left: auto;"></span>
               </div>
             </div>
-        </dx-context-menu>
-          
+          </dx-context-menu>
+
         </div>
       </div>
     </div>
