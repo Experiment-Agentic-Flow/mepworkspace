@@ -1,4 +1,11 @@
-<div style="display: flex; flex-direction: column">
+  <div style="z-index: 2; position: absolute; margin-top: 280px; margin-left: 36px; width: 300px;">
+  <sysque-progress-bar 
+    [actionName]="'Searching'" 
+    [actionText]="'Loading Component'"
+    [value]="resultSize"
+    ></sysque-progress-bar>
+  </div>
+<div style="display: flex; flex-direction: column; z-index: 1; position: relative">
   <div class="result-container">
     <div *ngFor="let item of this.resultInformation">
       <div style="display: flex; flex-direction: column;  align-items: center;">
@@ -23,7 +30,11 @@
     </div>
      
     </div>
+
   </div>
+
+
+
   <button
     id="showMoreBnt"
     [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 100 > 0 ? 'show-more-button' : 'show-more-button-enable'"
@@ -35,3 +46,4 @@
     </div>
   </button>
 </div>
+

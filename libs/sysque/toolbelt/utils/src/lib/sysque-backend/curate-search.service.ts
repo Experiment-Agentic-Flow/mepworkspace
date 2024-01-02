@@ -8,12 +8,14 @@ import { Discipline } from '../../../../feature/src/lib/models/result-informatio
 import { Observable, forkJoin, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
+import { LocalStorageService } from '../local-storage/local-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class CurateSearchService {
   constructor(
     private backendService: BackendService,
-    private buildDataApiService: BuildingDataApiService
+    private buildDataApiService: BuildingDataApiService,
+    private localStorageService:LocalStorageService
   ) { }
 
   getCurateSearchOption(): Observable<any> {
@@ -88,6 +90,8 @@ export class CurateSearchService {
             const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
               resultInformation.push(resultInfo);
+              this.localStorageService.updateStorage('resultLength', resultInformation.length);
+              localStorage.setItem('resultLength', JSON.stringify(resultInformation.length));
             }
           }
         }

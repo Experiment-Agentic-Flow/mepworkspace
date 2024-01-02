@@ -12,3 +12,4 @@ export const selectShowAddFittingResultPanel = createSelector(selectCurateSearch
 
 export const selectLastCurateSearchQuery= createSelector(selectCurateSearchState, (state) => state.lastCurateSearchQuery);
 
+export const selectCurateSearchResultLength = createSelector(selectCurateSearchState, (state) => state.curateSearchResultLength);

@@ -4,10 +4,9 @@ import { ResultInformation } from "../../models/result-information";
 import { Inject, Injectable } from "@angular/core";
 import {  ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface";
 import {  IResultContainerFacade } from "../../../../../data-access/src/lib/domain/facades-models/result-container-facade-interface";
-import { selectCurateSearchResult, selectLastCurateSearchQuery } from "../curate-search/curate-search-selector";
+import { selectCurateSearchResult, selectCurateSearchResultLength, selectLastCurateSearchQuery } from "../curate-search/curate-search-selector";
 import { CurateSearchVm } from "../../models/curate-search-vm";
 import { searchForCurateSearchAction, showAddFittingResultPanelAction } from "../curate-search/curate-search-actions";
-import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { selectTreeViewResultInformation } from "../fitting-tree-view/fitting-tree-view-selector";
 
 @Injectable(
@@ -26,9 +25,13 @@ export class ResultContainerFacade implements IResultContainerFacade{
                 }
                 if(data.toLowerCase() === 'curatesearch'){
                      this.result$ = this.selectCurateSearchResult();
+                     
                 }
                 this.notifySelectorChange$.next(data);
         });
+    }
+    selectCurateSearchResultLength(): Observable<string> {
+       return this.store.select(selectCurateSearchResultLength);
     }
     selectTreeVewResult(): Observable<ResultInformation[]> {
         return this.store.select(selectTreeViewResultInformation);
@@ -36,6 +39,7 @@ export class ResultContainerFacade implements IResultContainerFacade{
     getNext(lastCurateSearchQuery:CurateSearchVm, count:number ) {
         this.store.dispatch(searchForCurateSearchAction({ query: lastCurateSearchQuery, resetIndex:false , count:count}));
         this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
+    
     }
     
     selectLastCurateSearchQuery(): Observable<CurateSearchVm> {
