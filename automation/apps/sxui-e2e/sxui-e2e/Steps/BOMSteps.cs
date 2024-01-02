@@ -225,7 +225,7 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(bOMCreation);
       _webDriverManager.WebDriver.Manage().Window.Maximize();
-      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._byCheckbox);
+      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage.ByCheckbox);
       _bOMDetailPage.ClickCheckbox();
       _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._bOMDeleteItem);
     }
