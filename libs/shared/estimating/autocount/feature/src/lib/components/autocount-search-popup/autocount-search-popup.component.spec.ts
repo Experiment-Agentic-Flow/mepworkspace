@@ -16,11 +16,11 @@ import {
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
   ProviderScope,
+  TRANSLOCO_CONFIG,
+  TRANSLOCO_SCOPE,
   TranslocoConfig,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
-  TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -230,6 +230,7 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
 
       beforeEach(() => {
@@ -490,6 +491,7 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
 
       component.init(
