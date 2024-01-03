@@ -15,8 +15,8 @@ export const defaultSelectionOptions: MEPSelectionOptions = {
   showRowSelector: false,
   selectAll: false,
   contextMenuItems: [],
-  selectionValueChanged(e) { },
-  menuItemClick(e) { },
+  selectionValueChanged(e) {},
+  menuItemClick(e) {},
 };
 
 export const createSelectionOptions = (options?: Partial<MEPSelectionOptions>): MEPSelectionOptions => {

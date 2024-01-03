@@ -45,6 +45,16 @@ export default {
         includeFailureMsg: true,
         includeSuiteFailure: true
       }
+    ], [
+      'jest-junit',
+      {
+        suiteName: 'jest tests',
+        outputDirectory: '<rootDir>../../../../../testreports/sysque-toolbelt-feature',
+        outputName: 'sysque-toolbelt-feature.xml',
+        uniqueOutputName: 'false',
+        classNameTemplate: '{classname}-{title}',
+        titleTemplate: '{classname}-{title}'
+      }
     ]
   ]
 };
