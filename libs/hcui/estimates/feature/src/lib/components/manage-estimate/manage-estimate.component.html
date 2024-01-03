@@ -1,9 +1,8 @@
 <div *transloco="let t">
   <dx-popup
     [width]="415"
-    [height]="'80dvh'"
+    [height]="isProjectSelectionEnabled ? '78dvh' : '72dvh'"
     [dragEnabled]="false"
-    [enableBodyScroll]="true"
     [hideOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
     title="{{ isNewEstimate ? t('mepEstimates.estimates.createEstimate') : t('mepEstimates.estimates.editEstimate') }}"
