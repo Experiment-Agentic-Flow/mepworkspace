@@ -14,7 +14,7 @@ export class SysqueMsgPopupComponent implements OnInit {
   @Input() dragEnabled: boolean;
   @Output() onHiding = new EventEmitter<void>();
   dummyVisible: false;
-  @Input() height: number = 250;
+  @Input() height: number = 180;
   showCloseButton = false;
   constructor(public localStorageService: LocalStorageService) {
     this.dragEnabled = true;
