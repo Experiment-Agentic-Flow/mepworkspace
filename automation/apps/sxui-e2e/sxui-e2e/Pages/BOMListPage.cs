@@ -35,7 +35,6 @@ namespace sxui_e2e.Pages
     private By _byNameHeader = By.CssSelector("[data-test-header='name']");
     private By _byProjectName = By.Id("projectName");
     private By _bySourceTypeHeader = By.CssSelector("[data-test-header='applicationName']");
-
     private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
     private By _byBomListNoDataElement = By.CssSelector("div.dx-empty > span");
     private By _byModalDelete = By.Id("modalSubmit");
@@ -82,9 +81,7 @@ namespace sxui_e2e.Pages
     public string ReturnProjectNameHeader() => ActionsHelper.ReturnText(_byProjectNameHeader);
     public void ClickProjectNameBreadCrumb() => ActionsHelper.Click(_byProjectName);
     public string ReturnSourceTypeHeader() => ActionsHelper.ReturnText(_bySourceTypeHeader);
-
     public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
-
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
     public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
