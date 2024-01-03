@@ -38,7 +38,7 @@ export default {
       'jest-html-reporter',
       {
         pageTitle: 'Test Report',
-        outputPath: '<rootDir>../../../../../testreports/hvac-standards-data-access/hvac-standards-data-access.html',
+        outputPath: '<rootDir>../../../../../testreports/shared-hvac-standards-data-access/shared-hvac-standards-data-access.html',
         includeFailureMsg: true,
         includeSuiteFailure: true
       }
@@ -46,8 +46,8 @@ export default {
       'jest-junit',
       {
         suiteName: 'jest tests',
-        outputDirectory: '<rootDir>../../../../../testreports/sysque-toolbelt-feature',
-        outputName: 'sysque-toolbelt-feature.xml',
+        outputDirectory: '<rootDir>../../../../../testreports/shared-hvac-standards-data-access',
+        outputName: 'shared-hvac-standards-data-access.xml',
         uniqueOutputName: 'false',
         classNameTemplate: '{classname}-{title}',
         titleTemplate: '{classname}-{title}'
