@@ -52,7 +52,6 @@ export class CurateSearchService {
     let count = 100;
     const resultInformation: ResultInformation[] = [];
     var page = 0;
-
     const queries: QueryParams[] = [];
     if (fittingDataQuery.productDisciplineID?.length > 0) {
       fittingDataQuery.productDisciplineID?.forEach((productDisciplineID) => {
@@ -90,8 +89,7 @@ export class CurateSearchService {
             const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
               resultInformation.push(resultInfo);
-              this.localStorageService.updateStorage('resultLength', resultInformation.length);
-              localStorage.setItem('resultLength', JSON.stringify(resultInformation.length));
+              this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
             }
           }
         }
@@ -104,7 +102,13 @@ export class CurateSearchService {
 
         page++;
       }
+      if(queryIndex == queries.length - 1){
+        this.localStorageService.updateStorage('resultLength', 100);
+        this.localStorageService.updateStorage('resultState', true);
+
+      }
     });
+
     return resultInformation;
   }
 
@@ -126,7 +130,6 @@ export class CurateSearchService {
       resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
       const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID)
       resultInfo.sizes = this.getDataSource(sizes);
-      console.log(resultInfo);
       return resultInfo;
     } else {
       return null;
