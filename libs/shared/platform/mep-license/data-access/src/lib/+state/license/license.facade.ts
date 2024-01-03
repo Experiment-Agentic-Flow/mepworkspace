@@ -49,7 +49,6 @@ export class LicenseFacade {
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
   featureDevEditAssemblyAfterTO$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EditAssemblyAfterTO));
   featureDuplicateEstimate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_DuplicateEstimate));
-  featureDevUkAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Assemblies_UK));
   featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(
 
     map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow)
