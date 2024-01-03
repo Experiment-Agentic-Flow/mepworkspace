@@ -8,7 +8,7 @@ export class AutomaticFittingsDataAccessStateService extends StateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
 
-  constructor(private licenseFacade: LicenseFacade, private mepAuthenticationFacade: MepAuthenticateFacade) {
+  constructor(private mepAuthenticationFacade: MepAuthenticateFacade) {
 
     super();
     this.userId$ = this.mepAuthenticationFacade.userId$;

@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  AnnotationGroup,
-  AnnotationType,
-  LengthTakeoffAnnotation,
-  LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -25,7 +21,7 @@ export class AutomaticFittingsSolverService {
     let itemDescription = `${this.translocoService.translate(
       'takeoffAutomaticFittings.automaticFittings.bend'
     )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')}`;
-    
+
     return {
       annotationGroupId: annotationGroupId,
       annotationId: annotationId,

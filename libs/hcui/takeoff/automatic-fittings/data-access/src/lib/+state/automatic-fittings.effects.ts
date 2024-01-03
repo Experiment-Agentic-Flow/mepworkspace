@@ -7,7 +7,6 @@ import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 
 @Injectable()
 export class AutomaticFittingsEffects {
-
   setConnector$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.addConnector),
