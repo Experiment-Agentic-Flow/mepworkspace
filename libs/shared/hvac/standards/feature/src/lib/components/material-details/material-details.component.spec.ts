@@ -1,6 +1,6 @@
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MaterialDetailsComponent } from './material-details.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -15,7 +15,7 @@ import { UnitConversionService } from '../../services/unit-conversion.service';
 jest.mock('lodash/cloneDeep', () => {
   return {
     __esModule: true,
-    default: jest.fn(() => {}),
+    default: jest.fn(() => { }),
     cloneDeep: jest.fn((options) => options),
   };
 });
@@ -58,11 +58,25 @@ describe('MaterialDetailsComponent', () => {
     convertToDisplay() { return 0.0 },
     convertToSave() { return 4.0 },
   };
+  const translocoServiceStub = MockService(TranslocoService, <any>{
+    selectTranslate(key) {
+      return of(key);
+    },
+    translate(key) {
+      return key;
+    },
+    config: {
+      availableLangs: ['en-en'],
+      defaultLang: 'en-en',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  });
   beforeEach(
     waitForAsync(() => {
       hvacFacade = MockService(HvacStandardsFacade);
 
-   
+
       hvacFacade.selectedMaterialId$ = new Observable<string>();
       hvacFacade.gauges$ = new Observable<Gauge[]>();
 
@@ -94,7 +108,7 @@ describe('MaterialDetailsComponent', () => {
             provide: UnitConversionService,
             useFactory: () => unitConversionServiceStub,
           },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -134,7 +148,7 @@ describe('MaterialDetailsComponent', () => {
       hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.gauges$ = of(gauges);
       jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
-      
+
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeTruthy();

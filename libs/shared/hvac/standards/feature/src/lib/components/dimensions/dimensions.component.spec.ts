@@ -15,7 +15,7 @@ import { DimensionsGridConfig } from './configuration/dimensions-grid-config';
 jest.mock('lodash/cloneDeep', () => {
   return {
     __esModule: true,
-    default: jest.fn(() => {}),
+    default: jest.fn(() => { }),
     cloneDeep: jest.fn((options) => options),
   };
 });
@@ -36,7 +36,7 @@ describe('DimensionsComponent', () => {
   let gridConfigStub: DimensionsGridConfig;
 
   const mockGridOptions: MEPGridOptions = {
-    columns: null,
+    columns: [{name:"gauge", lookup:{dataSource:[]}}],
     editing: {
       mode: 'cell'
     },
@@ -46,11 +46,21 @@ describe('DimensionsComponent', () => {
     scrolling: {
       showScrollbar: 'onHover'
     },
-    dataSource: null,
+    dataSource: [],
     showBorders: false,
     hoverStateEnabled: false,
     showColumnLines: true,
-    showRowLines: true
+    showColumnHeaders: false,
+    showRowLines: true,
+    selection: {
+      showRowSelector:true
+    },
+    toolbarOptions:{
+      visible: true,
+      items:[], 
+      showColumnGrouping: true,
+      showColumnPicker: true,
+    }
   };
   const unitConversionServiceStub = <any>{
     isMetric: true,
@@ -60,10 +70,7 @@ describe('DimensionsComponent', () => {
     getDisplayMaxLongSideDimension() { return 9982 },
   };
 
-  gridConfigStub = MockService(DimensionsGridConfig, {
-    getGridOptions: () => {
-      return mockGridOptions;
-    }});
+
   const translocoServiceStub = MockService(TranslocoService, <any>{
     selectTranslate(key) {
       return of(key);
@@ -81,44 +88,56 @@ describe('DimensionsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
-   
+    hvacFacade.dimensions$ = new Observable<Dimension[]>();
+
+    gridConfigStub = MockService(DimensionsGridConfig, {
+      getGridOptions (shape: string, onDimensionColumnDuplicateValidation: (event: any) => boolean)  {
+        return mockGridOptions;
+      }
+    });
+
+    TestBed.overrideComponent(
+      DimensionsComponent,
+      {
+        set: {
+          providers: [{
+            provide: UnitConversionService,
+            useFactory: () => unitConversionServiceStub,
+          }, {
+            provide: DimensionsGridConfig,
+            useValue: gridConfigStub
+          }]
+        }
+      }
+    );
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, DimensionsComponent, MepSpinnerDirectiveStub],
       providers: [
+
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
-        },
-        {
-          provide: UnitConversionService,
-          useFactory: () => unitConversionServiceStub,
-        },
-        {
+        }, {
           provide: DimensionsGridConfig,
           useValue: gridConfigStub
         }
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, DimensionsComponent, MepSpinnerDirectiveStub],
+
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
       .compileComponents();
+
+      fixture = TestBed.createComponent(DimensionsComponent);
+      component = fixture.componentInstance;
+      component.shape = Shape.Rectangular;
+  
+      hvacFacade.selectedPressureClassId$ = new Observable<string>();
+      hvacFacade.dimensions$ = new Observable<Dimension[]>();
+  
+      fixture.detectChanges();
   }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(DimensionsComponent);
-    component = fixture.componentInstance;
-    component.shape = Shape.Rectangular;
-
-    hvacFacade.selectedPressureClassId$ = new Observable<string>();
-    hvacFacade.dimensions$ = new Observable<Dimension[]>();
-
-    // temporary
-    jest.spyOn(component as any, "setupGridOptions").mockImplementation();
-    component.gridOptions = mockGridOptions;
-    
-    fixture.detectChanges();
-  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -454,7 +473,7 @@ describe('DimensionsComponent', () => {
       const longSideDimension = 25;
       const event = { changes: [{ data: { gauges: gaugeLabel, id, longSideDimension } }] };
       component.dimensions = [{ id, gaugeLabel: '10' }] as any;
-      component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { }, deselectAll:()=> { } } } } as any;
+      component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { }, deselectAll: () => { } } } } as any;
 
       component.onSaved(event);
 
