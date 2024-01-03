@@ -48,7 +48,6 @@ describe('ContentProviderFactory ', () => {
       featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
       license$: of(),
-      featureDevUkAssemblies$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -294,49 +293,27 @@ describe('ContentProviderFactory ', () => {
       expect(assembliesProviders).toEqual([assembliesContentProvider]);
     });
 
-    [true, false].forEach((isUkAssembliesEnabled) => {
-      it(`should return UK Electrical Assemblies when featureDevUkAssemblies is ${isUkAssembliesEnabled}`, () => {
+    [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical].forEach((industry) => {
+      it(`should return UK ${industry} Assemblies`, () => {
         const assembliesUKElectricalContentProvider = TestBed.inject(AssembliesUKElectricalContentProvider);
         assembliesUKElectricalContentProvider.providerKey = Catalog.Assemblies;
 
-        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-
-        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-        licenseFacade.featureDevUkAssemblies$ = of(isUkAssembliesEnabled);
-        assembliesFacade.isRootFoldersLoaded$ = of(false);
-        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-
-        const subject = TestBed.inject(ContentProviderFactory);
-
-        let assembliesProviders;
-        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-        expect(assembliesProviders).toEqual(isUkAssembliesEnabled ? [assembliesUKElectricalContentProvider] : []);
-      });
-    });
-
-    [true, false].forEach((isUkAssembliesEnabled) => {
-      it(`should return UK Mechanical Assemblies when featureDevUkAssemblies is ${isUkAssembliesEnabled}`, () => {
         const assembliesUKMechanicalContentProvider = TestBed.inject(AssembliesUKMechanicalContentProvider);
         assembliesUKMechanicalContentProvider.providerKey = Catalog.Assemblies;
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-        const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         assembliesFacade.isRootFoldersLoaded$ = of(false);
-        licenseFacade.featureDevUkAssemblies$ = of(isUkAssembliesEnabled);
-        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
+        estimatesFacade.selectedEstimate$ = of({ industry } as Estimate);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
         let assembliesProviders;
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-        expect(assembliesProviders).toEqual(isUkAssembliesEnabled ? [assembliesUKMechanicalContentProvider] : []);
+        expect(assembliesProviders).toEqual([industry === DiscriminatorIndustry.Electrical ? assembliesUKElectricalContentProvider: assembliesUKMechanicalContentProvider]);
       });
     });
   });

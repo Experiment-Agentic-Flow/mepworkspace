@@ -114,15 +114,13 @@ export class ContentProviderFactory {
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevUkAssemblies$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([customerRegion, isRootFoldersLoaded, selectedEstimate, isUkAssembliesEnabled]) => {
+      map(([customerRegion, isRootFoldersLoaded, selectedEstimate]) => {
         return this.getAssembliesContentProviders(
           customerRegion,
           isRootFoldersLoaded,
           selectedEstimate.industry,
-          isUkAssembliesEnabled
         );
       })
     );
@@ -270,8 +268,7 @@ export class ContentProviderFactory {
   private getAssembliesContentProviders(
     customerRegion: string,
     isRootFoldersLoaded: boolean,
-    estimateIndustry: DiscriminatorIndustry,
-    isUkAssembliesEnabled: boolean
+    estimateIndustry: DiscriminatorIndustry
   ) {
     const contentProviders: ContentProvider[] = [];
     const regionsIndustries = env.environment.workbenchRegionsIndustries;
@@ -282,7 +279,7 @@ export class ContentProviderFactory {
       contentProviders.push(this.assembliesNAProvider);
     }
 
-    if (customerRegion === Discriminator.UK && isUkAssembliesEnabled) {
+    if (customerRegion === Discriminator.UK) {
       if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentProviders.push(this.assembliesUKElectricalProvider);
       } else if (estimateIndustry === DiscriminatorIndustry.Mechanical) {

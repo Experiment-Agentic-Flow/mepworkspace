@@ -75,22 +75,19 @@ export class GraphicalTakeoffStateService extends StateService {
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
-    const featureFlagData$ = licenseFacade.featureFlagData$;
-    const environmentFeatures = environment.features;
-
+  
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
-      featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
       this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
         if (isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
@@ -101,7 +98,6 @@ export class GraphicalTakeoffStateService extends StateService {
         return (
           (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
           (isUkLicense &&
-            featureData.TruEst_DEV_Assemblies_UK &&
             (estimateIndustry === DiscriminatorIndustry.Electrical ||
               estimateIndustry === DiscriminatorIndustry.Mechanical))
         );

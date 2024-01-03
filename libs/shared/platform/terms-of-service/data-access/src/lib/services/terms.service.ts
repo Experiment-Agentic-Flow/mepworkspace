@@ -8,7 +8,8 @@ import { AcceptedTerms } from '../models/accepted-terms.model';
 
 @Injectable({ providedIn: 'root' })
 export class TermsService {
-  constructor(@Inject(TermsConfig) private config: TermsConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(TermsConfig) private config: TermsConfig, private httpClient: HttpClient
+  ) {}
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
