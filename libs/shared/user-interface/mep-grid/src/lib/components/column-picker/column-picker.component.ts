@@ -15,58 +15,48 @@ export class MEPColumnPickerComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  onItemClicked(item: ColumnPickerItem) {
-    if (this.isLastSelectedItem(item)) {
-      return;
-    }
-    this.changeItemSelection(item);
-  }
-
   onItemCheckChange(item, e) {
-    if (this.isLastSelectedItem(item) && !e.target.checked) {
-      e.target.checked = true;
-    }
+    this.changeItemSelection(item, e);
   }
 
-  private isLastSelectedItem(selectedItem: ColumnPickerItem) {
-    let count = 0;
-
-    const countSelectedItems = (items: ColumnPickerItem[]) => {
-      for (const item of items) {
-        if (item.children?.length > 0) {
-          count += item.children.filter((child) => child.isSelected || child.key === selectedItem.key).length;
-        } else {
-          count += item.isSelected || item.key === selectedItem.key ? 1 : 0;
-        }
-      }
-    };
-
-    countSelectedItems(this.items);
-    return count === 1;
-  }
-
-  private changeItemSelection(item: ColumnPickerItem) {
+  private changeItemSelection(item: ColumnPickerItem, e: any) {
     item.isSelected = !item.isSelected;
 
-    const updateSelection = (items: ColumnPickerItem[]) => {
-      items.forEach((currentItem) => {
-        currentItem.isSelected = item.isSelected;
-        this.selectionChanged.emit({ selection: [currentItem] });
+    if (item.isSelected === false) {
+      const countOfParentsUnselected = this.items.filter(x=>x.isSelected === false).length;
+      if(countOfParentsUnselected === this.items.length) {
+        e.target.checked = item.isSelected = true;
+        return;
+      } else {
+        if (item.children) {
+          item.children.forEach((currentItem) => {
+            currentItem.isSelected = false;
+            this.selectionChanged.emit({ selection: [currentItem] });
+          });
+        } else {
+          const parent = this.items.find((it) => it.key === item.parentKey);
+          const allChildrenUnselected = parent.children.filter(x => x.isSelected === true).length;
 
-        if (currentItem.children?.length > 0) {
-          updateSelection(currentItem.children);
+          if(allChildrenUnselected === 0) {
+            parent.isSelected = false;
+
+            this.selectionChanged.emit({ selection: [parent] });
+          }
+
+          item.isSelected = false;
         }
-      });
-    };
-
-    if (item.parentKey && item.isSelected) {
-      const parent = this.items.find((it) => it.key === item.parentKey);
-      parent.isSelected = item.isSelected;
-      this.selectionChanged.emit({ selection: [parent] });
+      }
     }
 
-    if (item.children?.length > 0) {
-      updateSelection(item.children);
+    if (item.isSelected === true) {
+      if (item.children) {
+        item.children.forEach((currentItem) => {
+          currentItem.isSelected = true;
+          this.selectionChanged.emit({ selection: [currentItem] });
+        });
+      } else {
+        item.isSelected = true;
+      }
     }
 
     this.selectionChanged.emit({ selection: [item] });

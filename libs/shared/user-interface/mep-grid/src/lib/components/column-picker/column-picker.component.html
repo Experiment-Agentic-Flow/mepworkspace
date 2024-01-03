@@ -6,7 +6,6 @@
     itemTemplate="displayItems"
     itemsExpr="children"
     mode="multiple"
-    (onItemClick)="onItemClicked($event.itemData)"
   >
 <div class="theme-checkbox-input"  *dxTemplate="let item of 'displayItems'" data-id="{{ item.key }}">
         <input
