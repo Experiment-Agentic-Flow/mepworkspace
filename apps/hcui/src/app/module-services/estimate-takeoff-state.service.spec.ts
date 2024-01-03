@@ -27,6 +27,7 @@ import { MockService } from 'ng-mocks';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
@@ -138,6 +139,7 @@ describe('EstimateTakeoffStateService', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
+      showLinkLineItemSnackbar() {},
     };
 
     const projectsFacadeStub = <any>{
@@ -922,7 +924,7 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(linkSuccessResult);
   });
- 
+
   it('should call createTakeoffHubConnection on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
@@ -969,5 +971,24 @@ describe('EstimateTakeoffStateService', () => {
     subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(deleteErrorInformation);
+  });
+
+  describe('showLinkLineItemSnackbar$', () => {
+    it('should call showLinkLineItemSnackbar from takeoffOrchestratorFacade', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOn(takeoffOrchestratorFacade, 'showLinkLineItemSnackbar');
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const takeoffTool = {
+        tool: {
+          name: 'test',
+        },
+      } as CanvasCommand;
+      service.showLinkLineItemSnackbar('selectedLineItemId', 'selectedLineItemDescription', takeoffTool);
+      expect(takeoffOrchestratorFacade.showLinkLineItemSnackbar).toHaveBeenCalledWith(
+        'selectedLineItemId',
+        'selectedLineItemDescription',
+        takeoffTool
+      );
+    });
   });
 });

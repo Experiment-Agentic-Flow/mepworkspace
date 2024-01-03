@@ -6,9 +6,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { TestBed } from '@angular/core/testing';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -170,24 +168,84 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     });
   });
 
-  describe('unlinkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when the user has featureSplitPrimaryDrawing', () => {
+  describe('linkAnnotationSuccess$', () => {
+    it('should publish broadcastLinkAnnotationSuccess via broadcastService when have featureSplitPrimaryDrawing and isPrimaryDrawingDetached', () => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
-        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
-        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
-      ];
+      const linkInformation = {
+        success: true,
+        estimateLineItemId: 'estimateLineItemId',
+        annotationGroupId: 'annotationGroupId',
+        itemDescription: 'itemDescription',
+      };
+
       actions$ = hot('a', {
-        a: AnnotationActions.unlinkAnnotationSuccess({ unlinkTakeoffIds }),
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation }),
       });
 
+      effects.linkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+          linkInformation.estimateLineItemId,
+          linkInformation.annotationGroupId,
+          linkInformation.itemDescription
+        )
+      );
+    });
+
+    [
+      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: false },
+      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: false },
+      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: true },
+    ].forEach((testCase) => {
+      it(`should NOT publish broadcastLinkAnnotationSuccess via broadcastService when 
+        featureSplitPrimaryDrawing is ${testCase.featureSplitPrimaryDrawing} 
+        and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
+          testCase.isPrimaryDrawingDetached
+        );
+        (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(
+          testCase.featureSplitPrimaryDrawing
+        );
+
+        const linkInformation = {
+          success: true,
+          estimateLineItemId: 'estimateLineItemId',
+          annotationGroupId: 'annotationGroupId',
+          itemDescription: 'itemDescription',
+        };
+
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation }),
+        });
+
+        effects.linkAnnotationSuccess$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('unlinkAnnotationSuccess$', () => {
+    it('should publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when the user has featureSplitPrimaryDrawing and isPrimaryDrawingDetached', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+      const estimateLineItemId = 'estimateLineItemId';
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
+          unlinkInformation: { success: true, estimateLineItemId: estimateLineItemId },
+        }),
+      });
       effects.unlinkAnnotationSuccess$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds)
+        AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess([{ takeoffId: estimateLineItemId }])
       );
     });
 
@@ -205,9 +263,12 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
         (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(
           testCase.featureSplitPrimaryDrawing
         );
-        const unlinkTakeoffIds: UnlinkTakeoffId[] = [];
+
+        const estimateLineItemId = 'estimateLineItemId';
         actions$ = hot('a', {
-          a: AnnotationActions.unlinkAnnotationSuccess({ unlinkTakeoffIds }),
+          a: TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
+            unlinkInformation: { success: true, estimateLineItemId: estimateLineItemId },
+          }),
         });
 
         effects.unlinkAnnotationSuccess$.subscribe();
@@ -433,7 +494,6 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     });
   });
 
-
   describe('deleteTakeoffSuccess$', () => {
     it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when have featureSplitPrimaryDrawing and isPrimaryDrawingDetached', () => {
       (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
@@ -441,7 +501,9 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
+          deleteInformation: { success: true, annotationGroupId: deletedAnnotationGroupId },
+        }),
       });
 
       effects.deleteTakeoffSuccess$.subscribe();
@@ -453,13 +515,17 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     });
 
     [
-      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: false },
-      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: false },
-      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: true },
+      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: false, deletedAnnotationGroupId: 'test-id' },
+      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: false, deletedAnnotationGroupId: 'test-id' },
+      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: true, deletedAnnotationGroupId: 'test-id' },
+      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: true, deletedAnnotationGroupId: '' },
+      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: true, deletedAnnotationGroupId: null },
+      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: true, deletedAnnotationGroupId: undefined },
     ].forEach((testCase) => {
       it(`should NOT publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService 
         featureSplitPrimaryDrawing is ${testCase.featureSplitPrimaryDrawing} 
-        and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}`, () => {
+        and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}
+        and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
         (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
           testCase.isPrimaryDrawingDetached
         );
@@ -467,12 +533,63 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
           testCase.featureSplitPrimaryDrawing
         );
 
-        const deletedAnnotationGroupId = 'test-id';
         actions$ = hot('a', {
-          a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+          a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
+            deleteInformation: { success: true, annotationGroupId: testCase.deletedAnnotationGroupId },
+          }),
         });
 
         effects.deleteTakeoffSuccess$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('deleteTakeoffFailed$', () => {
+    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when have featureSplitPrimaryDrawing and isPrimaryDrawingDetached', () => {
+      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoffFailed({
+          deleteErrorInformation,
+        }),
+      });
+
+      effects.deleteTakeoffFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
+          annotationGroupId: deleteErrorInformation.annotationGroupId,
+        })
+      );
+    });
+
+    [
+      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: false },
+      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: false },
+      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: true },
+    ].forEach((testCase) => {
+      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService
+      featureSplitPrimaryDrawing is ${testCase.featureSplitPrimaryDrawing} 
+      and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}`, () => {
+        (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(
+          testCase.featureSplitPrimaryDrawing
+        );
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
+          testCase.isPrimaryDrawingDetached
+        );
+        const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorActions.deleteTakeoffFailed({
+            deleteErrorInformation,
+          }),
+        });
+
+        effects.deleteTakeoffFailed$.subscribe();
         getTestScheduler().flush();
 
         expect(broadcastService.publish).not.toHaveBeenCalled();

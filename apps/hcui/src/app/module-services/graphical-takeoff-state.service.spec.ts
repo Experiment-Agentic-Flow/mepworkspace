@@ -62,7 +62,7 @@ describe('GraphicalTakeoffStateService', () => {
       isAnnotationGroupError$: of(false),
       updateDescriptionsByTakeoffIds(descriptionByTakeoffIds: DescriptionByTakeoffIds[]) {},
     });
-
+    
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
       deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
@@ -114,6 +114,7 @@ describe('GraphicalTakeoffStateService', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
+      updateScale() {},
     };
 
     const autoRenameFacadeStub = <any>{ isAutoRenameSnapshotPanelOpen$: EMPTY };
@@ -673,7 +674,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should call updateDescriptionsByTakeoffIds on the AnnotationsFacade', () => {
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);    
     spyOn(annotationsFacade, 'updateDescriptionsByTakeoffIds');
     const selectedItemToUpdate = '1234';
     const updatedItemDescription = 'update description';
@@ -687,4 +688,18 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith([actionPayload]);
   });
+
+  describe('updateScale', () => {
+    it('should call updateScale on the TakeoffOrchestratorFacade', () => {
+      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      const spy = spyOn(takeoffOrchestratorFacade, 'updateScale');
+      const drawingId = 'drawingId';
+      const scaleMultiplier = 1;
+
+      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+      service.updateScale(drawingId, scaleMultiplier);
+
+      expect(spy).toHaveBeenCalledWith(drawingId, scaleMultiplier);
+    })
+  })
 });
