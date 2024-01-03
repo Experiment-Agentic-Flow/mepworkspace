@@ -76,4 +76,17 @@ export class AnnotationsBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastedUnlinkAnnotationSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess),
+        map(() => {
+          this.toastService.success(
+            this.translocoService.translate('sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
 }

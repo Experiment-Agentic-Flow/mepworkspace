@@ -279,15 +279,6 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-  describe('onAssignPopUpClose', () => {
-    it(`should close assign popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onAssignPopUpClose();
-    });
-  });
-
   describe('getDisabledStatus', () => {
     it('should get disabled status', () => {
       const fixture = TestBed.createComponent(ContractorsListGridComponent);

@@ -31,7 +31,6 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   shouldResolveProject = true;
-  enableOrganizeDrawings$: Observable<boolean>;
   enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
@@ -62,9 +61,6 @@ export class SharedDrawingsStateService extends StateService {
       map((data) => data.TruEst_ServerlessConversion)
     );
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
-    );
     this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   }
 

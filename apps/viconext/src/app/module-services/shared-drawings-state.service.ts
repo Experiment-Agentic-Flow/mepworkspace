@@ -25,8 +25,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   shouldResolveProject = false;
-  enableOrganizeDrawings$: Observable<boolean>;
-  enableTrimbleConnectProjects$: Observable<boolean>;
+  enableTrimbleConnectProjects$ = of(false);
   selectedProject$: Observable<ProjectResponse> = of(<any>{});
   filesAndFolders$ = of([]);
   documentManagerRouteLink = undefined;
@@ -55,8 +54,6 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = of(false);
     this.isMetric$ = of(false);
 
-    this.enableOrganizeDrawings$ = of(false);
-    this.enableTrimbleConnectProjects$ = of(false);
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
