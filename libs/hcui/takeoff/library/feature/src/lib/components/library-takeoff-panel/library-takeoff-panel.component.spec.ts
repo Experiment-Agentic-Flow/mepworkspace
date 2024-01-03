@@ -83,6 +83,7 @@ describe('LibraryTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
       ngMocks.render(mockDirective, mockDirective, expectedForm);
+      fixture.detectChanges();
 
       let detailsComponent = fixture.debugElement
         .query(By.directive(LibraryTakeoffDetailComponent))

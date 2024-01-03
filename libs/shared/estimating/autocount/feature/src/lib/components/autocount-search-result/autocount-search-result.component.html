@@ -19,9 +19,10 @@
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches
       class="autocount-result-matches"
-      [searchId]="searchId"
+      [searchId]="selectedSearchId"
       [subSearchId]="subSearchId"
-      [matches]="filteredMatches"
+      [matches]="uncountedMatches$ | async"
+      [drawingRotation]="drawingRotation"
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
     ></mep-autocount-result-matches>
   </div>
@@ -33,7 +34,7 @@
           <input
             id="autoCountSelectAllResultsInput"
             type="checkbox"
-            [(ngModel)]="allResultsSelected"
+            [(ngModel)]="allUncountedMatchesSelected"
             (change)="selectAll($event.target.checked)"
           />
           <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
@@ -54,61 +55,5 @@
     </button>
   </div>
 
-  <div id="autoCountOptions">
-    <div id="searchConfidence">
-      <label id="confidenceLabel" class="theme-input-label">
-        {{ t('confidenceLabel') }}
-      </label>
-      <dx-slider
-        id="searchConfidenceSlider"
-        [(min)]="currentSearchConfidence"
-        [max]="100"
-        [(value)]="currentConfidence"
-        [rtlEnabled]="false"
-        (onValueChanged)="onChangedSearchConfidence($event.value)"
-      >
-        <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
-      </dx-slider>
-    </div>
-
-    <div id="autoCountLayer">
-      <label id="layerLabel" class="theme-input-label">{{ t('layerLabel') }}</label>
-      <mep-layer-selector
-        [selectedLayer]="selectedAutoCountLayerId"
-        (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
-        [dropdownPosition]="'top'"
-      ></mep-layer-selector>
-    </div>
-
-    <div id="autoCountStyle">
-      <label id="styleLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
-      <mep-style-selector
-        [selectedStyle]="selectedAutoCountStyleId"
-        (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
-        [dropdownPosition]="'top'"
-      ></mep-style-selector>
-    </div>
-  </div>
-
-  <div id="autoCountSearchResultButtons">
-    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-outline" (click)="onClose()">
-      {{ t('closeButton') }}
-    </button>
-    <button
-      id="autoCountSearchResultDrawAndContinueButton"
-      type="button"
-      class="theme-button-secondary"
-      (click)="onDrawAndContinueSearchResults()"
-    >
-      {{ t('drawAndContinue') }}
-    </button>
-    <button
-      id="autoCountSearchDrawAndCloseResultsButton"
-      type="submit"
-      class="theme-button-primary"
-      (click)="onDrawAndCloseSearchResults()"
-    >
-      {{ t('drawAndCloseResults') }}
-    </button>
-  </div>
+  <mep-autocount-draw (close)="onClose()"></mep-autocount-draw>
 </div>

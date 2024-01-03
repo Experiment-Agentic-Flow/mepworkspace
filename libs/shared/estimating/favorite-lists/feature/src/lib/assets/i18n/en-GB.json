@@ -12,11 +12,13 @@
     "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
+    "EstimateItems": "Estimate Items", 
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
+    "EstimateAssemblies": "Estimate Assemblies",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
     "EstimateAssembly": "Estimate Assembly"

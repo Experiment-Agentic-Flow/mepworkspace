@@ -80,15 +80,15 @@
                 <div class="row">
                     <!-- 1st column -->
                     <div class="col verticalAlignTop">
-                        <modus-checkbox #installedInLocationWhichRequiresAfdd id="installedInLocationWhichRequiresAfdd"
-                            [checked]="loadType!.installedInLocationWhichRequiresAfdd"
-                            (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichRequiresAfdd.checked)">
+                        <modus-checkbox #installedInLocationWhichDoesNotRequireAfdd id="installedInLocationWhichDoesNotRequireAfdd"
+                            [checked]="!loadType!.installedInLocationWhichRequiresAfdd"
+                            (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)">
                         </modus-checkbox>
                     </div>
                     <!-- 2nd column -->
                     <div class="col">
                         <label class="whiteSpacePreWrap">
-                            {{getStringInstalledInLocationWhichRequiresAfdd()}}
+                            {{getStringInstalledInLocationWhichDoesNotRequireAfdd()}}
                         </label>
                     </div>
                 </div>

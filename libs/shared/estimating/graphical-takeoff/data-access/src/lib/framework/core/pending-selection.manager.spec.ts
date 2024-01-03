@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import PendingSelectionManager from './pending-selection.manager';
 
 describe('PendingSelectionManager', () => {
@@ -6,26 +7,32 @@ describe('PendingSelectionManager', () => {
 
   beforeEach(() => {
     pendingSelectionManager = TestBed.configureTestingModule({
-      providers: [ ],
+      providers: [],
     }).inject(PendingSelectionManager);
   });
 
   describe('completeSelection()', () => {
     it('should emit the first and second selection', () => {
       let selections;
-      pendingSelectionManager.annotationsSelected$.subscribe((items) => selections = items)
-      pendingSelectionManager.startSelection({id: "item1"});
-      
-      pendingSelectionManager.completeSelection({id: "item2"});
+      pendingSelectionManager.annotationsSelected$.subscribe((items) => (selections = items));
+      pendingSelectionManager.startSelection({
+        firstItemSelected: { id: 'item1' } as FabricObject,
+        verifySelectionCallback: () => true,
+      });
 
-      expect(selections).toEqual({firstItemSelected: {id: "item1"},secondItemSelected:{id: "item2"}});
+      pendingSelectionManager.completeSelection({ id: 'item2' });
+
+      expect(selections).toEqual({ firstItemSelected: { id: 'item1' }, secondItemSelected: { id: 'item2' } });
     });
   });
 
   describe('anyPendingSelection()', () => {
     it('should return true if there has been a first item selected', () => {
-      pendingSelectionManager.startSelection({id: "item1"});
-      
+      pendingSelectionManager.startSelection({
+        firstItemSelected: { id: 'item1' } as FabricObject,
+        verifySelectionCallback: () => true,
+      });
+
       const selectionPending = pendingSelectionManager.anyPendingSelection();
 
       expect(selectionPending).toEqual(true);
@@ -39,33 +46,53 @@ describe('PendingSelectionManager', () => {
   });
 
   describe('verifySelection()', () => {
-    it('should return false if the selection is falsy', () => {
-      const isValidSelection = pendingSelectionManager.verifySelection(null);
+    it('should be falsy if the initialItem is not set', () => {
+      const isValidSelection = pendingSelectionManager.verifySelection([]);
 
-      expect(isValidSelection).toEqual(false);
+      expect(isValidSelection).toBeFalsy();
     });
 
-    it('should return false if the selection doesnt have a group id', () => {
-      const isValidSelection = pendingSelectionManager.verifySelection({id: "test"});
+    it('should be falsy if the callback is not set', () => {
+      pendingSelectionManager.startSelection({
+        firstItemSelected: { id: 'item1' } as FabricObject,
+        verifySelectionCallback: null,
+      });
+      const isValidSelection = pendingSelectionManager.verifySelection([]);
 
-      expect(isValidSelection).toEqual(false);
+      expect(isValidSelection).toBeFalsy();
     });
 
-    it('should return true if the selection has a group id', () => {
-      const isValidSelection = pendingSelectionManager.verifySelection({id: "test", groupId: "123456"});
+    it('should be falsy if the callback returns false', () => {
+      pendingSelectionManager.startSelection({
+        firstItemSelected: { id: 'item1' } as FabricObject,
+        verifySelectionCallback: () => false,
+      });
+      const isValidSelection = pendingSelectionManager.verifySelection([]);
 
-      expect(isValidSelection).toEqual(true);
+      expect(isValidSelection).toBeFalsy();
+    });
+
+    it('should be truthy if the callback returns true', () => {
+      pendingSelectionManager.startSelection({
+        firstItemSelected: { id: 'item1' } as FabricObject,
+        verifySelectionCallback: () => true,
+      });
+      const isValidSelection = pendingSelectionManager.verifySelection([]);
+
+      expect(isValidSelection).toBeTruthy();
     });
   });
 
   describe('cancelSelection()', () => {
     it('should set the initial selection to null', () => {
-      pendingSelectionManager.startSelection({id: "item1"});
-      
+      pendingSelectionManager.startSelection({
+        firstItemSelected: { id: 'item1' } as FabricObject,
+        verifySelectionCallback: () => true,
+      });
+
       pendingSelectionManager.cancelSelection();
 
       expect(pendingSelectionManager.anyPendingSelection()).toEqual(false);
     });
   });
 });
-

@@ -7,7 +7,8 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly production: boolean;
-  readonly type: string;
+  readonly region: 'NA' | 'EU';
+  readonly type: 'dev' | 'stg' | 'prod';
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly redirectUrl: string;
@@ -23,7 +24,6 @@ export interface IEnvironment {
   readonly ampURI: string;
   readonly patternURI: string;
   readonly annotationsURI: string;
-  readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
@@ -73,7 +73,6 @@ export interface IEnvironment {
   readonly listManagementURI: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
-  readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
@@ -93,7 +92,6 @@ export interface IEnvironment {
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
-  readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -129,6 +127,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationId = null;
   production = null;
   type = null;
+  region = null;
   showToasts = null;
   tpaasUrl = null;
   redirectUrl = null;
@@ -144,7 +143,6 @@ export class IEnvironmentTest implements IEnvironment {
   ampURI = null;
   patternURI = null;
   annotationsURI = null;
-  annotationsStylesURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
@@ -189,7 +187,6 @@ export class IEnvironmentTest implements IEnvironment {
   listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
-  measurementReportURI = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
   nodesolverURI = null;
@@ -209,7 +206,6 @@ export class IEnvironmentTest implements IEnvironment {
   viewsURI = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
-  contentProcurementManagerURI = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;
   requestSupplierFromName = null;

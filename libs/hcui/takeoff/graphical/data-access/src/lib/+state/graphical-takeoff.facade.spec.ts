@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffFacade } from './graphical-takeoff.facade';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 let actions$: ReplaySubject<any>;
 
@@ -150,6 +150,26 @@ describe('ItemManagerFacade', () => {
           selectedLineItemId: 'id1',
           itemDescription: 'description',
           takeoffTool: takeoffTool,
+        })
+      );
+    });
+  });
+
+  describe('setTakeoffToolInSplitWindow', () => {
+    it('should dispatch an action to start drawing takeoff in split window', () => {
+      const takeoffTool = <CanvasCommand>{ id: 'test-id' };
+      const estimateLineItemId = 'test-id';
+
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      subject.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.setTakeoffToolInSplitWindow({
+          takeoffTool: takeoffTool,
+          estimateLineItemId: estimateLineItemId,
         })
       );
     });

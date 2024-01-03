@@ -9,8 +9,9 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  production: false,
+  region: 'NA',
   type: 'dev',
+  production: false,
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
@@ -60,10 +61,6 @@ export const environment: IEnvironment = {
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     //return "http://localhost:12485/annotations";
-  },
-  get annotationsStylesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-    //return "http://localhost:36713/annotationsstyles";
   },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
@@ -232,10 +229,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2';
     //return "http://localhost:59792/luckinsservice/v2";
   },
-  get measurementReportURI() {
-    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
-    // return "https://localhost:50020";
-  },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
@@ -297,11 +290,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "https://localhost:50291/wbsreferencedata";
   },
-  get contentProcurementManagerURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1';
-    // return 'http://localhost:39417/contentprocurementmanager';
-  },
-
   get mantaEmailServiceURI() {
     //return 'http://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';

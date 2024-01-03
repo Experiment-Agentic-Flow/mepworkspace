@@ -103,9 +103,11 @@ export class CreateBomComponent implements OnInit, OnDestroy {
 
     this.mepAuthFacade.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
 
-    this.projectsFacade.selectedProject$.subscribe((project) =>
-      this.assignToProjectControl.setValue(project.name)
-    );
+    this.projectsFacade.selectedProject$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(project => {
+          project && this.assignToProjectControl.setValue(project.name)
+        });
 
     this.handleCreateBomSignalREvents();
   }

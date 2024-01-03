@@ -34,7 +34,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -68,7 +67,7 @@ import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceI
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
@@ -90,7 +89,6 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
@@ -100,7 +98,6 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -125,9 +122,13 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { AppEndpointModule } from './app-endpoint.module';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     AppRoutingModule,
@@ -154,7 +155,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     TranslocoRootModule,
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedDrawingsFeatureModule,
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
@@ -171,7 +172,6 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
@@ -184,6 +184,11 @@ import { TranslocoRootModule } from './transloco-root.module';
     LivecountMepGridViewsFeatureModule,
   ],
   providers: [
+    { provide: ENVIRONMENT_TYPE, useFactory: () => env.environment.type },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -192,10 +197,6 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
-    },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
     },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },

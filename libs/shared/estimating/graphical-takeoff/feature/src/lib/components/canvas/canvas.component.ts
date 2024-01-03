@@ -113,17 +113,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   ngOnInit() {
     let showVerticalLength;
-    let showPointText;
-    this.stateService.showSegmentLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSegmentLength) => {
-      this.canvasManager.setShowSegmentLength(selectedSegmentLength);
-    });
+
     this.stateService.showVerticalLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedVerticalLength) => {
       showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
-    });
-
-    this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
-      showPointText = selectedPointText === PointTexts.showAlways;
-      this.canvasManager.togglePointText(showPointText);
     });
 
     setTimeout(() => {
@@ -143,6 +135,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
         subJobId: this.userSettings ? this.userSettings.subJobId : '',
         maxZoomLevel: this.canvasMaxZoomLevel,
+      });
+
+      this.stateService.showSegmentLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSegmentLength) => {
+        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
+      });
+
+      this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
+        const showPointText = selectedPointText === PointTexts.showAlways;
+        this.canvasManager.togglePointText(showPointText);
       });
 
       this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {

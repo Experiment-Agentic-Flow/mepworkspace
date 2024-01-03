@@ -1,3 +1,4 @@
+@import '../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .segment-container {
     display: flex;
     flex-direction: column;
@@ -6,7 +7,7 @@
         margin-left: 35px; 
         color: rgba(0, 0, 0, 0.61);
         font-size: 14px;
-        font-family: "Segoe UI Variable", system-ui, sans-serif;
+        font-family: $primary-font;
         font-weight: 400;
         line-height: 20px;
         word-wrap: break-word;   
