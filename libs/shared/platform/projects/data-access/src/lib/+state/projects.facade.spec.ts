@@ -136,6 +136,16 @@ describe('ProjectsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.selectProject('123456'));
   });
 
+  it('resetSelectedProject should dispatch a resetSelectedProject action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.resetSelectedProject();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.resetSelectedProject());
+  });
+
   it('loadUsersForProject should dispatch a loadUsersForProject action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

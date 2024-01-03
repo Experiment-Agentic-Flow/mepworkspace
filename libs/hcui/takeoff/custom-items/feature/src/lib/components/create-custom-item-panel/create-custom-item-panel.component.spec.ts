@@ -22,11 +22,12 @@ describe('CreateCustomItemPanelComponent', () => {
   const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
   let component: CreateCustomItemPanelComponent;
   let fixture: ComponentFixture<CreateCustomItemPanelComponent>;
-  let stateServiceStub = MockService(StateService, {
-    currencySymbol$: of('USD'),
-  });
 
   beforeEach(() => {
+    const stateServiceStub = {
+      currencySymbol$: of('USD'),
+      featureDevEditAssemblyAfterTO$: of(false)
+    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -42,7 +43,7 @@ describe('CreateCustomItemPanelComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useValue: () => stateServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
 
@@ -66,10 +67,19 @@ describe('CreateCustomItemPanelComponent', () => {
     expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.customItemTitle');
   });
 
+  it('should return set the translated panel title with featureDevEditAssemblyAfterTO true', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureDevEditAssemblyAfterTO$ = of(true);
+    initComponent();
+
+    const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+    expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
+  });
+
   it('should set currency value from stateService', (done) => {
+    let stateService = TestBed.inject(StateService);
     initComponent();
     const expectedCurrency = 'USD';
-    let stateService = TestBed.inject(StateService);
     stateService.currencySymbol$ = of(expectedCurrency);
 
     component.ngOnInit();
