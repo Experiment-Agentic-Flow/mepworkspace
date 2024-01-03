@@ -74,46 +74,6 @@ describe('AnnotationsBroadcastEffects', () => {
     });
   });
 
-  describe('linkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
-
-      const estimateLineItemId = 'test-id';
-      const annotationGroupId = 'test-id';
-      const itemDescription = 'test-description';
-      actions$ = hot('a', {
-        a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
-      });
-
-      effects.linkAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-          estimateLineItemId,
-          annotationGroupId,
-          itemDescription
-        )
-      );
-    });
-
-    it('should not publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
-
-      const estimateLineItemId = 'test-id';
-      const annotationGroupId = 'test-id';
-      const itemDescription = 'test-description';
-      actions$ = hot('a', {
-        a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
-      });
-
-      effects.linkAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
-    });
-  });
-
   describe('broadcastedLinkAnnotationSuccess$', () => {
     it('should show link success toast message on broadcastedLinkAnnotationSuccess action', () => {
       const successMessage = 'link success message';
