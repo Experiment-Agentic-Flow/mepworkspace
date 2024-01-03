@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
+using MEP.automation.pricing.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
@@ -31,14 +33,13 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private Spinners _spinner;
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
     public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
-                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, PricingAssertHelper pricingAssertHelper,
-                      ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper)
+                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, Spinners spinner)
     {
       _projectHelper = projectHelper;
       _bOMHelper = bOMHelper;
@@ -54,7 +55,7 @@ namespace sxui_e2e.Steps
       _projectFields = _projectFieldsDataAll[0];
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
-      _waitHelper = waitHelper;
+      _spinner = spinner;
     }
 
     public void CreateOrder(string projectName, string type = "manual")
@@ -63,6 +64,10 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(projectName, _projectFields);
       _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.GetPrices(type);
+      _bomdetailPage.WaitUntilUpdatingPricingPopupInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bomdetailPage.WaitUntilCheckBoxVisible();
       _orderHelper.FillOutOrder(type);
     }
