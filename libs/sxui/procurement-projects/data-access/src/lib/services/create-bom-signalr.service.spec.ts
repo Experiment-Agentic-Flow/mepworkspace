@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalrBuilderService } from './create-bom-signalr.service';
-import { BomConfig } from '../config/bomConfig';
+import { PROCUREMENT_MANAGER_SIGNALR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('CreateBomSignalrBuilderService', () => {
   beforeEach(() => {
@@ -13,7 +13,7 @@ describe('CreateBomSignalrBuilderService', () => {
     TestBed.configureTestingModule({
       providers: [
         CreateBomSignalrBuilderService,
-        { provide: BomConfig, useFactory: () => ({}) },
+        { provide: PROCUREMENT_MANAGER_SIGNALR_BASE_URI, useValue: '' },
         {
           provide: HubConnectionBuilder,
           useFactory: () => hubConnectionBuilderStub,
@@ -33,6 +33,7 @@ describe('CreateBomSignalrBuilderService', () => {
     let hubConnectionBuilder: HubConnectionBuilder;
     let result: HubConnection;
     beforeEach(() => {
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_SIGNALR_BASE_URI, { useValue: 'contentPricingSignalrURI' });
       hubConnection = <HubConnection>{
         start: () => {},
         stop: () => {},
@@ -43,8 +44,6 @@ describe('CreateBomSignalrBuilderService', () => {
       spyOn(hubConnectionBuilder, 'withUrl').and.returnValue(hubConnectionBuilder);
       spyOn(hubConnectionBuilder, 'configureLogging').and.returnValue(hubConnectionBuilder);
       spyOn(hubConnectionBuilder, 'build').and.returnValue(hubConnection);
-      const config = TestBed.inject(BomConfig);
-      config.contentProcurementManagerSignalrURI = 'contentPricingSignalrURI';
       subject = TestBed.inject(CreateBomSignalrBuilderService);
       result = subject.createHubConnection('group-id-1');
     });

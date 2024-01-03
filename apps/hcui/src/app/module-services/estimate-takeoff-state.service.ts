@@ -180,13 +180,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isAssembliesTakeoffEnabled$ = combineLatest([
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
-      this.licenseFacade.featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
       this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
         if (isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
@@ -197,7 +196,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         return (
           (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
           (isUkLicense &&
-            featureData.TruEst_DEV_Assemblies_UK &&
             (estimateIndustry === DiscriminatorIndustry.Electrical ||
               estimateIndustry === DiscriminatorIndustry.Mechanical))
         );

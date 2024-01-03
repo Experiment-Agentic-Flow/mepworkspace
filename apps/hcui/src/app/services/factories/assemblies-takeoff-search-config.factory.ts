@@ -35,7 +35,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevUkAssemblies$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       switchMap(
@@ -43,14 +42,12 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
           customerRegion,
           isRootFoldersLoaded,
           selectedEstimate,
-          isUkAssembliesEnabled,
         ]) => {
           return forkJoin(
             this.getAssembliesContentSearchProviderConfigs(
               customerRegion,
               isRootFoldersLoaded,
               selectedEstimate.industry,
-              isUkAssembliesEnabled
             )
           );
         }
@@ -63,7 +60,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     customerRegion: string,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
-    isUkAssembliesEnabled: boolean
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
     const regionsIndustries = env.environment.workbenchRegionsIndustries;
@@ -79,7 +75,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       );
     }
 
-    if (customerRegion === Discriminator.UK && isUkAssembliesEnabled) {
+    if (customerRegion === Discriminator.UK) {
       if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
         contentSearchProviderConfigs.push(
           this.topazAssembliesSearchConfigFactory
