@@ -45,6 +45,7 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -101,13 +102,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   isSaveEditedAssembliesEnabled: boolean;
   isCanvasVisible = true;
-  isAssemblyItemTakeoff : boolean = false;
+  isAssemblyItemTakeoff: boolean = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
+    private autocountFacade: AutocountFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
     private canvasManager: CanvasManager,
@@ -128,6 +130,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
 
     this.setDetailWhenIsLinkToEstimateStep();
+    this.closeAndOpenBottomPanelDuringReviewOnDrawing();
 
     //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff/audit-trail.
     //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
@@ -320,11 +323,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
 
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(
-      (takeoff) => {
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff)
-      }
-    );
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+      this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
+    });
 
     combineLatest([
       this.stateService.featureDevAutomaticFittingsPreview$,
@@ -409,12 +410,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
       this.estimateLineItemId = takeoff.id;
-      this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
+
+      if (!(<any>takeoff).isInEditMode) {
+        this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
+      }
 
       if (this.isAutomaticFittings) {
-        this.isAssemblyItemTakeoff = takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
+        this.isAssemblyItemTakeoff =
+          takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
 
-        this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
+        this.shouldGenerateFittings$.next(
+          takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
+        );
       }
     });
   }
@@ -435,7 +442,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.measureTypeChanged$
       .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([action, takeoff]) => {
-        this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
+        if (!(<any>takeoff).isInEditMode) {
+          this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
+        }
       });
   }
 
@@ -805,7 +814,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         : this.toolsProvider.manualCountTakeoffAnnotation;
     takeoffTool.tool.itemDescription = itemDescription;
 
-    this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
+    if (this.isCanvasVisible) {
+      this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
+    } else {
+      this.graphicalTakeoffFacade.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
+    }
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
@@ -866,6 +879,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
 
         this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
+      });
+  }
+
+  private closeAndOpenBottomPanelDuringReviewOnDrawing() {
+    this.autocountFacade.inReviewOnDrawing$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isReviewOnDrawingInProgress) => {
+        if (isReviewOnDrawingInProgress) {
+          this.closeAndDisableBottomPanel();
+        } else {
+          this.openAndEnableBottomPanel();
+        }
       });
   }
 

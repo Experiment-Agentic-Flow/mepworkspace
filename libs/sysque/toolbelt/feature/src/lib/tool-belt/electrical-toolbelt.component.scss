@@ -1,3 +1,4 @@
+@import '../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .toolbelt-container {
     background-color: #f3f3f3;
     margin-top: 20px;
@@ -14,7 +15,7 @@
     .title-label {
         color: #252A2E;
         font-size: 20px;
-        font-family: "Segoe UI Variable", system-ui, sans-serif;
+        font-family: $primary-font;
         font-weight: 600;
         line-height: 28px;
         word-wrap: break-word
@@ -23,7 +24,7 @@
     .toolbelt-menu-item>div {
         color: rgba(0, 0, 0, 0.61);
         font-size: 14px;
-        font-family: "Segoe UI Variable", system-ui, sans-serif;
+        font-family: $primary-font;
         font-weight: 400;
         line-height: 20px;
         word-wrap: break-word;

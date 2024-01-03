@@ -42,6 +42,12 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
       Assert.Equal("", _takeoffManagerTablePage.GetGridCellValueByIndex(Quantity.count.ToString(), 0));
     }
 
+    [Then(@"the Count quantity field should be disabled for editing")]
+    public void ThenTheCountQuantityFieldShouldBeDisabledForEditing()
+    {
+      Assert.False(_addTakeoffItemSidePanelHelper.IsQuantityFieldEnabled(Quantity.count));
+    }
+
     [Then(@"the estimator shouldn't be able to change the Item Type in the New Takeoff Item side panel")]
     public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheNewTakeoffItemSidePanel()
     {

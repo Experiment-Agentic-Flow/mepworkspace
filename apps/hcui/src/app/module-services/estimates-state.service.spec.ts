@@ -60,7 +60,6 @@ describe('EstimatesStateService', () => {
 
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTier() {},
-      resetUsedWorkBreakdowns() {},
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -223,16 +222,6 @@ describe('EstimatesStateService', () => {
     subject.ngOnDestroy();
 
     expect(subject.alive).toBeFalsy();
-  });
-
-  it('should reset last used workbreakdowns', () => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(wbsFacade, 'resetUsedWorkBreakdowns');
-
-    stateService.resetUsedWorkBreakdowns();
-
-    expect(wbsFacade.resetUsedWorkBreakdowns).toHaveBeenCalled();
   });
 
   it('should set selected project', () => {

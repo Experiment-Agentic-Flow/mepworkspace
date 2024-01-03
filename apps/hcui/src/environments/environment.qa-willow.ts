@@ -4,7 +4,6 @@ import { IEnvironment } from "./ienvironment";
 export const environment: IEnvironment = {
   ...devEnvironment,
   ...{
-    type: "dev",
     tpaasUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_willow_qa&response_type=code&redirect_uri=",
     productId: "e871042d-cfcc-42d4-80f5-72693bd5f7e5",
     redirectUrl: "https://qawillow-hcui.trimbleplatform.ninja/login",

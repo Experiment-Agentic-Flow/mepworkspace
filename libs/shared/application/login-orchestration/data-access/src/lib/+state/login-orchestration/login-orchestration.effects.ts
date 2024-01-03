@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -34,7 +34,7 @@ export class LoginOrchestrationEffects {
       mergeMap(() => [CustomerActions.ClearCustomerState(), LicenseActions.clearLicenseState()])
     )
   );
- 
+
   clearCustomerState$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.ClearCustomerState),
@@ -45,9 +45,10 @@ export class LoginOrchestrationEffects {
   checkFlagAvailability$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.checkFlagAvailability),
-      switchMap(() => this.mepFeatureService.isAvailableFeatureFlag('TruEst_DEV_EMSv4').pipe(
-        map((data) => LicenseActions.checkFlagAvailabilitySuccess({ isAvailable: data })),
-      )
+      switchMap(() =>
+        this.mepFeatureService
+          .isAvailableFeatureFlag('TruEst_DEV_EMSv4')
+          .pipe(map((data) => LicenseActions.checkFlagAvailabilitySuccess({ isAvailable: data })))
       )
     )
   );

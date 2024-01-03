@@ -60,8 +60,6 @@ export class EstimatesStateService extends StateService {
     this.projectsFacade.selectProject(projectId);
   }
 
-  resetUsedWorkBreakdowns() {}
-
   loadCustomerProjects(){
     this.projectsFacade.loadCustomerProjects();
   }

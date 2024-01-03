@@ -62,9 +62,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
-  enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_OrganizeDrawings || environment.features.organizeDrawings)
-  );
+ 
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(

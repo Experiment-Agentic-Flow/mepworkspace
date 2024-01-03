@@ -59,5 +59,9 @@
   "editPopupDialog": {
     "updateRelationsDetailsSuccess": "The relationship details were successfully updated",
     "updateRelationsDetailsFailure": "Failed to update the relations details"
+  },
+  "assignPointOfContactsDialog": {
+    "assignPointOfContactsSuccess": "Contact(s) successfully assigned",
+    "assignPointOfContactsFailure": "Contact(s) was not successfully assigned"
   }
 }
