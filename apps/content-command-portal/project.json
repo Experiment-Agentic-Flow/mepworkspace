@@ -1,0 +1,96 @@
+{
+  "name": "content-command-portal",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "hcworkspace",
+  "sourceRoot": "apps/content-command-portal/src",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/content-command-portal",
+        "index": "apps/content-command-portal/src/index.html",
+        "main": "apps/content-command-portal/src/main.ts",
+        "polyfills": ["zone.js","zone.js/testing"],
+        "tsConfig": "apps/content-command-portal/tsconfig.app.json",
+        "assets": ["apps/content-command-portal/src/favicon.ico", "apps/content-command-portal/src/assets"],
+        "styles": ["apps/content-command-portal/src/styles.scss"],
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "2kb",
+              "maximumError": "4kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "buildOptimizer": false,
+          "optimization": false,
+          "vendorChunk": true,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "namedChunks": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "configurations": {
+        "production": {
+          "browserTarget": "content-command-portal:build:production"
+        },
+        "development": {
+          "browserTarget": "content-command-portal:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "content-command-portal:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/content-command-portal/**/*.ts", "apps/content-command-portal/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "outputs": ["{workspaceRoot}/testreports/content-command-portal"],
+      "options": {
+        "karmaConfig": "apps/content-command-portal/karma.conf.js",
+        "tsConfig": "apps/content-command-portal/tsconfig.spec.json",
+        "polyfills": ["zone.js","zone.js/testing"]
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "content-command-portal:build"
+      }
+    }
+  }
+}

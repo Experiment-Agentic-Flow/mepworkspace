@@ -5,6 +5,7 @@ import * as ManageContractorsActions from './manage-contractors.actions';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import {
   AssignPopupRequest,
+  DistributorContactModel,
   EditPopupRequest,
   UpdateRelationshipDetailsRequest,
   UploadPopupRequest
@@ -24,12 +25,17 @@ export class ManageContractorsFacade {
   getContractorDetails$ = this.store.select(ManageContractorsSelectors.getContractorDetails);
   getDistributorBranches$ = this.store.select(ManageContractorsSelectors.getDistributorBranches);
   getPriceColumns$ = this.store.select(ManageContractorsSelectors.getPriceColumns);
+  getDistributorUsers$ = this.store.select(ManageContractorsSelectors.getDistributorUsers);
+  getDistributorContacts$ = this.store.select(ManageContractorsSelectors.getDistributorContacts);
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
   editRelationshipData$ = this.store.select(ManageContractorsSelectors.getRelationshipData);
   uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
 
   isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
   isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsFailure));
+  isLoadDistributorUsersFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorUsersFailure));
+  isUpdateDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsSuccess));
+  isUpdateDistributorContactsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsFailure));
 
   constructor(private readonly store: Store, protected actions$: Actions) {
   }
@@ -62,10 +68,26 @@ export class ManageContractorsFacade {
     this.store.dispatch(ManageContractorsActions.loadContractorDetails({ contractorIds }));
   }
 
+  loadDistributorUsers(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ManageContractorsActions.loadDistributorUsers({ pageNumber, pageSize }));
+  }
+
+  loadDistributorContacts(pageNumber: number, pageSize: number, relationshipId: string) {
+    this.store.dispatch(ManageContractorsActions.loadDistributorContacts({ pageNumber, pageSize, relationshipId }));
+  }
+
   updateRelationshipDetails(relationshipId: string, relationshipDetails: UpdateRelationshipDetailsRequest[]) {
     this.store.dispatch(ManageContractorsActions.updatedRelationshipDetails({
       relationshipId,
       operations: relationshipDetails
     }));
+  }
+
+  updateDistributorContacts(contact: DistributorContactModel, relationshipId: string) {
+    this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ contact, relationshipId }));
+  }
+
+  resetDistributorContactsData(): void {
+    this.store.dispatch(ManageContractorsActions.resetDistributorContactsData())
   }
 }
