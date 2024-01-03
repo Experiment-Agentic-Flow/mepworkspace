@@ -3,14 +3,15 @@ import { Router } from '@angular/router';
 import {
   GetSession,
   MepAuthenticateActionTypes,
-  MepAuthenticateFacade,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { DistributorService } from "@hcworkspace/sxui/manage-contractors/data-access";
+import { of } from "rxjs";
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -18,7 +19,7 @@ export class LoginOrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private customerFacade: CustomerFacade,
-    private authenticateFacade: MepAuthenticateFacade
+    private distributorService: DistributorService
   ) {}
 
   sameCustomerSelection$ = createEffect(
@@ -34,6 +35,20 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
+    )
+  );
+
+  initializeCustomerId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TermsActions.acceptedTermsSuccess),
+      switchMap(() =>
+        this.distributorService.initializeCustomerId().pipe(
+          map(() => LicenseActions.initializeCustomerIdSuccess()),
+          catchError(error => {
+            return of(LicenseActions.initializeCustomerIdFailure({ error }))
+          })
+        )
+      )
     )
   );
 
