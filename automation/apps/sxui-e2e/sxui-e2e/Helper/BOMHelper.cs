@@ -77,11 +77,8 @@ namespace sxui_e2e.Helper
     public void DeleteBOMByDeleteAllBOMItems()
     {
       _bOMDetailPage.ClickBOMDeleteItemButton();                  // BOM SelectAll checkbox should be enabled
-      if (_bOMListPage.ReturnTextModalSubmitButton() == "Yes, Delete")
-      {
-        _bOMListPage.ClickConfirmBomDeleteButton();
-        _bOMListPage.WaitUntilToastPopupIsVisible();
-      }
+      _bOMListPage.ClickConfirmBomDeleteButton();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
     }
 
     public string ValidateProjectHasNoBom()
