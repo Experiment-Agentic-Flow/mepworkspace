@@ -29,7 +29,6 @@
             class="context-menu"
             [dataSource]="defaultItems"
             target="#modus-button-{{i}}"
-            (onItemClick)="itemClick($event)"
             (onShowing)="onContextMenuShowing($event)">
             <div *dxTemplate="let e of 'item'">
               <div class="item-container" style="display: flex; align-items: center;">
