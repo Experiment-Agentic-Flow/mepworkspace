@@ -410,7 +410,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
       this.estimateLineItemId = takeoff.id;
-      this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
+
+      if (!(<any>takeoff).isInEditMode) {
+        this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
+      }
 
       if (this.isAutomaticFittings) {
         this.isAssemblyItemTakeoff =
@@ -439,7 +442,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.measureTypeChanged$
       .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([action, takeoff]) => {
-        this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
+        if (!(<any>takeoff).isInEditMode) {
+          this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
+        }
       });
   }
 

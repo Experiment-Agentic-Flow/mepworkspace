@@ -22,4 +22,5 @@ export interface SearchResult {
   styleId?: string;
   subSearches: SearchResult[];
   totalCounted: number;
+  isAutomated: boolean;
 }

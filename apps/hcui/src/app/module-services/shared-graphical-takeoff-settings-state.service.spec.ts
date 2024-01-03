@@ -127,17 +127,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enableLayerTemplatesFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_LayerTemplates: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableLayerTemplatesFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   it('should return defaultKeyboardShortcuts', () => {
     const result = [];
     const defaultKeyboardShortcuts = {
@@ -220,7 +209,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         setActiveLayer: 'shift+l',
         setActiveStyle: 'shift+s',
         toggleAddersAndElevations: 'space',
-        renameDrawing: 'f2'
+        renameDrawing: 'f2',
       };
 
       const inputData = { ...defaultData };

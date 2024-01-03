@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProcurementProjectsService } from '../services/procurement-projects.service';
-import { SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
+import { BomConfig, SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { MockModule } from "ng-mocks";
 
 describe('ProcurementProjectsService', () => {
@@ -95,13 +95,29 @@ describe('ProcurementProjectsService', () => {
   });
 
   it('should assign the specified project', () => {
-    // todo: replace with api call
+    const editedBom = <any>{
+      bomId: 'bomId',
+      projectId: 'projectId',
+    };
+
+    const bomConfig: BomConfig = TestBed.inject(BomConfig);
+    bomConfig.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
+
     const results = [];
     subject.assignProject('bomId', 'projectId').subscribe((result) => results.push(result));
 
+    const request = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms/bomId');
+    request.flush(editedBom);
+
     expect(results.length).toEqual(1);
-    expect(results[0]).toEqual(true);
+    expect(results[0]).toEqual(editedBom);
+
+    expect(request.request.method).toEqual('PATCH');
+    expect(request.request.url).toEqual('http://contentprocurementmanager/v2/boms/bomId');
+    expect(request.request.body).toEqual([{ op:'add', path:'/ProjectId', value: 'projectId' }]);
   });
 
   describe('addUsersToProject', () => {
