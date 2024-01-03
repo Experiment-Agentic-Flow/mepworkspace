@@ -41,17 +41,12 @@ namespace sxui_e2e.Pages
     #region Methods
 
     public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddNewItems);
-
+    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_bOMDeleteItem);
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
-
     public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
-
     public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
-
     public void ClickOrderButton() => ActionsHelper.Click(_byButtonOrder);
-
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
-
     public string ReturnBOMName() => ActionsHelper.ReturnText(_byBreadcrumbBOMName);
 
     public string ReturnCatalogNumber(int index) => ActionsHelper.ReturnText(_byGridFieldCatalogNumber, index: index);
