@@ -1,4 +1,5 @@
 import cloneDeep from 'lodash/cloneDeep';
+
 export interface dxFilterOptions {
   visible: boolean;
   operationDescriptions: any;

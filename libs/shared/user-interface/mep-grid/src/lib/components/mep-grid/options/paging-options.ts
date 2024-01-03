@@ -1,7 +1,7 @@
 import { GridBasePaging } from 'devextreme/ui/data_grid';
 import cloneDeep from 'lodash/cloneDeep';
 
-export interface dxPagingOptions extends GridBasePaging { }
+export interface dxPagingOptions extends GridBasePaging {}
 
 export const defaultPagingOptions: dxPagingOptions = {
   enabled: false,
