@@ -21,6 +21,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
+      featureDevEditAssemblyAfterTO$: of(true),      
     };
 
     const columnDefinitionsStub = {
@@ -97,8 +98,13 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
   it('should provide the right source filter values to TakeoffAuditTrail grid for Swiss', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate');
+    const config = TestBed.inject(TakeoffAuditTrailGridSwissConfig);
+    config.isEditAssemblyAfterTOEnabled = true;  
+
     const expectedSourceFilterValues: CatalogTranslated[] = [
-      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+      { key: Catalog.Custom, 
+        translation: translocoService.translate(`source.EstimateItems`),
+      },
       {
         key: Catalog.ItemLibrary,
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
@@ -112,14 +118,55 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
         translation: translocoService.translate(`source.${Catalog.UpcCode}`),
       },
       {
+        key: Catalog.CustomAssembly,
+        translation: translocoService.translate(`source.EstimateAssemblies`),
+      },
+      {
         key: Catalog.EstimateAssembly,
         translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
     ];
 
-    const config = TestBed.inject(TakeoffAuditTrailGridSwissConfig);
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);
   });
+
+  it('should provide the right source filter values to TakeoffAuditTrail grid for Swiss with false isEditAssemblyAfterTOEnabled', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate');
+    const config = TestBed.inject(TakeoffAuditTrailGridSwissConfig);
+    config.isEditAssemblyAfterTOEnabled = false;  
+
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      { key: Catalog.Custom, 
+        translation: translocoService.translate(`source.${Catalog.Custom}`),
+      },
+      {
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        key: Catalog.LuckinsIGH,
+        translation: translocoService.translate(`source.${Catalog.LuckinsIGH}`),
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
+      },
+      {
+        key: Catalog.CustomAssembly,
+        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
+    ];
+
+    const result = config.getSourceFilterValues();
+
+    expect(result).toEqual(expectedSourceFilterValues);
+  });
+
 });

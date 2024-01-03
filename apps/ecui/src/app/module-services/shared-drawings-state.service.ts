@@ -9,7 +9,6 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -28,7 +27,6 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   shouldResolveProject = false;
-  enableOrganizeDrawings$ = of(false);
   enableTrimbleConnectProjects$ = of(false);
   selectedProject$ = of(undefined);
   filesAndFolders$ = of([]);
@@ -43,7 +41,6 @@ export class SharedDrawingsStateService extends StateService {
     private router: Router
   ) {
     super();
-    const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 

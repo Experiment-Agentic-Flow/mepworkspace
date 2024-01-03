@@ -18,8 +18,6 @@ export const environment: IEnvironment = {
   consumerKey: '7110a809-a1e0-438e-84d8-e81ff61bbbe9',
   contentPricingSignalrURI: 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub',
   distributorPricingURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
-  contentProcurementManagerSignalrURI: 'https://dev-services.mepdevelopment.net/contentprocurementmanager',
-  contentProcurementManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager',
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
@@ -43,6 +41,7 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
+  region: 'NA',
   type: 'dev',
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',
@@ -59,7 +58,7 @@ export const environment: IEnvironment = {
   },
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
-  distributorFilesURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-files',
+  distributorFilesURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-file',
   contractorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor',
   topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz',
 };

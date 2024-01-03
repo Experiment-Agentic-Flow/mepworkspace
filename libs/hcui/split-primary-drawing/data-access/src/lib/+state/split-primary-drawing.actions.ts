@@ -28,3 +28,8 @@ export const updateScale = createAction(
   '[Split Primary Drawing] Update Scale',
   (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
 );
+
+export const startDeleteTakeoff = createAction(
+  '[Split Primary Drawing] Start DeleteTakeoff',
+  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
+);

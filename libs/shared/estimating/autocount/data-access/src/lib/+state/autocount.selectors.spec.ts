@@ -1,20 +1,35 @@
-import { SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  SearchResult,
+  MatchSelection,
+  MatchExtended,
+  ResultsToDraw,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
 import {
+  areAllUncountedMatchesSelected,
   getActiveDrawingSearches,
   getActiveDrawingUrl,
-  getSelectedMatches,
+  getExtendedMatches,
+  getInReviewOnDrawing,
+  getMatchSelections,
+  getRemainingSelectionCount,
+  getResultsToReviewOnDrawing,
+  getSelectedSearch,
   getSelectedSearchId,
+  getSelectedUncountedMatchesSelectedCount,
+  getUncountedMatches,
+  isAnyUncountedMatchSelected,
   isCountedUpdated,
   isTranslationLoaded,
 } from './autocount.selectors';
+import cloneDeep from 'lodash/cloneDeep';
 
 describe('Autocount Selectors', () => {
   let state: AutocountPartialState;
 
   beforeEach(() => {
     state = {
-      autocount: initialState,
+      autocount: cloneDeep(initialState),
     };
   });
 
@@ -66,6 +81,43 @@ describe('Autocount Selectors', () => {
     });
   });
 
+  describe('getSelectedSearch', () => {
+    it('should return primary search as selected search', () => {
+      const selectedSearch = {
+        searchId: 'primary-search-id',
+        name: 'search-name',
+      } as SearchResult;
+
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = selectedSearch.searchId;
+
+      const result = getSelectedSearch(state);
+
+      expect(result).toBe(selectedSearch);
+    });
+
+    it('should return secondary search as selected search', () => {
+      const selectedSearch = {
+        searchId: 'primary-search-id',
+        subSearches: [{ searchId: 'secondary-search-id' }] as SearchResult[],
+        name: 'search-name',
+      } as SearchResult;
+
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'secondary-search-id';
+
+      const result = getSelectedSearch(state);
+
+      expect(result).toBe(selectedSearch.subSearches[0]);
+    });
+
+    it('should return empty object when no active searches are present', () => {
+      const result = getSelectedSearch(state);
+
+      expect(result).toBe(undefined);
+    });
+  });
+
   describe('isCountedUpdated', () => {
     it('should return isCountedUpdated', () => {
       state[AUTOCOUNT_FEATURE_KEY].isCountedUpdated = true;
@@ -76,8 +128,8 @@ describe('Autocount Selectors', () => {
     });
   });
 
-  describe('getSelectedMatches', () => {
-    it('should return getSelectedMatches', () => {
+  describe('getMatchSelections', () => {
+    it('should return getMatchSelections', () => {
       const selectedMatches = [
         {
           searchId: 'search-Id1',
@@ -93,9 +145,640 @@ describe('Autocount Selectors', () => {
 
       state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
 
-      const result = getSelectedMatches(state);
+      const result = getMatchSelections(state);
 
-      expect(result).toEqual(result);
+      expect(result).toEqual(selectedMatches);
+    });
+  });
+
+  describe('getExtendedMatches', () => {
+    it('should return extended matches', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+          },
+          {
+            className: 'match2',
+          },
+          {
+            className: 'match3',
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = getExtendedMatches(state);
+
+      expect(result).toEqual([
+        {
+          className: 'match1',
+          selected: false,
+        } as MatchExtended,
+        {
+          className: 'match2',
+          selected: false,
+        } as MatchExtended,
+        {
+          className: 'match3',
+          selected: true,
+        } as MatchExtended,
+      ] as MatchExtended[]);
+    });
+
+    it('should return empty array when do not have selected search', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+          },
+          {
+            className: 'match2',
+          },
+        ],
+        subSearches: [] as SearchResult[],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: false,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = undefined;
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+
+      const result = getExtendedMatches(state);
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getUncountedMatches', () => {
+    it('should return the uncounted matches sorted by confidence', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.8,
+          },
+        ],
+      } as SearchResult;
+
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = getUncountedMatches(state);
+
+      expect(result).toEqual([
+        {
+          className: 'match2',
+          counted: false,
+          confidence: 0.8,
+          selected: false,
+        } as MatchExtended,
+        {
+          className: 'match4',
+          counted: false,
+          confidence: 0.8,
+          selected: false,
+        } as MatchExtended,
+        {
+          className: 'match1',
+          counted: false,
+          confidence: 0.5,
+          selected: false,
+        } as MatchExtended,
+      ] as MatchExtended[]);
+    });
+  });
+
+  describe('getRemainingSelectionCount', () => {
+    it('should return the remaining number of uncounted matches', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+        ],
+      } as SearchResult;
+
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = getRemainingSelectionCount(state);
+
+      expect(result).toEqual(2);
+    });
+  });
+
+  describe('getSelectedUncountedMatchesSelectedCount', () => {
+    it('should return the selected uncounted matches selected count', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: true,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = getSelectedUncountedMatchesSelectedCount(state);
+
+      expect(result).toEqual(2);
+    });
+  });
+
+  describe('areAllUncountedMatchesSelected', () => {
+    it('should return true if all uncounted matches are selected', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: true,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = areAllUncountedMatchesSelected(state);
+
+      expect(result).toEqual(true);
+    });
+
+    it('should return false if not all uncounted matches are selected', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: true,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = areAllUncountedMatchesSelected(state);
+
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('isAnyUncountedMatchSelected', () => {
+    it('should return true if any uncounted match is selected', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: false,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = isAnyUncountedMatchSelected(state);
+
+      expect(result).toEqual(true);
+    });
+
+    it('should return false if no uncounted match is selected', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: false,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = isAnyUncountedMatchSelected(state);
+
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getInReviewOnDrawing', () => {
+    [true, false].forEach((value) => {
+      it('should return inReviewOnDrawing', () => {
+        state[AUTOCOUNT_FEATURE_KEY].inReviewOnDrawing = value;
+
+        const result = getInReviewOnDrawing(state);
+
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getResultsToReviewOnDrawing', () => {
+    it('should return the results to review on drawing when review on drawing mode is active', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: true,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+      state[AUTOCOUNT_FEATURE_KEY].inReviewOnDrawing = true;
+
+      const result = getResultsToReviewOnDrawing(state);
+
+      expect(result).toEqual({
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+            selected: true,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+            selected: false,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+            selected: true,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+            selected: true,
+          },
+        ] as MatchExtended[],
+      } as ResultsToDraw);
+    });
+
+    it('should not return the results to review on drawing when review on drawing mode is not active', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: true,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+      state[AUTOCOUNT_FEATURE_KEY].inReviewOnDrawing = false;
+
+      const result = getResultsToReviewOnDrawing(state);
+
+      expect(result).toEqual(undefined);
     });
   });
 });

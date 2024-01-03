@@ -16,8 +16,7 @@ export class AssignProjectPopupComponent implements OnDestroy {
   readonly translationBaseSelector: string = 'procurementProjects.projectDetails.assignProjectPopup';
   showSpinner = false;
   assignProjectForm: FormGroup;
-  projectList = [];
-  projectDisplayList: string[] = [];
+  projectList: ProjectResponse[] = [];
 
   @Output() closePopup = new EventEmitter();
   @Output() createProject = new EventEmitter();
@@ -38,7 +37,7 @@ export class AssignProjectPopupComponent implements OnDestroy {
   }
 
   get assignedProjectId() {
-    return this.projectList.find((x) => x.name === this.assignToProjectControl?.value)?.id;
+    return this.assignToProjectControl?.value;
   }
 
   ngOnInit(): void {
@@ -46,7 +45,6 @@ export class AssignProjectPopupComponent implements OnDestroy {
 
     this.projectFacade.allUserProjects$.pipe(take(1)).subscribe((projects) => {
       this.projectList = projects;
-      this.projectDisplayList = projects.map((x: ProjectResponse) => x.name);
     });
   }
 

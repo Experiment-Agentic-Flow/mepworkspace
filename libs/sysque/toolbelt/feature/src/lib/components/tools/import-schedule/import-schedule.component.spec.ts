@@ -6,33 +6,29 @@ import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
-import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ImportScheduleState } from '../../../+state/import-schedule/import-schedule-reducer';
 import { of } from 'rxjs';
-
-
-const initialState = {
-  fileName: 'test.xlsx',
-};
+import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
   let fixture: ComponentFixture<ImportScheduleComponent>;
-  let store: Store<ImportScheduleState>;
+  const mockImportScheduleFacade = {
+    importSchedule: jest.fn(),
+    windowResize: jest.fn(),
+    browseImportSchedule: jest.fn()
+  }
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
       imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
       providers: [        
-        provideMockStore({
-          initialState,
-        })],
+        provideMockStore({}),
+        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ImportScheduleComponent);
     component = fixture.componentInstance;
     component.data = new ImportScheduleInfo();
@@ -44,8 +40,7 @@ describe('ImportScheduleComponent', () => {
   });
 
   it('should disable the import button if the selected file has an invalid extension', () => {
-    const spy = jest.spyOn(component.store, 'dispatch');
-    jest.spyOn(component.store, 'select').mockReturnValue(of('test.ext'));
+    const spy = jest.spyOn(mockImportScheduleFacade, 'browseImportSchedule').mockReturnValue(of('test.ext'));
     component.onBrowseClick();
     expect(spy).toHaveBeenCalled();
     expect(component.validFileName).toBe('');
@@ -53,8 +48,7 @@ describe('ImportScheduleComponent', () => {
   });
 
   it('should disable the import button if the schedule name is invalid', () => {
-    const spy = jest.spyOn(component.store, 'dispatch');
-    jest.spyOn(component.store, 'select').mockReturnValue(of('test.txt'));
+    const spy = jest.spyOn(mockImportScheduleFacade, 'browseImportSchedule').mockReturnValue(of('test.txt'));
     component.scheduleName = '0Test Schedule';
     component.onBrowseClick();
     expect(spy).toHaveBeenCalled();
@@ -62,9 +56,8 @@ describe('ImportScheduleComponent', () => {
     expect(component.isImportButtonDisabled).toBe(true);
   });
 
-  it('should enable the import button if the selected file has a valid extension and valid schedule name', () => {    
-    const spy = jest.spyOn(component.store, 'dispatch');
-    jest.spyOn(component.store, 'select').mockReturnValue(of('test.xlsx'));
+  it('should enable the import button if the selected file has a valid extension and valid schedule name', () => {  
+    const spy = jest.spyOn(mockImportScheduleFacade, 'browseImportSchedule').mockReturnValue(of('test.xlsx'));  
     component.scheduleName = 'Test Schedule';
     component.onBrowseClick();
     expect(spy).toHaveBeenCalled();
@@ -73,15 +66,19 @@ describe('ImportScheduleComponent', () => {
   });
 
   it('should show the alert message when showAlert is called', () => {
+    const spy = jest.spyOn(mockImportScheduleFacade, 'windowResize');  
     component.showAlert('Alert Please select a valid Excel file', AlertType.Warning);
     expect(component.warningMessage).toBe('Alert Please select a valid Excel file');
     expect(component.height).toBe(component.alertHeight);
+    expect(spy).toHaveBeenCalledWith(component.alertHeight);
   });
 
   it('should hide the alert message when hideAlert is called', () => {
+    const spy = jest.spyOn(mockImportScheduleFacade, 'windowResize');  
     component.hideAlert();
     expect(component.warningMessage).toBe('');
     expect(component.height).toBe(component.nonAlertHeight);
+    expect(spy).toHaveBeenCalledWith(component.nonAlertHeight);
   });
 
   it('should emit the close event and set the visible property to false', () => {
@@ -99,7 +96,7 @@ describe('ImportScheduleComponent', () => {
   });
 
   it('should dispatch ImportScheduleClick when called ', () => {
-    const spy = jest.spyOn(component.store, 'dispatch');
+    const spy = jest.spyOn(mockImportScheduleFacade, 'importSchedule');  
     component.importSchedule();
     expect(spy).toHaveBeenCalled();
   });
