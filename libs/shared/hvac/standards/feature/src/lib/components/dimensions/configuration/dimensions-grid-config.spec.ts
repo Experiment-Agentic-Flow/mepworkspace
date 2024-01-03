@@ -7,7 +7,7 @@ import { UnitConversionService } from '../../../services/unit-conversion.service
 jest.mock('lodash/cloneDeep', () => {
   return {
     __esModule: true,
-    default: jest.fn(() => {}),
+    default: jest.fn(() => { }),
     cloneDeep: jest.fn((options) => options),
   };
 });
@@ -15,7 +15,7 @@ jest.mock('lodash/cloneDeep', () => {
 describe('DimensionsGridConfig', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },    
+    convertToDisplay() { return 0.0 },
     getDisplayMinLongSideDimension() { return 25 },
     getDisplayMaxLongSideDimension() { return 9982 },
   };
@@ -28,7 +28,7 @@ describe('DimensionsGridConfig', () => {
         DimensionsGridColumnDefinition, //Remove also transloco if this is mocked
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
-          provide: UnitConversionService, 
+          provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         }
       ],
@@ -36,14 +36,17 @@ describe('DimensionsGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-    it('should provide the right columns to the grid', () => {
-      const dataFields = ['longSideDimension', 'gauges'];
-      const config = TestBed.inject(DimensionsGridConfig);
-      const shape = 'Round';
 
-      expect(config.getGridOptions(shape, undefined).columns.length).toEqual(dataFields.length);
-      dataFields.forEach((dataField, index) => {
-        expect(config.getGridOptions(shape, undefined).columns[index].dataField).toEqual(dataField);
+    ['Round', 'Rectangular'].forEach((shapeI) => {
+      it('should provide the right columns to the grid', () => {
+        const dataFields = ['longSideDimension', 'gauges'];
+        const config = TestBed.inject(DimensionsGridConfig);
+        const shape = shapeI;
+
+        expect(config.getGridOptions(shape, undefined).columns.length).toEqual(dataFields.length);
+        dataFields.forEach((dataField, index) => {
+          expect(config.getGridOptions(shape, undefined).columns[index].dataField).toEqual(dataField);
+        });
       });
     });
   });
