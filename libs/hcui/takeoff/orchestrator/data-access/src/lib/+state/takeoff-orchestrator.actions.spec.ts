@@ -108,6 +108,12 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return showLinkLineItemSnackbar action', () => {
+    expect(TakeoffOrchestratorActions.showLinkLineItemSnackbar({itemDescription: null, selectedLineItemId: '', takeoffTool: null}).type).toBe(
+      '[TakeoffOrchestrator] Show Link Line Item Snackbar'
+    );
+  });
+
   describe('LinkLineItemAnnotation actions', () => {
     it('should return linkLineItemAnnotation action', () => {
       expect(
@@ -141,5 +147,29 @@ describe('TakeoffOrchestrator Actions', () => {
         '[TakeoffOrchestrator] Link LineItem Annotation Completed'
       );
     });
+  });
+
+  it('should return updateScale action', () => {
+    expect(TakeoffOrchestratorActions.updateScale({drawingId: '', scaleMultiplierRatio: 1}).type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale'
+    );
+  });
+  
+  it('should return updateScaleSuccess action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleSuccess({drawingId: ''}).type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale Success'
+    );
+  });
+  
+  it('should return updateScaleFailure action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleFailure({message: ''}).type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure'
+    );
+  });
+  
+  it('should return auditTrailRefreshed action', () => {
+    expect(TakeoffOrchestratorActions.auditTrailRefreshed().type).toBe(
+      '[TakeoffOrchestrator] Audit Trail Refreshed'
+    );
   });
 });

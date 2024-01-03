@@ -224,4 +224,50 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.deleteErrorInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
+
+  it('showLinkLineItemSnackbar() should dispatch an showLinkLineItemSnackbar() action with the selected line item id, item description and takeoff tool', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const selectedLineItemId = 'estimateLineItemId1';
+    const itemDescription = 'itemDescription';
+    const takeoffTool = null;
+
+    subject.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, takeoffTool);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.showLinkLineItemSnackbar({selectedLineItemId, itemDescription, takeoffTool})
+    );
+  });
+
+  it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const drawingId = 'id';
+    const scaleMultiplierRatio = 1;
+
+    subject.updateScale(drawingId, scaleMultiplierRatio);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.updateScale({drawingId, scaleMultiplierRatio})
+    );
+  });
+
+  it('updateScaleSuccess$ should return the update scale success value from state', () => {
+    const storeMock = TestBed.inject(Store);
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === TakeoffOrchestratorSelectors.getUpdateScaleSuccess) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    const emits = [];
+    subject.updateScaleSuccess$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(true);
+  });
 });
