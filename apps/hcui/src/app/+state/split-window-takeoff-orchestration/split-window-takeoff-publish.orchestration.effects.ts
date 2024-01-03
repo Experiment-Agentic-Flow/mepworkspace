@@ -4,7 +4,6 @@ import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';

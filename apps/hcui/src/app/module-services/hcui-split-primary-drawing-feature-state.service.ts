@@ -7,6 +7,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { Observable, map } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +15,7 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
-  selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
+  selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
@@ -33,5 +34,6 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
+    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   }
 }

@@ -121,10 +121,6 @@ describe('SharedDrawingsStateService', () => {
     });
 
     it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
-     // const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-     // graphicalTakeoffFacadeStub.updateScale = () => {};
-
-      //const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
       const subject = TestBed.inject(SharedDrawingsStateService);
       const scaleMultiplierRatio = 2.3333;
       subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);

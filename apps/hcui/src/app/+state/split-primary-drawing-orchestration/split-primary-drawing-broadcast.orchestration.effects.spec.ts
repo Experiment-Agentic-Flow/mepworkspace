@@ -11,6 +11,7 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -194,5 +195,36 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
         expect(deleteTakeoffResult).toEqual({});
       }));
     });
+  });
+
+  describe('broadcastDeleteTakeoffFailure$', () => {
+    it('should call SharedGraphicalActions.restoreAnnotationGroupInCanvas', () => {
+      const annotationGroupId = 'annotationGroupId1';
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId }),
+      });
+
+      const expected = hot('a', {
+        a: SharedGraphicalActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+      });
+
+      expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastDeleteTakeoffSuccess$', () => {
+    it('should call SplitPrimaryDrawingActions.deleteTakeoffCompleted', () => {
+      const deletedAnnotationGroupId = 'test-id';
+      actions$ = hot('a', {
+        a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
+      });
+
+      const expected = hot('a', {
+        a: SplitPrimaryDrawingActions.deleteTakeoffCompleted(),
+      });
+
+      expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
+    })
   });
 });
