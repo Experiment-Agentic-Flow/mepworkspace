@@ -64,18 +64,21 @@ namespace sxui_e2e.Steps
       _waitHelper.PowerNap("large");
       Assert.Equal(_pricingFields.ManualSupplierName, _bOMDetailPage.ReturnSupplierName());
       Assert.Equal(_initalPricingResultsFieldsWithoutAlternates.PricingResultsAcceptedPriceWithoutDollarSign, _bOMDetailPage.ReturnSupplierPrice());
-
-      //_orderHelper.DeleteAllOrders();
+      _bOMListPage.ClickBreadcrumbBOMElement();
+      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the Initial Pricing Results With Alternates page is valid")]
-    public void ThenTheInitialPricingResultsWithAlternatesPagIsValid()
+    public void ThenTheInitialPricingResultsWithAlternatesPageIsValid()
     {
       _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFieldsWithAlternates);
       _bOMListPage.ClickBreadcrumbBOMElement();
       _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
       _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();            //
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -83,6 +86,11 @@ namespace sxui_e2e.Steps
     public void ThenTheInitialPricingResultsWithOutAlternatesPageIsValid()
     {
       _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFieldsWithoutAlternates);
+      _bOMListPage.ClickBreadcrumbBOMElement();
+      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the Pick Suppliers page loads")]
@@ -91,16 +99,22 @@ namespace sxui_e2e.Steps
       Assert.Equal(_pricingPickSuppliersFields.PickSuppliersHeader, _pickSuppliersPage.ReturnPageHeader());
       Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnName, _pickSuppliersPage.ReturnSupplierNameColumnHeader());
       Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnAddress, _pickSuppliersPage.ReturnSupplierAddressColumnHeader());
-
-      //_orderHelper.DeleteAllOrders();
+      _bOMListPage.ClickBreadcrumbBOMElement();
+      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the Pricing Results page is valid")]
     public void ThenThePricingResultsPageIsValid()
     {
       _pricingAssertHelper.AssertPricingResults(_pricingResultsAfterLowestPriceSelectionFields);
-
-      //_orderHelper.DeleteAllOrders();
+      _bOMListPage.ClickBreadcrumbBOMElement();
+      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"Alternates is not selected")]
