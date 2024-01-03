@@ -303,7 +303,6 @@ import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { summaryConfig } from './module-configs/summary-data-access.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { termsConfig } from './module-configs/terms.config';
@@ -595,7 +594,6 @@ import { AppEndpointModule } from './app-endpoint.module';
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiContentProviderBuildingDataFeatureModule,
     HcuiContentProviderItemLibraryFeatureModule,
-    HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),

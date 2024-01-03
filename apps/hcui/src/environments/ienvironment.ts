@@ -91,7 +91,6 @@ export interface IEnvironment {
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
-  readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -205,7 +204,6 @@ export class IEnvironmentTest implements IEnvironment {
   viewsURI = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
-  contentProcurementManagerURI = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;
   requestSupplierFromName = null;

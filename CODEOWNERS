@@ -23,6 +23,7 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
+apps/content-command-portal/                        @@Clams
 apps/analytics-portal/                              @@Analytics
 apps/csui/		                                    @@Atom
 apps/ctui/                                          @@Atom

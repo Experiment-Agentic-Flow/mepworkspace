@@ -2,7 +2,6 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { provideMockStore } from '@ngrx/store/testing';
-import { BomConfig } from '../config/bomConfig';
 import { BomService } from './bom.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import * as $ from 'jquery';
@@ -23,6 +22,7 @@ import {
   Paginated,
   BatchResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
+import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
@@ -121,7 +121,7 @@ describe('BomService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         BomService,
-        { provide: BomConfig, useValue: {} },
+        { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
         { provide: JobContentsConfig, useValue: {}},
         { provide: LogsFacade, useValue: logsFacadeStub },
         provideMockStore(),
@@ -136,9 +136,8 @@ describe('BomService', () => {
 
   ['', null, undefined].forEach((projectId) => {
     it('should get boms', () => {
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
       const service: BomService = TestBed.inject(BomService);
-      const configStub: BomConfig = TestBed.inject(BomConfig);
-      configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
       service.getBoms(projectId, 1, 20).subscribe();
 
@@ -149,10 +148,9 @@ describe('BomService', () => {
   });
 
   it('should get boms by projectId', () => {
+    TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
     const service: BomService = TestBed.inject(BomService);
-    const configStub: BomConfig = TestBed.inject(BomConfig);
-    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
-
+    
     service.getBoms('id', 1 , 100).subscribe();
 
     const httpTestingController = TestBed.inject(HttpTestingController);
@@ -161,10 +159,8 @@ describe('BomService', () => {
   });
 
   it('should get bom', () => {
+    TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
     const service: BomService = TestBed.inject(BomService);
-    const configStub: BomConfig = TestBed.inject(BomConfig);
-    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
-
     service.getBom('id').subscribe();
 
     const httpTestingController = TestBed.inject(HttpTestingController);
@@ -223,8 +219,7 @@ describe('BomService', () => {
 
   describe('create bom definition', () => {
     it('should call endpoint to create bom definition', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
 
       const bomService = TestBed.inject(BomService);
 
@@ -248,8 +243,7 @@ describe('BomService', () => {
 
   describe('getBomLinesByBomId', () => {
     it('should get bomLines with provided bomId, pageSize and pageNumber', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const bomService = TestBed.inject(BomService);
@@ -269,8 +263,7 @@ describe('BomService', () => {
 
   describe('getBomLinesByBomLineIds', () => {
     it('should get bomLines with provided bomLinesIds', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const bomService = TestBed.inject(BomService);
@@ -290,34 +283,32 @@ describe('BomService', () => {
 
   describe('updateBomLine', () => {
     it('should update bomLine', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-        const bomLineId = '1';
-        const newCostCode = 'newValue';
-        config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
+      const bomLineId = '1';
+      const newCostCode = 'newValue';
 
-        const httpTestingController = TestBed.inject(HttpTestingController);
-        const subject = TestBed.inject(BomService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(BomService);
 
-        const results = [];
-        mockBomLines.items[0].workBreakdown.costCode = newCostCode;
+      const results = [];
+      mockBomLines.items[0].workBreakdown.costCode = newCostCode;
 
-        const operations = [{op: 'add', path: '/costCode', value: newCostCode }] as UpdateBomLineRequest[]
-        subject.updateBomLine(bomLineId, operations).subscribe((result) => results.push(result));
+      const operations = [{op: 'add', path: '/costCode', value: newCostCode }] as UpdateBomLineRequest[]
+      subject.updateBomLine(bomLineId, operations).subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
-        request.flush(true);
+      const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
+      request.flush(true);
 
-        expect(results[0]).toBeTruthy();
-        expect(request.request.method).toEqual('PATCH');
-        expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
     });
   });
 
   describe('addNewBomLines', () => {
     it('should add new bom lines', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
       const bomId = '1';
-      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(BomService);
@@ -352,8 +343,7 @@ describe('BomService', () => {
 
   describe('addNewBom', () => {
     it('should call endpoint to add new bom', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
 
       const bomService = TestBed.inject(BomService);
       const mockedBom: AddNewBomModel = {
@@ -373,9 +363,8 @@ describe('BomService', () => {
 
   describe('deleteBomLine', () => {
     it('should delete bom lines', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
       const bomLineId = 'bom-line-id-1';
-      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(BomService);
@@ -396,9 +385,8 @@ describe('BomService', () => {
 
   describe('deleteBom', () => {
     it('should delete bom', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
       const bomId = 'bom-line-id-1';
-      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(BomService);
