@@ -125,13 +125,23 @@
     </div>
   </div>
   <div style="width: 100%; position: relative">
-    <modus-progress-bar 
-        #myElement 
-        value="{{value}}"
-        max-value="4" 
+    <!-- <modus-progress-bar 
+        #sysqueProgressBar
+        [(value)]="value"
+        max-value="100" 
         min-value="0" 
         size="compact" 
         text-color="#337ab7">
-    </modus-progress-bar>
+    </modus-progress-bar> -->
+
+    <!-- <modus-progress-bar  #sysqueProgressBar value="{{value}}" max-value="100" min-value="0" size="compact"  -->
+    <!-- text-color="#337ab7"></modus-progress-bar> -->
+
+    <dx-progress-bar
+    [min]="0"
+    [max]="99"
+    [value]="value"
+    [statusFormat]="format">
+</dx-progress-bar>
   </div>
 </div>

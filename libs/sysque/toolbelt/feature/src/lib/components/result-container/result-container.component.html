@@ -1,16 +1,20 @@
-  <div style="z-index: 2; position: absolute; margin-top: 280px; margin-left: 36px; width: 300px;">
+  
+  <div  [ngClass]="visibility?'visible':'hide'" style="z-index: 2; position: absolute; margin-top: 280px; margin-left: 36px; width: 300px;">
+
   <sysque-progress-bar 
+    #sysqueProgress
     [actionName]="'Searching'" 
-    [actionText]="'Loading Component'"
-    [value]="resultSize"
+    [actionText]="'Loading Components'"
+    [value]="value"
     ></sysque-progress-bar>
+
   </div>
-<div style="display: flex; flex-direction: column; z-index: 1; position: relative">
+<div   [ngClass]="visibility?'hide':'visible'" style="display: flex; flex-direction: column; z-index: 1; position: relative">
   <div class="result-container">
     <div *ngFor="let item of this.resultInformation">
       <div style="display: flex; flex-direction: column;  align-items: center;">
       <img   id="f_{{ item.FittingId }}" src="{{item.Path}}" style="transform: rotate(-90deg); width: 58px; height: 58px" />
-      <label >{{ item.NameResult.substring(0,5) }}...</label>
+      <label >{{ item.NameResult?.length > 6? item.NameResult?.substring(0,5): item.NameResult }}...</label>
       <dx-context-menu 
         [dataSource]="item.sizes" 
         target="#f_{{ item.FittingId }}"   
