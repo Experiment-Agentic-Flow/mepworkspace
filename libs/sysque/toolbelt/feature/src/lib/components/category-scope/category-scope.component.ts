@@ -50,7 +50,7 @@ export class CategoryScopeComponent {
 
     this.fittingsList.forEach((fitting) => {
       fitting.tooltipVisible = false;
-    });
+     });
   }
 
   onContextMenuShowing(event) {
@@ -63,10 +63,6 @@ export class CategoryScopeComponent {
 
   onCategoryChanged(e: any) {
     this.categoryChanged.emit(e);
-  }
-
-  itemClick(e:any){
-    console.log(e.itemData.text);
   }
 
   tooltipMouseEnter(i: number) {
