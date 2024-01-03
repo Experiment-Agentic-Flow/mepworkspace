@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
@@ -9,6 +7,8 @@ using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -64,33 +64,21 @@ namespace sxui_e2e.Steps
       _waitHelper.PowerNap("large");
       Assert.Equal(_pricingFields.ManualSupplierName, _bOMDetailPage.ReturnSupplierName());
       Assert.Equal(_initalPricingResultsFieldsWithoutAlternates.PricingResultsAcceptedPriceWithoutDollarSign, _bOMDetailPage.ReturnSupplierPrice());
-      _bOMListPage.ClickBreadcrumbBOMElement();
-      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
-      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
+      DeleteBOMDeleteProject();
     }
 
     [Then(@"the Initial Pricing Results With Alternates page is valid")]
     public void ThenTheInitialPricingResultsWithAlternatesPageIsValid()
     {
       _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFieldsWithAlternates);
-      _bOMListPage.ClickBreadcrumbBOMElement();
-      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
-      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
+      DeleteBOMDeleteProject();
     }
 
     [Then(@"the Initial Pricing Results WithOut Alternates page is valid")]
     public void ThenTheInitialPricingResultsWithOutAlternatesPageIsValid()
     {
       _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFieldsWithoutAlternates);
-      _bOMListPage.ClickBreadcrumbBOMElement();
-      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
-      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
+      DeleteBOMDeleteProject();
     }
 
     [Then(@"the Pick Suppliers page loads")]
@@ -99,22 +87,14 @@ namespace sxui_e2e.Steps
       Assert.Equal(_pricingPickSuppliersFields.PickSuppliersHeader, _pickSuppliersPage.ReturnPageHeader());
       Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnName, _pickSuppliersPage.ReturnSupplierNameColumnHeader());
       Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnAddress, _pickSuppliersPage.ReturnSupplierAddressColumnHeader());
-      _bOMListPage.ClickBreadcrumbBOMElement();
-      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
-      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
+      DeleteBOMDeleteProject();
     }
 
     [Then(@"the Pricing Results page is valid")]
     public void ThenThePricingResultsPageIsValid()
     {
       _pricingAssertHelper.AssertPricingResults(_pricingResultsAfterLowestPriceSelectionFields);
-      _bOMListPage.ClickBreadcrumbBOMElement();
-      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
-      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
+      DeleteBOMDeleteProject();
     }
 
     [When(@"Alternates is not selected")]
@@ -149,6 +129,15 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
       _pricingHelper.SelectLowestPrice();
       _pricingHelper.ApplyPriceSelections();
+    }
+
+    private void DeleteBOMDeleteProject()
+    {
+      _bOMListPage.ClickBreadcrumbBOMElement();
+      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _bOMDetailPage.ClickCheckbox();                       // clicks first checkbox:  BOM SelectAll 
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectHelper.DeleteAllProjects();
     }
   }
 }
