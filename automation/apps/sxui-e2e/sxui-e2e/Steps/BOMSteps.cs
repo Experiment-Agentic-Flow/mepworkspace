@@ -1,5 +1,6 @@
-using MEP.automation.core;
-using MEP.automation.core.Helpers;
+using System.Collections.Generic;
+using System.IO;
+using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
@@ -8,8 +9,6 @@ using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using sxui_e2e.TestData.ProjectData;
-using System.Collections.Generic;
-using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -47,13 +46,11 @@ namespace sxui_e2e.Steps
     private ProjectsPage _projectsPage;
     private ProjectDetailsData _projectDetailsData;
     private ScenarioContext _scenarioContext;
-    private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    private Spinners _spinner;
 
     public BOMSteps(BOMHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
       ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
-      WebDriverManager webDriverManager, WaitHelper waitHelper, ProjectsPage projectsPage)
+      ProjectsPage projectsPage, Spinners spinners)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -80,12 +77,11 @@ namespace sxui_e2e.Steps
       _bOMResultsExcelModelTemplate = _bOMResults[4];
       _bOMResultsSysqueFabrication = _bOMResults[4];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      _scenarioContext = scenarioContext;
-      _waitHelper = waitHelper;
-      _webDriverManager = webDriverManager;
+      _scenarioContext = scenarioContext;      
       _projectsPage = projectsPage;
       _projectDetailPage = projectDetailPage;
       _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
+      _spinner = spinners;
     }
 
     [Then(@"the Accubid Anywhere BOM is created")]
@@ -224,10 +220,10 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(bOMCreation);
-      _webDriverManager.WebDriver.Manage().Window.Maximize();
-      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage.ByCheckbox);
+      _bOMDetailPage.WaitUntilCheckBoxClickable();
       _bOMDetailPage.ClickCheckbox();
-      _waitHelper.WaitUntilElementIsClickable(_bOMDetailPage._bOMDeleteItem);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
   }
 }

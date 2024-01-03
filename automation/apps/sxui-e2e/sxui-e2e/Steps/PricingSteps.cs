@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
 using MEP.automation.pricing.Pages;
 using MEP.automation.pricing.TestData;
@@ -24,6 +25,7 @@ namespace sxui_e2e.Steps
     private PricingResultsFields _initalPricingResultsFieldsWithAlternates;
     private PricingResultsFields _initalPricingResultsFieldsWithoutAlternates;
     private PickSuppliersPage _pickSuppliersPage;
+    private PricingResultsPage _pricingResultsPage;
     private PricingAssertHelper _pricingAssertHelper;
     private PricingFields _pricingFields;
     private PricingHelper _pricingHelper;
@@ -34,9 +36,11 @@ namespace sxui_e2e.Steps
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private Spinners _spinner;
 
     public PricingSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage,
-                        PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext, WaitHelper waitHelper, WebDriverManager webDriverManager)
+                        PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext,
+                        WaitHelper waitHelper, WebDriverManager webDriverManager, PricingResultsPage pricingResultsPage, Spinners spinner)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
@@ -54,6 +58,8 @@ namespace sxui_e2e.Steps
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
+      _pricingResultsPage = pricingResultsPage;
+      _spinner = spinner;
     }
 
     [Then(@"the BOM Detail page is valid")]
@@ -127,7 +133,11 @@ namespace sxui_e2e.Steps
       _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.PickSuppliers();
       _pricingHelper.SelectLowestPrice();
-      _pricingHelper.ApplyPriceSelections();
+      _pricingResultsPage.ClickApplySelectionsButton();
+      _bomdetailPage.WaitUntilUpdatingPricingPopupInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
   }
 }
