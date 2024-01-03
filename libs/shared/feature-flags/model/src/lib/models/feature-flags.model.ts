@@ -44,7 +44,6 @@ export interface IFeatureToggle {
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
-  TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
@@ -120,7 +119,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_SearchItemForBoms: boolean;
   SX_MyBomsGrid: boolean;
   LC_TrimbleConnectProjects_OptOut: boolean;
-  TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
@@ -198,7 +196,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_SearchItemForBoms: false,
   SX_MyBomsGrid: false,
   LC_TrimbleConnectProjects_OptOut: false,
-  TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
