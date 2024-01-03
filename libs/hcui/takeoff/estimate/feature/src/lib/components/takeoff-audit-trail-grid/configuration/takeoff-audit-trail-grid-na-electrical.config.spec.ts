@@ -104,7 +104,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       },
       { 
         key: Catalog.Custom, 
-        translation: 'en.source.Custom',
+        translation: 'en.source.EstimateItems',
       },
       {
         key: Catalog.ItemLibrary,

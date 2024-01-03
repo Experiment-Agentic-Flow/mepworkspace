@@ -1,23 +1,68 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Match, MatchExtended, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Match,
+  MatchExtended,
+  MatchSelection,
+  PatternSearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { take } from 'rxjs/operators';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 
 @Component({
   selector: 'mep-autocount-result-matches',
   templateUrl: './autocount-result-matches.component.html',
   styleUrls: ['./autocount-result-matches.component.scss'],
 })
-export class AutocountResultMatchesComponent {
+export class AutocountResultMatchesComponent implements OnChanges {
   @Input() searchId: string;
   @Input() subSearchId?: string;
   @Input() matches: MatchExtended[];
+  @Input() drawingRotation: number;
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
 
   lastState: boolean = false;
   lastClicked: number = 0;
+  imgDataUrls: string[] = [];
 
-  constructor(private autocountFacade: AutocountFacade, private mepDialogService: MepDialogService) {}
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private autocountImageService: AutocountImageService,
+    private mepDialogService: MepDialogService
+  ) {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.matches) {
+      this.imgDataUrls = [];
+      this.addImages(this.matches);
+    }
+  }
+
+  private addImages(matches: MatchExtended[]) {
+    this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
+      if (!selectedSearch) {
+        return;
+      }
+
+      const patternSearchAreas = matches.map((match) => {
+        return {
+          patternHeight: match.height,
+          patternWidth: match.width,
+          patternX: match.centerX,
+          patternY: match.centerY,
+        } as PatternSearchArea;
+      });
+
+      const matchResultPadding = 50;
+
+      this.autocountImageService
+        .getCroppedImageDataURLs(patternSearchAreas, selectedSearch.url, matchResultPadding, this.drawingRotation)
+        .then((item) => {
+          this.imgDataUrls = item;
+        });
+    });
+  }
 
   toggleSelected($event, index) {
     $event.preventDefault();

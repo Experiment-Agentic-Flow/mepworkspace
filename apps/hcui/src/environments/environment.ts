@@ -286,11 +286,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "https://localhost:50291/wbsreferencedata";
   },
-  get contentProcurementManagerURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1';
-    // return 'http://localhost:39417/contentprocurementmanager';
-  },
-
   get mantaEmailServiceURI() {
     //return 'http://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';

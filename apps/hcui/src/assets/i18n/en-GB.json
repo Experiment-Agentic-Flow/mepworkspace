@@ -576,6 +576,9 @@
     },
     "linkAnnotation": {
       "successLink": "Successfully linked item to annotation"
+    },
+    "unlinkAnnotation": {
+      "successUnlink": "Successfully unlinked item from annotation"
     }
   },
   "graphicalTakeoff": {
@@ -617,6 +620,7 @@
     "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
+    "EstimateItems": "Estimate Items",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",

@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
-import { AutocountImageService } from './autocount-image.service';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import { MockService } from 'ng-mocks';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
+import { MockService } from 'ng-mocks';
+import { AutocountImageService } from './autocount-image.service';
 
 describe('AutocountImageService', () => {
   let service: AutocountImageService;
@@ -18,9 +18,9 @@ describe('AutocountImageService', () => {
       width: 10,
       height: 11,
       matches: [
-        { centerX: 1, centerY: 2, confidence: 1 },
-        { centerX: 3, centerY: 4, confidence: 2 },
-        { centerX: 5, centerY: 6, confidence: 1 },
+        { centerX: 1, centerY: 2, confidence: 1, width: 10, height: 20 },
+        { centerX: 3, centerY: 4, confidence: 2, width: 30, height: 40 },
+        { centerX: 5, centerY: 6, confidence: 1, width: 50, height: 60 },
       ],
     } as SearchResult;
 
@@ -67,7 +67,7 @@ describe('AutocountImageService', () => {
       const patternDataURL = await service.generatePatternDataUrl(searchResult);
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
-        [{ width: 10, height: 11, x: 3, y: 4 }],
+        [{ width: 30, height: 40, x: 3, y: 4 }],
         searchResult.url,
         0,
         0
@@ -83,9 +83,9 @@ describe('AutocountImageService', () => {
           width: 20,
           height: 31,
           matches: [
-            { centerX: 1, centerY: 2, confidence: 1 },
-            { centerX: 3, centerY: 4, confidence: 2 },
-            { centerX: 5, centerY: 6, confidence: 1 },
+            { centerX: 1, centerY: 2, confidence: 1, width: 10, height: 20 },
+            { centerX: 3, centerY: 4, confidence: 2, width: 30, height: 40 },
+            { centerX: 5, centerY: 6, confidence: 1, width: 50, height: 60 },
           ],
         },
         {
@@ -94,9 +94,9 @@ describe('AutocountImageService', () => {
           width: 20,
           height: 31,
           matches: [
-            { centerX: 1, centerY: 2, confidence: 1 },
-            { centerX: 3, centerY: 4, confidence: 2 },
-            { centerX: 5, centerY: 6, confidence: 1 },
+            { centerX: 1, centerY: 2, confidence: 1, width: 10, height: 20 },
+            { centerX: 3, centerY: 4, confidence: 2, width: 30, height: 40 },
+            { centerX: 5, centerY: 6, confidence: 1, width: 50, height: 60 },
           ],
         },
       ];
@@ -104,7 +104,7 @@ describe('AutocountImageService', () => {
       const patternDataURL = await service.generatePatternDataUrl(searchResult, 'subSearchId:2');
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
-        [{ width: 20, height: 31, x: 3, y: 4 }],
+        [{ width: 30, height: 40, x: 3, y: 4 }],
         searchResult.subSearches[1].url,
         0,
         0
