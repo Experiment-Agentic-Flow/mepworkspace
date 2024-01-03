@@ -125,7 +125,6 @@ export const environment: IEnvironment = {
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
-  contentProcurementManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
 

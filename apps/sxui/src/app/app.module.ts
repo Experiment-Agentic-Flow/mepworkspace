@@ -4,7 +4,6 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
-  BomConfig,
   DistributorIntegrationConfig,
   JobContentsConfig,
   ProcurementProjectsService,
@@ -91,7 +90,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { bomConfig } from './module-configs/bom.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
@@ -142,10 +140,20 @@ import { discoveryDataAccessConfig } from './module-configs/discovery-data-acces
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { distributorFilesConfig } from './module-configs/distributor-files.config';
 import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access/src/lib/config/distributor-files.config';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
   declarations: [AppComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -189,10 +197,6 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     {
       provide: ManageProjectService,
       useExisting: ManageProcurementProjectService,
-    },
-    {
-      provide: BomConfig,
-      useValue: bomConfig,
     },
     {
       provide: JobContentsConfig,
@@ -245,6 +249,7 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,
@@ -278,7 +283,7 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedPlatformGainsightUtilModule,
     SharedContentDistributorManagementFeatureModule,
-    SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig, jobContentsConfig),
+    SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(
       distributorManagementConfig,
       distributorConfig,

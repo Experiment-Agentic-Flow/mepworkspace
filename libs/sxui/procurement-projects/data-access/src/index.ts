@@ -5,7 +5,6 @@ export * from './lib/+state/projects.effects';
 export * from './lib/+state/projects.reducer';
 export * from './lib/+state/projects.selectors';
 export * from './lib/sxui-procurement-projects-data-access.module';
-export * from './lib/config/bomConfig';
 export * from './lib/services/bom.service';
 export * from './lib/services/procurement-projects.service'
 export * from './lib/services/procurement-projects.service';
