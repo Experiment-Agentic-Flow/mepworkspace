@@ -4,6 +4,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
+import { take } from 'rxjs/operators';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -12,6 +13,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 @Injectable()
 export class TakeoffAuditTrailGridUkConfig {
   options: MEPGridOptions;
+  isEditAssemblyAfterTOEnabled = false;
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
@@ -24,6 +26,10 @@ export class TakeoffAuditTrailGridUkConfig {
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
+
+    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.isEditAssemblyAfterTOEnabled = enabled;
+    });        
   }
 
   private getGridColumns() {
@@ -51,9 +57,11 @@ export class TakeoffAuditTrailGridUkConfig {
 
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
-      {
-        key: Catalog.Custom,
-        translation: this.translocoService.translate(`source.${Catalog.Custom}`),
+      { 
+        key: Catalog.Custom, 
+        translation: !this.isEditAssemblyAfterTOEnabled 
+          ? this.translocoService.translate(`source.${Catalog.Custom}`) 
+          : this.translocoService.translate(`source.EstimateItems`),          
       },
       {
         key: Catalog.ItemLibrary,
@@ -71,6 +79,12 @@ export class TakeoffAuditTrailGridUkConfig {
         key: Catalog.EstimateAssembly,
         translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
+      {
+        key: Catalog.CustomAssembly,
+        translation: !this.isEditAssemblyAfterTOEnabled 
+          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`) 
+          : this.translocoService.translate(`source.EstimateAssemblies`),       
+      },          
     ];
 
     return sourceFilterValues;
