@@ -73,6 +73,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       };
       const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({linkItem});
       actions$ = hot('-a', { a: action });

@@ -1994,6 +1994,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
+        sourceName: 'recepticle'
       };
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
 
@@ -2054,6 +2055,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
+        sourceName: 'recepticle'
       };
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2072,6 +2074,7 @@ describe('GraphicalTakeoffComponent', () => {
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       });
     });
   });
