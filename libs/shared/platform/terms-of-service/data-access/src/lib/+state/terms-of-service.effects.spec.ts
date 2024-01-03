@@ -25,7 +25,6 @@ describe('TermsOfServiceEffects', () => {
     const termsService: TermsService = <any>{
       getTermsOfService() {},
       acceptTermsOfService() {},
-      initializeCustomerId() {},
       getAcceptanceTermsStatus() {},
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
@@ -116,7 +115,6 @@ describe('TermsOfServiceEffects', () => {
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'acceptTermsOfService').and.returnValue(of(true));
-      spyOn(termsService, 'initializeCustomerId').and.returnValue(of(true));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -128,7 +126,6 @@ describe('TermsOfServiceEffects', () => {
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'acceptTermsOfService').and.returnValue(cold('#', {}, 'error!'));
-      spyOn(termsService, 'initializeCustomerId').and.returnValue(of(true));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
