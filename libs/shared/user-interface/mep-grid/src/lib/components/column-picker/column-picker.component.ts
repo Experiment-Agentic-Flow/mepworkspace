@@ -22,41 +22,45 @@ export class MEPColumnPickerComponent implements OnInit {
   private changeItemSelection(item: ColumnPickerItem, e: any) {
     item.isSelected = !item.isSelected;
 
-    if (item.isSelected === false) {
-      const countOfParentsUnselected = this.items.filter(x=>x.isSelected === false).length;
-      if(countOfParentsUnselected === this.items.length) {
-        e.target.checked = item.isSelected = true;
-        return;
-      } else {
+    const parent = this.items.find((it) => it.key === item.parentKey);
+    const countOfParentsUnselected = this.items.filter(x => !x.isSelected).length;
+    const allChildrenUnselected = parent?.children.filter(x => x.isSelected).length;
+
+    switch (true) {
+      case item.isSelected:
         if (item.children) {
           item.children.forEach((currentItem) => {
-            currentItem.isSelected = false;
+            currentItem.isSelected = true;
             this.selectionChanged.emit({ selection: [currentItem] });
           });
         } else {
-          const parent = this.items.find((it) => it.key === item.parentKey);
-          const allChildrenUnselected = parent.children.filter(x => x.isSelected === true).length;
-
-          if(allChildrenUnselected === 0) {
-            parent.isSelected = false;
-
-            this.selectionChanged.emit({ selection: [parent] });
-          }
-
-          item.isSelected = false;
+          parent.isSelected = true;
+          this.selectionChanged.emit({ selection: [item, parent] });
         }
-      }
-    }
+        break;
 
-    if (item.isSelected === true) {
-      if (item.children) {
-        item.children.forEach((currentItem) => {
-          currentItem.isSelected = true;
-          this.selectionChanged.emit({ selection: [currentItem] });
-        });
-      } else {
-        item.isSelected = true;
-      }
+      case !item.isSelected:
+        if (countOfParentsUnselected === this.items.length) {
+          e.target.checked = item.isSelected = true;
+        } else {
+          if (item.children) {
+            item.children.forEach((currentItem) => {
+              currentItem.isSelected = false;
+              this.selectionChanged.emit({ selection: [currentItem] });
+            });
+          } else {
+            switch (true) {
+              case allChildrenUnselected === 0 && countOfParentsUnselected === this.items.length - 1:
+                e.target.checked = item.isSelected = true;
+                break;
+              case allChildrenUnselected === 0:
+                parent.isSelected = false;
+                this.selectionChanged.emit({ selection: [parent] });
+                break;
+            }
+          }
+        }
+        break;
     }
 
     this.selectionChanged.emit({ selection: [item] });
