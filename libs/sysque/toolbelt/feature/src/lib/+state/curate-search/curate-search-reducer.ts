@@ -10,7 +10,6 @@ export interface CurateSearchState {
   curateSearchLastIndex?: number,
   showAddFittingResultPanel?: boolean,
   curateSearchOptions?: any,
-  curateSearchResultLength: string;
 }
 
 export const initialCurateSearchState: CurateSearchState = {
@@ -23,7 +22,6 @@ export const initialCurateSearchState: CurateSearchState = {
     productTypes: [],
     subProductTypes: [],
   },
-  curateSearchResultLength: '0',
 }
    
 
@@ -38,9 +36,7 @@ on(showAddFittingResultPanelAction, (state, action) => ({
 on(searchForCurateSearchActionSuccess, (state, action) => ({
   ...state,
   curateSearchResult: addCurateSearchResult(state, action.response, action.resetIndex),
-  curateSearchResultLength: action.response.length.toString(),
   lastCurateSearchQuery: action.lastCurateSearchQuery,
-  //curateSearchLastIndex: action.resetIndex && state.curateSearchLastIndex ? 100 : state.curateSearchLastIndex + 100,
 
 })),
 

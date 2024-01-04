@@ -58,7 +58,7 @@ describe('addCurateSearchResult', () => {
         const state: CurateSearchState = {
           curateSearchResult: [oldItem],
           lastCurateSearchQuery: oldQuery,
-          curateSearchLastIndex: 0
+          curateSearchLastIndex: 0,
         };
         const action = searchForCurateSearchActionSuccess({
           response: [newItem],

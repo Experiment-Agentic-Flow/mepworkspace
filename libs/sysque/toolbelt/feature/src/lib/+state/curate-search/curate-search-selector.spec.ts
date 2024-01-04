@@ -7,7 +7,6 @@ describe('CurateSearch Selectors', () => {
     curateSearchResult: [],
     showAddFittingResultPanel: false,
     lastCurateSearchQuery: 'test',
-    curateSearchResultLength: '0',
   };
 
   it('should select the curateSearchOptions', () => {
