@@ -40,7 +40,6 @@ export const environment: IEnvironment = {
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: '',
-  region: 'EU',
   type: 'prod',
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',
