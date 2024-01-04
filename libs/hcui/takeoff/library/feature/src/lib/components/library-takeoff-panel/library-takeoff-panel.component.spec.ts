@@ -8,7 +8,7 @@ import {
   MEPFormTemplateDirective,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -25,16 +25,7 @@ describe('LibraryTakeoffPanelComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        }),
-        StoreModule.forRoot({})
-      ],
+      imports: [TranslocoTestingModule, StoreModule.forRoot({})],
       declarations: [
         LibraryTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),

@@ -12,6 +12,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { AnnotationsBroadcastEffects } from './annotations-broadcast.effects';
 import * as AnnotationActions from './annotations.actions';
 import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AnnotationsBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -121,8 +122,6 @@ describe('AnnotationsBroadcastEffects', () => {
       actions$ = hot('a', {
         a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       });
-            
-  
       effects.linkAnnotationSuccess$.subscribe();
       getTestScheduler().flush();
 
@@ -167,6 +166,27 @@ describe('AnnotationsBroadcastEffects', () => {
       });
 
       effects.broadcastedLinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('broadcastedUnlinkAnnotationSuccess$', () => {
+    it('should show unlink annotation success toast message on AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess action', () => {
+      const successMessage = 'unlink annotation success message';
+      const args = 'sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
+        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
+      ];
+      actions$ = hot('a', {
+        a: AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds),
+      });
+
+      effects.broadcastedUnlinkAnnotationSuccess$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);

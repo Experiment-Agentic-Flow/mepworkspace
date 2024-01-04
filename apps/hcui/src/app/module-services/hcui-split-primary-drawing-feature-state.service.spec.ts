@@ -5,10 +5,14 @@ import { EMPTY, of } from 'rxjs';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './hcui-split-primary-drawing-feature-state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
   let annotationFacade: AnnotationsFacade;
+  let estimateFacade: EstimatesFacade;
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
   beforeEach(() => {
     licenseFacade = MockService(LicenseFacade, {
@@ -19,10 +23,21 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
       selectedAnnotationGroups$: of([]),
     });
 
+    estimateFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: EMPTY,
+    });
+
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
+      isDeleteTakeoffSuccessfully$: EMPTY,
+      deleteErrorInformation$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: AnnotationsFacade, useValue: annotationFacade },
+        { provide: EstimatesFacade, useValue: estimateFacade },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
       ],
     });
   });

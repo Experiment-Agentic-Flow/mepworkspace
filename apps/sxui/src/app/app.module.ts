@@ -4,7 +4,6 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
-  BomConfig,
   DistributorIntegrationConfig,
   JobContentsConfig,
   ProcurementProjectsService,
@@ -92,7 +91,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { bomConfig } from './module-configs/bom.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
@@ -107,7 +105,6 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { profilesConfig } from './module-configs/profiles.config';
-import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
@@ -142,10 +139,25 @@ import { discoveryDataAccessConfig } from './module-configs/discovery-data-acces
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { distributorFilesConfig } from './module-configs/distributor-files.config';
 import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access/src/lib/config/distributor-files.config';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [AppComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    {
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -194,10 +206,6 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     {
       provide: ManageProjectService,
       useExisting: ManageProcurementProjectService,
-    },
-    {
-      provide: BomConfig,
-      useValue: bomConfig,
     },
     {
       provide: JobContentsConfig,
@@ -250,6 +258,7 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,
@@ -271,7 +280,7 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
@@ -282,7 +291,7 @@ import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedPlatformGainsightUtilModule,
     SharedContentDistributorManagementFeatureModule,
-    SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig, jobContentsConfig),
+    SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(
       distributorManagementConfig,
       distributorConfig,

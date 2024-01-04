@@ -14,7 +14,7 @@ describe('AssignProjectPopupComponent', () => {
   let fixture: ComponentFixture<AssignProjectPopupComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
-  const mockProject = { id: 'projectId-1', name: 'test' };
+  const mockProject = { id: 'projectId-1', name: 'test', rootId: 'rootId' };
 
   const facadeStub = {
 
@@ -71,7 +71,6 @@ describe('AssignProjectPopupComponent', () => {
       component.ngOnInit();
       facadeStub.allUserProjects$.pipe(take(1)).subscribe(() => {
         expect(component.projectList).toEqual([mockProject]);
-        expect(component.projectDisplayList).toEqual([mockProject.name]);
         done();
       });
     });
@@ -102,23 +101,16 @@ describe('AssignProjectPopupComponent', () => {
   describe('assignedProject', () => {
     beforeEach(() => {
       component.projectList = [
-        { id: 'projectId-1', name: 'Project 1' },
-        { id: 'projectId-2', name: 'Project 2' },
+        { id: 'projectId-1', name: 'Project 1', rootId: 'rootId' },
+        { id: 'projectId-2', name: 'Project 2', rootId: 'rootId' },
       ];
     });
 
     it('assignedProjectId should return the correct project ID', () => {
-      component.assignToProjectControl?.setValue('Project 2');
+      component.assignToProjectControl?.setValue('projectId-2');
 
       const projectId = component.assignedProjectId;
       expect(projectId).toEqual('projectId-2');
-    });
-
-    it('assignedProjectId should return undefined for non-existent project', () => {
-      component.assignToProjectControl?.setValue('Non-existent Project');
-
-      const projectId = component.assignedProjectId;
-      expect(projectId).toBeUndefined();
     });
   });
 
@@ -140,10 +132,10 @@ describe('AssignProjectPopupComponent', () => {
       spyOn(projectFacade, 'assignProject');
 
       component.projectList = [
-        { id: 'projectId-1', name: 'Project 1' },
-        { id: 'projectId-2', name: 'Project 2' },
+        { id: 'projectId-1', name: 'Project 1', rootId: 'rootId' },
+        { id: 'projectId-2', name: 'Project 2', rootId: 'rootId' },
       ];
-      component.assignToProjectControl?.setValue('Project 1');
+      component.assignToProjectControl?.setValue('projectId-1');
 
       const projectId = component.assignedProjectId;
       component.bomId = 'bomId';

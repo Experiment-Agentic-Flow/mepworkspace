@@ -36,11 +36,11 @@ describe('ResultFilterFactory', () => {
     },
     {
       provider: TopazComponentProvider.ElectricalUK,
-      expectedFilterProperties: ['manufacturerName', 'productType'],
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
     },
     {
       provider: TopazComponentProvider.MechanicalUK,
-      expectedFilterProperties: ['manufacturerName', 'productType'],
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
     },
   ].forEach((testCase) => {
     it(`should return the filter properties for provider: ${testCase.provider} `, () => {

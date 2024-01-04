@@ -23,11 +23,11 @@ export interface IEnvironment {
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
+  readonly region: string;
   readonly regionLocales: LocalesRecord;
   readonly regionsIndustries: RegionIndustries[];
   readonly showToasts: boolean;
   readonly termsCommonTag: string;
-  readonly termsURI: string;
   readonly tpassUrl: string;
   readonly type: string;
   readonly topazURI: string;
@@ -57,11 +57,11 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   production = null;
   redirectUrl = null;
+  region = null;
   regionLocales = null;
   regionsIndustries = null;
   showToasts = null;
   termsCommonTag = null;
-  termsURI = null;
   tpassUrl = null;
   type = null;
   topazURI = null;

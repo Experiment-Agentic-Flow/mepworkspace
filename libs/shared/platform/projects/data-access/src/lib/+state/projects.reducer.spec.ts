@@ -242,6 +242,19 @@ describe('Projects Reducer', () => {
       expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: '123456' });
     });
 
+    it('should reset selected project', () => {
+      initialState.selectedProjectId = '123456';
+      initialState.selectedProject = <any>{ name: 'test', id: '123456' };
+
+      // Act
+      const action = ProjectsActions.resetSelectedProject();
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual(undefined);
+      expect(newState.selectedProject).toEqual(undefined);
+    });
+
     it('should reset the files and folders', () => {
       // Act
       const action = ProjectsActions.selectProject('123456');

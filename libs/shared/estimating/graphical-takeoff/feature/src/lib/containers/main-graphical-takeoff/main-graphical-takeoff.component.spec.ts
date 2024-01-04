@@ -1136,6 +1136,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             styleId: '_styleId_',
             subSearches: [],
             totalCounted: 0,
+            isAutomated: false,
           };
 
           it('should open search result dialog', (done) => {
@@ -1295,6 +1296,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           styleId: '_styleId_',
           subSearches: [],
           totalCounted: 0,
+          isAutomated: false,
         };
 
         const groups = [

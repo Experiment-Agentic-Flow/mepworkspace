@@ -2,12 +2,13 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxAccordionTestDoubleComponent,
+  DxPopoverTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -15,7 +16,7 @@ import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
-import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autocount-side-panel.component';
+import { AUTOCOUNT_POLL_INTERVAL_MS, AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -129,6 +130,7 @@ describe('AutocountSidePanelComponent', () => {
       styleId: '_styleId_',
       subSearches: [],
       totalCounted: 0,
+      isAutomated: false,
     };
 
     autocountFacade = MockService(AutocountFacade);
@@ -161,6 +163,7 @@ describe('AutocountSidePanelComponent', () => {
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
+        DxPopoverTestDoubleComponent,
         MockDirective(SpinnerDirective),
       ],
       providers: [

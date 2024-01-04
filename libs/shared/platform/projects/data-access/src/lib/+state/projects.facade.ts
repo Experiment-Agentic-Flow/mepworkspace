@@ -61,6 +61,10 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
   }
 
+  resetSelectedProject() {
+    this.store.dispatch(ProjectsActions.resetSelectedProject());
+  }
+
   getFilesAndFolders() {
     this.store.dispatch(ProjectsActions.getFilesAndFolders());
   }

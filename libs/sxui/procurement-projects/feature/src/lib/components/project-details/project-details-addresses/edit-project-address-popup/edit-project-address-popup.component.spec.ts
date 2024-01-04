@@ -42,15 +42,7 @@ describe('EditProjectAddressPopupComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          }
-        })
-      ],
+      imports: [TranslocoTestingModule],
       declarations: [EditProjectAddressPopupComponent],
       providers: [
         { provide: ProjectsFacade, useValue: projectsFacade },

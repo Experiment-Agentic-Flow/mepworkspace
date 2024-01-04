@@ -38,7 +38,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       featureDevTopazDiscoveryNAMech$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
-      featureDevUkAssemblies$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -227,12 +226,10 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
           .and.returnValue(of(workbenchAssembliesSearchConfig));
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-        const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-        licenseFacade.featureDevUkAssemblies$ = of(true);
         assembliesFacade.isRootFoldersLoaded$ = of(true);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
@@ -263,12 +260,10 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-      licenseFacade.featureDevUkAssemblies$ = of(true);
       assembliesFacade.isRootFoldersLoaded$ = of(false);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);

@@ -5,7 +5,6 @@ import {
   StateService,
   SummaryFacade,
   ProcurementService,
-  SummaryDataAccessConfig,
 } from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -55,8 +54,8 @@ describe('SummaryComponent', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
       imports: [RouterTestingModule, 

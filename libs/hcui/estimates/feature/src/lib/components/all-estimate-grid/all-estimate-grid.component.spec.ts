@@ -2,13 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { of } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('HcuiAllEstimateGridComponent', () => {

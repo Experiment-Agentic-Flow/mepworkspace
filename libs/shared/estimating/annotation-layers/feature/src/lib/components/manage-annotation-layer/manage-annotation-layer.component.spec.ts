@@ -73,7 +73,6 @@ describe('ManageAnnotationLayerComponent', () => {
 
     stateService = MockService(StateService, {
       jobStyles$: of([]),
-      enableLayerTemplatesFeature$: of(false),
     });
 
     await TestBed.configureTestingModule({
@@ -343,24 +342,11 @@ describe('ManageAnnotationLayerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should add import layer template toolbar item when layer templates feature is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.enableLayerTemplatesFeature$ = of(true);
-
+    it('should add import layer template toolbar item', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(component.toolbarItems.map((item) => item.template)).toContain('customAction');
-    });
-
-    it('should not add import layer template toolbar item when layer templates feature is not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.enableLayerTemplatesFeature$ = of(false);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.toolbarItems.map((item) => item.template)).not.toContain('customAction');
     });
   });
 });

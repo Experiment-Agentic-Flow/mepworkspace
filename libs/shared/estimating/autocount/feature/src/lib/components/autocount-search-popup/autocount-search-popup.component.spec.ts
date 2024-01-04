@@ -19,7 +19,6 @@ import {
   TranslocoConfig,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -237,6 +236,7 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
 
       beforeEach(() => {
@@ -497,6 +497,7 @@ describe('AutocountSearchPopupComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
 
       component.init(

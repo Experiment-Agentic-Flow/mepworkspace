@@ -1,3 +1,4 @@
+import { AppEndpointModule } from './app/app-endpoint.module';
 import { enableProdMode, importProvidersFrom } from '@angular/core';
 
 import { environment } from './environments/environment';
@@ -16,7 +17,6 @@ import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { userSettingsConfig } from './app/module-configs/user-settings.config';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { termsConfig } from './app/module-configs/terms.config';
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { applicationSettingsConfig } from './app/module-configs/application-settings.config';
 import { mepLicenseConfig } from './app/module-configs/mep-license.config';
@@ -105,6 +105,8 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 if (environment.production) {
   enableProdMode();
@@ -115,6 +117,7 @@ bootstrapApplication(AppComponent, {
     RedirectGuard,
     DatePipe,
     importProvidersFrom(
+      AppEndpointModule,
       BrowserModule,
       BrowserAnimationsModule,
       CommonModule,
@@ -144,11 +147,12 @@ bootstrapApplication(AppComponent, {
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
       SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-      SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+      SharedTermsOfServiceDataAccessModule,
       SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
       TranslocoModule,
-      TranslocoLocaleModule,
+      TranslocoLocaleModule.forRoot(),
       SharedLegacyLoggerModule.forRoot(loggerConfig),
+      TranslocoRootModule,
       SharedApplicationLoginOrchestrationDataAccessModule,
       SharedLegacyUiModule,
       SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -160,6 +164,18 @@ bootstrapApplication(AppComponent, {
       SharedPlatformProjectsModelModule,
       SharedPlatformProjectsFeatureModule
     ),
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => environment.region,
+    },
+    {
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => environment.termsCommonTag,
+    },
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader

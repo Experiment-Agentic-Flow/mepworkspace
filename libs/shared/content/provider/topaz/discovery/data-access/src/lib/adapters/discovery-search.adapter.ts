@@ -47,6 +47,10 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     return this.discoverySearchService
       .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, searchOptions)
       .pipe(
+        /* While applying result filters sending No Content Status Code
+        instead of sending empty results for no results found from discovery API 
+        Because of that grid showing previous results to avoid that added below map line*/
+        map((response) => response ?? { totalItems: 0, items: [] }),
         map((response) => {
           const discoverySearchResults: PagedSearchResults = {
             totalCount: response.totalItems,
