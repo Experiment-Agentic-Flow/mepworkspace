@@ -10,6 +10,7 @@ import { Store } from '@ngrx/store';
 import { BehaviorSubject, of } from 'rxjs';
 import { ResultContainerFacade } from '../../+state/result-container/result-container-facade';
 import { RESULT_CONTAINER_FACADE_TOKEN } from '../../../../../../../../libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/result-container-facade-interface';
+import { ResultInformation } from '../../models/result-information';
 const initialState = {
   curateSearchResult:[],
   lastCurateSearchResult:{},
@@ -36,6 +37,8 @@ describe('ResultContainerComponent', () => {
   facade.selectTreeVewResult = jest.fn().mockReturnValue(of([]));
   facade.notifySelectorChange$ = new BehaviorSubject("");
   facade.result$ = of([]);
+  facade.getLocalStorageUpdate = jest.fn().mockReturnValue(of(''));
+  facade.getLocalStorageItem = jest.fn().mockReturnValue('');
 
 
   beforeEach( () => {
@@ -64,20 +67,6 @@ describe('ResultContainerComponent', () => {
   });
 
 
-    it('should dispatch searchForCurateSearchAction with the last query and resetIndex as false', () => {
-    const spy = jest.spyOn(component.resultContainerFacade, 'getNext');
-    component.getNext();
-    expect(spy).toBeCalled();
-  });
-
-
-  it('should hide MoreCurateSearchResult', () => {
-    const spy = jest.spyOn(component.resultContainerFacade, 'selectLastCurateSearchQuery');
-    component.ngOnInit();
-    expect(spy).toBeCalled();
-  });
-
-
   it('should log the text of itemData when itemClick is called', () => {
     const consoleSpy = jest.spyOn(console, 'log');
     const mockEvent = {
@@ -91,6 +80,58 @@ describe('ResultContainerComponent', () => {
     expect(consoleSpy).toHaveBeenCalledWith('test');
   });
 
+
+  it('should subscribe to localStorage updates on init', () => {
+    const spy = jest.spyOn(component, 'subscribeToLocalStorageUpdates');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should subscribe to lastCurateSearchQuery on init', () => {
+    const spy = jest.spyOn(component, 'subscribeToLastCurateSearchQuery');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should subscribe to selector changes on init', () => {
+    const spy = jest.spyOn(component, 'subscribeToSelectorChanges');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should handle resultLength update when subscribeToLocalStorageUpdates is called', () => {
+    const handleResultLengthUpdateSpy = jest.spyOn(component, 'handleResultLengthUpdate');
+    facade.getLocalStorageUpdate = jest.fn().mockReturnValue(of('resultLength'));
+    component.subscribeToLocalStorageUpdates();
+    expect(handleResultLengthUpdateSpy).toHaveBeenCalled();
+  });
+  
+  it('should handle resultState update when subscribeToLocalStorageUpdates is called', () => {
+    const handleResultStateUpdateSpy = jest.spyOn(component, 'handleResultStateUpdate');
+    facade.getLocalStorageUpdate = jest.fn().mockReturnValue(of('resultState'));
+    component.subscribeToLocalStorageUpdates();
+    expect(handleResultStateUpdateSpy).toHaveBeenCalled();
+  });
+  
+  it('should update lastCurateSearchQuery when subscribeToLastCurateSearchQuery is called', () => {
+    const lastCurateSearchQuery = new CurateSearchVm();
+    facade.selectLastCurateSearchQuery = jest.fn().mockReturnValue(of(lastCurateSearchQuery));
+    component.subscribeToLastCurateSearchQuery();
+    expect(component.lastCurateSearchQuery).toEqual(lastCurateSearchQuery);
+  });
+  
+  it('should update resultInformation when subscribeToSelectorChanges is called', () => {
+    const resultInformation = [new ResultInformation()];
+    facade.result$ = of(resultInformation);
+    component.subscribeToSelectorChanges();
+    expect(component.resultInformation).toEqual(resultInformation);
+  });
+
+  it('should dispatch searchForCurateSearchAction with the last query and resetIndex as false', () => {
+    const spy = jest.spyOn(component.resultContainerFacade, 'getNext');
+    component.getNext();
+    expect(spy).toBeCalled();
+  });
 
 });
 

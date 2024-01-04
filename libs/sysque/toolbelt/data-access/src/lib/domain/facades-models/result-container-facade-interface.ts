@@ -10,6 +10,8 @@ export interface IResultContainerFacade{
   getNext(lastCurateSearchVm: CurateSearchVm, count:number): any;
   selectLastCurateSearchQuery(): Observable<CurateSearchVm>;
   selectCurateSearchResult(): Observable<ResultInformation[]>;
+  getLocalStorageUpdate(): Observable<string>;
+  getLocalStorageItem(key:string):string;
 
 }
 
