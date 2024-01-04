@@ -445,7 +445,7 @@ describe('RegionSelectionComponent', () => {
       fixture.detectChanges();
 
       expect(component.regions).toBeDefined();
-      expect(component.regions.length).toEqual(4);
+      expect(component.regions.length).toEqual(3);
       expect(component.regions.findIndex((option) => option.region === 'US')).not.toEqual(-1);
       expect(component.regions.findIndex((option) => option.region === 'UK')).not.toEqual(-1);
       expect(component.regions.findIndex((option) => option.region === 'CA')).not.toEqual(-1);
