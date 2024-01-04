@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import { ConnectLicense, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse, ConnectLicense } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({
   providedIn: 'root',

@@ -24,7 +24,7 @@ export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerC
   customEditCellTemplate?: { templateName: string; component: Type<any> };
   customHeaderCellTemplate?: { templateName: string; component: Type<any> };
   id?: string;
-  columnHeaderTooltip?: string;
+  columnHeaderTooltip?: string;  
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {
@@ -34,7 +34,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   columns: undefined,
   dataField: undefined,
   name: undefined,
-  columnHeaderTooltip: undefined,
+  columnHeaderTooltip: undefined,  
   groupCellTemplate: 'groupedHeaderCell',
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,

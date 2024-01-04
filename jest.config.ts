@@ -6,7 +6,7 @@ import { getJestProjects } from '@nx/jest';
 
 export default {
 
-  //TO DO: uncomment this line for debug mode 
+  //uncomment this line for debug mode 
   //projects: getJestProjects(),
 
   preset: 'jest-preset-angular',

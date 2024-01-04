@@ -1,20 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   CreateShopResponse, Gauge, PressureClass, ProjectStandardResponse, ReplaceStandardResponse, Shop,
   ShopStandard, UiStandard
-} from  '@hcworkspace/shared/hvac/standards/model';
+} from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
 
 @Injectable()
 export class HvacStandardsEffects {
