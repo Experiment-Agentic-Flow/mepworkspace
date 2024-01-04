@@ -50,5 +50,3 @@ export const checkFlagAvailabilitySuccess = createAction(
   '[License] Check Flag Availability Success',
   props<{ isAvailable: boolean }>()
 );
-export const initializeCustomerIdSuccess = createAction('[License] Initialize Customer Id Success');
-export const initializeCustomerIdFailure = createAction('[License] Initialize Customer Id Failure', props<{ error: any }>());
