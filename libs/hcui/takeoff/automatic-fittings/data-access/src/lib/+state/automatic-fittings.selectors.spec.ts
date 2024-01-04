@@ -5,7 +5,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 describe('AutomaticFittings Selectors', () => {
   let storeState;
   beforeEach(() => {
-    storeState = { automaticFittings: { nodeSolverResults: [], isFittingGenerationEnabled: undefined } };
+    storeState = { automaticFittings: { isFittingGenerationEnabled: undefined } };
   });
 
   it("getLineSegments() should return the value of 'lineSegments'", () => {
@@ -15,6 +15,14 @@ describe('AutomaticFittings Selectors', () => {
     const result = automaticFittingsQuery.getLineSegments(storeState);
 
     expect(result).toEqual(lineSegments);
+  });
+
+  it("getConnectorToSolve() should return the value of 'connectorToSolve'", () => {
+    const connectorToSolve = <LengthTakeoffCircleAnnotation>{ id: '123' };
+    const storeState = { automaticFittings: { connectorToSolve: connectorToSolve } };
+    const result = automaticFittingsQuery.getConnectorToSolve(storeState);
+
+    expect(result).toEqual(connectorToSolve);
   });
 
   it("getFittingsSolutions() should return the value of 'fittings solutions'", () => {
