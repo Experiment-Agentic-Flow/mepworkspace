@@ -20,7 +20,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';

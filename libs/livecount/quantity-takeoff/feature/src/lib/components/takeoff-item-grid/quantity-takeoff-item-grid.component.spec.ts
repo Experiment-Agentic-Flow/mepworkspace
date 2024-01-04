@@ -101,7 +101,18 @@ describe('TakeoffItemGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [
+        NgSelectModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        TranslocoLocaleModule,
+        RouterTestingModule
+      ],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },

@@ -17,8 +17,15 @@ describe('ColumnOptionsContainerComponent', () => {
         MockDirective(SplitAreaDirective),
         MockModule(DxScrollViewModule),
       ],
-      imports: [TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ColumnOptionsContainerComponent);

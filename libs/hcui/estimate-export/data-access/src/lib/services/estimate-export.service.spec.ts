@@ -35,7 +35,8 @@ describe('EstimateExportService', () => {
 
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -48,7 +49,6 @@ describe('EstimateExportService', () => {
       providers: [
         EstimateExportService,
         { provide: StateService, useFactory: () => estimateExportStateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FinalPricingWorksheet, useFactory: () => finalPricingWorksheet },
         { provide: DrawingsWorksheet, useFactory: () => drawingsWorksheet },
         { provide: BomWorksheet, useFactory: () => bomWorksheet },

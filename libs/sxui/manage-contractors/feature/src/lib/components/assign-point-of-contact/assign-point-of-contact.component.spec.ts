@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssignPointOfContactComponent } from './assign-point-of-contact.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
@@ -171,7 +171,7 @@ describe('AssignPointOfContactComponent', () => {
       providers: [{
         provide: ManageContractorsFacade,
         useFactory: () => manageContractorsFacadeStub
-      }, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      }, 
         { provide: MepToastService, useFactory: () => toastServiceStub }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -348,7 +348,7 @@ describe('AssignPointOfContactComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.success).toHaveBeenCalledWith('en.manageContractors.assignPointOfContactsDialog.assignPointOfContactsSuccess', null, 1200);
+      expect(toastService.success).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.assignPointOfContactsSuccess', null, 1200);
     }));
   });
 
@@ -366,7 +366,7 @@ describe('AssignPointOfContactComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.error).toHaveBeenCalledWith('en.manageContractors.assignPointOfContactsDialog.assignPointOfContactsFailure', null, 1200);
+      expect(toastService.error).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.assignPointOfContactsFailure', null, 1200);
     }));
   });
 

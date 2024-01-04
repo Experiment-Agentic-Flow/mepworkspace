@@ -197,8 +197,17 @@ describe('BomGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxTooltipModule],
-
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        TranslocoLocaleModule,
+        DxTooltipModule
+      ],
       declarations: [
         BomItemGridComponent,
         MockComponent(MEPGridComponent),

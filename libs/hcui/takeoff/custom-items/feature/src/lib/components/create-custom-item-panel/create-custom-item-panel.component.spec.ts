@@ -50,7 +50,6 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(TakeoffPricingAndLaborComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -81,7 +80,7 @@ describe('CreateCustomItemPanelComponent', () => {
     initComponent();
 
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
+    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
   });
 
   it('should return set the translated panel title with featureDevEditAssemblyAfterTO true', () => {
@@ -90,7 +89,7 @@ describe('CreateCustomItemPanelComponent', () => {
     initComponent();
 
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
+    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
   });
 
   it('should set currency value from stateService', (done) => {
