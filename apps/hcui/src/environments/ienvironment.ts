@@ -83,7 +83,6 @@ export interface IEnvironment {
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly termsCommonTag: string;
-  readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssembliesURI: string;
   readonly topazDiscoveryURI: string;
@@ -197,7 +196,6 @@ export class IEnvironmentTest implements IEnvironment {
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;
   termsCommonTag = null;
-  termsURI = null;
   toolsURI = null;
   topazAssembliesURI = null;
   topazDiscoveryURI = null;
