@@ -91,6 +91,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureSaveEditedAssembly$: Observable<boolean>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
   updateScaleSuccess$: Observable<boolean>;
+  featureAutomaticFittings$: Observable<boolean>;
+  isAnnotationGroupUpdated$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -231,7 +233,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
-
+    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
+    this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

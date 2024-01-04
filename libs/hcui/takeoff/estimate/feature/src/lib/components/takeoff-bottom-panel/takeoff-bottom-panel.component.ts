@@ -3,9 +3,10 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 import { combineLatest, Observable } from 'rxjs';
-import { map, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-takeoff-bottom-panel',
@@ -18,8 +19,7 @@ export class TakeoffBottomPanelComponent {
   @Input() activePanel: TakeoffBottomPanelType;
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
-
-  @Output() close = new EventEmitter<boolean>();
+  
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
@@ -38,8 +38,8 @@ export class TakeoffBottomPanelComponent {
   constructor(stateService: StateService, coreTakeoffFacade: CoreTakeoffFacade) {
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
-      map(([drawingId, estimateId]) => {
-        return drawingId !== estimateId;
+      map(([drawing, estimateId]) => {
+        return drawing.id !== estimateId;
       })
     );
 
@@ -52,11 +52,22 @@ export class TakeoffBottomPanelComponent {
         return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
       })
     );
-  }
 
-  closePanel() {
-    this.isPanelOpen = false;
-    this.close.emit(true);
+    //refresh audit trail when scale is updated or annotation group is updated and audit trail is active. 
+    //It used here because this component is used in both graphical and split-takeoff while takeoff-audit-trail is used also in full takeoff.
+    combineLatest([stateService.updateScaleSuccess$, stateService.isAnnotationGroupUpdated$])
+    .pipe(
+      filter(
+        ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
+          (updateScaleSuccess || isAnnotationGroupUpdated) &&
+          this.activePanel === TakeoffBottomPanelType.AuditTrail
+      ),
+      takeUntilDestroyed()
+    )
+    .subscribe(() => {
+      this.auditTrail.refreshAuditTrail();
+    });
+
   }
 
   onRemoveRow(estimateLineItem) {

@@ -1,5 +1,6 @@
 import { AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
@@ -9,7 +10,7 @@ export abstract class StateService {
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
-  abstract selectedDrawing$: any;
+  abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;

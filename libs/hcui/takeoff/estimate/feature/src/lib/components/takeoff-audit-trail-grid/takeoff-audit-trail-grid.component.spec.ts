@@ -25,7 +25,6 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffAuditTrailGridComponent', () => {
@@ -74,8 +73,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   }
 
   let toolsProvider: ToolsProvider;
-  let toastService: MepToastService;
-
+  
   beforeEach(() => {
     const stateServiceStub = {
       contentViewType$: of(ContentViewType.NAMechanical),
@@ -123,9 +121,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
-
-    toastService = MockService(MepToastService);
-
+    
     const gridConfigFactoryStub = {
       getGridOptions() {
         return getMockGridOptions();
@@ -204,8 +200,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
-        { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
-        { provide: MepToastService, useValue: toastService },
+        { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },        
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: ToolsProvider, useValue: toolsProvider },

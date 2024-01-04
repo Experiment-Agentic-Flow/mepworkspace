@@ -171,18 +171,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.applyLatestSplitSize();
 
-    combineLatest([this.stateService.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
-      .pipe(
-        filter(
-          ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
-            (updateScaleSuccess || isAnnotationGroupUpdated) &&
-            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
-      });
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
