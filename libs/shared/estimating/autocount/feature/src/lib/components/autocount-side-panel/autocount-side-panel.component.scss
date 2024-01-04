@@ -2,13 +2,15 @@
 
 :host ::ng-deep .autoCountSidePanelContainer #autoCountSlider {
   #sidePanel {
-    button {
-      margin: 4px;
-    }
-
     .header {
       background-color: $col_gray_light;
       height: 48px;
+    }
+
+    .footer-buttons-section {
+      button {
+        margin: 4px;
+      }
     }
 
     #closePanel {
@@ -42,6 +44,15 @@
       display: flex;
       flex-flow: row nowrap;
       cursor: pointer;
+
+      .automated-search-icon {
+        width: 24px;
+        color: #fbad26;
+
+        .modus-icons {
+          display: flex;
+        }
+      }
 
       .nameContainer {
         justify-content: flex-start;
@@ -88,7 +99,8 @@
         }
 
         .searchItemDelete {
-          margin-left: 10px;
+          border-width: 0;
+          background: transparent;
         }
       }
     }
@@ -109,6 +121,9 @@
       }
     }
 
+    .dx-accordion-item-title {
+      padding-left: $spacing-01;
+    }
     .dx-accordion-item-body {
       padding: 0;
     }

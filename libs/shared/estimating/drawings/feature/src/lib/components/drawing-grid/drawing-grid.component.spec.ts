@@ -145,7 +145,6 @@ describe('DrawingGridComponent', () => {
       userId$: EMPTY,
       selectedEstimate$: EMPTY,
       accessToken$: EMPTY,
-      enableOrganizeDrawings$: EMPTY,
       enableTrimbleConnectProjects$: EMPTY,
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
@@ -1322,22 +1321,7 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Upload button', () => {
-      it('should show the "upload drawing" button when organize drawings feature is disabled and connect projects feature is enabled', () => {
-        stateService.enableOrganizeDrawings$ = of(false);
-        stateService.enableTrimbleConnectProjects$ = of(true);
-
-        createComponent();
-
-        const uploadButton = component.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'new-drawing-list-upload-button'
-        );
-
-        expect(uploadButton).toBeDefined();
-        expect(uploadButton.text).toBe('drawingsFeature.newDrawingList.uploadDrawing');
-      });
-
-      it('should show the "upload drawing" button when organize drawings feature is enabled and  connect projects feature is disabled', () => {
-        stateService.enableOrganizeDrawings$ = of(true);
+      it('should show the "upload drawing" button when connect projects feature is disabled', () => {
         stateService.enableTrimbleConnectProjects$ = of(false);
 
         createComponent();
@@ -1350,8 +1334,7 @@ describe('DrawingGridComponent', () => {
         expect(uploadButton.text).toBe('drawingsFeature.newDrawingList.uploadDrawing');
       });
 
-      it('should show the "add drawings" button when organize drawings feature and connect projects feature are enabled', () => {
-        stateService.enableOrganizeDrawings$ = of(true);
+      it('should show the "add drawings" button when connect projects feature are enabled', () => {
         stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
@@ -1365,7 +1348,6 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Add Drawings modal when click button', () => {
-        stateService.enableOrganizeDrawings$ = of(true);
         stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
@@ -1379,9 +1361,7 @@ describe('DrawingGridComponent', () => {
         expect(component.isAddDrawingsModalVisible).toEqual(true);
       });
 
-      it('should show the connect folder dropdown item when organize drawings feature is enabled', () => {
-        stateService.enableOrganizeDrawings$ = of(true);
-
+      it('should show the connect folder dropdown item', () => {
         createComponent();
 
         const connectFoldersDropdownItem = component.gridOptions.toolbarOptions.items.find(
@@ -1389,18 +1369,6 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(connectFoldersDropdownItem).toBeDefined();
-      });
-
-      it('should not show the connect folder dropdown item button when organize drawings feature is enabled', () => {
-        stateService.enableOrganizeDrawings$ = of(false);
-
-        createComponent();
-
-        const connectFoldersDropdownItem = component.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'connect-folders-dropdown'
-        );
-
-        expect(connectFoldersDropdownItem).toBeUndefined();
       });
     });
 

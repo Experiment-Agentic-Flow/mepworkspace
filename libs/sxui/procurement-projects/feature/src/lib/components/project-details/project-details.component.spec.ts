@@ -4,7 +4,7 @@ import { MockComponent } from 'ng-mocks';
 
 import { ProjectDistributorsGridComponent } from '../project-distributors-grid/project-distributors-grid.component';
 import { ProjectDetailsComponent } from './project-details.component';
-import { AddressResponse } from "@hcworkspace/shared/platform/projects/model";
+import { ProcurementProject } from "@hcworkspace/sxui/procurement-projects/model";
 
 describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
@@ -76,18 +76,21 @@ describe('ProjectDetailsComponent', () => {
     expect(completionDateControlSpy).toHaveBeenCalled();
   });
 
-  it('should show Project Details Addresses', () => {
-    const fixture = TestBed.createComponent(ProjectDetailsComponent);
-    const component = fixture.componentInstance;
-    const mockAddress = {
-      country: 'country',
-    } as AddressResponse;
-    component.addressResponse = mockAddress;
-    expect(component.showProjectDetailsAddresses()).toBeTrue();
-  });
-
   it('should set showMore to false', () => {
     component.showMoreClick();
     expect(component.showMore).toBeFalse();
+  });
+
+  it('should get project description with ellipsis', () => {
+    const description = 'Very long project description. '.repeat(10);
+    component.projectDetails = { description } as ProcurementProject;
+    const expected = description.substring(0, 115) + '...';
+    expect(component.getProjectDescription()).toBe(expected);
+  });
+
+  it('should get project description without ellipsis', () => {
+    const description = 'Project description. '.repeat(5);
+    component.projectDetails = { description } as ProcurementProject;
+    expect(component.getProjectDescription()).toBe(description);
   });
 });

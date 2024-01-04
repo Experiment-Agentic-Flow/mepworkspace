@@ -88,16 +88,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, 
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        }),
-        RouterTestingModule, MultiWindowModule
-      ],
+      imports: [FeatureToggleModule, TranslocoTestingModule, RouterTestingModule, MultiWindowModule],
       declarations: [
         DetachedGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),

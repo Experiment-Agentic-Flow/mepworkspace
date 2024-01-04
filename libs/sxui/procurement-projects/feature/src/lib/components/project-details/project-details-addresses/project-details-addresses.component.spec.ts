@@ -19,15 +19,7 @@ describe('ProjectDetailsAddressesComponent', () => {
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          }
-        })
-      ],
+      imports: [TranslocoTestingModule],
       declarations: [ProjectDetailsAddressesComponent],
     }).compileComponents();
   });

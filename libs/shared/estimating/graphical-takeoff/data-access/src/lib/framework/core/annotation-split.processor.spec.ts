@@ -545,7 +545,7 @@ describe('AnnotationSplitProcessor', () => {
       ]);
 
       expect(result).toBeFalsy();
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
     });
 
     it('should return truthy if the groupId is the same on both selections', () => {

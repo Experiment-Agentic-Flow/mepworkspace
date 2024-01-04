@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import { TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockStore } from '@ngrx/store/testing';
 
@@ -37,6 +37,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
           provide: BroadcastService,
           useValue: broadcastServiceStub,
         },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
       ],
@@ -73,14 +74,14 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         length: 0,
         itemDescription: 'itemDescription',
       };
-      const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({linkItem});
+      const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem });
       actions$ = hot('-a', { a: action });
 
       effects.linkLineItemAnnotation$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({linkItem})
+        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem })
       );
     });
   });
@@ -102,17 +103,47 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
+  describe('broadcastUnlinkAnnotationFailed$', () => {
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
+      const message = 'failed unlink annotation message';
+      const args = 'splitPrimaryDrawingDataAccess.unlinkAnnotation.failedUnlink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
+
+      effects.broadcastUnlinkAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
   describe('broadcastUpdateScale$ $', () => {
     it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
 
-      const action = SplitPrimaryDrawingActions.updateScale({drawingId:'drawingId', scaleMultiplier:1.4});
+      const action = SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
       actions$ = hot('-a', { a: action });
 
       effects.broadcastUpdateScale$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({drawingId:'drawingId', scaleMultiplier:1.4})
+        SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
+      );
+    });
+  });
+
+  describe('broadcastStartDeleteTakeoff$', () => {
+    it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
+
+      const action = SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastStartDeleteTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' })
       );
     });
   });

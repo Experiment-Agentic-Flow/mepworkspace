@@ -9,15 +9,7 @@ describe('ShowMoreComponent', () => {
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          }
-        })
-      ],
+      imports: [TranslocoTestingModule],
       declarations: [ShowMoreComponent],
     }).compileComponents();
   });

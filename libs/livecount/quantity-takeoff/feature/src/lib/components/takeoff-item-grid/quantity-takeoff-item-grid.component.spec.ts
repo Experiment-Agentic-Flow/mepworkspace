@@ -101,18 +101,7 @@ describe('TakeoffItemGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        NgSelectModule, 
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        }),
-        TranslocoLocaleModule,
-        RouterTestingModule
-      ],
+      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
@@ -1205,6 +1194,20 @@ describe('TakeoffItemGridComponent', () => {
       component.updateVisibleAndHiddenList();
       expect(getVisibleSpy).toHaveBeenCalled();
       expect(getHiddenSpy).toHaveBeenCalled();
+    });
+
+    it('should update the hidden column list in ascending order', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+
+      component.gridOptions.columns = [{ name: 'itemDescription', caption: 'Item Description' }, { name: 'width', caption: 'width' }, { name: 'count', caption: 'count' }];
+
+      component.visibleColumnsList = [{ name: 'itemDescription', caption: 'Item Description' }];
+      component.columnsToShow = ['width','count' ];
+
+      component.getHiddenColumnsList();
+      expect(component.hiddenColumnsList).not.toEqual([ { name: 'width', caption: 'width' }, { name: 'count', caption: 'count' }]);
+      expect(component.hiddenColumnsList).toEqual([{ name: 'count', caption: 'count' }, { name: 'width', caption: 'width' }]);
     });
 });
  

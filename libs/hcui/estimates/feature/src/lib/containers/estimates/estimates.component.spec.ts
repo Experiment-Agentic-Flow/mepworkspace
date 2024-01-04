@@ -55,7 +55,6 @@ describe('EstimatesComponent', () => {
 
       selectedProjectId$: of(),
       featureFlagData$: of({
-        TruEst_OpenFromProjectSight: true,
         TruEst_DEV_DuplicateEstimate: false
       }),
       userId$: EMPTY,
@@ -129,11 +128,6 @@ describe('EstimatesComponent', () => {
     const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
     let estimates = [{ id: 'some other id' } as Estimate];
 
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.featureFlagData$ = <any>of({
-      TruEst_OpenFromProjectSight: true,
-    });
-
     activatedRouteSub.paramMap = <any>of({
       get(param) {
         return null;
@@ -160,11 +154,7 @@ describe('EstimatesComponent', () => {
     const testId = '1234';
     const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
     let estimates = [{ id: testId } as Estimate];
-
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.featureFlagData$ = of({
-      TruEst_OpenFromProjectSight: true,
-    } as FeatureToggleData);
+  
 
     activatedRouteSub.paramMap = of({
       get(param) {
