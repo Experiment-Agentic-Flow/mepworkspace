@@ -1,18 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  Annotation,
-  AnnotationGroup,
   LengthTakeoffCircleAnnotation,
-  LengthTakeoffLineAnnotation,
-  TakeoffAnnotation,
+  LengthTakeoffLineAnnotation
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
@@ -25,11 +18,6 @@ describe('AutomaticFittingsEffects', () => {
   let effects: AutomaticFittingsEffects;
 
   beforeEach(() => {
-    const annotationsFacadeStub = {
-      currentAnnotations$: of(),
-      setCurrentAnnotationGroup(annotation) {},
-    };
-
     const automaticFittingsFacadeStub = {
       connectorToSolve$: of({}),
       lineSegments$: of({})
@@ -40,16 +28,11 @@ describe('AutomaticFittingsEffects', () => {
       userName$: of(''),
     };
 
-    const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         AutomaticFittingsEffects,
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: AutomaticFittingsSolverService, useFactory: () => automaticFittingsSolverServiceStub },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
