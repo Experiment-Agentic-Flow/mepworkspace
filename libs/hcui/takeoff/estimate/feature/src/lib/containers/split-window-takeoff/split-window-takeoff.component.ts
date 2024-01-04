@@ -1,12 +1,13 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { TakeoffBottomPanelType } from 'libs/hcui/takeoff/estimate/model/src/lib/models/takeoff-bottom-panel-type.model';
-import { Observable, combineLatest, filter, map, take } from 'rxjs';
+import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -26,7 +27,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
   private selectedEstimateId: string;
   private userId: string;
 
-  constructor(private stateService: StateService) {
+  constructor(private stateService: StateService, private router: Router) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
@@ -82,6 +83,23 @@ export class SplitWindowTakeoffComponent implements OnInit {
         this.selectedEstimateId = selectedEstimateId;
         this.userId = userId;
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+      });
+
+    this.combinePrimaryDrawingWindow();
+  }
+
+  private combinePrimaryDrawingWindow() {
+    this.stateService.isPrimaryDrawingDetached$
+      .pipe(
+        takeUntilDestroyed(this.destroy),
+        withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
+        filter(
+          ([isPrimaryDrawingDetached, isPrimaryDrawingDetachable]) =>
+            !isPrimaryDrawingDetached && isPrimaryDrawingDetachable
+        )
+      )
+      .subscribe(([isPrimaryDrawingDetached, _]) => {
+        this.router.navigate(['graphical-takeoff']);
       });
   }
 

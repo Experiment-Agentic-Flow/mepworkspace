@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
 import {
-  PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
@@ -18,19 +16,10 @@ export class SplitPrimaryDrawingButtonComponent {
 
   constructor(
     public stateService: PrimaryDrawingStateService,
-    private primaryDrawingFacade: SplitPrimaryDrawingFacade,
-    private router: Router
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,    
   ) {
-    this.primaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
-      if (this.isThisWindowPrimaryDrawing()) {
-        return;
-      }
-
+    this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
       this.isPrimaryDrawingDetached = isDetached;
-
-      if (!isDetached) {
-        this.router.navigate(['graphical-takeoff']);
-      }
     });
   }
 
@@ -38,26 +27,13 @@ export class SplitPrimaryDrawingButtonComponent {
     if (this.isPrimaryDrawingDetached) {
       return;
     }
-    this.primaryDrawingFacade.splitPrimaryDrawing();
-
-    const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
-
-    window.name = PRIMARY_APPLICATION_WINDOW_NAME;
-    const primaryDrawingWindow = window.open(url, '_blank');
-    primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true };
-
-    console.log('splitPrimaryDrawingWindow');
-    this.router.navigate(['split-window-takeoff']);
+    this.splitPrimaryDrawingFacade.splitPrimaryDrawing();
   }
 
   combinePrimaryDrawingWindow() {
     if (!this.isPrimaryDrawingDetached) {
       return;
     }
-    this.primaryDrawingFacade.combinePrimaryDrawing();
-  }
-
-  private isThisWindowPrimaryDrawing(): boolean {
-    return Boolean(window['stateOptions'] && window['stateOptions'].isPrimaryDrawing);
+    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
   }
 }

@@ -34,9 +34,12 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
+  isPrimaryDrawingDetached$: Observable<boolean>;
+  isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
   allDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
@@ -104,7 +107,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
-    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
+    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -226,6 +230,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
    
     this.updateScaleSuccess$ = this.takeoffOrchestratorFacade.updateScaleSuccess$;
+
+    this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
+    this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
+
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

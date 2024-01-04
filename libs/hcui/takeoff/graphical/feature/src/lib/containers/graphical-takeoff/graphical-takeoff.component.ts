@@ -365,6 +365,29 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
+
+    this.splitPrimaryDrawingWindow();
+  }
+
+  private splitPrimaryDrawingWindow() {
+    this.stateService.isPrimaryDrawingDetached$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
+        filter(
+          ([isPrimaryDrawingDetached, isPrimaryDrawingDetachable]) =>
+            isPrimaryDrawingDetached && isPrimaryDrawingDetachable
+        )
+      )
+      .subscribe(([isPrimaryDrawingDetached, _]) => {
+        const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
+
+        window.name = 'PrimaryApplicationWindow';
+        const primaryDrawingWindow = window.open(url, '_blank');
+        primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true };
+
+        this.router.navigate(['split-window-takeoff']);
+      });
   }
 
   private setupSaveAnnotations() {
@@ -812,7 +835,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
   }
-
 
   private setDetailWhenIsLinkToEstimateStep() {
     this.activeCanvasService.nextTakeoff$
