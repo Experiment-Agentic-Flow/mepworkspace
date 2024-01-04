@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
+import * as SxuiLoginOrchestrationActions from './login-orchestration.actions';
 
 import {
   GetSession,
@@ -131,7 +132,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
     expect(subject.initializeCustomerId$).toBeObservable(
-      hot('a', { a: LicenseActions.initializeCustomerIdSuccess() })
+      hot('a', { a: SxuiLoginOrchestrationActions.initializeCustomerIdSuccess() })
     );
   });
 
@@ -145,7 +146,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.initializeCustomerId$).toBeObservable(
       hot('(a)', {
-        a: LicenseActions.initializeCustomerIdFailure({ error }),
+        a: SxuiLoginOrchestrationActions.initializeCustomerIdFailure({ error }),
       })
     );
   });
