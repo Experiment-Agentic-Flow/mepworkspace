@@ -1,4 +1,4 @@
-import { UserName } from './user-name.model';
+import { DistributorContactModel } from './distributor-contact.model';
 
 export class Contractor {
   branch!: string;
@@ -18,7 +18,7 @@ export class Contractor {
   companyName?: string;
   contactPerson?: string;
   supplierCompanyName?: string;
-  users?: UserName[];
+  users?: DistributorContactModel[];
   relationshipId?: string;
   pricingEnabled?: boolean;
   orderingEnabled?: boolean;

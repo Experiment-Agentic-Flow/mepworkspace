@@ -4,6 +4,7 @@ import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProcurementProjectsService } from '../services/procurement-projects.service';
 import { SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { MockModule } from "ng-mocks";
+import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('ProcurementProjectsService', () => {
   beforeEach(() => {
@@ -14,12 +15,14 @@ describe('ProcurementProjectsService', () => {
         HttpClientTestingModule,
         MockModule(
           SxuiProcurementProjectsDataAccessModule.forRoot(
-            { contentProcurementManagerURI: '', contentProcurementManagerSignalrURI: '' },
             { jobContentURI: '', modelItemURI: '' }
           )
         )
       ],
-      providers: [ProcurementProjectsService, { provide: ProjectsConfig, useFactory: () => config }],
+      providers: [ProcurementProjectsService, 
+        { provide: ProjectsConfig, useFactory: () => config },
+        { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
+      ],
     });
   });
 
@@ -95,13 +98,27 @@ describe('ProcurementProjectsService', () => {
   });
 
   it('should assign the specified project', () => {
-    // todo: replace with api call
+    const editedBom = <any>{
+      bomId: 'bomId',
+      projectId: 'projectId',
+    };
+
+    TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
+
     const results = [];
     subject.assignProject('bomId', 'projectId').subscribe((result) => results.push(result));
 
+    const request = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms/bomId');
+    request.flush(editedBom);
+
     expect(results.length).toEqual(1);
-    expect(results[0]).toEqual(true);
+    expect(results[0]).toEqual(editedBom);
+
+    expect(request.request.method).toEqual('PATCH');
+    expect(request.request.url).toEqual('http://contentprocurementmanager/v2/boms/bomId');
+    expect(request.request.body).toEqual([{ op:'add', path:'/ProjectId', value: 'projectId' }]);
   });
 
   describe('addUsersToProject', () => {

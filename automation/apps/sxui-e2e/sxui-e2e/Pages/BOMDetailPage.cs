@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace sxui_e2e.Pages
@@ -13,69 +12,82 @@ namespace sxui_e2e.Pages
     #region By Locators
 
     public By _bOMDeleteItem = By.Id("bom-delete-item");
-    private By _byBOMName = By.Id("bomName");
-    private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
-    private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     public By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
+    private By _byBreadcrumbBOMName = By.Id("bomName");
+    private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
+    private By _byBreadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
+    private By _byBreadcrumbProjectName = By.Id("projectName");
+    private By _byButtonAddNewItems = By.Id("bomOpenSearchPage");
+    private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
+    private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
+    private By _byButtonOrder = By.Id("bomOpenOrderPage");
+    private By _byCheckboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _byColumnGrouping = By.Id("columnGroupingContainer");
-    private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
+    private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byGridFieldItemDescription = By.CssSelector("[data-test-field='description']");
+    private By _byGridFieldManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
+    private By _byGridFieldOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
+    private By _byGridFieldOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
+    private By _byGridFieldRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
+    private By _byGridFieldSupplierName = By.CssSelector("[data-test-field='supplierName']");
+    private By _byGridFieldSupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
     private By _byItemsSelected = By.Id("showItemsSelected");
-    private By _byItemDescription = By.CssSelector("[data-test-field='description']");
-    private By _byManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
-    private By _byOrderButton = By.Id("bomOpenOrderPage");
-    private By _byOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
-    private By _byOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
-    private By _byProjectName = By.Id("projectName");
-    private By _byRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _byStatusBackground = By.CssSelector(".status-background");
-    private By _bySupplierName = By.CssSelector("[data-test-field='supplierName']");
-    private By _bySupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
 
     #endregion By Locators
 
     #region Methods
 
+    public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddNewItems);
+    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_bOMDeleteItem);
+    public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
     public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
-
-    public void ClickGetPricesButton() => ActionsHelper.Click(_byGetPricesButton);
-
-    public void ClickOrderButton() => ActionsHelper.Click(_byOrderButton);
-
+    public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
+    public void ClickOrderButton() => ActionsHelper.Click(_byButtonOrder);
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
+    public string ReturnBOMName() => ActionsHelper.ReturnText(_byBreadcrumbBOMName);
 
-    public string ReturnBOMName() => ActionsHelper.ReturnText(_byBOMName);
-
-    public string ReturnCatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
+    public string ReturnCatalogNumber(int index) => ActionsHelper.ReturnText(_byGridFieldCatalogNumber, index: index);
 
     public string ReturnItemCount() => ActionsHelper.ReturnText(_byItemsSelected);
 
-    public string ReturnItemDescription() => ActionsHelper.ReturnText(_byItemDescription);
+    public string ReturnItemDescription() => ActionsHelper.ReturnText(_byGridFieldItemDescription);
 
-    public string ReturnManufacturerName() => ActionsHelper.ReturnText(_byManufacturerName);
+    public string ReturnManufacturerName(int index) => ActionsHelper.ReturnText(_byGridFieldManufacturerName, index: index);
 
     public string ReturnNumberOfOrders() => ActionsHelper.ReturnText(_byNumberOfOrders);
 
-    public string ReturnOrderedQuantity() => ActionsHelper.ReturnText(_byOrderedQuantity);
+    public string ReturnOrderedQuantity() => ActionsHelper.ReturnText(_byGridFieldOrderedQuantity);
 
-    public string ReturnOutstandingQuantity() => ActionsHelper.ReturnText(_byOutstandingQuantity);
+    public string ReturnOutstandingQuantity() => ActionsHelper.ReturnText(_byGridFieldOutstandingQuantity);
 
-    public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
+    public string ReturnProjectName() => ActionsHelper.ReturnText(_byBreadcrumbProjectName);
 
-    public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byRequiredQuantity);
+    public string ReturnProjectNameFromDropdown() => ActionsHelper.ReturnText(_byBreadcrumbDropdownItem);
 
-    public string ReturnSupplierName() => ActionsHelper.ReturnText(_bySupplierName);
+    public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byGridFieldRequiredQuantity);
 
-    public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_bySupplierPrice);
+    public string ReturnSupplierName() => ActionsHelper.ReturnText(_byGridFieldSupplierName);
+
+    public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_byGridFieldSupplierPrice);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
 
+    public void WaitUntilCheckboxChecked() => WaitHelper.WaitUntilElementIsVisible(_byCheckboxChecked);
+
+    public void WaitUntilCheckBoxClickable() => WaitHelper.WaitUntilElementIsClickable(_byCheckbox);
+
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
+
+    public void WaitUntilGetPricesButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonGetPricesButton);
+
+    public void WaitUntilManufacturerVisible() => WaitHelper.WaitUntilElementIsVisible(_byGridFieldManufacturerName);
 
     public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
 
