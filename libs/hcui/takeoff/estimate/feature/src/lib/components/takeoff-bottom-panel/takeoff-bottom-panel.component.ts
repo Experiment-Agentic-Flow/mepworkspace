@@ -5,8 +5,7 @@ import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit
 import { combineLatest, Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
-import { TakeoffBottomPanelType } from '../../../../../model/src/lib/models/takeoff-bottom-panel-type.model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-bottom-panel',
