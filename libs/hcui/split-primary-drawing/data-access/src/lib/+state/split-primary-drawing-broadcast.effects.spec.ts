@@ -120,7 +120,6 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastUpdateScale$ $', () => {
     it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
-
       const action = SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
       actions$ = hot('-a', { a: action });
 
@@ -135,16 +134,40 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
-
-      const action = SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' });
+      const action = SplitPrimaryDrawingActions.startDeleteTakeoff({
+        estimateLineItemId: 'estimateLineItemId',
+        annotationGroupId: 'annotationGroupId',
+        estimateId: 'estimateId',
+      });
       actions$ = hot('-a', { a: action });
 
       effects.broadcastStartDeleteTakeoff$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' })
+        SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({
+          estimateLineItemId: 'estimateLineItemId',
+          annotationGroupId: 'annotationGroupId',
+          estimateId: 'estimateId',
+        })
       );
+    });
+  });
+
+  describe('broadcastDeleteTakeoffFailure$', () => {
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
+      const message = 'failed unlink annotation message';
+      const args = 'splitPrimaryDrawingDataAccess.deleteItem.failureDelete';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
+      });
+
+      effects.broadcastDeleteTakeoffFailure$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
   });
 });
