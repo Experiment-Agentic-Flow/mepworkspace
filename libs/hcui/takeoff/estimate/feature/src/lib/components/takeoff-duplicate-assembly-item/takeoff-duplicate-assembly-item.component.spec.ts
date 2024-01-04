@@ -74,7 +74,18 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        FormsModule,
+        ReactiveFormsModule
+      ],
       declarations: [
         TakeoffDuplicateAssemblyItemComponent,
         SliderPanelTestDoubleComponent,
