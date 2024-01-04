@@ -22,7 +22,7 @@ export default {
   },
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
-  coverageDirectory: '<rootDir>../../../../../testreports/hvac-standards-data-access/coverage',
+  coverageDirectory: '<rootDir>../../../../../testreports/shared-hvac-standards-data-access/coverage',
   coverageThreshold: {
     global: {
       branches: 100,
@@ -42,13 +42,14 @@ export default {
         includeFailureMsg: true,
         includeSuiteFailure: true
       }
-    ], [
+    ],
+    [
       'jest-junit',
       {
         suiteName: 'jest tests',
-        outputDirectory: '<rootDir>../../../../../testreports/shared-hvac-standards-data-access',
+        outputDirectory: '<rootDir>../../testreports/shared-hvac-standards-data-access',
         outputName: 'shared-hvac-standards-data-access.xml',
-        uniqueOutputName: 'false',
+        uniqueOutputName: false,
         classNameTemplate: '{classname}-{title}',
         titleTemplate: '{classname}-{title}'
       }
