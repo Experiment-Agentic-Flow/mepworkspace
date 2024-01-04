@@ -83,7 +83,6 @@ export interface IEnvironment {
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly termsCommonTag: string;
-  readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssembliesURI: string;
   readonly topazDiscoveryURI: string;
@@ -92,7 +91,6 @@ export interface IEnvironment {
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
-  readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -198,7 +196,6 @@ export class IEnvironmentTest implements IEnvironment {
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;
   termsCommonTag = null;
-  termsURI = null;
   toolsURI = null;
   topazAssembliesURI = null;
   topazDiscoveryURI = null;
@@ -207,7 +204,6 @@ export class IEnvironmentTest implements IEnvironment {
   viewsURI = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
-  contentProcurementManagerURI = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;
   requestSupplierFromName = null;
