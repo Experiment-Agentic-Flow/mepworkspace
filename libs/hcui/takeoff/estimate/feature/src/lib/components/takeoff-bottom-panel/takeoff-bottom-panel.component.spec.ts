@@ -7,11 +7,9 @@ import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/cus
 import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
-import {
-  TakeoffAuditTrailComponent,
-} from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAuditTrailComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { StateService } from '../../application-services/state.service';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -19,6 +17,7 @@ import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { EstimateAssembliesGridComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { EstimateAssembliesTakeoffContainerComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('TakeoffBottomPanelComponent', () => {
   let component: TakeoffBottomPanelComponent;
@@ -78,7 +77,7 @@ describe('TakeoffBottomPanelComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of('drawing-id');
+        stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
 
         stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
@@ -100,7 +99,7 @@ describe('TakeoffBottomPanelComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of('drawing-id');
+        stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
         stateService.featureAutomaticFittings$ = of(true);
 
@@ -121,7 +120,7 @@ describe('TakeoffBottomPanelComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(testCase.drawingId);
+        stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
         stateService.featureAutomaticFittings$ = of(true);
 
@@ -184,7 +183,7 @@ describe('TakeoffBottomPanelComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(testCase.drawingId);
+        stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
         stateService.selectedEstimateId$ = of(testCase.estimateId);
 
         stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
@@ -302,12 +301,12 @@ describe('TakeoffBottomPanelComponent', () => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       const selectedItemIdSpy = spyOn(component.selectItemIdFromAuditTrail, 'emit');
       component.onSelectItemId(eventMock);
-  
+
       fixture.detectChanges();
-  
+
       expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
     });
   });

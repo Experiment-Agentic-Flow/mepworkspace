@@ -74,4 +74,6 @@ export abstract class StateService {
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
+  abstract featureAutomaticFittings$: Observable<boolean>;
+  abstract isAnnotationGroupUpdated$: Observable<boolean>;
 }

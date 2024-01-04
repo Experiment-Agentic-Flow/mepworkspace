@@ -65,16 +65,6 @@ export class SplitWindowTakeoffComponent implements OnInit {
       })
     );
 
-    combineLatest([this.stateService.updateScaleSuccess$])
-      .pipe(
-        filter(
-          (updateScaleSuccess) => updateScaleSuccess && this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-        ),
-        takeUntilDestroyed(this.destroy)
-      )
-      .subscribe(() => {
-        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
-      });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(take(1))
