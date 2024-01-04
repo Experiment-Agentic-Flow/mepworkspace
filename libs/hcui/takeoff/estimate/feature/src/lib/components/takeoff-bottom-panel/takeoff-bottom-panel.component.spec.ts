@@ -10,16 +10,17 @@ import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library
 import {
   TakeoffAuditTrailComponent,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { EstimateAssembliesGridComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { EstimateAssembliesTakeoffContainerComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 
-describe('GraphicalPanelBottomComponent', () => {
+describe('TakeoffBottomPanelComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
@@ -29,7 +30,7 @@ describe('GraphicalPanelBottomComponent', () => {
       selectedDrawing$: of(),
     });
 
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
 
     await TestBed.configureTestingModule({
       declarations: [

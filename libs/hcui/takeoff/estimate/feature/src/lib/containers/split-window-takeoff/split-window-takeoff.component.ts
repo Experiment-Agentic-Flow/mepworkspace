@@ -1,10 +1,9 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
-import { TakeoffBottomPanelType } from 'libs/hcui/takeoff/estimate/model/src/lib/models/takeoff-bottom-panel-type.model';
 import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Router } from '@angular/router';
