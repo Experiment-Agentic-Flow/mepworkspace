@@ -39,7 +39,6 @@ export class ConvertOptionsComponent implements OnInit {
   alertVisible: boolean = false;
   componentAlertTitle: string = '';
   msgcontent: string = '';
-  dummyVisible = false;
 
   itemList: any[] = [
     'Service Type Name and Color',
@@ -78,8 +77,7 @@ export class ConvertOptionsComponent implements OnInit {
       this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
       this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
       this.localStorageService.updateStorage('msgContent', this.msgcontent);
-      this.dummyVisible = true;
-    }
+     }
   }
 
   showAlertForConvertSystem(event: StorageEvent) {
@@ -165,7 +163,6 @@ export class ConvertOptionsComponent implements OnInit {
     this.localStorageService.updateStorage('PlaceCouplingResponse', '');
     this.localStorageService.updateStorage('msgTitle', '');
     this.localStorageService.updateStorage('msgContent', '');
-    this.dummyVisible = false;
     const response = this.messageHandler.sendRequest('InitializeData', [this.systemState]);
     if (response != null) {
       this.convertSystemInfo.SystemName = response.systemName;
