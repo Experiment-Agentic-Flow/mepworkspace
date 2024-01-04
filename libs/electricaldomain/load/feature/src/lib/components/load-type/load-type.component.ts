@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/electricaldomain/load/data-access';
 import { Store } from '@ngrx/store';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-type',
@@ -29,6 +30,7 @@ import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/
 export class LoadTypeComponent implements OnInit {
   loadType: LoadType | undefined;
   loadTypeOptions: LoadTypeOptions | undefined;
+  regulation: Regulation | undefined;
   isValidLengthToFirstFitting: boolean;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
@@ -52,6 +54,13 @@ export class LoadTypeComponent implements OnInit {
       if (loadTypeOpts !== null && loadTypeOpts !== undefined) {
         this.loadTypeOptions = loadTypeOpts;
         this.isValidLengthToFirstFitting = isNumberValid(this.lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
+      }
+    });
+    
+    this.loadFacade.fetchedRegulation$.pipe().subscribe(regulation => {
+      //console.log('%cIn fetchedRegulation$.pipe()', 'background: black; color: LightGreen');
+      if (regulation !== null && regulation !== undefined) {
+        this.regulation = regulation;
       }
     });
   }
@@ -213,28 +222,15 @@ export class LoadTypeComponent implements OnInit {
   }
 
   getStringSocketIsForSpecificEquipment(): string {
-    //TODO add real RegulatoryAuthority
-
     // en string
-    return "Identified for use with a particular item of equipment.";
+    return this.regulation == Regulation.Nen || this.regulation == Regulation.Nen2020
+      ? "The socket is only intended for the connection of a certain electrical appliance."
+      : "Identified for use with a particular item of equipment.";
 
     // nl string
-    //return "Aangewezen voor gebruik met een specifiek element of apparaat.";
-
-    // //TODO add real RegulatoryAuthority
-    // let regulatoryAuthority = RegulatoryAuthority.UKAMD2;
-
-    // // en string
-    // //TODO add real RegulatoryAuthority 
-    // return regulatoryAuthority !== RegulatoryAuthority.NEN 
-    // ? "Identified for use with a particular item of equipment."
-    // : "The socket is only intended for the connection of a certain electrical appliance.";
-
-    // // nl string
-    // //TODO add real RegulatoryAuthority 
-    // return regulatoryAuthority !== RegulatoryAuthority.NEN 
-    // ? "Aangewezen voor gebruik met een specifiek element of apparaat."
-    // : "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat.";
+    // return this.regulation == Regulation.Nen || this.regulation == Regulation.Nen2020
+    //   ? "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat."
+    //   : "Aangewezen voor gebruik met een specifiek element of apparaat.";
   }
 
   // 
