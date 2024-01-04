@@ -49,7 +49,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
-  region: 'NA',
   type: 'dev',
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',

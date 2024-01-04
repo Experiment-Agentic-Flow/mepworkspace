@@ -38,7 +38,6 @@ export interface IEnvironment {
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
-  readonly region: string;
   readonly regionLocales: LocalesRecord;
   readonly showToasts: boolean;
   readonly termsCommonTag: string;
@@ -92,7 +91,6 @@ export class IEnvironmentTest implements IEnvironment {
   distributorFilesURI = null;
   contractorURI = null;
   redirectUrl = null;
-  region = null;
   regionLocales = null;
   showToasts = null;
   termsCommonTag = null;
