@@ -48,7 +48,15 @@ describe('AutocountDrawComponent', () => {
     spyOnAllFunctions(searchResultService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [
         AutocountDrawComponent,
         MockComponent(StyleSelectorComponent),
