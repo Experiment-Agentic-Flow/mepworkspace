@@ -260,10 +260,6 @@ export const environment: IEnvironment = {
     };
     //return { hubName: 'TakeoffHub', url: 'https://localhost:57947/takeofforchestrators/takeoffhub' };
   },
-  get termsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "https://localhost:50010/termsofservices";
-  },
   get toolsURI() {
     return '';
   },

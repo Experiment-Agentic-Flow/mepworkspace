@@ -8,7 +8,6 @@ import { TermsOfServiceEffects } from './terms-of-service.effects';
 import { Terms } from '../models/terms.model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { TermsConfig } from '../config/termsConfig';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
@@ -36,7 +35,6 @@ describe('TermsOfServiceEffects', () => {
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), RouterTestingModule.withRoutes(routes)],
       providers: [
         TermsOfServiceEffects,
-        { provide: TermsConfig, useValue: {} },
         { provide: TermsService, useFactory: () => termsService },
         { provide: ToastService, useFactory: () => toastService },
         provideMockActions(() => actions$),
