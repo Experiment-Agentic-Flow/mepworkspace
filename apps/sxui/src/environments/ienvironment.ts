@@ -41,7 +41,6 @@ export interface IEnvironment {
   readonly regionLocales: LocalesRecord;
   readonly showToasts: boolean;
   readonly termsCommonTag: string;
-  readonly termsURI: string;
   readonly tpaasUrl: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -95,7 +94,6 @@ export class IEnvironmentTest implements IEnvironment {
   regionLocales = null;
   showToasts = null;
   termsCommonTag = null;
-  termsURI = null;
   tpaasUrl = null;
   region = null;
   type = null;
