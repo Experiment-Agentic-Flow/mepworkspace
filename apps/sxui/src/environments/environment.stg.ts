@@ -15,10 +15,8 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
-  contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
+  contentPricingSignalrURI: 'https://stg-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub',
   distributorPricingURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
-  contentProcurementManagerSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
-  contentProcurementManagerURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contentprocurementmanager',
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
@@ -43,6 +41,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
+  region: 'NA',
   type: 'stg',
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',
@@ -59,7 +58,7 @@ export const environment: IEnvironment = {
   },
   relationshipManagerURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
-  distributorFilesURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-files',
+  distributorFilesURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-file',
   contractorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };

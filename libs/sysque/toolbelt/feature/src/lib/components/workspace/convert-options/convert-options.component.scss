@@ -1,6 +1,4 @@
 @import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
-
-
 .title-bar {
   align-self: stretch;
   position: relative;
@@ -22,10 +20,10 @@
 }
 
 ::ng-deep .dx-popup-content {
-  padding: 0px;
-  overflow: hidden !important;
-  height: 100%;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    padding: 0px;
+    overflow: hidden !important;
+    height: 100%;
+    font-family: $primary-font;
 }
 
 .chromeclose {
@@ -187,11 +185,11 @@
 }
 
 .body2 {
-  position: relative;
-  font-size: 14px;
-  line-height: 20px;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
-  text-align: left;
+    position: relative;
+    font-size: 14px;
+    line-height: 20px;
+    font-family: $primary-font;
+    text-align: left;
 }
 
 .icon-and-text1 {
@@ -203,16 +201,16 @@
 }
 
 .icon-and-text-parent {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 0px 28px;
-  gap: 18px;
-  text-align: center;
-  font-size: 16px;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 0px 28px;
+    gap: 18px;
+    text-align: center;
+    font-size: 16px;
+    font-family: $primary-font;
 }
 
 .base2 {
@@ -271,15 +269,15 @@
 }
 
 .text-and-button {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  text-align: left;
-  font-size: 14px;
-  color: rgba(0, 0, 0, 0.9);
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.9);
+    font-family: $primary-font;
 }
 
 .left {
@@ -307,30 +305,30 @@
 }
 
 .info-bar-info-bar {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 1px 9px;
-  text-align: center;
-  font-size: 12px;
-  color: #fff;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1px 9px;
+    text-align: center;
+    font-size: 12px;
+    color: #fff;
+    font-family: $primary-font;
 }
 
 .contentwrapper {
-  align-self: stretch;
-  background-color: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 28px 28px;
-  gap: 18px;
-  text-align: left;
-  font-size: 14px;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    align-self: stretch;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 8px 28px 28px;
+    gap: 18px;
+    text-align: left;
+    font-size: 14px;
+    font-family: $primary-font;
 }
 
 .divider {
@@ -368,15 +366,15 @@
 }
 
 .text-wrapper1 {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 5px 0px 7px;
-  text-align: left;
-  font-size: 14px;
-  color: rgba(0, 0, 0, 0.9);
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 5px 0px 7px;
+    text-align: left;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.9);
+    font-family: $primary-font;
 }
 
 .checkbox-checkbox1 {
@@ -401,11 +399,11 @@
   padding: 5px 12px 7px;
   box-sizing: border-box;
 
-  text-align: center;
-  font-size: 14px;
-  color: #fff;
-  height: 35px;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    text-align: center;
+    font-size: 14px;
+    color: #fff;
+    height: 35px;
+    font-family: $primary-font;
 }
 
 .min-width {
@@ -415,18 +413,18 @@
 }
 
 .button-button1 {
-  flex: 1;
-  border-radius: 4px;
-  background-color: #005fb8;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 12px 7px;
-  box-sizing: border-box;
-  max-width: 300px;
-  font-size: 14px;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    flex: 1;
+    border-radius: 4px;
+    background-color: #005fb8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px 7px;
+    box-sizing: border-box;
+    max-width: 300px;
+    font-size: 14px;
+    font-family: $primary-font;
 }
 
 .button-grid {
@@ -458,19 +456,19 @@
 }
 
 .place-couplings {
-  position: relative;
-  border-radius: 7px;
-  background-color: rgba(255, 255, 255, 0.75);
-  box-shadow: 0px 32px 64px rgba(0, 0, 0, 0.19), 0px 2px 21px rgba(0, 0, 0, 0.15);
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 10px;
-  color: rgba(0, 0, 0, 0.9);
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
+    position: relative;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.75);
+    box-shadow: 0px 32px 64px rgba(0, 0, 0, 0.19), 0px 2px 21px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    color: rgba(0, 0, 0, 0.9);
+    font-family: $primary-font;
 }
 
 .warning-alert {
@@ -481,13 +479,13 @@
 }
 
 .warning-alert ::content {
-  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
-  font-feature-settings: 'rclt' off;
-  font-family: 'Segoe UI Variable', system-ui, sans-serif;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 20px;
+    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
+    font-feature-settings: 'rclt' off;
+    font-family: $primary-font;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
 }
 
 ::ng-deep #sysque-popup {

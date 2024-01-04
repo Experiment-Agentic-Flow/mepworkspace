@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
+  region: 'EU',
   type: 'prod',
   showToasts: true,
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu&response_type=code&redirect_uri=',
@@ -44,7 +45,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
-  annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
@@ -88,7 +88,6 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
-  measurementReportURI: 'https://euservices.trimbleplatform.com/measurementreports',
   myTrimbleURI: 'https://my.trimble.com',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
@@ -108,7 +107,6 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
-  contentProcurementManagerURI: 'https://eu1.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',

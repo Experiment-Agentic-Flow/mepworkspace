@@ -7,14 +7,21 @@ const getContentListManagementState = createFeatureSelector<ContentListManagemen
 
 const getLists = createSelector(getContentListManagementState, (state) => state.lists);
 const getSelectedList = createSelector(getContentListManagementState, (state) => state.selectedList);
+const getExpandedListIds = createSelector(getContentListManagementState, (state) => state.expandedListIds);
 const getListsLoadedStatus = createSelector(getContentListManagementState, (state) => state.listsLoaded);
 const getCategories = createSelector(getContentListManagementState, (state) => state.categories);
 const getIsSpinnerVisible = createSelector(getContentListManagementState, (state) => state.isSpinnerVisible);
+const getContentListTreeStatesByCategory = createSelector(
+  getContentListManagementState,
+  (state) => state.contentListTreeStatesByCategory
+);
 
 export const contentListManagementQuery = {
   getLists,
   getSelectedList,
+  getExpandedListIds,
   getListsLoadedStatus,
   getCategories,
   getIsSpinnerVisible,
+  getContentListTreeStatesByCategory,
 };

@@ -35,10 +35,6 @@ export class LivecountConnectLicenseService {
 
   enableTrimbleConnectProjects$ = this.licenseFacade.featureFlagData$.pipe(
     switchMap((data) => {
-      if (!data.LC_TrimbleConnectProjects) {
-        return of(false);
-      }
-
       if (data.LC_TrimbleConnectProjects_OptOut) {
         return of(false);
       }

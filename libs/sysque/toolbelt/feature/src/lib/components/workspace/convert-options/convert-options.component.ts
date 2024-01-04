@@ -11,7 +11,6 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemState } from '../../../models/system-state';
 import { Router } from '@angular/router';
 
-
 @Component({
   selector: 'hcworkspace-convert-options',
   templateUrl: './convert-options.component.html',
@@ -62,18 +61,14 @@ export class ConvertOptionsComponent implements OnInit {
     this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
     this.systemName = this.systemState?.selectedSystem ?? '';
     this.initializeData();
-    console.log(this.systemName);
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   ngOnDestroy(): void {
-    console.log('ngOnDestroy');
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    console.log('event', event);
-
     if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
       if (JSON.parse(event.newValue) === '') {
         return;
@@ -136,7 +131,6 @@ export class ConvertOptionsComponent implements OnInit {
     this.convertSystemInfo.IsRetainChecked = this.isRetain;
     this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
     this.closeWindow();
-    console.log('savedata123');
   }
   showAlert() {
     this.warningMessage =
@@ -146,21 +140,24 @@ export class ConvertOptionsComponent implements OnInit {
     this.showClose = false;
   }
 
-  getButtonContent() {
-    this.btnContent = this.componentTitle === 'Convert System' ? 'Convert' : 'Place';
-    this.componentTitle === 'Convert System' ? 'Convert System' : 'Place Couplings';
+  getButtonContent(): void {
+    if (this.componentTitle === 'Convert System') {
+      this.btnContent = 'Convert';
+      this.componentTitle = 'Convert System';
+    } else {
+      this.btnContent = 'Place';
+      this.componentTitle = 'Place Couplings';
+    }
     this.localStorageService.updateStorage('convertOptionTitle', this.componentTitle);
   }
 
   onRetainValueChanged(event: any) {
     this.isRetain = event.detail;
     const response = this.messageHandler.sendRequest('UpdateRetainValue', [this.isRetain]);
-    console.log(response);
   }
   onIgonreValueChanged(event: any) {
     this.isIgnore = event.detail;
     const response = this.messageHandler.sendRequest('UpdateIsIgnoreValue', [this.isIgnore]);
-    console.log(response);
   }
 
   initializeData() {
@@ -176,8 +173,8 @@ export class ConvertOptionsComponent implements OnInit {
       this.convertSystemInfo.IsRetainChecked = response.isRetainChecked;
       this.convertSystemInfo.ShowLabel = response.showLabel;
     }
-     if (!this.convertSystemInfo.ShowLabel) {
+    if (!this.convertSystemInfo.ShowLabel) {
       this.itemList = this.itemList.filter((x) => x != 'Conduit ID, Conduit Number, and Conduit Filter');
-   }
+    }
   }
 }

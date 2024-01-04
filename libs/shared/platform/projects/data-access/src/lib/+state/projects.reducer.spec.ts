@@ -31,6 +31,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState.projects).toEqual(jasmine.arrayContaining(projectsResponse));
+      expect(newState.loaded).toEqual(true);
     });
 
     it('should set projects to an empty array if projects returned is undefined', () => {
@@ -239,6 +240,19 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.selectedProjectId).toEqual('123456');
       expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: '123456' });
+    });
+
+    it('should reset selected project', () => {
+      initialState.selectedProjectId = '123456';
+      initialState.selectedProject = <any>{ name: 'test', id: '123456' };
+
+      // Act
+      const action = ProjectsActions.resetSelectedProject();
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual(undefined);
+      expect(newState.selectedProject).toEqual(undefined);
     });
 
     it('should reset the files and folders', () => {

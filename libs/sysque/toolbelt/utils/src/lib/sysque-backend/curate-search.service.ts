@@ -7,13 +7,14 @@ import { ResultInformation } from '../../../../feature/src/lib/models/result-inf
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
 import { Observable, forkJoin, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
 
 @Injectable({ providedIn: 'root' })
 export class CurateSearchService {
   constructor(
     private backendService: BackendService,
     private buildDataApiService: BuildingDataApiService
-  ) {}
+  ) { }
 
   getCurateSearchOption(): Observable<any> {
     const groups$ = this.backendService.getCurateGroups();
@@ -81,7 +82,7 @@ export class CurateSearchService {
         resetIndex = page <= 0 ? resetIndex : false;
         const result = await this.buildDataApiService.GetFittingDataByQuery(query, queryIndex, resetIndex, isFirstIteration);
         for (const doc of result) {
-          doc.base64Image= "test"
+          doc.base64Image = "test"
           if (doc.base64Image !== null && doc.base64Image !== undefined) {
             const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
@@ -118,7 +119,7 @@ export class CurateSearchService {
       resultInfo.Discipline = discipline;
       resultInfo.FittingId = fittingData.fittingEntryID;
       resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
-      const sizes= await this.buildDataApiService.getSizeData(fittingData.fittingEntryID)
+      const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID)
       resultInfo.sizes = this.getDataSource(sizes);
       console.log(resultInfo);
       return resultInfo;
@@ -127,21 +128,21 @@ export class CurateSearchService {
     }
   }
 
-  getDataSource(sizes: string[]){
-  const items: any[] = [];
-   sizes.forEach(i=>{
-    items.push({"text":i});
+  getDataSource(sizes: string[]) {
+    const items: any[] = [];
+    sizes.forEach(i => {
+      items.push({ "text": i });
     });
     const dataSource = [{
-        text: 'Add to System',
-         },
-    { 
-    text: 'Sizes', 
-    items: items
-    }  
-    ];    
+      text: 'Add to System',
+    },
+    {
+      text: 'Sizes',
+      items: items
+    }
+    ];
     return dataSource;
-   }
+  }
 
   getDiscipline(installType: string, componentGroup: string, productDisciplineId: number): Discipline {
     if (installType === 'Hanger' || componentGroup === 'Hangers') {
@@ -175,4 +176,29 @@ export class CurateSearchService {
     return Promise.all(documents);
 
   }
+
+  getResultInformationFromTreeViewFolderItems(treeViewItems: FittingTreeView[]): Promise<ResultInformation[]> {
+    let items: any[] = [];
+    for (let index = 0; index < treeViewItems?.length; index++) {
+      const item = treeViewItems[index];
+      let itemResultInformation = this.convertTreeViewItemToResultInformation(item);
+      items.push(itemResultInformation);
+    }
+    return Promise.all(items);
+  }
+
+  async convertTreeViewItemToResultInformation(treeViewItem: FittingTreeView): Promise<ResultInformation | null> {
+    let resultInformation = new ResultInformation();
+    resultInformation.ManufacturerResult = treeViewItem.manufacturerName;
+    resultInformation.NameResult = treeViewItem.text;
+    resultInformation.Path = 'data:image/png;base64,' + treeViewItem.image;
+    resultInformation.Discipline = Discipline.None;
+    resultInformation.FittingId = treeViewItem.fittingEntryID;
+    resultInformation.FittingIdNumber = treeViewItem.fittingIDNumber;
+    const sizes = treeViewItem.fittingEntryID == 0 ? [] : await this.buildDataApiService.getSizeData(treeViewItem.fittingEntryID);
+    resultInformation.sizes = this.getDataSource(sizes);
+    console.log(resultInformation);
+    return resultInformation;
+  }
+
 }

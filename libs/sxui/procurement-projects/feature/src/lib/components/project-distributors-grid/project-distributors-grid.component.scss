@@ -2,6 +2,7 @@
 
 #projectDistributorsContainer {
   height: 226px;
+  margin-bottom: 24px;
 }
 
 :host ::ng-deep #projectDistributorsContainer mep-grid .dx-sort {
@@ -11,5 +12,42 @@
 :host ::ng-deep .dx-toolbar {
   .dx-toolbar-items-container {
     height: 36px !important;
+  }
+}
+
+:host ::ng-deep {
+  mep-grid {
+    .dx-datagrid-rowsview {
+      tbody {
+        tr, td, div {
+          background-color: $col_neutral_white !important;
+          border-left: 0 !important;
+          border-right: 0 !important;
+        }
+        tr {
+          height: 48px !important;
+        }
+      }
+    }
+
+    .dx-datagrid-headers {
+      border-top: 1px solid $col_neutral_gray_2 !important;
+
+      .dx-datagrid-content {
+        height: 32px;
+        font-size: $font-size-regular;
+        font-weight: 400;
+        line-height: 21px;
+      }
+
+      .grid-column-header {
+        color: $col_light_gray_3 !important;
+      }
+
+      td {
+        border-left: 0 !important;
+        border-right: 0 !important;
+      }
+    }
   }
 }

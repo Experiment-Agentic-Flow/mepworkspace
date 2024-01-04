@@ -552,7 +552,7 @@
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
-    "estimateAssembliesTakeoff": "Assemblages de devis",
+    "estimateAssembliesTakeoff": "Assemblages d’estimation",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
     "estimateItemText": "Articles d’estimation",
@@ -574,6 +574,12 @@
     },
     "deleteTakeoff": {
       "successDelete": "Supprimé avec succès"
+    },
+    "linkAnnotation": {
+      "successLink": "L'article a bien été associé à l'annotation"
+    },
+    "unlinkAnnotation": {
+      "successUnlink": "Article dissocié de l'annotation avec succès"
     }
   },
   "graphicalTakeoff": {
@@ -615,15 +621,16 @@
     "Assemblies": "Assemblages Trimble",
     "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
+    "EstimateItems": "Articles d'estimation",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
-    "EstimateAssemblies": "Assemblages de devis",
+    "EstimateAssemblies": "Assemblages d'estimation",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
-    "EstimateAssembly": "Assemblage de devis"
+    "EstimateAssembly": "Assemblage d'estimation"
   },
   "takeoff": {
     "countBased": "Coût",

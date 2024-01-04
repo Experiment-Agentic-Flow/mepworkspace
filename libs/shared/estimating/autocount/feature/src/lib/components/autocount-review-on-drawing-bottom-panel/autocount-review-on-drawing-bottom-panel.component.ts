@@ -1,0 +1,54 @@
+import { Component, EventEmitter, OnDestroy, Output, ViewChild } from '@angular/core';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { SearchResultService } from '../../application-services/search-result.service';
+import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+
+@Component({
+  selector: 'mep-autocount-review-on-drawing-bottom-panel',
+  templateUrl: './autocount-review-on-drawing-bottom-panel.component.html',
+  styleUrls: ['./autocount-review-on-drawing-bottom-panel.component.scss'],
+})
+export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
+  @Output() close = new EventEmitter();
+  @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
+  selectedSearch: SearchResult;
+  remainingSelectionCount: number;
+  private readonly unsubscribe$ = new Subject<void>();
+
+  constructor(private autocountFacade: AutocountFacade, private searchResultService: SearchResultService) {}
+
+  init(searchId: string, subSearchId: string, rotation: number) {
+    this.autoDrawComponent.init(searchId, subSearchId, rotation);
+
+    this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {
+      this.selectedSearch = selectedSearch;
+    });
+
+    this.autocountFacade.remainingSelectionCount$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((remainingSelectionCount) => {
+        this.remainingSelectionCount = remainingSelectionCount;
+      });
+  }
+
+  onClose() {
+    this.close.emit();
+    this.autocountFacade.closeBottomPanel();
+  }
+
+  onReviewSymbolsInGrid() {
+    this.autocountFacade.reviewSymbolsInGrid();
+  }
+
+  getSearchTitle(searchResult: SearchResult) {
+    return this.searchResultService.getSearchTitle(searchResult);
+  }
+
+  ngOnDestroy(): void {
+    this.autocountFacade.closeBottomPanel();
+    this.unsubscribe$.next();
+  }
+}
