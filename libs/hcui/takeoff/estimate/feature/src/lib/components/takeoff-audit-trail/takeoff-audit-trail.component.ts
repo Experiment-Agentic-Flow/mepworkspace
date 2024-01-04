@@ -126,9 +126,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-   // if (!this.hasGraphicalTakeoff) {
+    if (!this.hasGraphicalTakeoff) {
       this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    //}
+    }
 
     this.stateService.toggleAttachmentsSlider(false);
     this.alive = false;
