@@ -2,15 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { BomConfig } from "../config/bomConfig";
+import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProcurementProjectsService {
   constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
+              @Inject(PROCUREMENT_MANAGER_BASE_URI) private procurementManagerBaseURI: string,
               private httpClient: HttpClient,
-              private bomConfig: BomConfig,
   ) {}
 
   getAllProjects() {
@@ -65,7 +65,7 @@ export class ProcurementProjectsService {
 
   assignProject(bomId: string, projectId: string) {
     return this.httpClient.patch<any>(
-      `${this.bomConfig.contentProcurementManagerURI}/v2/boms/${bomId}`,
+      `${this.procurementManagerBaseURI}/v2/boms/${bomId}`,
       [{ op:'add', path:'/ProjectId', value: projectId }]
     );
   }
