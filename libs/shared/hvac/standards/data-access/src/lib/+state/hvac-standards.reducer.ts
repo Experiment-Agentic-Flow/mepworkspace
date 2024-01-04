@@ -1,5 +1,5 @@
 import { Action, on, createReducer } from '@ngrx/store';
-import { Dimension, Gauge, Material, UiStandard } from  '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Material, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import * as hvacStandardsActions from './hvac-standards.actions';
 
 export const HVAC_STANDARDS_FEATURE_KEY = 'hvac-standards';

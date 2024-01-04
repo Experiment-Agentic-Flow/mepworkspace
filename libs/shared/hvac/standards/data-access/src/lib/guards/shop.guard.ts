@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
+import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { HvacStandardsFacade } from '../+state/hvac-standards.facade';
 
 @Injectable({
   providedIn: 'root'
