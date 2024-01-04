@@ -25,7 +25,7 @@ export default {
   },
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
-  coverageDirectory: '<rootDir>../../../../../testreports/hvac-standards-feature/coverage',
+  coverageDirectory: '<rootDir>../../../../../testreports/shared-hvac-standards-feature/coverage',
   coverageThreshold: {
     global: {
       branches: 100,
@@ -45,13 +45,14 @@ export default {
         includeFailureMsg: true,
         includeSuiteFailure: true
       }
-    ], [
+    ],
+    [
       'jest-junit',
       {
         suiteName: 'jest tests',
-        outputDirectory: '<rootDir>../../../../../testreports/shared-hvac-standards-feature',
+        outputDirectory: '<rootDir>../../testreports/shared-hvac-standards-feature',
         outputName: 'shared-hvac-standards-feature.xml',
-        uniqueOutputName: 'false',
+        uniqueOutputName: false,
         classNameTemplate: '{classname}-{title}',
         titleTemplate: '{classname}-{title}'
       }
