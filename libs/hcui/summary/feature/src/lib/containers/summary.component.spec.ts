@@ -55,7 +55,6 @@ describe('SummaryComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
       imports: [RouterTestingModule, 

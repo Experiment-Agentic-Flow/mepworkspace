@@ -120,7 +120,7 @@ describe('AnnotationMergeProcessor', () => {
       ]);
 
       expect(result).toEqual(false);
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.selection.onlyPointsFromSameGroup');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
     });
 
     it('should return true if the selections are in the same group', () => {

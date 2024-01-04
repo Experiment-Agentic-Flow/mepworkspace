@@ -16,6 +16,7 @@ import {
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
   ProviderScope,
+  TRANSLOCO_SCOPE,
   TranslocoConfig,
   TranslocoService,
   TranslocoTestingModule,
