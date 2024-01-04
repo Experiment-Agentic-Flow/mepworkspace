@@ -41,7 +41,6 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly logRocketKey: string;
   readonly aptrinsicKey: string;
-  readonly termsURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly drawingCompareSettings: {
     drawingCompareAutoURI: string;
@@ -124,7 +123,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   logRocketKey = null;
   aptrinsicKey = null;
-  termsURI = null;
   drawingCompareSettings = null;
   licenseFeatures = null;
   termsCommonTag = null;
