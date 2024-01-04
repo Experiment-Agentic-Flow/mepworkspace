@@ -49,6 +49,7 @@ export class CurateSearchService {
     resetIndex: boolean,
     resultcount: number
   ): Promise<ResultInformation[]> {
+    this.localStorageService.updateStorage('resultLength', 1);
     let count = 100;
     const resultInformation: ResultInformation[] = [];
     var page = 0;
