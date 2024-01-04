@@ -2,6 +2,9 @@
   {
     "StartMessage": "Use a keyword to begin searching",
     "StartMessageTitle": "Begin Your Search",
-    "ItemSelectedCount": "0 Item(s) Selected"
+    "ItemSelectedCount": "0 Item(s) Selected",
+    "SearchInput": "16MB1824",
+    "NewBOMName": "New BOM",
+    "NewBOMDescription": "New BOM Description"
   }
 ]
