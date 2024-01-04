@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 
 import {
@@ -132,6 +132,21 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.initializeCustomerId$).toBeObservable(
       hot('a', { a: LicenseActions.initializeCustomerIdSuccess() })
+    );
+  });
+
+  it('should emit initializeCustomerIdFailure when an error occurs', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const error = { message: 'Failed to initializeCustomerId', error: 'error' };
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    const distributorService = TestBed.inject(DistributorService);
+    spyOn(distributorService, 'initializeCustomerId').and.returnValue(cold('#', {}, error));
+
+    expect(subject.initializeCustomerId$).toBeObservable(
+      hot('(a)', {
+        a: LicenseActions.initializeCustomerIdFailure({ error }),
+      })
     );
   });
 
