@@ -81,7 +81,6 @@ export const environment = {
   ],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US', CH: 'nl'},
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
     addersElevation: false,
