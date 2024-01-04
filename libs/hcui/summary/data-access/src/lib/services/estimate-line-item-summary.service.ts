@@ -10,7 +10,6 @@ import { map } from 'rxjs/operators';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
