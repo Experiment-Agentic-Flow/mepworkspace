@@ -4,7 +4,7 @@ import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProcurementProjectsService } from '../services/procurement-projects.service';
 import { SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { MockModule } from "ng-mocks";
-import { PROCUREMENT_MANAGER_BASE_URI } from "@hcworkspace/shared/content/distributor/management/tokens";
+import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('ProcurementProjectsService', () => {
   beforeEach(() => {
@@ -19,8 +19,7 @@ describe('ProcurementProjectsService', () => {
           )
         )
       ],
-      providers: [
-        ProcurementProjectsService,
+      providers: [ProcurementProjectsService,
         { provide: ProjectsConfig, useFactory: () => config },
         { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
       ],
@@ -105,7 +104,6 @@ describe('ProcurementProjectsService', () => {
     };
 
     TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
-
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
 

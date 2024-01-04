@@ -4,7 +4,6 @@ import { ExportEstimateEffects } from './+state/estimate-export.effects';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EffectsModule } from '@ngrx/effects';
-import { OldEstimateExportService } from './services/old-estimate-export.service';
 import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing/final-pricing-worksheet';
 import { DrawingsWorksheet } from './services/excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './services/excel-worksheets/bom/bom-worksheet';
@@ -23,7 +22,6 @@ import { featureScopeFactory } from './transloco.scope';
     },
     EstimateExportFacade,
     EstimateExportService,
-    OldEstimateExportService,
     FinalPricingWorksheet,
     DrawingsWorksheet,
     BomWorksheet

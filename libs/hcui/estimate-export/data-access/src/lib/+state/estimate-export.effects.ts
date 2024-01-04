@@ -41,10 +41,10 @@ export class ExportEstimateEffects {
   exportEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.ExportEstimate),
-      withLatestFrom(this.stateService.allDrawings$, this.stateService.closeoutState$, this.stateService.selectedProject$),
-      switchMap(([action, allDrawings, closeutState, selectedProject]) => {
+      withLatestFrom(this.stateService.allDrawings$, this.stateService.selectedProject$),
+      switchMap(([action, allDrawings, selectedProject]) => {
         return this.estimateExportService
-          .exportEstimate(action.resource, closeutState, action.selectedEstimate, allDrawings, action.bomItems)
+          .exportEstimate(action.resource, action.selectedEstimate, allDrawings, action.bomItems)
           .pipe(
             take(1),
             map((data) => {

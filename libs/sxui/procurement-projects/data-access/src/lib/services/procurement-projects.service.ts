@@ -9,8 +9,8 @@ import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distri
 })
 export class ProcurementProjectsService {
   constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
-              private httpClient: HttpClient,
               @Inject(PROCUREMENT_MANAGER_BASE_URI) private procurementManagerBaseURI: string,
+              private httpClient: HttpClient,
   ) {}
 
   getAllProjects() {
