@@ -51,8 +51,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   showClearButton = false;
   systemPlaceHolder = 'System';
   updatedRootPath: string = '';
-  msgobject: any;
-  dummyVisible: boolean = false;
+  msgPopupVisible: boolean = false;
   msgPopupTitle: string = '';
   msgPopupContent: string = '';
   constructor(
@@ -111,12 +110,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(): void {
-    this.dummyVisible = false;
+    this.msgPopupVisible = false;
     this.msgPopupTitle = this.localStorageService.getStorage('msgTitle');
     this.msgPopupContent = this.localStorageService.getStorage('msgContent');
 
     if (this.msgPopupTitle && this.msgPopupContent) {
-      this.dummyVisible = true;
+      this.msgPopupVisible = true;
     }
   }
 }
