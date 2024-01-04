@@ -16,8 +16,6 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly consumerKey: string;
   readonly contentPricingSignalrURI: string;
-  readonly contentProcurementManagerSignalrURI: string;
-  readonly contentProcurementManagerURI: string;
   readonly distributorManagementURI: string;
   readonly relationshipManagerURI: string;
   readonly distributorIntegrationURI: string;
@@ -45,7 +43,6 @@ export interface IEnvironment {
   readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly tpaasUrl: string;
-  readonly type: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -53,6 +50,8 @@ export interface IEnvironment {
   readonly requestSupplierToName: string;
   readonly features: IEnvironmentFeatures;
   readonly topazDiscoveryURI: string,
+  readonly region: 'NA' | 'EU';
+  readonly type: 'dev' | 'stg' | 'prod';
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -70,8 +69,6 @@ export class IEnvironmentTest implements IEnvironment {
   profilesURI = null;
   connectURI = null;
   consumerKey = null;
-  contentProcurementManagerSignalrURI = null;
-  contentProcurementManagerURI = null;
   contentPricingSignalrURI = null;
   distributorManagementURI = null;
   relationshipManagerURI = null;
@@ -100,6 +97,7 @@ export class IEnvironmentTest implements IEnvironment {
   termsCommonTag = null;
   termsURI = null;
   tpaasUrl = null;
+  region = null;
   type = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;

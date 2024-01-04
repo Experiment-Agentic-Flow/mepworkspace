@@ -4,20 +4,13 @@ import { TermsConfig } from '../config/termsConfig';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Terms } from '../models/terms.model';
 import { HttpResponse } from '@angular/common/http';
-import { DistributorConfig } from "@hcworkspace/shared/content/distributor/management/data-access";
 
 describe('TermsService', () => {
   const config: TermsConfig = <any>{};
-  const distributorConfig: DistributorConfig = <any>{};
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        TermsService,
-        { provide: TermsConfig, useFactory: () => config },
-        { provide: DistributorConfig, useFactory: () => distributorConfig },
-      ],
+      providers: [TermsService, { provide: TermsConfig, useFactory: () => config }],
     });
   });
 
@@ -97,25 +90,6 @@ describe('TermsService', () => {
 
     expect(req.request.method).toEqual('PUT');
     expect(req.request.url).toEqual(config.termsURI + '/terms/accepted');
-    expect(emissions[0]).toEqual(<any>{});
-  });
-
-  it('should call correct endpoint on initializeCustomerId()', () => {
-    distributorConfig.distributorURI = 'http://distributorServiceUrl/distributor';
-    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const service: TermsService = TestBed.inject(TermsService);
-    const emissions = [];
-    service.initializeCustomerId().subscribe(e => emissions.push(e));
-
-    const req = httpTestController.expectOne({
-      url: distributorConfig.distributorURI + '/v1/initialSetup',
-      method: 'PUT'
-    });
-
-    req.flush(<any>{});
-
-    expect(req.request.method).toEqual('PUT');
-    expect(req.request.url).toEqual(distributorConfig.distributorURI + '/v1/initialSetup');
     expect(emissions[0]).toEqual(<any>{});
   });
 
