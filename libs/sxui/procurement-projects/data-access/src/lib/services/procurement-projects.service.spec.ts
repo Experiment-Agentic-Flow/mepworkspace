@@ -2,8 +2,9 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProcurementProjectsService } from '../services/procurement-projects.service';
-import { BomConfig, SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
+import { SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { MockModule } from "ng-mocks";
+import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('ProcurementProjectsService', () => {
   beforeEach(() => {
@@ -14,12 +15,14 @@ describe('ProcurementProjectsService', () => {
         HttpClientTestingModule,
         MockModule(
           SxuiProcurementProjectsDataAccessModule.forRoot(
-            { contentProcurementManagerURI: '', contentProcurementManagerSignalrURI: '' },
             { jobContentURI: '', modelItemURI: '' }
           )
         )
       ],
-      providers: [ProcurementProjectsService, { provide: ProjectsConfig, useFactory: () => config }],
+      providers: [ProcurementProjectsService, 
+        { provide: ProjectsConfig, useFactory: () => config },
+        { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
+      ],
     });
   });
 
@@ -100,9 +103,7 @@ describe('ProcurementProjectsService', () => {
       projectId: 'projectId',
     };
 
-    const bomConfig: BomConfig = TestBed.inject(BomConfig);
-    bomConfig.contentProcurementManagerURI = 'http://contentprocurementmanager';
-
+    TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
 
