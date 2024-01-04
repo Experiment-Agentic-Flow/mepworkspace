@@ -33,7 +33,6 @@ describe('ExportEstimateEffects', () => {
       getSummary() {
         return of(<any>{});
       },
-      featureImproveFinalPricing$: of(false),
       selectedProject$: of(<any>{name: 'test project'})
     });
 

@@ -53,5 +53,27 @@
     "ExpectedRequiredQuantity": "678",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "10 items selected",
+    "ExpectedManufacturer": "Arlington",
+    "ExpectedCatalogNumber": "SG38",
+    "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",
+    "ExpectedRequiredQuantity": "678",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "1 item selected",
+    "ExpectedManufacturer": "ERICO",
+    "ExpectedCatalogNumber": "16MB1824",
+    "ExpectedDescription": "Conduit Clip Snap Close w/ Box Support Flange Hanger Bottom Mount",
+    "ExpectedRequiredQuantity": "0",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "0"
   }
 ]
