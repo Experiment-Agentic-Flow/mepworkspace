@@ -110,7 +110,6 @@ export const environment: IEnvironment = {
     hubName: 'TakeoffHub',
     url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
   },
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
