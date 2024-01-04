@@ -1,3 +1,17 @@
-<div id="split-primary-drawing-component">
-  <mep-main-graphical-takeoff/>
+<div id="split-primary-drawing-component"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre">
+  <mep-main-graphical-takeoff
+  (scaleChanged)="onScaleChanged($event)"
+  (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+  >
+    </mep-main-graphical-takeoff>
+  <mep-snackbar
+  *ngIf="drawingSnackbarService.annotationLinkConfig"
+  [config]="drawingSnackbarService.annotationLinkConfig"
+  (snackbarOk)="onAnnotationLinkBtnClicked()"
+  (snackbarCancel)="onAnnotationLinkCancelled()"
+  [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null"
+></mep-snackbar>
 </div>

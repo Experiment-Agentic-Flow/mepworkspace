@@ -40,10 +40,14 @@ export abstract class StateService {
   abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  abstract isLinkedSuccessfully$: Observable<boolean>;
-  abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  abstract unlinkErrorInformation$: Observable<{ errorMessage?: string; }>;
-  abstract deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
+  abstract linkSuccessResult$: Observable<{
+    success: boolean;
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    itemDescription: string;
+  }>;
+  abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
+  abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
@@ -52,9 +56,17 @@ export abstract class StateService {
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
   abstract createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
-  abstract unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string, estimateId: string, annotationGroupId: string });
+  abstract unlinkLineItemAnnotation(unlinkItem: {
+    estimateLineItemId: string;
+    estimateId: string;
+    annotationGroupId: string;
+  });
   abstract initializeGraphicalTakeoffStateForSaga();
-  abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
+  abstract startDeleteTakeoff(deleteItem: {
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    estimateId: string;
+  });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
 }

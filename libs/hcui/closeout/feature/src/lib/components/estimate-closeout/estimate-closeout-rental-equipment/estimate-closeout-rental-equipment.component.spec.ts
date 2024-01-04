@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, EquipmentPayloadModel, RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
@@ -43,7 +43,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     saveEquipment() {},
     saveEquipmentUsingLineItemData() {},
     loadEquipment() {},
-    unloadEquipment(){},
+    unloadEquipment() {},
     get equipment$() {
       return of();
     },
@@ -64,12 +64,12 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
   const dummyEstimate = <any>{
     version: 1,
-  }
+  };
 
   let estimatesFacadeStub: HcuiEstimatesFacade;
   estimatesFacadeStub = <any>{
-    selectedEstimate$:of(dummyEstimate)
-  }
+    selectedEstimate$: of(dummyEstimate),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({

@@ -19,7 +19,6 @@ export abstract class StateService {
   abstract selectedPhysicalDrawingId$: Observable<string>;
   abstract isMetric$: Observable<boolean>;
   abstract shouldResolveProject: boolean;
-  abstract enableOrganizeDrawings$: Observable<boolean>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract filesAndFolders$: Observable<FSObject[]>;

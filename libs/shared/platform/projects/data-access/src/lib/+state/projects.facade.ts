@@ -19,6 +19,7 @@ export class ProjectsFacade {
 
   connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
+  isLoaded$ = this.store.select(projectsQuery.getLoaded);
   projectStatus$ = this.store.select(projectsQuery.getProjectStatus);
   selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
@@ -58,6 +59,10 @@ export class ProjectsFacade {
 
   selectProject(projectId) {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
+  }
+
+  resetSelectedProject() {
+    this.store.dispatch(ProjectsActions.resetSelectedProject());
   }
 
   getFilesAndFolders() {

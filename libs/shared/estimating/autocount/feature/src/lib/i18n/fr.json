@@ -9,14 +9,13 @@
     "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
     "toastContentDefineSecondarySearchArea": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour votre recherche secondaire",
     "cancelButton": "Annuler",
-    "contentReviewOnDrawing": "Révision du dessin en cours",
-    "cancelButtonReviewOnDrawing": "Finir la révision",
     "secondarySearchAreaOutside": "La zone de recherche secondaire ne peut pas être en dehors de la zone de recherche primaire définie. Veuillez dessiner un rectangle dans la zone que vous avez utilisée pour votre recherche primaire existante"
   },
   "panel": {
     "autoCount": "Comptage automatique",
     "newSearch": "Nouvelle recherche",
-    "repeatSearch": "Répéter la recherche"
+    "repeatSearch": "Répéter la recherche",
+    "automateTakeoffCannotBeDeleted": "Les recherches trouvées à l'aide du processus Automate Takeoff ne peuvent pas être supprimées"
   },
   "search": {
     "cancelButton": "Annuler",
@@ -53,6 +52,7 @@
     "drawAndContinue": "Dessiner & Continuer",
     "drawAndCloseResults": "Dessiner & Fermer",
     "uncountedResults": "résultats de recherche non comptés",
+    "reviewInGrid": "Revue dans le tableau",
     "reviewOnDrawingButton": "Révision du dessin",
     "selectAllResults": "Sélectionner tous les résultats",
     "deleteSelectedResults": "Supprimer les résultats sélectionnés",
