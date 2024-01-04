@@ -6,6 +6,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import * as SxuiLoginOrchestrationActions from './login-orchestration.actions';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -43,9 +44,9 @@ export class LoginOrchestrationEffects {
       ofType(TermsActions.acceptedTermsSuccess),
       switchMap(() =>
         this.distributorService.initializeCustomerId().pipe(
-          map(() => LicenseActions.initializeCustomerIdSuccess()),
+          map(() => SxuiLoginOrchestrationActions.initializeCustomerIdSuccess()),
           catchError(error => {
-            return of(LicenseActions.initializeCustomerIdFailure({ error }))
+            return of(SxuiLoginOrchestrationActions.initializeCustomerIdFailure({ error }))
           })
         )
       )
