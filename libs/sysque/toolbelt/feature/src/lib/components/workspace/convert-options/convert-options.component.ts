@@ -175,6 +175,8 @@ export class ConvertOptionsComponent implements OnInit {
     }
     if (!this.convertSystemInfo.ShowLabel) {
       this.itemList = this.itemList.filter((x) => x != 'Conduit ID, Conduit Number, and Conduit Filter');
+      this.messageHandler.sendRequest('ChangeDialogDimensions', [this.height+10]);
+      this.height = this.height - 45;
     }
   }
 }

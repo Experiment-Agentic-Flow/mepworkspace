@@ -7,9 +7,9 @@ import {
   DxTabPanelModule,
   DxTabsModule,
   DxTemplateModule,
-  DxTooltipModule, 
+  DxTooltipModule,
   DxScrollViewModule,
-  DxButtonModule
+  DxButtonModule,
 } from 'devextreme-angular';
 
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
@@ -25,26 +25,17 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
 
 @NgModule({
   imports: [
-    CommonModule, 
-    DxPopupModule, 
-    DxSelectBoxModule, 
-    FormsModule, 
-    DxTemplateModule, 
+    CommonModule,
+    DxPopupModule,
+    DxSelectBoxModule,
+    FormsModule,
+    DxTemplateModule,
     DxTabPanelModule,
     DxTabsModule,
     DxTooltipModule,
     DxScrollViewModule,
-  
-            CommonModule, 
-            DxPopupModule, 
-            DxSelectBoxModule, 
-            FormsModule,
-            DxPopupModule,
-            DxTemplateModule, 
-            DxTabPanelModule,
-            DxTabsModule,
-            DxButtonModule
-          ],
+    DxButtonModule,
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     SysQuePopupComponent,
@@ -55,7 +46,7 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueTooltipComponent,
     SysqueTabComponent,
     SysqueOptionsLineComponent,
-    SysqueMsgPopupComponent
+    SysqueMsgPopupComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -67,7 +58,7 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueTooltipComponent,
     SysqueOptionsLineComponent,
     SysqueMsgPopupComponent,
-    DxButtonModule
+    DxButtonModule,
   ],
-  })
+})
 export class SysQueSharedUiModule {}

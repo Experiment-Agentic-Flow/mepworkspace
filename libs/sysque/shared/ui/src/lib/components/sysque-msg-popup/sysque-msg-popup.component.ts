@@ -25,15 +25,12 @@ export class SysqueMsgPopupComponent implements OnInit {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
   public handleStorageEvent(event: StorageEvent): void {
-    console.log('event', event);
-
     if (event.key === 'msgTitle') {
       if (JSON.parse(event.newValue) === '') {
         return;
       }
       const response = JSON.parse(event.newValue);
       this.applicationTitle = this.localStorageService.getStorage('msgTitle');
-      console.log('msgTitle');
     }
 
     if (event.key === 'msgContent') {
@@ -42,7 +39,6 @@ export class SysqueMsgPopupComponent implements OnInit {
       }
       const msgresponse = JSON.parse(event.newValue);
       this.msgcontent = this.localStorageService.getStorage('msgContent');
-      console.log('msgContent');
     }
   }
   onClick(): void {

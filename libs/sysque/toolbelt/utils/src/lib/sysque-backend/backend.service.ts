@@ -109,8 +109,4 @@ export class BackendService {
     return of('OK');
   }
 
-  OnPlaceCouplingClick(systemName: string): Observable<any> {
-    this.messageHandler.sendRequest('ApplyBtnClick', [systemName]);
-    return of('OK');
-  }
 }
