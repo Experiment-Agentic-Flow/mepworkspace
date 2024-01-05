@@ -1,20 +1,13 @@
 <div class="items-container" [style.max-height]="maxHeight" data-test="itemsContainer">
-  <dx-tree-view
-    [items]="items"
-    keyExpr="key"
-    displayExpr="text"
-    itemTemplate="displayItems"
-    itemsExpr="children"
-    mode="multiple"
-  >
-<div class="theme-checkbox-input"  *dxTemplate="let item of 'displayItems'" data-id="{{ item.key }}">
-        <input
-          type="checkbox"
-          [checked]="item.isSelected"
-          data-test="itemCheck"
-          (change)="onItemCheckChange(item, $event)"
-        />
-        <label class="theme-checkbox-label" data-test="itemText">{{ item.text }}</label>
-      </div>
+  <dx-tree-view [items]="items" keyExpr="key" itemTemplate="displayItems" itemsExpr="children">
+    <div class="theme-checkbox-input" *dxTemplate="let item of 'displayItems'" data-id="{{ item.key }}">
+      <input
+        type="checkbox"
+        [checked]="item.isSelected"
+        data-test="itemCheck"
+        (change)="onItemCheckChange(item, $event)"
+      />
+      <label class="theme-checkbox-label" data-test="itemText">{{ item.text }}</label>
+    </div>
   </dx-tree-view>
 </div>
