@@ -1,4 +1,4 @@
-import { Component, HostListener, Input } from '@angular/core';
+import { Component, HostListener, Input, OnInit } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
@@ -19,7 +19,7 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
-export class SystemPanelFrameComponent {
+export class SystemPanelFrameComponent  implements OnInit {
   isPanelSystem = true;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   system: string = '';
@@ -70,6 +70,15 @@ export class SystemPanelFrameComponent {
 
   constructor(private store: Store<ToolBeltState>, private localStorageService: LocalStorageService) {
   }
+  ngOnInit(): void {
+    this.fittingsList$ = this.store.select(selectFittings);
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.getTooltipItemInfo(item);
+        this.fittingsList.push(item);
+      });
+    });
+  }
  
   onValueChanged(e: any) {
     this.fittingsList$ = of([]);
@@ -113,13 +122,13 @@ export class SystemPanelFrameComponent {
 
   onCategoryChanged(e: any) {
     this.store.dispatch(getFittingsListAction({ systemName: this.system, category: e.value }));
-    this.fittingsList$ = this.store.select(selectFittings);
-    this.fittingsList$.subscribe((data) => {
-      data.forEach((item) => {
-        item.tooltipItems = this.getTooltipItemInfo(item);
-        this.fittingsList.push(item);
-      });
-    });
+    // this.fittingsList$ = this.store.select(selectFittings);
+    // this.fittingsList$.subscribe((data) => {
+    //   data.forEach((item) => {
+    //     item.tooltipItems = this.getTooltipItemInfo(item);
+    //     this.fittingsList.push(item);
+    //   });
+    // });
     this.systemState.selectedCategory = e.value;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
   }

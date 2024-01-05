@@ -74,7 +74,7 @@ export class CategoryScopeComponent {
 
   tooltipMouseLeave(e: any, i: number) {
     for (let index = 0; index < this.fittingsList.length; index++) {
-      if (e.relatedTarget.classList.contains('dx-popover-arrow') && index === i) {
+      if (e?.relatedTarget?.classList?.contains('dx-popover-arrow') && index === i) {
         this.fittingsList[i].tooltipVisible = true;
       }
       else {
