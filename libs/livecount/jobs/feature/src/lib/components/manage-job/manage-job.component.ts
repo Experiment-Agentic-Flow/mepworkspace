@@ -7,6 +7,7 @@ import { take, takeWhile } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import cloneDeep from 'lodash/cloneDeep';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 
 @Component({
   selector: 'mep-manage-job',
@@ -32,14 +33,20 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
   private selectedIndustries = [];
   currentIndustry: { type: DiscriminatorIndustry; name: string };
-  selectedProject: ProjectResponse;
+  selectedProject: any;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
   projects: ProjectResponse[];
   isAlive: boolean;
-  isNoProjectSelected = () => this.projectId === NO_PROJECT;
+  isNoProjectSelected = () => {
+    return !this.projectId || this.projectId === NO_PROJECT;
+  };
 
-  constructor(private stateService: StateService, private translocoService: TranslocoService) {
+  constructor(
+    private stateService: StateService,
+    private livecountJobsFacade: LivecountJobsFacade,
+    private translocoService: TranslocoService
+  ) {
     this.isAlive = true;
     this.jobForm = new FormGroup({
       name: new FormControl('', [Validators.required, this.whitespaceValidator]),
@@ -53,21 +60,21 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-      this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
-        if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
-          this.selectedIndustries = [companySettings.industry];
-        } else {
-          this.selectedIndustries = companySettings.selectedIndustries;
-        }
+    this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
+        this.selectedIndustries = [companySettings.industry];
+      } else {
+        this.selectedIndustries = companySettings.selectedIndustries;
+      }
 
-        this.setAvailableIndustries();
-        this.loadPreviousIndustry();
-      });
+      this.setAvailableIndustries();
+      this.loadPreviousIndustry();
+    });
 
-      this.stateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
-        const projectsCopy = cloneDeep(projects);
-      this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
-      });
+    this.stateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+      const projectsCopy = cloneDeep(projects);
+      this.projects = projectsCopy.sort((a, b) => a.name?.localeCompare(b.name));
+    });
   }
 
   ngOnDestroy(): void {
@@ -77,15 +84,13 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.isSubmitted = false;
     this.close.emit(true);
+    this.jobForm.reset();
     this.currentIndustry = null;
   }
 
   onShowing() {
     this.selectedProjectId = this.projectId;
-
-    if (this.isNoProjectSelected()) {
-      this.setDefaultValues();
-    }
+    this.setDefaultValues();
   }
 
   onShown() {
@@ -93,6 +98,10 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   onSubmit() {
+    if (this.isSubmitted) {
+      return;
+    }
+
     this.isSubmitted = true;
 
     if (this.jobForm.valid) {
@@ -105,11 +114,13 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
       }
 
-      this.stateService.createEstimate(job);
+      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
+        this.livecountJobsFacade.manageJobWithNewProject(job);
+      } else {
+        this.stateService.createEstimate(job);
+      }
 
       this.close.emit(true);
-
-      this.jobForm.reset();
     }
   }
 
@@ -121,9 +132,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (
-        this.selectedIndustries.includes(industry)
-      ) {
+      if (this.selectedIndustries.includes(industry)) {
         const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
         this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }
@@ -143,6 +152,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   setDefaultValues() {
     this.setAvailableIndustries();
     this.loadPreviousIndustry();
+    this.jobForm.controls.measurementSystem.setValue(this.MeasurementSystemKeys[0]);
 
     if (this.isNoProjectSelected()) {
       this.selectedProject = this.createNewProjectOption;

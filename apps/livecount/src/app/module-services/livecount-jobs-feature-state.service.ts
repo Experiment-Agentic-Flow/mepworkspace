@@ -34,6 +34,7 @@ export class LivecountJobsFeatureStateService extends StateService {
 
   createEstimate(estimate: Estimate) {
     this.estimatesFacade.createEstimate(estimate);
+    this.projectsFacade.selectProject(estimate.projectId);
   }
 
   loadAllEstimates() {
