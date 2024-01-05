@@ -6,7 +6,8 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { CurateSearchVm, QueryParams } from '../../../../feature/src/lib/models/curate-search-vm';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { BaseApiService } from './base-api.service';
-import { selectCurateSearchLastIndex,selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/tool-belt.selector';
+import { selectCurateSearchLastIndex } from '../../../../feature/src/lib/+state/tool-belt.selector';
+import { selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/curate-search/curate-search-selector';
 
 const massageService = <DotNetRequestMessageService>{}
 const baseApiService = <BaseApiService>{}
@@ -81,7 +82,7 @@ describe('BuildingDataApiService', () => {
         { provide: DotNetRequestMessageService, useValue: massageService},
         { provide: BaseApiService, useValue: baseApiService},
         provideMockStore({
-          initialState: {},
+          initialState: {curateSearchLastIndex:0},
           selectors: [
             { selector: selectLastCurateSearchQuery, value: new CurateSearchVm() },
             {selector: selectCurateSearchLastIndex, value:0}
