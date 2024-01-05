@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { setMaxDisconnectionTimeMode, setDisconnectionTime } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
