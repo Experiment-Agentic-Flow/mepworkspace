@@ -60,4 +60,8 @@ export * from './lib/+state/curate-search/curate-search-facade';
 export * from './lib/+state/add-fitting-tab/add-fitting-tab-facade';
 export * from './lib/+state/result-container/result-container-facade';
 
+export * from './lib/+state/system-panel-frame/system-panel-frame-facade';
+
+
+
 
