@@ -16,11 +16,11 @@ describe('ScaleChangeOrchestratorEffects', () => {
   let effects: ScaleChangeOrchestratorEffects;
   let estimateLineItemService: EstimateLineItemService;
 
-  beforeEach(() => {
+  beforeEach(async() => {
     estimateLineItemService = MockService(EstimateLineItemService);
     spyOnAllFunctions(estimateLineItemService);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         ScaleChangeOrchestratorEffects,
@@ -94,10 +94,8 @@ describe('ScaleChangeOrchestratorEffects', () => {
           drawingId,
         }),
       });
-
-      const effect = TestBed.inject(ScaleChangeOrchestratorEffects);
-
-      expect(effect.updateScaleSuccess$).toBeObservable(
+      
+      expect(effects.updateScaleSuccess$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.auditTrailRefreshed(),
         })
