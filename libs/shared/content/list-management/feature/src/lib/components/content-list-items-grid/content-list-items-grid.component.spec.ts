@@ -337,8 +337,26 @@ describe('ContentListItemsGridComponent', () => {
         expect(emits).toEqual([true]);
       });
 
-      describe('should set the tooltip text to the correct translation when disabled', () => {
-        it('on no item selected', () => {
+      it('should set the tooltip text to the correct translation when item selected and not readonly list selected', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltip')
+          .and.returnValue('translated-message');
+
+        initializeComponent();
+        component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
+        fixture.detectChanges();
+
+        const emits = [];  
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
+
+        expect(emits).toEqual(['translated-message']);
+      });
+
+      describe('when disabled', () => {
+        it('should set the tooltip text to the correct translation on no item selected', () => {
           const translocoService = TestBed.inject(TranslocoService);
           translocoService.translate = jasmine
             .createSpy('translate')
@@ -354,7 +372,7 @@ describe('ContentListItemsGridComponent', () => {
           expect(emits).toEqual(['translated-message']);
         });
 
-        it('on readonly item selected', () => {
+        it('should set the tooltip text to the correct translation on readonly item selected', () => {
           const translocoService = TestBed.inject(TranslocoService);
           translocoService.translate = jasmine
             .createSpy('translate')
