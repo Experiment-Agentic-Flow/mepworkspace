@@ -73,7 +73,7 @@ describe('ContractorsListGridColumnDefinition', () => {
         propertyName: 'supplierAddress',
         expected: {
           dataField: 'address',
-          name:'address',
+          name: 'address',
           filterType: 'exclude',
           customCellTemplate: {
             templateName: 'customCellTemplate',
@@ -206,15 +206,12 @@ describe('ContractorsListGridColumnDefinition', () => {
       },
     ];
 
-
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
         transloco.translate = () => 'caption' as any;
 
-
         const definitions = TestBed.inject(ContractorsListGridColumnDefinition);
-
 
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
@@ -244,7 +241,6 @@ describe('ContractorsListGridColumnDefinition', () => {
     cases.forEach((testData) => {
       it(`should sort status data column`, () => {
         const component = TestBed.inject(ContractorsListGridColumnDefinition);
-
 
         expect(component.onSortingMethod(testData.value1, testData.value2)).toEqual(testData.expected);
       });

@@ -8,7 +8,6 @@ import { ContractorStatusDateCellTemplateComponent } from '../templates/contract
 import { ContractorCustomCellTemplateComponent } from '../templates/contractor-custom-cell-template.component';
 import { ContractorHeaderCustomCellTemplateComponent } from '../templates/contractor-header-custom-cell-template';
 
-
 @Injectable()
 export class ContractorsListGridColumnDefinition {
   private readonly translationBaseSelector = 'manageContractors.contractorsListGrid';
@@ -27,7 +26,6 @@ export class ContractorsListGridColumnDefinition {
       columns: [this.branch, this.supplierAddress],
     });
   }
-
 
   get contractor() {
     return createColumnOptions({
@@ -78,7 +76,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.address`),
       dataField: 'address',
-      name:'address',
+      name: 'address',
       filterType: 'exclude',
       customCellTemplate: {
         templateName: 'customCellTemplate',
@@ -95,7 +93,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.contractorName`),
       dataField: 'contractorName',
-      name:'contractorName',
+      name: 'contractorName',
       filterType: 'exclude',
       allowFiltering: true,
       customCellTemplate: {
@@ -113,7 +111,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.user`),
       dataField: 'user',
-      name:'user',
+      name: 'user',
       filterType: 'exclude',
       allowHeaderFiltering: false,
       customCellTemplate: {
@@ -131,7 +129,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.companyAddress`),
       dataField: 'companyAddress',
-      name:'companyAddress',
+      name: 'companyAddress',
       filterType: 'exclude',
       allowHeaderFiltering: false,
       customCellTemplate: {
@@ -149,7 +147,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
       dataField: 'status',
-      name:'status',
+      name: 'status',
       filterType: 'exclude',
       allowFiltering: true,
       customCellTemplate: {
@@ -167,7 +165,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.statusDate`),
       dataField: 'statusDate',
-      name:'statusDate',
+      name: 'statusDate',
       filterType: 'exclude',
       allowHeaderFiltering: false,
       sortingMethod: this.onSortingMethod,
@@ -186,7 +184,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.priceColumn`),
       dataField: 'priceColumn',
-      name:'priceColumn',
+      name: 'priceColumn',
       filterType: 'exclude',
       allowFiltering: true,
       customCellTemplate: {
@@ -204,7 +202,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.actions`),
       dataField: 'actions',
-      name:'actions',
+      name: 'actions',
       allowHeaderFiltering: false,
       allowSorting: false,
       customCellTemplate: {

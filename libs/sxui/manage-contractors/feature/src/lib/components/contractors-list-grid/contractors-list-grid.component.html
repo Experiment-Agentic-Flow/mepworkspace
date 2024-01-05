@@ -51,8 +51,8 @@
           ></mep-sxui-contractors-relationship-details>
         </div>
       </div>
-      <div id="contractorsListContainer" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
-        <div id="contractorsListGrid"  mepSpinnerSize="large" mepSpinnerPosition="centre">
+      <div id='contractorsListContainer' class='mep-grid mep-grid-list' *transloco="'manageContractors'">
+        <div id='contractorsListGrid' [mepSpinner]='isBusy' mepSpinnerSize='large' mepSpinnerPosition='centre'>
           <mep-grid id="contractors-list-grid" [gridOptions]="gridOptions">
 
             <dxo-toolbar>

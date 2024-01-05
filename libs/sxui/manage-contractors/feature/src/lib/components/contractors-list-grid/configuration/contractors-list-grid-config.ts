@@ -3,7 +3,6 @@ import { ContractorsListGridColumnDefinition } from './contractors-list-grid-col
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
-
 @Injectable()
 export class ContractorsListGridConfig {
   constructor(
@@ -11,9 +10,7 @@ export class ContractorsListGridConfig {
     public columnDefinitions: ContractorsListGridColumnDefinition
   ) {}
 
-
   private allowedPageSizes: number[] = [25, 50, 100];
-
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
@@ -22,11 +19,9 @@ export class ContractorsListGridConfig {
       pager: this.getPagerConfig(),
     });
 
-
   private getGridColumns() {
     return [this.columnDefinitions.supplier, this.columnDefinitions.contractor, this.columnDefinitions.relationship];
   }
-
 
   private getPagingConfig() {
     return {
@@ -35,7 +30,6 @@ export class ContractorsListGridConfig {
       pageSize: this.allowedPageSizes[0],
     };
   }
-
 
   private getPagerConfig() {
     return {
