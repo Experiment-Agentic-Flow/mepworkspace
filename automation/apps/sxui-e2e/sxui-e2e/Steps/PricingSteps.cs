@@ -25,18 +25,18 @@ namespace sxui_e2e.Steps
     private PricingResultsFields _initalPricingResultsFieldsWithAlternates;
     private PricingResultsFields _initalPricingResultsFieldsWithoutAlternates;
     private PickSuppliersPage _pickSuppliersPage;
-    private PricingResultsPage _pricingResultsPage;
     private PricingAssertHelper _pricingAssertHelper;
     private PricingFields _pricingFields;
     private PricingHelper _pricingHelper;
     private PricingPickSuppliersFields _pricingPickSuppliersFields;
     private PricingResultsFields _pricingResultsAfterLowestPriceSelectionFields;
+    private PricingResultsPage _pricingResultsPage;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
+    private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private Spinners _spinner;
 
     public PricingSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage,
                         PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext,
@@ -134,6 +134,7 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
       _pricingHelper.SelectLowestPrice();
       _pricingResultsPage.ClickApplySelectionsButton();
+      _bomdetailPage.WaitUntilUpdatingPricingPopupVisible();
       _bomdetailPage.WaitUntilUpdatingPricingPopupInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
