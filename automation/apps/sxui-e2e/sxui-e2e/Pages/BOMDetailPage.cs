@@ -106,6 +106,8 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilUpdatingPricingPopupInvisible() => WaitHelper.WaitUntilElementIsInvisible(ByUpdatingPricingPopup);
 
+    public void WaitUntilUpdatingPricingPopupVisible() => WaitHelper.WaitUntilElementIsVisible(ByUpdatingPricingPopup);
+
     #endregion Methods
   }
 }
