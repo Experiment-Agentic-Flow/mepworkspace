@@ -50,11 +50,13 @@ import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/li
 
 
 import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
-import { ADD_FITTING_TAB_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ADD_FITTING_TAB_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
 import { AddFittingTabFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-tab/add-fitting-tab-facade';
 import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-reducer';
 import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-tree-view/fitting-tree-view-reducer';
 import { ResultContainerFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/result-container/result-container-facade';
+import { ToolbeltFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/toolbelt/toolbelt-facade';
+
 
 
 
@@ -114,7 +116,8 @@ import { ResultContainerFacade } from 'libs/sysque/toolbelt/feature/src/lib/+sta
     { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useClass: ImportScheduleFacade },
     { provide: APPLY_ID_FACADE_TOKEN, useClass: ApplyIdFacade },
     { provide: PANEL_DATA_FACADE_TOKEN, useClass: PanelDataFacade },
-    {provide:SYSTEM_PANEL_FRAME_FACADE_TOKEN, useClass: SystemPanelFrameFacade}
+    {provide:SYSTEM_PANEL_FRAME_FACADE_TOKEN, useClass: SystemPanelFrameFacade},
+    {provide:TOOLBELT_FACADE_TOKEN, useClass: ToolbeltFacade}
   ],
   bootstrap: [AppComponent],
 })

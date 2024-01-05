@@ -1,13 +1,13 @@
-import { Component, Input } from '@angular/core';
+import { Component, Inject, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShiftAction } from '../models/shift-action';
-import { sendPopupRoutingAction } from '../+state/toolbelt.actions';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -24,8 +24,9 @@ export class ElectricalToolbeltComponent {
   selectionExists$: Observable<boolean>;
   selectionExists: boolean;
   selectionExistsSubscription: Subscription;
-  constructor(public store: Store,
-    public messageHandler: DotNetRequestMessageService) {
+  constructor(
+    @Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade
+    ) {
   }
 
   emitRotationValue(value: number, direction: RotationDirection): void {
@@ -41,14 +42,15 @@ export class ElectricalToolbeltComponent {
 
   showSysquePopup(event: any) {
     if (event.itemData.itemName === 'Add Data Parameters') {
-      const selectionExist = this.messageHandler.sendRequest('SelectionExists');
+      
+      const selectionExist = this.facade.sendRequest('SelectionExists');
       event.itemData.items.forEach((x: { disabled: boolean; }) => x.disabled = !selectionExist);
     }
     this.itemName = event.itemData.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, event.itemData.itemName);
     if (event.itemData.items == undefined || event.itemData.items.length == 0) {
-      this.store.dispatch(sendPopupRoutingAction({ route: event.itemData.itemName, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+      this.facade.sendPopupRoutingAction(event.itemData.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
     }
   }
 }
