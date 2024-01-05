@@ -22,4 +22,9 @@ export class DistributorService {
     const url = `${this.config.distributorURI}/${defaultVersion}/distributors/branches?${searchParams.toString()}`;
     return this.httpClient.get<Paginated<DistributorResponse>>(url);
   }
+
+  initializeCustomerId() {
+    const url = `${this.config.distributorURI}/${defaultVersion}/initialSetup`;
+    return this.httpClient.put(url, {});
+  }
 }

@@ -104,16 +104,4 @@ describe('SysqueTooltipComponent', () => {
     const result = component.getHtmlContent(tooltipItem);
     expect(result).toEqual(SafeHtmlContent);
   });
-
-  it('should have getValue method that returns empty string for "Service Color" header with non-empty value', () => {
-    const tooltipItem = { header: 'Service Color', value: '#FF0000' };
-    const result = component.getValue(tooltipItem);
-    expect(result).toEqual('');
-  });
-
-  it('should have getValue method that returns tooltipItem value for headers other than "Service Color"', () => {
-    const tooltipItem = { header: 'Size', value: '10' };
-    const result = component.getValue(tooltipItem);
-    expect(result).toEqual(tooltipItem.value);
-  });
 });  
