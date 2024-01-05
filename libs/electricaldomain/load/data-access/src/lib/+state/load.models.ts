@@ -136,6 +136,12 @@ export interface LoadTypeOptions {
 
   // Specify whether 30mA RCD is required or may not be required.
   is30mARcdRequired: boolean | null;
+
+  // Specify whether the "AFDD: Required/May not be required" message should be shown.
+  showAfddIsRequiredMessage: boolean;
+
+  // Specify whether AFDD is required or may not be required.
+  isAfddRequired: boolean | null;
 }
 
 export interface LoadTypeSelectionOptions {
@@ -157,9 +163,22 @@ export interface LoadingOptions {
 export interface CalculatedValues {
   // Specify whether 30mA RCD is required or may not be required.
   // True if 30mA RCD is required; False if 30mA RCD may not be required; Null if the value could not be calculated.
-  is30mARcdRequired: boolean | null | undefined;
+  is30mARcdRequired?: boolean | null;
+  
+  // Specify whether AFDD is required or may not be required.
+  // True if AFDD is required; False if AFDD may not be required; Null if the value could not be calculated.
+  isAfddRequired?: boolean | null;
 }
 
+interface LoadTypeBaseRequest {
+  // The regulation.
+  regulation: Regulation;
+
+  // The id of the load type.
+  loadTypeId: number;
+}
+
+// Request body that contains the information used for getting the value for Is30mARcdRequired.
 export interface GetIs30mARcdRequiredRequest extends LoadTypeBaseRequest {
   // Specify if the load is domestic lighting.
   isDomesticLighting: boolean;
@@ -191,10 +210,13 @@ export interface GetIs30mARcdRequiredRequest extends LoadTypeBaseRequest {
   socketNotInDwelling: boolean;
 }
 
-interface LoadTypeBaseRequest {
-  // The regulation.
-  regulation: Regulation;
-
-  // The id of the load type.
-  loadTypeId: number;
+// Request body that contains the information used for getting the value for IsAfddRequired.
+export interface GetIsAfddRequiredRequest extends LoadTypeBaseRequest {
+  // Specify whether the load type is installed in a location which requires an AFDD
+  //  - Higher Risk Residential Buildings
+  //  - Houses in Multiple Occupation
+  //  - Purpose built accommodation
+  //  - Care Homes
+  // Only applicable for certain load type ids
+  installedInLocationWhichRequiresAfdd: boolean;
 }

@@ -41,6 +41,7 @@ const reducer = createReducer(
     {
       ...state.calculatedValues,
       is30mARcdRequired: load.options?.loadType?.is30mARcdRequired,
+      isAfddRequired: load.options?.loadType?.isAfddRequired,
     }
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
@@ -58,6 +59,7 @@ const reducer = createReducer(
     {
       ...state.calculatedValues,
       is30mARcdRequired: load.options?.loadType?.is30mARcdRequired,
+      isAfddRequired: load.options?.loadType?.isAfddRequired,
     }
   })),
   on(LoadActions.updateLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
@@ -247,6 +249,17 @@ const reducer = createReducer(
     }
   })),
   on(LoadActions.getIs30mARcdRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.getIsAfddRequired, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.getIsAfddRequiredSuccess, (state, { isAfddRequired }) => ({
+    ...state,
+    loaded: true,
+    calculatedValues:
+    {
+      ...state.calculatedValues, isAfddRequired: isAfddRequired
+    }
+  })),
+  on(LoadActions.getIsAfddRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

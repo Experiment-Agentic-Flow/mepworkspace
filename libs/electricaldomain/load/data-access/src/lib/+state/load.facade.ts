@@ -20,6 +20,7 @@ export class LoadFacade {
   fetchedLoadingOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadingSettingsOptions));
   fetchedPhaseOptions$ = this.store.pipe(select(LoadSelectors.fetchedPhaseOptions));
   fetchedIs30mARcdRequired$ = this.store.pipe(select(LoadSelectors.fetchedIs30mARcdRequired));
+  fetchedIsAfddRequired$ = this.store.pipe(select(LoadSelectors.fetchedIsAfddRequired));
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.

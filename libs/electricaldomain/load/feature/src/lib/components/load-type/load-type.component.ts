@@ -32,6 +32,7 @@ export class LoadTypeComponent implements OnInit {
   loadTypeOptions: LoadTypeOptions | undefined;
   regulation: Regulation | undefined;
   is30mARcdRequired: boolean | null | undefined;
+  isAfddRequired: boolean | null | undefined;
   isValidLengthToFirstFitting: boolean;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
@@ -68,6 +69,11 @@ export class LoadTypeComponent implements OnInit {
     this.loadFacade.fetchedIs30mARcdRequired$.pipe().subscribe(is30mARcdRequired => {
       //console.log('%cIn fetchedIs30mARcdRequired$.pipe()', 'background: black; color: LightGreen');
       this.is30mARcdRequired = is30mARcdRequired;
+    });
+    
+    this.loadFacade.fetchedIsAfddRequired$.pipe().subscribe(isAfddRequired => {
+      //console.log('%cIn fetchedIsAfddRequired$.pipe()', 'background: black; color: LightGreen');
+      this.isAfddRequired = isAfddRequired;
     });
   }
 
@@ -353,5 +359,26 @@ export class LoadTypeComponent implements OnInit {
     // nl string
     //let is30mARcdRequiredString = this.is30mARcdRequired ? "Vereist" : "Mogelijk niet vereist";
     //return "30 mA-aardlekschakelaar: " + is30mARcdRequiredString;
+  }
+
+  // 
+  // AfddIsRequiredMessage
+  // Specify whether the "AFDD: Required/May not be required" message should be shown.
+  //
+
+  showAfddIsRequiredMessage(): boolean {
+    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.showAfddIsRequiredMessage !== undefined && this.isAfddRequired !== undefined &&
+      this.loadTypeOptions.showAfddIsRequiredMessage && this.isAfddRequired !== null;
+  }
+
+  getStringAfddIsRequiredMessage(): string {
+    // en string
+    let isAfddRequiredString = this.isAfddRequired ? "Required" : "May not be required";
+    return "AFDD: " + isAfddRequiredString;
+
+    // nl string
+    //let isAfddRequiredString = this.isAfddRequired ? "Vereist" : "Mogelijk niet vereist";
+    //return "AFDD: " + isAfddRequiredString;
   }
 }

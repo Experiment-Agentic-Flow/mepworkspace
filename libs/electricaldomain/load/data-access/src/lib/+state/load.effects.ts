@@ -8,7 +8,7 @@ import * as LoadActions from './load.actions';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
-import { GetIs30mARcdRequiredRequest, LoadEntity } from './load.models';
+import { GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
 
 @Injectable()
 export class LoadEffects {
@@ -125,7 +125,7 @@ export class LoadEffects {
             socketIsForSpecificEquipment: load?.loadType?.socketIsForSpecificEquipment!,
             socketUsedByInstructedOrSkilledPerson: load?.loadType?.socketUsedByInstructedOrSkilledPerson!,
             socketUsedUnderSupervision: load?.loadType?.socketUsedUnderSupervision!,
-            socketNotInDwelling: load?.loadType?.socketNotInDwelling!,
+            socketNotInDwelling: load?.loadType?.socketNotInDwelling!
           };
 
           return this.loadService$.getIs30mARcdRequired(getIs30mARcdRequiredRequest!).pipe(
@@ -139,6 +139,53 @@ export class LoadEffects {
               console.log(error.error.errors);
               alert(error.message);
               return of(LoadActions.getIs30mARcdRequiredFailure({ error }));
+            }
+            )
+          )
+        }
+      )
+    )
+  );
+
+  callLoadActionsGetIsAfddRequired$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.setLoadTypeInstalledInLocationWhichRequiresAfdd),
+      switchMap(
+        (action) => [LoadActions.getIsAfddRequired()]
+      )
+    )
+  );
+
+  getIsAfddRequired$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.getIsAfddRequired),
+      withLatestFrom(this.loadFacade$.fetchedLoad$),
+      withLatestFrom(this.loadFacade$.fetchedRegulation$),
+      switchMap(
+        ([[action, load], regulation]) => {
+          let getIsAfddRequiredRequest = {} as GetIsAfddRequiredRequest;
+
+          // console.log("regulation: " + regulation!);
+          // console.log("loadTypeId: " + load?.loadType?.id!);
+          // console.log("installedInLocationWhichRequiresAfdd: " + load?.loadType?.installedInLocationWhichRequiresAfdd!);
+
+          getIsAfddRequiredRequest = {
+            regulation: regulation!,
+            loadTypeId: load?.loadType?.id!,
+            installedInLocationWhichRequiresAfdd: load?.loadType?.installedInLocationWhichRequiresAfdd!
+          };
+
+          return this.loadService$.getIsAfddRequired(getIsAfddRequiredRequest!).pipe(
+            map(
+              (response: boolean | null | undefined) => {
+                // console.log("response: " + response);
+                return LoadActions.getIsAfddRequiredSuccess({ isAfddRequired: response })
+              }
+            ),
+            catchError((error) => {
+              console.log(error.error.errors);
+              alert(error.message);
+              return of(LoadActions.getIsAfddRequiredFailure({ error }));
             }
             )
           )
