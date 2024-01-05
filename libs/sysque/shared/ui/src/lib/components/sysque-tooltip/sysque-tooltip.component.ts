@@ -57,16 +57,6 @@ export class SysqueTooltipComponent {
             var content = '<span>' + tooltipItem.value + '</span>';
             const sanitizedContent = this.sanitizer.sanitize(SecurityContext.HTML, content);
             return this.sanitizer.bypassSecurityTrustHtml(sanitizedContent);
-
         }
-
-    }
-
-    getValue(tooltipItem: TooltipItem) {
-        if (tooltipItem.header == 'Service Color' && tooltipItem.value != '') {
-            return '';
-        }
-
-        return tooltipItem.value;
     }
 }

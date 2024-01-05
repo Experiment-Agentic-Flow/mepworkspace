@@ -3,7 +3,6 @@ import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular';
-import { tr } from 'date-fns/locale';
 
 @Component({
   selector: 'hcworkspace-category-scope',

@@ -26,7 +26,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
+  });  
 
   it('should initialize with default values', () => {
     component.ngOnInit();
@@ -88,6 +88,8 @@ describe('SystemPanelFrameComponent', () => {
     component.onCategoryChanged(event);
     expect(component.systemState.selectedCategory).toBe('test');
   });
+  
+
 
   it('should handle context menu item for create', () => {
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
