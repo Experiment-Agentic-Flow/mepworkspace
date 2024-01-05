@@ -1,7 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using MEP.automation.core;
-using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
 using MEP.automation.pricing.Pages;
 using MEP.automation.pricing.TestData;
@@ -31,15 +29,14 @@ namespace sxui_e2e.Steps
     private PricingPickSuppliersFields _pricingPickSuppliersFields;
     private PricingResultsFields _pricingResultsAfterLowestPriceSelectionFields;
     private PricingResultsPage _pricingResultsPage;
+    private PricingSupporter _pricingSupporter;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private Spinners _spinner;
-    private WebDriverManager _webDriverManager;
 
     public PricingSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, PickSuppliersPage pickSuppliersPage,
                         PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                        WebDriverManager webDriverManager, PricingResultsPage pricingResultsPage, Spinners spinner)
+                        PricingResultsPage pricingResultsPage, PricingSupporter pricingSupporter)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
@@ -56,9 +53,8 @@ namespace sxui_e2e.Steps
       _scenarioContext = scenarioContext;
       _projectHelper = projectHelper;
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
-      _webDriverManager = webDriverManager;
       _pricingResultsPage = pricingResultsPage;
-      _spinner = spinner;
+      _pricingSupporter = pricingSupporter;
     }
 
     [Then(@"the BOM Detail page is valid")]
@@ -124,7 +120,6 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
       _pickSuppliersPage.ClickAlternatesSwitch();
       _pricingHelper.SelectLowestPrice();
-      _webDriverManager.WebDriver.Manage().Window.Maximize();
     }
 
     [When(@"price selections are applied")]
@@ -135,11 +130,7 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
       _pricingHelper.SelectLowestPrice();
       _pricingResultsPage.ClickApplySelectionsButton();
-      _bOMDetailPage.WaitUntilUpdatingPricingPopupVisible();
-      _bOMDetailPage.WaitUntilUpdatingPricingPopupInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _pricingSupporter.WaitForBOMUpdate();
     }
 
     private void ClickBreadcrumbBOMElement()
