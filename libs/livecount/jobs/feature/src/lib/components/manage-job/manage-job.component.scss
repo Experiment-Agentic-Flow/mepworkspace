@@ -3,3 +3,14 @@
     overflow: unset;
   }
 }
+
+::ng-deep #estimateProjects .ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: 100px;
+}
+::ng-deep .ng-dropdown-panel.ng-dropdown-panel {
+  z-index: 1501;
+}
+
+::ng-deep .dx-overlay-content{
+  overflow: unset;
+}
