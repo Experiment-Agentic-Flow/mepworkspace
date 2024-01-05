@@ -2,7 +2,7 @@
  * Interface for the 'Load' data
  */
 
-import { BooleanOptions, NumberOptions, Phase, SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, NumberOptions, Phase, Regulation, SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface LoadEntity {
   currentState?: ViewLoad | null;
@@ -29,6 +29,7 @@ export interface LoadOptions {
   phase?: SelectionOptions<Phase>;
   loadType?: LoadTypeOptions;
   loading?: LoadingOptions;
+  regulation?: Regulation;
   nonEditableProperties: string[];
   unrestrictedProperties: string[];
 }

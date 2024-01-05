@@ -70,7 +70,7 @@ describe('ContentListManagementService', () => {
       const emits = [];
       subject.checkListExists('Electrical').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
-        `${config.listManagementURI}/contentlist/listexists?description=Electrical`
+        `${config.listManagementURI}/contentlist/lists/listexists?description=Electrical`
       );
       testRequest.flush({ data: {} });
 
@@ -88,7 +88,7 @@ describe('ContentListManagementService', () => {
       const emits = [];
       subject.checkListExists('Electrical', 'id').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
-        `${config.listManagementURI}/contentlist/listexists?description=Electrical&parentId=id`
+        `${config.listManagementURI}/contentlist/lists/listexists?description=Electrical&parentId=id`
       );
       testRequest.flush({ data: {} });
 
@@ -109,7 +109,7 @@ describe('ContentListManagementService', () => {
       subject
         .addContentList(['Electrical'], { parentId: 'id' } as ContentList)
         .subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist`);
+      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist/lists`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -212,7 +212,7 @@ describe('ContentListManagementService', () => {
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
       subject.deleteList('id').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist/id`);
+      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist/lists/id`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('DELETE');
@@ -230,7 +230,7 @@ describe('ContentListManagementService', () => {
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
       subject.moveList('id', 'newId').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist/id`);
+      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist/lists/id`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('PATCH');
@@ -248,7 +248,7 @@ describe('ContentListManagementService', () => {
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
       subject.renameList('id', 'newDescription').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist/id`);
+      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist/lists/id`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('PATCH');

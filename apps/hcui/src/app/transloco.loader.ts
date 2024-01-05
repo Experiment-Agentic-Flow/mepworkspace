@@ -30,6 +30,10 @@ switch (browserLang) {
   case 'fr-FR':
     browserLang = 'fr';
     break;
+  case 'en-IE':
+  case 'en-GB-oxendict':
+    browserLang = 'en-GB';
+    break;
 }
 
 const availableLangs = ['en-US', 'en-GB', 'de', 'fr'];
