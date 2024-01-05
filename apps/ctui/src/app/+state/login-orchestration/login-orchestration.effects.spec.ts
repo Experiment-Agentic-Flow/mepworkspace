@@ -16,7 +16,7 @@ import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
@@ -160,7 +160,9 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }),
+    });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['region']);

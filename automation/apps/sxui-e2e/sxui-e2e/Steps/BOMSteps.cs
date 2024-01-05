@@ -1,13 +1,15 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
+using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using sxui_e2e.TestData.ProjectData;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -27,6 +29,7 @@ namespace sxui_e2e.Steps
     private BOMCreation _bOMFieldsExcelModelTemplate;
     private BOMCreation _bOMFieldsSysqueFabrication;
     private BOMHelper _bOMHelper;
+    private BOMListPage _bOMListPage;
     private static List<BOMResults> _bOMResults;
     private BOMResults _bOMResults500Items;
     private BOMResults _bOMResultsAccubidClassic;
@@ -36,16 +39,20 @@ namespace sxui_e2e.Steps
     private BOMResults _bOMResultsExcelEstimateTemplate;
     private BOMResults _bOMResultsExcelModelTemplate;
     private BOMResults _bOMResultsSysqueFabrication;
+    private Messages _messages;
     private PricingHelper _pricingHelper;
+    private ProjectDetailPage _projectDetailPage;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
+    private ProjectsPage _projectsPage;
+    private ProjectDetailsData _projectDetailsData;
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    private WebDriverManager _webDriverManager;    
 
-    public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bOmDetailPage,
-                    ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper)
+    public BOMSteps(BOMHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
+      ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
+      WebDriverManager webDriverManager, WaitHelper waitHelper, ProjectsPage projectsPage)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -61,6 +68,7 @@ namespace sxui_e2e.Steps
       _bOMFieldsExcelEstimateTemplate = _bOMCreationDataAll[6];
       _bOMFieldsExcelModelTemplate = _bOMCreationDataAll[7];
       _bOMFieldsSysqueFabrication = _bOMCreationDataAll[5];
+      _bOMListPage = bOMListPage;
       _bOMDetailPage = bOmDetailPage;
       _bOMResults500Items = _bOMResults[1];
       _bOMResultsAccubidClassic = _bOMResults[0];
@@ -70,57 +78,63 @@ namespace sxui_e2e.Steps
       _bOMResultsExcelEstimateTemplate = _bOMResults[4];
       _bOMResultsExcelModelTemplate = _bOMResults[4];
       _bOMResultsSysqueFabrication = _bOMResults[4];
+      _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
+      _projectsPage = projectsPage;
+      _projectDetailPage = projectDetailPage;
+      _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
     }
 
-    [Then(@"the Accubid Anywhere BOM is created")]
-    public void ThenTheAccubidAnywhereBomIsCreated()
+    [Then(@"the (.*) BOM is created")]
+    public void ThenTheBomIsCreated(string bomName)
     {
-      AssertBom(_bOMResultsAccubidAnywhere);
+      switch (bomName)
+      {
+        case "Accubid Anywhere":
+          AssertBom(_bOMResultsAccubidAnywhere);
+          break;
+        case "Accubid Classic":
+          AssertBom(_bOMResultsAccubidClassic);
+          break;
+        case "Five Hundred BOM":
+          AssertBom(_bOMResults500Items);
+          break;
+        case "Autobid":
+          AssertBom(_bOMResultsAutoBid);
+          break;
+        case "Contract Master":
+          AssertBom(_bOMResultsContractMaster);
+          break;
+        case "Excel Estimate Template":
+          AssertBom(_bOMResultsExcelEstimateTemplate);
+          break;
+        case "Excel Model Template":
+          AssertBom(_bOMResultsExcelModelTemplate);
+          break;
+        case "Sysque/Fabrication":
+          AssertBom(_bOMResultsSysqueFabrication);
+          break;
+      }
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the Accubid Classic BOM is created")]
-    public void ThenTheAccubidClassicBomIsCreated()
+    [When(@"the user deletes a BOM from a project")]
+    public void WhenTheUserDeletesABOMFromAProject()
     {
-      AssertBom(_bOMResultsAccubidClassic);
+      SetupBOM(_bOMFieldsAccubidClassic);
+      _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     }
 
-    [Then(@"the Autobid BOM is created")]
-    public void ThenTheAutobidBomIsCreated()
+    [Then(@"the BOM is deleted")]
+    public void ThenTheNewAccubidClassicBOMIsDeleted()
     {
-      AssertBom(_bOMResultsAutoBid);
-    }
-
-    [Then(@"the Contract Master BOM is created")]
-    public void ThenTheContractMasterBomIsCreated()
-    {
-      AssertBom(_bOMResultsContractMaster);
-    }
-
-    [Then(@"the Excel Estimate Template BOM is created")]
-    public void ThenTheExcelEstimateTemplateBomIsCreated()
-    {
-      AssertBom(_bOMResultsExcelEstimateTemplate);
-    }
-
-    [Then(@"the Excel Model Template BOM is created")]
-    public void ThenTheExcelEstimateModelBomIsCreated()
-    {
-      AssertBom(_bOMResultsExcelModelTemplate);
-    }
-
-    [Then(@"the Five Hundred BOM is created")]
-    public void ThenTheFiveHundredBomIsCreated()
-    {
-      AssertBom(_bOMResults500Items);
-    }
-
-    [Then(@"the Sysque/Fabrication BOM is created")]
-    public void ThenTheSysqueFabricationBomIsCreated()
-    {
-      AssertBom(_bOMResultsSysqueFabrication);
+      Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
+      Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _bOMHelper.ValidateProjectHasNoBom());
+      Assert.Equal(_messages.NoDataMessage, _projectDetailPage.ReturnTextBomGridContainerNoData());
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"BOM pricing is initiated")]
@@ -183,8 +197,8 @@ namespace sxui_e2e.Steps
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnBOMName());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
-      Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName());
-      Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber());
+      Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName(0));
+      Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber(0));
       Assert.Equal(bomResults.ExpectedDescription, _bOMDetailPage.ReturnItemDescription());
       Assert.Equal(bomResults.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity());
       Assert.Equal(bomResults.ExpectedOrderedQuantity, _bOMDetailPage.ReturnOrderedQuantity());

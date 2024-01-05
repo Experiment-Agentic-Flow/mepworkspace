@@ -1,14 +1,14 @@
 CODEOWNERS.destination_branch_pattern develop
 
-@@@OwnersGroup            adela_duna@trimble.com mariamagdalena_marin@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
-@@@EstimationGroup        matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
+@@@OwnersGroup            adela_duna@trimble.com mariamagdalena_marin@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com william_peck@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
+@@@EstimationMepGroup     matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com william_peck@trimble.com marian_stefan@trimble.com raluca_lapusneanu@trimble.com
 @@@EstimationQAGroup      ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com rich_olson@trimble.com shwetha_devarajan@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com loredana_iosub@trimble.com nanina_marinescu@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com kathi_oke@trimble.com poovinraj_rajan@trimble.com
 @@@Pulsar                 radumihai_marculescu@trimble.com ferenc_sipos@trimble.com
-@@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com
-@@@PinkPanther            alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com victor_vladu@trimble.com viorel_samoila@trimble.com matthew_dexter@trimble.com
-@@@Phoenix                dan_roberts@trimble.com neil_clayton@trimble.com richard_klopfer@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
-@@@Willow                 alex_neacsu@trimble.com anca_handaric@trimble.com danut_iarca@trimble.com matthew_dexter@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com vijayabaskar_e@trimble.com
-@@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com cosmin_rotariu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com matthew_dexter@trimble.com
+@@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com catalinmihai_ezaru@trimble.com
+@@@PinkPanther            alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com victor_vladu@trimble.com viorel_samoila@trimble.com
+@@@Phoenix                dan_roberts@trimble.com neil_clayton@trimble.com richard_klopfer@trimble.com william_peck@trimble.com
+@@@Willow                 alex_neacsu@trimble.com anca_handaric@trimble.com danut_iarca@trimble.com satbir_bains@trimble.com vijayabaskar_e@trimble.com
+@@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com nicoleta_hermeneanu@trimble.com nicolae_tipeiu@trimble.com
 @@@Galaxy                 vasistan_shakkaravarthi@trimble.com dinesh_chandramohan@trimble.com
 @@@Analytics              rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
 @@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
@@ -23,108 +23,111 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
-apps/analytics-portal/               @@Analytics
+apps/content-command-portal/                        @@Clams
+apps/analytics-portal/                              @@Analytics
+apps/csui/		                                    @@Atom
+apps/ctui/                                          @@Atom
+apps/ecui/                                          @@Twine
+apps/electricaldomain-e2e/                          @@Rocket
+apps/electricaldomain/                              @@Rocket
+apps/fmsconnect/                                    @@A-Team
+apps/hangers-e2e/		                            @@Pulsar
+apps/hangers/			  	                        @@Pulsar
+apps/hcui/                                          @@EstimationMepGroup
+apps/hcui/src/app/services/breadcrumb-resolvers/    @@Quantum
+apps/livecount/                                     @@PinkPanther
+apps/spdui/                                         @@Atom
+apps/sxui/                                          @@Blaze
+apps/sysque-electrical-e2e/                         @@SysQue
+apps/sysque-electrical/                             @@SysQue
+apps/viconext/                                      @@BlackPanthers
 
-apps/csui/		                     @@Atom
-apps/ctui/                           @@Beethoven
-apps/ecui/                           @@Twine
-apps/electricaldomain/               @@Rocket
-apps/electricaldomain-e2e/           @@Rocket
-apps/hangers/			  	         @@Pulsar
-apps/hangers-e2e/		             @@Pulsar
-apps/hcui/                           @@EstimationGroup
-apps/hcui/src/app/+state/            @@Quantum
-apps/livecount/                      @@PinkPanther
-apps/spdui/                          @@Atom
-apps/sxui/                           @@Blaze
-apps/fmsconnect/                     @@A-Team
-apps/viconext/                       @@BlackPanthers
-apps/sysque-electrical/              @@SysQue
-apps/sysque-electrical-e2e/          @@SysQue
+automation/                                         @@EstimationQAGroup
 
-automation/                          @@EstimationQAGroup
+assets/estimation/                                  @@EstimationMepGroup
 
-assets/estimation/                                                  @@EstimationGroup
+libs/analytics-portal/data-sharing/                 @@Analytics
+libs/ctui/                                          @@Atom
+libs/hangers/        		                        @@Pulsar
+libs/data-models/                                   @@EstimationMepGroup
+libs/ecui/                                          @@Twine
+libs/sxui/                                          @@Blaze
+libs/sysque/                                        @@SysQue
 
-libs/ctui/                                                          @@Beethoven
-libs/hangers/        		                                        @@Pulsar
-libs/data-models/                                                   @@EstimationGroup
-libs/ecui/                                                          @@Twine
-libs/sxui/                                                          @@Blaze
-libs/sysque/                                                        @@SysQue
+libs/electricaldomain/                              @@Rocket
+libs/fmsconnect/                                    @@A-Team
 
-libs/electricaldomain/                                              @@Rocket
+libs/hcui/	                                        @@EstimationMepGroup
+libs/hcui/application-settings/                     @@Willow
+libs/hcui/closeout/	                                @@EstimationMepGroup
+libs/hcui/content-provider/	                        @@Willow
+libs/hcui/content-providers/	                    @@Willow
+libs/hcui/drawings/	                                @@EstimationMepGroup
+libs/hcui/estimate-export/	                        @@Quantum
+libs/hcui/estimates/	                            @@Beethoven @@Quantum
+libs/hcui/item-manager/	                            @@Phoenix
+libs/hcui/legacy/	                                @@EstimationMepGroup
+libs/hcui/mcaa/	                                    @@EstimationMepGroup
+libs/hcui/projects/	                                @@Beethoven @@Phoenix
+libs/hcui/summary/	                                @@Willow
+libs/hcui/takeoff/	                                @@EstimationMepGroup
+libs/hcui/takeoff/assemblies/                       @@Phoenix
+libs/hcui/takeoff/automatic-fittings/               @@Quantum
+libs/hcui/takeoff/core/                             @@Willow @@Beethoven @@Phoenix
+libs/hcui/takeoff/custom-items/	                    @@Beethoven
+libs/hcui/takeoff/estimate/	                        @@Quantum @@Beethoven
+libs/hcui/takeoff/estimate-assemblies/	            @@Phoenix
+libs/hcui/takeoff/favorites/                        @@Phoenix
+libs/hcui/takeoff/graphical/	                    @@Willow @@Quantum @@Phoenix
+libs/hcui/takeoff/hvac/                             @@Phoenix
+libs/hcui/takeoff/library/                          @@Willow
+libs/hcui/takeoff/orchestrator/                     @@Quantum
 
+libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
+libs/hcui/split-primary-drawing/                    @@Beethoven
+libs/hcui/wbs/	                                    @@Quantum
 
-libs/hcui/	                                                        @@EstimationGroup
-libs/hcui/takeoff/automatic-fittings/                               @@Quantum
-libs/hcui/closeout/	                                                @@EstimationGroup
-libs/hcui/content-provider/	                                        @@Willow
-libs/hcui/content-providers/	                                    @@Willow
-libs/hcui/drawings/	                                                @@EstimationGroup
-libs/hcui/estimate-export/	                                        @@Quantum
-libs/hcui/takeoff/estimate/	                                        @@Quantum @@Beethoven
-libs/hcui/takeoff/hvac                                              @@Phoenix
-libs/hcui/takeoff/custom-items/	                                    @@Beethoven
-libs/hcui/estimates/	                                            @@Beethoven
-libs/hcui/takeoff/graphical/	                                    @@Willow @@Quantum @@Phoenix
-libs/hcui/item-manager/	                                            @@Phoenix
-libs/hcui/legacy/	                                                @@EstimationGroup
-libs/hcui/mcaa/	                                                    @@EstimationGroup
-libs/hcui/shared/ui/	                                            @@EstimationGroup
-libs/hcui/projects/	                                                @@Beethoven @@Phoenix
-libs/hcui/shared/ui/src/lib/components/assembly-details/	        @@Quantum
-libs/hcui/shared/ui/src/lib/components/item-catalog-description/	@@Quantum
-libs/hcui/shared/ui/src/lib/components/item-details/	            @@Quantum	@@Phoenix
-libs/hcui/shared/ui/src/lib/components/item-quantity/	            @@Quantum	@@Beethoven
-libs/hcui/shared/ui/src/lib/components/length-count-assembly/       @@Quantum
-libs/hcui/shared/ui/src/lib/components/measure-type/	            @@Phoenix
-libs/hcui/shared/ui/src/lib/components/mep-grid/	                @@Willow
-libs/hcui/shared/ui/src/lib/components/pricing-labor/	            @@Beethoven
-libs/hcui/shared/ui/src/lib/components/slider-panel/	            @@Phoenix
-libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	    @@Quantum
-libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
-libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/    @@Quantum
-libs/hcui/shared/ui/src/lib/components/price-and-labor/	            @@Beethoven
-libs/hcui/split-primary-drawing                                     @@Beethoven
-libs/hcui/summary/	                                                @@Willow
-libs/hcui/takeoff/	                                                @@EstimationGroup
-libs/hcui/takeoff/orchestrator                                      @@Quantum
-libs/hcui/wbs/	                                                    @@Quantum
-libs/fmsconnect/                                                    @@A-Team
+libs/livecount/	                                    @@PinkPanther @@Phoenix @@Galaxy
+libs/livecount/connect-viewer/                      @@BlackPanthers
+libs/livecount/mep-grid-views/                      @@BlackPanthers
+libs/livecount/models/                              @@BlackPanthers
+libs/livecount/projects/                            @@PinkPanther
+libs/livecount/quantity-takeoff/                    @@BlackPanthers
 
-libs/livecount/	                                                    @@PinkPanther @@Phoenix @@Galaxy
-libs/livecount/connect-viewer/                                      @@BlackPanthers
-libs/livecount/mep-grid-views/                                      @@BlackPanthers
-libs/livecount/models/                                              @@BlackPanthers
-libs/livecount/projects/                                            @@PinkPanther
-libs/livecount/quantity-takeoff/                                    @@BlackPanthers
+libs/shared/	                                    @@EstimationMepGroup
+libs/shared/application/navigation/                 @@Beethoven
+libs/shared/canvas-framework/	                    @@PinkPanther @@Phoenix
+libs/shared/content/                                @@Willow
+libs/shared/content/list-management/	            @@Willow
+libs/shared/content-providers/                      @@Willow
+libs/shared/content/unified-search/	                @@Willow
 
-libs/shared/	                                                      @@EstimationGroup
-libs/shared/platform/mep-license/	                                  @@EstimationGroup
-libs/shared/estimating/annotations/	                                @@PinkPanther @@Phoenix
-libs/shared/estimating/annotation-layers/	                          @@PinkPanther @@Galaxy
-libs/shared/estimating/autocount/	                                  @@PinkPanther
-libs/shared/estimating/drawings/                                    @@PinkPanther
-libs/shared/estimating/graphical-takeoff/	                          @@PinkPanther @@Phoenix
-libs/shared/canvas-framework/	                                      @@PinkPanther @@Phoenix
-libs/shared/platform/mep-contacts/	                                @@EstimationGroup
-libs/shared/content/                                                @@Willow
-libs/shared/content-providers/                                      @@Willow
-libs/shared/content/unified-search/	                                @@Willow
-libs/shared/feature-flags/                             	            @@Beethoven
-libs/shared/gainsight/                                              @@EstimationGroup
-libs/shared/hvac/hvac-settings/                                     @@Atom
-libs/shared/hvac/standards/                                         @@Atom
-libs/shared/platform/mep-authenticate/	                            @@EstimationGroup
-libs/shared/platform/terms-of-service/	                            @@Quantum
-libs/shared/user-interface/                     	                  @@EstimationGroup
-libs/shared/user-interface/mep-tree/                                @@Atom
-libs/shared/utilities/                                              @@EstimationGroup
-libs/shared/application/navigation                                  @@Beethoven
-libs/shared/platform/projects/                                      @@Beethoven @@Phoenix
-libs/spdui/                                                         @@Atom
-libs/shared/legacy/	                                                @@EstimationGroup
-libs/analytics-portal/data-sharing/                                           @@Analytics
-libs/shared/estimating/custom-assemblies/	                          @@Beethoven
-libs/shared/platform/project-files/                                 @@PinkPanther @@BlackPanthers
+libs/shared/estimating/annotations/	                @@PinkPanther @@Phoenix
+libs/shared/estimating/annotation-layers/	        @@PinkPanther @@Galaxy
+libs/shared/estimating/autocount/	                @@PinkPanther
+libs/shared/estimating/autorename/	                @@Willow
+libs/shared/estimating/custom-assemblies/	        @@Atom
+libs/shared/estimating/drawings/                    @@PinkPanther
+libs/shared/estimating/estimates/                   @@Beethoven @@Quantum
+libs/shared/estimating/graphical-takeoff/	        @@PinkPanther @@Phoenix
+
+libs/shared/feature-flags/                          @@Beethoven
+libs/shared/hvac/hvac-settings/                     @@Atom
+libs/shared/hvac/standards/                         @@Atom
+
+libs/shared/legacy/	                                @@EstimationMepGroup
+
+libs/shared/platform/gainsight/                     @@EstimationMepGroup
+libs/shared/platform/mep-authenticate/	            @@EstimationMepGroup
+libs/shared/platform/mep-contacts/	                @@EstimationMepGroup
+libs/shared/platform/mep-license/	                @@EstimationMepGroup @@Quantum
+libs/shared/platform/projects/                      @@Beethoven @@Phoenix
+libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
+libs/shared/platform/terms-of-service/	            @@Quantum
+
+libs/shared/user-interface/                     	@@EstimationMepGroup
+libs/shared/user-interface/mep-tree/                @@Atom
+libs/shared/utilities/                              @@EstimationMepGroup
+libs/shared/utilities/broadcast-channel/            @@Beethoven
+
+libs/spdui/                                         @@Atom

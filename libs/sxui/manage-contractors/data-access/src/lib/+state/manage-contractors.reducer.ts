@@ -2,6 +2,7 @@ import {
   BatchResponse,
   ContactResponseItem,
   Contractor,
+  DistributorContactModel,
   DistributorResponse,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -9,6 +10,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 export const MANAGE_CONTRACTORS_FEATURE_KEY = 'manageContractors';
 
@@ -20,11 +22,14 @@ export interface ManageContractorsState {
   relationships: Paginated<Relationship>;
   contractorDetails: BatchResponse<ContactResponseItem>;
   distributorBranches: Paginated<DistributorResponse>;
+  priceColumns: Paginated<string>;
   assignPopupData: Contractor;
   editRelationshipData: Contractor;
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
   uploadPriceData: Contractor;
+  distributorUsers: Paginated<DistributorContactModel>;
+  distributorContacts: Paginated<DistributorContactModel>;
 }
 
 export interface ManageContractorsPartialState {
@@ -39,10 +44,13 @@ export const initialManageContractorsState: ManageContractorsState = {
   relationships: null,
   contractorDetails: null,
   distributorBranches: null,
+  priceColumns: null,
   uploadPopupVisible: false,
   editPopupVisible: false,
   editRelationshipData: null,
-  uploadPriceData: null
+  uploadPriceData: null,
+  distributorUsers: null,
+  distributorContacts: null
 };
 
 const reducer = createReducer(
@@ -104,11 +112,39 @@ const reducer = createReducer(
     distributorBranches: action.distributorBranches
   })),
 
+  on(ManageContractorsActions.loadPriceColumns, (state) => ({ ...state, undefined })),
+  on(ManageContractorsActions.loadPriceColumnsSuccess, (state, action) => ({
+    ...state,
+    priceColumns: action.priceColumns
+  })),
+
   on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadContractorDetailsSuccess, (state, action) => ({
     ...state,
     contractorDetails: action.contractorDetails
-  }))
+  })),
+
+  on(ManageContractorsActions.loadDistributorUsers, (state) => ({ ...state, undefined })),
+  on(ManageContractorsActions.loadDistributorUsersSuccess, (state, action) => ({
+    ...state,
+    distributorUsers: {
+      ...action.distributorUsers,
+      items: action.distributorUsers?.items.map((contact: DistributorUserResponseModel) =>
+        ({ ...contact, userName: contact.name, imageSrc: '/assets/images/profile.svg', attachmentFlag: false, notificationFlag: false }))
+    }
+  })),
+
+  on(ManageContractorsActions.loadDistributorContacts, (state) => ({ ...state, undefined })),
+  on(ManageContractorsActions.loadDistributorContactsSuccess, (state, action) => ({
+    ...state,
+    distributorContacts: action.distributorContacts
+  })),
+
+  on(ManageContractorsActions.resetDistributorContactsData, (state) => ({
+    ...state,
+    distributorUsers: null,
+    distributorContacts: null
+  })),
 );
 
 

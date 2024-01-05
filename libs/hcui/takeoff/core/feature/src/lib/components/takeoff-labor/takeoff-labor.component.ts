@@ -1,7 +1,7 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -29,6 +29,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   @Input() showLaborQuantity = true;
   @Input() isEditable = false;
   @Input() takeoffForm: FormGroup;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
   unsubscribe$ = new Subject<void>();
@@ -87,6 +88,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
       this.gridOptions.dataSource = [
         { labor: takeoffLabor.labor, laborQuantity: takeoffLabor.laborQuantity, laborTotal: takeoffLabor.laborTotal },
       ];
+      this.mepGrid?.dxGrid?.instance.refresh();
     });
   }
 

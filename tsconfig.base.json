@@ -155,8 +155,6 @@
       "@hcworkspace/hcui/split-primary-drawing/feature": ["libs/hcui/split-primary-drawing/feature/src/index.ts"],
       "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
-
-      "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
@@ -174,14 +172,19 @@
       "@hcworkspace/hcui/takeoff/core/util": ["libs/hcui/takeoff/core/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/data-access": ["libs/hcui/takeoff/custom-items/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/feature": ["libs/hcui/takeoff/custom-items/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/estimate-assemblies/data-access": ["libs/hcui/takeoff/estimate-assemblies/data-access/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/estimate-assemblies/feature": ["libs/hcui/takeoff/estimate-assemblies/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/estimate-assemblies/data-access": [
+        "libs/hcui/takeoff/estimate-assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/takeoff/estimate-assemblies/feature": [
+        "libs/hcui/takeoff/estimate-assemblies/feature/src/index.ts"
+      ],
       "@hcworkspace/hcui/takeoff/favorites/feature": ["libs/hcui/takeoff/favorites/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/data-access": ["libs/hcui/takeoff/hvac/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/feature": ["libs/hcui/takeoff/hvac/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
@@ -235,6 +238,9 @@
       "@hcworkspace/shared/application/navigation/model": ["libs/shared/application/navigation/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
+      "@hcworkspace/shared/content/distributor/management/tokens": [
+        "libs/shared/content/distributor/management/tokens.ts"
+      ],
       "@hcworkspace/shared/content/distributor/management/data-access": [
         "libs/shared/content/distributor/management/data-access/src/index.ts"
       ],
@@ -303,11 +309,13 @@
       "@hcworkspace/shared/estimating/annotation-styles/model": [
         "libs/shared/estimating/annotation-styles/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/annotation-styles/tokens": ["libs/shared/estimating/annotation-styles/tokens.ts"],
       "@hcworkspace/shared/estimating/annotations/data-access": [
         "libs/shared/estimating/annotations/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/annotations/feature": ["libs/shared/estimating/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/annotations/model": ["libs/shared/estimating/annotations/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotations/tokens": ["libs/shared/estimating/annotations/tokens"],
       "@hcworkspace/shared/estimating/annotations/util": ["libs/shared/estimating/annotations/util/src/index.ts"],
       "@hcworkspace/shared/estimating/attachments/feature": ["libs/shared/estimating/attachments/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/auto-rename/data-access": [
@@ -419,8 +427,6 @@
       ],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
-      "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
-      "@hcworkspace/shared/gainsight/model": ["libs/shared/gainsight/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/standards/data-access": ["libs/shared/hvac/standards/data-access/src/index.ts"],
       "@hcworkspace/shared/hvac/standards/feature": ["libs/shared/hvac/standards/feature/src/index.ts"],
@@ -434,6 +440,8 @@
       "@hcworkspace/shared/platform/application-settings-group/data-access": [
         "libs/shared/platform/application-settings-group/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/platform/gainsight/model": ["libs/shared/platform/gainsight/model/src/index.ts"],
+      "@hcworkspace/shared/platform/gainsight/util": ["libs/shared/platform/gainsight/util/src/index.ts"],
       "@hcworkspace/shared/platform/logrocket/data-access": ["libs/shared/platform/logrocket/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/mep-contacts/model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/data-access": [
@@ -453,11 +461,12 @@
         "libs/shared/platform/terms-of-service/feature/src/index.ts"
       ],
       "@hcworkspace/shared/platform/terms-of-service/ui": ["libs/shared/platform/terms-of-service/ui/src/index.ts"],
+      "@hcworkspace/shared/platform/terms-of-service/tokens":[
+        "libs/shared/platform/terms-of-service/tokens.ts"
+      ],
+      "@hcworkspace/shared/platform/tokens": ["libs/shared/platform/tokens.ts"],
       "@hcworkspace/shared/platform/user-settings-data-access": [
         "libs/shared/platform/user-settings/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/platform/tokens": [
-        "libs/shared/platform/tokens.ts"
       ],
       "@hcworkspace/shared/platform/user-settings-model": ["libs/shared/platform/user-settings/model/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [

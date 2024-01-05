@@ -12,6 +12,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { AnnotationsBroadcastEffects } from './annotations-broadcast.effects';
 import * as AnnotationActions from './annotations.actions';
 import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AnnotationsBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -30,9 +31,8 @@ describe('AnnotationsBroadcastEffects', () => {
 
     translocoServiceStub = MockService(TranslocoService);
 
-    licenseFacadeStub = <any>{
-      featureSplitPrimaryDrawing$: new BehaviorSubject<boolean>(null),
-    };
+    licenseFacadeStub = MockService(LicenseFacade);
+    licenseFacadeStub.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -41,7 +41,7 @@ describe('AnnotationsBroadcastEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -55,7 +55,7 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   describe('deleteTakeoffSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', (done) => {
+    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
       (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
@@ -63,14 +63,9 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
-      const emissions = [];
-      effects.deleteTakeoffSuccess$.subscribe((result) => {
-        emissions.push(result);
-        done();
-      });
+      effects.deleteTakeoffSuccess$.subscribe();
       getTestScheduler().flush();
 
-      expect(emissions[0]).toEqual([AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId), true]);
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
       );
@@ -85,6 +80,7 @@ describe('AnnotationsBroadcastEffects', () => {
       });
 
       effects.deleteTakeoffSuccess$.subscribe();
+      getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
     });
@@ -101,11 +97,92 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
-      expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(
-        hot('a', {
-          a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
-        })
+      effects.broadcastDeleteTakeoffSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('linkAnnotationSuccess$', () => {
+    it('should publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
+      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
+
+      const estimateLineItemId = 'test-id';
+      const annotationGroupId = 'test-id';
+      const itemDescription = 'test-description';
+      actions$ = hot('a', {
+        a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
+      });
+
+      effects.linkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+          estimateLineItemId,
+          annotationGroupId,
+          itemDescription
+        )
       );
+    });
+
+    it('should not publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
+      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
+
+      const estimateLineItemId = 'test-id';
+      const annotationGroupId = 'test-id';
+      const itemDescription = 'test-description';
+      actions$ = hot('a', {
+        a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
+      });
+
+      effects.linkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('broadcastedLinkAnnotationSuccess$', () => {
+    it('should show link success toast message on broadcastedLinkAnnotationSuccess action', () => {
+      const successMessage = 'link success message';
+      const args = 'sharedAnnotationsDataAccess.linkAnnotation.successLink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
+
+      actions$ = hot('a', {
+        a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+          'test-estimateLineItemId',
+          'test-annotationGroupId',
+          'test-description'
+        ),
+      });
+
+      effects.broadcastedLinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('broadcastedUnlinkAnnotationSuccess$', () => {
+    it('should show unlink annotation success toast message on AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess action', () => {
+      const successMessage = 'unlink annotation success message';
+      const args = 'sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
+        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
+      ];
+      actions$ = hot('a', {
+        a: AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds),
+      });
+
+      effects.broadcastedUnlinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
+
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });

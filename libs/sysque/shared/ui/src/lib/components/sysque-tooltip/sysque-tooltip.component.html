@@ -1,0 +1,15 @@
+<dx-tooltip target="{{target}}" position="bottom" [visible]="hide" [hideOnOutsideClick]="true">
+    <div class="tooltipLayout">
+        <div class="frameLayout">
+            <div class="subtitle">{{fittingName}}</div>
+            <dx-scroll-view style="height: 110px; width:435px;">
+                <div class="contentLayout">
+                    <div class="itemLayout" *ngFor="let item of tooltipItems">
+                        <div class="fitItemheader">{{item.header}}</div>
+                        <div class="fitItem"><div [innerHTML]="getHtmlContent(item)"></div></div>
+                    </div>
+                </div>
+            </dx-scroll-view>
+        </div>
+    </div>
+</dx-tooltip>

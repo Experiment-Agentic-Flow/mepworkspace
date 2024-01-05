@@ -9,13 +9,10 @@ import {
   ShowSysquePopupAction,
   setAddFittingModeAction,
   setManageModeAction,
-  showAddFittingResultPanelAction,
   getCategoryListActionSuccess,
-  getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, GetFolderPathSuccess, getFittingsListActionSuccess,
+  UpdateSystemInfoSuccess, getFittingsListActionSuccess,
    UpdateRootPathSuccess,
   InitializeRootPathSuccess,
-  GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -24,8 +21,8 @@ import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
+import { ResultInformation } from '../models/result-information';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -65,15 +62,6 @@ describe('ToolBelt Reducer', () => {
     const action = UpdateSystemInfoSuccess({ systemInfo: systemInfo });
     const result = toolbeltReducer(state, action);
     expect(result.systemInfo).toEqual(systemInfo);
-  });
-
-  it('should handle GetFolderPathSuccess', () => {
-    const folderPath = '';
-    const statusCode = ConfigurationLocationReturnCodes.Success;
-    const action = GetFolderPathSuccess({ folderPath: folderPath, statusCode: statusCode });
-    const result = toolbeltReducer(state, action);
-    expect(result.folderPath).toEqual(folderPath);
-    expect(result.statusCode).toEqual(statusCode);
   });
 
   it('should handle InitializeHangerSpecificationsSuccess', () => {
@@ -126,11 +114,7 @@ describe('ToolBelt Reducer', () => {
     expect(result.sysquePopupConfig).toEqual(null);
   });
 
-  it('should show a fitting result panel', () => {
-    const action = showAddFittingResultPanelAction({ mode: true });
-    const result = toolbeltReducer(state, action);
-    expect(result.showAddFittingResultPanel).toEqual(true);
-  });
+  
 
   it('should set addFittingMode to true when setAddFittingModeAction is dispatched', () => {
     const action = setAddFittingModeAction({ mode: true });
@@ -173,6 +157,10 @@ describe('ToolBelt Reducer', () => {
   it('should show fittings list', () => {
     const fittingsList: Item[] = [
       {
+        name: '',
+        fittingType: '',
+        category: '',
+        unit: '',
         description: '',
         id: '',
         isDefault: false,
@@ -189,6 +177,18 @@ describe('ToolBelt Reducer', () => {
         bendRadius: '',
         leadLength: '',
         angle: '',
+        tooltipItems: [],
+        spacing: '',
+        distFromFittings: '',
+        distFromCouplings: '',
+        distFromBeam: '',
+        diameter: '', 
+        depth: '',
+        width: '',
+        errorRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '', 
+        noOverride: false
       }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
@@ -197,22 +197,6 @@ describe('ToolBelt Reducer', () => {
     expect(result.fittingsList).toEqual(fittingsList);
   });
 
-  it('should get last index and be equal to 1000', () => {
-    const action = searchForCurateSearchActionSuccess({
-      response: [],
-      lastCurateSearchQuery: new CurateSearchVm(),
-      resetIndex: false});
-
-    const state = toolbeltReducer(initialState, action);
-    expect(state.curateSearchLastIndex).toEqual(1000);
-  });
-
-  it('should get curate SearchOptions', () => {
-    const action = getCurateSearchOptionsActionSuccess({ response: [] });
-
-    const state = toolbeltReducer(initialState, action);
-    expect(state.curateSearchOptions).toEqual([]);
-  });
 
   it('should get root path', () => {
     const action = UpdateRootPathSuccess({ updatedRootPath: '' });
@@ -228,18 +212,4 @@ describe('ToolBelt Reducer', () => {
     expect(state.rootPath).toEqual('');
   });
 
-
-    it('should update state with root directory on GetTreeViewRootDirectorySuccess action', () => {
-      const rootDirectory = { id: '1', name: 'root', children: [], text: '', isFolder: false };
-      const action = GetTreeViewRootDirectorySucces({ response: rootDirectory });
-      const state = toolbeltReducer(initialState, action);
-      expect(state.treeViewItems).toEqual(rootDirectory);
-    });
-
-    it('should update state with expanded node on UpdateTreeViewNodeOnExpansionChangedSuccess action', () => {
-      const expandedNode = { id: '1', name: 'node', children: [], text: '', isFolder: false } as FittingTreeView;
-      const action = UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: expandedNode });
-      const state = toolbeltReducer(initialState, action);
-      expect(state.updatedTreeViewItem).toBe(expandedNode);
-    });
 });

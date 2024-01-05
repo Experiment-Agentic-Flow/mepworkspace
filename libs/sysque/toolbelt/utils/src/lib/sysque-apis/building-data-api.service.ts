@@ -6,7 +6,7 @@ import { Environments } from '../../../../../../../apps/sysque-electrical/src/ap
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
 import { CurateSearchVm, QueryParams } from 'libs/sysque/toolbelt/feature/src/lib/models/curate-search-vm';
 import { Store } from '@ngrx/store';
-import { selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/tool-belt.selector';
+import { selectLastCurateSearchQuery } from '../../../../../toolbelt/feature/src/lib/+state/curate-search/curate-search-selector'//libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-selector';
 
 @Injectable({
   providedIn: 'root',
@@ -23,10 +23,6 @@ export class BuildingDataApiService extends BaseApiService {
     store.select(selectLastCurateSearchQuery).subscribe((data) => {
       this.lastCurateSearchQuery = data as CurateSearchVm;
     });
-
-    // store.select(selectCurateSearchLastIndex).subscribe((data) => {
-    //    // this.curateSearchLastIndex = data;
-    //   });
 
     /***
      * !important:
@@ -52,7 +48,7 @@ export class BuildingDataApiService extends BaseApiService {
     }
     console.log(`resetIndex: ${resetIndex}`);
     var documents: DocumentResult[] = [];
-    fittingDataQuery.StartRecordIndex = this.curateSearchLastIndexMap.get(key) ?? 0; // resetIndex?0:this.curateSearchLastIndex;
+    fittingDataQuery.StartRecordIndex = queryIndex;
     fittingDataQuery.RecordCount = 100;
 
     const url = `${this.apiDomain}/${this.version}/${BuildingDataServiceEndpoints.PostFittingDataByQueryUrl()}`;

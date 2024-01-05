@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PointOfContactListComponent } from './point-of-contact-list.component';
+import { SimpleChanges } from '@angular/core';
 
 describe('PointOfContactListComponent', () => {
   let component: PointOfContactListComponent;
@@ -10,17 +11,17 @@ describe('PointOfContactListComponent', () => {
     notificationFlag: true,
     attachmentFlag: false,
     id: 1,
-    imageSrc: '/assets/images/profile.svg',
+    imageSrc: '/assets/images/profile.svg'
   };
   const mockUser2 = {
     userName: 'User Name 2',
     notificationFlag: false,
     attachmentFlag: true,
     id: 2,
-    imageSrc: '/assets/images/profile.svg',
-  };  
+    imageSrc: '/assets/images/profile.svg'
+  };
   const basPath = '/assets/images/';
-  const mockUserList = [mockUser1,mockUser2];
+  const mockUserList = [mockUser1, mockUser2];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -49,7 +50,10 @@ describe('PointOfContactListComponent', () => {
   });
 
   describe('getNotificationImageUrl', () => {
-    const cases = [{...mockUser1,expectedUrl : basPath + 'active-notification.svg'},{...mockUser2,expectedUrl:basPath + 'notification.svg'}];
+    const cases = [{ ...mockUser1, expectedUrl: basPath + 'active-notification.svg' }, {
+      ...mockUser2,
+      expectedUrl: basPath + 'notification.svg'
+    }];
     cases.forEach((testData) => {
       it(`should get the correct image url for flag ${testData.notificationFlag}`, () => {
         const fixture = TestBed.createComponent(PointOfContactListComponent);
@@ -64,8 +68,11 @@ describe('PointOfContactListComponent', () => {
 
   describe('getAttachmentImageUrl', () => {
     const basPath = '/assets/images/';
-    const cases = [{...mockUser2,expectedUrl : basPath + 'active-attachment.svg'},{...mockUser1,expectedUrl:basPath + 'attachment.svg'}];   
-       
+    const cases = [{ ...mockUser2, expectedUrl: basPath + 'active-attachment.svg' }, {
+      ...mockUser1,
+      expectedUrl: basPath + 'attachment.svg'
+    }];
+
     cases.forEach((testData) => {
       it(`should get the correct image url for flag ${testData.attachmentFlag}`, () => {
         const fixture = TestBed.createComponent(PointOfContactListComponent);
@@ -91,7 +98,43 @@ describe('PointOfContactListComponent', () => {
     it('should click on attachment', () => {
       const fixture = TestBed.createComponent(PointOfContactListComponent);
       const component = fixture.componentInstance;
-      component.onClickAttachment(mockUser2)
-    })
-  })
+      component.onClickAttachment(mockUser2);
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should emit updatedUserList when userList changes', () => {
+      const userListChanges: SimpleChanges = {
+        userList: {
+          previousValue: [],
+          currentValue: [mockUser1],
+          isFirstChange: () => false,
+          firstChange: false
+        }
+      };
+
+      spyOn(component.updatedUserList, 'emit');
+
+      component.ngOnChanges(userListChanges);
+
+      expect(component.updatedUserList.emit).toHaveBeenCalled();
+    });
+
+    it('should not emit updatedUserList when userList does not change', () => {
+      const userListChanges: SimpleChanges = {
+        userList: {
+          previousValue: [],
+          currentValue: [],
+          isFirstChange: () => false,
+          firstChange: false
+        }
+      };
+
+      spyOn(component.updatedUserList, 'emit');
+
+      component.ngOnChanges(userListChanges);
+
+      expect(component.updatedUserList.emit).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -10,6 +10,7 @@ import {
   ProjectEstimatesResolverService,
   UserResolverService,
   AllEstimatesComponent,
+  AllEstimatesResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -380,7 +381,7 @@ const appRoutes: Routes = [
   {
     path: 'primary-drawing',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.PrimaryDrawingWindowModule),
+    import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
       canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
       data: {
       breadcrumb: { skip: true },
@@ -514,6 +515,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    resolve: { AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: '', useDefaultRedirect: true },

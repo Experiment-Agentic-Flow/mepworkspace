@@ -13,7 +13,6 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 export class EstimateExportStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   closeoutState$: Observable<CloseoutState>;
-  featureImproveFinalPricing$: Observable<boolean>;
   loadedSub$: Observable<boolean>;
   loadedEquipment$: Observable<boolean>;
   loadedGeneralExpense$: Observable<boolean>;
@@ -24,13 +23,11 @@ export class EstimateExportStateService extends StateService {
     private closeoutFacade: CloseoutFacade,
     private drawingsFacade: DrawingsFacade,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
-    private licenseFacade: LicenseFacade,
     private projectsFacade: ProjectsFacade
   ) {
     super();
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.closeoutState$ = this.closeoutFacade.closeoutState$;
-    this.featureImproveFinalPricing$ = this.licenseFacade.featureImproveFinalPricing$;
     this.loadedSub$ = this.closeoutFacade.loadedSub$;
     this.loadedEquipment$ = this.closeoutFacade.loadedEquipment$;
     this.loadedGeneralExpense$ = this.closeoutFacade.loadedGeneralExpense$;

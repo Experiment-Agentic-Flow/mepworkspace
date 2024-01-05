@@ -1,0 +1,8 @@
+{
+  "linkAnnotation": {
+    "failedLink": "Failed to link item to annotation"
+  },
+  "unlinkAnnotation": {
+    "failedUnlink": "Failed to unlink item from annotation"
+  }
+}

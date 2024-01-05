@@ -27,9 +27,7 @@ describe('EstimateExportStateService', () => {
       return;
     },
   };
-  const licenseFacadeStub = <any>{
-    featureImproveFinalPricing$: of(false),
-  };
+
   const projectsFacadeStub = <any>{
     selectedProject$: of(<any>{name: 'test project'}),
   };
@@ -47,7 +45,6 @@ describe('EstimateExportStateService', () => {
           useFactory: () => closeoutFacadeStub,
         },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     })

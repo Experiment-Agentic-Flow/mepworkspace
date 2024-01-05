@@ -2,8 +2,6 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map } from 'rxjs/operators';
 import {
-  GetFolderPath,
-  GetFolderPathSuccess,
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
   InitializeSystemInfo,
@@ -14,10 +12,6 @@ import {
   UpdateSystemInfoSuccess,
   getCategoryListAction,
   getCategoryListActionSuccess,
-  getCurateSearchOptionsAction,
-  getCurateSearchOptionsActionSuccess,
-  searchForCurateSearchAction,
-  searchForCurateSearchActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
   sendClosePopupAction,
@@ -26,11 +20,6 @@ import {
   sendPopupRoutingActionSuccess,
   InitializeRootPath,
   InitializeRootPathSuccess,
-  UpdateRootPath,
-  GetTreeViewRootDirectory,
-  GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChanged,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
@@ -43,7 +32,7 @@ export class ToolbeltEffects {
     private dataInitializerService: DataInitializerService,
     private backendService: BackendService,
     private curateSearchService: CurateSearchService
-  ) {}
+  ) { }
 
   InitializeToolbeltAccordionGroups = createEffect(() => {
     return this.actions$.pipe(
@@ -74,17 +63,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .UpdateSystemInfo()
           .pipe(map((data) => UpdateSystemInfoSuccess({ systemInfo: data })))
-      )
-    );
-  });
-
-  GetFolderPath$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(GetFolderPath),
-      concatMap(() =>
-        this.dataInitializerService
-          .GetFolderPath()
-          .pipe(map((data) => GetFolderPathSuccess({ folderPath: data[0], statusCode: data[1] })))
       )
     );
   });
@@ -133,40 +111,10 @@ export class ToolbeltEffects {
     );
   });
 
-  searchForCurateSearchAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(searchForCurateSearchAction),
-      concatMap((action) =>
-        from(this.curateSearchService.getFittingDataByQuery(action.query, action.resetIndex)).pipe(
-          map(
-            (data) =>
-              data &&
-              searchForCurateSearchActionSuccess({
-                response: data,
-                lastCurateSearchQuery: action.query,
-                resetIndex: action.resetIndex,
-              })
-          )
-        )
-      )
-    );
-  });
-
-  getCurateSearchOptionsAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(getCurateSearchOptionsAction),
-      concatMap(() =>
-        this.curateSearchService
-          .getCurateSearchOption()
-          .pipe(map((data) => data && getCurateSearchOptionsActionSuccess({ response: data })))
-      )
-    );
-  });
-
   RootPath$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeRootPath),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .InitializeRootPath()
           .pipe(map((data) => InitializeRootPathSuccess({ filePath: data })))
@@ -180,28 +128,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeFittingsList(action.systemName, action.category)
           .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
-      )
-    );
-  });
-
-  GetTreeViewRootDirectory$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(GetTreeViewRootDirectory),
-      concatMap((action) =>
-        this.backendService
-          .getTreeViewRootDirectory()
-          .pipe(map((data) => GetTreeViewRootDirectorySucces({ response: data })))
-      )
-    );
-  });
-
-  UpdateTreeViewNodeOnExpansionChanged$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(UpdateTreeViewNodeOnExpansionChanged),
-      concatMap((action) =>
-        this.backendService
-          .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
-          .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
       )
     );
   });

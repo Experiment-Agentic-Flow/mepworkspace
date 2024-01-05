@@ -7,6 +7,10 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { NgZone } from '@angular/core';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { of } from 'rxjs';
+import { SystemState } from '../../models/system-state';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -19,13 +23,13 @@ describe('SystemPanelFrameComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [ SystemPanelFrameComponent ],
+      declarations: [SystemPanelFrameComponent],
       providers: [
         provideMockStore(),
-        { provide: LocalStorageService, useValue: localStorageService}
+        { provide: LocalStorageService, useValue: localStorageService }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -41,7 +45,7 @@ describe('SystemPanelFrameComponent', () => {
     const ngZone = TestBed.inject(NgZone);
 
     expect(component).toBeTruthy();
-  });
+  });  
 
   it('should handle value changes', () => {
     component.isPanelSystem = true;
@@ -61,16 +65,29 @@ describe('SystemPanelFrameComponent', () => {
     expect(store.select).toHaveBeenCalledWith(selectCategories);
   });
 
-  it('should handle category changes', () => {
-    const event = { value: 'test' };
-    component.system = 'system';
-
+  it('should dispatch getFittingsListAction when category changes', () => {
+    // Arrange
+    const event = { value: 'testCategory' };
+    const expectedAction = getFittingsListAction({ systemName: component.system, category: event.value });
+  
+    // Act
     component.onCategoryChanged(event);
-
-    expect(store.dispatch).toHaveBeenCalledWith(getFittingsListAction({ systemName: 'system', category: 'test' }));
-
-    expect(store.select).toHaveBeenCalledWith(selectFittings);
+  
+    // Assert
+    expect(store.dispatch).toHaveBeenCalledWith(expectedAction);
   });
+  
+  it('should update systemState and call updateStorage when category changes', () => {
+    // Arrange
+    const event = { value: 'testCategory' };
+  
+    // Act
+    component.onCategoryChanged(event);
+  
+    // Assert
+    expect(component.systemState.selectedCategory).toBe(event.value);
+    expect(localStorageService.updateStorage).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, component.systemState);
+  });  
 
   it('should dispatch create system action when Create System is selected', () => {
     let width: any = 493;
@@ -94,5 +111,112 @@ describe('SystemPanelFrameComponent', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     component.handleContextMenuItem('Remove System');
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, width: width, height: height }));
+  });
+
+  describe('getTooltipItemInfo', () => {
+    it('should return an array of TooltipItem objects', () => {
+      // Arrange
+      const fittingItem: Item = {
+        description: 'Test Description',
+        angle: '45',
+        connectors: '2',
+        displayPosition: 'Test Position',
+        manufacturer: 'Test Manufacturer',
+        sizeRange: 'Test Size Range',
+        serviceColor: 'Test Service Color',
+        shape: 'Test Shape',
+        serviceType: 'Test Service Type',
+        leadLength: '5',
+        bendRadius: '2',
+        id: '123',
+        isDefault: false,
+        image: '',
+        isEnabled: false,
+        tooltipItems: [],
+        lengthTooltip: '10',
+        name: 'Test Name',
+        fittingType: 'Elbow',
+        category: 'Test Category',
+        unit: '',
+        spacing: '',
+        distFromFittings: '',
+        distFromCouplings: '',
+        distFromBeam: '',
+        diameter: '',
+        depth: '',
+        width: '',
+        errorRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '',
+        noOverride: false
+      };
+      const expectedTooltipItems: TooltipItem[] = [
+        { header: 'FittingType', value: 'Elbow' },
+        { header: 'Angle', value: '45' },
+        { header: 'Connectors', value: '2' },
+        { header: 'Position', value: 'Test Position' },
+        { header: 'Manufacturer', value: 'Test Manufacturer' },
+        { header: 'Sizes', value: 'Test Size Range' },
+        { header: 'Shape', value: 'Test Shape' },
+        { header: 'Length', value: '10' },
+        { header: 'Service Type', value: 'Test Service Type' },
+        { header: 'Service Color', value: 'Test Service Color' },
+        { header: 'Lead Length', value: '5' },
+        { header: 'Bend Radius', value: '2' }
+      ];
+
+      // Act
+      const result = component.getTooltipItemInfo(fittingItem);
+
+      // Assert
+      expect(result).toEqual(expectedTooltipItems);
+    });
+  });
+
+  describe('menuItems', () => {
+    it('should have the correct labels', () => {
+      expect(component.menuItems[0].label).toBe('Create System');
+      expect(component.menuItems[1].label).toBe('Rename System');
+      expect(component.menuItems[2].label).toBe('Remove System');
+    });
+
+    it('should have the correct initial disabled values', () => {
+      expect(component.menuItems[0].disabled).toBe(false);
+      expect(component.menuItems[1].disabled).toBe(true);
+      expect(component.menuItems[2].disabled).toBe(true);
+    });
+
+    it('should update the disabled value when system is empty', () => {
+      component.system = '';
+      expect(component.menuItems[1].disabled).toBe(true);
+      expect(component.menuItems[2].disabled).toBe(true);
+    });
+
+    describe('beforeunloadHandler', () => {
+      it('should update showAddFittingBtn to false and call updateStorage', () => {
+        // Arrange
+        const event = { /* mock event object */ };
+        const updateStorageSpy = jest.spyOn((component as any).localStorageService, 'updateStorage');
+  
+        // Act
+        component.beforeunloadHandler(event);
+  
+        // Assert
+        expect(component.showAddFittingBtn).toBe(false);
+        expect(updateStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, new SystemState());
+      });
+  
+      it('should log a warning message', () => {
+        // Arrange
+        const event = { /* mock event object */ };
+        const consoleSpy = jest.spyOn(console, 'log');
+  
+        // Act
+        component.beforeunloadHandler(event);
+  
+        // Assert
+        expect(consoleSpy).toHaveBeenCalledWith('By refreshing this page you may lost all data.');
+      });
+    });
   });
 });
