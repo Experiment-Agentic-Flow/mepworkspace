@@ -73,7 +73,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   }
 
   let toolsProvider: ToolsProvider;
-  
+
   beforeEach(() => {
     const stateServiceStub = {
       contentViewType$: of(ContentViewType.NAMechanical),
@@ -118,10 +118,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
+      updateScaleInformation$: of({ success: false }),
+      isAnnotationGroupUpdated$: of(false),
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
-    
+
     const gridConfigFactoryStub = {
       getGridOptions() {
         return getMockGridOptions();
@@ -200,7 +202,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
-        { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },        
+        { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: ToolsProvider, useValue: toolsProvider },
@@ -436,6 +438,52 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    [
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: false },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: true },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: true },
+    ].forEach((testCase) => {
+      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const stateService = TestBed.inject(StateService);
+        stateService.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
+        stateService.isAnnotationGroupUpdated$ = of(testCase.isAnnotationGroupUpdated);
+
+        const component = fixture.componentInstance;
+        component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+        fixture.detectChanges();
+
+        expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it(`should NOT refresh grid when scale was not updated successfully`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.updateScaleInformation$ = of({ success: false });
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
+
+    it(`should NOT refresh grid when annotation group was not updated`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupUpdated$ = of(false);
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
     });
   });
 

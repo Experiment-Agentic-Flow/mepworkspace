@@ -36,8 +36,7 @@ export class ScaleChangeOrchestratorEffects {
                 return throwError(() => new Error(error));
               })
             )
-          ),
-          retry(3)
+          ),          
         );
 
         return updateEstimateLineItem$.pipe(

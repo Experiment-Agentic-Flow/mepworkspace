@@ -27,7 +27,6 @@ export class GraphicalTakeoffStateService extends StateService {
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
   currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
@@ -57,8 +56,7 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
-  updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
-
+  
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
 
   constructor(
