@@ -208,6 +208,24 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.selectedListId).toEqual(expectedContentList.id);
     });
 
+    it('should set isReadonlyContentList$', () => {
+      const expectedContentList = {
+        id: '1234',
+        description: 'test1',
+        isSeeded: true,
+      } as ContentList;
+
+      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+      contentListGridFacade.selectedList$ = of(expectedContentList);
+
+      initializeComponent();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(expectedContentList.isSeeded);
+    });
+
     it('should refresh the grid when isAddListItemOpen is false', () => {
       initializeComponent();
 
@@ -263,71 +281,103 @@ describe('ContentListItemsGridComponent', () => {
 
   describe('Toolbar Item', () => {
     describe('deleteContentListItem', () => {
-      it('deleteContentListItem should be disabled when no item is selected', () => {
+      it('should be disabled when no item is selected', () => {
         initializeComponent();
+        
         const emits = [];
-
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
 
         expect(emits).toEqual([true]);
       });
 
-      it('deleteContentListItem should be disabled when the content is changed', () => {
+      it('should be disabled when the content is changed', () => {
         initializeComponent();
+        
 
         component.gridOptions.onContentReady({} as any);
+        
         const emits = [];
-
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
 
         component.gridOptions.dataSource = new CustomStore();
         expect(emits).toEqual([true]);
       });
 
-      it('deleteContentListItem should be enabled when an item is selected', () => {
+      it('should be enabled when an item is selected and is not a readonly content list', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+          isSeeded: false,
+        } as ContentList);
         initializeComponent();
 
         component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
-        const emits = [];
 
+        const emits = [];
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
 
         expect(emits).toEqual([false]);
       });
 
-      it('deleteContentListItem should set the tooltip text to the correct translation when an item is selected', () => {
+      it('should be disabled when an item is selected and is a readonly content list', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+          isSeeded: true,
+        } as ContentList);
         initializeComponent();
 
         component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
 
-        const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltip')
-          .and.returnValue('translated-message');
         const emits = [];
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
 
-        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
-
-        expect(emits).toEqual(['translated-message']);
+        expect(emits).toEqual([true]);
       });
 
-      it('deleteContentListItem should set the tooltip text to the correct translation when no item is selected', () => {
-        initializeComponent();
+      describe('should set the tooltip text to the correct translation when disabled', () => {
+        it('on no item selected', () => {
+          const translocoService = TestBed.inject(TranslocoService);
+          translocoService.translate = jasmine
+            .createSpy('translate')
+            .and.returnValue('')
+            .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltipDisabled')
+            .and.returnValue('translated-message');
 
-        const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltipDisabled')
-          .and.returnValue('translated-message');
+          initializeComponent();
+  
+          const emits = [];  
+          component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
+  
+          expect(emits).toEqual(['translated-message']);
+        });
 
-        const emits = [];
+        it('on readonly item selected', () => {
+          const translocoService = TestBed.inject(TranslocoService);
+          translocoService.translate = jasmine
+            .createSpy('translate')
+            .and.returnValue('')
+            .withArgs('listManagement.contentListsGrid.toolbar.itemReadonlyTooltip')
+            .and.returnValue('translated-message');
 
-        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
+          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+          contentListGridFacade.selectedList$ = of({
+            id: '1234',
+            description: 'test1',
+            isSeeded: true,
+          } as ContentList);
 
-        expect(emits).toEqual(['translated-message']);
+          initializeComponent();
+          component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
+          fixture.detectChanges();
+
+          const emits = [];
+          component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
+  
+          expect(emits).toEqual(['translated-message']);
+        });
       });
 
       it('deleteContentListItem should open the dialog', () => {
@@ -450,12 +500,58 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     describe('addContentListItem', () => {
-      it('addContentListItem should emit openAddListItem event', () => {
+      it('should emit openAddListItem event', () => {
         initializeComponent();
         spyOn(component.addItemClicked, 'emit');
         component.gridOptions.toolbarOptions.items[1].itemClicked('test');
 
         expect(component.addItemClicked.emit).toHaveBeenCalledWith(true);
+      });
+
+      it('should set the tooltip text to the correct translation when disabled', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('listManagement.contentListsGrid.toolbar.itemReadonlyTooltip')
+          .and.returnValue('translated-message');
+
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+          isSeeded: true,
+        } as ContentList);
+
+        initializeComponent();
+
+        const emits = [];
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe((value) => emits.push(value));
+
+        expect(emits).toEqual(['translated-message']);
+      });
+
+      it('should set the tooltip text to the correct translation when enabled', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('listManagement.contentListsGrid.toolbar.addItem')
+          .and.returnValue('translated-message');
+
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+          isSeeded: false,
+        } as ContentList);
+
+        initializeComponent();
+
+        const emits = [];
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe((value) => emits.push(value));
+
+        expect(emits).toEqual(['translated-message']);
       });
     });
   });
