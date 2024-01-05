@@ -4,7 +4,6 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { combineLatest, Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { take, map } from 'rxjs/operators';
-import { CHSettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -34,7 +33,7 @@ export class LuckinsDataAccessStateService extends StateService {
           companySettings.region === 'CH' &&
           Object.keys(companySettings.regionSettings).filter((key) => key === 'DECH' || key === 'FRCH').length == 2
         ) {
-          const settings = companySettings.regionSettings as CHSettings;
+          const settings = companySettings.regionSettings;
 
           let contentLanguage;
           if (selectedEstimate) {
@@ -50,7 +49,7 @@ export class LuckinsDataAccessStateService extends StateService {
             customerIdentifier = settings[contentLanguage].luckinsIdentifier;
           }
         } else {
-          const settings = companySettings.regionSettings as EUSettings;
+          const settings = companySettings.regionSettings as any;
           if (settings && settings.luckinsIdentifier && settings.luckinsIdentifier.length > 0) {
             customerIdentifier = settings.luckinsIdentifier;
           }
