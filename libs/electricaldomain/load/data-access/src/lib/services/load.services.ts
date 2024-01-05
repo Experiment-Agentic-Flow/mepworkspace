@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { LoadDataAccessConfig } from "../config/load.config";
-import { LoadEntity, ViewLoad } from "../+state/load.models";
+import { GetIs30mARcdRequiredRequest, LoadEntity, ViewLoad } from "../+state/load.models";
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { id } from "date-fns/locale";
 
@@ -34,5 +34,11 @@ export class LoadService {
         var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/apply/${projectId}/${loadId}`;
         console.log(url);
         return this.httpClient.post<ApplyResponse>(url, proposedState);
+    }
+
+    getIs30mARcdRequired(getIs30mARcdRequiredRequest: GetIs30mARcdRequiredRequest): Observable<boolean | null | undefined> {
+        console.log('%cGetIs30mARcdRequired URL:', 'background: black; color: Orange');
+        var url = `${this.env.loadLogic_URI}/${CALC_ENDPOINT}/getIs30mARcdRequired`;
+        return this.httpClient.post<boolean | null | undefined>(url, getIs30mARcdRequiredRequest);
     }
 }
