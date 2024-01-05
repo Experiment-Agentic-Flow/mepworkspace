@@ -5,17 +5,13 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import {
-  InitializeRootPath,
   InitializeSystemInfo,
-  searchForCurateSearchAction,
   sendClosePopupAction,
-  setAddFittingModeAction,
   setManageModeAction,
-  showAddFittingResultPanelAction,
+
 } from '../../+state/toolbelt.actions';
 import { Observable, Subscription } from 'rxjs';
-import { selectCurateSearchLastIndex, selectLastCurateSearchQuery, selectManageMode, selectHideGetMoreCurateSearchResult, selectRootPath } from '../../+state/tool-belt.selector';
-import { CurateSearchVm } from '../../models/curate-search-vm';
+import {  selectManageMode } from '../../+state/tool-belt.selector';
 
 @Component({
   selector: 'add-fitting-popup',
