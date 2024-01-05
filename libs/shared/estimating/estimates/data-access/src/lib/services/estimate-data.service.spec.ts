@@ -9,9 +9,11 @@ import { EstimateDataService } from './estimate-data.service';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
-  const config: EstimatesConfig = <any>{};
+  let config: EstimatesConfig;
 
   beforeEach(() => {
+    config = <any>{};
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [EstimateDataService, { provide: EstimatesConfig, useFactory: () => config }],

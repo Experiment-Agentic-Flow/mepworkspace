@@ -1,11 +1,10 @@
 import { createAction, props } from "@ngrx/store";
 import { ApplyIdActionsNames } from "./apply-id-action-name";
-import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from "../../models/apply-id-return-codes";
 
 export const ChangeDialogDimensions = createAction(
-    ApplyIdActionsNames.ChangeDialogDimensions(),
-    props<{ width: number, height: number }>()
-    );
+  ApplyIdActionsNames.ChangeDialogDimensions(),
+  props<{ width: number, height: number }>()
+);
 
 export const ChangeDialogDimensionsSuccess = createAction(
   ApplyIdActionsNames.ChangeDialogDimensionsSuccess(),

@@ -25,7 +25,9 @@
                   {{ t('selectProject') }}
                 </label>
                 <dx-select-box
-                  [dataSource]="projectDisplayList"
+                  [dataSource]="projectList"
+                  valueExpr="id"
+                  displayExpr="name"
                   [elementAttr]="{ id: 'dropDownAssignToProject' }"
                   [inputAttr]="{ id: 'inputAssignToProject' }"
                   [searchEnabled]="true"
@@ -33,7 +35,7 @@
                   formControlName="assignedProject"
                 >
                   <div *dxTemplate="let data of 'item'">
-                    <div [attr.data-test-assign-project-select-item]="data" class="project-item">{{ data }}</div>
+                    <div [attr.data-test-assign-project-select-item]="data" class="project-item">{{ data.name }}</div>
                   </div>
                 </dx-select-box>
               </div>
