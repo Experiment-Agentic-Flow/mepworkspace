@@ -1,35 +1,33 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import {  Observable, of, throwError } from 'rxjs';
 
 import { ScaleChangeOrchestratorEffects } from './scale-change-orchestrator.effects';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+
 import { MockService } from 'ng-mocks';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '../takeoff-orchestrator.actions';
 import { hot } from 'jasmine-marbles';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
-describe('LinkLineItemOrchestratorEffects', () => {
+describe('ScaleChangeOrchestratorEffects', () => {
   let actions$: Observable<any>;
   let effects: ScaleChangeOrchestratorEffects;
+  let estimateLineItemService: EstimateLineItemService;
 
   beforeEach(() => {
-
-    const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
-      updateEstimateItemsOnScaleChange() {
-        return EMPTY;
-      },
-    });
+    estimateLineItemService = MockService(EstimateLineItemService);
+    spyOnAllFunctions(estimateLineItemService);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         ScaleChangeOrchestratorEffects,
         provideMockActions(() => actions$),
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
-        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-      ]
+        { provide: MepToastService, useValue: MockService(MepToastService) },
+        { provide: EstimateLineItemService, useValue: estimateLineItemService },
+      ],
     });
 
     effects = TestBed.inject(ScaleChangeOrchestratorEffects);
@@ -50,19 +48,16 @@ describe('LinkLineItemOrchestratorEffects', () => {
         }),
       });
 
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').and.returnValue(of({}));
+      (estimateLineItemService.updateEstimateItemsOnScaleChange as jasmine.Spy).and.returnValue(of({}));
 
-      const effect = TestBed.inject(ScaleChangeOrchestratorEffects);
-
-      expect(effect.updateLineItemsForScaleChange$).toBeObservable(
+      expect(effects.updateLineItemsForScaleChange$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.updateScaleSuccess({
-            drawingId
+            drawingId,
           }),
         })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledOnceWith(drawingId, 1);
     });
 
     it('should return the updateScaleFailure action when the update scale request throws an error', () => {
@@ -75,22 +70,21 @@ describe('LinkLineItemOrchestratorEffects', () => {
         }),
       });
 
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').and.returnValue(throwError(() => new Error('')));
+      (estimateLineItemService.updateEstimateItemsOnScaleChange as jasmine.Spy).and.returnValue(
+        throwError(() => new Error(''))
+      );
 
-      const effect = TestBed.inject(ScaleChangeOrchestratorEffects);
-
-      expect(effect.updateLineItemsForScaleChange$).toBeObservable(
+      expect(effects.updateLineItemsForScaleChange$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.updateScaleFailure({
-            message: null
+            message: null,
           }),
         })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(4);//3 retries
+      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1);
     });
   });
-  
+
   describe('updateScaleSuccess$', () => {
     it('should return the auditTrailRefreshed action on updateScaleSuccess', () => {
       const drawingId = 'drawingId';

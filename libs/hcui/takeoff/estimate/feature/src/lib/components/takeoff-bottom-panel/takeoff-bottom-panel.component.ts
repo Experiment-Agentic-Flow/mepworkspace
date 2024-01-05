@@ -53,21 +53,6 @@ export class TakeoffBottomPanelComponent {
       })
     );
 
-    //refresh audit trail when scale is updated or annotation group is updated and audit trail is active. 
-    //It used here because this component is used in both graphical and split-takeoff while takeoff-audit-trail is used also in full takeoff.
-    combineLatest([stateService.updateScaleInformation$, stateService.isAnnotationGroupUpdated$])
-    .pipe(
-      filter(
-        ([updateScaleInformation, isAnnotationGroupUpdated]) =>
-          (updateScaleInformation || isAnnotationGroupUpdated) &&
-          this.activePanel === TakeoffBottomPanelType.AuditTrail
-      ),
-      takeUntilDestroyed()
-    )
-    .subscribe(() => {
-      this.auditTrail.refreshAuditTrail();
-    });
-
   }
 
   onRemoveRow(estimateLineItem) {

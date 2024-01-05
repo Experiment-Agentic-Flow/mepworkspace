@@ -421,6 +421,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe(() => {
         this.onToggleSpinner(false);
       });
+
+    combineLatest([this.stateService.updateScaleInformation$, this.stateService.isAnnotationGroupUpdated$])
+      .pipe(
+        filter(([updateScaleInformation, isAnnotationGroupUpdated]) => updateScaleInformation?.success || isAnnotationGroupUpdated),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.refreshGrid();
+      });
   }
 
   private addNoDataText(event: any) {
@@ -517,7 +526,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const takeoffTool =
       lineItemType === AnnotationGroupType.lengthTakeoff
         ? this.toolsProvider.lengthTakeoffAnnotation
-        : this.toolsProvider.manualCountTakeoffAnnotation;    
+        : this.toolsProvider.manualCountTakeoffAnnotation;
     var linkSnackBarDetails = {
       isOpen: true,
       lineItem: this.selectedRows.value[0],

@@ -6,8 +6,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract currentAnnotation$: Observable<AnnotationGroup>;
-  abstract isAnnotationGroupUpdated$: Observable<boolean>;
+  abstract currentAnnotation$: Observable<AnnotationGroup>;  
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract selectedDrawing$: Observable<Drawing>;
@@ -38,8 +37,7 @@ export abstract class StateService {
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
-  abstract updateScaleInformation$: Observable<{success: boolean}>;
-
+  
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;
