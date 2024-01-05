@@ -31,3 +31,7 @@ export const setLoadPhase = createAction('[Set Load phase]', props<{ phase: Phas
 export const getIs30mARcdRequired = createAction('[Get Is 30 mA Rcd Required]');
 export const getIs30mARcdRequiredSuccess = createAction('Get Is 30 mA Rcd Required Success', props<{ is30mARcdRequired: boolean | null | undefined }>());
 export const getIs30mARcdRequiredFailure = createAction('Get Is 30 mA Rcd Required Failure', props<{ error: any }>());
+
+export const getIsAfddRequired = createAction('[Get Is Afdd Required]');
+export const getIsAfddRequiredSuccess = createAction('Get Is Afdd Required Success', props<{ isAfddRequired: boolean | null | undefined }>());
+export const getIsAfddRequiredFailure = createAction('Get Is Afdd Required Failure', props<{ error: any }>());
