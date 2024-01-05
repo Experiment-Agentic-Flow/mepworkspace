@@ -79,8 +79,6 @@ export class ToolbeltEffects {
   });
 
   SendPopupRoutingAction$ = createEffect(() => {
-    console.log("SendPopupRoutingAction$ tooltip");
-    
     return this.actions$.pipe(
       ofType(sendPopupRoutingAction),
       concatMap((action) =>
