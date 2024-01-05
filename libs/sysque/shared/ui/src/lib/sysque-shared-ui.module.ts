@@ -6,7 +6,8 @@ import {
   DxSelectBoxModule,
   DxTabPanelModule,
   DxTabsModule,
-  DxTemplateModule,
+  DxTemplateModule, 
+  DxProgressBarModule,
   DxTooltipModule,
   DxScrollViewModule,
   DxButtonModule,
@@ -22,6 +23,7 @@ import { SysqueTooltipComponent } from './components/sysque-tooltip/sysque-toolt
 import { SysqueMsgPopupComponent } from './components/sysque-msg-popup/sysque-msg-popup.component';
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
+import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sysque-progress-bar.component';
 
 @NgModule({
   imports: [
@@ -34,6 +36,7 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     DxTabsModule,
     DxTooltipModule,
     DxScrollViewModule,
+    DxProgressBarModule,
     DxButtonModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -46,6 +49,7 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueTooltipComponent,
     SysqueTabComponent,
     SysqueOptionsLineComponent,
+    SysqueProgressBarComponent,
     SysqueMsgPopupComponent,
   ],
   exports: [
@@ -57,6 +61,7 @@ import { SysqueOptionsLineComponent } from './components/sysque-options-line/sys
     SysqueTabComponent,
     SysqueTooltipComponent,
     SysqueOptionsLineComponent,
+    SysqueProgressBarComponent,
     SysqueMsgPopupComponent,
     DxButtonModule,
   ],

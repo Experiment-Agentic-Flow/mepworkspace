@@ -153,7 +153,6 @@ import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { termsConfig } from './module-configs/terms.config';
 import { defaultsTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -195,6 +194,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -227,7 +227,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,
     // intercept routes in store
@@ -283,6 +283,10 @@ import { AppEndpointModule } from './app-endpoint.module';
     {
       provide: ENVIRONMENT_REGION,
       useFactory: () => env.environment.region,
+    },
+    {
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
     },
     translocoLoader,
     { provide: Window, useFactory: () => window },
