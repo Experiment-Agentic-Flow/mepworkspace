@@ -48,8 +48,7 @@ namespace sxui_e2e.Steps
     private ProjectDetailsData _projectDetailsData;
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    private WebDriverManager _webDriverManager;    
 
     public BOMSteps(BOMHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
       ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
@@ -88,46 +87,38 @@ namespace sxui_e2e.Steps
       _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
     }
 
-    [Then(@"the Accubid Anywhere BOM is created")]
-    public void ThenTheAccubidAnywhereBomIsCreated()
+    [Then(@"the (.*) BOM is created")]
+    public void ThenTheBomIsCreated(string bomName)
     {
-      AssertBom(_bOMResultsAccubidAnywhere);
-    }
-
-    [Then(@"the Accubid Classic BOM is created")]
-    public void ThenTheAccubidClassicBomIsCreated()
-    {
-      AssertBom(_bOMResultsAccubidClassic);
-    }
-
-    [Then(@"the Autobid BOM is created")]
-    public void ThenTheAutobidBomIsCreated()
-    {
-      AssertBom(_bOMResultsAutoBid);
-    }
-
-    [Then(@"the Contract Master BOM is created")]
-    public void ThenTheContractMasterBomIsCreated()
-    {
-      AssertBom(_bOMResultsContractMaster);
-    }
-
-    [Then(@"the Excel Estimate Template BOM is created")]
-    public void ThenTheExcelEstimateTemplateBomIsCreated()
-    {
-      AssertBom(_bOMResultsExcelEstimateTemplate);
-    }
-
-    [Then(@"the Excel Model Template BOM is created")]
-    public void ThenTheExcelEstimateModelBomIsCreated()
-    {
-      AssertBom(_bOMResultsExcelModelTemplate);
-    }
-
-    [Then(@"the Five Hundred BOM is created")]
-    public void ThenTheFiveHundredBomIsCreated()
-    {
-      AssertBom(_bOMResults500Items);
+      switch (bomName)
+      {
+        case "Accubid Anywhere":
+          AssertBom(_bOMResultsAccubidAnywhere);
+          break;
+        case "Accubid Classic":
+          AssertBom(_bOMResultsAccubidClassic);
+          break;
+        case "Five Hundred BOM":
+          AssertBom(_bOMResults500Items);
+          break;
+        case "Autobid":
+          AssertBom(_bOMResultsAutoBid);
+          break;
+        case "Contract Master":
+          AssertBom(_bOMResultsContractMaster);
+          break;
+        case "Excel Estimate Template":
+          AssertBom(_bOMResultsExcelEstimateTemplate);
+          break;
+        case "Excel Model Template":
+          AssertBom(_bOMResultsExcelModelTemplate);
+          break;
+        case "Sysque/Fabrication":
+          AssertBom(_bOMResultsSysqueFabrication);
+          break;
+      }
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"the user deletes a BOM from a project")]
@@ -143,14 +134,7 @@ namespace sxui_e2e.Steps
       Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
       Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _bOMHelper.ValidateProjectHasNoBom());
       Assert.Equal(_messages.NoDataMessage, _projectDetailPage.ReturnTextBomGridContainerNoData());
-      _projectsPage.ClickProjectsLink();
       _projectHelper.DeleteAllProjects();
-    }
-
-    [Then(@"the Sysque/Fabrication BOM is created")]
-    public void ThenTheSysqueFabricationBomIsCreated()
-    {
-      AssertBom(_bOMResultsSysqueFabrication);
     }
 
     [When(@"BOM pricing is initiated")]
@@ -213,8 +197,8 @@ namespace sxui_e2e.Steps
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnBOMName());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
-      Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName());
-      Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber());
+      Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName(0));
+      Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber(0));
       Assert.Equal(bomResults.ExpectedDescription, _bOMDetailPage.ReturnItemDescription());
       Assert.Equal(bomResults.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity());
       Assert.Equal(bomResults.ExpectedOrderedQuantity, _bOMDetailPage.ReturnOrderedQuantity());
