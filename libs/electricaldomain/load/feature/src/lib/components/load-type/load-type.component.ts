@@ -31,6 +31,7 @@ export class LoadTypeComponent implements OnInit {
   loadType: LoadType | undefined;
   loadTypeOptions: LoadTypeOptions | undefined;
   regulation: Regulation | undefined;
+  is30mARcdRequired: boolean | null | undefined;
   isValidLengthToFirstFitting: boolean;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
@@ -62,6 +63,11 @@ export class LoadTypeComponent implements OnInit {
       if (regulation !== null && regulation !== undefined) {
         this.regulation = regulation;
       }
+    });
+
+    this.loadFacade.fetchedIs30mARcdRequired$.pipe().subscribe(is30mARcdRequired => {
+      //console.log('%cIn fetchedIs30mARcdRequired$.pipe()', 'background: black; color: LightGreen');
+      this.is30mARcdRequired = is30mARcdRequired;
     });
   }
 
@@ -326,5 +332,26 @@ export class LoadTypeComponent implements OnInit {
 
     // nl string
     //return "Niet in een woning en met gedocumenteerde risicoanalyse.";
+  }
+
+  // 
+  // 30mARcdIsRequiredMessage
+  // Specify whether the "30mA RCD: Required/May not be required" message should be shown.
+  //
+
+  show30mARcdIsRequiredMessage(): boolean {
+    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.show30mARcdIsRequiredMessage !== undefined && this.is30mARcdRequired !== undefined &&
+      this.loadTypeOptions.show30mARcdIsRequiredMessage && this.is30mARcdRequired !== null;
+  }
+
+  getString30mARcdIsRequiredMessage(): string {
+    // en string
+    let is30mARcdRequiredString = this.is30mARcdRequired ? "Required" : "May not be required";
+    return "30mA RCD: " + is30mARcdRequiredString;
+
+    // nl string
+    //let is30mARcdRequiredString = this.is30mARcdRequired ? "Vereist" : "Mogelijk niet vereist";
+    //return "30 mA-aardlekschakelaar: " + is30mARcdRequiredString;
   }
 }
