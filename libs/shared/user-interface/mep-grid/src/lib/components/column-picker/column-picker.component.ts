@@ -24,7 +24,7 @@ export class MEPColumnPickerComponent implements OnInit {
 
     const parent = this.items.find((it) => it.key === item.parentKey);
     const countOfParentsUnselected = this.items.filter(x => !x.isSelected).length;
-    const allChildrenUnselected = parent?.children.filter(x => x.isSelected).length;
+    const allChildrenUnselected = parent?.children?.filter(x => x.isSelected).length;
 
     switch (true) {
       case item.isSelected:
