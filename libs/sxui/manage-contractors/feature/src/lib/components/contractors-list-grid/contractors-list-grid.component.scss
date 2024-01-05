@@ -18,8 +18,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  
 }
+
 :host ::ng-deep #contractorsListGrid {
   flex-grow: 1;
   padding-top: 1px;
@@ -245,7 +245,7 @@
   .icon-wrapper {
     width: 19%;
     display: inline-block;
-    margin-right:10px;
+    margin-right: 10px;
   }
 }
 

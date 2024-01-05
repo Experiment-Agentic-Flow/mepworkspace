@@ -18,7 +18,6 @@ describe('ContractorsListGridConfig', () => {
       },
     });
 
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -29,26 +28,21 @@ describe('ContractorsListGridConfig', () => {
     });
   });
 
-
   it('should provide right columns to the order list grid and right setup for pagination', () => {
     const dataFields = ['supplier', 'contractor', 'relationship'];
     const allowedPageSizes: number[] = [25, 50, 100];
 
-
     const config = TestBed.inject(ContractorsListGridConfig);
     const options = config.getGridOptions();
-
 
     expect(options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(options.columns[index].dataField).toEqual(dataField);
     });
 
-
     expect(options.paging.enabled).toEqual(true);
     expect(options.paging.pageIndex).toEqual(0);
     expect(options.paging.pageSize).toEqual(allowedPageSizes[0]);
-
 
     expect(options.pager.allowedPageSizes).toEqual(allowedPageSizes);
     expect(options.pager.showPageSizeSelector).toEqual(true);
