@@ -141,7 +141,6 @@
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/model": ["libs/hcui/item-manager/model/src/index.ts"],
       "@hcworkspace/hcui/legacy/content-data": ["libs/hcui/legacy/content-data/src/index.ts"],
-      "@hcworkspace/hcui/legacy/luckinsmodule": ["libs/hcui/legacy/luckinsmodule/src/index.ts"],
       "@hcworkspace/hcui/mcaa/data-access": ["libs/hcui/mcaa/data-access/src/index.ts"],
       "@hcworkspace/hcui/mcaa/feature": ["libs/hcui/mcaa/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],

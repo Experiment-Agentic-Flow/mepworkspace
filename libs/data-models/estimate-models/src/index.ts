@@ -1,6 +1,5 @@
 export * from './lib/estimate-models.module';
 export * from './lib/models/settings-models/company-settings.model';
-export * from './lib/models/applicationType';
 
 export * from './lib/models/catalog';
 
