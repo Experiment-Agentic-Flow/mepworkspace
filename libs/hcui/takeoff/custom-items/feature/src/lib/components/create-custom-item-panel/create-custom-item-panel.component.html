@@ -1,10 +1,10 @@
 <mep-takeoff-panel
   id="createCustomItemPanel"
   data-test="createCustomItemPanel"
-  [title]="'takeoffCustomItemsFeature.customItem.customItemTitle' | transloco"
+  [title]="titleKey$ | async | transloco"
   (committed)="onTakeoffCommitted()"
 >
-  <div *mepFormTemplate="let form of 'details'">
+<div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
     <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
     <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
