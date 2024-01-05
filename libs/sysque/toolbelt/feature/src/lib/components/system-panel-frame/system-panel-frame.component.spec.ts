@@ -9,6 +9,8 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { NgZone } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { of } from 'rxjs';
+import { SystemState } from '../../models/system-state';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -43,7 +45,7 @@ describe('SystemPanelFrameComponent', () => {
     const ngZone = TestBed.inject(NgZone);
 
     expect(component).toBeTruthy();
-  });
+  });  
 
   it('should handle value changes', () => {
     component.isPanelSystem = true;
@@ -63,16 +65,29 @@ describe('SystemPanelFrameComponent', () => {
     expect(store.select).toHaveBeenCalledWith(selectCategories);
   });
 
-  it('should handle category changes', () => {
-    const event = { value: 'test' };
-    component.system = 'system';
-
+  it('should dispatch getFittingsListAction when category changes', () => {
+    // Arrange
+    const event = { value: 'testCategory' };
+    const expectedAction = getFittingsListAction({ systemName: component.system, category: event.value });
+  
+    // Act
     component.onCategoryChanged(event);
-
-    expect(store.dispatch).toHaveBeenCalledWith(getFittingsListAction({ systemName: 'system', category: 'test' }));
-
-    expect(store.select).toHaveBeenCalledWith(selectFittings);
+  
+    // Assert
+    expect(store.dispatch).toHaveBeenCalledWith(expectedAction);
   });
+  
+  it('should update systemState and call updateStorage when category changes', () => {
+    // Arrange
+    const event = { value: 'testCategory' };
+  
+    // Act
+    component.onCategoryChanged(event);
+  
+    // Assert
+    expect(component.systemState.selectedCategory).toBe(event.value);
+    expect(localStorageService.updateStorage).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, component.systemState);
+  });  
 
   it('should dispatch create system action when Create System is selected', () => {
     let width: any = 493;
@@ -175,6 +190,33 @@ describe('SystemPanelFrameComponent', () => {
       component.system = '';
       expect(component.menuItems[1].disabled).toBe(true);
       expect(component.menuItems[2].disabled).toBe(true);
+    });
+
+    describe('beforeunloadHandler', () => {
+      it('should update showAddFittingBtn to false and call updateStorage', () => {
+        // Arrange
+        const event = { /* mock event object */ };
+        const updateStorageSpy = jest.spyOn((component as any).localStorageService, 'updateStorage');
+  
+        // Act
+        component.beforeunloadHandler(event);
+  
+        // Assert
+        expect(component.showAddFittingBtn).toBe(false);
+        expect(updateStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, new SystemState());
+      });
+  
+      it('should log a warning message', () => {
+        // Arrange
+        const event = { /* mock event object */ };
+        const consoleSpy = jest.spyOn(console, 'log');
+  
+        // Act
+        component.beforeunloadHandler(event);
+  
+        // Assert
+        expect(consoleSpy).toHaveBeenCalledWith('By refreshing this page you may lost all data.');
+      });
     });
   });
 });

@@ -122,13 +122,6 @@ export class SystemPanelFrameComponent  implements OnInit {
 
   onCategoryChanged(e: any) {
     this.store.dispatch(getFittingsListAction({ systemName: this.system, category: e.value }));
-    // this.fittingsList$ = this.store.select(selectFittings);
-    // this.fittingsList$.subscribe((data) => {
-    //   data.forEach((item) => {
-    //     item.tooltipItems = this.getTooltipItemInfo(item);
-    //     this.fittingsList.push(item);
-    //   });
-    // });
     this.systemState.selectedCategory = e.value;
     this.localStorageService.updateStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
   }

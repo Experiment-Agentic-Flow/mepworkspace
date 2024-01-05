@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
+import * as SxuiLoginOrchestrationActions from './login-orchestration.actions';
 
 import {
   GetSession,
@@ -20,6 +21,8 @@ import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { DistributorService } from "@hcworkspace/sxui/manage-contractors/data-access";
+import { MockService } from "ng-mocks";
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -39,12 +42,15 @@ describe('LoginOrchestrationEffects', () => {
       logout: () => {},
     } as any;
 
+    const distributorServiceStub = MockService(DistributorService, <any>{});
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
+        { provide: DistributorService, useFactory: () => distributorServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -113,6 +119,35 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
+  });
+
+  it('should dispatch initializeCustomerId on TermsActions.acceptedTermsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const distributorService = TestBed.inject(DistributorService);
+    spyOn(distributorService, 'initializeCustomerId').and.returnValue(
+      of({} as any)
+    );
+
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    expect(subject.initializeCustomerId$).toBeObservable(
+      hot('a', { a: SxuiLoginOrchestrationActions.initializeCustomerIdSuccess() })
+    );
+  });
+
+  it('should emit initializeCustomerIdFailure when an error occurs', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const error = { message: 'Failed to initializeCustomerId', error: 'error' };
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    const distributorService = TestBed.inject(DistributorService);
+    spyOn(distributorService, 'initializeCustomerId').and.returnValue(cold('#', {}, error));
+
+    expect(subject.initializeCustomerId$).toBeObservable(
+      hot('(a)', {
+        a: SxuiLoginOrchestrationActions.initializeCustomerIdFailure({ error }),
+      })
     );
   });
 
