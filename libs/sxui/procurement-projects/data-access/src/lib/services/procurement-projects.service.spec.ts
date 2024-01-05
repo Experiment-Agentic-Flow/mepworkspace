@@ -19,7 +19,7 @@ describe('ProcurementProjectsService', () => {
           )
         )
       ],
-      providers: [ProcurementProjectsService, 
+      providers: [ProcurementProjectsService,
         { provide: ProjectsConfig, useFactory: () => config },
         { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
       ],
