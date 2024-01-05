@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/electricaldomain/load/data-access';
 import { Store } from '@ngrx/store';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-type',
@@ -29,6 +30,9 @@ import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/
 export class LoadTypeComponent implements OnInit {
   loadType: LoadType | undefined;
   loadTypeOptions: LoadTypeOptions | undefined;
+  regulation: Regulation | undefined;
+  is30mARcdRequired: boolean | null | undefined;
+  isAfddRequired: boolean | null | undefined;
   isValidLengthToFirstFitting: boolean;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
@@ -53,6 +57,23 @@ export class LoadTypeComponent implements OnInit {
         this.loadTypeOptions = loadTypeOpts;
         this.isValidLengthToFirstFitting = isNumberValid(this.lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
       }
+    });
+    
+    this.loadFacade.fetchedRegulation$.pipe().subscribe(regulation => {
+      //console.log('%cIn fetchedRegulation$.pipe()', 'background: black; color: LightGreen');
+      if (regulation !== null && regulation !== undefined) {
+        this.regulation = regulation;
+      }
+    });
+
+    this.loadFacade.fetchedIs30mARcdRequired$.pipe().subscribe(is30mARcdRequired => {
+      //console.log('%cIn fetchedIs30mARcdRequired$.pipe()', 'background: black; color: LightGreen');
+      this.is30mARcdRequired = is30mARcdRequired;
+    });
+    
+    this.loadFacade.fetchedIsAfddRequired$.pipe().subscribe(isAfddRequired => {
+      //console.log('%cIn fetchedIsAfddRequired$.pipe()', 'background: black; color: LightGreen');
+      this.isAfddRequired = isAfddRequired;
     });
   }
 
@@ -213,28 +234,15 @@ export class LoadTypeComponent implements OnInit {
   }
 
   getStringSocketIsForSpecificEquipment(): string {
-    //TODO add real RegulatoryAuthority
-
     // en string
-    return "Identified for use with a particular item of equipment.";
+    return this.regulation == Regulation.Nen || this.regulation == Regulation.Nen2020
+      ? "The socket is only intended for the connection of a certain electrical appliance."
+      : "Identified for use with a particular item of equipment.";
 
     // nl string
-    //return "Aangewezen voor gebruik met een specifiek element of apparaat.";
-
-    // //TODO add real RegulatoryAuthority
-    // let regulatoryAuthority = RegulatoryAuthority.UKAMD2;
-
-    // // en string
-    // //TODO add real RegulatoryAuthority 
-    // return regulatoryAuthority !== RegulatoryAuthority.NEN 
-    // ? "Identified for use with a particular item of equipment."
-    // : "The socket is only intended for the connection of a certain electrical appliance.";
-
-    // // nl string
-    // //TODO add real RegulatoryAuthority 
-    // return regulatoryAuthority !== RegulatoryAuthority.NEN 
-    // ? "Aangewezen voor gebruik met een specifiek element of apparaat."
-    // : "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat.";
+    // return this.regulation == Regulation.Nen || this.regulation == Regulation.Nen2020
+    //   ? "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat."
+    //   : "Aangewezen voor gebruik met een specifiek element of apparaat.";
   }
 
   // 
@@ -330,5 +338,47 @@ export class LoadTypeComponent implements OnInit {
 
     // nl string
     //return "Niet in een woning en met gedocumenteerde risicoanalyse.";
+  }
+
+  // 
+  // 30mARcdIsRequiredMessage
+  // Specify whether the "30mA RCD: Required/May not be required" message should be shown.
+  //
+
+  show30mARcdIsRequiredMessage(): boolean {
+    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.show30mARcdIsRequiredMessage !== undefined && this.is30mARcdRequired !== undefined &&
+      this.loadTypeOptions.show30mARcdIsRequiredMessage && this.is30mARcdRequired !== null;
+  }
+
+  getString30mARcdIsRequiredMessage(): string {
+    // en string
+    let is30mARcdRequiredString = this.is30mARcdRequired ? "Required" : "May not be required";
+    return "30mA RCD: " + is30mARcdRequiredString;
+
+    // nl string
+    //let is30mARcdRequiredString = this.is30mARcdRequired ? "Vereist" : "Mogelijk niet vereist";
+    //return "30 mA-aardlekschakelaar: " + is30mARcdRequiredString;
+  }
+
+  // 
+  // AfddIsRequiredMessage
+  // Specify whether the "AFDD: Required/May not be required" message should be shown.
+  //
+
+  showAfddIsRequiredMessage(): boolean {
+    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.showAfddIsRequiredMessage !== undefined && this.isAfddRequired !== undefined &&
+      this.loadTypeOptions.showAfddIsRequiredMessage && this.isAfddRequired !== null;
+  }
+
+  getStringAfddIsRequiredMessage(): string {
+    // en string
+    let isAfddRequiredString = this.isAfddRequired ? "Required" : "May not be required";
+    return "AFDD: " + isAfddRequiredString;
+
+    // nl string
+    //let isAfddRequiredString = this.isAfddRequired ? "Vereist" : "Mogelijk niet vereist";
+    //return "AFDD: " + isAfddRequiredString;
   }
 }

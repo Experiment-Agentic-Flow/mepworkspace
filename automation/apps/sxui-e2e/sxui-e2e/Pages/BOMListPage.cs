@@ -20,6 +20,7 @@ namespace sxui_e2e.Pages
     private By _byBOMFormatDropDownIcon = By.Id("dropDownBomFormat");
     private By _byBOMFormatDropDownItem = By.CssSelector(".bom-format-item");
     private By _byBOMName = By.Id("bomName");
+    private By _byBreadcrumbBOM = By.Id("bom");
     private By _byBreadcrumbBOMList = By.Id("bomList");
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCostCodeDropDownIcon = By.Id("dropDownCostCode");
@@ -50,6 +51,7 @@ namespace sxui_e2e.Pages
     public void DoubleClickFirstBOM() => ActionsHelper.DoubleClick(_byBOM);
     public void ClickBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
     public void ClickBOMDeleteButton() => ActionsHelper.Click(_byBOMDelete);
+    public void ClickBreadcrumbBOMElement() => ActionsHelper.Click(_byBreadcrumbBOM);
     public void EnterAssignToProject(string project)
     {
       ActionsHelper.Click(_byAssignToProjectDropDownIcon);
