@@ -29,18 +29,22 @@ switch (browserLang) {
   case 'fr-FR':
     browserLang = 'fr';
     break;
+  case 'en-IE':
+  case 'en-GB-oxendict':
+    browserLang = 'en-GB';
+    break;
 }
 
 const availableLangs = ['en-US', 'en-GB', 'de', 'fr'];
 
 export const defaultsTranslocoConfig = {
   availableLangs: availableLangs,
-  defaultLang: availableLangs.some(l => l === browserLang) ? browserLang : 'en-US',
+  defaultLang: availableLangs.some((l) => l === browserLang) ? browserLang : 'en-US',
   fallbackLang: 'en-US',
   missingHandler: {
     useFallbackTranslation: true,
-    logMissingKey: true
+    logMissingKey: true,
   },
   prodMode: environment.production,
-  scopeStrategy: 'shared'
+  scopeStrategy: 'shared',
 };

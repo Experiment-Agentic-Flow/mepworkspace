@@ -14,7 +14,6 @@ export class SharedLayerStateService extends StateService {
   jobStyles$: Observable<Style[]>;
   companyStyles$: Observable<Style[]>;
   userId$ = this.mepAuthenticateFacade.userId$;
-  enableLayerTemplatesFeature$ = of(true);
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
   selectedEstimate$ = of(this.mockService.loadEstimate());
 

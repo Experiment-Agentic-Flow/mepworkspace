@@ -1,6 +1,5 @@
 <div id="drawing-list-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
   <mep-connect-drawings-folders-dropdown
-    *ngIf="stateService.enableOrganizeDrawings$ | async"
     class="connect-drawings-folders-dropdown"
   ></mep-connect-drawings-folders-dropdown>
   <div class="drawings-count">{{ filteredDrawings.length }} / {{ allDrawingsCount }} {{ t('drawings') }}</div>
