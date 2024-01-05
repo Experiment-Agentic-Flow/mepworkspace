@@ -28,9 +28,12 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
+  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let annotationsFacadeStub: AnnotationsFacade;
 
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
@@ -64,6 +67,7 @@ describe('EstimateTakeoffStateService', () => {
         return of(false);
       },
       featureDevFavouritesNewUX$: EMPTY,
+      featureSplitPrimaryDrawing$: EMPTY,
     };
     const estimatesFacadeStub = <any>{
       get selectedEstimateRegion$() {
@@ -91,14 +95,11 @@ describe('EstimateTakeoffStateService', () => {
         return EMPTY;
       },
     };
-    const annotationsFacadeStub = <any>{
-      get currentAnnotation$() {
-        return EMPTY;
-      },
-      get selectedAnnotationGroup$() {
-        return EMPTY;
-      },
-    };
+
+    annotationsFacadeStub = MockService(AnnotationsFacade);
+    annotationsFacadeStub.currentAnnotation$ = EMPTY;
+    annotationsFacadeStub.isAnnotationGroupUpdated$ = of(false);
+
     const contentViewTypeServiceStub = <any>{};
     const wbsFacadeStub = <any>{
       get customerForestId$() {
@@ -140,6 +141,9 @@ describe('EstimateTakeoffStateService', () => {
         return EMPTY;
       },
       showLinkLineItemSnackbar() {},
+      get updateScaleInformation$() {
+        return EMPTY;
+      },
     };
 
     const projectsFacadeStub = <any>{
@@ -165,6 +169,9 @@ describe('EstimateTakeoffStateService', () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.isRootFoldersLoaded$ = of(false);
+
+    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
+    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
 
     TestBed.configureTestingModule({
       providers: [
@@ -223,6 +230,7 @@ describe('EstimateTakeoffStateService', () => {
         },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
+        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
       ],
     });
   });
@@ -727,15 +735,30 @@ describe('EstimateTakeoffStateService', () => {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
-    };
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOnProperty(annotationsFacade, 'currentAnnotation$').and.returnValue(of(<any>annotation));
+    } as AnnotationGroup;
+
+    annotationsFacadeStub.currentAnnotation$ = of(annotation);
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.currentAnnotation$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(annotation);
+  });
+
+  describe('isAnnotationGroupUpdated$', () => {
+    [true, false].forEach((testcase) => {
+      it('should set isAnnotationGroupUpdated$ from isAnnotationGroupUpdated', () => {
+        annotationsFacadeStub.isAnnotationGroupUpdated$ = of(testcase);
+
+        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+        const emit = [];
+        subject.isAnnotationGroupUpdated$.subscribe((result) => emit.push(result));
+
+        expect(emit[0]).toEqual(testcase);
+      });
+    });
   });
 
   it('should set userName$ with the userName$ from MepAuthenticateFacade', () => {
@@ -926,6 +949,18 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(deleteErrorInformation);
   });
 
+  it('should set updateScaleInformation$', () => {
+    const updateScaleInformation = { success: true };
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'updateScaleInformation$').and.returnValue(of(updateScaleInformation));
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.updateScaleInformation$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(updateScaleInformation);
+  });
+
   describe('showLinkLineItemSnackbar$', () => {
     it('should call showLinkLineItemSnackbar from takeoffOrchestratorFacade', () => {
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
@@ -942,6 +977,38 @@ describe('EstimateTakeoffStateService', () => {
         'selectedLineItemDescription',
         takeoffTool
       );
+    });
+  });
+
+  describe('isPrimaryDrawingDetached$', () => {
+    [true, false].forEach((testcase) => {
+      it('should set isPrimaryDrawingDetached$ from SplitPrimaryDrawingFacade', () => {
+        const splitPrimaryDrawingFacade = TestBed.inject(SplitPrimaryDrawingFacade);
+        splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(testcase);
+
+        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+        const emit = [];
+        subject.isPrimaryDrawingDetached$.subscribe((result) => emit.push(result));
+
+        expect(emit[0]).toEqual(testcase);
+      });
+    });
+  });
+
+  describe('isPrimaryDrawingDetachable$', () => {
+    [true, false].forEach((testcase) => {
+      it('should set isPrimaryDrawingDetachable$ from LiceseFacade', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureSplitPrimaryDrawing$ = of(testcase);
+
+        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+        const emit = [];
+        subject.isPrimaryDrawingDetachable$.subscribe((result) => emit.push(result));
+
+        expect(emit[0]).toEqual(testcase);
+      });
     });
   });
 });
