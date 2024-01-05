@@ -49,11 +49,11 @@ describe('TakeoffOrchestrator Selectors', () => {
     expect(result).toEqual(deleteErrorInformation);
   });
   
-  it("getUpdateScaleSuccess() should return the value of 'updateScaleSuccess'", () => {
-    const updateScaleSuccess = true;
-    const storeState = { takeoffOrchestrator: { updateScaleSuccess: updateScaleSuccess } };
-    const result = takeoffOrchestratorQuery.getUpdateScaleSuccess(storeState);
+  it("getUpdateScaleInformation() should return the value of 'updateScaleInformation'", () => {
+    const updateScaleInformation = {success: true};
+    const storeState = { takeoffOrchestrator: { updateScaleInformation: updateScaleInformation } };
+    const result = takeoffOrchestratorQuery.getUpdateScaleInformation(storeState);
 
-    expect(result).toEqual(updateScaleSuccess);
+    expect(result).toEqual(updateScaleInformation);
   });
 });

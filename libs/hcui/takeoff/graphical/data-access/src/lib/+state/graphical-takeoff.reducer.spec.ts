@@ -23,22 +23,6 @@ describe('GraphicalTakeoff Reducer', () => {
     expect(newState.saveAnnotationsSuccess).toEqual(false);
   });
 
-  it('should set updateScaleSuccess to true on updateScaleSuccess', () => {
-    const action = GraphicalTakeoffActions.updateScaleSuccess;
-
-    const newState = reducer(initialState, action);
-
-    expect(newState.updateScaleSuccess).toEqual(true);
-  });
-
-  it('should set updateScaleSuccess to false on auditTrailRefreshed', () => {
-    const action = GraphicalTakeoffActions.auditTrailRefreshed;
-
-    const newState = reducer(initialState, action);
-
-    expect(newState.updateScaleSuccess).toEqual(false);
-  });
-
   it('should set saveAnnotationsSuccess and saveAnnotationsFailure to false on initializeStateForCreateLineItemsAnnotation', () => {
     const truthyState = {
       ...initialState,

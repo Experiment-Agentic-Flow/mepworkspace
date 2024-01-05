@@ -254,11 +254,11 @@ describe('Service: TakeoffOrchestrator', () => {
     );
   });
 
-  it('updateScaleSuccess$ should return the update scale success value from state', () => {
+  it('updateScaleInformation$ should return the update scale success value from state', () => {
     const storeMock = TestBed.inject(Store);
 
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === TakeoffOrchestratorSelectors.getUpdateScaleSuccess) {
+      if (selector === TakeoffOrchestratorSelectors.getUpdateScaleInformation) {
         return of(true);
       }
       return EMPTY;
@@ -267,7 +267,7 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const emits = [];
-    subject.updateScaleSuccess$.subscribe((result) => emits.push(result));
+    subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
   });
 });

@@ -171,7 +171,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.applyLatestSplitSize();
 
-
     combineLatest([
       this.stateService.isLineItemReplaced$,
       this.stateService.selectedLineItem$,

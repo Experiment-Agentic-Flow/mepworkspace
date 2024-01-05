@@ -57,7 +57,7 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
-  updateScaleSuccess$ = this.takeoffOrchestratorFacade.updateScaleSuccess$;
+  updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
 
