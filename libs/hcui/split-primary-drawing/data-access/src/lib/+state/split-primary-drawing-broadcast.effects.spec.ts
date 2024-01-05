@@ -1,0 +1,150 @@
+import { TestBed } from '@angular/core/testing';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { Observable } from 'rxjs';
+import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
+import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { provideMockStore } from '@ngrx/store/testing';
+
+describe('SplitPrimaryDrawingBroadcastEffects', () => {
+  let actions$: Observable<Action>;
+  let effects: SplitPrimaryDrawingBroadcastEffects;
+  let broadcastServiceStub: BroadcastService;
+  let translocoServiceStub: TranslocoService;
+  let mepToastServiceStub: MepToastService;
+
+  beforeEach(() => {
+    broadcastServiceStub = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastServiceStub);
+
+    mepToastServiceStub = MockService(MepToastService);
+    spyOnAllFunctions(mepToastServiceStub);
+
+    translocoServiceStub = MockService(TranslocoService);
+
+    TestBed.configureTestingModule({
+      providers: [
+        SplitPrimaryDrawingBroadcastEffects,
+        provideMockStore({}),
+        provideMockActions(() => actions$),
+        {
+          provide: BroadcastService,
+          useValue: broadcastServiceStub,
+        },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: MepToastService, useValue: mepToastServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
+      ],
+    });
+
+    effects = TestBed.inject(SplitPrimaryDrawingBroadcastEffects);
+  });
+
+  it('should be created', () => {
+    expect(effects).toBeTruthy();
+  });
+
+  describe('combinePrimaryDrawing$', () => {
+    it('should publish broadcastCombinePrimaryDrawing action when combinePrimaryDrawing action has been dispatched', () => {
+      const action = SplitPrimaryDrawingActions.combinePrimaryDrawing();
+      actions$ = hot('-a', { a: action });
+
+      effects.combinePrimaryDrawing$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing()
+      );
+    });
+  });
+
+  describe('linkLineItemAnnotation$', () => {
+    it('should publish broadcastLinkLineItemAnnotation action when linkLineItemAnnotation action has been dispatched', () => {
+      const linkItem = {
+        annotationGroupId: 'annotationGroupId1',
+        count: 3,
+        estimateId: 'estId1',
+        estimateLineItemId: 'estimateLineItemId1',
+        length: 0,
+        itemDescription: 'itemDescription',
+      };
+      const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem });
+      actions$ = hot('-a', { a: action });
+
+      effects.linkLineItemAnnotation$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem })
+      );
+    });
+  });
+
+  describe('broadcastLinkLineItemAnnotationFailed$', () => {
+    it('should show failure toast message on broadcastLinkLineItemAnnotationFailed action', () => {
+      const message = 'failed link message';
+      const args = 'splitPrimaryDrawingDataAccess.linkAnnotation.failedLink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+
+      const action = SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastLinkLineItemAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('broadcastUnlinkAnnotationFailed$', () => {
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
+      const message = 'failed unlink annotation message';
+      const args = 'splitPrimaryDrawingDataAccess.unlinkAnnotation.failedUnlink';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
+
+      effects.broadcastUnlinkAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('broadcastUpdateScale$ $', () => {
+    it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
+
+      const action = SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastUpdateScale$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
+      );
+    });
+  });
+
+  describe('broadcastStartDeleteTakeoff$', () => {
+    it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
+
+      const action = SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastStartDeleteTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId: 'estimateId' })
+      );
+    });
+  });
+});

@@ -13,6 +13,16 @@ import {
 import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
+import { DistributorFilesService } from '../services/distributor-files.service';
+
+const mockPriceColumns = {
+  items: ['100', '200'],
+  itemCount: 1,
+  totalPages: 1,
+  totalItems: 1,
+  pageNumber: 1,
+  pageSize: 100
+} as Paginated<string>;
 
 @Injectable()
 export class ManageContractorsEffects {
@@ -59,6 +69,34 @@ export class ManageContractorsEffects {
     )
   );
 
+  triggerLoadGetPrices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.openEditPopUp),
+      map(() => ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 })
+      )
+    )
+  );
+
+  getPriceColumns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadPriceColumns),
+      mergeMap((action) =>
+        this.distributorFilesService.getPriceColumns(action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+            }
+
+            return ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+          }),
+          catchError(() => {
+            return of(ManageContractorsActions.loadPriceColumnsFailure());
+          })
+        )
+      )
+    )
+  );
+
   updateRelationshipDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.updatedRelationshipDetails),
@@ -79,9 +117,58 @@ export class ManageContractorsEffects {
       ))
   );
 
+  getDistributorUsers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadDistributorUsers),
+      switchMap((action) =>
+        this.relationshipMangerService.getDistributorUsers(action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'No users were found' });
+            }
+
+            return ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: response.body });
+          }),
+          catchError(() => of(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' })))
+        )
+      )
+    )
+  );
+
+  getDistributorContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.loadDistributorContacts),
+      switchMap((action) =>
+        this.relationshipMangerService.getDistributorContacts(action.pageNumber, action.pageSize, action.relationshipId).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'No distributor contacts were found' });
+            }
+
+            return ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: response.body });
+          }),
+          catchError(() => of(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'Failed to load distributor contacts' })))
+        )
+      )
+    )
+  );
+
+  updateDistributorContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.updateDistributorContacts),
+      mergeMap(
+        (action) =>
+          this.relationshipMangerService.updateDistributorContacts(action.contact, action.relationshipId).pipe(
+            map(() => ManageContractorsActions.updateDistributorContactsSuccess()),
+            catchError(() => of(ManageContractorsActions.updateDistributorContactsFailure({ errorMessage: 'Failed to update distributor contacts' })))
+          )
+      )
+    )
+  );
 
   constructor(private actions$: Actions, private relationshipMangerService: RelationshipManagerService,
               private distributorService: DistributorService,
+              private distributorFilesService: DistributorFilesService,
               private contractorService: ContractorService) {
   }
 }

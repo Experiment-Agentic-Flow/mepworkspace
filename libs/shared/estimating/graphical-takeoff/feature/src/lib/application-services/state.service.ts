@@ -32,9 +32,7 @@ export abstract class StateService {
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
-  abstract enableOrganizeDrawings$: Observable<boolean>;
   abstract featureOverlaySettings$: Observable<boolean>;
-  abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;

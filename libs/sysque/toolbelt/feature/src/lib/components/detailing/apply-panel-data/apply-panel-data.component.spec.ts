@@ -7,31 +7,29 @@ import { ApplyPanelDataComponent } from './apply-panel-data.component';
 import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
-import { ApplyPanelDataState } from '../../../+state/panel-data-reducer';
-import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data-actions';
-
-const initialState: ApplyPanelDataState = {
-  projectList: [],
-  panelList: [],
-  circuitList: [],
-};
+import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { of } from 'rxjs';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
   let fixture: ComponentFixture<ApplyPanelDataComponent>;
-  let store: Store<ApplyPanelDataState>;
+  const mockPanelDataFacade = {
+    initializeProjectData: jest.fn(),
+    getPanelData: jest.fn(),
+    getCircuitData: jest.fn()
+  }
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
-      providers: [provideMockStore({ initialState })],
+      providers: [
+        provideMockStore({}),
+        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },]
     }).compileComponents();
   });
 
   beforeEach(() => {
-    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ApplyPanelDataComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -46,33 +44,25 @@ describe('ApplyPanelDataComponent', () => {
   });
 
   it('should dispatch InitializeProjectData on init', () => {
-    jest.spyOn(store, 'dispatch');
+    const mockData = [{ project: "project1", id: 1 }];
+    const spy = jest.spyOn(mockPanelDataFacade, 'initializeProjectData').mockReturnValue(of(mockData));
     component.ngOnInit();
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeProjectData());
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should dispatch InitializePanelData', () => {
-    jest.spyOn(store, 'dispatch');
+    const mockData = [{ project: "project1", panel: "panel1", id: 1 }]
+    const spy = jest.spyOn(mockPanelDataFacade, 'getPanelData').mockReturnValue(of(mockData));
     component.onProjectValueChanged({ value: 'project1' });
-    expect(store.dispatch).toHaveBeenCalledWith(InitializePanelData());
+    expect(spy).toHaveBeenCalledWith('project1');
   });
 
   it('should dispatch InitializeCircuitData', () => {
-    jest.spyOn(store, 'dispatch');
+    component.project = 'project1';
+    const mockData = [{ project: "project1", panel: "panel1", circuitName: "circuit1", isChecked: false, id: 1 }]
+    const spy = jest.spyOn(mockPanelDataFacade, 'getCircuitData').mockReturnValue(of(mockData));
     component.onPanelValueChanged({ value: 'panel1' });
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeCircuitData());
-  });
-
-  it('Get panel data service should call', () => {
-    var spy = jest.spyOn(store, 'dispatch');
-    component.getPanelData();
-    expect(spy).toHaveBeenCalledWith({ type: '[ApplyPanelData] InitializePanelData' });
-  });
-
-  it('Get panel data service should call', () => {
-    var spy = jest.spyOn(store, 'dispatch');
-    component.getCircuitData();
-    expect(spy).toHaveBeenCalledWith({ type: '[ApplyPanelData] InitializeCircuitData' });
+    expect(spy).toHaveBeenCalledWith('project1', 'panel1');
   });
 
   it('Should save data with update height', () => {

@@ -2,7 +2,6 @@ import { ContractorService, ManageContractorsFacade } from '@hcworkspace/sxui/ma
 import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  AssignPopupRequest,
   ContactResponseItem,
   Contractor,
   DistributorResponse,
@@ -130,14 +129,6 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
       return 'contractorRelationship';
     }
   };
-
-  onAssignPopUpClose() {
-    const assignPopupRequest: AssignPopupRequest = {
-      flag: false,
-      data: null
-    };
-    this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
-  }
 
   onSortingMethod(value1, value2) {
     const statusDate1 = new Date(value1);

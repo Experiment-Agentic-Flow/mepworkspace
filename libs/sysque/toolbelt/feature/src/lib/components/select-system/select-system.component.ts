@@ -1,4 +1,4 @@
-import {  Component,  EventEmitter,  OnDestroy,  OnInit, Output} from '@angular/core';
+import {  Component,  EventEmitter,  Input,  OnDestroy,  OnInit, Output} from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { selectManageMode, selectSystemInfo } from '../../+state/tool-belt.selector';

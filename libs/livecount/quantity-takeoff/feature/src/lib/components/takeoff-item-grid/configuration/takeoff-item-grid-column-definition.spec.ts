@@ -141,9 +141,14 @@ describe('TakeoffItemGridColumnDefinition', () => {
       transloco.translate = <T>() => {
         return <any>'Curtain Wall';
       };
-      const result = columnDefinition.itemTypeDisplayValue('curtainWall');
+      const result = columnDefinition.itemTypeDisplayValue({ value: 'curtainWall' });
 
       expect(result).toEqual('Curtain Wall');
+    });
+
+    it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {
+      const result = columnDefinition.itemTypeDisplayValue({ value: 1 });
+      expect(result).toEqual('');
     });
 
     it('should return the document name', () => {

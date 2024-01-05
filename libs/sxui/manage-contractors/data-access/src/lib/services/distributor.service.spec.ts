@@ -1,11 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { config } from 'rxjs';
-import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';
 import { DistributorService } from './distributor.service';
 import { TestBed } from '@angular/core/testing';
 import { DistributorResponse } from '@hcworkspace/sxui/manage-contractors/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
+import { DistributorConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 
 describe('DistributorServiceTsService', () => {
@@ -18,7 +18,7 @@ describe('DistributorServiceTsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
+      providers: [DistributorService, { provide: DistributorConfig, useFactory: () => config }],
     });
     service = TestBed.inject(DistributorService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -63,8 +63,8 @@ describe('DistributorServiceTsService', () => {
     ].forEach(testData=>{
       it('should get distributor branches', ()=>{
 
-        const config = TestBed.inject(ContractorsManagerDataAccessConfig);
-        config.distributorUrl = 'http://distributorServiceUrl';
+        const config = TestBed.inject(DistributorConfig);
+        config.distributorURI = 'http://distributorServiceUrl';
 
         let expectedUrl = `http://distributorServiceUrl/v1/distributors/branches?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`;
 
@@ -86,6 +86,26 @@ describe('DistributorServiceTsService', () => {
         expect(request.request.url).toEqual(expectedUrl);
       })
     })
+  })
 
+  describe('initializeCustomerId', ()=> {
+    it('should call correct endpoint on initializeCustomerId()', () => {
+      const config = TestBed.inject(DistributorConfig);
+      config.distributorURI = 'http://distributorServiceUrl/distributor';
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const emissions = [];
+      service.initializeCustomerId().subscribe(e => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: config.distributorURI + '/v1/initialSetup',
+        method: 'PUT'
+      });
+
+      req.flush(<any>{});
+
+      expect(req.request.method).toEqual('PUT');
+      expect(req.request.url).toEqual(config.distributorURI + '/v1/initialSetup');
+      expect(emissions[0]).toEqual(<any>{});
+    });
   })
 });

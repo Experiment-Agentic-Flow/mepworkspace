@@ -3,10 +3,11 @@ import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-licens
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
-  envType: string;
   applicationHome: string;
   applicationId: string;
   readonly production: boolean;
+  readonly region: 'NA' | 'EU';
+  readonly type: 'dev' | 'stg' | 'prod';
   tpaasUrl: string;
   redirectUrl: string;
   clientIdQ: string;
@@ -27,7 +28,6 @@ export interface IEnvironment {
   readonly trimbleNotificationsURI: string;
   readonly annotationsURI: string;
   readonly patternURI: string;
-  readonly annotationsStylesURI: string;
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
@@ -41,7 +41,6 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly logRocketKey: string;
   readonly aptrinsicKey: string;
-  readonly termsURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly drawingCompareSettings: {
     drawingCompareAutoURI: string;
@@ -49,7 +48,6 @@ export interface IEnvironment {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
-  readonly measurementReportURI: string;
   readonly termsCommonTag: string;
   readonly lmpURI: string;
   readonly myTrimbleURI: string;
@@ -86,11 +84,12 @@ interface IEnvironmentFeatures {
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  region = null;
+  type = null;
   connectURI = null;
   connectLicensesURI = null;
   extendedProjectsURI = null;
   profilesURI = null;
-  envType = null;
   applicationHome = null;
   applicationId = null;
   production = null;
@@ -115,7 +114,6 @@ export class IEnvironmentTest implements IEnvironment {
   notificationsSettings = null;
   patternURI = null;
   annotationsURI = null;
-  annotationsStylesURI = null;
   regionLocales = null;
   features = null;
   applicationSettingsURI = null;
@@ -125,9 +123,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   logRocketKey = null;
   aptrinsicKey = null;
-  termsURI = null;
   drawingCompareSettings = null;
-  measurementReportURI = null;
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;

@@ -421,7 +421,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
     this.mapFormFieldsToViewModel();
 
-    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
+    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== undefined && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
       this.handleCreateEstimateFromTemplate();
     } else {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
@@ -437,7 +437,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.isFormSubmitted = true;
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
-        this.estimateStateService.resetUsedWorkBreakdowns();
       } else {
         this.estimateFacade.editEstimate(this.estimateViewModel);
       }

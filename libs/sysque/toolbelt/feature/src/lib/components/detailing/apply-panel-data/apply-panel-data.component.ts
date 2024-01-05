@@ -2,11 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { selectCircuitList, selectPanelList, selectProjectList } from '../../../+state/panel-data-selector';
-import { ApplyPanelDataState } from '../../../+state/panel-data-reducer';
-import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from '../../../+state/panel-data-actions';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 
 @Component({
   selector: 'hcworkspace-apply-panel-data',
@@ -32,10 +29,10 @@ export class ApplyPanelDataComponent implements OnInit {
   panel$: any;
   circuit$: any;
 
-  constructor(private panelStore: Store<ApplyPanelDataState>) {}
+  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) { }
+
   ngOnInit(): void {
-    this.panelStore.dispatch(InitializeProjectData());
-    this.project$ = this.panelStore.select(selectProjectList);
+    this.project$ = this.panelDataFacade.initializeProjectData();
   }
 
   closeWindow() {
@@ -55,16 +52,14 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   getPanelData() {
-    this.panelStore.dispatch(InitializePanelData());
-    this.panel$ = this.panelStore.select(selectPanelList(this.project));
+    this.panel$ = this.panelDataFacade.getPanelData(this.project);
   }
 
   getCircuitData() {
-    this.panelStore.dispatch(InitializeCircuitData());
-    this.circuit$ = this.panelStore.select(selectCircuitList(this.project, this.panel));
+    this.circuit$ = this.panelDataFacade.getCircuitData(this.project, this.panel); 
   }
 
   saveData() {
-   this.height = 490;
+    this.height = 490;
   }
 }

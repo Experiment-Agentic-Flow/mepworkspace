@@ -15,8 +15,8 @@ import {
   DxTemplateModule
 } from 'devextreme-angular';
 import {
+  ContractorConfig,
   ContractorService,
-  ContractorsManagerDataAccessConfig,
   ManageContractorsFacade
 } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
@@ -208,7 +208,7 @@ describe('ContractorsListGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
         { provide : ContractorService ,  useFactory: () => contractorServiceStub},
-        [ContractorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
+        [ContractorService, { provide: ContractorConfig, useFactory: () => config }],
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -276,15 +276,6 @@ describe('ContractorsListGridComponent', () => {
         const result = component.getTranslation(testData.count);
         expect(result).toEqual(testData.expected);
       });
-    });
-  });
-
-  describe('onAssignPopUpClose', () => {
-    it(`should close assign popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onAssignPopUpClose();
     });
   });
 
