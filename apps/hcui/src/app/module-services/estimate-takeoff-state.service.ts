@@ -90,9 +90,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
-  updateScaleSuccess$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
+  updateScaleInformation$: Observable<{success: boolean}>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -229,7 +229,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
    
-    this.updateScaleSuccess$ = this.takeoffOrchestratorFacade.updateScaleSuccess$;
+    this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;

@@ -65,7 +65,6 @@ export class SplitWindowTakeoffComponent implements OnInit {
       })
     );
 
-
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {

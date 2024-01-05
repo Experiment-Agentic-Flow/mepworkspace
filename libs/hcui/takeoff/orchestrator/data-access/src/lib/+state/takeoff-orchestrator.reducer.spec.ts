@@ -134,21 +134,21 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.deleteErrorInformation).toEqual(deleteErrorInformation);
   });
   
-  it('should set updateScaleSuccess true when updateScaleSuccess()', () => {
+  it('should set updateScaleInformation true when updateScaleInformation()', () => {
     const action = TakeoffOrchestratorActions.updateScaleSuccess({drawingId: 'drawingId'});
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.updateScaleSuccess).toEqual(true);
+    expect(result.updateScaleInformation).toEqual({success: true});
   });
   
-  it('should set updateScaleSuccess false when auditTrailRefreshed()', () => {
+  it('should set updateScaleInformation undefined when auditTrailRefreshed()', () => {
     const action = TakeoffOrchestratorActions.auditTrailRefreshed();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.updateScaleSuccess).toEqual(false);
+    expect(result.updateScaleInformation).toEqual(undefined);
   });
 });
