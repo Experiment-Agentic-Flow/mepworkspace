@@ -106,8 +106,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
-      currentAnnotation$: of(<any>{ id: '12345' }),
-      isAnnotationGroupUpdated$: of(false),
+      currentAnnotation$: of(<any>{ id: '12345' }),      
       featureAutomaticFittings$: of(false),
       isAnnotationGroupDeleted$: of(false),
       selectedDrawing$: of(<any>{}),
@@ -139,8 +138,7 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
       isLineItemReplaced$: of(false),
-      updateDescriptionsByTakeoffIds: () => {},
-      updateScaleInformation$: of({ success: true }),
+      updateDescriptionsByTakeoffIds: () => {},      
       updateScale: () => {},
     });
 
@@ -746,47 +744,6 @@ describe('GraphicalTakeoffComponent', () => {
       deletedSubject.next(true);
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
-    });
-
-    it('should not refresh audit trail when scale was updated and if selected tab is not AuditTrail', () => {
-      const updatedSubject = new BehaviorSubject(undefined);
-      stateService.updateScaleInformation$ = updatedSubject.asObservable();
-      stateService.isAnnotationGroupUpdated$ = of(false);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.takeoffBottomPanel.auditTrail = <any>{
-        refreshAuditTrail() {},
-      };
-      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
-      fixture.componentInstance.ngOnInit();
-      component.activeBottomPanel = TakeoffBottomPanelType.Library;
-      updatedSubject.next(true);
-
-      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not refresh audit trail when annotation group was updated and if selected tab is not AuditTrail', () => {
-      stateService.updateScaleInformation$ = of(undefined);
-      const updatedSubject = new BehaviorSubject(false);
-      stateService.isAnnotationGroupUpdated$ = updatedSubject.asObservable();
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.takeoffBottomPanel.auditTrail = <any>{
-        refreshAuditTrail() {},
-      };
-      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
-      fixture.componentInstance.ngOnInit();
-      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
-
-      updatedSubject.next(true);
-
-      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
     });
 
     it('should not refresh audit trail when annotations were not deleted successfully', () => {
