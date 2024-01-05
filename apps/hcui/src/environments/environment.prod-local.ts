@@ -98,7 +98,6 @@ export const environment: IEnvironment = {
     hubName: 'TakeoffHub',
     url: 'https://services.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
@@ -107,7 +106,6 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-  contentProcurementManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 
