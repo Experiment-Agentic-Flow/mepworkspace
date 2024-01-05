@@ -29,6 +29,7 @@ import {
   DxCheckBoxModule,
   DxDataGridModule,
   DxNumberBoxModule,
+  DxPopupModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
@@ -181,7 +182,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     HcuiTakeoffEstimateAssembliesFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     HcuiTakeoffCoreFeatureModule,
-    HcuiTakeoffAssembliesFeatureModule
+    HcuiTakeoffAssembliesFeatureModule,
+    DxPopupModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
