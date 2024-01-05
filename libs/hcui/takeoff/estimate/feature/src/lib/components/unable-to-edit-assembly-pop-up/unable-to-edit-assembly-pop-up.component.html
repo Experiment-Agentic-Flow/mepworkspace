@@ -1,0 +1,50 @@
+<div
+  id="scaleChangeNotificationContainer"
+  *transloco="let t; read: 'estimateTakeoffFeature'"
+>
+  <dx-popup
+    [height]="'auto'"
+    [width]="'auto'"
+    [dragEnabled]="false"
+    [shading]="true"
+    [showTitle]="true"
+    [title]="t('unableToEditAssemblyPopup.title')"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [(visible)]="visible"
+    (onHidden)="onClose()"    
+    [wrapperAttr]="{
+      id: 'unableToEditAssemblyPopup',
+      class: 'graphical-takeoff-dialog unable-to-edit-assembly-popup'
+    }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <p id="popupMessage">{{ t('unableToEditAssemblyPopup.message') }}</p>
+      <div class="dialog-buttons">
+        <button id="okButton" class="theme-button-primary" (click)="onClose()">
+          {{ t('unableToEditAssemblyPopup.okButton') }}
+        </button>
+      </div>
+    </div>
+  </dx-popup>
+</div>
+
+
+<!-- <dx-popup
+    #saveOverlayModal
+    id="saveOverlayModal"
+    [width]="392"
+    [height]="177"
+    [showTitle]="true"
+    [title]="'Edit Assembly Takeoff'"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [visible]="showCannotEditAssemblyMessage$ | async"
+    (onHidden)="onModalHidden()"    
+    [wrapperAttr]="{ class: 'saveOverlayDxPopup' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      Test
+    </div>
+  </dx-popup> -->

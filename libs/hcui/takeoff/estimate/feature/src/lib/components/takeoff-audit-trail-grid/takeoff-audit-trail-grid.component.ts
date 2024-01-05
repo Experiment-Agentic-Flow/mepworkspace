@@ -318,7 +318,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     ];
   }
 
-  onModalHidden() {
+  onUnableToEditPopupClosed() {
     this.showCannotEditAssemblyMessage.next(false);
   }
 

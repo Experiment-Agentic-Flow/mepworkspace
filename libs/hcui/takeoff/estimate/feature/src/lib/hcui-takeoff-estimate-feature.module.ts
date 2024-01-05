@@ -51,6 +51,7 @@ import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate
 import { featureScopeFactory } from './transloco.scope';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -199,6 +200,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
+    UnableToEditAssemblyPopup
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
