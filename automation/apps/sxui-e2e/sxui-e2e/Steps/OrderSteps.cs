@@ -27,7 +27,7 @@ namespace sxui_e2e.Steps
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private PricingHelper _pricingHelper;
-    private PricingSupporter _pricingSupporter;
+    private PriceHelper _pricingSupporter;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
@@ -37,7 +37,7 @@ namespace sxui_e2e.Steps
 
     public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
                       BOMDetailPage bomdetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                      WebDriverManager webDriverManager, PricingSupporter pricingSupporter)
+                      WebDriverManager webDriverManager, PriceHelper pricingSupporter)
     {
       _projectHelper = projectHelper;
       _bOMHelper = bOMHelper;

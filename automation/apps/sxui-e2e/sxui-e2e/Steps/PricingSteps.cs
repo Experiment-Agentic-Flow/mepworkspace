@@ -29,14 +29,14 @@ namespace sxui_e2e.Steps
     private PricingPickSuppliersFields _pricingPickSuppliersFields;
     private PricingResultsFields _pricingResultsAfterLowestPriceSelectionFields;
     private PricingResultsPage _pricingResultsPage;
-    private PricingSupporter _pricingSupporter;
+    private PriceHelper _pricingSupporter;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
 
     public PricingSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, PickSuppliersPage pickSuppliersPage,
                         PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                        PricingResultsPage pricingResultsPage, PricingSupporter pricingSupporter)
+                        PricingResultsPage pricingResultsPage, PriceHelper pricingSupporter)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
