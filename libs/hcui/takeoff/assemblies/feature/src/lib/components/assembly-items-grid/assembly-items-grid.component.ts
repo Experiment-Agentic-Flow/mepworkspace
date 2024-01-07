@@ -108,7 +108,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items);
 
-        this.selectedRow.next(undefined);
+        this.selectedRow.next(undefined);  // initally no row is selected
       });
   }
 
