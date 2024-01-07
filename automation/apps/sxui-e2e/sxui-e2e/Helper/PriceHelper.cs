@@ -3,12 +3,12 @@ using sxui_e2e.Pages;
 
 namespace sxui_e2e.Helper
 {
-  public class PricingSupporter
+  public class PriceHelper
   {
     private BOMDetailPage _bOMDetailPage;
     private Spinners _spinners;
 
-    public PricingSupporter(Spinners spinners, BOMDetailPage bOMDetailPage)
+    public PriceHelper(Spinners spinners, BOMDetailPage bOMDetailPage)
     {
       _spinners = spinners;
       _bOMDetailPage = bOMDetailPage;
