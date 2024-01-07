@@ -31,7 +31,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @Output() addItemClicked = new EventEmitter<void>();
 
   gridOptions: MEPGridOptions;
-  tooltipText$: Observable<string>;
+  deleteTooltipText$: Observable<string>;
+  deleteIsDisabled$: Observable<boolean>;
   unsubscribe$ = new Subject<void>();
   itemArrayStore: ArrayStore;
   itemsLoaded = false;
@@ -49,6 +50,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   isTakeoffMeasureReadOnly = false;
 
   featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
+  featurePreventDeletingRequiredItem = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
 
   constructor(
     private licenseFacade: LicenseFacade, // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
@@ -78,6 +80,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     });
 
     this.configureDeleteTooltipText();
+    this.configureDeleteIsDisabled();
     this.setupGridOptions();
 
     combineLatest([
@@ -96,6 +99,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         isTakeoffMeasureReadOnly
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
+        this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
 
         this.isInEditMode = isInEditMode === true;
 
@@ -103,6 +107,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items);
+
+        this.selectedRow.next(undefined);
       });
   }
 
@@ -179,7 +185,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   private setupGridOptions() {
-    
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -194,8 +199,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        tooltipText$: this.tooltipText$,
-        disableItem$: this.selectedRow$.pipe(map((row) => !row || (<any>this.mepGrid.dxGrid.dataSource).length < 2)),
+        tooltipText$: this.deleteTooltipText$,
+        disableItem$: this.deleteIsDisabled$,
         itemClicked: () => {
           this.deleteSelectedAssemblyItem(this.selectedRow.value.assemblyItemId);
         },
@@ -214,22 +219,70 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 
+  getAllAssemblyItems(): AssemblyItem[] {
+    return (this.mepGrid?.dxGrid?.dataSource ?? []) as AssemblyItem[];
+  }
+
+  cannotDeletedLinkedAssemblyItem(assemblyItem: AssemblyItem, allItems: AssemblyItem[]): boolean {
+    if ( ! this.featurePreventDeletingRequiredItem || ! this.isInEditMode || ! this.isTakeoffMeasureReadOnly) {
+      return false;
+    }
+
+    const sameTypeItems = allItems.filter(item => item.measureType === assemblyItem.measureType);
+    return sameTypeItems.length === 1;
+  }
+
   configureDeleteTooltipText() {
-    this.tooltipText$ = this.selectedRow$.pipe(
+    this.deleteTooltipText$ = this.selectedRow$.pipe(
       takeUntil(this.unsubscribe$),
       map((row) => {
-        let tooltipText = '';
-        if (row) {
-          if ((<any>this.mepGrid.dxGrid.dataSource).length < 2) {
-            tooltipText = this.translocoService.translate(
-              'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty'
-            );
-          }
-        }
-
-        return tooltipText;
+        const allItems = this.getAllAssemblyItems();
+        const key = this.getItemDeleteTooltipKey(row, allItems);
+        return this.translocoService.translate(key);
       })
     );
+  }
+
+  getItemDeleteTooltipKey(row: AssemblyItem, allItems: AssemblyItem[]): string {
+    let tooltipTextKey: string;
+    if (row) {
+      if (allItems.length < 2) {
+        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty';
+      } else if (this.cannotDeletedLinkedAssemblyItem(row, allItems)) {
+        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems';
+      } else {
+        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip';
+      }
+    } else {
+      tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.selectRowToDelete';
+    }
+
+    return tooltipTextKey;
+  }
+
+  configureDeleteIsDisabled() {
+    this.deleteIsDisabled$ = this.selectedRow$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((row) => {
+        const allItems = this.getAllAssemblyItems();
+        return this.getItemDeleteIsDisabled(row, allItems);
+      })
+    );
+  }
+
+  getItemDeleteIsDisabled(row: AssemblyItem, allItems: AssemblyItem[]): boolean {
+    let isDisabled = false;
+    if (row) {
+      if (allItems.length < 2) {
+        isDisabled = true;
+      } else if (this.cannotDeletedLinkedAssemblyItem(row, allItems)) {
+        isDisabled = true;
+      } 
+    } else {
+      isDisabled = true;
+    }
+
+    return isDisabled;
   }
 
   onSaving(e: { cancel: boolean; changes: { key: {assemblyItemId: string }; data: Partial<AssemblyItem>}[]}) {
