@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -10,15 +9,14 @@ import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 @Injectable()
 export class DeleteLineItemOrchestratorEffect {
   constructor(
-    private actions$: Actions,
-    private annotationsFacade: AnnotationsFacade,
+    private actions$: Actions,    
     private stateService: TakeoffOrchestratorDataAccessStateServiceInterface
   ) {}
 
   deleteEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorAction.deleteLineItem),
-      withLatestFrom(this.stateService.featureAutomaticFittings$, this.annotationsFacade.annotationGroups$),
+      withLatestFrom(this.stateService.featureAutomaticFittings$, this.stateService.annotationGroups$),
       map(([action, automaticFittings, annotationGroups]) => {
         const estimateLineItemId = action.lineItem.estimateLineItemId;
         if (automaticFittings) {
