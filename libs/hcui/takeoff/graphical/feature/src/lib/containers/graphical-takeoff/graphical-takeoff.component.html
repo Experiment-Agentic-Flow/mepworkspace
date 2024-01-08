@@ -30,7 +30,6 @@
           (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
           (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
-          (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
           [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
         >
@@ -78,18 +77,10 @@
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
               [isPanelOpen]="isBottomPanelOpen"
-              [isQuantityReadOnly]="isQuantityReadOnly"
-              (close)="closeBottomPanel()"
               (linkAnnotationChanged)="onLinkChange($event)"
               (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
               (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
               (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
-              (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
-              (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
-              (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
-              (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
-              (takeoffCommitted)="onTakeoffCommitted($event)"
-              (takeoffCancelled)="onTakeoffCancelled()"
             >
             </mep-takeoff-bottom-panel>
           </div>

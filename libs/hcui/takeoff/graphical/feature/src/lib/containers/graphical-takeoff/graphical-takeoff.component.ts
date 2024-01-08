@@ -34,7 +34,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -45,6 +44,7 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -103,6 +103,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAssemblyItemTakeoff = false;
 
   constructor(
+    public drawingSnackbarService: DrawingCanvasSnackbarService,
+    public stateService: StateService,
     private activeCanvasService: ActiveCanvasService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -113,13 +115,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private canvasManager: CanvasManager,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
-    private drawingSnackbarService: DrawingCanvasSnackbarService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private localStorageService: LocalStorageService,
     private navigationFacade: NavigationFacade,
     private router: Router,
-    private stateService: StateService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade
   ) {

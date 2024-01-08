@@ -52,7 +52,6 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -67,6 +66,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -95,7 +95,7 @@ describe('GraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     const navigationFacade = MockService(NavigationFacade);
     const localStorageService = MockService(LocalStorageService);
-    const toastService = MockService(ToastService);
+    const toastService = MockService(MepToastService);
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
@@ -259,7 +259,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: NavigationFacade, useValue: navigationFacade },
-        { provide: ToastService, useValue: toastService },
+        { provide: MepToastService, useValue: toastService },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
@@ -1364,7 +1364,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should show a success message and hide the bottom panel if drawing compare is complete', () => {
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1377,7 +1377,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should show an error toast message and hide the bottom panel if drawing compare fails', () => {
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1390,7 +1390,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should not show a success message or hide the bottom panel if drawing compare is (cancelled)', () => {
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
