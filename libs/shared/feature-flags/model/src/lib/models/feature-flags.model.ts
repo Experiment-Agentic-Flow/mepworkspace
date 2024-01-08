@@ -34,7 +34,6 @@ export interface IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   CX_Distributor_Management_UK: boolean;
@@ -51,7 +50,6 @@ export interface IFeatureToggle {
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
-  TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -105,7 +103,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_Alternates: boolean;
@@ -127,7 +124,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
-  TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -182,7 +178,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_WBSQuantities: false,
   Twine_KeyQuantities: false,
   Twine_LaborRate: false,
-  TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_Alternates: false,
@@ -204,7 +199,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Alternates: false,
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
-  TruEst_DEV_AutomaticFittingsPreview: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_LC_MultipleSelectAnnotations: false,
   TruEst_Hvac_Dynamic_Forms: false,

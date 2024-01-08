@@ -3135,5 +3135,34 @@ describe('ManageEstimateComponent', () => {
         trimbleConnectLicenseId: trimbleConnectLicenseId,
       });
     });
+
+    it('should not duplicate the estimate if selectedEstimateForCopy is undefined ', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        tenant: '121',
+        selectedIndustries: [DiscriminatorIndustry.Electrical]
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{
+        TruEst_DEV_DuplicateEstimate: true
+      });
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+
+      fixture.detectChanges();
+
+      component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+      component.selectedEstimateForCopy = undefined;
+      component.currentStatus = { type: 'draft', name: 'Draft' };
+
+      component.onSubmit();
+
+      expect(duplicateEstimateSpy).not.toHaveBeenCalled();
+    });
   });
 });

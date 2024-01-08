@@ -33,8 +33,6 @@ describe('RegionSelectionComponent', () => {
             return of('United States');
           case 'CA':
             return of('Canada');
-          case 'CH':
-            return of('Switzerland');
           case 'mechanical':
             return of('Mechanical');
           case 'electrical':
@@ -446,11 +444,10 @@ describe('RegionSelectionComponent', () => {
       fixture.detectChanges();
 
       expect(component.regions).toBeDefined();
-      expect(component.regions.length).toEqual(4);
+      expect(component.regions.length).toEqual(3);
       expect(component.regions.findIndex((option) => option.region === 'US')).not.toEqual(-1);
       expect(component.regions.findIndex((option) => option.region === 'UK')).not.toEqual(-1);
       expect(component.regions.findIndex((option) => option.region === 'CA')).not.toEqual(-1);
-      expect(component.regions.findIndex((option) => option.region === 'CH')).not.toEqual(-1);
     });
 
     it('should populate industry options on init', () => {
@@ -743,7 +740,6 @@ describe('RegionSelectionComponent', () => {
         { region: 'UK', localisedRegion: 'United Kingdom' },
         { region: 'US', localisedRegion: 'United States' },
         { region: 'CA', localisedRegion: 'Canada' },
-        { region: 'CH', localisedRegion: 'Switzerland' },
       ];
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
