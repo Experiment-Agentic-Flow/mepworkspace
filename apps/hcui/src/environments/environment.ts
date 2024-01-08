@@ -235,9 +235,6 @@ export const environment: IEnvironment = {
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
   },
-  get nodesolverURI() {
-    return 'https://stg-nodesolverws.mepdevelopment.com';
-  },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
@@ -262,10 +259,6 @@ export const environment: IEnvironment = {
       url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
     };
     //return { hubName: 'TakeoffHub', url: 'https://localhost:57947/takeofforchestrators/takeoffhub' };
-  },
-  get termsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "https://localhost:50010/termsofservices";
   },
   get toolsURI() {
     return '';
