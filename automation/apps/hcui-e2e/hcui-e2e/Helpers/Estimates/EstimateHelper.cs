@@ -140,6 +140,24 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatesPage.IsEstimatesPageVisible();
     }
 
+    public void EditEstimateWithCreateNewProject()
+    {
+      CommonStepsToEditAnEstimate(ScenarioRegionIndustry,_editEstimateData);
+      _estimatePopUpPage.SelectCreatNewProject();
+      _estimatePopUpPage.ClickSaveButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _estimatesPage.WaitUntilPopUpInvisible();
+    }
+
+    public void CancelEditEstimateWithCreateNewProject()
+    {
+      CommonStepsToEditAnEstimate(ScenarioRegionIndustry,_editEstimateData);
+      _estimatePopUpPage.SelectCreatNewProject();
+      _estimatePopUpPage.ClickCancelButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _estimatesPage.WaitUntilPopUpInvisible();
+    }
+
     #endregion Other Methods
 
     #region Private Methods

@@ -27,7 +27,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private CreateEstimateDataModel _copyEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[1];
     private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[0];
 
-    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage,CommonHelper commonHelper)
+    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper)
     {
       _estimateHelper = estimateHelper;
       _estimatesPage = estimatesPage;
@@ -213,6 +213,18 @@ namespace hcui_e2e.Steps.EstimatesSteps
     {
       _estimateHelper.VerifyRowInEstimateGrid(_copyEstimateData);
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"Update all fields with the Create New Project selected and click on save button")]
+    public void ThenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnSaveButton()
+    {
+      _estimateHelper.EditEstimateWithCreateNewProject();
+    }
+
+    [Then(@"Update all fields with the Create New Project selected and click on cancel button")]
+    public void ThenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnCancelButton()
+    {
+      _estimateHelper.CancelEditEstimateWithCreateNewProject();
     }
   }
 }
