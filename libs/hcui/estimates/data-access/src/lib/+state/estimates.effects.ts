@@ -112,10 +112,15 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       filter((action) => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
-          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('DuplicateEstimateCompleted')
+          .on<{ success: boolean; estimate?: Estimate; isNewProject: boolean; errorMessage?: string }>(
+            'DuplicateEstimateCompleted'
+          )
           .pipe(
             map((duplicateResult) => {
-              return HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: duplicateResult });
+              return HcuiEstimateActions.duplicateEstimateSuccess({
+                isNewProject: duplicateResult.isNewProject,
+                duplicateEstimateInformation: duplicateResult,
+              });
             })
           );
         const onDuplicateEstimateError$ = hub

@@ -5,7 +5,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -287,13 +287,46 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
       filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
       mergeMap(([action]) => {
+        // if (action.duplicateEstimateInformation.estimate.projectId === null) {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+
+        if (action.isNewProject) {
+          return [
+            LayersActions.initializeEstimateTree(),
+            AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+            ItemManagerActions.clearSelectedFavorite(),
+            ProjectsActions.selectProjectOnDuplicate({
+              id: action.duplicateEstimateInformation.estimate.projectId,
+              name: action.duplicateEstimateInformation.estimate.name,
+            }),
+          ];
+        }
+
         return [
-          ProjectsActions.selectProject(action.duplicateEstimateInformation.estimate.projectId),
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ItemManagerActions.clearSelectedFavorite(),
         ];
+        // }
+      })
+    )
+  );
+
+  duplicateEstimateWithNewProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.duplicateEstimate),
+      withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
+      filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
+      switchMap(([action]) => {
+        if (action.isNewProject) {
+          return of(
+            ProjectsActions.selectProjectOnDuplicate({
+              id: action.projectInfo.projectId,
+              name: action.projectInfo.projectName,
+            })
+          );
+        }
+        return EMPTY;
       })
     )
   );
