@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -28,17 +27,17 @@ namespace sxui_e2e.Steps
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private PricingHelper _pricingHelper;
+    private PriceHelper _pricingSupporter;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
     public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
-                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, PricingAssertHelper pricingAssertHelper,
-                      ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper)
+                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
+                      WebDriverManager webDriverManager, PriceHelper pricingSupporter)
     {
       _projectHelper = projectHelper;
       _bOMHelper = bOMHelper;
@@ -54,7 +53,7 @@ namespace sxui_e2e.Steps
       _projectFields = _projectFieldsDataAll[0];
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
-      _waitHelper = waitHelper;
+      _pricingSupporter = pricingSupporter;
     }
 
     public void CreateOrder(string projectName, string type = "manual")
@@ -63,6 +62,7 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(projectName, _projectFields);
       _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.GetPrices(type);
+      _pricingSupporter.WaitForBOMUpdate();
       _bomdetailPage.WaitUntilCheckBoxVisible();
       _orderHelper.FillOutOrder(type);
     }
