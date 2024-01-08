@@ -8,7 +8,6 @@ export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
 export interface AutomaticFittingsState {
   isFittingGenerationEnabled: boolean | undefined;
-  nodeSolverResults: any[];
   connectors: LengthTakeoffCircleAnnotation[];
   lineSegments: LengthTakeoffLineAnnotation[];
   connectorToSolve: LengthTakeoffCircleAnnotation;
@@ -21,7 +20,6 @@ export interface AutomaticFittingsPartialState {
 
 export const initialState: AutomaticFittingsState = {
   isFittingGenerationEnabled: undefined,
-  nodeSolverResults: [],
   connectors: [],
   lineSegments: [],
   connectorToSolve: undefined,
@@ -30,14 +28,6 @@ export const initialState: AutomaticFittingsState = {
 
 const automaticFittingsReducer = createReducer(
   initialState,
-  on(AutomaticFittingsAction.setNodeSolverResults, (state, action) => ({
-    ...state,
-    nodeSolverResults: [...state.nodeSolverResults, action.nodeSolverResults],
-  })),
-  on(AutomaticFittingsAction.clearNodes, (state) => ({
-    ...state,
-    nodeSolverResults: [],
-  })),
   on(AutomaticFittingToggleAction.generateFittingsToggleInit, (state) => ({
     ...state,
     isFittingGenerationEnabled:
