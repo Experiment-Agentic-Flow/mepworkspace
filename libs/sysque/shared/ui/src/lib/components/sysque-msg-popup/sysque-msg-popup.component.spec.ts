@@ -86,6 +86,7 @@ describe('SysqueMsgPopupComponent', () => {
     const result = component.localStorageService.getStorage('msgContent');
     expect(result).toBe('');
   });
+
   it('should set height to 180 when msgcontent length is less than 70', () => {
     // Arrange
     component.msgcontent = 'Short message';
@@ -97,9 +98,9 @@ describe('SysqueMsgPopupComponent', () => {
     expect(component.height).toBe(180);
   });
 
-  it('should set height to 220 when msgcontent length is greater than 70', () => {
+  it('should set height to 220 when msgcontent length is greater than 70 and less than 140', () => {
     // Arrange
-    component.msgcontent = 'This is a long message that exceeds 70 characters';
+    component.msgcontent = 'This is a long message that exceeds 70 characters.It should set height to 220 when msgcontent length is greater than 70 and less than 140.';
 
     // Act
     component.setHeight();
@@ -108,9 +109,9 @@ describe('SysqueMsgPopupComponent', () => {
     expect(component.height).toBe(220);
   });
 
-  it('should set height to 250 when msgcontent length is exactly 70', () => {
+  it('should set height to 250 when msgcontent length is grewater than 140', () => {
     // Arrange
-    component.msgcontent = 'Exactly 70 characters message';
+    component.msgcontent = 'This is a long message that exceeds 140 characters.It should set height to 250 when msgcontent length is greater than 140.This is for check length greater than 140 characters.';
 
     // Act
     component.setHeight();
