@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxButtonModule,DxPopupModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { SysqueMsgPopupComponent } from './sysque-msg-popup.component';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
-import { ConvertOptionReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/placecoupling-return-codes';
 
 describe('SysqueMsgPopupComponent', () => {
   let component: SysqueMsgPopupComponent;
@@ -12,7 +11,7 @@ describe('SysqueMsgPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueMsgPopupComponent],
-      imports: [DxButtonModule,DxPopupModule],
+      imports: [DxButtonModule, DxPopupModule],
       providers: [LocalStorageService],
     }).compileComponents();
   });
@@ -40,7 +39,6 @@ describe('SysqueMsgPopupComponent', () => {
   });
 
   it('should emit the closeButtonClicked event when the close button is clicked', () => {
-    
     component.onClick();
     expect(component.visible).toBeFalsy();
   });
@@ -52,9 +50,8 @@ describe('SysqueMsgPopupComponent', () => {
     });
     component.handleStorageEvent(event);
     jest.spyOn(component.localStorageService, 'getStorage').mockReturnValue('Convert System');
-    const result =component.localStorageService.getStorage('msgTitle');
+    const result = component.localStorageService.getStorage('msgTitle');
     expect(result).toBe('Convert System');
-   // expect(component.localStorageService.getStorage('msgTitle')).toEqual("Convert System");
   });
 
   it('should handle storage event correctly for msg title', () => {
@@ -64,9 +61,8 @@ describe('SysqueMsgPopupComponent', () => {
     });
     component.handleStorageEvent(event);
     jest.spyOn(component.localStorageService, 'getStorage').mockReturnValue('');
-    const result =component.localStorageService.getStorage('msgTitle');
+    const result = component.localStorageService.getStorage('msgTitle');
     expect(result).toBe('');
-   // expect(component.localStorageService.getStorage('msgTitle')).toEqual("Convert System");
   });
 
   it('should handle storage event correctly for msgContent', () => {
@@ -76,9 +72,8 @@ describe('SysqueMsgPopupComponent', () => {
     });
     component.handleStorageEvent(event);
     jest.spyOn(component.localStorageService, 'getStorage').mockReturnValue('No Fitting Selected');
-    const result =component.localStorageService.getStorage('msgContent');
+    const result = component.localStorageService.getStorage('msgContent');
     expect(result).toBe('No Fitting Selected');
-   // expect(component.localStorageService.getStorage('msgTitle')).toEqual("Convert System");
   });
 
   it('should handle storage event correctly for msgContent', () => {
@@ -88,8 +83,40 @@ describe('SysqueMsgPopupComponent', () => {
     });
     component.handleStorageEvent(event);
     jest.spyOn(component.localStorageService, 'getStorage').mockReturnValue('');
-    const result =component.localStorageService.getStorage('msgContent');
+    const result = component.localStorageService.getStorage('msgContent');
     expect(result).toBe('');
-   // expect(component.localStorageService.getStorage('msgTitle')).toEqual("Convert System");
+  });
+
+  it('should set height to 180 when msgcontent length is less than 70', () => {
+    // Arrange
+    component.msgcontent = 'Short message';
+
+    // Act
+    component.setHeight();
+
+    // Assert
+    expect(component.height).toBe(180);
+  });
+
+  it('should set height to 220 when msgcontent length is greater than 70 and less than 140', () => {
+    // Arrange
+    component.msgcontent = 'This is a long message that exceeds 70 characters.It should set height to 220 when msgcontent length is greater than 70 and less than 140.';
+
+    // Act
+    component.setHeight();
+
+    // Assert
+    expect(component.height).toBe(220);
+  });
+
+  it('should set height to 250 when msgcontent length is grewater than 140', () => {
+    // Arrange
+    component.msgcontent = 'This is a long message that exceeds 140 characters.It should set height to 250 when msgcontent length is greater than 140.This is for check length greater than 140 characters.';
+
+    // Act
+    component.setHeight();
+
+    // Assert
+    expect(component.height).toBe(250);
   });
 });
