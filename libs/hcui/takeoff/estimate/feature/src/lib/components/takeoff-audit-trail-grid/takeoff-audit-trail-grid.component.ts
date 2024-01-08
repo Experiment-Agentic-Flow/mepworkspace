@@ -190,7 +190,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          this.canEditAssembly(selectedAssembly.estimateId,selectedAssembly.id).pipe(take(1))
+          this.canEditAssembly(selectedAssembly.estimateId,selectedAssembly.id)
             .subscribe(canEdit => {
               if (canEdit){
                 this.editSelectedRowClicked.emit(selectedAssembly);
