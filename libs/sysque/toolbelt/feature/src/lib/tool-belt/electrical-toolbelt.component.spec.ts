@@ -14,7 +14,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ShiftAction } from '../models/shift-action';
 import { RotationDirection } from '../models/rotation-direction';
-import { sendPopupRoutingAction } from '../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import {
