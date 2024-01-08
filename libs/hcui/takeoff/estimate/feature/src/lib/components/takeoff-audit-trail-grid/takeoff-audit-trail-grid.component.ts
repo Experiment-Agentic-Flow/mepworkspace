@@ -72,7 +72,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
   isEditAssemblyAfterTOEnabled = false;
-  showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
+  private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
 
   @Input() dataSource: DataSource;
@@ -322,7 +322,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.showCannotEditAssemblyMessage.next(false);
   }
 
-  canEditAssembly(estimateId: string, assemblyId: string) {
+  private canEditAssembly(estimateId: string, assemblyId: string) {
     return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(take(1),
       map((content) => {
         return !!content[0]?.assemblyProperties?.itemFrequency;
