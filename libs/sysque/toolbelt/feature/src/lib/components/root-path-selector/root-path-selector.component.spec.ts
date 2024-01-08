@@ -58,7 +58,7 @@ describe('RootPathSelectorComponent', () => {
     expect(detectChangesSpy).toHaveBeenCalled();
   });
 
-  it('should handle storage event correctly for ApplyConduitIdReturnCodes', () => {
+  it('should handle storage event correctly for get root path', () => {
     const event = new StorageEvent('storage', {
       key: 'rootPath',
       newValue: 'test',

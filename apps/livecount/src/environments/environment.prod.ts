@@ -73,7 +73,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextprod',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',

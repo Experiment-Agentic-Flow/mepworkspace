@@ -101,7 +101,6 @@ export const environment: IEnvironment = {
   luckinsURIv2: 'https://stg-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://stg-services.trimbleplatform.ninja/mcaaweblems',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
-  nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
@@ -111,7 +110,6 @@ export const environment: IEnvironment = {
     hubName: 'TakeoffHub',
     url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
   },
-  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
@@ -125,7 +123,6 @@ export const environment: IEnvironment = {
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
-  contentProcurementManagerURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
 
