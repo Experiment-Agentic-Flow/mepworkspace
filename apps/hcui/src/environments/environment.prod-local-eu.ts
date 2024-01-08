@@ -89,7 +89,6 @@ export const environment: IEnvironment = {
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
-  nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
@@ -98,7 +97,6 @@ export const environment: IEnvironment = {
     hubName: 'TakeoffHub',
     url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
@@ -107,7 +105,6 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
-  contentProcurementManagerURI: 'https://eu1.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',

@@ -100,7 +100,6 @@ export const environment: IEnvironment = {
   luckinsURIv2: 'https://services.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://services.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
-  nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
@@ -110,7 +109,6 @@ export const environment: IEnvironment = {
     hubName: 'TakeoffHub',
     url: 'https://services.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
@@ -123,7 +121,6 @@ export const environment: IEnvironment = {
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
   ],
-  contentProcurementManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 

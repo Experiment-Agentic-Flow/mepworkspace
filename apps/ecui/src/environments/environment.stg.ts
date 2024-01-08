@@ -77,7 +77,6 @@ export const environment = {
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US', CH: 'nl' },
-  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
     addersElevation: false,

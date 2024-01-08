@@ -89,7 +89,6 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
