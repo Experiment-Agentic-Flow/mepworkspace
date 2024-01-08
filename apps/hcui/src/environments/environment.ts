@@ -235,9 +235,6 @@ export const environment: IEnvironment = {
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
   },
-  get nodesolverURI() {
-    return 'https://stg-nodesolverws.mepdevelopment.com';
-  },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },

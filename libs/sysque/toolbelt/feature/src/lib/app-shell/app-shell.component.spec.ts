@@ -15,6 +15,7 @@ import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -24,6 +25,7 @@ describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
   let store: Store<ToolBeltState>;
+  let localStorageService: LocalStorageService;
   let facade: IToolbeltFacade;
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
@@ -47,6 +49,7 @@ describe('AppShellComponent', () => {
         provideMockStore({
           initialState,
         }),
+        LocalStorageService
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
       ],
     }).compileComponents();
@@ -57,6 +60,7 @@ describe('AppShellComponent', () => {
     fixture = TestBed.createComponent(AppShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    localStorageService = TestBed.inject(LocalStorageService);
   });
 
   afterEach(() => {
@@ -96,6 +100,12 @@ describe('AppShellComponent', () => {
     component.resolvePopupVisibility(new SysquePopupConfig())
     expect(component.config).toBeTruthy();
     
+  });
+
+  it('should handle storage event for PlaceCouplingResponse', () => {
+    component.localStorageService.updateStorage('msgContent', 'Please select at least one CableTray.');
+    component.handleStorageEvent();
+    expect(component.msgPopupContent).toEqual('Please select at least one CableTray.');
   });
   
 })
