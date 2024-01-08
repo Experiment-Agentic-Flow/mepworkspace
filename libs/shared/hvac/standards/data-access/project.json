@@ -15,13 +15,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/hvac/standards/data-access/src/test.ts",
-        "tsConfig": "libs/shared/hvac/standards/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/hvac/standards/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/hvac/standards/data-access/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-hvac-standards-data-access"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/hvac-standards-data-access"
+      ]
     }
   },
   "generators": {
@@ -29,5 +35,8 @@
       "styleext": "scss"
     }
   },
-  "tags": ["scope:shared", "type:data-access"]
+  "tags": [
+    "scope:shared",
+    "type:data-access"
+  ]
 }

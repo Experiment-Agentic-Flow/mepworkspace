@@ -8,6 +8,7 @@ export interface Item {
     image: string
     isEnabled: boolean
     tooltipItems: TooltipItem[]
+    tooltipVisible?: boolean
 
     // On mouse over properties
     name: string
