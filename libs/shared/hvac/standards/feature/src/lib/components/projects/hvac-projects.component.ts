@@ -7,15 +7,12 @@ import {
   SharedUserInterfaceMepToolbarModule,
   defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ProjectsFacade, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
-import {
-  ProjectsFacade, 
-  SharedPlatformProjectsDataAccessModule
-} from '@hcworkspace/shared/platform/projects/data-access';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 
