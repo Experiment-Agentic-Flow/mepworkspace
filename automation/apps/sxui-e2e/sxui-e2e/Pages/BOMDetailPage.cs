@@ -11,10 +11,8 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    public By ByAddItemsButton = By.Id("bomOpenSearchPage");
-    public By ByBOMDeleteItem = By.Id("bom-delete-item");
-    public By ByCheckbox = By.CssSelector(".dx-checkbox-icon");
-    public By ByUpdatingPricingPopup = By.Id("updatingPricing");
+    private By _byAddItemsButton = By.Id("bomOpenSearchPage");
+    private By _byBOMDeleteItem = By.Id("bom-delete-item");
     private By _byBreadcrumbBOMName = By.Id("bomName");
     private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
     private By _byBreadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
@@ -23,6 +21,7 @@ namespace sxui_e2e.Pages
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byButtonOrder = By.Id("bomOpenOrderPage");
+    private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byCheckboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _byColumnGrouping = By.Id("columnGroupingContainer");
     private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
@@ -37,6 +36,7 @@ namespace sxui_e2e.Pages
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _byStatusBackground = By.CssSelector(".status-background");
+    private By _byUpdatingPricingPopup = By.Id("updatingPricing");
 
     #endregion By Locators
 
@@ -44,11 +44,11 @@ namespace sxui_e2e.Pages
 
     public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddNewItems);
 
-    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(ByBOMDeleteItem);
+    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_byBOMDeleteItem);
 
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
 
-    public void ClickCheckbox() => ActionsHelper.Click(ByCheckbox, index: 0);
+    public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
 
     public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
 
@@ -82,9 +82,9 @@ namespace sxui_e2e.Pages
 
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_byGridFieldSupplierPrice);
 
-    public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(ByAddItemsButton);
+    public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddItemsButton);
 
-    public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(ByBOMDeleteItem);
+    public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byBOMDeleteItem);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
@@ -92,9 +92,9 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilCheckboxChecked() => WaitHelper.WaitUntilElementIsVisible(_byCheckboxChecked);
 
-    public void WaitUntilCheckBoxClickable() => WaitHelper.WaitUntilElementIsClickable(ByCheckbox);
+    public void WaitUntilCheckBoxClickable() => WaitHelper.WaitUntilElementIsClickable(_byCheckbox);
 
-    public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(ByCheckbox);
+    public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
@@ -104,9 +104,9 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
 
-    public void WaitUntilUpdatingPricingPopupInvisible() => WaitHelper.WaitUntilElementIsInvisible(ByUpdatingPricingPopup);
+    public void WaitUntilUpdatingPricingPopupInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byUpdatingPricingPopup);
 
-    public void WaitUntilUpdatingPricingPopupVisible() => WaitHelper.WaitUntilElementIsVisible(ByUpdatingPricingPopup);
+    public void WaitUntilUpdatingPricingPopupVisible() => WaitHelper.WaitUntilElementIsVisible(_byUpdatingPricingPopup);
 
     #endregion Methods
   }
