@@ -49,7 +49,7 @@ describe('AppShellComponent', () => {
         provideMockStore({
           initialState,
         }),
-        LocalStorageService
+        LocalStorageService,
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
       ],
     }).compileComponents();

@@ -1,12 +1,10 @@
 import { Component, Inject, Input } from '@angular/core';
-import { Store } from '@ngrx/store';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShiftAction } from '../models/shift-action';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
