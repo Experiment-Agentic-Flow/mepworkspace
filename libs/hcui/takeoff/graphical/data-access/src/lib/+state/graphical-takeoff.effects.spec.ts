@@ -7,7 +7,6 @@ import {
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -17,6 +16,7 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -85,7 +85,7 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
@@ -208,7 +208,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should reload the audit trail and produce a success toast message if both the annotations and the estimate line item are updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
@@ -240,7 +240,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should not reload the audit trail and should show a toast error if both the annotations and the estimate line item are not updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(true);
       estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
@@ -274,7 +274,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should error if the annotations are not updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
@@ -397,7 +397,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should reload the audit trail and produce a success toast message if both the annotations and the estimate line item are updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
@@ -430,7 +430,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should not reload the audit trail and should show a toast error if both the annotations and the estimate line item are not updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(true);
       estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
@@ -465,7 +465,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should error if the annotations are not updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
@@ -535,7 +535,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
@@ -567,7 +567,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should toast a generic success message when the line item has been deleted and the Item description is null', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
@@ -603,7 +603,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should toast a failure message when the line item has failed to delete', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
@@ -638,7 +638,7 @@ describe('GraphicalTakeoffEffects', () => {
     it('should toast a failure message when the line item deletes successfully but the annotation has failed to delete', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       const translocoService = TestBed.inject(TranslocoService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');

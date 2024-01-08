@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -10,6 +9,7 @@ import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
 import { concatMap, map, retry, switchMap, take } from 'rxjs/operators';
 import { StateService } from '../../../../application-services/state.service';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -18,7 +18,7 @@ export class GraphicalTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private annotationsFacade: AnnotationsFacade,
     private estimateLineItemService: EstimateLineItemService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private translocoService: TranslocoService,
     private canvasManager: CanvasManager,
     private stateService: StateService
