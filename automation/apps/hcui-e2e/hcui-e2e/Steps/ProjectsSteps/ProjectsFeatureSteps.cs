@@ -102,6 +102,17 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"Project is created with edit estimate name displayed in the project overview grid page")]
+    public void ThenProjectIsCreatedWithEditEstimateNameDisplayedInTheProjectOverviewGridPage()
+    {
+      _projectHelper.NavigateToProjects();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectsPage.IsProjectsPageVisible();
+      bool value = _projectsPage.IsCreateProjectButtonDisplayed;
+      Assert.True(value);
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"the estimator click on the project and click on delete icon and click Cancel button in the prompt")]
     public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
     {

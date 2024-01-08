@@ -123,3 +123,25 @@ Scenario: Cancel Delete Estimate
 #		| UKMech         |
 		| USElec         |
 #		| USMech         |
+
+Scenario: Edit an estimate with Create New Project
+ Given the estimator for <regionIndustry> has logged in
+ And the estimator has created an estimate in a project
+ When the estimator click on the estimate in the grid and click on edit icon
+ Then Update all fields with the Create New Project selected and click on save button
+ And Project is created with edit estimate name displayed in the project overview grid page
+
+ Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Cancel Edit Estimate with Create New Project selected
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
+  When the estimator click on the estimate in the grid and click on edit icon
+  Then Update all fields with the Create New Project selected and click on cancel button
+  And Updated estimate details are not displayed in estimate overview page grid
+
+  Examples:
+		| regionIndustry |
+		| USElec         |
