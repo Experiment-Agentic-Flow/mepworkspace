@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-.pb-container{
+.pb-container {
   width: 100%;
   height: 100px;
   flex-direction: column;
@@ -10,16 +10,16 @@
   display: inline-flex;
 }
 
-.pb-c-s1{
+.pb-c-s1 {
   width: 100%;
-      height: 53px;
-      padding: 1px;
-      justify-content: flex-start;
-      align-items: flex-start;
-      display: inline-flex;
+  height: 53px;
+  padding: 1px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  display: inline-flex;
 }
 
-.pb-c-s2{
+.pb-c-s2 {
   flex: 1 1 0;
   height: 48px;
   padding-left: 15px;
@@ -31,7 +31,7 @@
   display: flex;
 }
 
-.pb-c-s3{
+.pb-c-s3 {
   flex: 1 1 0;
   align-self: stretch;
   padding-top: 13px;
@@ -42,7 +42,7 @@
   display: flex;
 }
 
-.pb-c-s4{
+.pb-c-s4 {
   width: 16px;
   height: 22px;
   padding-top: -2px;
@@ -53,7 +53,7 @@
   display: inline-flex;
 }
 
-.pb-c-s5{
+.pb-c-s5 {
   flex: 1 1 0;
   height: 35px;
   padding-bottom: 15px;
@@ -62,7 +62,30 @@
   gap: 12px;
   display: flex;
 }
-.action-name{
+
+.pb-c-s6 {
+  width: 16px;
+  height: 16px;
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  display: flex;
+}
+
+.pb-c-s7 {
+  width: 12px;
+  height: 12px;
+  text-align: center;
+  color: white;
+  font-size: 12px;
+  font-family: "Segoe Fluent Icons", system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 16px;
+  word-wrap: break-word;
+}
+
+.action-name {
   color: rgba(0, 0, 0, 0.9);
   font-size: 14px;
   font-family: $primary-font;
@@ -71,7 +94,7 @@
   word-wrap: break-word;
 }
 
-.action-text{
+.action-text {
   color: rgba(0, 0, 0, 0.9);
   font-size: 14px;
   font-family: $primary-font;
@@ -79,7 +102,8 @@
   line-height: 20px;
   word-wrap: break-word;
 }
-.bar-p{
-  width: 100%; 
+
+.bar-p {
+  width: 100%;
   position: relative
 }
