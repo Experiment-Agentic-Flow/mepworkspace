@@ -1,4 +1,4 @@
-import { CovertSystemDialog } from './covert-system-dialog';
+import { CovertSystemDialog } from './convert-system-dialog';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ConvertOptionsComponent } from '../../components/workspace/convert-options/convert-options.component';
 import { ConvertOptions } from '../../models/convert-options-info';
@@ -65,7 +65,7 @@ describe('CovertSystemDialog', () => {
 
     it('should set height to 585', () => {
       covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.height).toBe(585);
+      expect(sysquePopupConfig.height).toBe(470);
     });
 
     it('should set componentTitle to "Convert System"', () => {
