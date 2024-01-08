@@ -3,40 +3,17 @@
     <div class="pb-c-s2">
       <div class="pb-c-s3">
         <div class="pb-c-s4">
-          <div
-            style="
-              width: 16px;
-              height: 16px;
-              position: relative;
-              flex-direction: column;
-              justify-content: flex-start;
-              align-items: flex-start;
-              display: flex;
-            "
-          >
+          <div class="pb-c-s6">
             <img class="ticons" alt="info" src="assets/img/Information.png" />
-            <div
-              style="
-                width: 12px;
-                height: 12px;
-                text-align: center;
-                color: white;
-                font-size: 12px;
-                font-family: Segoe Fluent Icons;
-                font-weight: 400;
-                line-height: 16px;
-                word-wrap: break-word;
-              "
-            >
-              
+            <div class="pb-c-s7">
             </div>
           </div>
         </div>
         <div class="pb-c-s5">
-          <div class="action-name" >
+          <div class="action-name">
             {{ actionName }}
           </div>
-          <div class="action-text" >
+          <div class="action-text">
             {{ actionText }}
           </div>
         </div>
@@ -44,11 +21,7 @@
     </div>
   </div>
   <div class="bar-p">
-    <dx-progress-bar
-    [min]="0"
-    [max]="99"
-    [value]="value"
-    [statusFormat]="format">
-</dx-progress-bar>
+    <dx-progress-bar [min]="0" [max]="99" [value]="value" [statusFormat]="format">
+    </dx-progress-bar>
   </div>
 </div>
