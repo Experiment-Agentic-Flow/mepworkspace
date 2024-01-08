@@ -2,7 +2,6 @@ import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import { createReducer, on } from '@ngrx/store';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import { Guid } from 'guid-typescript';
-import { act } from '@ngrx/effects';
 
 export interface TakeoffDetailState extends TakeoffDetail {}
 
