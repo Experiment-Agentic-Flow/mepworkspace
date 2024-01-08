@@ -16,7 +16,7 @@
             <img id="s_{{item.displayPosition}}" [src]="'data:image/png;base64,' + item.image" class="img-borderless"
               alt="logo" (mouseenter)="tooltipMouseEnter(i)" (mouseleave)="tooltipMouseLeave($event, i)" />
           </modus-button>
-          <label class="image-label">{{item.description}}</label>
+          <div class="image-label">{{item.description}}</div>
           <sysque-tooltip target="#s_{{item.displayPosition}}" [tooltipItems]="item.tooltipItems"
             [fittingName]="item.description" [hide]="item.tooltipVisible">
           </sysque-tooltip>
