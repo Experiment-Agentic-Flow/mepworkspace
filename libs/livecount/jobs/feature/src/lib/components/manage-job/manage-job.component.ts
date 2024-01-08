@@ -157,12 +157,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     if (this.isNoProjectSelected()) {
       this.selectedProject = this.createNewProjectOption;
     } else {
-      this.mapViewModelToFormFields();
-    }
-  }
-
-  mapViewModelToFormFields() {
-    if (this.isNoProjectSelected()) {
       const selectedProject = this.selectedProjectId
         ? this.projects.find((item) => item.id === this.selectedProjectId)
         : null;
