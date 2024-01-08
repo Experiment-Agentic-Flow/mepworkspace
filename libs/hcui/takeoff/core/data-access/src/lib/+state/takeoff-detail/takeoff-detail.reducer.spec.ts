@@ -40,6 +40,7 @@ describe('TakeoffDetailReducer', () => {
         catalogNumber: 'catalog-number',
         itemType: 'item-type',
         manufacturer: 'manufacturer',
+        isAssembly: true
       } as any;
 
       const result = takeoffDetailReducer(
