@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -20,18 +18,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
-  generateAutoFittingsWithLineItems$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
-      withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
-      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
-      map(([action, _]) => {
-        const estimateLineItem = action.estimateLineItem;
-        return AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: estimateLineItem });
-      })
-    )
-  );
-
   updateLineItemAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
@@ -40,27 +26,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
           annotationGroup: action.annotationDetails.annotationGroup,
           count: action.annotationDetails.countedCount,
           length: action.annotationDetails.countedLength,
-        });
-      })
-    )
-  );
-
-  createLineItemsWithAutomaticFittings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
-      withLatestFrom(
-        this.licenseFacade.featureAutomaticFittings$,
-        this.annotationsFacade.currentAnnotation$
-      ),
-      filter(
-        ([_, featureAutomaticFittings]) =>
-          featureAutomaticFittings === true
-      ),
-      map(([action, _, annotationGroup]) => {
-        const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
-        return TakeoffOrchestratorActions.createLineItemsAnnotations({
-          lineItems: lineItemsToCreate,
-          annotationGroup: annotationGroup,
         });
       })
     )
