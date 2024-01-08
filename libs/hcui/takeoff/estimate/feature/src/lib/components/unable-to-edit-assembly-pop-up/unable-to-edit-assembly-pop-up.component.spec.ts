@@ -4,22 +4,22 @@ import {
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ScaleChangeNotificationPopUpComponent } from './unable-to-edit-assembly-pop-up.component';
+import { UnableToEditAssemblyPopup } from './unable-to-edit-assembly-pop-up.component';
 
-describe('ScaleChangeNotificationPopUpComponent', () => {
-  let component: ScaleChangeNotificationPopUpComponent;
-  let fixture: ComponentFixture<ScaleChangeNotificationPopUpComponent>;
+describe('UnableToEditAssemblyPopup', () => {
+  let component: UnableToEditAssemblyPopup;
+  let fixture: ComponentFixture<UnableToEditAssemblyPopup>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ScaleChangeNotificationPopUpComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
+      declarations: [UnableToEditAssemblyPopup, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ScaleChangeNotificationPopUpComponent);
+    fixture = TestBed.createComponent(UnableToEditAssemblyPopup);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -28,19 +28,11 @@ describe('ScaleChangeNotificationPopUpComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onScaleChangeCancelled', () => {
-    it('should emit scaleChangeNotificationCancelled', () => {
-      const cancelSpy = spyOn(component.scaleChangeNotificationCancelled, 'emit');
-      component.onScaleChangeCancelled();
-      expect(cancelSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onScaleChangeOk', () => {
-    it('should emit scaleChangeNotificationOk', () => {
-      const okSpy = spyOn(component.scaleChangeNotificationOk, 'emit');
-      component.onScaleChangeOk();
-      expect(okSpy).toHaveBeenCalled();
+  describe('onClose', () => {
+    it('should emit closed', () => {
+      spyOn(component.closed, 'emit');
+      component.onClose();
+      expect(component.closed.emit).toHaveBeenCalled();
     });
   });
 });
