@@ -133,7 +133,6 @@ describe('GraphicalTakeoffComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      featureDevAutomaticFittingsPreview$: of(false),
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
@@ -2229,7 +2228,6 @@ describe('GraphicalTakeoffComponent', () => {
   describe('automatic fittings preview', () => {
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled from the toggle, item is not assembly and the measure type is length when takeoff started', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2246,7 +2244,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled, item is not assembly and measure type changes to length', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2264,7 +2261,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2284,7 +2280,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled on changing measure type to count', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2306,7 +2301,6 @@ describe('GraphicalTakeoffComponent', () => {
     [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
       it('should set automaticFittingsEnabled to false when the takeoff item is an assembly', () => {
         stateService.featureAutomaticFittings$ = of(true);
-        stateService.featureDevAutomaticFittingsPreview$ = of(true);
         stateService.currentAnnotation$ = of(<any>{});
 
         const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2330,7 +2324,6 @@ describe('GraphicalTakeoffComponent', () => {
       ].forEach(([actualMeasureType, nextMeasureType]) => {
         it(`should set automaticFittingsEnabled to false and clear solutions from state when the automatic fittings process is enabled, item is assembly and measure type changes to ${nextMeasureType}`, () => {
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = of(<any>{});
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2393,7 +2386,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2466,7 +2458,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2534,7 +2525,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2594,7 +2584,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2646,7 +2635,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2671,7 +2659,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should unsubscribe AF events when takeoffFinished$ emits and automaticFittingsEnabled is true', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2691,7 +2678,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should clear solutions from state when the quantity is cleared, the automatic fittings process is enabled and solutions are generated', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);

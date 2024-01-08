@@ -45,17 +45,6 @@ const licenseFacadeStub = <any>{
     expect(subject).toBeTruthy();
   });
 
-  it('should set "featureDevAutomaticFittingsPreview$" to value of "featureDevAutomaticFittingsPreview$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevAutomaticFittingsPreview$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
-    subject.featureDevAutomaticFittingsPreview$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
-  });
-
   it('should set "selectedEstimateId$" to value of "selectedEstimateId$" from the estimates facade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateId$ = of("56789");
