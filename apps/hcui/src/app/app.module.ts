@@ -290,7 +290,6 @@ import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
-import { luckinsConfig } from './module-configs/luckins.config';
 import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config';
