@@ -145,7 +145,6 @@ import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -271,7 +270,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contentDataConfig } from './module-configs/content-data.config';
-import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
@@ -686,7 +684,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
-    SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
     HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
