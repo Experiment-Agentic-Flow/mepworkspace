@@ -1,10 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, take } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
@@ -42,7 +42,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private dialogRef: DialogRef,
-    private distributorManagementService: DistributorManagementService
+    private distributorManagementFacade: DistributorManagementFacade
   ) {}
 
   ngOnInit(): void {
@@ -75,20 +75,26 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
 
   onSubmitForm() {
     this.showBusy = true;
-    this.distributorManagementService.submitConnectionRequest(this.distributor.distributorId).subscribe(
-      (_) => {
-        this.dialogRef.close(true);
-        this.toastService.success(
-          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestSuccess')
-        );
-      },
-      (_) => {
-        this.showBusy = false;
-        this.toastService.error(
-          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
-        );
-      }
-    );
+
+    this.distributorManagementFacade.createRelationship({
+      distributorId: this.distributor.distributorId,
+      accountNumber: this.accountNumberControl.value,
+      message: this.distributorMessageControl.value
+    })
+
+    this.distributorManagementFacade.isCreatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
+      this.dialogRef.close(true);
+      this.toastService.success(
+        this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestSuccess')
+      );
+    });
+
+    this.distributorManagementFacade.isCreatedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
+      this.showBusy = false;
+      this.toastService.error(
+        this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
+      );
+    });
   }
 
   onCancelForm() {

@@ -43,7 +43,7 @@ export class LoadService {
     }
 
     getIsAfddRequired(getIsAfddRequiredRequest: GetIsAfddRequiredRequest): Observable<boolean | null | undefined> {
-        console.log('%GetIsAfddRequired URL:', 'background: black; color: Orange');
+        console.log('%cGetIsAfddRequired URL:', 'background: black; color: Orange');
         var url = `${this.env.loadLogic_URI}/${CALC_ENDPOINT}/getIsAfddRequired`;
         return this.httpClient.post<boolean | null | undefined>(url, getIsAfddRequiredRequest);
     }

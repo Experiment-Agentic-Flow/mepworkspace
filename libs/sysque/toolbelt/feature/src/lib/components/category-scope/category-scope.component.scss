@@ -63,16 +63,15 @@
     }
       
     .image-label {
-        top: 35px;
-        position: absolute;
         text-align: center;
         color: rgba(0, 0, 0, 0.90);
         font-size: 14px;
-        font-family: $primary-font;;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-        object-fit: contain;
+        font-family: $primary-font;
+        margin-top: 10px;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .item-container {
