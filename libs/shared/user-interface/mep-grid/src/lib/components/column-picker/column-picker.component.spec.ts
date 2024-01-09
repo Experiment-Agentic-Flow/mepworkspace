@@ -77,14 +77,14 @@ describe('MEPColumnPickerComponent', () => {
 
   describe('changeItemSelection', () => {
     it('should select item and its children when item is selected', () => {
-      component.onItemCheckChange(mockTestData[0], { target: {} });
+      component.onItemCheckChanged(mockTestData[0], { target: {} });
 
       expect(mockTestData[0].isSelected).toBeTrue();
       expect(mockTestData[0].children[0].isSelected).toBeTrue();
     });
 
     it('should select item when item is selected and item has no children', () => {
-      component.onItemCheckChange(mockTestData[0].children[0], { target: {} });
+      component.onItemCheckChanged(mockTestData[0].children[0], { target: {} });
 
       expect(mockTestData[0].children[0].isSelected).toBeTrue();
     });
@@ -92,7 +92,7 @@ describe('MEPColumnPickerComponent', () => {
     it('should prevent deselecting the last selected parent item ', () => {
       mockTestData[0].isSelected = true;
       const event = { target: { checked: false } };
-      component.onItemCheckChange(mockTestData[0], event);
+      component.onItemCheckChanged(mockTestData[0], event);
 
       expect(mockTestData[0].isSelected).toBeTrue();
       expect(event.target.checked).toBeTrue();
@@ -108,7 +108,7 @@ describe('MEPColumnPickerComponent', () => {
         expanded: false,
         children: [],
       });
-      component.onItemCheckChange(mockTestData[0], { target: {} });
+      component.onItemCheckChanged(mockTestData[0], { target: {} });
 
       expect(mockTestData[0].isSelected).toBeFalse();
       expect(mockTestData[0].children[0].isSelected).toBeFalse();
@@ -118,7 +118,7 @@ describe('MEPColumnPickerComponent', () => {
       mockTestData[0].isSelected = true;
       const event = { target: { checked: false } };
 
-      component.onItemCheckChange(mockTestData[0].children[1], event);
+      component.onItemCheckChanged(mockTestData[0].children[1], event);
 
       expect(mockTestData[0].children[1].isSelected).toBeTrue();
       expect(event.target.checked).toBeTrue();
@@ -143,7 +143,7 @@ describe('MEPColumnPickerComponent', () => {
           children: [],
         }
       );
-      component.onItemCheckChange(mockTestData[0].children[1], { target: {} });
+      component.onItemCheckChanged(mockTestData[0].children[1], { target: {} });
 
       expect(mockTestData[0].children[1].isSelected).toBeFalse();
     });

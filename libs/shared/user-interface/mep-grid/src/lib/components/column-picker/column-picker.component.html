@@ -5,7 +5,7 @@
         type="checkbox"
         [checked]="item.isSelected"
         data-test="itemCheck"
-        (change)="onItemCheckChange(item, $event)"
+        (change)="onItemCheckChanged(item, $event)"
       />
       <label class="theme-checkbox-label" data-test="itemText">{{ item.text }}</label>
     </div>

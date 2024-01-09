@@ -1,5 +1,5 @@
 @import 'trimbleThemes/theme.scss';
-.contractors-container{
+.contractors-container {
   padding: 16px;
   background-color: $col_white;
 }
@@ -13,7 +13,7 @@
   }
 }
 
-#contractors-list-grid{
+#contractors-list-grid {
   height: calc(100vh - 174px);
   box-sizing: border-box;
   display: flex;
@@ -94,6 +94,7 @@
 }
 
 :host ::ng-deep #contractorsListGrid .action-icons-wrapper {
+  width: 100%;
   a {
     padding-right: 16px;
     cursor: pointer;
