@@ -5,7 +5,6 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
@@ -15,12 +14,6 @@ describe('AutoFittingsComponent', () => {
   let component: AutoFittingsComponent;
   let fixture: ComponentFixture<AutoFittingsComponent>;
 
-  const stateServiceStub = {
-    get featureDevAutomaticFittingsPreview$() {
-      return of();
-    },
-  };
-
   beforeEach(waitForAsync(() => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
     TestBed.configureTestingModule({
@@ -29,7 +22,6 @@ describe('AutoFittingsComponent', () => {
       providers: [
         { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
 
@@ -40,21 +32,6 @@ describe('AutoFittingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('ngOnInit()', () => {
-    [true, false].forEach((value) => {
-      it('should set isAutoFittingsPreviewVisible with the value from featureDevAutomaticFittingsPreview', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureDevAutomaticFittingsPreview$').and.returnValue(of(value));
-
-        fixture = TestBed.createComponent(AutoFittingsComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.isAutoFittingsPreviewVisible).toEqual(value);
-      });
-    });
   });
 
   [true, false].forEach((value) => {

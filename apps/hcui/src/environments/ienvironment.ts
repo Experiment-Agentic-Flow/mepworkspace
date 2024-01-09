@@ -75,7 +75,6 @@ export interface IEnvironment {
   readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
-  readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
   readonly symbolPointsURI: string;
@@ -83,7 +82,6 @@ export interface IEnvironment {
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly termsCommonTag: string;
-  readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssembliesURI: string;
   readonly topazDiscoveryURI: string;
@@ -92,7 +90,6 @@ export interface IEnvironment {
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
-  readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -190,7 +187,6 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURIv2 = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
-  nodesolverURI = null;
   organizerURI = null;
   scalesURI = null;
   symbolPointsURI = null;
@@ -198,7 +194,6 @@ export class IEnvironmentTest implements IEnvironment {
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;
   termsCommonTag = null;
-  termsURI = null;
   toolsURI = null;
   topazAssembliesURI = null;
   topazDiscoveryURI = null;
@@ -207,7 +202,6 @@ export class IEnvironmentTest implements IEnvironment {
   viewsURI = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
-  contentProcurementManagerURI = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;
   requestSupplierFromName = null;

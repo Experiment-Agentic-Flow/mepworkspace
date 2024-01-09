@@ -47,7 +47,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDebugTool$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
-  enableOrganizeDrawings$ = of(true);
   showSegmentLength$ = combineLatest([
     this.canvasSettings$.pipe(pluck('showSegmentLength')),
     this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),

@@ -421,7 +421,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
     this.mapFormFieldsToViewModel();
 
-    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
+    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== undefined && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
       this.handleCreateEstimateFromTemplate();
     } else {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {

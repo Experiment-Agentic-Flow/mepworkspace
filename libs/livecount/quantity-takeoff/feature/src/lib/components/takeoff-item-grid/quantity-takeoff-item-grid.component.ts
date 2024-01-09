@@ -88,7 +88,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   visibleColumnsList: { name: string; caption: string }[] = [];
   hiddenColumnsList: { name: string; caption: string }[] = [];
 
-  columnsToShow: any[];
+  columnsToShow: string[];
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -640,8 +640,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col.name === column);
-        this.hiddenColumnsList.push({ caption: columnDetails.caption, name: columnDetails.name });
+        if(columnDetails){
+          this.hiddenColumnsList.push({ caption: columnDetails.caption, name: columnDetails.name });
+        }
       });
+
+      this.hiddenColumnsList.sort((a, b) => a.caption.localeCompare(b.caption));
     }
   }
 

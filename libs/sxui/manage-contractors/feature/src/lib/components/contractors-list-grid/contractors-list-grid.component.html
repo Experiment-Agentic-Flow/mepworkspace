@@ -175,39 +175,7 @@
       </div>
     </dx-drawer>
   </div>
-
-  <dx-popup
-    id='assignPointOfContactPopUp'
-    [width]='575'
-    [height]='400'
-    [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
-    [dragEnabled]='false'
-    [hideOnOutsideClick]='true'
-    [showCloseButton]='false'
-    title='Assign Points of Contact'
-    [visible]='isAssignPopupVisible$ | async'
-    contentTemplate='popup-content'
-    (onHiding)='onAssignPopUpClose()'
-  >
-    <dxi-toolbar-item toolbar='top' location='after'>
-      <button id='pointOfContactCloseBtn' type='button' class='btn close-icon-holder point-of-contact-close-btn'
-              (click)='onAssignPopUpClose()'>
-        <i class='ticons ticons-content_close'></i>
-      </button>
-    </dxi-toolbar-item>
-    <div *dxTemplate="let data of 'popup-content'">
-      <dx-scroll-view [height]='250' [width]='auto' direction='vertical'>
-        <mep-sxui-assign-point-of-contact *ngIf='isAssignPopupVisible$ | async'></mep-sxui-assign-point-of-contact>
-      </dx-scroll-view>
-    </div>
-    <dxi-toolbar-item toolbar='bottom' location='after'>
-      <button id='pointOfContactCancelBtn' class='theme-button-outline' (click)='onAssignPopUpClose()'>Cancel</button>
-    </dxi-toolbar-item>
-
-    <dxi-toolbar-item toolbar='bottom' location='after'>
-      <button id='pointOfContactSubmitBtn' class='theme-button-primary'>Submit</button>
-    </dxi-toolbar-item>
-  </dx-popup>
+  <mep-sxui-assign-point-of-contact *ngIf='isAssignPopupVisible$ | async'></mep-sxui-assign-point-of-contact>
 
   <mep-sxui-upload-price-file *ngIf='isUploadPopupVisible$ | async'></mep-sxui-upload-price-file>
   <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'

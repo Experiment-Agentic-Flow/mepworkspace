@@ -9,14 +9,10 @@ import {
   ShowSysquePopupAction,
   setAddFittingModeAction,
   setManageModeAction,
-  showAddFittingResultPanelAction,
   getCategoryListActionSuccess,
-  getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
+  UpdateSystemInfoSuccess, getFittingsListActionSuccess,
    UpdateRootPathSuccess,
   InitializeRootPathSuccess,
-  GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
-  GetResultInformationFromTreeViewFolderSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -118,11 +114,7 @@ describe('ToolBelt Reducer', () => {
     expect(result.sysquePopupConfig).toEqual(null);
   });
 
-  it('should show a fitting result panel', () => {
-    const action = showAddFittingResultPanelAction({ mode: true });
-    const result = toolbeltReducer(state, action);
-    expect(result.showAddFittingResultPanel).toEqual(true);
-  });
+  
 
   it('should set addFittingMode to true when setAddFittingModeAction is dispatched', () => {
     const action = setAddFittingModeAction({ mode: true });
@@ -205,22 +197,6 @@ describe('ToolBelt Reducer', () => {
     expect(result.fittingsList).toEqual(fittingsList);
   });
 
-  it('should get last index and be equal to 1000', () => {
-    const action = searchForCurateSearchActionSuccess({
-      response: [],
-      lastCurateSearchQuery: new CurateSearchVm(),
-      resetIndex: false});
-
-    const state = toolbeltReducer(initialState, action);
-    expect(state.curateSearchLastIndex).toEqual(1000);
-  });
-
-  it('should get curate SearchOptions', () => {
-    const action = getCurateSearchOptionsActionSuccess({ response: [] });
-
-    const state = toolbeltReducer(initialState, action);
-    expect(state.curateSearchOptions).toEqual([]);
-  });
 
   it('should get root path', () => {
     const action = UpdateRootPathSuccess({ updatedRootPath: '' });
@@ -236,57 +212,4 @@ describe('ToolBelt Reducer', () => {
     expect(state.rootPath).toEqual('');
   });
 
-
-    it('should update state with root directory on GetTreeViewRootDirectorySuccess action', () => {
-      const rootDirectory = { id: '1', name: 'root', children: [], text: '', isFolder: false };
-      const action = GetTreeViewRootDirectorySucces({ response: rootDirectory });
-      const state = toolbeltReducer(initialState, action);
-      expect(state.treeViewItems).toEqual(rootDirectory);
-    });
-
-    it('should update state with expanded node on UpdateTreeViewNodeOnExpansionChangedSuccess action', () => {
-      const expandedNode ={
-        id: '1',
-        text: 'label1',
-        expanded: false,
-        isFolder: true,
-        scheduleID: '123',
-        image: 'image1',
-        fittingIDNumber: '123',
-        fittingEntryID: 1,
-        manufacturerName: 'manufacturer1',
-        items: [
-          {
-            id: '1_1',
-            text: 'label1_1',
-            expanded: false,
-            isFolder: false,
-            scheduleID: '123',
-            image: 'image1',
-            fittingIDNumber: '123',
-            fittingEntryID: 1,
-            manufacturerName: 'manufacturer1',
-            items: [],
-          },
-        ],
-      } as FittingTreeView;;
-      const action = UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: expandedNode });
-      const state = toolbeltReducer(initialState, action);
-      expect(state.updatedTreeViewItem).toBe(expandedNode);
-    });
-
-    it('should update state with result information on GetResultInformationFromTreeViewFolderSuccess action', () => {
-      const resultInformation = [{ 
-        ManufacturerResult: 'manufacturer1',
-        NameResult: 'name1',
-        Path: 'path1',
-        Discipline: 1,
-        FittingId: 1,
-        FittingIdNumber: '123',
-        sizes: []
-        }] as ResultInformation[];
-      const action = GetResultInformationFromTreeViewFolderSuccess({ resultInformation: resultInformation });
-      const state = toolbeltReducer(initialState, action);
-      expect(state.treeViewResultInformation).toEqual(resultInformation);
-    });
 });

@@ -20,38 +20,6 @@ describe('AutomaticFittingsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('setNodeSolverResults() should dispatch a setNodeSolverResults() action to set the node response from Node Solver in state', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(AutomaticFittingsFacade);
-
-    const nodeSolverResults = <any>[{ connectorId: '1234', bendAngle: 90 }];
-    subject.setNodeSolverResults(nodeSolverResults);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: nodeSolverResults })
-    );
-  });
-
-  it('nodeResponse$ should return the response value from Node Solver', () => {
-    const storeMock = TestBed.inject(Store);
-    const nodeResponse = <any>[{ connectorId: '1234', bendAngle: 90 }];
-
-    spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === AutomaticFittingsSelectors.getNodeSolverResults) {
-        return of(nodeResponse);
-      }
-      return of([]);
-    });
-
-    const subject = TestBed.inject(AutomaticFittingsFacade);
-
-    const emits = [];
-    subject.nodeSolverResults$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(nodeResponse);
-  });
-
   it('lineSegments$ should return the line segments stored in state', () => {
     const storeMock = TestBed.inject(Store);
     const lineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '11' }, { id: '12' }];
@@ -88,25 +56,6 @@ describe('AutomaticFittingsFacade', () => {
     subject.fittingsSolutions$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(fittingsSolutions);
-  });
-
-  it('connectorToSolve$ should return the connector to solve stored in state', () => {
-    const storeMock = TestBed.inject(Store);
-    const connectorToSolve = <LengthTakeoffCircleAnnotation>{ id: '11' };
-
-    spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === AutomaticFittingsSelectors.getConnectorToSolve) {
-        return of(connectorToSolve);
-      }
-      return of([]);
-    });
-
-    const subject = TestBed.inject(AutomaticFittingsFacade);
-
-    const emits = [];
-    subject.connectorToSolve$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(connectorToSolve);
   });
 
   it('addConnector() should dispatch a addConnector() action to set the connectors, lineSegments and groupInformation in state', () => {
