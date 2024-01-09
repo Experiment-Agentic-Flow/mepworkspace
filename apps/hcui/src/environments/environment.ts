@@ -105,10 +105,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
   },
-  get contentPricingSignalrURI() {
-    return 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub';
-    //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
-  },
   get copyJobOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
@@ -135,10 +131,6 @@ export const environment: IEnvironment = {
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
-  },
-  get distributorPricingURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing';
-    //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
