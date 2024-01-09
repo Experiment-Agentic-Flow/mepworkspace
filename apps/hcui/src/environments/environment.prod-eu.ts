@@ -94,7 +94,6 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  listManagementURI: 'https://euservices.trimbleplatform.com/contentlistmanager',
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',

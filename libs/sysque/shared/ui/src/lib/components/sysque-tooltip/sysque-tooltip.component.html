@@ -6,7 +6,9 @@
                 <div class="contentLayout">
                     <div class="itemLayout" *ngFor="let item of tooltipItems">
                         <div class="fitItemheader">{{item.header}}</div>
-                        <div class="fitItem"><div [innerHTML]="getHtmlContent(item)"></div></div>
+                        <div class="fitItem">
+                            <div [innerHTML]="getHtmlContent(item)"></div>
+                        </div>
                     </div>
                 </div>
             </dx-scroll-view>

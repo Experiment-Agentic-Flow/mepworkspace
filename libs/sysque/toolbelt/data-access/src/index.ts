@@ -10,3 +10,5 @@ export * from './lib/domain/facades-models/curate-search-facade-interface';
 export * from './lib/domain/facades-models/fitting-tree-view-facade-interface';
 export * from './lib/domain/facades-models/add-fitting-tab-facade-interface';
 export * from './lib/domain/facades-models/result-container-facade-interface';
+export * from './lib/domain/facades-models/system-panel-frame-facade-interface';
+export * from './lib/domain/facades-models/toolbelt-facade-interface';
