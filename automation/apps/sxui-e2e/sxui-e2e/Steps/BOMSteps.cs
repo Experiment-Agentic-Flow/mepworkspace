@@ -149,85 +149,85 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
     }
 
-    [When(@"the user creates an Accubid Anywhere BOM")]
-    public void WhenTheUserCreatesAnAccubidAnywhereBom()
-    {
-      SetupBOM(_bOMFieldAccubidAnywhere);
-    }
-
-    [When(@"the user creates an Accubid Classic BOM")]
-    public void WhenTheUserCreatesAnAccubidClassicBOM()
-    {
-      SetupBOM(_bOMFieldsAccubidClassic);
-    }
-
-    [When(@"the user creates an Accubid Classic BOM 500 Items")]
-    public void WhenTheUserCreatesAnAccubidClassicBOM500Items()
-    {
-      SetupBOM(_bOMFieldsAccubidClassic500);
-    }
-
-    [When(@"the user creates an Autobid BOM")]
-    public void WhenTheUserCreatesAnAutobidBOM()
-    {
-       SetupBOM(_bOMFieldsAutobid);
-    }
-
-    [When(@"the user creates an Contract Master BOM")]
-    public void WhenTheUserCreatesAnContractMasterBom()
-    {
-      SetupBOM(_bOMFieldsContractMaster);
-    }
-
-    [When(@"the user creates an Excel Estimate Template BOM")]
-    public void WhenTheUserCreatesAnExcelEstimateTemplateBom()
-    {
-      SetupBOM(_bOMFieldsExcelEstimateTemplate);
-    }
-
-    [When(@"the user creates an Excel Model Template BOM")]
-    public void WhenTheUserCreatesAnExcelModelTemplateBom()
-    {
-      SetupBOM(_bOMFieldsExcelModelTemplate);
-    }
-
-    [When(@"the user creates an Sysque/Fabrication BOM")]
-    public void WhenTheUserCreatesAnSysqueFabricationBom()
-    {
-      SetupBOM(_bOMFieldsSysqueFabrication);
-    }
-
-    //[When(@"the user creates a new (.*) BOM")]
-    //public void WhenTheUserCreatesANewBom(string bomName)
+    //[When(@"the user creates an Accubid Anywhere BOM")]
+    //public void WhenTheUserCreatesAnAccubidAnywhereBom()
     //{
-    //  switch (bomName)
-    //  {
-    //    case "Accubid Anywhere":
-    //      SetupBOM(_bOMFieldAccubidAnywhere);
-    //      break;
-    //    case "Accubid Classic":
-    //      SetupBOM(_bOMFieldsAccubidClassic);
-    //      break;
-    //    case "Five Hundred BOM":
-    //      SetupBOM(_bOMFieldsAccubidClassic500);
-    //      break;
-    //    case "Autobid":
-    //      SetupBOM(_bOMFieldsAutobid);
-    //      break;
-    //    case "Contract Master":
-    //      SetupBOM(_bOMFieldsContractMaster);
-    //      break;
-    //    case "Excel Estimate Template":
-    //      SetupBOM(_bOMFieldsExcelEstimateTemplate);
-    //      break;
-    //    case "Excel Model Template":
-    //      SetupBOM(_bOMFieldsExcelModelTemplate);
-    //      break;
-    //    case "Sysque/Fabrication":
-    //      SetupBOM(_bOMFieldsSysqueFabrication);
-    //      break;
-    //  }
+    //  SetupBOM(_bOMFieldAccubidAnywhere);
     //}
+
+    //[When(@"the user creates an Accubid Classic BOM")]
+    //public void WhenTheUserCreatesAnAccubidClassicBOM()
+    //{
+    //  SetupBOM(_bOMFieldsAccubidClassic);
+    //}
+
+    //[When(@"the user creates an Accubid Classic BOM 500 Items")]
+    //public void WhenTheUserCreatesAnAccubidClassicBOM500Items()
+    //{
+    //  SetupBOM(_bOMFieldsAccubidClassic500);
+    //}
+
+    //[When(@"the user creates an Autobid BOM")]
+    //public void WhenTheUserCreatesAnAutobidBOM()
+    //{
+    //   SetupBOM(_bOMFieldsAutobid);
+    //}
+
+    //[When(@"the user creates an Contract Master BOM")]
+    //public void WhenTheUserCreatesAnContractMasterBom()
+    //{
+    //  SetupBOM(_bOMFieldsContractMaster);
+    //}
+
+    //[When(@"the user creates an Excel Estimate Template BOM")]
+    //public void WhenTheUserCreatesAnExcelEstimateTemplateBom()
+    //{
+    //  SetupBOM(_bOMFieldsExcelEstimateTemplate);
+    //}
+
+    //[When(@"the user creates an Excel Model Template BOM")]
+    //public void WhenTheUserCreatesAnExcelModelTemplateBom()
+    //{
+    //  SetupBOM(_bOMFieldsExcelModelTemplate);
+    //}
+
+    //[When(@"the user creates an Sysque/Fabrication BOM")]
+    //public void WhenTheUserCreatesAnSysqueFabricationBom()
+    //{
+    //  SetupBOM(_bOMFieldsSysqueFabrication);
+    //}
+
+    [When(@"the user creates an (.*) BOM")]
+    public void WhenTheUserCreatesANewBom(string bomName)
+    {
+      switch (bomName)
+      {
+        case "Accubid Anywhere":
+          SetupBOM(_bOMFieldAccubidAnywhere);
+          break;
+        case "Accubid Classic":
+          SetupBOM(_bOMFieldsAccubidClassic);
+          break;
+        case "Five Hundred BOM":
+          SetupBOM(_bOMFieldsAccubidClassic500);
+          break;
+        case "Autobid":
+          SetupBOM(_bOMFieldsAutobid);
+          break;
+        case "Contract Master":
+          SetupBOM(_bOMFieldsContractMaster);
+          break;
+        case "Excel Estimate Template":
+          SetupBOM(_bOMFieldsExcelEstimateTemplate);
+          break;
+        case "Excel Model Template":
+          SetupBOM(_bOMFieldsExcelModelTemplate);
+          break;
+        case "Sysque/Fabrication":
+          SetupBOM(_bOMFieldsSysqueFabrication);
+          break;
+      }
+    }
 
     private void AssertBom(BOMResults bomResults)
     {
