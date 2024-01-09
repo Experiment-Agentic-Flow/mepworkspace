@@ -215,14 +215,14 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"Update all fields with the Create New Project selected and click on save button")]
-    public void ThenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnSaveButton()
+    [When(@"Update all fields with the Create New Project selected and click on save button")]
+    public void WhenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnSaveButton()
     {
       _estimateHelper.EditEstimateWithCreateNewProject();
     }
 
-    [Then(@"Update all fields with the Create New Project selected and click on cancel button")]
-    public void ThenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnCancelButton()
+    [When(@"Update all fields with the Create New Project selected and click on cancel button")]
+    public void WhenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnCancelButton()
     {
       _estimateHelper.CancelEditEstimateWithCreateNewProject();
     }
