@@ -4,7 +4,6 @@ import { select, Store } from '@ngrx/store';
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
-import { Subscription, asapScheduler } from 'rxjs';
 
 @Injectable()
 export class CableFacade {
@@ -98,7 +97,6 @@ export class CableFacade {
   }
 
   updateApplyEnable(isApplyEnabled: boolean): void {
-    //return asapScheduler.schedule(() => this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled})));
     this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled}))
   }
 
