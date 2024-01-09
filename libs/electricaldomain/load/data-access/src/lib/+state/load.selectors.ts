@@ -12,5 +12,5 @@ export const fetchedRegulation = createSelector(getLoadState, (state: LoadState)
 export const fetchedLoadTypeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loadType);
 export const fetchedLoadingSettingsOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loading);
 export const fetchedPhaseOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.phase);
-export const fetchedIs30mARcdRequired = createSelector(getLoadState, (state: LoadState) => state.calculatedValues?.is30mARcdRequired);
-export const fetchedIsAfddRequired = createSelector(getLoadState, (state: LoadState) => state.calculatedValues?.isAfddRequired);
+export const is30mARcdRequired = createSelector(getLoadState, (state: LoadState) => state.calculatedValues?.is30mARcdRequired);
+export const isAfddRequired = createSelector(getLoadState, (state: LoadState) => state.calculatedValues?.isAfddRequired);

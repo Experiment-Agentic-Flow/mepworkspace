@@ -5,8 +5,9 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
+
 import {
-  CreateDimensionRequest, CreateShopRequest, CreateStandardRequest,
+  CreateDimensionRequest, CreateShopRequest,
   Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest,
   ReplacePressureClassRequest, UpdateStandard, UpdateGaugeRequest
 }
@@ -31,7 +32,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to initialize the shops', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "USD" }
     subject.initializeShop(shopRequest);
@@ -42,8 +43,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the selected shop id', () => {
     const mockStore = TestBed.inject(Store);
     const selectedShopId = 'DummyShopId';
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getSelectedShopId) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getSelectedShopId.toString()) {
         return of(selectedShopId);
       }
       return EMPTY;
@@ -59,8 +60,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the selected material id', () => {
     const mockStore = TestBed.inject(Store);
     const selectedMaterialId = 'materialId';
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getSelectedMaterialId) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getSelectedMaterialId.toString()) {
         return of(selectedMaterialId);
       }
       return EMPTY;
@@ -76,8 +77,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the selected standard id', () => {
     const mockStore = TestBed.inject(Store);
     const selectedStandardId = 'standardId';
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getSelectedStandardId) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getSelectedStandardId.toString()) {
         return of(selectedStandardId);
       }
       return EMPTY;
@@ -92,7 +93,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to set the gauges', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
 
     subject.setGauges(gauges);
@@ -102,7 +103,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to set the selected material', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const materialId = 'materialId';
 
@@ -113,7 +114,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to set the selected pressureClass', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const pressureClassId = 'pressureClassId';
 
@@ -124,7 +125,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to set the selected standard', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
 
@@ -135,7 +136,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to load the materials', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const shopId = 'shopId';
 
@@ -146,7 +147,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to load the dimensions', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const pressureClassId = 'pressureClassId';
 
@@ -157,7 +158,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to load the standards with a projectId', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const shopId = 'shopId';
     const projectId = 'projectId';
@@ -169,7 +170,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to load the standards without a projectId', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const shopId = 'shopId';
 
@@ -180,7 +181,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to import the standards ', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const shopId = 'shopId';
     const projectId = 'projectId';
@@ -192,7 +193,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to load the standard', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
 
@@ -212,7 +213,7 @@ describe('HvacStandardsFacade', () => {
   ].forEach((testCase) =>
     it('should dispatch an action to create the standard', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      jest.spyOn(mockStore, 'dispatch');
       const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
 
       subject.createStandard(testCase.request);
@@ -222,7 +223,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to delete the standard', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
     const standard = { id: standardId } as UiStandard
@@ -234,7 +235,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to edit the materials', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const materialId = 'materialId';
     const request = { name: 'Material name' };
@@ -246,7 +247,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to edit the dimension', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const dimensionId = 'dimensionId';
     const request: UpdateDimensionRequest = { longSideDimension: 2, gaugeLabel: 18, shape: Shape.Rectangular };
@@ -258,7 +259,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to edit the standards', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
     const updateStandardModel: UpdateStandard = {
@@ -279,8 +280,8 @@ describe('HvacStandardsFacade', () => {
       { id: 'materialId2', name: 'Material 2' },
     ];
 
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getMaterials) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getMaterials.toString()) {
         return of(materials);
       }
       return EMPTY;
@@ -300,8 +301,8 @@ describe('HvacStandardsFacade', () => {
       { id: 'dimensionId2', longSideDimension: 2, gaugeLabel: 16, shape: Shape.Rectangular },
     ];
 
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getDimensions) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getDimensions.toString()) {
         return of(dimensions);
       }
       return EMPTY;
@@ -317,8 +318,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the gauges', () => {
     const mockStore = TestBed.inject(Store);
 
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getGauges) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getGauges.toString()) {
         return of(gauges);
       }
       return EMPTY;
@@ -338,8 +339,8 @@ describe('HvacStandardsFacade', () => {
       { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', id: 'pressureClassId2' }] },
     ];
 
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getStandards) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getStandards.toString()) {
         return of(standards);
       }
       return EMPTY;
@@ -356,8 +357,8 @@ describe('HvacStandardsFacade', () => {
     const mockStore = TestBed.inject(Store);
     const projectId = 'projectId';
 
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getSelectedProjectId) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector.toString() === hvacStandardsQuery.getSelectedProjectId.toString()) {
         return of(projectId);
       }
       return EMPTY;
@@ -372,7 +373,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to create the pressure class', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
     const request = { standardId, name: 'pressureClass' };
@@ -384,7 +385,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to delete the pressure class', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const pressureClassId = 'pressureClassId';
 
@@ -395,7 +396,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to edit the pressure class', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const pressureClassId = 'pressureClassId';
     const request: ReplacePressureClassRequest = { name: 'pressureClass' };
@@ -407,7 +408,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to delete the dimension', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const dimensionId = 'dimensionId';
 
@@ -418,7 +419,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to create the dimension', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const request: CreateDimensionRequest = { longSideDimension: 2, gaugeLabel: 18, shape: Shape.Rectangular, pressureClassId: 'pressureClassId' };
 
@@ -429,7 +430,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to set the selected project', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const projectId = 'projectId';
 
@@ -440,7 +441,7 @@ describe('HvacStandardsFacade', () => {
 
   it('should dispatch an action to edit the gauge', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(mockStore, 'dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const gaugeId = 'gaugeId';
     const request: UpdateGaugeRequest = { cost: 2, label: 1, weight: 1.0001 };

@@ -918,36 +918,161 @@ describe('AssemblyItemsGridComponent', () => {
 
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
     });    
+
+    it('should test disableCellEditor on hasSingleCountItem', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+          
+      component.featureDisableEditorOnCertainCells = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = true;
+
+      component.takeoffHasCountMeasureType =  true;
+      component.hasSingleCountItem = true;
+
+      expect(component.gridOptions.disableCellEditor('measureType', 0, { measureType:ItemMeasureType.Count })).toBe(true);
+    });    
+
+    it('should test disableCellEditor on hasSingleLengthItem', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+          
+      component.featureDisableEditorOnCertainCells = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = true;
+
+      component.takeoffHasLengthMeasureType =  true;
+      component.hasSingleLengthItem = true;
+
+      expect(component.gridOptions.disableCellEditor('measureType', 0, {measureType:ItemMeasureType.Length})).toBe(true);
+    });   
   });
 
-  it('should test disableCellEditor on hasSingleCountItem', () => {
-    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-         
-    component.featureDisableEditorOnCertainCells = true;
-    component.isInEditMode = true;
-    component.isTakeoffMeasureReadOnly = true;
+  describe('getItemDeleteTooltip', () => {
+    const items: AssemblyItem[] = [
+      { itemId: "123", measureType: ItemMeasureType.Length} as AssemblyItem,
+      { itemId: "234", measureType: ItemMeasureType.Count} as AssemblyItem,
+      { itemId: "456", measureType: ItemMeasureType.Length} as AssemblyItem,
+    ];
 
-    component.takeoffHasCountMeasureType =  true;
-    component.hasSingleCountItem = true;
+    it('should test getItemDeleteTooltip for no selected row', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(component.gridOptions.disableCellEditor('measureType', 0, { measureType:ItemMeasureType.Count })).toBe(true);
-  });    
+      const result = component.getItemDeleteTooltipKey(undefined, items); 
+      expect(result).toBe('assembliesTakeoffFeature.assemblyItems.selectRowToDelete');
+    });
 
-  it('should test disableCellEditor on hasSingleLengthItem', () => {
-    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-         
-    component.featureDisableEditorOnCertainCells = true;
-    component.isInEditMode = true;
-    component.isTakeoffMeasureReadOnly = true;
+    it('should test getItemDeleteTooltip for normal selected row', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    component.takeoffHasLengthMeasureType =  true;
-    component.hasSingleLengthItem = true;
+      const result = component.getItemDeleteTooltipKey(items[0], items); 
+      expect(result).toBe('assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip');
+    });
 
-    expect(component.gridOptions.disableCellEditor('measureType', 0, {measureType:ItemMeasureType.Length})).toBe(true);
-  });   
+    it('should test getItemDeleteTooltip for only one row', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const result = component.getItemDeleteTooltipKey(items[0], [items[0]]); 
+      expect(result).toBe('assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty');
+    });
+
+    it('should test getItemDeleteTooltip for single diff based selected row without feature', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.featurePreventDeletingRequiredItem = false;
+      const result = component.getItemDeleteTooltipKey(items[1], items); 
+      expect(result).toBe('assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip');
+    });
+
+    it('should test getItemDeleteTooltip for single diff based selected row with feature', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.featurePreventDeletingRequiredItem = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = true;
+
+      const result = component.getItemDeleteTooltipKey(items[1], items); 
+      expect(result).toBe('assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems');
+    });
+  });
+
+  describe('getItemDeleteIsDisabled', () => {
+    const items: AssemblyItem[] = [
+      { itemId: "123", measureType: ItemMeasureType.Length} as AssemblyItem,
+      { itemId: "234", measureType: ItemMeasureType.Count} as AssemblyItem,
+      { itemId: "456", measureType: ItemMeasureType.Length} as AssemblyItem,
+    ];
+
+    it('should test getItemDeleteIsDisabled for no selected row', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const result = component.getItemDeleteIsDisabled(undefined, items); 
+      expect(result).toBe(true);
+    });
+
+    it('should test getItemDeleteIsDisabled for normal selected row', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const result = component.getItemDeleteIsDisabled(items[0], items); 
+      expect(result).toBe(false);
+    });
+
+    it('should test getItemDeleteIsDisabled for single diff based selected row with feature', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.featurePreventDeletingRequiredItem = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = true;
+
+      const result = component.getItemDeleteIsDisabled(items[1], items); 
+      expect(result).toBe(true);
+    });
+
+    it('should test getItemDeleteIsDisabled for single diff based selected row with feature but isInEditMode is false ', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.featurePreventDeletingRequiredItem = true;
+      component.isInEditMode = false;
+      component.isTakeoffMeasureReadOnly = true;
+
+      const result = component.getItemDeleteIsDisabled(items[1], items); 
+      expect(result).toBe(false);
+    });    
+
+    it('should test getItemDeleteIsDisabled for single diff based selected row with feature but isTakeoffMeasureReadOnly is false ', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.featurePreventDeletingRequiredItem = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = false;
+
+      const result = component.getItemDeleteIsDisabled(items[1], items); 
+      expect(result).toBe(false);
+    });    
+
+  });
+
 
 });

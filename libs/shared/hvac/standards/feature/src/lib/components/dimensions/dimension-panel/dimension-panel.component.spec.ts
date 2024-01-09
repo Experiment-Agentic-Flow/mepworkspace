@@ -25,10 +25,8 @@ describe('DimensionPanelComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
-    hvacFacade = MockService(HvacStandardsFacade);
-    spyOnAllFunctions(hvacFacade);
-    hvacFacade.selectedPressureClassId$ = new Observable<string>();
-    hvacFacade.dimensions$ = new Observable<Dimension[]>();
+    hvacFacade = MockService(HvacStandardsFacade);    
+
 
     TestBed.configureTestingModule({
       imports: [FormsModule, TranslocoTestingModule.forRoot({
@@ -61,6 +59,13 @@ describe('DimensionPanelComponent', () => {
     fixture = TestBed.createComponent(DimensionPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    
+    hvacFacade.selectedPressureClassId$ = new Observable<string>();
+    hvacFacade.dimensions$ = new Observable<Dimension[]>();
+    jest.spyOn(hvacFacade, "createDimension").mockImplementation();
+    jest.spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').mockReturnValue(25);
+    jest.spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').mockReturnValue(9982);
+
   });
 
   it('should create', () => {
@@ -69,8 +74,8 @@ describe('DimensionPanelComponent', () => {
 
   describe('constructor', () => {
     it('should have imperial dimension min and max', () => {
-      const minSpy = spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').and.returnValue(1);
-      const maxSpy = spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').and.returnValue(100);
+      const minSpy = jest.spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').mockReturnValue(1);
+      const maxSpy = jest.spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').mockReturnValue(100);
 
       fixture = TestBed.createComponent(DimensionPanelComponent);
       component = fixture.componentInstance;
@@ -89,7 +94,7 @@ describe('DimensionPanelComponent', () => {
     });
 
     it('should call createFormObject', () => {
-      spyOn(component, 'createFormObject');
+      jest.spyOn(component, 'createFormObject');
 
       component.ngOnInit();
 
@@ -99,7 +104,7 @@ describe('DimensionPanelComponent', () => {
 
   describe('openPanel', () => {
     it('should reset dimensionForm', () => {
-      spyOn(component.dimensionForm, 'reset');
+      jest.spyOn(component.dimensionForm, 'reset');
 
       component.openPanel();
 
@@ -109,17 +114,17 @@ describe('DimensionPanelComponent', () => {
     it('should set isAddDimensionDisabled to true', () => {
       component.openPanel();
 
-      expect(component.isAddDimensionDisabled).toBeTrue();
+      expect(component.isAddDimensionDisabled).toBeTruthy();
     });
 
     it('should set isDimensionsPanelVisible to true', () => {
       component.openPanel();
 
-      expect(component.isDimensionsPanelVisible).toBeTrue();
+      expect(component.isDimensionsPanelVisible).toBeTruthy();
     });
 
     it('should emit openPanelEvent', () => {
-      spyOn(component.openPanelEvent, 'emit');
+      jest.spyOn(component.openPanelEvent, 'emit');
 
       component.openPanel();
 
@@ -131,11 +136,11 @@ describe('DimensionPanelComponent', () => {
     it('should set isDimensionsPanelVisible to false', () => {
       component.closePanel();
 
-      expect(component.isDimensionsPanelVisible).toBeFalse();
+      expect(component.isDimensionsPanelVisible).toBeFalsy();
     });
 
     it('should emit closePanelEvent', () => {
-      spyOn(component.closePanelEvent, 'emit');
+      jest.spyOn(component.closePanelEvent, 'emit');
 
       component.closePanel();
 
@@ -145,7 +150,7 @@ describe('DimensionPanelComponent', () => {
 
   describe('cancelForm', () => {
     it('should reset dimensionForm', () => {
-      spyOn(component.dimensionForm, 'reset');
+      jest.spyOn(component.dimensionForm, 'reset');
 
       component.cancelForm();
 
@@ -153,7 +158,7 @@ describe('DimensionPanelComponent', () => {
     });
 
     it('should call closePanel', () => {
-      spyOn(component, 'closePanel');
+      jest.spyOn(component, 'closePanel');
 
       component.cancelForm();
 
@@ -164,7 +169,7 @@ describe('DimensionPanelComponent', () => {
   describe('onFormSubmit', () => {
     it('should call createDimension if selectedPressureClassId is truthy', () => {
       hvacFacade.selectedPressureClassId$ = of('pressureClassId');
-      spyOn(component, 'createDimension');
+      jest.spyOn(component, 'createDimension');
 
       component.onFormSubmit();
 
@@ -172,7 +177,7 @@ describe('DimensionPanelComponent', () => {
     });
 
     it('should call closePanel', () => {
-      spyOn(component, 'closePanel');
+      jest.spyOn(component, 'closePanel');
 
       component.onFormSubmit();
 
@@ -240,7 +245,7 @@ describe('DimensionPanelComponent', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: '1',
       });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
@@ -249,7 +254,7 @@ describe('DimensionPanelComponent', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: 'Backspace',
       });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
@@ -258,7 +263,7 @@ describe('DimensionPanelComponent', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: 'a',
       });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       component.onKeypressValidator(event);
       expect(event.preventDefault).toHaveBeenCalled();
     });

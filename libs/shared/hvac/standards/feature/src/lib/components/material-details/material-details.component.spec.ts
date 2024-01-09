@@ -1,6 +1,6 @@
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MaterialDetailsComponent } from './material-details.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,6 +11,14 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { UnitConversionService } from '../../services/unit-conversion.service';
+
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => { }),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
 
 @Directive({
   selector: '[mepSpinner]',
@@ -50,10 +58,25 @@ describe('MaterialDetailsComponent', () => {
     convertToDisplay() { return 0.0 },
     convertToSave() { return 4.0 },
   };
+  const translocoServiceStub = MockService(TranslocoService, <any>{
+    selectTranslate(key) {
+      return of(key);
+    },
+    translate(key) {
+      return key;
+    },
+    config: {
+      availableLangs: ['en-en'],
+      defaultLang: 'en-en',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  });
   beforeEach(
     waitForAsync(() => {
       hvacFacade = MockService(HvacStandardsFacade);
-      spyOnAllFunctions(hvacFacade);
+
+
       hvacFacade.selectedMaterialId$ = new Observable<string>();
       hvacFacade.gauges$ = new Observable<Gauge[]>();
 
@@ -85,6 +108,7 @@ describe('MaterialDetailsComponent', () => {
             provide: UnitConversionService,
             useFactory: () => unitConversionServiceStub,
           },
+          { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -112,9 +136,10 @@ describe('MaterialDetailsComponent', () => {
     it('should set isGaugesGridVisible to false on selectedMaterialId$', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
@@ -122,10 +147,11 @@ describe('MaterialDetailsComponent', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.gauges$ = of(gauges);
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeTrue();
+      expect(component.isGaugesGridVisible$.value).toBeTruthy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
@@ -135,20 +161,22 @@ describe('MaterialDetailsComponent', () => {
 
       const gauges: Gauge[] = [];
       hvacFacade.gauges$ = of(gauges);
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
     it('should set isGaugesGridVisible to false on invalid selectedMaterialId$', () => {
       hvacFacade.selectedMaterialId$ = of(undefined);
       hvacFacade.gauges$ = of(gauges);
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
@@ -156,18 +184,19 @@ describe('MaterialDetailsComponent', () => {
       hvacFacade.selectedMaterialId$ = of('materialId');
       const gaugesSubject$ = new BehaviorSubject(undefined);
       hvacFacade.gauges$ = gaugesSubject$;
+      jest.spyOn(hvacFacade, 'setGauges').mockImplementation();
 
       component.ngOnInit();
 
-      expect(component.isGaugesGridVisible$.value).toBeFalse();
+      expect(component.isGaugesGridVisible$.value).toBeFalsy();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
       gaugesSubject$.next(gauges);
 
-      expect(component.isGaugesGridVisible$.value).toBeTrue();
+      expect(component.isGaugesGridVisible$.value).toBeTruthy();
     });
 
     it('should use gridConfig to configure the gridOptions', () => {
-      const gridConfigSpy = spyOn(gridConfigStub, 'getGridOptions').and.returnValue(mockGridOptions);
+      const gridConfigSpy = jest.spyOn(gridConfigStub, 'getGridOptions').mockReturnValue(mockGridOptions);
       component.ngOnInit();
 
       expect(gridConfigSpy).toHaveBeenCalled();
@@ -176,7 +205,7 @@ describe('MaterialDetailsComponent', () => {
 
     it('should define gridOptions.onSaved', () => {
       component.gridOptions.onSaved = null;
-      spyOn(component, 'onSaved');
+      jest.spyOn(component, 'onSaved').mockImplementation();
 
       component.ngOnInit();
       component.gridOptions.onSaved(null);
@@ -191,7 +220,7 @@ describe('MaterialDetailsComponent', () => {
     it('should not do anything if there are no changes', () => {
       component.gauges = [];
       const event = null;
-      const findSpy = spyOn(component.gauges, 'find');
+      const findSpy = jest.spyOn(component.gauges, 'find');
 
       component.onSaved(event);
 
@@ -204,7 +233,8 @@ describe('MaterialDetailsComponent', () => {
       const event = { changes: [{ data: { weight: 16.001, id, cost: 12.0013 } }] };
       component.gauges = [{ id, weight: '10', cost: '12' }] as any;
 
-      spyOn(unitConversionServiceStub, 'convertToSave').and.returnValue(5);
+      jest.spyOn(unitConversionServiceStub, 'convertToSave').mockReturnValue(5);
+      jest.spyOn(hvacFacade, 'editGauge').mockImplementation();
 
       const expectedRequest: UpdateGaugeRequest = {
         label: undefined,

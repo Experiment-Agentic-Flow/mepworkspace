@@ -1,11 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
-import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { ValidationRule } from 'devextreme/common';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
+import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
+
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
 
 describe('GaugesGridColumnDefinition', () => {
   const unitConversionServiceStub = <any>{
@@ -107,7 +115,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+          jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
@@ -120,7 +128,7 @@ describe('GaugesGridColumnDefinition', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
         
-        spyOn(propertiesConfigS, 'keyDownValidator');
+        jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation();
 
         const options = definitions.weight.editorOptions;
         options.onKeyDown(event);
@@ -133,7 +141,7 @@ describe('GaugesGridColumnDefinition', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
 
-        spyOn(propertiesConfigS, 'pasteEvent');
+        jest.spyOn(propertiesConfigS, 'pasteEvent').mockImplementation();
 
         const options = definitions.weight.editorOptions;
         options.onPaste(event);
@@ -227,7 +235,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+          jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
@@ -240,7 +248,7 @@ describe('GaugesGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-        spyOn(propertiesConfigS, 'keyDownValidator');
+        jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation();
 
         const options = definitions.flatSheetPrice.editorOptions;
         options.onKeyDown(event);
@@ -252,7 +260,7 @@ describe('GaugesGridColumnDefinition', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const event = {};
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-        spyOn(propertiesConfigS, 'pasteEvent');
+        jest.spyOn(propertiesConfigS, 'pasteEvent').mockImplementation();
 
         const options = definitions.flatSheetPrice.editorOptions;
         options.onPaste(event);
