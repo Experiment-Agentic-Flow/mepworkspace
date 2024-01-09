@@ -70,7 +70,6 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
-  readonly listManagementURI: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
@@ -183,7 +182,6 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
   mcaaWebLemURI = null;
