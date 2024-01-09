@@ -23,16 +23,12 @@
 
 .subtitle {
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-
-    /* Subtitle */
     font-family: $primary-font;
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
     line-height: 28px;
-    color: black;
     text-wrap: wrap;    
-    /* 140% */
 }
 
 .frameLayout {
