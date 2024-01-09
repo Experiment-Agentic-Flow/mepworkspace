@@ -15,18 +15,3 @@ export const ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE = new InjectionToken<string>('
   providedIn: 'root',
   factory: () => '',
 });
-
-export const CONTACTS_CONFIG_BASE_URI = new InjectionToken<string>('CONTACTS_CONFIG_BASE_URI', {
-  providedIn: 'root',
-  factory: () => {
-    const platformServicesURI = inject(PLATFORM_SERVICES_URI);
-    const serviceHostOverrideURI = inject(CONTACTS_CONFIG_HOST_URI_OVERRIDE);
-
-    return `${serviceHostOverrideURI || platformServicesURI}/contacts/contact`;
-  },
-});
-
-export const CONTACTS_CONFIG_HOST_URI_OVERRIDE = new InjectionToken<string>('CONTACTS_CONFIG_HOST_URI_OVERRIDE', {
-  providedIn: 'root',
-  factory: () => '',
-});

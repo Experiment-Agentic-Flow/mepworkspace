@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 
 import { ContactsService } from './contacts.service';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { CONTACTS_CONFIG_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { CONTACTS_CONFIG_BASE_URI } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { HttpResponse } from '@angular/common/http';
 
 describe('ContactsService', () => {
