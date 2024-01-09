@@ -28,6 +28,12 @@
   }
 }
 
+::ng-deep .estimate-hidden-overflow {
+  .dx-popup-content-scrollable {
+    overflow: unset;
+  }
+}
+
 ::ng-deep #estimatePopupContent {
   .ng-select.ng-invalid > .ng-select-container {
     border-bottom-color: $col_red;
