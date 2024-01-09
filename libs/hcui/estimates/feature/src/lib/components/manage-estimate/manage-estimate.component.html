@@ -1,7 +1,7 @@
 <div *transloco="let t">
   <dx-popup
     [width]="415"
-    [height]="isProjectSelectionEnabled ? '78dvh' : '72dvh'"
+    [height]="'auto'"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
@@ -13,6 +13,7 @@
     (onShowing)="onShowing()"
     (onShown)="onShown()"
     (onContentReady)="onContentReady($event)"
+    [wrapperAttr]="{ class: 'estimate-hidden-overflow' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -26,7 +27,6 @@
       [mepSpinner]="isSpinnerVisible$ | async"
       mepSpinnerSize="medium"
     >
-      <dx-scroll-view width="100%" height="100%">
         <ng-container>
           <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
             <input type="hidden" name="id" formControlName="id" />
@@ -227,7 +227,6 @@
             </div>
           </form>
         </ng-container>
-      </dx-scroll-view>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
