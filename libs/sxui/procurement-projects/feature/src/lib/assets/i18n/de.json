@@ -50,6 +50,7 @@
       "lastUpdatedDate": "Date Last Updated",
       "noData": "Keine Daten",
       "dateFormat": "dd.MM.yyyy",
+      "createNewBom": "Create New BOM",
       "deleteBom": "Delete BOM?",
       "deleteBomTooltipText": "Delete BOM",
       "cannotDeleteBOM": "BOM Cannot Be Deleted",
