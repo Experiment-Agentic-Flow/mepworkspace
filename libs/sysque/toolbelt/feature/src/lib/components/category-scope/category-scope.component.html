@@ -24,7 +24,7 @@
       >
         <div
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
-          *ngFor="let item of fittingsList$ | async; let i = index"
+          *ngFor="let item of fittingsList; let i = index"
         >
           <modus-button button-style="borderless" id="modus-button-{{ i }}">
             <img
