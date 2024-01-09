@@ -357,4 +357,70 @@ describe('DistributorManagementEffects', () => {
       expect(relationshipManagerService.createRelationship).toHaveBeenCalledWith(createRelationshipRequest);
     });
   });
+
+  describe('deleteRelationship', () => {
+    it('should return an action when delete relationship got success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(of(response));
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteRelationship$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteRelationship({
+          relationshipId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' }));
+    });
+
+    it('should return an action when delete relationship got failed', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'unauthorized error'
+      } as HttpResponse<string>;
+
+      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(of(response));
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteRelationship$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteRelationship({
+          relationshipId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: "unauthorized error" }));
+    });
+
+    it('should return an action when delete relationship throws error', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteRelationship$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteRelationship({
+          relationshipId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: "error" }));
+    });
+  });
 });
