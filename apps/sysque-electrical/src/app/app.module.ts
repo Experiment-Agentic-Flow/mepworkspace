@@ -116,7 +116,7 @@ import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib
     { provide: APPLY_ID_FACADE_TOKEN, useClass: ApplyIdFacade },
     { provide: PANEL_DATA_FACADE_TOKEN, useClass: PanelDataFacade },
     {provide:SYSTEM_PANEL_FRAME_FACADE_TOKEN, useClass: SystemPanelFrameFacade},
-    {provide:TOOLBELT_FACADE_TOKEN, useClass: ToolbeltFacade}
+    {provide:TOOLBELT_FACADE_TOKEN, useClass: ToolbeltFacade},
     { provide: ROOT_PATH_FACADE_TOKEN, useClass: RootPathSelectorFacade },
   ],
   bootstrap: [AppComponent],
