@@ -75,7 +75,6 @@ export interface IEnvironment {
   readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
-  readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
   readonly symbolPointsURI: string;
@@ -83,7 +82,6 @@ export interface IEnvironment {
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly termsCommonTag: string;
-  readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssembliesURI: string;
   readonly topazDiscoveryURI: string;
@@ -189,7 +187,6 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURIv2 = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
-  nodesolverURI = null;
   organizerURI = null;
   scalesURI = null;
   symbolPointsURI = null;
@@ -197,7 +194,6 @@ export class IEnvironmentTest implements IEnvironment {
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;
   termsCommonTag = null;
-  termsURI = null;
   toolsURI = null;
   topazAssembliesURI = null;
   topazDiscoveryURI = null;
