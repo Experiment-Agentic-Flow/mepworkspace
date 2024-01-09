@@ -72,9 +72,9 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem }));
   }
 
-  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
+  deleteLineItem(estimateLineItemId: string, itemDescription: string) {
     this.store.dispatch(
-      TakeoffOrchestratorActions.deleteLineItem({ lineItem: { estimateLineItemId, estimateLineItemDescription } })
+      TakeoffOrchestratorActions.deleteLineItem({ estimateLineItemId, itemDescription })
     );
   }
 }

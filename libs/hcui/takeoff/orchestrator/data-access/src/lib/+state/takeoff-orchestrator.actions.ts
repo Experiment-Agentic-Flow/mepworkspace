@@ -113,7 +113,7 @@ export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrato
 
 export const deleteLineItem = createAction(
   '[TakeoffOrchestrator] Delete LineItem',
-  props<{ lineItem: { estimateLineItemId: string; estimateLineItemDescription: string } }>()
+  props<{ estimateLineItemId: string; itemDescription: string }>()
 );
 
 const takeoffOrchestratorActions = union({

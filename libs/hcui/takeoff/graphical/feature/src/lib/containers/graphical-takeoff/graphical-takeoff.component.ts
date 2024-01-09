@@ -38,7 +38,6 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
@@ -121,8 +120,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private takeoffPanelFacade: TakeoffPanelFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+    private takeoffPanelFacade: TakeoffPanelFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -477,7 +475,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onRemoveRowFromAuditTrail(estimateLineItem) {
-    this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
+    this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
   }
 
   onSelectItemIdFromAuditTrail(id: string) {
