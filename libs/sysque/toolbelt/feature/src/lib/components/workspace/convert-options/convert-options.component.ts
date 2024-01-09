@@ -68,16 +68,23 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
-      if (JSON.parse(event.newValue) === '') {
-        return;
-      } else {
-        this.showAlertForConvertSystem(event);
-      }
-      this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
-      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-      this.localStorageService.updateStorage('msgContent', this.msgcontent);
-     }
+    debugger;
+    // if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
+    //   if (JSON.parse(event.newValue) === '') {
+    //     console.log("event value is",event.newValue);
+    //     return;
+    //   } else {
+    //     console.log("event new value is",event.newValue);
+    //     this.showAlertForConvertSystem(event);
+    //   }
+    //   this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
+    //   console.log("aaaaabbbb");
+    //   console.log(this.componentAlertTitle);
+    //   console.log(this.msgcontent);
+    //   console.log("aaaaa");
+    //   this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+    //   this.localStorageService.updateStorage('msgContent', this.msgcontent);
+    //  }
   }
 
   showAlertForConvertSystem(event: StorageEvent) {

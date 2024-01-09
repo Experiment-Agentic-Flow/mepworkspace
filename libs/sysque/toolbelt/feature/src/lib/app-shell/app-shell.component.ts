@@ -28,6 +28,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { showAddFittingResultPanelAction } from '../+state/curate-search/curate-search-actions';
 import { selectShowAddFittingResultPanel } from '../+state/curate-search/curate-search-selector';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
+import { ConvertOptionReturnCodes } from '../models/placecoupling-return-codes';
 
 
 
@@ -56,6 +57,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
   msgPopupVisible: boolean = false;
   msgPopupTitle: string = '';
   msgPopupContent: string = '';
+  newValue: string = '';
+  componentAlertTitle: string;
+  msgcontent: string;
   constructor(
     private store: Store<ToolBeltState>,
     private cdr: ChangeDetectorRef,
@@ -81,7 +85,21 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.localStorageService.updateStorage('msgContent', '');
     this.msgPopupContent = '';
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
+console.log('ConvertSystemResponse');
+    this.localStorageService.localStorageUpdate$.subscribe((key) => {
+      debugger;
+      if (key === 'ConvertSystemResponse' ) {
+       this.newValue = this.localStorageService.getStorage('ConvertSystemResponse');
+      }
+       if(key ===  'PlaceCouplingResponse')
+       {
+        this.newValue = this.localStorageService.getStorage('PlaceCouplingResponse');
+       }
+        this.showAlertForConvertSystem(this.newValue);
+      });
+    
   }
+  
 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {
@@ -113,11 +131,49 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public handleStorageEvent(): void {
     this.msgPopupVisible = false;
-    this.msgPopupTitle = this.localStorageService.getStorage('msgTitle');
-    this.msgPopupContent = this.localStorageService.getStorage('msgContent');
+    this.msgPopupTitle = this.localStorageService.getStorage('ConvertSystemResponse');
+    this.msgPopupContent = this.localStorageService.getStorage('ConvertSystemResponse');
 
     if (this.msgPopupTitle && this.msgPopupContent) {
       this.msgPopupVisible = true;
+    }
+  }
+
+  showAlertForConvertSystem(nVal: string) {
+    debugger;
+    console.log('nVal', nVal);
+    //const response: keyof typeof ConvertOptionReturnCodes = JSON.parse(nVal);
+    switch (nVal) {
+      case ConvertOptionReturnCodes.Success.toString():
+        this.componentAlertTitle = '';
+        this.msgcontent = '';
+        break;
+      case ConvertOptionReturnCodes.NoFittingSupport.toString():
+        this.msgcontent = 'Some Fittings do not support Convert System functionality.';
+        break;
+      case ConvertOptionReturnCodes.NoSelection.toString():
+        this.msgcontent = 'Please Select at least one FabConduit.';
+        break;
+      case ConvertOptionReturnCodes.ConduitTypeRequired.toString():
+        this.componentAlertTitle = 'FabConduit Type Required.';
+        this.msgcontent = 'This Fab Conduit Type is not Available.';
+        break;
+      case ConvertOptionReturnCodes.NoSelectionCt.toString():
+        this.msgcontent = 'Please select at least one CableTray.';
+        break;
+      case ConvertOptionReturnCodes.IsWireMeshAndClearance.toString():
+        this.msgcontent = 'Selected structure does not support.';
+        break;
+      case ConvertOptionReturnCodes.CableTrayTypeRequired.toString():
+        this.componentAlertTitle = 'CableTray Type Required.';
+        this.msgcontent = 'This CableTray Type is not Available.';
+        break;
+      case ConvertOptionReturnCodes.CableTraySizeMismatch.toString():
+        this.componentAlertTitle = 'Convert System';
+        this.msgcontent = 'CableTray Size not found for the Selected System.';
+        break;
+      default:
+        break;
     }
   }
 }
