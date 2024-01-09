@@ -47,7 +47,6 @@ export default {
       'jest-junit',
       {
         suiteName: 'jest tests',
-        outputName: 'shared-hvac-standards-feature.xml',
         uniqueOutputName: false,
         classNameTemplate: '{classname}-{title}',
         titleTemplate: '{classname}-{title}'

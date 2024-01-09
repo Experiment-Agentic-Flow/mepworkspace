@@ -32,14 +32,12 @@ export default {
     [
       'jest-html-reporter',
       {
-       
         outputPath: '<rootDir>../../../../../testreports/shared-hvac-standards-feature/shared-hvac-standards-feature.html',
       }
     ],
     [
       'jest-junit',
       {
-       
         outputDirectory: '<rootDir>../../testreports/shared-hvac-standards-feature',
         outputName: 'shared-hvac-standards-feature.xml',
       }
