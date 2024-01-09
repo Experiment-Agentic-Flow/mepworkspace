@@ -1,0 +1,67 @@
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { Observable } from 'rxjs';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { FormsModule } from '@angular/forms';
+
+defineCustomElements();
+
+@Component({
+  selector: 'mep-cable-temperature-ui',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  templateUrl: './cable-temperature.ui.html',
+  styleUrls: ['./cable-temperature.ui.scss'],
+})
+
+export class CableTemperatureUi {
+
+  cableThermalSettings$: Observable<CableThermalProperties | undefined>;
+  cableThermalSettingsOptions$: Observable<CableThermalPropertiesOptions | undefined>;
+  calculatedCa$: Observable<number | undefined>;
+
+  private isTempValid: boolean;
+  private isOverrideCaValid: boolean;
+
+  constructor(private cableFacade: CableFacade) {
+    this.cableThermalSettings$ = cableFacade.thermalSettings$;
+    this.cableThermalSettingsOptions$ = cableFacade.fetchedCableThermalSettingsOptions$;
+    this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
+    this.isTempValid = true;
+    this.isOverrideCaValid = true;
+  }
+
+
+  checkIfTempValid(temp: number, tempOpts: NumberOptions): boolean {
+    this.isTempValid = isNumberValid(temp, tempOpts);
+    return this.isTempValid;
+  }
+
+  checkIfCaValid(ca: string, caOpts: NumberOptions): boolean {
+    this.isOverrideCaValid = isNumberValid(Number(ca), caOpts);
+    return this.isOverrideCaValid;
+  }
+
+  onUpdateTemperature(temp: number): void {
+    console.log("Entered the \"onUpdateTemperature\" function");
+    if (this.isTempValid) {
+      console.log("Called the \"setTemperature\" action");
+      this.cableFacade.tempUpdated(temp);
+    }
+  }
+
+  onUpdateOverrideCa(overrideCaValue: string): void {
+    if (this.isOverrideCaValid) {
+      this.cableFacade.overrideCaUpdated(Number(overrideCaValue));
+    }
+  }
+
+  checkApplyBtnStatus() : void{
+    this.cableFacade.updateApplyEnable( this.isOverrideCaValid && this.isTempValid );
+  }
+
+}
