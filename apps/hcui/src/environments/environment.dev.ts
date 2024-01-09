@@ -58,18 +58,18 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
-  contactsURI: 'https://dev-services.trimbleplatform.ninja/contacts/contact',
   contentPricingSignalrURI: 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
   copyJobSagaHubConfig: {
     hubName: 'DuplicateHub',
-    url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub'
-},
+    url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
+  },
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
-  distributorPricingURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
+  distributorPricingURI:
+    'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
