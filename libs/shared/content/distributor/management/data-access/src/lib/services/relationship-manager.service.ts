@@ -21,4 +21,8 @@ export class RelationshipManagerService{
   createRelationship(createRelationshipRequest: CreateRelationshipRequest): Observable<string> {
     return this.httpClient.post<string>(`${this.relationshipManagerURI}/v1/contractors/relationships`, createRelationshipRequest);
   }
+
+  deleteRelationship(relationshipId: string) {
+    return this.httpClient.delete(`${this.relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`, { observe: 'response' });
+  }
 }
