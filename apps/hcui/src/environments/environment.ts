@@ -209,10 +209,6 @@ export const environment: IEnvironment = {
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';
   },
-  get listManagementURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentlistmanager';
-    //return "https://localhost:57296/contentlistmanager";
-  },
   get luckinsURI() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice';
     //return "http://localhost:59792/luckinsservice";
