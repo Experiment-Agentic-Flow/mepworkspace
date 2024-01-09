@@ -126,12 +126,19 @@ namespace sxui_e2e.Steps
     }
 
     [Then(@"the BOM is deleted")]
-    public void ThenTheNewAccubidClassicBOMIsDeleted()
+    public void ThenTheBOMIsDeleted()
     {
       Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
       Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _bOMHelper.ValidateProjectHasNoBom());
       Assert.Equal(_messages.NoDataMessage, _projectDetailPage.ReturnTextBomGridContainerNoData());
       _projectHelper.DeleteAllProjects();
+    }
+
+    [When(@"the user deletes a BOM by selecting all items")]
+    public void WhenTheUserDeletesABOMBySelectingAllItems()
+    {
+      SetupBOM(_bOMFieldsAccubidClassic);
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
     }
 
     [When(@"BOM pricing is initiated")]
@@ -189,6 +196,39 @@ namespace sxui_e2e.Steps
     {
       SetupBOM(_bOMFieldsSysqueFabrication);
     }
+
+    //[When(@"the user creates a new (.*) BOM")]
+    //public void WhenTheUserCreatesANewBom(string bomName)
+    //{
+    //  switch (bomName)
+    //  {
+    //    case "Accubid Anywhere":
+    //      SetupBOM(_bOMFieldAccubidAnywhere);
+    //      break;
+    //    case "Accubid Classic":
+    //      SetupBOM(_bOMFieldsAccubidClassic);
+    //      break;
+    //    case "Five Hundred BOM":
+    //      SetupBOM(_bOMFieldsAccubidClassic500);
+    //      break;
+    //    case "Autobid":
+    //      SetupBOM(_bOMFieldsAutobid);
+    //      break;
+    //    case "Contract Master":
+    //      SetupBOM(_bOMFieldsContractMaster);
+    //      break;
+    //    case "Excel Estimate Template":
+    //      SetupBOM(_bOMFieldsExcelEstimateTemplate);
+    //      break;
+    //    case "Excel Model Template":
+    //      SetupBOM(_bOMFieldsExcelModelTemplate);
+    //      break;
+    //    case "Sysque/Fabrication":
+    //      SetupBOM(_bOMFieldsSysqueFabrication);
+    //      break;
+    //  }
+    //}
+
     private void AssertBom(BOMResults bomResults)
     {
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
