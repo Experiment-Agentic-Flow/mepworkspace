@@ -151,18 +151,18 @@ describe('SystemPanelFrameComponent', () => {
         noOverride: false
       };
       const expectedTooltipItems: TooltipItem[] = [
-        { header: 'FittingType', value: 'Elbow' },
-        { header: 'Angle', value: '45' },
-        { header: 'Connectors', value: '2' },
-        { header: 'Position', value: 'Test Position' },
-        { header: 'Manufacturer', value: 'Test Manufacturer' },
-        { header: 'Sizes', value: 'Test Size Range' },
-        { header: 'Shape', value: 'Test Shape' },
-        { header: 'Length', value: '10' },
-        { header: 'Service Type', value: 'Test Service Type' },
-        { header: 'Service Color', value: 'Test Service Color' },
-        { header: 'Lead Length', value: '5' },
-        { header: 'Bend Radius', value: '2' }
+        { header: 'FittingType', value: 'Elbow', valueAsArray: [] },
+        { header: 'Angle', value: '45', valueAsArray: [] },
+        { header: 'Connectors', value: '2', valueAsArray: [] },
+        { header: 'Position', value: 'Test Position', valueAsArray: [] },
+        { header: 'Manufacturer', value: 'Test Manufacturer', valueAsArray: [] },
+        { header: 'Sizes', value: 'Test Size Range', valueAsArray: [] },
+        { header: 'Shape', value: 'Test Shape', valueAsArray: [] },
+        { header: 'Length', value: '10', valueAsArray: [] },
+        { header: 'Service Type', value: 'Test Service Type', valueAsArray: [] },
+        { header: 'Service Color', value: 'Test Service Color', valueAsArray: [] },
+        { header: 'Lead Length', value: '5', valueAsArray: [] },
+        { header: 'Bend Radius', value: '2', valueAsArray: [] }
       ];
 
       // Act

@@ -98,25 +98,24 @@ export class SystemPanelFrameComponent  implements OnInit {
 
     this.store.dispatch(getCategoryListAction({ systemName: e.value }));
     this.categoryList$ = this.store.select(selectCategories);
-
   }
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
     this.tooltipItems = [
-      { header: 'FittingType', value: fittingItem.fittingType },
-      { header: 'Angle', value: fittingItem.angle },
-      { header: 'Connectors', value: fittingItem.connectors },
-      { header: 'Position', value: fittingItem.displayPosition },
-      { header: 'Manufacturer', value: fittingItem.manufacturer },
-      { header: 'Sizes', value: fittingItem.sizeRange },
-      { header: 'Shape', value: fittingItem.shape },
-      { header: 'Length', value: fittingItem.lengthTooltip },
-      { header: 'Service Type', value: fittingItem.serviceType},
-      { header: 'Service Color', value: fittingItem.serviceColor },
-      { header: 'Lead Length', value: fittingItem.leadLength },
-      { header: 'Bend Radius', value: fittingItem.bendRadius }
+      { header: 'FittingType', value: fittingItem.fittingType , valueAsArray:[]},
+      { header: 'Angle', value: fittingItem.angle , valueAsArray:[]},
+      { header: 'Connectors', value: fittingItem.connectors , valueAsArray:[]},
+      { header: 'Position', value: fittingItem.displayPosition, valueAsArray:[] },
+      { header: 'Manufacturer', value: fittingItem.manufacturer , valueAsArray:[]},
+      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray:[] },
+      { header: 'Shape', value: fittingItem.shape , valueAsArray:[]},
+      { header: 'Length', value: fittingItem.lengthTooltip , valueAsArray:[]},
+      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray:[]},
+      { header: 'Service Color', value: fittingItem.serviceColor , valueAsArray:[]},
+      { header: 'Lead Length', value: fittingItem.leadLength , valueAsArray:[]},
+      { header: 'Bend Radius', value: fittingItem.bendRadius , valueAsArray:[]}
     ];
-
+    
     return this.tooltipItems = this.tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
   }
 

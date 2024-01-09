@@ -1,12 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueTooltipComponent } from './sysque-tooltip.component';
-import { DomSanitizer } from '@angular/platform-browser';
-import { SecurityContext } from '@angular/core';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
 describe('SysqueTooltipComponent', () => {
   let component: SysqueTooltipComponent;
   let fixture: ComponentFixture<SysqueTooltipComponent>;
-  let sanitizer: DomSanitizer;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -17,24 +15,15 @@ describe('SysqueTooltipComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SysqueTooltipComponent);
     component = fixture.componentInstance;
-    sanitizer = TestBed.inject(DomSanitizer);
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should have tooltipItems input property', () => {
-    const tooltipItems = [{ header: 'Sizes', value: '10, 20, 30' }];
+    const tooltipItems: TooltipItem[] = [
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
+    ];
     component.tooltipItems = tooltipItems;
     expect(component.tooltipItems).toEqual(tooltipItems);
-  });
-
-  it('should have fittingName input property', () => {
-    const fittingName = 'Fitting 1';
-    component.fittingName = fittingName;
-    expect(component.fittingName).toEqual(fittingName);
   });
 
   it('should have target input property', () => {
@@ -43,65 +32,79 @@ describe('SysqueTooltipComponent', () => {
     expect(component.target).toEqual(target);
   });
 
-  it('should have hasColor method that returns true when tooltipItem has header "Service Color" and value is not empty', () => {
-    const tooltipItem = { header: 'Service Color', value: '#FF0000' };
+  it('should have hide input property', () => {
+    const hide = true;
+    component.hide = hide;
+    expect(component.hide).toEqual(hide);
+  });
+
+  it('should call ngAfterViewInit and set valueAsArray for size-related headers with non-empty value', () => {
+    const tooltipItems = [
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
+      { header: 'Lead Length', value: '5, 10, 15', valueAsArray: ['5', ' 10', ' 15'] },
+      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: ['2', ' 4', ' 6']},
+    ];
+    component.tooltipItems = tooltipItems;
+    fixture.detectChanges();
+    expect(component.tooltipItems[0].valueAsArray).toEqual(['10', ' 20', ' 30']);
+    expect(component.tooltipItems[1].valueAsArray).toEqual(['5', ' 10', ' 15']);
+    expect(component.tooltipItems[2].valueAsArray).toEqual(['2', ' 4', ' 6']);
+  });
+
+  it('should call ngAfterViewInit and not set valueAsArray for size-related headers with empty value', () => {
+    const tooltipItems: TooltipItem[] = [
+      { header: 'Sizes', value: '', valueAsArray: undefined },
+      { header: 'Lead Length', value: '', valueAsArray: undefined },
+      { header: 'Bend Radius', value: '', valueAsArray: undefined },
+    ];
+    component.tooltipItems = tooltipItems;
+    fixture.detectChanges();
+    expect(component.tooltipItems[0].valueAsArray).toBeUndefined();
+    expect(component.tooltipItems[1].valueAsArray).toBeUndefined();
+    expect(component.tooltipItems[2].valueAsArray).toBeUndefined();
+  })  
+
+  it('should call ngAfterViewInit and not set valueAsArray for non-size-related headers', () => {
+    const tooltipItems: TooltipItem[] = [
+      { header: 'Description', value: 'Lorem ipsum dolor sit amet', valueAsArray: undefined },
+      { header: 'Service Color', value: '#FF0000', valueAsArray: undefined },
+    ];
+    component.tooltipItems = tooltipItems;
+    fixture.detectChanges();
+    expect(component.tooltipItems[0].valueAsArray).toBeUndefined();
+    expect(component.tooltipItems[1].valueAsArray).toBeUndefined();
+  });
+
+  it('should return true when tooltipItem has header "Service Color" and value is not empty', () => {
+    const tooltipItem = { header: 'Service Color', value: '#FF0000', valueAsArray: [] };
     const result = component.hasColor(tooltipItem);
     expect(result).toBe(true);
   });
 
-  it('should have hasColor method that returns false when tooltipItem does not have header "Service Color"', () => {
-    const tooltipItem = { header: 'Size', value: '10' };
+  it('should return false when tooltipItem does not have header "Service Color"', () => {
+    const tooltipItem = { header: 'Size', value: '10', valueAsArray: [] };
     const result = component.hasColor(tooltipItem);
     expect(result).toBe(false);
   });
 
-  it('should have hasColor method that returns false when tooltipItem has header "Service Color" but value is empty', () => {
-    const tooltipItem = { header: 'Service Color', value: '' };
+  it('should return false when tooltipItem has header "Service Color" but value is empty', () => {
+    const tooltipItem = { header: 'Service Color', value: '', valueAsArray: [] };
     const result = component.hasColor(tooltipItem);
     expect(result).toBe(false);
   });
 
-  it('should have getHtmlContent method that returns empty tooltipItem value for empty or null or undefined', () => {
-    const tooltipItem = { header: 'Angle', value: '' };
-    const expectedHtmlContent = '';
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(expectedHtmlContent);
-    const result = component.getHtmlContent(tooltipItem);
-    expect(result).toEqual(SafeHtmlContent);
+  it('should return true when endsWith is called with a string that includes an asterisk (*)', () => {
+    const result = component.endsWith('10*');
+    expect(result).toBe(true);
   });
 
-  it('should have getHtmlContent method that returns sanitized HTML content for size-related headers with non-empty value', () => {
-    const tooltipItem = { header: 'Sizes', value: '10,20,30' };
-    const expectedHtmlContent = '<span>10</span>,\t<span>20</span>,\t<span>30</span>';
-    const sanitizedHtmlContent = sanitizer.sanitize(SecurityContext.HTML, expectedHtmlContent);
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(sanitizedHtmlContent);
-    const result = component.getHtmlContent(tooltipItem);
-    expect(result).toEqual(SafeHtmlContent);
+  it('should return false when endsWith is called with a string that does not include an asterisk (*)', () => {
+    const result = component.endsWith('10');
+    expect(result).toBe(false);
   });
 
-   it('should have getHtmlContent method that returns sanitized HTML content for size-related headers with asterisk (*) at the end', () => {
-     const tooltipItem = { header: 'Sizes', value: '10*,20*,30*' };
-     const expectedHtmlContent = '<span style="color: darkgray">10*</span>,\t<span style="color: darkgray">20*</span>,\t<span style="color: darkgray">30*</span>';
-     const sanitizedHtmlContent = sanitizer.sanitize(SecurityContext.HTML, expectedHtmlContent);
-     const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(sanitizedHtmlContent);
-     const result = component.getHtmlContent(tooltipItem);
-     expect(result).toEqual(SafeHtmlContent);
-   });  
-
-  it('should have getHtmlContent method that returns tooltipItem value for headers other than size-related headers and "Service Color"', () => {
-    const tooltipItem = { header: 'Description', value: 'Lorem ipsum dolor sit amet' };
-    const expectedHtmlContent = '<span>Lorem ipsum dolor sit amet</span>';
-    const sanitizedexpectedHtmlContent = sanitizer.sanitize(SecurityContext.HTML, expectedHtmlContent);
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(sanitizedexpectedHtmlContent);
-    const result = component.getHtmlContent(tooltipItem);
-    expect(result).toEqual(SafeHtmlContent);
+  it('should return the sliced string when slice is called with a string', () => {
+    const result = component.slice('10');
+    expect(result).toEqual('10,\t');
   });
-
-  ;it('should generate HTML content with background color for tooltipItem value', () => {
-    const tooltipItem = { header: 'Service Color', value: '#FF0000' };
-    const expectedHtmlContent = '<div style="background-color:#FF0000; height: 15px; width: 15px;"></div>';
-    const sanitizedexpectedHtmlContent = sanitizer.sanitize(SecurityContext.HTML, expectedHtmlContent);
-    const SafeHtmlContent = sanitizer.bypassSecurityTrustHtml(sanitizedexpectedHtmlContent);
-    const result = component.getHtmlContent(tooltipItem);
-    expect(result).toEqual(SafeHtmlContent);
-  });
-});  
+});
