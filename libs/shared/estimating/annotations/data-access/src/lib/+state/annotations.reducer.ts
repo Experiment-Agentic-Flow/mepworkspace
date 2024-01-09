@@ -14,6 +14,7 @@ import {
   AnnotationBroadcastActionsUnion,
   broadcastDeleteTakeoffSuccess,
   broadcastLinkAnnotationSuccess,
+  broadcastUnlinkAnnotationSuccess,
 } from './annotations-broadcast.actions';
 import {
   AnnotationActionsUnion,
@@ -679,7 +680,8 @@ export function annotationsReducer(
       break;
     }
     case unlinkAnnotationSuccess.type:
-    case unlinkTakeoffsSuccess.type: {
+    case unlinkTakeoffsSuccess.type:
+    case broadcastUnlinkAnnotationSuccess.type: {
       const annotationsGroups = [...state.annotationGroups];
 
       annotationsGroups.forEach((annotationGroup) => {

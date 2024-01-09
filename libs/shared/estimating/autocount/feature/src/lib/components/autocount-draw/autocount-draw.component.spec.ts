@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, MatchExtended, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, NEVER, of } from 'rxjs';
-import { SearchResultService } from '../../application-services/search-result.service';
-import { AutocountDrawComponent } from './autocount-draw.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import {
   DxSliderTestDoubleComponent,
   DxoTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, NEVER, of } from 'rxjs';
+import { SearchResultService } from '../../application-services/search-result.service';
+import { AutocountDrawComponent } from './autocount-draw.component';
 
 describe('AutocountDrawComponent', () => {
   let component: AutocountDrawComponent;
@@ -199,6 +199,7 @@ describe('AutocountDrawComponent', () => {
         layerId: null,
         subSearches: [],
         totalCounted: 0,
+        isAutomated: false,
       };
     });
 

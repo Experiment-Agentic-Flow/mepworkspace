@@ -327,6 +327,38 @@ describe('DiscoverySearchAdapter', () => {
         ]);
       });
 
+      it('should return empty result set when search return null value', () => {
+        const resultFilters = [
+          { filterKey: 'manufacturerName', filterItems: ['manufacturer1', 'manufacturer2'] },
+          { filterKey: 'componentName', filterItems: ['1 x 2" x 3', '4 x 5 x 6', 'NULL'] },
+        ] as Array<ResultFilterCategory>;
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        searchOptions = {
+          ...searchOptions,
+          filters: [
+            ...searchOptions.filters,
+            { property: 'manufacturerName', values: ['manufacturer1', 'manufacturer2'] },
+            { property: 'componentName', values: ['1 x 2\\" x 3', '4 x 5 x 6', 'NULL'] },
+          ],
+        };
+        searchOptions.search.text = 'steel';
+        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(null));
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        const emits = [];
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: 'steel',
+            resultFilters,
+          })
+          .subscribe((response) => emits.push(response));
+
+        expect(emits[0].totalCount).toEqual(0);
+        expect(emits[0].data.length).toEqual(0);
+      });
+
       it('should perorm a search using the specified category filters that have a value', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
         const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: [] } as any));

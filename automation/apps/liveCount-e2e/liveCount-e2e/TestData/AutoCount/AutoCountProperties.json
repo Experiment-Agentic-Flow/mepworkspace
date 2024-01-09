@@ -26,17 +26,37 @@
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
     "primaryAutoCountSearchCount": "8/8"
   },
+
   {
     // Scenario : Create a new Primary AutoCount search with default layer, style and using custom rotation with 80% confidence, start slider 90° and end slider 120° - Metric
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
     "primaryAutoCountSearchCount": "8/8"
   },
+
   {
-    // Scenario :
+    // Scenario : Count of de-selected results from review on drawing
     "selectedSearchResultCount": 4
   },
+
   {
-    // Scenario :
+    // Scenario : Count of point for Review on drawing
     "primaryAutoCountSearchCount": "125 of 125"
+  },
+
+  {
+    // Scenario : Secondary Search Name
+    "secondaryAutoCountSearchName": "SecondarySearch"
+  },
+  {
+    // Scenario : AutoCount Rotation Options
+    "originalRotation": "Original Rotation",
+    "ninetyDegreeRotation": "90° Rotations",
+    "customRotation": "Custom Rotations"
+  },
+  {
+    // Scenario : Secondary Auto Count expected result count
+    "originalRotation": "104/104",
+    "ninetyDegreeRotation": "104/104",
+    "customRotation": "104/104"
   }
 ]

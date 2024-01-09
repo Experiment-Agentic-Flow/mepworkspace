@@ -27,6 +27,10 @@ export const broadcastLinkLineItemAnnotationFailed = createAction(
   '[Split Primary Drawing Broadcast] Link LineItem Annotation Failed'
 );
 
+export const broadcastUnlinkAnnotationFailed = createAction(
+  '[Split Primary Drawing Broadcast] Unlink Annotation Failed'
+);
+
 export const broadcastUpdateScale = createAction(
   '[Split Primary Drawing Broadcast] Update Scale',
   (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
@@ -36,3 +40,17 @@ export const broadcastSetTakeoffTool = createAction(
   '[Split Primary Drawing Broadcast] Set Takeoff Tool',
   (payload: { takeoffTool: CanvasCommand; estimateLineItemId: string }) => ({ payload })
 );
+
+export const  broadcastStartDeleteTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Start DeleteTakeoff',
+  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
+);
+
+export const broadcastDeleteAnnotationFailed = createAction(
+  '[Split Primary Drawing Broadcast] Delete Annotation Failed'
+);
+
+export const broadcastDeleteAnnotationSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Delete Annotation Success'
+);
+
