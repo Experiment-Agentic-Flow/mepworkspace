@@ -259,6 +259,9 @@
       "@hcworkspace/shared/content/distributor/pricing/model": [
         "libs/shared/content/distributor/pricing/model/src/index.ts"
       ],
+      "@hcworkspace/shared/content/distributor/pricing/tokens": [
+        "libs/shared/content/distributor/pricing/tokens.ts"
+      ],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
       "@hcworkspace/shared/content/list-management/data-access": [
         "libs/shared/content/list-management/data-access/src/index.ts"

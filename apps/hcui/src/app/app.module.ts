@@ -282,7 +282,6 @@ import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { distributorConfig } from './module-configs/disrtibutor.config';
-import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
@@ -665,7 +664,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
-    SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
