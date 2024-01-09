@@ -4,6 +4,5 @@
   },
   "unlinkAnnotation": {
     "failedUnlink": "Erreur lors de l'association de l'article à l'annotation"
-  },
-  "deleteItem": {"failureDelete": "Erreur lors de la suppression depuis l'offre"}
+  }
 }

@@ -8,14 +8,17 @@ import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphica
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
   constructor(
     private actions$: Actions,
-
+    private toastService: MepToastService,
     private licenseFacade: LicenseFacade,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private translocoService: TranslocoService,
   ) {}
 
   broadcastLinkLineItemAnnotation$ = createEffect(() =>
@@ -85,6 +88,9 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed),
         map((action) => {
+          this.toastService.error(
+            this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete')
+          );
           return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
             groupId: action.payload.annotationGroupId,
           });
