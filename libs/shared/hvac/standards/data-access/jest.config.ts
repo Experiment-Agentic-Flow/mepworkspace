@@ -7,8 +7,10 @@ export default {
   ...baseConfig,
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   globals: {
-    ...baseConfig.globals['ts-jest'],
-    tsconfig: ['<rootDir>/tsconfig.spec.json']
+    'ts-jest': {
+      ...baseConfig.globals['ts-jest'],
+      tsconfig: ['<rootDir>/tsconfig.spec.json']
+    }
   },
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
