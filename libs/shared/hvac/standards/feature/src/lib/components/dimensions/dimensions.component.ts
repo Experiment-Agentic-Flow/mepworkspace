@@ -108,7 +108,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       });
   }
 
-  private setupGridOptions(): void {
+ setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions(this.shape, this.onDimensionColumnDuplicateValidation.bind(this));
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
