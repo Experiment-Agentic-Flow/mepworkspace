@@ -398,21 +398,38 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.setupColumnPickerItems(this.columnPickerItems, this.gridOptions.columns, visibleColumns);
     this.columnPickerItems = this.columnPickerItems.sort((a, b) => a.text.localeCompare(b.text));
+
+    this.columnPickerItems.forEach((item) => {
+      if (item.children && item.children.length > 0) {
+        item.children = item.children.sort((a, b) => a.text.localeCompare(b.text));
+      }
+    });
   }
 
   private setupColumnPickerItems(columnPickerItems, columns, visibleColumns) {
     columns
       .filter((column) => column.showInColumnChooser && column.visible)
       .forEach((column) => {
-        columnPickerItems.push({
-          key: column.name,
-          text: column.caption,
-          isSelected: !!visibleColumns.find((vc) => vc.name === column.name),
-        });
-        if (column.columns) {
-          this.setupColumnPickerItems(columnPickerItems, column.columns, visibleColumns);
-        }
+        const childColumnPickerItems = column.columns
+          ? column.columns.map((childColumn) => this.createColumnPickerItem(childColumn, column, visibleColumns))
+          : [];
+
+        const columnItem = this.createColumnPickerItem(column, null, visibleColumns);
+        columnItem.children = childColumnPickerItems;
+
+        columnPickerItems.push(columnItem);
       });
+  }
+
+  private createColumnPickerItem(column, parentColumn, visibleColumns) {
+    return {
+      key: column.name,
+      text: column.caption,
+      parentKey: parentColumn ? parentColumn.name : undefined,
+      expanded: !!parentColumn,
+      isSelected: !!visibleColumns.find((vc) => vc.name === column.name),
+      children: parentColumn ? column.columns : [],
+    };
   }
 
   private setupConsumerToolbarItems(gridToolbarItems) {
