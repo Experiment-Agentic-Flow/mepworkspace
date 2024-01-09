@@ -149,54 +149,6 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
     }
 
-    //[When(@"the user creates an Accubid Anywhere BOM")]
-    //public void WhenTheUserCreatesAnAccubidAnywhereBom()
-    //{
-    //  SetupBOM(_bOMFieldAccubidAnywhere);
-    //}
-
-    //[When(@"the user creates an Accubid Classic BOM")]
-    //public void WhenTheUserCreatesAnAccubidClassicBOM()
-    //{
-    //  SetupBOM(_bOMFieldsAccubidClassic);
-    //}
-
-    //[When(@"the user creates an Accubid Classic BOM 500 Items")]
-    //public void WhenTheUserCreatesAnAccubidClassicBOM500Items()
-    //{
-    //  SetupBOM(_bOMFieldsAccubidClassic500);
-    //}
-
-    //[When(@"the user creates an Autobid BOM")]
-    //public void WhenTheUserCreatesAnAutobidBOM()
-    //{
-    //   SetupBOM(_bOMFieldsAutobid);
-    //}
-
-    //[When(@"the user creates an Contract Master BOM")]
-    //public void WhenTheUserCreatesAnContractMasterBom()
-    //{
-    //  SetupBOM(_bOMFieldsContractMaster);
-    //}
-
-    //[When(@"the user creates an Excel Estimate Template BOM")]
-    //public void WhenTheUserCreatesAnExcelEstimateTemplateBom()
-    //{
-    //  SetupBOM(_bOMFieldsExcelEstimateTemplate);
-    //}
-
-    //[When(@"the user creates an Excel Model Template BOM")]
-    //public void WhenTheUserCreatesAnExcelModelTemplateBom()
-    //{
-    //  SetupBOM(_bOMFieldsExcelModelTemplate);
-    //}
-
-    //[When(@"the user creates an Sysque/Fabrication BOM")]
-    //public void WhenTheUserCreatesAnSysqueFabricationBom()
-    //{
-    //  SetupBOM(_bOMFieldsSysqueFabrication);
-    //}
-
     [When(@"the user creates an (.*) BOM")]
     public void WhenTheUserCreatesANewBom(string bomName)
     {
