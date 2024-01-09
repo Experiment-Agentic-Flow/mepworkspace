@@ -3,8 +3,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { AdditionalProjectFieldsComponent } from './additional-project-fields.component';
 import { AdditionalProjectFieldsService } from '../../../services/additional-project-fields.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { of } from 'rxjs';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -15,6 +16,23 @@ jest.mock('lodash/cloneDeep', () => {
 });
 
 describe('AdditionalProjectFieldsComponent', () => {
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
 
   beforeEach(async () => {
     const formBuilder: FormBuilder = new FormBuilder();
@@ -35,7 +53,9 @@ describe('AdditionalProjectFieldsComponent', () => {
             },
           }),
         },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
+
     }).compileComponents();
   });
 
