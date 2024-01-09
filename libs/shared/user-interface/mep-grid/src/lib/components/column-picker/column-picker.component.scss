@@ -6,13 +6,12 @@
   border-radius: 3px;
 }
 
-.theme-checkbox-label {
-  font-size: 14px;
-  font-family: Helvetica Neue, Segoe UI, helvetica, verdana, sans-serif;
+.theme-checkbox-label:hover {
+  font-weight: $font-weight-semi-bold !important;
 }
 
 :host ::ng-deep .dx-item.dx-treeview-item .dx-state-hover {
-  background: $col_blue_palest;
+  background: $col_blue_pale;
   cursor: pointer;
 }
 
@@ -26,7 +25,7 @@
 }
 
 :host ::ng-deep .dx-treeview-node .dx-state-hover {
-  background: $col_blue_palest;
+  background: $col_blue_pale;
   cursor: pointer;
 }
 
@@ -35,6 +34,6 @@
   padding: 9px 0px 0px 20px;
 }
 
-:host ::ng-deep .dx-treeview-node-is-leaf[aria-level="2"] .dx-treeview-item-content {
+:host ::ng-deep .dx-treeview-node-is-leaf[aria-level='2'] .dx-treeview-item-content {
   margin-left: 15px !important;
 }
