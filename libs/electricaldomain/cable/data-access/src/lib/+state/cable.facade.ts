@@ -4,6 +4,7 @@ import { select, Store } from '@ngrx/store';
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
+import { Subscription, asapScheduler } from 'rxjs';
 
 @Injectable()
 export class CableFacade {
@@ -50,6 +51,8 @@ export class CableFacade {
   installMethod$ = this.store.pipe(select(CableSelectors.instMethod));
   cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
 
+  thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
+
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     console.log("Facade dispatching setCableTypeId with value:", typeId);
@@ -82,6 +85,21 @@ export class CableFacade {
  
   configUpdated(config: CableConfig): void {
     this.store.dispatch(CableActions.setConfiguration({configuration: config}));
+  }
+
+  tempUpdated(temperature: number) : void {
+    console.log("Setting temperature to:", temperature);
+    this.store.dispatch(CableActions.setTemperature({ temperature }));
+  }
+
+  overrideCaUpdated(overrideCa: number): void {
+    console.log("Setting override to:", overrideCa);
+    this.store.dispatch(CableActions.setOverrideCa({ overrideCa }));
+  }
+
+  updateApplyEnable(isApplyEnabled: boolean): void {
+    //return asapScheduler.schedule(() => this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled})));
+    this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled}))
   }
 
 }
