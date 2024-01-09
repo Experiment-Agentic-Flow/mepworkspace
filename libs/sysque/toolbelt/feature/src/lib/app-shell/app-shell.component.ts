@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild ,Output,EventEmitter} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
@@ -27,6 +27,8 @@ import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/sy
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { showAddFittingResultPanelAction } from '../+state/curate-search/curate-search-actions';
 import { selectShowAddFittingResultPanel } from '../+state/curate-search/curate-search-selector';
+import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
+
 
 
 @Component({
@@ -34,7 +36,7 @@ import { selectShowAddFittingResultPanel } from '../+state/curate-search/curate-
   templateUrl: './app-shell.component.html',
   styleUrls: ['./app-shell.component.scss'],
 })
-export class AppShellComponent implements OnInit {
+export class AppShellComponent implements OnInit, OnDestroy {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
   toolBeltItems$: Observable<ToolGroup[]>;
   addFittingMode$: Observable<boolean>;
@@ -50,13 +52,18 @@ export class AppShellComponent implements OnInit {
   disabled = false;
   showClearButton = false;
   systemPlaceHolder = 'System';
-  updatedRootPath: string = "";
+  updatedRootPath: string = '';
+  msgPopupVisible: boolean = false;
+  msgPopupTitle: string = '';
+  msgPopupContent: string = '';
   constructor(
     private store: Store<ToolBeltState>,
     private cdr: ChangeDetectorRef,
+    public localStorageService: LocalStorageService,
     private readonly receiveMessageService: ReceiveMessageHandler
-  ) {
-  
+  ) {}
+  ngOnDestroy(): void {
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   ngOnInit(): void {
@@ -70,6 +77,10 @@ export class AppShellComponent implements OnInit {
     this.showAddFittingResultPanel$ = this.store.select(selectShowAddFittingResultPanel);
     this.store.select(selectSysquePopup).subscribe((comp) => this.resolvePopupVisibility(comp));
     this.cdr.detectChanges();
+    this.localStorageService.updateStorage('msgTitle', '');
+    this.localStorageService.updateStorage('msgContent', '');
+    this.msgPopupContent = '';
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   resolvePopupVisibility(config: SysquePopupConfig) {
@@ -98,5 +109,15 @@ export class AppShellComponent implements OnInit {
   onDoneClick() {
     this.store.dispatch(setAddFittingModeAction({ mode: false }));
     this.store.dispatch(showAddFittingResultPanelAction({ mode: false }));
+  }
+
+  public handleStorageEvent(): void {
+    this.msgPopupVisible = false;
+    this.msgPopupTitle = this.localStorageService.getStorage('msgTitle');
+    this.msgPopupContent = this.localStorageService.getStorage('msgContent');
+
+    if (this.msgPopupTitle && this.msgPopupContent) {
+      this.msgPopupVisible = true;
+    }
   }
 }
