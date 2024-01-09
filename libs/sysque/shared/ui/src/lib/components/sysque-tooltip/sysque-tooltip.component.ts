@@ -12,6 +12,7 @@ export class SysqueTooltipComponent {
     @Input() tooltipItems: TooltipItem[];
     @Input() fittingName: string;
     @Input() target: string;
+    @Input() hide: boolean;
 
     constructor(private sanitizer: DomSanitizer) { }
 
@@ -56,16 +57,6 @@ export class SysqueTooltipComponent {
             var content = '<span>' + tooltipItem.value + '</span>';
             const sanitizedContent = this.sanitizer.sanitize(SecurityContext.HTML, content);
             return this.sanitizer.bypassSecurityTrustHtml(sanitizedContent);
-
         }
-
-    }
-
-    getValue(tooltipItem: TooltipItem) {
-        if (tooltipItem.header == 'Service Color' && tooltipItem.value != '') {
-            return '';
-        }
-
-        return tooltipItem.value;
     }
 }

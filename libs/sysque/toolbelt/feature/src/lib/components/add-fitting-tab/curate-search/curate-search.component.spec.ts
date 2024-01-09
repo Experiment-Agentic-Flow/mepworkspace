@@ -7,8 +7,11 @@ import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ToolBeltState } from '../../../+state/tool-belt.reducer';
 import { toolGroupsData } from '../../../../../../data-access/src/lib/domain/data/tool-items.data';
-import { showAddFittingResultPanelAction } from '../../../+state/toolbelt.actions';
 import { CurateSearchVm } from '../../../models/curate-search-vm';
+import { showAddFittingResultPanelAction } from '../../../+state/curate-search/curate-search-actions';
+import { CurateSearchFacade } from '../../../+state/curate-search/curate-search-facade';
+import { of } from 'rxjs';
+import { CURATE_SEARCH_FACADE_TOKEN } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -17,6 +20,16 @@ describe('CurateSearchComponent', () => {
   let component: CurateSearchComponent;
   let fixture: ComponentFixture<CurateSearchComponent>;
   let store: Store<ToolBeltState>;
+  let facade= <CurateSearchFacade> { };
+  facade.getCreateSearchOptions = jest.fn().mockReturnValue(of([]));
+  facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
+  facade.getCreateSearchOptions = jest.fn().mockReturnValue(of([]));
+  facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
+  facade.searchForCurateSearch = jest.fn().mockReturnValue(of([]));
+  facade.notifySearchFor = jest.fn();
+  
+
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CurateSearchComponent],
@@ -26,6 +39,7 @@ describe('CurateSearchComponent', () => {
         provideMockStore({
           initialState,
         }),
+        { provide: CURATE_SEARCH_FACADE_TOKEN, useValue: facade },
       ]
 
     }).compileComponents();
@@ -75,9 +89,9 @@ describe('CurateSearchComponent', () => {
   });
 
   it('should dispatch showAddFittingResultPanelAction', () => {
-    jest.spyOn(store, 'dispatch');
+    const spy = jest.spyOn(component.curateSearchFacade, 'notifySearchFor');
     component.onSearchClick();
-    expect(store.dispatch).toHaveBeenCalledWith(showAddFittingResultPanelAction({mode: true}));
+    expect(spy).toHaveBeenCalled();
   });
   
 });

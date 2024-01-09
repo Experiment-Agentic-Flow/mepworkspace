@@ -60,7 +60,7 @@ export class TakeoffItemGridColumnDefinition {
     allowFiltering: true,
     allowSearch: true,
     visible: true,
-    visibleIndex: 3
+    visibleIndex: 3,
   });
 
   documentName = createColumnOptions({
@@ -75,6 +75,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   itemTypeDisplayValue(data) {
+    if (!data.value || typeof data.value !== 'string') return '';
     return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.value}`);
   }
 

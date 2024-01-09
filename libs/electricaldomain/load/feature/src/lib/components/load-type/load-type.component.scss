@@ -42,12 +42,23 @@ div.verticalAlignTop {
     vertical-align: top
 }
 
-label.whiteSpacePreWrap {
+.basicFont {
     color: #464b52;
     font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 0.75rem;
+}
+
+.whiteSpacePreWrap {
+    @extend .basicFont;
     text-align: left;
     // white-space: pre-wrap; is needed for the label, in order for the text to support multiple new lines,
     // (please see also the div.verticalAlignTop style).
     white-space: pre-wrap;
+}
+
+.protectionMessage {
+    @extend .basicFont;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid grey;
 }

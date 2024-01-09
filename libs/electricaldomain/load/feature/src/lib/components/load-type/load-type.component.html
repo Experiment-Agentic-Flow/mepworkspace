@@ -74,6 +74,14 @@
                 </modus-checkbox>
             </div>
 
+            <!-- 30mARcdIsRequiredMessage -->
+            <div *ngIf="show30mARcdIsRequiredMessage()">
+                <div id="30mARcdIsRequiredMessage" class="protectionMessage">
+                    {{getString30mARcdIsRequiredMessage()}}
+                </div>
+                <div style="padding-bottom:10px;"></div>
+            </div>
+            
             <!-- InstalledInLocationWhichRequiresAfdd -->
             <div *ngIf="showInstalledInLocationWhichRequiresAfdd()" class="table" style="padding-bottom:10px;">
                 <!-- 1st row -->
@@ -92,6 +100,14 @@
                         </label>
                     </div>
                 </div>
+            </div>
+
+            <!-- AfddIsRequiredMessage -->
+            <div *ngIf="showAfddIsRequiredMessage()">
+                <div id="afddIsRequiredMessage" class="protectionMessage">
+                    {{getStringAfddIsRequiredMessage()}}
+                </div>
+                <div style="padding-bottom:10px;"></div>
             </div>
 
             <!-- LengthToFirstFitting -->

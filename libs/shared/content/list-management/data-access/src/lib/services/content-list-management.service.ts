@@ -20,7 +20,7 @@ export class ContentListManagementService {
     }
 
     return this.httpClient.get<boolean>(
-      `${this.listManagementConfig.listManagementURI}/contentlist/listexists?${queryParams.toString()}`
+      `${this.listManagementConfig.listManagementURI}/contentlist/lists/listexists?${queryParams.toString()}`
     );
   }
 
@@ -29,7 +29,7 @@ export class ContentListManagementService {
       categories: categories,
       ...contentList,
     };
-    return this.httpClient.post<ContentList>(`${this.listManagementConfig.listManagementURI}/contentlist`, body);
+    return this.httpClient.post<ContentList>(`${this.listManagementConfig.listManagementURI}/contentlist/lists`, body);
   }
 
   addItemToList(listId: string, item: ResolvedListItem): Observable<ContentListItem> {
@@ -55,19 +55,19 @@ export class ContentListManagementService {
   }
 
   deleteList(listId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`);
+    return this.httpClient.delete<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}`);
   }
 
   moveList(listId: string, newParentId: string): Observable<boolean> {
     const body = [{ op: 'replace', path: '/parentId', value: newParentId }];
 
-    return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`, body);
+    return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}`, body);
   }
 
   renameList(listId: string, newDescription: string): Observable<boolean> {
     const body = [{ op: 'replace', path: '/description', value: newDescription }];
 
-    return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`, body);
+    return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}`, body);
   }
 
   loadListItems(listId: string, sourceFilters: string[]): Observable<ContentListItem[]> {
