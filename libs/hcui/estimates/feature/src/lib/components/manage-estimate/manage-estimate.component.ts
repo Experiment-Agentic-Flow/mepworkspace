@@ -66,7 +66,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedProject: any;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
-  isFormSubmitted = false;
   private selectedIndustries = [];
   selectedEstimateForCopy: EstimateInfo;
   doNotCopyFromEstimateOption: EstimateInfo;
@@ -411,10 +410,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    if (this.isFormSubmitted) {
-      return;
-    }
-
     this.isOnSubmit = true;
     if (this.isEstimateDataFormInvalid()) {
       return;
@@ -434,7 +429,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       if (this.isNewEstimate) {
         this.storeSelectedIndustry();
-        this.isFormSubmitted = true;
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
       } else {
