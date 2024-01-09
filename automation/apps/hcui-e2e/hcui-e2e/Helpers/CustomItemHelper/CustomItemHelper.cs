@@ -62,8 +62,8 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.ItemDescription);
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.MeasureType);
-      _createAndTakeoffItemSliderPage.IsQuantityTextBoxEnabled();
       _createAndTakeoffItemSliderPage.EnterQuantity(customItemData.Quantity);
+      _createAndTakeoffItemSliderPage.IsQuantityTextBoxEnabled();
 
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
