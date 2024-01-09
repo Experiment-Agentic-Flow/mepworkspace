@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -12,6 +12,8 @@ import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-dra
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -19,6 +21,9 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let broadcastService: BroadcastService;
   let licenseFacade: LicenseFacade;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let translocoServiceStub: TranslocoService;
+  let mepToastServiceStub: MepToastService;
+
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
@@ -30,11 +35,18 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
+    mepToastServiceStub = MockService(MepToastService);
+    spyOnAllFunctions(mepToastServiceStub);
+
+    translocoServiceStub = MockService(TranslocoService);
+
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: MepToastService, useValue: mepToastServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
         SplitPrimaryDrawingBroadcastOrchestrationEffects,
         provideMockActions(() => actions$),
       ],
@@ -211,6 +223,22 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
 
       expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(expected);
     });
+
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
+      const message = 'failed unlink annotation message';
+      const args = 'estimateTakeoff.deleteItem.failureDelete';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
+      });
+
+      effects.broadcastDeleteTakeoffFailure$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+
   });
 
   describe('broadcastDeleteTakeoffSuccess$', () => {

@@ -527,11 +527,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       lineItemType === AnnotationGroupType.lengthTakeoff
         ? this.toolsProvider.lengthTakeoffAnnotation
         : this.toolsProvider.manualCountTakeoffAnnotation;
-    var linkSnackBarDetails = {
+    const linkSnackBarDetails = {
       isOpen: true,
       lineItem: this.selectedRows.value[0],
       isAnnotationDetailsPanelVisible: false,
-      takeoffTool: takeoffTool,
+      takeoffTool,
     };
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
   }
