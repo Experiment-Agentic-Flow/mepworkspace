@@ -267,6 +267,7 @@
         "libs/shared/content/list-management/feature/src/index.ts"
       ],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
+      "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
         "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
       ],
@@ -461,9 +462,7 @@
         "libs/shared/platform/terms-of-service/feature/src/index.ts"
       ],
       "@hcworkspace/shared/platform/terms-of-service/ui": ["libs/shared/platform/terms-of-service/ui/src/index.ts"],
-      "@hcworkspace/shared/platform/terms-of-service/tokens":[
-        "libs/shared/platform/terms-of-service/tokens.ts"
-      ],
+      "@hcworkspace/shared/platform/terms-of-service/tokens": ["libs/shared/platform/terms-of-service/tokens.ts"],
       "@hcworkspace/shared/platform/tokens": ["libs/shared/platform/tokens.ts"],
       "@hcworkspace/shared/platform/user-settings-data-access": [
         "libs/shared/platform/user-settings/data-access/src/index.ts"
