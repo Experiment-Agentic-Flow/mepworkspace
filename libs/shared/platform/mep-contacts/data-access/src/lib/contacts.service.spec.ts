@@ -3,20 +3,18 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 
 import { ContactsService } from './contacts.service';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { ContactsConfig } from './config/contactsConfig';
+import { CONTACTS_CONFIG_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { HttpResponse } from '@angular/common/http';
 
 describe('ContactsService', () => {
   let injector: TestBed;
-  const config: ContactsConfig = <any>{};
   const uri = 'http://contactsUri';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ContactsService, { provide: ContactsConfig, useFactory: () => config }],
+      providers: [ContactsService, { provide: CONTACTS_CONFIG_BASE_URI, useFactory: () => uri }],
     });
-    config.contactsURI = uri;
     injector = getTestBed();
   });
 
