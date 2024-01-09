@@ -66,13 +66,13 @@ export class LoadTypeComponent implements OnInit {
       }
     });
 
-    this.loadFacade.fetchedIs30mARcdRequired$.pipe().subscribe(is30mARcdRequired => {
-      //console.log('%cIn fetchedIs30mARcdRequired$.pipe()', 'background: black; color: LightGreen');
+    this.loadFacade.is30mARcdRequired$.pipe().subscribe(is30mARcdRequired => {
+      //console.log('%cIn is30mARcdRequired$.pipe()', 'background: black; color: LightGreen');
       this.is30mARcdRequired = is30mARcdRequired;
     });
     
-    this.loadFacade.fetchedIsAfddRequired$.pipe().subscribe(isAfddRequired => {
-      //console.log('%cIn fetchedIsAfddRequired$.pipe()', 'background: black; color: LightGreen');
+    this.loadFacade.isAfddRequired$.pipe().subscribe(isAfddRequired => {
+      //console.log('%cIn isAfddRequired$.pipe()', 'background: black; color: LightGreen');
       this.isAfddRequired = isAfddRequired;
     });
   }
