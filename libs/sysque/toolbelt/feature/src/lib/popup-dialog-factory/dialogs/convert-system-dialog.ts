@@ -15,7 +15,7 @@ export class CovertSystemDialog implements PopupDialog {
       sysquePopupConfig.dragEnabled = true;
       sysquePopupConfig.visible = true;
       sysquePopupConfig.width = 650;
-      sysquePopupConfig.height = 585;
+      sysquePopupConfig.height = 470;
       sysquePopupConfig.componentTitle = "Convert System";
       sysquePopupConfig.hideOnOutsideClick = false;
       sysquePopupConfig.showCloseButton = true;

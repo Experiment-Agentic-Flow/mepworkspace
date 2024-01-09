@@ -6,20 +6,17 @@ import { ColorVm } from './color-vm';
   templateUrl: './sysque-select-color.component.html',
   styleUrls: ['./sysque-select-color.component.scss'],
 })
-export class SysqueSelectColorComponent{
+export class SysqueSelectColorComponent {
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   data: ColorVm[] = [
-    { name: 'Black', color: '#000000' }, 
-    { name: 'White', color: '#FFFFFF' }, 
-    { name: 'Blue', color: '#009AD9'},
-    { name: 'Green', color: '#C5E251'},
-    { name: 'Red', color: '#F37149'},
+    { name: 'Black', color: '#000000' },
+    { name: 'White', color: '#FFFFFF' },
+    { name: 'Blue', color: '#009AD9' },
+    { name: 'Green', color: '#C5E251' },
+    { name: 'Red', color: '#F37149' },
   ]
 
-
-
-  
-  onValueChanged($event: any){
-  this.valueChanged.emit($event);
- }
+  onValueChanged($event: any) {
+    this.valueChanged.emit($event);
+  }
 }

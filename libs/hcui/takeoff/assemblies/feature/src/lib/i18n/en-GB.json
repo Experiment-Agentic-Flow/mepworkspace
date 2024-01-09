@@ -12,6 +12,7 @@
     "header": "Details",
     "noItems": "No assembly items found",
     "listCannotBeEmpty": "Assembly item list cannot be empty",
+    "deleteButtonTooltip": "Delete",
     "selectRowToDelete": "To delete an item, select a row first",
     "addAssemblyItem": "Add Assembly Item",
     "gridColumnCaptions": {
@@ -32,6 +33,7 @@
     "length": "Length",
     "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than 0",
     "assemblyItemCountValidationRangeMessage": "This value must be a number greater than or equal to 0",
+    "assemblyMustContainCountAndLengthItems": "Assembly must contain both length and count based items",
     "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
   },
   "assemblyItemSearch": {
