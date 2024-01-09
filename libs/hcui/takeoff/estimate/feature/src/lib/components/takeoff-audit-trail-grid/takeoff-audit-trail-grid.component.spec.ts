@@ -676,45 +676,50 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.editSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
     });
 
-    it('should show the unable to edit popup and not emit the selected rows when the editButton is clicked and the assembly is not editable', () => {
-      const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
-      spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(
-        <any>[
-          { }
-        ]));
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;      
-      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: mockData,
-        },
-      });
-
-      component.isEditAssemblyAfterTOEnabled = true;
-
-      fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          getSelectedRowsData() {
-            return <any>[{ id: '1', quantity: 10 }];
+    [
+      { assemblyProperites: {} },
+      { assemblyProperites: null },
+      {},
+      null,
+    ].forEach((testCase) => {
+      it('should show the unable to edit popup and not emit the selected rows when the editButton is clicked and the assembly is not editable', () => {
+        const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
+        spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(
+          <any>[testCase]));
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;      
+        const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+        component.dataSource = new DataSource({
+          store: {
+            type: 'array',
+            key: 'id',
+            data: mockData,
           },
-        },
-      };
+        });
 
-      component.editSelectedRowClicked.emit = jasmine.createSpy('emit');
-      const emits = [];
-      component.showCannotEditAssemblyMessage$.subscribe((action) => emits.push(action));
+        component.isEditAssemblyAfterTOEnabled = true;
 
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      item.itemClicked(undefined);
-     
-      expect(component.editSelectedRowClicked.emit).not.toHaveBeenCalled();
-      expect(emits[emits.length - 1]).toEqual(true);
+        fixture.detectChanges();
+
+        component.mepGrid.dxGrid = <any>{
+          instance: {
+            getSelectedRowsData() {
+              return <any>[{ id: '1', quantity: 10 }];
+            },
+          },
+        };
+
+        component.editSelectedRowClicked.emit = jasmine.createSpy('emit');
+        const emits = [];
+        component.showCannotEditAssemblyMessage$.subscribe((action) => emits.push(action));
+
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+        item.itemClicked(undefined);
+      
+        expect(component.editSelectedRowClicked.emit).not.toHaveBeenCalled();
+        expect(emits[emits.length - 1]).toEqual(true);
+      });
     });
   });
 
