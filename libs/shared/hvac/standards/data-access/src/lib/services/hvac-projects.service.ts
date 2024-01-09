@@ -7,7 +7,7 @@ import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-acces
   providedIn: 'root',
 })
 export class HvacProjectsService {
-  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) { }
 
   getAllProjects() {
     return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`);

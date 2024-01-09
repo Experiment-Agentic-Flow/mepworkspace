@@ -190,7 +190,7 @@ describe('UnitConversionService', () => {
       it('Should call unitConversionService', () => {
         const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
         const unitConversionService = TestBed.inject(UnitConversionService);
-        spyOn(translocoLocaleService, 'localizeNumber');
+        jest.spyOn(translocoLocaleService, 'localizeNumber').mockClear();
         unitConversionService.convertToLocaleNumberFormat(testData.valueToConvert, testData.measurementType);
 
         if (!Number.isNaN(testData.valueToConvert)) {
@@ -207,7 +207,7 @@ describe('UnitConversionService', () => {
     it('Should call convertToInvariantNumber', () => {
       const unitConversionService = TestBed.inject(UnitConversionService);
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      spyOn(translocoLocaleService, 'localizeNumber').and.returnValue("1,222")
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue("1,222")
 
       let actualValue = unitConversionService.convertToInvariantNumber("12");
 
