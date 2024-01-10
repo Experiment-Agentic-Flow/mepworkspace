@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.QuantityTakeoff;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -8,6 +9,7 @@ using Newtonsoft.Json;
 using System;
 using System.IO;
 using TechTalk.SpecFlow;
+using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 using Xunit;
 
 namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
@@ -15,25 +17,29 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
   [Binding]
   public class AddTakeoffItemSidePanelStepDefinitions
   {
+    private readonly bool _isMetric;
     private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
     private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/TakeoffManager/AnnotationSelectionCoordinates.json"));
+    private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithLinkedQuantities/QuantitiesDerivedFromAnnotations.json"));
 
     public AddTakeoffItemSidePanelStepDefinitions(
       AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage,
       AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      TakeoffManagerTablePage takeoffManagerTablePage)
+      TakeoffManagerTablePage takeoffManagerTablePage,
+      ScenarioContext scenarioContext)
     {
       _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
       _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _takeoffManagerTablePage = takeoffManagerTablePage;
+      _isMetric = scenarioContext.IsMetric();
     }
 
     [Then(@"the Count quantity cell for the added Takeoff Item should be empty")]
@@ -64,6 +70,13 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
     public void WhenTheEstimatorClicksTheClearIconInTheCountQuantityField()
     {
       _addTakeoffItemSidePanelHelper.ClearQuantityField(Quantity.count);
+    }
+
+    [Then(@"the value entered in the Count quantity field should be overridden by the value of the linked annotation")]
+    public void ThenTheValueEnteredInTheCountQuantityFieldShouldBeOverriddenByTheValueOfTheLinkedAnnotation()
+    {
+      Assert.Equal
+      (quantitiesDerivedFromAnnotations.Quantities[ItemType.Window][_isMetric ? UnitOfMeasure.Metric : UnitOfMeasure.Imperial][Quantity.count], Convert.ToDecimal(_addTakeoffItemSidePanelHelper.GetQuantityFieldValue(Quantity.count)));
     }
   }
 }
