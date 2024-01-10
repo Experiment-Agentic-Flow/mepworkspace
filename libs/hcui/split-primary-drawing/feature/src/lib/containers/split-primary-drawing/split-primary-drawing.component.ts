@@ -4,7 +4,7 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -90,9 +90,14 @@ export class SplitPrimaryDrawingComponent {
         this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
         this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
+        const takeoffTool =
+          selectedLineItemToBeLinked.payload.lineItemType === AnnotationGroupType.lengthTakeoff
+            ? this.toolsProvider.lengthTakeoffAnnotation
+            : this.toolsProvider.manualCountTakeoffAnnotation;
+
         this.activeCanvasService.setNextTakeoff({
           takeoffId: this.selectedLineItemId,
-          command: selectedLineItemToBeLinked.payload.takeoffTool,
+          command: takeoffTool,
           isLinkToEstimatingStep: true,
           canDraw: false,
         });

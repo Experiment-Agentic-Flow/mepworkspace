@@ -312,15 +312,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
     });
 
-    combineLatest([
-      this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
-      this.shouldGenerateFittings$,
-    ])
+    combineLatest([this.automaticFittingsToggleFacade.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
       .pipe(
-        filter(
-          ([isFittingGenerationEnabled, shouldGenerateFittings]) =>
-            isFittingGenerationEnabled != null
-        ),
+        filter(([isFittingGenerationEnabled, shouldGenerateFittings]) => isFittingGenerationEnabled != null),
         map(([isFittingGenerationEnabled, shouldGenerateFittings]) => {
           //enable/disable AF process
           return isFittingGenerationEnabled && shouldGenerateFittings;
@@ -340,13 +334,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.takeoffQuantityCleared$
       .pipe(
-        withLatestFrom(
-          this.automaticFittingsToggleFacade.isFittingGenerationEnabled$
-        ),
-        filter(
-          ([_, isFittingGenerationEnabled]) =>
-            !!isFittingGenerationEnabled && this.automaticFittingsEnabled
-        ),
+        withLatestFrom(this.automaticFittingsToggleFacade.isFittingGenerationEnabled$),
+        filter(([_, isFittingGenerationEnabled]) => !!isFittingGenerationEnabled && this.automaticFittingsEnabled),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
@@ -678,15 +667,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
-    takeoffTool: CanvasCommand;
+    lineItemType: AnnotationGroupType;
   }) {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.itemDescription = linkSnackBarDetails.lineItem.itemDescription;
 
     if (linkSnackBarDetails.isOpen) {
+      const takeoffTool =
+        linkSnackBarDetails.lineItemType === AnnotationGroupType.lengthTakeoff
+          ? this.toolsProvider.lengthTakeoffAnnotation
+          : this.toolsProvider.manualCountTakeoffAnnotation;
       this.activeCanvasService.setNextTakeoff({
         takeoffId: this.selectedLineItemId,
-        command: linkSnackBarDetails.takeoffTool,
+        command: takeoffTool,
         isLinkToEstimatingStep: true,
         canDraw: false,
       });

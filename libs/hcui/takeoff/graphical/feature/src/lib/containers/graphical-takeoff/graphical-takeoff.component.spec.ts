@@ -106,7 +106,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
-      currentAnnotation$: of(<any>{ id: '12345' }),      
+      currentAnnotation$: of(<any>{ id: '12345' }),
       featureAutomaticFittings$: of(false),
       isAnnotationGroupDeleted$: of(false),
       selectedDrawing$: of(<any>{}),
@@ -137,7 +137,7 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
       isLineItemReplaced$: of(false),
-      updateDescriptionsByTakeoffIds: () => {},      
+      updateDescriptionsByTakeoffIds: () => {},
       updateScale: () => {},
     });
 
@@ -466,7 +466,7 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'test-takeoff-id',
           measureType: ItemMeasureType.Count,
           description: 'test description',
-          isInEditMode: true
+          isInEditMode: true,
         } as any);
 
         expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
@@ -1217,19 +1217,19 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     [
-      {panelType: TakeoffBottomPanelType.AuditTrail, toolbarOption: ToolbarOptions.AuditTrail},
-      {panelType: TakeoffBottomPanelType.Library, toolbarOption: ToolbarOptions.Search},
-      {panelType: TakeoffBottomPanelType.Favorites, toolbarOption: ToolbarOptions.Favorites},
-      {panelType: TakeoffBottomPanelType.CustomItem, toolbarOption: ToolbarOptions.CustomItem},
-      {panelType: TakeoffBottomPanelType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies},
-    ].forEach(({panelType, toolbarOption}) => {
+      { panelType: TakeoffBottomPanelType.AuditTrail, toolbarOption: ToolbarOptions.AuditTrail },
+      { panelType: TakeoffBottomPanelType.Library, toolbarOption: ToolbarOptions.Search },
+      { panelType: TakeoffBottomPanelType.Favorites, toolbarOption: ToolbarOptions.Favorites },
+      { panelType: TakeoffBottomPanelType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
+      { panelType: TakeoffBottomPanelType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
+    ].forEach(({ panelType, toolbarOption }) => {
       it('should set the activeBottomPanel correctly when calling openAndEnableBottomPanel', () => {
         component = fixture.componentInstance;
         component.activeBottomPanel = panelType;
         fixture.detectChanges();
-        
+
         component.openAndEnableBottomPanel();
-        
+
         expect(component.isBottomPanelOpen).toBe(true);
         expect(component.activeToolbarItem).toEqual(toolbarOption);
       });
@@ -1672,7 +1672,12 @@ describe('GraphicalTakeoffComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible, takeoffTool: manualCountTakeoffExpected });
+        component.onLinkChange({
+          isOpen,
+          lineItem: testCase.lineItem,
+          isAnnotationDetailsPanelVisible,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
+        });
 
         const expectedNextTakeoff: NextTakeoff = {
           takeoffId: testCase.lineItem.id,
@@ -1724,7 +1729,12 @@ describe('GraphicalTakeoffComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.onLinkChange({ isOpen, lineItem: testCase.lineItem, isAnnotationDetailsPanelVisible, takeoffTool: lengthTakeoffExpected });
+        component.onLinkChange({
+          isOpen,
+          lineItem: testCase.lineItem,
+          isAnnotationDetailsPanelVisible,
+          lineItemType: AnnotationGroupType.lengthTakeoff,
+        });
 
         const expectedNextTakeoff: NextTakeoff = {
           takeoffId: testCase.lineItem.id,
@@ -1749,7 +1759,12 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible, takeoffTool: null });
+      component.onLinkChange({
+        isOpen,
+        lineItem,
+        isAnnotationDetailsPanelVisible,
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      });
 
       expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalledTimes(1);
     });
@@ -2705,7 +2720,6 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       const spy = spyOn(router, 'navigate');
-
 
       isCanvasDetachableSubject.next(true);
       isCanvasDetachedSubject.next(true);

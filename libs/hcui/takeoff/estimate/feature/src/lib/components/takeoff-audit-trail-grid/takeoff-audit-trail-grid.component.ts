@@ -38,8 +38,6 @@ import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -89,7 +87,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
-    takeoffTool: CanvasCommand;
+    lineItemType: AnnotationGroupType;
   }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -101,7 +99,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
-    private toolsProvider: ToolsProvider
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -386,11 +383,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
+          const lineItemType = this.getLineItemType(linkedLineItem);
           var linkSnackBarDetails = {
             isOpen: false,
             lineItem: linkedLineItem,
             isAnnotationDetailsPanelVisible: true,
-            takeoffTool: null,
+            lineItemType,
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
@@ -424,7 +422,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     combineLatest([this.stateService.updateScaleInformation$, this.stateService.isAnnotationGroupUpdated$])
       .pipe(
-        filter(([updateScaleInformation, isAnnotationGroupUpdated]) => updateScaleInformation?.success || isAnnotationGroupUpdated),
+        filter(
+          ([updateScaleInformation, isAnnotationGroupUpdated]) =>
+            updateScaleInformation?.success || isAnnotationGroupUpdated
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
@@ -523,20 +524,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   linkAnnotation() {
     const lineItem = this.selectedRows.value[0];
     const lineItemType = this.getLineItemType(lineItem);
-    const takeoffTool =
-      lineItemType === AnnotationGroupType.lengthTakeoff
-        ? this.toolsProvider.lengthTakeoffAnnotation
-        : this.toolsProvider.manualCountTakeoffAnnotation;
     const linkSnackBarDetails = {
       isOpen: true,
       lineItem: this.selectedRows.value[0],
       isAnnotationDetailsPanelVisible: false,
-      takeoffTool,
+      lineItemType,
     };
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
-  private getLineItemType(lineItem: EstimateLineItem) {
+  private getLineItemType(lineItem: EstimateLineItem): AnnotationGroupType {
     if (
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
       lineItem.measureType === ItemMeasureType.Count
