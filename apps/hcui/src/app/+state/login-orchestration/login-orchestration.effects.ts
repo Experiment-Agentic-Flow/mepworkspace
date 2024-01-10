@@ -188,7 +188,7 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  fetchFlagsByRegion$ = createEffect(() =>
+  fetchFlagsByRegionAndCustomerId$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
@@ -206,14 +206,18 @@ export class LoginOrchestrationEffects {
         ) {
           return [
             OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+            LicenseActions.loadFeatureFlagsByGroups({
+              groups: [action.applicationSettings.region, license?.accountId],
+            }),
             ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             AssembliesActions.createFolderStructure(),
           ];
         } else {
           return [
             OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+            LicenseActions.loadFeatureFlagsByGroups({
+              groups: [action.applicationSettings.region, license?.accountId],
+            }),
             ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           ];
         }
