@@ -1,6 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { CopyJobRequest } from '../models/copy-job-request';
 import { CopyJobResult } from '../models/copy-job-result';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export enum JobsActionTypes {
   CopyJob = '[Jobs] Copy Job',
@@ -17,7 +18,7 @@ export const copyJobFailure = createAction(JobsActionTypes.CopyJobFailure, props
 
 export const manageJobWithNewProject = createAction(
   JobsActionTypes.manageJobWithNewProject,
-  props<{ pendingJob: any }>()
+  props<{ pendingJob: Estimate }>()
 );
 
 export const failedProjectCreationFromManageJob = createAction('[Estimates] Failed Project Creation From Manage Job');
