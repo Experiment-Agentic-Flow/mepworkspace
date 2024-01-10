@@ -10,31 +10,69 @@ export class MEPColumnPickerComponent implements OnInit {
   @Input() maxHeight: string;
   @Input() items: ColumnPickerItem[] = [];
   @Output() selectionChanged = new EventEmitter<any>();
-  
 
   constructor() {}
 
   ngOnInit(): void {}
 
-  onItemClicked(item: ColumnPickerItem) {
-    if (this.isLastSelectedItem(item)) {
-      return;
+  onItemCheckChanged(item, e) {
+    this.changeItemSelection(item, e);
+  }
+
+  private selectItem(item: ColumnPickerItem, parent: ColumnPickerItem) {
+    if (item.children) {
+      item.children.forEach((currentItem) => {
+        currentItem.isSelected = true;
+        this.selectionChanged.emit({ selection: [currentItem] });
+      });
+    } else {
+      parent.isSelected = true;
+      this.selectionChanged.emit({ selection: [item, parent] });
     }
-    this.changeItemSelection(item);
   }
 
-  onItemCheckChange(item, e) {
-    if (this.isLastSelectedItem(item) && !e.target.checked) {
-      e.target.checked = true;
+  private deselectItem(
+    item: ColumnPickerItem,
+    parent: ColumnPickerItem,
+    e: any,
+    countOfParentsUnselected: number,
+    allChildrenUnselected: number
+  ) {
+    if (countOfParentsUnselected === this.items.length) {
+      e.target.checked = item.isSelected = true;
+    } else {
+      if (item.children) {
+        item.children.forEach((currentItem) => {
+          currentItem.isSelected = false;
+          this.selectionChanged.emit({ selection: [currentItem] });
+        });
+      } else {
+        if (allChildrenUnselected === 0 && countOfParentsUnselected === this.items.length - 1) {
+          e.target.checked = item.isSelected = true;
+        } else if (allChildrenUnselected === 0) {
+          parent.isSelected = false;
+          this.selectionChanged.emit({ selection: [parent] });
+        }
+      }
     }
   }
 
-  private isLastSelectedItem(selectedItem: ColumnPickerItem) {
-    return this.items.filter((item) => item.isSelected || item.key === selectedItem.key).length === 1;
-  }
-
-  private changeItemSelection(item: ColumnPickerItem) {
+  private changeItemSelection(item: ColumnPickerItem, e: any) {
     item.isSelected = !item.isSelected;
+
+    const parent = this.items.find((it) => it.key === item.parentKey);
+    const countOfParentsUnselected = this.items.filter((x) => !x.isSelected).length;
+    const allChildrenUnselected = parent?.children?.filter((x) => x.isSelected).length;
+
+    switch (item.isSelected) {
+      case true:
+        this.selectItem(item, parent);
+        break;
+      case false:
+        this.deselectItem(item, parent, e, countOfParentsUnselected, allChildrenUnselected);
+        break;
+    }
+
     this.selectionChanged.emit({ selection: [item] });
   }
 }

@@ -1,9 +1,7 @@
-import { Component,  EventEmitter,  OnDestroy,  OnInit, Output} from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription, of } from 'rxjs';
 import { selectManageMode } from '../../+state/tool-belt.selector';
-import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
-import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'hcworkspace-select-category',
@@ -12,30 +10,29 @@ import { GlobalConstants } from '../../constants/global-constants';
 export class SelectCategoryComponent implements OnInit, OnDestroy {
 
   categories$: Observable<any[]>;
-  disabled= false;
-  key= "name";
-  showClearButton= false;
-  placeholder="Categories";
+  disabled = false;
+  key = "name";
+  showClearButton = false;
+  placeholder = "Categories";
   isManageMode$: Observable<boolean>;
-  width="305px";
-  height="30px";
-  className= "select-category-box"
+  width = "305px";
+  height = "30px";
+  className = "select-category-box"
   isManageModeSubscription: Subscription;
   selectedCategory: string = "";
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor(private store: Store) {}
+  constructor(private store: Store) { }
 
   ngOnInit(): void {
     this.categories$ = of([]);    // todo: get categories from store
     this.isManageMode$ = this.store.select(selectManageMode);
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "472px" : "305px";
-  });
-
+    });
   }
-  
-  onValueChanged(e:any){
+
+  onValueChanged(e: any) {
     this.valueChanged.emit(e);
   }
 
@@ -44,5 +41,4 @@ export class SelectCategoryComponent implements OnInit, OnDestroy {
       this.isManageModeSubscription.unsubscribe();
     }
   }
-
 }
