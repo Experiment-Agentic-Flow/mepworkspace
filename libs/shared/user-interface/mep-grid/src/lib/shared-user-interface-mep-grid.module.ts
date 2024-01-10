@@ -23,6 +23,7 @@ import { MEPColumnPickerComponent } from './components/column-picker/column-pick
 import { featureScopeFactory } from './transloco.scope';
 import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
 import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
+import { DxTreeViewModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -37,6 +38,7 @@ import { GroupItemSelectorComponent } from './components/grouping-selection/grou
     DxCheckBoxModule,
     DxScrollViewModule,
     SharedUserInterfaceMepInfographicModule,
+    DxTreeViewModule
   ],
   declarations: [
     MEPGridComponent,

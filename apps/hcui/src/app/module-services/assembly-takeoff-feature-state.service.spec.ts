@@ -162,29 +162,4 @@ describe('AssembliesDataAccessStateService', () => {
       })
     );
   });
-
-
-  describe('customerWbsNodes$', () => {
-    it('should call customerWbsNodes of estimateFacade', () => {
-      const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
-      const emits = [];
-
-      subject.customerWbsNodes$.subscribe((x) => emits.push(x));
-
-      expect(emits[0]).toEqual(<any>[
-        {
-          id: '12',
-          nodeName: 'node12_test',
-          treeId: 'tr12',
-          treeName: 'WorkBreakdown2',
-        },
-        {
-          id: '11',
-          nodeName: 'office area test',
-          treeId: 'wbs_1',
-          treeName: 'Workbreakdown1',
-        },
-      ]);
-    });
-  });
 });

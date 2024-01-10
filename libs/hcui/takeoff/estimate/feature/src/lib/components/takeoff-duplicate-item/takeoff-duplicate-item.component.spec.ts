@@ -877,21 +877,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         },
       ];
 
-      const expectedSelectedItems = <any>[
-        {
-          id: '12',
-          nodeName: 'node12_test',
-          treeId: 'tr12',
-          treeName: 'WorkBreakdown2',
-        },
-        {
-          id: '13',
-          nodeName: 'node13_test',
-          treeId: 'tr13',
-          treeName: 'WorkBreakdown3',
-        },
-      ];
-
+      const expectedSelectedKeys = ['12', '13']
       const stateService = TestBed.inject(StateService);
       stateService.customerWbsNodes$ = of(wbsMockData);
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -923,7 +909,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.componentInstance.isOpen = true;
       fixture.detectChanges();
 
-      expect(component.selectedItems).toEqual(expectedSelectedItems);
+      expect(component.selectedKeys).toEqual(expectedSelectedKeys);
     });
 
     it('should not set selectedItem when wbsMetadata is empty', () => {
@@ -963,84 +949,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
-      expect(wbsSelectionComponent.selectedItems).toEqual([]);
-    });
-
-    it('should not reset selectedItem when isSelectedWbsNodeSet is true', () => {
-      const workBreakdown2 = <any>{
-        id: '12',
-        nodeName: 'node12_test',
-        treeId: 'tr12',
-        treeName: 'WorkBreakdown2',
-        forestId: 'forest_test',
-      };
-      const workBreakdown3 = <any>{
-        id: '13',
-        nodeName: 'node13_test',
-        treeId: 'tr13',
-        treeName: 'WorkBreakdown3',
-        forestId: 'forest_test',
-      };
-      const wbsMockData = <any>[
-        {
-          id: '12',
-          nodeName: 'node12_test',
-          treeId: 'tr12',
-          treeName: 'WorkBreakdown2',
-        },
-        {
-          id: '11',
-          nodeName: 'office area test',
-          treeId: 'wbs_1',
-          treeName: 'Workbreakdown1',
-        },
-        {
-          id: '13',
-          nodeName: 'node13_test',
-          treeId: 'tr13',
-          treeName: 'WorkBreakdown3',
-        },
-        {
-          id: '14',
-          nodeName: 'level 2',
-          treeId: 'wbs_1',
-          treeName: 'Workbreakdown4',
-        },
-      ];
-
-      const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
-      const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
-
-      component = fixture.componentInstance;
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: true,
-        estimateId: 'estimateId',
-        id: 'id',
-        workBreakdown2: workBreakdown2.nodeName,
-        workBreakdown3: workBreakdown3.nodeName,
-        wbsMetadata: {
-          workBreakdown2: {
-            nodeId: workBreakdown2.id,
-            forestId: workBreakdown2.forestId,
-            treeId: workBreakdown2.treeId,
-          },
-          workBreakdown3: {
-            nodeId: workBreakdown3.id,
-            forestId: workBreakdown3.forestId,
-            treeId: workBreakdown3.treeId,
-          },
-        },
-      };
-
-      fixture.componentInstance.isOpen = true;
-      fixture.componentInstance.isSelectedWbsNodeSet = true;
-      fixture.detectChanges();
-
-      expect(component.selectedItems).toEqual(undefined);
+      expect(wbsSelectionComponent.selectedKeys).toEqual([]);
     });
 
     it('should set the workbreakdowns when duplicateButton is pressed', () => {

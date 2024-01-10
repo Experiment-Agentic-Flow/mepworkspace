@@ -330,11 +330,11 @@
                     [isReadonly]="isOrderReadonly"
                     [isRequired]="true"
                     [isQuote]="isQuote"
-                    [loadEvent]="loadBillingAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [syncEvent]="syncOrderEvent"
                     [sendEvent]="sendOrderEvent"
                     [saveEvent]="saveBillingAddressEvent"
+                    [loadedAddress]="order.billing"
                     (civicAddressChanged)="onCivicAddressChanged($event, billing)">
                   </mep-civic-address>
                 </mat-expansion-panel>
@@ -370,12 +370,12 @@
                     [isReadonly]="isOrderReadonly"
                     [isRequired]="false"
                     [isQuote]="isQuote"
-                    [loadEvent]="loadDeliveryAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [syncEvent]="syncOrderEvent"
                     [sameAddressEvent]="sameAddressEvent"
                     [sendEvent]="sendOrderEvent"
                     [saveEvent]="saveDeliveryAddressEvent"
+                    [loadedAddress]="order.delivery"
                     (civicAddressChanged)="onCivicAddressChanged($event, shipping)">
                   </mep-civic-address>
 

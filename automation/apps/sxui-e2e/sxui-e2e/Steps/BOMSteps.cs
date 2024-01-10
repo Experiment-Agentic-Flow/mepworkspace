@@ -126,12 +126,19 @@ namespace sxui_e2e.Steps
     }
 
     [Then(@"the BOM is deleted")]
-    public void ThenTheNewAccubidClassicBOMIsDeleted()
+    public void ThenTheBOMIsDeleted()
     {
       Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
       Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _bOMHelper.ValidateProjectHasNoBom());
       Assert.Equal(_messages.NoDataMessage, _projectDetailPage.ReturnTextBomGridContainerNoData());
       _projectHelper.DeleteAllProjects();
+    }
+
+    [When(@"the user deletes a BOM by selecting all items")]
+    public void WhenTheUserDeletesABOMBySelectingAllItems()
+    {
+      SetupBOM(_bOMFieldsAccubidClassic);
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
     }
 
     [When(@"BOM pricing is initiated")]
@@ -142,53 +149,38 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
     }
 
-    [When(@"the user creates an Accubid Anywhere BOM")]
-    public void WhenTheUserCreatesAnAccubidAnywhereBom()
+    [When(@"the user creates an (.*) BOM")]
+    public void WhenTheUserCreatesANewBom(string bomName)
     {
-      SetupBOM(_bOMFieldAccubidAnywhere);
+      switch (bomName)
+      {
+        case "Accubid Anywhere":
+          SetupBOM(_bOMFieldAccubidAnywhere);
+          break;
+        case "Accubid Classic":
+          SetupBOM(_bOMFieldsAccubidClassic);
+          break;
+        case "Five Hundred BOM":
+          SetupBOM(_bOMFieldsAccubidClassic500);
+          break;
+        case "Autobid":
+          SetupBOM(_bOMFieldsAutobid);
+          break;
+        case "Contract Master":
+          SetupBOM(_bOMFieldsContractMaster);
+          break;
+        case "Excel Estimate Template":
+          SetupBOM(_bOMFieldsExcelEstimateTemplate);
+          break;
+        case "Excel Model Template":
+          SetupBOM(_bOMFieldsExcelModelTemplate);
+          break;
+        case "Sysque/Fabrication":
+          SetupBOM(_bOMFieldsSysqueFabrication);
+          break;
+      }
     }
 
-    [When(@"the user creates an Accubid Classic BOM")]
-    public void WhenTheUserCreatesAnAccubidClassicBOM()
-    {
-      SetupBOM(_bOMFieldsAccubidClassic);
-    }
-
-    [When(@"the user creates an Accubid Classic BOM 500 Items")]
-    public void WhenTheUserCreatesAnAccubidClassicBOM500Items()
-    {
-      SetupBOM(_bOMFieldsAccubidClassic500);
-    }
-
-    [When(@"the user creates an Autobid BOM")]
-    public void WhenTheUserCreatesAnAutobidBOM()
-    {
-       SetupBOM(_bOMFieldsAutobid);
-    }
-
-    [When(@"the user creates an Contract Master BOM")]
-    public void WhenTheUserCreatesAnContractMasterBom()
-    {
-      SetupBOM(_bOMFieldsContractMaster);
-    }
-
-    [When(@"the user creates an Excel Estimate Template BOM")]
-    public void WhenTheUserCreatesAnExcelEstimateTemplateBom()
-    {
-      SetupBOM(_bOMFieldsExcelEstimateTemplate);
-    }
-
-    [When(@"the user creates an Excel Model Template BOM")]
-    public void WhenTheUserCreatesAnExcelModelTemplateBom()
-    {
-      SetupBOM(_bOMFieldsExcelModelTemplate);
-    }
-
-    [When(@"the user creates an Sysque/Fabrication BOM")]
-    public void WhenTheUserCreatesAnSysqueFabricationBom()
-    {
-      SetupBOM(_bOMFieldsSysqueFabrication);
-    }
     private void AssertBom(BOMResults bomResults)
     {
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
