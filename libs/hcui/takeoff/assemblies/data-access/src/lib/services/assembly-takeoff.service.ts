@@ -4,7 +4,6 @@ import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } 
 import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { ItemMeasureType } from 'libs/data-models/estimate-models/src/lib/models/content/item-measure-type.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -61,9 +60,9 @@ export class AssemblyTakeoffService {
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems.map((child) => ({
         discountMultiplier: 1,
-        quantity: child.totalQuantity,
+        quantity: child.totalQuantity ?? 0,
         unitPrice: child.unitPrice ?? 0,
-        labor: child.laborHours ?? 0, //this.calculateAssemblyItemLaborHoursPerLaborUnits(child, assemblyLength, assemblyCount),
+        labor: child.laborHours ?? 0,
         measureType: child.measureType,
         priceQuantity: child.priceQuantity ?? 0,
         laborQuantity: child.laborQuantity ?? 0,
