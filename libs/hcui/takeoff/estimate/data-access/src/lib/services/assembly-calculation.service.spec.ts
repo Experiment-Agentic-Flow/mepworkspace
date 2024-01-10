@@ -103,6 +103,7 @@ describe('AssemblyCalculationService', () => {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,        
         assemblyProperties: { 
+          itemQuantity: undefined,
           itemFrequency: 1
         },
       },
