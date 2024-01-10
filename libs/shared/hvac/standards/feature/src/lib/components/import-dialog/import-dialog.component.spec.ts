@@ -34,7 +34,7 @@ describe('ImportDialogComponent', () => {
       }
     }
 
-    spyOnUnselectAll = spyOn(component.treeView.instance, "unselectAll");
+    spyOnUnselectAll = jest.spyOn(component.treeView.instance, "unselectAll");
     fixture.detectChanges();
   });
 
@@ -64,7 +64,7 @@ describe('ImportDialogComponent', () => {
     ].forEach((treeBoxValue) => {
       it('tree view instance unselect All is called ', () => {
         component.treeView = { instance: { unselectAll() { } } };
-        spyOn(component.treeView.instance, "unselectAll");
+        jest.spyOn(component.treeView.instance, "unselectAll");
         component.treeBoxValue = treeBoxValue;
 
         component.onDropDownBoxValueChanged(null);
@@ -74,7 +74,7 @@ describe('ImportDialogComponent', () => {
 
     it('tree view instance select Item is called ', () => {
       component.treeView = { instance: { selectItem(value) { } } };
-      spyOn(component.treeView.instance, "selectItem");
+      jest.spyOn(component.treeView.instance, "selectItem");
       component.treeBoxValue = ['dummyValue', 'dummyValue2'];
 
       component.onDropDownBoxValueChanged(null);

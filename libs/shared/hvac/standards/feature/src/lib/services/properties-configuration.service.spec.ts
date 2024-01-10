@@ -50,9 +50,9 @@ describe('PropertiesConfigurationService', () => {
 
         };
         let unitService = TestBed.inject(UnitConversionService);
-        spyOn(event.event.originalEvent, "preventDefault");
-        spyOn(unitService, "convertToInvariantNumber").and.returnValue(testCase.numberValue);
-        spyOn(unitService, "convertToLocaleNumberFormat").and.returnValue(testCase.expectedValue);
+        jest.spyOn(event.event.originalEvent, "preventDefault");
+        jest.spyOn(unitService, "convertToInvariantNumber").mockReturnValue(testCase.numberValue);
+        jest.spyOn(unitService, "convertToLocaleNumberFormat").mockReturnValue(testCase.expectedValue);
 
         service.pasteEvent(event, MeasurementType.MassPerArea, /[^0-9.]/g);
 
@@ -67,7 +67,7 @@ describe('PropertiesConfigurationService', () => {
       const event = {
         event: {
           key: '-',
-          preventDefault: jasmine.createSpy('preventDefault')
+          preventDefault: jest.fn().mockReturnValue('preventDefault')
         }
       };
       service.keyDownValidator(event);
@@ -78,7 +78,7 @@ describe('PropertiesConfigurationService', () => {
       const event = {
         event: {
           key: '1',
-          preventDefault: jasmine.createSpy('preventDefault')
+          preventDefault: jest.fn().mockReturnValue('preventDefault')
         }
       };
       service.keyDownValidator(event);
@@ -89,7 +89,7 @@ describe('PropertiesConfigurationService', () => {
       const event = {
         event: {
           key: 'Enter',
-          preventDefault: jasmine.createSpy('preventDefault')
+          preventDefault: jest.fn().mockReturnValue('preventDefault')
         }
       };
       service.keyDownValidator(event);

@@ -1,16 +1,11 @@
 import { Component, HostListener, Inject, Input, OnInit } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
-import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from '../../+state/toolbelt.actions';
-import { ToolBeltState } from '../../+state/tool-belt.reducer';
-import { Store } from '@ngrx/store';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
-import { selectCategories, selectFittings } from '../../+state/tool-belt.selector';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { SystemState } from '../../models/system-state';
-import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
@@ -39,6 +34,7 @@ export class SystemPanelFrameComponent  implements OnInit {
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
   tooltipItems: TooltipItem[] = [];
+  defaultCategory: string;
 
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
@@ -103,6 +99,20 @@ export class SystemPanelFrameComponent  implements OnInit {
     this.categoryList$ = this.facade.selectCategories();
     
 
+    this.setDefaultCategoryAndFittingList();
+  }
+
+  setDefaultCategoryAndFittingList(){
+    this.categoryList$.subscribe(categories => {
+      if (categories && categories.length > 0) {
+        this.defaultCategory = categories[0].tabName;
+      }
+    });
+    if(this.defaultCategory !== undefined) {
+      this.facade.notifyGetFittingsListAction(this.system, this.defaultCategory)
+      this.systemState.selectedCategory = this.defaultCategory;
+      this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+    }
   }
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
