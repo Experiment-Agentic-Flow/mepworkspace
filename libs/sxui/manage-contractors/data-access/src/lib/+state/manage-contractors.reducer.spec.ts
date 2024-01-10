@@ -6,7 +6,6 @@ import {
   ContractorResponse,
   DistributorContactModel,
   DistributorResponse,
-  Price,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -17,6 +16,7 @@ import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/mode
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
+import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
 
 
 let mockDistributorSummary: DistributorSummary;
@@ -32,6 +32,7 @@ let mockContractorResponse: ContractorResponse;
 let mockContactResponseItem: ContactResponseItem;
 let mockContractorDetails: BatchResponse<ContactResponseItem>;
 let mockPriceColumns: Paginated<string>;
+let mockMetrics: Paginated<MetricsResponseModel>;
 let mockDistributorUser: DistributorUserResponseModel;
 let mockDistributorContact: DistributorContactModel;
 let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
@@ -84,6 +85,27 @@ beforeEach(() => {
     pageNumber: 1,
     pageSize: 100
   } as Paginated<string>;
+
+  mockMetrics = {
+    items: [{
+      fileName: "fileName",
+      priceFileId: "priceFileId",
+      priceColumnName: "priceColumnName",
+      distributorId: "distributorId",
+      dateProcessed: new Date("2025-01-04T02:11:02Z"),
+      status: "Completed",
+      totalErrors: 157,
+      totalItems: 113,
+      percentageErrors: 169,
+      hasPriceAlerts: false,
+      id: 'id'
+    }],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  } as Paginated<MetricsResponseModel>;
 
   mockAddressResponse = {
     address1: 'address-1-test',
@@ -410,6 +432,19 @@ describe('ManageContractors Reducer', () => {
       );
 
       expect(result.priceColumns).toEqual(mockPriceColumns);
+    });
+  });
+
+  describe('load metrics', () => {
+    it('should get metrics columns with success', () => {
+      const action = ManageContractorsActions.getMetricsSuccess({ metrics: mockMetrics });
+
+      const result = manageContractorsReducer(
+        { metrics: mockMetrics } as ManageContractorsState,
+        action
+      );
+
+      expect(result.metrics).toEqual(mockMetrics);
     });
   });
 

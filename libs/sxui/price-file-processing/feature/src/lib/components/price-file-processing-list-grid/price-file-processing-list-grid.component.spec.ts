@@ -6,6 +6,10 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
+import { ManageContractorsFacade } from "@hcworkspace/sxui/manage-contractors/data-access";
+import { EMPTY, of } from "rxjs";
+import { Paginated } from "@hcworkspace/sxui/orders/model";
+import { MetricsResponseModel } from "../../../../../../manage-contractors/model/src/lib/models/metrics-response.model";
 
 describe('PriceFileProcessingListGridComponent', () => {
   let component: PriceFileProcessingListGridComponent;
@@ -13,6 +17,9 @@ describe('PriceFileProcessingListGridComponent', () => {
   const priceFileProcessingFacadeStub = MockService(PriceFileProcessingFacade, {
     openPriceFileUploadPopUp: () => {},
     closePriceFileUploadPopUp: () => {},
+  });
+  const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
+    getMetricsList$: EMPTY,
   });
 
   beforeEach(async () => {
@@ -23,6 +30,7 @@ describe('PriceFileProcessingListGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ]
     })
     .compileComponents();
@@ -143,15 +151,46 @@ describe('PriceFileProcessingListGridComponent', () => {
           };
         },
       };
-  
+
       component.mepGrid = {
         dxGrid: {
           instance: dxGridSpy
         }
       } as any;
-  
+
       component.ngAfterViewInit();
       expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
+    });
+
+    it('should load metrics list', () => {
+      const mockData = {
+        items: [{
+          fileName: "fileName",
+          priceFileId: "priceFileId",
+          priceColumnName: "priceColumnName",
+          distributorId: "distributorId",
+          dateProcessed: new Date("2025-01-04T02:11:02Z"),
+          status: "Completed",
+          totalErrors: 157,
+          totalItems: 113,
+          percentageErrors: 169,
+          hasPriceAlerts: false,
+          id: 'id'
+        }],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 100
+      } as Paginated<MetricsResponseModel>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+      manageContractorsFacade.getMetricsList$ = of(mockData);
+
+      component.getPriceFileProcessingList();
+
+      fixture.detectChanges();
+      expect(component.gridOptions.dataSource).toEqual(mockData.items);
     });
   });
 });

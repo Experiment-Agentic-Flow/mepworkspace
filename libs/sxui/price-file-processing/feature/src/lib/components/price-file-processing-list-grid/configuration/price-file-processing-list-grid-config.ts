@@ -21,14 +21,14 @@ export class PriceFileProcessingListGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.processedOn,
+      this.columnDefinitions.dateProcessed,
       this.columnDefinitions.distributorBranch,
       this.columnDefinitions.fileName,
       this.columnDefinitions.source,
       this.columnDefinitions.totalItems,
       this.columnDefinitions.processedItems,
       this.columnDefinitions.status,
-      this.columnDefinitions.action,
+      this.columnDefinitions.hasPriceAlerts,
     ];
   }
 

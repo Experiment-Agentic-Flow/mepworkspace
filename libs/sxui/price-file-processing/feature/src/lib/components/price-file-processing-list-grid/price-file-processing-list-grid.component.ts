@@ -1,15 +1,17 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import mockData from './../../assets/json/mockdata.json';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { PriceFileProcessing, PriceFileUploadPopupRequest } from '@hcworkspace/sxui/price-file-processing/model';
+import { PriceFileProcessing } from '@hcworkspace/sxui/price-file-processing/model';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { PriceFileProcessingListGridColumnDefinition } from './configuration/price-file-processing-list-grid-column-definition';
 import { PriceFileProcessingListGridConfig } from './configuration/price-file-processing-list-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ManageContractorsFacade } from "@hcworkspace/sxui/manage-contractors/data-access";
+import { takeUntil } from "rxjs/operators";
 
 @Component({
   selector: 'mep-price-file-processing-list-grid',
@@ -17,7 +19,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
   styleUrls: ['./price-file-processing-list-grid.component.scss'],
   providers: [PriceFileProcessingListGridConfig, PriceFileProcessingListGridColumnDefinition],
 })
-export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit {
+export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   priceFileProcessingListDataSource: DataSource;
@@ -29,23 +31,34 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
     location: 'before',
     cssClass: 'countPriceFile',
   };
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private priceFileProcessingFacade: PriceFileProcessingFacade,
     private gridConfig: PriceFileProcessingListGridConfig,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private manageContractorsFacade: ManageContractorsFacade,
   ) {}
 
   ngOnInit() {
     this.isPriceFileUploadPopupVisible$ = this.priceFileProcessingFacade.isPriceFileUploadPopupVisible$;
-    this.priceFileProcessingListDataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: this.priceFileProcessingList,
-      }),
-    });
     this.setupGridOptions();
-    this.gridOptions.dataSource = this.priceFileProcessingListDataSource;
+    this.getPriceFileProcessingList();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  getPriceFileProcessingList(): void {
+    this.manageContractorsFacade.getMetrics(1, 100);
+    this.manageContractorsFacade.getMetricsList$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(metrics => {
+        if (metrics?.items) {
+          this.gridOptions.dataSource = metrics?.items;
+        }
+      });
   }
 
   setupGridOptions(): void {
