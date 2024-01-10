@@ -4,20 +4,20 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import {
+  EstimateAssembliesGridComponent,
+  EstimateAssembliesTakeoffContainerComponent,
+} from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
-import {
-  TakeoffAuditTrailComponent,
-} from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAuditTrailComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
-import { EstimateAssembliesGridComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
-import { EstimateAssembliesTakeoffContainerComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
@@ -256,14 +256,6 @@ describe('GraphicalPanelBottomComponent', () => {
         .injector.get(TakeoffAuditTrailComponent);
     });
 
-    it('should emit an event when row removed from audit trail', () => {
-      spyOn(component.removeRowFromAuditTrail, 'emit');
-
-      takeoffAuditTrailComponent.removeRow.emit();
-
-      expect(component.removeRowFromAuditTrail.emit).toHaveBeenCalled();
-    });
-
     it('should emit an event when duplicate item panel open status is changed from audit trail', () => {
       spyOn(component.duplicateItemPanelOpenChangeFromAuditTrail, 'emit');
 
@@ -301,12 +293,12 @@ describe('GraphicalPanelBottomComponent', () => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       const selectedItemIdSpy = spyOn(component.selectItemIdFromAuditTrail, 'emit');
       component.onSelectItemId(eventMock);
-  
+
       fixture.detectChanges();
-  
+
       expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
     });
   });

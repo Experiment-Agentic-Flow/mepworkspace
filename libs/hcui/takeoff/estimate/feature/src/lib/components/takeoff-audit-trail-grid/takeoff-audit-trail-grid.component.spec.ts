@@ -108,6 +108,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
+      deleteLineItem() {},
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
@@ -495,7 +496,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('deleteSelectedRow()', () => {
-    it('should emit a removeRow event if the selected item is an automatic fitting and has an annotation', () => {
+    it('should call deleteLineItem from stateService if the selected item is an automatic fitting and has an annotation', () => {
+      const stateService = TestBed.inject(StateService);
+      const deleteLineItemSpy = spyOn(stateService, 'deleteLineItem');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -519,7 +522,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
-      const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
@@ -527,7 +529,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
-      expect(removeRowSpy).toHaveBeenCalledWith(selectedRowData);
+      expect(deleteLineItemSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1938,7 +1940,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-        const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner'); 
+        const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner');
 
         fixture.detectChanges();
 

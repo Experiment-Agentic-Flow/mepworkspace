@@ -30,7 +30,7 @@ import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
-let graphicalTakeoffFacade: GraphicalTakeoffFacade;
+  let graphicalTakeoffFacade: GraphicalTakeoffFacade;
 
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
@@ -209,7 +209,7 @@ let graphicalTakeoffFacade: GraphicalTakeoffFacade;
         },
         {
           provide: GraphicalTakeoffFacade,
-          useFactory: () => graphicalTakeoffFacade,
+          useValue: graphicalTakeoffFacade,
         },
         {
           provide: ApplicationSettingsFacade,
