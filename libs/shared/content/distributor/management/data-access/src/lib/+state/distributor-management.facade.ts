@@ -5,7 +5,7 @@ import { DistributorManagementPartialState } from './distributor-management.redu
 import { distributorManagementQuery } from './distributor-management.selectors';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { Actions, ofType } from '@ngrx/effects';
-import { CreateRelationshipRequest, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class DistributorManagementFacade {
@@ -14,8 +14,6 @@ export class DistributorManagementFacade {
   erpVendors$ = this.store.select(distributorManagementQuery.getErpVendors);
   selectedRelationshipId$ = this.store.select(distributorManagementQuery.getSelectedRelationshipId);
 
-  isCreatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipSuccess));
-  isCreatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipFailure));
   isUpdatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipSuccess));
   isUpdatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipFailure));
 
@@ -31,10 +29,6 @@ export class DistributorManagementFacade {
 
   updateRelationship(relationshipId: string, operations: UpdateRelationshipRequest[]) {
     this.store.dispatch(DistributorManagementActions.updateRelationship({ relationshipId, operations }));
-  }
-
-  createRelationship(createRelationshipRequest: CreateRelationshipRequest) {
-    this.store.dispatch(DistributorManagementActions.createRelationship({ createRelationshipRequest }));
   }
 
   selectedRelationshipId(selectedRelationshipId: string) {
