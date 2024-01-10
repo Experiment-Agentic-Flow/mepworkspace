@@ -16,9 +16,7 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   selectedEstimateId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   currentAnnotation$: Observable<AnnotationGroup>;
-  annotationGroups$: Observable<AnnotationGroup[]>;
   selectedNodesExtended$: Observable<WbsNodeExtended[]>;
-  featureAutomaticFittings$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
