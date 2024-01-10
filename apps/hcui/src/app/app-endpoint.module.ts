@@ -6,7 +6,7 @@ import { MEASUREMENT_REPORT_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estima
 import { PROCUREMENT_MANAGER_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/list-management/tokens';
-import { PRICING_MANAGER_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
+import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 
 @NgModule({
   providers: [
@@ -18,6 +18,7 @@ import { PRICING_MANAGER_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/d
     //{ provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
     //{ provide: LIST_MANAGEMENT_HOST_OVERRIDE_URI, useValue: 'https://localhost:57296' },
     //{ provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
+    //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
   ],
 })
 export class AppEndpointModule {}
