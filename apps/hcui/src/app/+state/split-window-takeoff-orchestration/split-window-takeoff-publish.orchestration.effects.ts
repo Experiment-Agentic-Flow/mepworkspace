@@ -32,7 +32,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
             SplitPrimaryDrawingBroadcastActions.broadcastShowSnackbarToLinkAnnotation({
               selectedLineItemId: action.selectedLineItemId,
               itemDescription: action.itemDescription,
-              takeoffTool: action.takeoffTool,
+              lineItemType: action.lineItemType,
             })
           );
         })

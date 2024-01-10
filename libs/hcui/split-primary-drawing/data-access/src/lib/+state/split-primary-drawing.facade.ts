@@ -1,5 +1,4 @@
 import { Actions, ofType } from '@ngrx/effects';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Injectable } from '@angular/core';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
@@ -7,6 +6,7 @@ import { Store } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { Observable } from 'rxjs';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -23,7 +23,7 @@ export class SplitPrimaryDrawingFacade {
     payload: {
       selectedLineItemId: string;
       itemDescription: string;
-      takeoffTool: CanvasCommand;
+      lineItemType: AnnotationGroupType;
     };
   }>;
 

@@ -48,7 +48,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       payload: {
         selectedLineItemId: string;
         itemDescription: string;
-        takeoffTool: CanvasCommand;
+        lineItemType: AnnotationGroupType
       };
     }>();
     splitPrimaryDrawingFacade.activeTakeoff$ = new Subject<{
@@ -180,25 +180,8 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(windowCloseSpy).not.toHaveBeenCalled();
     });
 
-    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink', () => {
-      const canvasCommand: CanvasCommand = {
-        id: 'manualCountTakeoff',
-        type: TOOL_TYPE.annotation,
-        category: TOOL_CATEGORY.annotations,
-        command: COMMAND.drawAnnotation,
-        executeImmediately: true,
-        name: 'manualCountTakeoff',
-        tool: {
-          name: AnnotationGroupType.manualCountTakeoff,
-          isAddition: false,
-          groupId: '',
-          takeoffId: null,
-        },
-        svgIcon: '',
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.count,
-      };
+    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
+      const expectedTakeoffTool = toolsProvider.manualCountTakeoffAnnotation;
 
       initComponent();
 
@@ -206,7 +189,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         payload: {
           selectedLineItemId: 'selectLineItemId',
           itemDescription: 'description',
-          takeoffTool: canvasCommand,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         },
       };
 
@@ -215,14 +198,47 @@ describe('SplitPrimaryDrawingComponent', () => {
           payload: {
             selectedLineItemId: string;
             itemDescription: string;
-            takeoffTool: CanvasCommand;
+            lineItemType: AnnotationGroupType;
           };
         }>
       ).next(selectedLineItemToBeLinked);
 
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
         takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
-        command: selectedLineItemToBeLinked.payload.takeoffTool,
+        command: expectedTakeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
+    });
+
+    it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
+      const expectedTakeoffTool = toolsProvider.lengthTakeoffAnnotation;
+
+      initComponent();
+
+      const selectedLineItemToBeLinked = {
+        payload: {
+          selectedLineItemId: 'selectLineItemId',
+          itemDescription: 'description',
+          lineItemType: AnnotationGroupType.lengthTakeoff,
+        },
+      };
+
+      (
+        splitPrimaryDrawingFacade.selectedLineItemToBeLinked$ as Subject<{
+          payload: {
+            selectedLineItemId: string;
+            itemDescription: string;
+            lineItemType: AnnotationGroupType;
+          };
+        }>
+      ).next(selectedLineItemToBeLinked);
+
+      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({
+        takeoffId: selectedLineItemToBeLinked.payload.selectedLineItemId,
+        command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
         canDraw: false,
       });
@@ -376,8 +392,7 @@ describe('SplitPrimaryDrawingComponent', () => {
 
   describe('onAnnotationLinkBtnClicked', () => {
     let groupQuantities: Quantities;
-    let annotationGroup: AnnotationGroup;
-    let canvasCommand: CanvasCommand;
+    let annotationGroup: AnnotationGroup;    
     let selectedLineItemToBeLinked;
 
     beforeEach(() => {
@@ -393,30 +408,12 @@ describe('SplitPrimaryDrawingComponent', () => {
         annotations: [],
       } as AnnotationGroup;
 
-      canvasCommand = {
-        id: 'manualCountTakeoff',
-        type: TOOL_TYPE.annotation,
-        category: TOOL_CATEGORY.annotations,
-        command: COMMAND.drawAnnotation,
-        executeImmediately: true,
-        name: 'manualCountTakeoff',
-        tool: {
-          name: AnnotationGroupType.manualCountTakeoff,
-          isAddition: false,
-          groupId: '',
-          takeoffId: null,
-        },
-        svgIcon: '',
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.count,
-      };
 
       selectedLineItemToBeLinked = {
         payload: {
           selectedLineItemId: 'selectLineItemId',
           itemDescription: 'description',
-          takeoffTool: canvasCommand,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         },
       };
 
@@ -425,7 +422,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           payload: {
             selectedLineItemId: string;
             itemDescription: string;
-            takeoffTool: CanvasCommand;
+            lineItemType: AnnotationGroupType;
           };
         }>
       ).next(selectedLineItemToBeLinked);

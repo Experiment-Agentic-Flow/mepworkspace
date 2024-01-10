@@ -11,6 +11,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -225,9 +226,9 @@ describe('SplitWindowTakeoffComponent', () => {
     it('should not open snack bar', () => {
       const input = {
         isOpen: false,
-        lineItem: null,
+        lineItem: { id: 'test_id', itemDescription: 'test_description' } as EstimateLineItem,
         isAnnotationDetailsPanelVisible: false,
-        takeoffTool: null,
+        lineItemType: AnnotationGroupType.lengthTakeoff,
       };
 
       component.onLinkChange(input);
@@ -235,13 +236,12 @@ describe('SplitWindowTakeoffComponent', () => {
       expect(stateService.showLinkLineItemSnackbar).not.toHaveBeenCalled();
     });
 
-    it('should open snack bar', () => {
-      const takeoffTool = <CanvasCommand>{};
+    it('should open snack bar', () => {      
       const input = {
         isOpen: true,
         lineItem: <EstimateLineItem>{ id: 'test_id', itemDescription: 'test_description' },
         isAnnotationDetailsPanelVisible: false,
-        takeoffTool,
+        lineItemType: AnnotationGroupType.lengthTakeoff,
       };
 
       component.onLinkChange(input);
@@ -249,7 +249,7 @@ describe('SplitWindowTakeoffComponent', () => {
       expect(stateService.showLinkLineItemSnackbar).toHaveBeenCalledOnceWith(
         'test_id',
         'test_description',
-        takeoffTool
+        AnnotationGroupType.lengthTakeoff
       );
     });
   });

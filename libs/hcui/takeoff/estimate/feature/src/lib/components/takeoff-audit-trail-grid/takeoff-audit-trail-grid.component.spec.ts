@@ -17,9 +17,7 @@ import { Directive, Input } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
-  CanvasCommand,
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
@@ -72,7 +70,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     @Input() mepSpinnerPosition;
   }
 
-  let toolsProvider: ToolsProvider;
 
   beforeEach(() => {
     const stateServiceStub = {
@@ -145,50 +142,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       workBreakdownExtendedColumns: [],
     };
 
-    toolsProvider = MockService(ToolsProvider, {
-      get manualCountTakeoffAnnotation(): CanvasCommand {
-        return {
-          id: 'manualCountTakeoff',
-          type: TOOL_TYPE.annotation,
-          category: TOOL_CATEGORY.annotations,
-          command: COMMAND.drawAnnotation,
-          executeImmediately: true,
-          name: 'manualCountTakeoff',
-          tool: {
-            name: AnnotationGroupType.manualCountTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.count,
-        };
-      },
-      get lengthTakeoffAnnotation(): CanvasCommand {
-        return {
-          id: 'canvasToolLength',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: '',
-          tool: {
-            name: AnnotationGroupType.lengthTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-            hoverCursor: 'default',
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.length,
-        };
-      },
-    });
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -204,8 +157,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },        
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -2265,7 +2217,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           isOpen: true,
           lineItem: selectedRow,
           isAnnotationDetailsPanelVisible: false,
-          takeoffTool: toolsProvider.manualCountTakeoffAnnotation,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         };
 
         expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2301,7 +2253,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           isOpen: true,
           lineItem: selectedRow,
           isAnnotationDetailsPanelVisible: false,
-          takeoffTool: toolsProvider.manualCountTakeoffAnnotation,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         };
 
         expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2336,7 +2288,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           isOpen: true,
           lineItem: selectedRow,
           isAnnotationDetailsPanelVisible: false,
-          takeoffTool: toolsProvider.lengthTakeoffAnnotation,
+          lineItemType: AnnotationGroupType.lengthTakeoff,
         };
 
         expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2373,7 +2325,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
             isOpen: true,
             lineItem: selectedRow,
             isAnnotationDetailsPanelVisible: false,
-            takeoffTool: toolsProvider.lengthTakeoffAnnotation,
+            lineItemType: AnnotationGroupType.lengthTakeoff,
           };
 
           expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2606,7 +2558,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         annotationGroupId: selectedAnnotationGroup.id,
       },
       isAnnotationDetailsPanelVisible: true,
-      takeoffTool: null,
+      lineItemType: AnnotationGroupType.manualCountTakeoff,
     };
     expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });

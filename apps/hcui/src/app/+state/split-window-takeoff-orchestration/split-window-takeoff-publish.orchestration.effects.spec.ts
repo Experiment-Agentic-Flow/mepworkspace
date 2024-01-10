@@ -1,6 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -14,6 +13,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 
 import { SplitWindowTakeoffPublishOrchestrationEffects } from './split-window-takeoff-publish.orchestration.effects';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
   let actions$;
@@ -50,17 +50,12 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
-      const takeoffTool: CanvasCommand = {
-        tool: {
-          name: 'test',
-        },
-      } as CanvasCommand;
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.showLinkLineItemSnackbar({
           selectedLineItemId,
           itemDescription,
-          takeoffTool,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         }),
       });
 
@@ -71,7 +66,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
         SplitPrimaryDrawingBroadcastActions.broadcastShowSnackbarToLinkAnnotation({
           selectedLineItemId,
           itemDescription,
-          takeoffTool,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         })
       );
     });
@@ -81,17 +76,13 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
-      const takeoffTool: CanvasCommand = {
-        tool: {
-          name: 'test',
-        },
-      } as CanvasCommand;
+     
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.showLinkLineItemSnackbar({
           selectedLineItemId,
           itemDescription,
-          takeoffTool,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         }),
       });
 
