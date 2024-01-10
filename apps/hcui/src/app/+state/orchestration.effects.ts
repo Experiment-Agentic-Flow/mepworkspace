@@ -287,46 +287,18 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
       filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
       mergeMap(([action]) => {
-        // if (action.duplicateEstimateInformation.estimate.projectId === null) {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        let selectedProjectName = action.isNewProject ? action.duplicateEstimateInformation.estimate.name : '';
 
-        if (action.isNewProject) {
           return [
             LayersActions.initializeEstimateTree(),
             AnnotationsActions.updateCurrentAdderOrElevationValue(null),
             ItemManagerActions.clearSelectedFavorite(),
             ProjectsActions.selectProjectOnDuplicate({
               id: action.duplicateEstimateInformation.estimate.projectId,
-              name: action.duplicateEstimateInformation.estimate.name,
+              name: selectedProjectName,
             }),
           ];
-        }
-
-        return [
-          LayersActions.initializeEstimateTree(),
-          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
-        ];
-        // }
-      })
-    )
-  );
-
-  duplicateEstimateWithNewProject$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.duplicateEstimate),
-      withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
-      filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
-      switchMap(([action]) => {
-        if (action.isNewProject) {
-          return of(
-            ProjectsActions.selectProjectOnDuplicate({
-              id: action.projectInfo.projectId,
-              name: action.projectInfo.projectName,
-            })
-          );
-        }
-        return EMPTY;
       })
     )
   );
