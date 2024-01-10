@@ -5,11 +5,11 @@ import { SelectCategoryComponent } from './select-category.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
 
-describe('SelectSystemComponent', () => {
+describe('SelectCategoryComponent', () => {
   let component: SelectCategoryComponent;
   let fixture: ComponentFixture<SelectCategoryComponent>;
   const mockSelectCategoryFacade = {
-    selectManageMode: jest.fn(),
+    selectManageMode: jest.fn().mockReturnValue(of(false)),
   };
 
   beforeEach(async () => {
@@ -49,6 +49,19 @@ describe('SelectSystemComponent', () => {
     expect(component.showClearButton).toBe(true);
     expect(component.placeholder).toBe('Categories');
     expect(component.width).toBe('305px');
+    expect(component.height).toBe('30px');
+    expect(component.className).toBe('select-category-box');
+  });
+
+  it('should set the width for manage mode true for component properties', () => {
+    const selectManageModeSpy = jest.spyOn(mockSelectCategoryFacade, 'selectManageMode').mockReturnValue(of(true));
+    component.ngOnInit();
+    expect(selectManageModeSpy).toHaveBeenCalled();
+    expect(component.disabled).toBe(false);
+    expect(component.key).toBe('name');
+    expect(component.showClearButton).toBe(true);
+    expect(component.placeholder).toBe('Categories');
+    expect(component.width).toBe('472px');
     expect(component.height).toBe('30px');
     expect(component.className).toBe('select-category-box');
   });
