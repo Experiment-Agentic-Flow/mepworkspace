@@ -1,35 +1,36 @@
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ContentViewTypeService } from '../services/content-view-type.service';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { MockService } from 'ng-mocks';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { EMPTY, of } from 'rxjs';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
+let graphicalTakeoffFacade: GraphicalTakeoffFacade;
 
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
@@ -146,9 +147,8 @@ describe('EstimateTakeoffStateService', () => {
       },
     };
 
-    const graphicalTakeoffFacadeStub = <any>{
-      initializeStateForCreateLineItemsAnnotation() {},
-    };
+    graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
+    spyOnAllFunctions(graphicalTakeoffFacade);
 
     const applicationSettingsStub = <any>{
       applicationSettings$: of({}),
@@ -209,7 +209,7 @@ describe('EstimateTakeoffStateService', () => {
         },
         {
           provide: GraphicalTakeoffFacade,
-          useFactory: () => graphicalTakeoffFacadeStub,
+          useFactory: () => graphicalTakeoffFacade,
         },
         {
           provide: ApplicationSettingsFacade,
@@ -826,9 +826,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   it('should call initializeStateForSagaTakeoff on the GraphicalTakeoffFacade', () => {
-    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    spyOn(graphicalTakeoffFacade, 'initializeStateForCreateLineItemsAnnotation');
-
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     service.initializeGraphicalTakeoffStateForSaga();
 
@@ -922,7 +919,7 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(linkSuccessResult);
   });
- 
+
   it('should call createTakeoffHubConnection on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
@@ -969,5 +966,12 @@ describe('EstimateTakeoffStateService', () => {
     subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(deleteErrorInformation);
+  });
+
+  it('deleteLineItem should call deleteTakeoff from GraphicalTakeoffFacade', () => {
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.deleteLineItem('lineItemID', 'lineItemDescription');
+
+    expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('lineItemID', 'lineItemDescription');
   });
 });
