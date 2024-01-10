@@ -5,4 +5,5 @@ export interface TakeoffDetail {
   itemId: string;
   itemType?: string;
   manufacturer?: string;
+  isAssembly?: boolean;
 }
