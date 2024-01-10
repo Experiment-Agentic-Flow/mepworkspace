@@ -11,22 +11,18 @@ export class CompanySettings {
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
-export type RegionLanguage = 'DECH' | 'FRCH';
-export type RegionRecord = Record<Region, string>;
 
-export class RegionalSettings {}
 export class EstimationSettings {
   wbsForestId: string;
 }
-
-export class EUSettings extends RegionalSettings {
-  luckinsIdentifier: string;
+export class UserData {
+  id: string;
+  value: any;
 }
 
-export class CHSettings extends RegionalSettings {
-  FRCH: { luckinsIdentifier: string };
-  DECH: { luckinsIdentifier: string };
-}
+
+// Regional settings are to be removed
+export class RegionalSettings {}
 
 export class USSettings extends RegionalSettings {}
 
@@ -35,8 +31,3 @@ export class UKSettings extends RegionalSettings {}
 export class LCCHSettings extends RegionalSettings {}
 
 export class CASettings extends RegionalSettings {}
-
-export class UserData {
-  id: string;
-  value: any;
-}
