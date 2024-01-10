@@ -4,6 +4,7 @@ import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } 
 import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { ItemMeasureType } from 'libs/data-models/estimate-models/src/lib/models/content/item-measure-type.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -33,14 +34,36 @@ export class AssemblyTakeoffService {
       return of(<AssemblyPriceLabor>{unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0});
     }
 
+    // This is the calculation that happens in the service call... or pretty close :)
+    // We could avoid the service call and do the calculation here.
+    // 
+    // let unitPrice = 0;
+    // let unitLabor = 0;
+    // let totalPrice = 0;
+    // let totalLabor = 0;
+
+    // assemblyItems.forEach((child) => {
+    //   const assemblyQuantity =  child.measureType.toLowerCase() === ItemMeasureType.Count ? assemblyCount : assemblyLength;
+    //   const price = (child.unitPrice ?? 0) / (child.priceQuantity ?? 1);
+    //   const labor = (child.laborHours ?? 0) / (child.laborQuantity ?? 1);
+
+    //   unitPrice += price * ((child.quantity ?? 1) / (child.frequency ?? 1));
+    //   unitLabor += labor * ((child.quantity ?? 1) / (child.frequency ?? 1));
+
+    //   totalPrice += price * child.totalQuantity;
+    //   totalLabor += labor * child.totalQuantity;
+    // });
+
+    // return of(<AssemblyPriceLabor>{unitLabor: unitLabor, unitPrice: unitPrice, totalLabor: totalLabor, totalPrice: totalPrice});
+
     const request = <CalculateAssemblyPriceLaborRequest> {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems.map((child) => ({
         discountMultiplier: 1,
-        quantity: child.totalQuantity ?? 0,
+        quantity: child.totalQuantity,
         unitPrice: child.unitPrice ?? 0,
-        labor: child.laborHours ?? 0,
+        labor: child.laborHours ?? 0, //this.calculateAssemblyItemLaborHoursPerLaborUnits(child, assemblyLength, assemblyCount),
         measureType: child.measureType,
         priceQuantity: child.priceQuantity ?? 0,
         laborQuantity: child.laborQuantity ?? 0,
