@@ -128,5 +128,10 @@
     "description": "Description de l'article",
     "catalogNumber": "Référence catalogue",
     "size": "Dimensions"
+  },
+  "unableToEditAssemblyPopup": {
+    "title": "Modifier le métré d'un assemblage",
+    "message": "Il s'agit d'un assemblage plus ancien et il ne peut pas être modifié après le décollage initial.\n\nEssayez de recréer cet assemblage via le panneau de relevé des assemblages et mettez-le à jour comme vous le souhaitez.",
+    "okButton": "OK, je comprends"
   }
 }

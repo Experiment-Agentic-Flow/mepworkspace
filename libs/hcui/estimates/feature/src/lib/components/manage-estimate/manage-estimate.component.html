@@ -220,6 +220,7 @@
             <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
             <mep-select-project
               [selectedProject]="selectedProject"
+              [dropdownPosition]="projectDropdownPosition"
               (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
               (selectionChanged)="onSelectionChanged($event)"
             ></mep-select-project>

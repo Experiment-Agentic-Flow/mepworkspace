@@ -29,6 +29,7 @@ import {
   DxCheckBoxModule,
   DxDataGridModule,
   DxNumberBoxModule,
+  DxPopupModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
@@ -54,6 +55,7 @@ import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/t
 import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
+import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -188,7 +190,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     HcuiTakeoffAssembliesFeatureModule,
     HcuiTakeoffFavoritesFeatureModule,
     HcuiTakeoffHvacFeatureModule,
-    HcuiTakeoffLibraryFeatureModule
+    HcuiTakeoffLibraryFeatureModule,
+    DxPopupModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -205,6 +208,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffBottomPanelComponent,    
+    UnableToEditAssemblyPopup
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,

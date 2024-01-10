@@ -393,11 +393,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (!(<any>takeoff).isInEditMode) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
+      this.isAssemblyItemTakeoff = takeoff.isAssembly === true;
 
       if (this.isAutomaticFittings) {
-        this.isAssemblyItemTakeoff =
-          takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
-
         this.shouldGenerateFittings$.next(
           takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
         );

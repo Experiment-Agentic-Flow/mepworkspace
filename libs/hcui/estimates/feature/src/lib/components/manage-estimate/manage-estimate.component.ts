@@ -69,6 +69,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isFormSubmitted = false;
   private selectedIndustries = [];
   selectedEstimateForCopy: EstimateInfo;
+  projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
   featureDuplicateEstimate: boolean;
   trimbleConnectLicenseId: string;
