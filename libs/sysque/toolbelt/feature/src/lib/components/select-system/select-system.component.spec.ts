@@ -3,6 +3,7 @@ import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
@@ -11,7 +12,6 @@ describe('SelectSystemComponent', () => {
   facade.selectManageMode = jest.fn().mockReturnValue(of(true));
   facade.selectSystemInfo = jest.fn().mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
   facade.updateSystemInfo = jest.fn();
-  component.isManageMode$ =  facade.selectManageMode();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -28,13 +28,8 @@ describe('SelectSystemComponent', () => {
     component.showClearButton = true;
     component.disabled = false;
     component.key = "name";
+    component.selectedSystem = 'test';
     component.isManageModeSubscription = new Subscription();
-  });
-
-  it('should subscribe to isManageMode$ observable', () => {
-    const spy = jest.spyOn(component.isManageMode$, 'subscribe');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should create', () => {
@@ -57,6 +52,13 @@ describe('SelectSystemComponent', () => {
     });
   });
 
+  it('should set the selected system to empty', () => {
+    facade.getSystemState = jest.fn().mockReturnValue({});
+    component.ngOnInit();
+    expect(facade.getSystemState).toHaveBeenCalled();
+    expect(component.selectedSystem).toBe("");
+  });
+
   it('should set default values for component properties', () => {
     component.ngOnInit();
     expect(facade.selectManageMode).toHaveBeenCalled();
@@ -65,6 +67,19 @@ describe('SelectSystemComponent', () => {
     expect(component.showClearButton).toBe(true);
     expect(component.placeholder).toBe('System');
     expect(component.width).toBe('490px');
+    expect(component.height).toBe('30px');
+    expect(component.className).toBe('select-system-box');
+  });
+
+  it('should set the width for not manage mode for component properties', () => {
+    facade.selectManageMode = jest.fn().mockReturnValue(of(false));
+    component.ngOnInit();
+    expect(facade.selectManageMode).toHaveBeenCalled();
+    expect(component.disabled).toBe(false);
+    expect(component.key).toBe('name');
+    expect(component.showClearButton).toBe(true);
+    expect(component.placeholder).toBe('System');
+    expect(component.width).toBe('323px');
     expect(component.height).toBe('30px');
     expect(component.className).toBe('select-system-box');
   });
@@ -79,5 +94,33 @@ describe('SelectSystemComponent', () => {
     const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
     component.ngOnDestroy();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle SYSTEM_STATE storage event', () => {
+    const event = {
+      key: GlobalConstants.SYSTEM_STATE,
+      newValue: JSON.stringify({ selectedSystem: 'newTest' })
+    } as StorageEvent;
+    component.handleStorageEvent(event);
+    expect(component.selectedSystem).toBe('newTest');
+  });
+
+  it('should not update selectedSystem if it is the same as the new value', () => {
+    const event = {
+      key: GlobalConstants.SYSTEM_STATE,
+      newValue: JSON.stringify({ selectedSystem: 'test' })
+    } as StorageEvent;
+    component.handleStorageEvent(event);
+    expect(component.selectedSystem).toBe('test');
+  });
+
+  it('should handle systemInfo storage event', () => {
+    const systemInfo = { name: 'System 1' };
+    const event = {
+      key: 'systemInfo',
+      newValue: JSON.stringify(systemInfo)
+    } as StorageEvent;
+    component.handleStorageEvent(event);
+    expect(facade.updateSystemInfo).toHaveBeenCalledWith(systemInfo);
   });
 });
