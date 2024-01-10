@@ -21,7 +21,7 @@
         ></hcworkspace-context-menu>
       </div>
     </div>
-    <modus-checkbox *ngIf="showAddFittingBtn" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
+    <modus-checkbox *ngIf="showAddFittingBtn && !manageMode && !addFittingMode" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
 
     <div style="display: flex; height: 30px" *ngIf="addFittingMode">
       <hcworkspace-select-category (valueChanged)="onValueChanged($event)"></hcworkspace-select-category>
@@ -43,7 +43,7 @@
       [addFittingMode]="addFittingMode"
     ></hcworkspace-cable-tray-system>
 
-    <div class="apply-container" *ngIf="showAddFittingBtn">
+    <div class="apply-container" *ngIf="showAddFittingBtn && !manageMode && !addFittingMode">
       <div class="apply-section">Apply to Selection</div>
 
       <div class="h-line"></div>      
@@ -67,7 +67,7 @@
 }">
     <hcworkspace-add-fitting-btn *ngIf="showAddFittingBtn && !addFittingMode"></hcworkspace-add-fitting-btn>
     <hcworkspace-manage-btn *ngIf=" addFittingMode && !manageMode"></hcworkspace-manage-btn>
-    <hcworkspace-root-path-selector [manageMode]="manageMode" ></hcworkspace-root-path-selector>
+    <hcworkspace-root-path-selector *ngIf="showRootPath" [manageMode]="manageMode" ></hcworkspace-root-path-selector>
   </div>
 </div>
 
