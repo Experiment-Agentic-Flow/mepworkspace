@@ -7,6 +7,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { ToolBeltState, initialState } from '../../+state/tool-belt.reducer';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { By } from '@angular/platform-browser';
 const mockMessageService = {
   sendRequest: jest.fn(),
 };
@@ -66,4 +67,14 @@ describe('RootPathSelectorComponent', () => {
     component.handleStorageEvent(event);
     expect(component.rootPath$.subscribe((path) => expect(path).toEqual('test')));
   });
+
+  //#region manage mode styling tests
+  it('should have the .rp-txt-1-manage-mode class when in manage mode and width should be 500px', () => {
+    component.manageMode = true;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.rp-txt-1-manage-mode'));
+    expect(element).toBeTruthy();
+    expect(element.nativeElement.style.width).toEqual('500px');
+  });
+  //#endregion manage mode styling tests
 });
