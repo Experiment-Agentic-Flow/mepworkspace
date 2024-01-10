@@ -1,7 +1,10 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { Store } from '@ngrx/store';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { Observable, Subscription, of } from 'rxjs';
-import { selectManageMode } from '../../+state/tool-belt.selector';
+import { ISelectCategoryFacade, SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
 
 @Component({
   selector: 'hcworkspace-select-category',
@@ -22,11 +25,11 @@ export class SelectCategoryComponent implements OnInit, OnDestroy {
   selectedCategory: string = "";
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor(private store: Store) { }
+  constructor(@Inject(SELECT_CATEGORY_FACADE_TOKEN) private selectCategoryFacade: ISelectCategoryFacade) { }
 
   ngOnInit(): void {
     this.categories$ = of([]);    // todo: get categories from store
-    this.isManageMode$ = this.store.select(selectManageMode);
+    this.isManageMode$ = this.selectCategoryFacade.selectManageMode();
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "472px" : "305px";
     });
