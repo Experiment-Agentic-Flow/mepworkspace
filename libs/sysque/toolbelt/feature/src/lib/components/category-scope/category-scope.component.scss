@@ -33,6 +33,10 @@
         word-wrap: break-word
     }
 
+    .category-opt{
+        width: 200px;
+    }
+
     .category-img-container {
         gap: 8px;
         display: flex;
@@ -133,9 +137,13 @@
         background-color: transparent !important;
     }
 
+    ::ng-deep .dx-texteditor-input{
+        width: calc(100%) !important;
+    }
+
     ::ng-deep .dx-texteditor-container {
 
-        width: 110px !important;
+        width: 190px !important;
     }
 
     ::ng-deep .dx-dropdowneditor-button {

@@ -50,4 +50,11 @@ export class DistributorManagementService {
   deleteDistributor(relationshipId: string) {
     return this.httpClient.delete(`${this.distributorManagementURI}/relationships/${relationshipId}`);
   }
+
+  submitConnectionRequest(distributorId: string) {
+    const body = {
+      distributorId,
+    };
+    return this.httpClient.post<MyDistributor>(this.distributorManagementURI + '/relationships', body);
+  }
 }

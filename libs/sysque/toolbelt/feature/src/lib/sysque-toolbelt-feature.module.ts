@@ -14,7 +14,6 @@ import {
   DxTemplateModule,
   DxScrollViewModule,
   DxTreeViewModule,
-  DxTreeListModule,
   DxTooltipModule,
   DxContextMenuModule,
   DxTextBoxModule
@@ -50,7 +49,6 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
 import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fitting-popup.component';
 import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
 import { ResultContainerComponent } from './components/result-container/result-container.component';
 import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
@@ -79,15 +77,14 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     DxScrollViewModule,
     SysQueSharedUiModule,
     DxDropDownBoxModule,
-    DxSelectBoxModule,
     DxMenuModule,
     DxTreeViewModule,
     MatTabsModule,
-    DxSwitchModule,
     DxContextMenuModule,
     DxSwitchModule,
     DxTooltipModule,
     DxTextBoxModule,
+    DxTooltipModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -118,7 +115,6 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     AddFittingPopupComponent,
     ManageBtnComponent,
     SelectCategoryComponent,
-    ContextMenuComponent,
     NoAccessComponent,
     ElectricalSettingsComponent,
     ResultContainerComponent,
@@ -156,7 +152,6 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     NoAccessComponent,
     ResultContainerComponent,
     ElectricalSettingsComponent,
-    ContextMenuComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
