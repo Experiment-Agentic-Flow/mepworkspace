@@ -73,7 +73,7 @@ describe('LivecountJobsFacade', () => {
       
       livecountJobsFacade.manageJobWithNewProject({name: "Test 1", id: "1", projectId: "1234"} as any);
       
-      expect(store.dispatch).toHaveBeenCalledWith(LivecountJobsActions.manageJobWithNewProject({pendingJob: {name: "Test 1", id: "1", projectId: "1234"}}));
+      expect(store.dispatch).toHaveBeenCalledWith(LivecountJobsActions.manageJobWithNewProject({pendingJob: {name: "Test 1", id: "1", projectId: "1234"}} as any));
     });
   });
 

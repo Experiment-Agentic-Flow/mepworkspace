@@ -36,7 +36,7 @@ describe('Livecount Jobs Selectors', () => {
 
   describe('getPendingJob', () => {
     it('should return pending job', () => {
-      const pendingJob = {name: "Test 1", id: "1", projectId: "1234"};
+      const pendingJob = {name: "Test 1", id: "1", projectId: "1234"} as any;
       state[JOBS_FEATURE_KEY].pendingJob = pendingJob;
 
       const result = getPendingJob(state);
