@@ -86,7 +86,9 @@ describe('AppShellComponent', () => {
     const spy = jest.spyOn(component.facade, 'initializeData');
     component.ngOnInit();
     expect(spy).toHaveBeenCalled()
-  });
+    expect(component.toolBeltItems$).toBeTruthy();
+    expect(component.selectSysquePopup$).toBeTruthy();
+    });
 
  
    it('OnInit should  resolve resolvePopupVisibility', () => {
