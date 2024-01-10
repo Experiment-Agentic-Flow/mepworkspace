@@ -77,7 +77,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;
 
-  @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();

@@ -474,11 +474,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onRemoveRowFromAuditTrail(estimateLineItem) {
-    console.error(" should not be here!");
-    //this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
-  }
-
   onSelectItemIdFromAuditTrail(id: string) {
     this.selectedItemIdFromAuditTrail$.next(id);
   }
