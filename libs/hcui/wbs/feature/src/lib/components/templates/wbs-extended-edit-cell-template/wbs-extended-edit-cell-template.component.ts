@@ -15,7 +15,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   isGroupingApplied: boolean;
   isAlive = true;
   categoryActiveNodes: WbsNode[];
-  selectedTags: WbsNode[] = [];
+  selectedKeys: string[] = [];
   previousCategoryActiveNodes: WbsNode[] = [];
 
   constructor(private translocoService: TranslocoService) {
@@ -30,9 +30,9 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     const currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
     if (currentTag) {
       //selectedTags should contain only one element for cell update
-      this.selectedTags[0] = currentTag;
+      this.selectedKeys[0] = currentTag.id;
     } else {
-      this.selectedTags = [];
+      this.selectedKeys = [];
     }
 
     return this.categoryActiveNodes;

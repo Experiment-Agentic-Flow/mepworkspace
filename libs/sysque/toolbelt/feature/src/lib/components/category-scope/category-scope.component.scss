@@ -33,6 +33,10 @@
         word-wrap: break-word
     }
 
+    .category-opt{
+        width: 200px;
+    }
+
     .category-img-container {
         gap: 8px;
         display: flex;
@@ -63,16 +67,15 @@
     }
       
     .image-label {
-        top: 35px;
-        position: absolute;
         text-align: center;
         color: rgba(0, 0, 0, 0.90);
         font-size: 14px;
-        font-family: $primary-font;;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-        object-fit: contain;
+        font-family: $primary-font;
+        margin-top: 10px;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .item-container {
@@ -134,9 +137,13 @@
         background-color: transparent !important;
     }
 
+    ::ng-deep .dx-texteditor-input{
+        width: calc(100%) !important;
+    }
+
     ::ng-deep .dx-texteditor-container {
 
-        width: 110px !important;
+        width: 190px !important;
     }
 
     ::ng-deep .dx-dropdowneditor-button {
