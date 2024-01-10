@@ -55,5 +55,4 @@ export abstract class StateService {
     itemDescription: string;
   });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
-  abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
 }

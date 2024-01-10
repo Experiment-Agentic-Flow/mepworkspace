@@ -69,4 +69,5 @@ export abstract class StateService {
   });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
+  abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
 }

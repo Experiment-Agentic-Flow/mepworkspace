@@ -3,7 +3,6 @@ import { ModuleWithProviders, NgModule } from '@angular/core';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SignalREffects } from 'ngrx-signalr-core';
-import { DeleteLineItemOrchestratorEffect } from './+state/delete-lineitem/delete-lineitem-orchestrator.effects';
 import { EditLineItemOrchestratorEffects } from './+state/edit-lineitem/edit-lineitem-orchestrator.effect';
 import { GenerateLineItemOrchestratorEffects } from './+state/generate-lineitem/generate-lineitem-orchestrator.effect';
 import { TakeoffOrchestratorBroadcastEffects } from './+state/takeoff-orchestrator-broadcast.effects';
@@ -21,7 +20,6 @@ import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config'
       TakeoffOrchestratorBroadcastEffects,
       GenerateLineItemOrchestratorEffects,
       EditLineItemOrchestratorEffects,
-      DeleteLineItemOrchestratorEffect,
     ]),
   ],
 })
