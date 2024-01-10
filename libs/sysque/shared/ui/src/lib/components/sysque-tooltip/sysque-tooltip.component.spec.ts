@@ -104,7 +104,7 @@ describe('SysqueTooltipComponent', () => {
   });
 
   it('should return the sliced string when slice is called with a string', () => {
-    const result = component.slice('10');
-    expect(result).toEqual('10,\t');
+    const result = component.slice('10', false);
+    expect(result).toEqual('10,');
   });
 });
