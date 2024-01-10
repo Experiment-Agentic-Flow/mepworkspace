@@ -22,7 +22,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
           id="warning{{ cell.rowIndex }}"
           [attr.data-test-field]="'priceFileWarningIcon'"
           class="warning-icon"
-          *ngIf="cell.rowIndex === 1"
+          *ngIf="cell.value"
           (click)="onNotificationClick(cell.rowIndex, false)"
           ><img src="/assets/images/warning.svg"
         /></a>

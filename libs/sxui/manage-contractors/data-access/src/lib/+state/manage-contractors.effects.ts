@@ -14,6 +14,7 @@ import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
 import { DistributorFilesService } from '../services/distributor-files.service';
+import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
 
 const mockPriceColumns = {
   items: ['100', '200'],
@@ -91,6 +92,25 @@ export class ManageContractorsEffects {
           }),
           catchError(() => {
             return of(ManageContractorsActions.loadPriceColumnsFailure());
+          })
+        )
+      )
+    )
+  );
+
+  getMetrics$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.getMetrics),
+      mergeMap((action) =>
+        this.distributorFilesService.getMetrics(action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              ManageContractorsActions.getMetricsSuccess({ metrics: response?.body as Paginated<MetricsResponseModel> });
+            }
+            return ManageContractorsActions.getMetricsSuccess({ metrics: response?.body as Paginated<MetricsResponseModel> });
+          }),
+          catchError(() => {
+            return of(ManageContractorsActions.getMetricsFailure());
           })
         )
       )

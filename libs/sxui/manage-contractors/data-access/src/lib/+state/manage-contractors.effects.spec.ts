@@ -27,6 +27,7 @@ import * as ManageContractorsActions from './manage-contractors.actions';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from '../services/distributor-files.service';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
+import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
 
 describe('ManageContractorsEffects', () => {
 
@@ -466,6 +467,69 @@ describe('ManageContractorsEffects', () => {
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsFailure());
+    });
+  });
+
+  describe('getMetrics$', () => {
+    const mockData = {
+      items: [{
+        fileName: "fileName",
+        priceFileId: "priceFileId",
+        priceColumnName: "priceColumnName",
+        distributorId: "distributorId",
+        dateProcessed: new Date("2025-01-04T02:11:02Z"),
+        status: "Completed",
+        totalErrors: 157,
+        totalItems: 113,
+        percentageErrors: 169,
+        hasPriceAlerts: false,
+        id: 'id'
+      }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 100
+    } as Paginated<MetricsResponseModel>;
+
+    it('should return metrics with success, when status 204 ', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const distributorFilesService = TestBed.inject(DistributorFilesService);
+      const response = {
+        status: 204,
+        body: mockData
+      } as HttpResponse<Paginated<MetricsResponseModel>>;
+
+      spyOn(distributorFilesService, 'getMetrics').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getMetrics$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.getMetrics(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.getMetricsSuccess({ metrics: mockData }));
+    });
+
+    it('should return an action when getMetrics got failed', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const distributorFilesService = TestBed.inject(DistributorFilesService);
+      spyOn(distributorFilesService, 'getMetrics').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getMetrics$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.getMetrics(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.getMetricsFailure());
     });
   });
 

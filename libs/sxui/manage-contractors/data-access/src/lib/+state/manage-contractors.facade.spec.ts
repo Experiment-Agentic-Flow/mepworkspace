@@ -314,6 +314,18 @@ describe('ManageContractorsFacade', () => {
     });
   });
 
+  describe('getMetrics', () => {
+    it('should dispatch an action to get metrics', () => {
+      const props = { pageNumber: 1, pageSize: 100 };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.getMetrics(props.pageNumber, props.pageSize);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.getMetrics(props));
+    });
+  });
+
   describe('loadDistributorUsers', () => {
     it('should dispatch an action to load distributor users', () => {
       const props = { pageNumber: 1, pageSize: 100 };
