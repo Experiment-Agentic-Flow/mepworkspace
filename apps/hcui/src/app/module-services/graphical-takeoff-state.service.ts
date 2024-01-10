@@ -152,10 +152,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }
 
-  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
-    this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
-  }
-
   updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds) {
     return this.annotationsFacade.updateDescriptionsByTakeoffIds([actionPayload]);
   }

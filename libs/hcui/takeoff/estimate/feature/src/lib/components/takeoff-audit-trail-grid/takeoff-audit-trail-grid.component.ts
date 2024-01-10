@@ -475,8 +475,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
     if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      //let graphical takeoff handle deleting the row
-      this.removeRow.emit(selectedRowsData[0]);
+      this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
       return;

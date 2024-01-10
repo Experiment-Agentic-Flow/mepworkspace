@@ -111,11 +111,6 @@ export const linkLineItemAnnotationFailed = createAction(
 );
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
 
-export const deleteLineItem = createAction(
-  '[TakeoffOrchestrator] Delete LineItem',
-  props<{ estimateLineItemId: string; itemDescription: string }>()
-);
-
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -131,7 +126,6 @@ const takeoffOrchestratorActions = union({
   deleteTakeoffSuccess,
   deleteTakeoffFailed,
   deleteTakeoffCompleted,
-  deleteLineItem,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
