@@ -10,12 +10,14 @@ import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component'
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { toolGroupsData } from '../../../../../toolbelt/data-access/src/lib/domain/data/tool-items.data';
-import { InitializeHangerSpecifications, InitializeRootPath, InitializeSystemInfo, InitializeToolbeltAccordionGroups } from '../+state/toolbelt.actions';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
+import { AppShellFacade } from '../+state/app-shell/app-shell-facade';
+import { APP_SHELL_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
+import { of } from 'rxjs';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -24,12 +26,22 @@ const initialState = {
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
-  let store: Store<ToolBeltState>;
-  let localStorageService: LocalStorageService;
+  let appShellFacade= <AppShellFacade> { };
   let facade: IToolbeltFacade;
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
+  appShellFacade.updateStorage = jest.fn();
+  appShellFacade.initializeData = jest.fn();
+  appShellFacade.selectToolBeltItems = jest.fn().mockReturnValue(of([]));
+  appShellFacade.selectSystemInfo = jest.fn().mockReturnValue(of([]));
+  appShellFacade.selectAddFittingMode = jest.fn().mockReturnValue(of([]));
+  appShellFacade.selectShowAddFittingResultPanel = jest.fn().mockReturnValue(of([]));
+  appShellFacade.selectSysquePopup = jest.fn().mockReturnValue(of([]));
+  appShellFacade.getStorage = jest.fn().mockReturnValue('Please select at least one CableTray.');
+  appShellFacade.onDoneAction = jest.fn();
+  appShellFacade.dispatchShowSysquePopupAction = jest.fn();
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -50,17 +62,16 @@ describe('AppShellComponent', () => {
           initialState,
         }),
         LocalStorageService,
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
+       { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
+       {provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade}
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(AppShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    localStorageService = TestBed.inject(LocalStorageService);
   });
 
   afterEach(() => {
@@ -71,26 +82,25 @@ describe('AppShellComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should dispatch InitializeToolbeltAccordionGroups, InitializeSystemDef,InitializeRootPath, and InitializeHangerSpecifications on init', () => {
-    jest.spyOn(store, 'dispatch');
+  it('should dispatch Initialize Data', () => {
+    const spy = jest.spyOn(component.facade, 'initializeData');
     component.ngOnInit();
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeToolbeltAccordionGroups());
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeHangerSpecifications());
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeRootPath());
+    expect(spy).toHaveBeenCalled()
   });
 
  
-   it('OnInit should not resolve resolvePopupVisibility', () => {
+   it('OnInit should  resolve resolvePopupVisibility', () => {
     component.resolvePopupVisibility = jest.fn();
     const spy = jest.spyOn(component, 'resolvePopupVisibility');
     component.ngOnInit();
-    expect(spy).toHaveBeenCalledTimes(0);
+    expect(spy).toHaveBeenCalledTimes(1);
+
     
   });
 
 
   it('OnInit should not resolve resolvePopupVisibility', () => {
+
     component.adPopupDirective = <SysquePopupAdDirective>{};
     component.adPopupDirective.viewContainerRef = <ViewContainerRef>{};
     component.adPopupDirective.viewContainerRef.clear = jest.fn();
@@ -103,10 +113,19 @@ describe('AppShellComponent', () => {
   });
 
   it('should handle storage event for PlaceCouplingResponse', () => {
-    component.localStorageService.updateStorage('msgContent', 'Please select at least one CableTray.');
+    component.facade.updateStorage('msgContent', 'Please select at least one CableTray.');
     component.handleStorageEvent();
     expect(component.msgPopupContent).toEqual('Please select at least one CableTray.');
   });
   
+
+  it('should call onDoneAction on onDoneClick call', () => {
+    const onDoneActionSpy = jest.spyOn(appShellFacade, 'onDoneAction');
+  
+    component.onDoneClick();
+  
+    expect(onDoneActionSpy).toHaveBeenCalled();
+  });
+
 })
 
