@@ -250,7 +250,7 @@ describe('ManageJobComponent', () => {
 
       component.onSelectionChanged({ id: 'test' });
 
-      expect(component.selectedProject).toEqual({ id: 'test' });
+      expect(component.selectedProject).toEqual({ id: 'test' } as any);
       expect(component.selectedProjectId).toEqual('test');
     });
   });
@@ -264,7 +264,7 @@ describe('ManageJobComponent', () => {
       expect(component.selectedProject).toEqual({
         name: 'createNewProject',
         isCreateNewProjectOption: true,
-      });
+      } as any);
       expect(component.selectedProjectId).toBeUndefined();
     });
   });

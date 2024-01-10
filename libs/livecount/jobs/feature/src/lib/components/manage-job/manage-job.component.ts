@@ -33,7 +33,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
   private selectedIndustries = [];
   currentIndustry: { type: DiscriminatorIndustry; name: string };
-  selectedProject: any;
+  selectedProject: ProjectResponse;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
   projects: ProjectResponse[];
@@ -113,8 +113,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       if (this.isNoProjectSelected) {
         this.storeSelectedIndustry();
       }
-
-      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
+      
+      if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
       } else {
         this.stateService.createEstimate(job);
@@ -129,7 +129,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     return isWhitespace ? { whitespace: true } : null;
   }
 
-  setAvailableIndustries() {
+  private setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
       if (this.selectedIndustries.includes(industry)) {
@@ -149,7 +149,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     }
   }
 
-  setDefaultValues() {
+  private setDefaultValues() {
     this.setAvailableIndustries();
     this.loadPreviousIndustry();
     this.jobForm.controls.measurementSystem.setValue(this.MeasurementSystemKeys[0]);
@@ -157,9 +157,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     if (this.isNoProjectSelected()) {
       this.selectedProject = this.createNewProjectOption;
     } else {
-      const selectedProject = this.selectedProjectId
-        ? this.projects.find((item) => item.id === this.selectedProjectId)
-        : null;
+      const selectedProject = this.projects.find((item) => item.id === this.selectedProjectId);
       this.selectedProject = selectedProject;
     }
   }
