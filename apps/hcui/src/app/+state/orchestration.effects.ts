@@ -288,17 +288,25 @@ export class OrchestrationEffects {
       filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
       mergeMap(([action]) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-        let selectedProjectName = action.isNewProject ? action.duplicateEstimateInformation.estimate.name : '';
 
+        if (action.isNewProject) {
           return [
             LayersActions.initializeEstimateTree(),
             AnnotationsActions.updateCurrentAdderOrElevationValue(null),
             ItemManagerActions.clearSelectedFavorite(),
             ProjectsActions.selectProjectOnDuplicate({
               id: action.duplicateEstimateInformation.estimate.projectId,
-              name: selectedProjectName,
+              name: action.duplicateEstimateInformation.estimate.name,
             }),
           ];
+        }
+
+        return [
+          LayersActions.initializeEstimateTree(),
+          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          ItemManagerActions.clearSelectedFavorite(),
+          ProjectsActions.selectProject( action.duplicateEstimateInformation.estimate.projectId ),
+        ];
       })
     )
   );
