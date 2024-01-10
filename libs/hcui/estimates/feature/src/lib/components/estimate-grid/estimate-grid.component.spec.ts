@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
@@ -104,7 +104,6 @@ describe('HcuiEstimateGridComponent', () => {
 
     const stateServiceStub = <any>{
       selectedProjectId$: of(''),
-      applicationId$: of(ApplicationType.Mep),
       featureCreateJobs$: of(),
       resetUsedWorkBreakdowns: () => {},
       featureFlagData$: of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData),

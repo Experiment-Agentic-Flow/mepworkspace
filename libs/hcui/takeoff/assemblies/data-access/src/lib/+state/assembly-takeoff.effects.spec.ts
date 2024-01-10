@@ -277,6 +277,7 @@ describe('AssemblyTakeoffEffects', () => {
             itemId: assembly.itemId,
             description: assembly.description,
             measureType: assembly.measureType,
+            isAssembly: true
           } as any,
           length: undefined,
           count: undefined,
@@ -306,6 +307,7 @@ describe('AssemblyTakeoffEffects', () => {
             itemId: assembly.itemId,
             description: assembly.description,
             measureType: assembly.measureType,
+            isAssembly: true
           } as any,
           length: 5,
           count: 2,

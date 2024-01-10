@@ -2588,7 +2588,7 @@ describe('GraphicalTakeoffComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, catalog: assembly });
+          takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, isAssembly: true });
           measureTypeChangedSubject.next({ measureType: nextMeasureType });
 
           expect(component.automaticFittingsEnabled).toEqual(false);
