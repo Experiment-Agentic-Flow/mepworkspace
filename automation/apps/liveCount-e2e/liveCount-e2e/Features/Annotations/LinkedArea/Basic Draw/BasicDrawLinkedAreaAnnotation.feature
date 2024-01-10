@@ -25,3 +25,9 @@ Scenario: Draw an linked area Annotation with default name and scale on custom l
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
+
+@annotationLock
+Scenario: Lock linked area annotation via the context menu
+  Given the estimator for LcSelenium has logged in
+  When the estimator locks the linked area annotation via the context menu
+  Then the estimator validates the annotation is locked via the context menu
