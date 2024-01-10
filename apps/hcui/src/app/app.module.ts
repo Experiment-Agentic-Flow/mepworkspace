@@ -68,7 +68,6 @@ import {
   HcuiItemManagerFeatureModule,
   StateService as ItemManagerStateServiceInterface,
 } from '@hcworkspace/hcui/item-manager/feature';
-import { HcuiLegacyLuckinsModule } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
@@ -285,7 +284,6 @@ import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
-import { luckinsConfig } from './module-configs/luckins.config';
 import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config';
@@ -585,7 +583,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
-    HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
