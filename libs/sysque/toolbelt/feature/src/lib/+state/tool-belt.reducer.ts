@@ -15,7 +15,7 @@ import {
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
-import {  SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
 ;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -39,7 +39,6 @@ export interface ToolBeltState {
   rootPath: string;
   treeViewItems: any;
   updatedTreeViewItem: FittingTreeView;
-  // treeViewResultInformation: ResultInformation[];
 }
 
 export const initialState: ToolBeltState = {
@@ -57,11 +56,7 @@ export const initialState: ToolBeltState = {
   updateRootPath: "",
   treeViewItems: [],
   updatedTreeViewItem: new FittingTreeView(),
- // treeViewResultInformation: [],
-  };
-
-
-
+};
 
 export const toolbeltReducer = createReducer(
   initialState,
@@ -104,7 +99,6 @@ export const toolbeltReducer = createReducer(
     manageMode: action.mode,
   })),
 
-
   on(getCategoryListActionSuccess, (state, action) => ({
     ...state,
     categoryList: action.categoryList,
@@ -114,7 +108,6 @@ export const toolbeltReducer = createReducer(
     ...state,
     fittingsList: action.fittingsList,
   })),
-
 
   on(InitializeRootPathSuccess, (state, action) => ({
     ...state,
@@ -128,5 +121,4 @@ export const toolbeltReducer = createReducer(
       updateRootPath: action.updatedRootPath,
     });
   }),
-
 );

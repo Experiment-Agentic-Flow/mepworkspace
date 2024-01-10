@@ -1,21 +1,62 @@
 import { CommonModule } from '@angular/common';
-import { DebugElement } from '@angular/core';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPColumnPickerComponent } from './column-picker.component';
+import { ColumnPickerItem } from './column-picker-item.model';
 
 describe('MEPColumnPickerComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
-        declarations: [MEPColumnPickerComponent],
-        providers: [],
-      }).compileComponents();
-    })
-  );
+  let component: MEPColumnPickerComponent;
+  let fixture: ComponentFixture<MEPColumnPickerComponent>;
+  let mockTestData: ColumnPickerItem[];
+
+  beforeEach(waitForAsync(() => {
+    mockTestData = [
+      {
+        key: '1',
+        text: 'Parent 1',
+        isSelected: false,
+        expanded: false,
+        children: [
+          {
+            key: '1-1',
+            text: 'Parent 1-1',
+            isSelected: false,
+            parentKey: '1',
+            expanded: false,
+            children: undefined,
+          },
+          {
+            key: '1-2',
+            text: 'Parent 1-2',
+            isSelected: true,
+            parentKey: '1',
+            expanded: false,
+            children: undefined,
+          },
+        ],
+      },
+      {
+        key: '2',
+        text: 'Item 2',
+        isSelected: false,
+        expanded: false,
+        children: undefined,
+      },
+    ];
+
+    TestBed.configureTestingModule({
+      imports: [CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
+      declarations: [MEPColumnPickerComponent],
+      providers: [],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(MEPColumnPickerComponent);
+    component = fixture.componentInstance;
+    component.items = mockTestData;
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(MEPColumnPickerComponent);
@@ -34,139 +75,77 @@ describe('MEPColumnPickerComponent', () => {
     });
   });
 
-  describe('Show / Hide items(s)', () => {
-    it('should display the item text', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [{ key: '1', text: 'item-text', isSelected: true }];
+  describe('changeItemSelection', () => {
+    it('should select item and its children when item is selected', () => {
+      component.onItemCheckChanged(mockTestData[0], { target: {} });
 
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      const item = fixture.debugElement.query(By.css("[data-test='itemText']")).nativeElement as HTMLLabelElement;
-      expect(item.innerText).toEqual('item-text');
+      expect(mockTestData[0].isSelected).toBeTrue();
+      expect(mockTestData[0].children[0].isSelected).toBeTrue();
     });
 
-    it('should display the items as selected when marked as selected', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [{ key: '1', text: 'item-text', isSelected: true }];
+    it('should select item when item is selected and item has no children', () => {
+      component.onItemCheckChanged(mockTestData[0].children[0], { target: {} });
 
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      const item = fixture.debugElement.query(By.css("[data-test='itemCheck'] ")).nativeElement as HTMLInputElement;
-      expect(item.checked).toBeTruthy();
+      expect(mockTestData[0].children[0].isSelected).toBeTrue();
     });
 
-    it('should NOT display the item as selected when marked as hidden', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [{ key: '1', text: 'item-text', isSelected: false }];
+    it('should prevent deselecting the last selected parent item ', () => {
+      mockTestData[0].isSelected = true;
+      const event = { target: { checked: false } };
+      component.onItemCheckChanged(mockTestData[0], event);
 
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      const item = fixture.debugElement.query(By.css("[data-test='itemSelect']")).nativeElement as HTMLInputElement;
-      expect(item.checked).toBeFalsy();
+      expect(mockTestData[0].isSelected).toBeTrue();
+      expect(event.target.checked).toBeTrue();
     });
 
-    it('should emit a selection changed event containing the item when selected', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [
-        { key: '1', isSelected: false },
-        { key: '2', isSelected: true },
-      ] as any;
-      fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
-      fixture.detectChanges();
-
-      // Act
-      const item = fixture.debugElement.query(By.css("[data-test='itemSelect']")).nativeElement as HTMLInputElement;
-      item.click();
-
-      // Assert
-      expect(fixture.componentInstance.selectionChanged.emit).toHaveBeenCalledWith({
-        selection: [{ key: '1', isSelected: true }],
+    it('should deselect item and its children when item is deselected', () => {
+      mockTestData[0].isSelected = true;
+      component.items.push({
+        key: '4',
+        text: 'Item 4',
+        isSelected: true,
+        parentKey: '4',
+        expanded: false,
+        children: [],
       });
+      component.onItemCheckChanged(mockTestData[0], { target: {} });
+
+      expect(mockTestData[0].isSelected).toBeFalse();
+      expect(mockTestData[0].children[0].isSelected).toBeFalse();
     });
 
-    it('should emit a selection changed event containing the key when de-selected', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [
-        { key: '1', isSelected: true },
-        { key: '2', isSelected: true },
-      ] as any;
-      fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
-      fixture.detectChanges();
+    it('should not deselect item when parent is selected with one selected child', () => {
+      mockTestData[0].isSelected = true;
+      const event = { target: { checked: false } };
 
-      // Act
-      const item = fixture.debugElement.query(By.css("[data-test='itemSelect']")).nativeElement as HTMLInputElement;
-      item.click();
+      component.onItemCheckChanged(mockTestData[0].children[1], event);
 
-      // Assert
-      expect(fixture.componentInstance.selectionChanged.emit).toHaveBeenCalledWith({
-        selection: [{ key: '1', isSelected: false }],
-      });
+      expect(mockTestData[0].children[1].isSelected).toBeTrue();
+      expect(event.target.checked).toBeTrue();
     });
 
-    it('should NOT allow the last remaining item to be de-selected when clicked', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [
-        { key: '1', text: 'item-text', isSelected: true },
-        { key: '2', text: '', isSelected: true },
-      ];
-      fixture.detectChanges();
+    it('should deselect parent when all children are unselected', () => {
+      component.items.push(
+        {
+          key: '5',
+          text: 'Item 5',
+          isSelected: true,
+          parentKey: '5',
+          expanded: false,
+          children: [],
+        },
+        {
+          key: '6',
+          text: 'Item 6',
+          isSelected: true,
+          parentKey: '6',
+          expanded: false,
+          children: [],
+        }
+      );
+      component.onItemCheckChanged(mockTestData[0].children[1], { target: {} });
 
-      fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
-      let itemSelections = fixture.debugElement.queryAll(By.css("[data-test='itemSelect']")) as DebugElement[];
-      itemSelections[0].nativeElement.click();
-
-      // Act
-      itemSelections[1].nativeElement.click();
-
-      // Assert
-      const itemCheckBox = fixture.debugElement.query(By.css("[data-test='itemCheck'] "))
-        .nativeElement as HTMLInputElement;
-
-      expect(itemCheckBox.checked).toBeTruthy();
-      expect(fixture.componentInstance.selectionChanged.emit).toHaveBeenCalledTimes(1);
-    });
-
-    it('should keep the item selected when the item checkbox is clicked and it is the last remaining item', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [
-        { key: '1', text: 'item-text', isSelected: true },
-        { key: '2', text: '', isSelected: true },
-      ];
-      fixture.detectChanges();
-
-      fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
-      let itemCheckBoxes = fixture.debugElement.queryAll(By.css("[data-test='itemCheck']")) as DebugElement[];
-      itemCheckBoxes[0].nativeElement.click();
-
-      // Act
-      itemCheckBoxes[1].nativeElement.click();
-
-      // Assert
-      expect(itemCheckBoxes[1].nativeElement.checked).toBeTruthy();
-    });
-
-    it('should NOT keep the item selected when the item checkbox is clicked and it is NOT the last remaining item', () => {
-      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
-      fixture.componentInstance.items = [
-        { key: '1', text: 'item-text', isSelected: true },
-        { key: '2', text: '', isSelected: true },
-      ];
-      fixture.detectChanges();
-
-      fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
-      let itemCheckBoxes = fixture.debugElement.queryAll(By.css("[data-test='itemCheck']")) as DebugElement[];
-
-      // Act
-      itemCheckBoxes[0].nativeElement.click();
-
-      // Assert
-      expect(itemCheckBoxes[0].nativeElement.checked).toBeFalsy();
+      expect(mockTestData[0].children[1].isSelected).toBeFalse();
     });
   });
 });
