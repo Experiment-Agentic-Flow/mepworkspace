@@ -80,7 +80,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: `${distributorPricingURI}/publishItems`,
+        url: `${distributorPricingURI}/v1/distributorpricing/publishItems`,
       });
       mockRequest.flush({ pricingRequestId: '1' });
 
@@ -122,7 +122,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: `${distributorPricingURI}/publishDistributors`,
+        url: `${distributorPricingURI}/v1/distributorpricing/publishDistributors`,
       });
       mockRequest.flush({});
 
@@ -153,11 +153,11 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: `${distributorPricingURI}/notifyStatus/1`,
+        url: `${distributorPricingURI}/v1/distributorpricing/notifyStatus/1`,
       });
       mockRequest.flush({});
 
-      expect(mockRequest.request.url).toEqual(`${distributorPricingURI}/notifyStatus/1`);
+      expect(mockRequest.request.url).toEqual(`${distributorPricingURI}/v1/distributorpricing/notifyStatus/1`);
     });
   });
 
@@ -253,7 +253,7 @@ describe('DistributorPricingService', () => {
         // Assert
         const mockRequest = httpTestingController.expectOne({
           method: 'POST',
-          url: `${distributorPricingURI}/AcceptDistributorPrice`,
+          url: `${distributorPricingURI}/v1/distributorpricing/AcceptDistributorPrice`,
         });
         mockRequest.flush({});
 
@@ -283,7 +283,7 @@ describe('DistributorPricingService', () => {
         // Assert
         const mockRequest = httpTestingController.expectOne({
           method: 'POST',
-          url: `${distributorPricingURI}/ClearAcceptedDistributorPrice`,
+          url: `${distributorPricingURI}/v1/distributorpricing/ClearAcceptedDistributorPrice`,
         });
         mockRequest.flush({});
 
@@ -311,7 +311,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: `${distributorPricingURI}/ApplySelections`,
+        url: `${distributorPricingURI}/v1/distributorpricing/ApplySelections`,
       });
       mockRequest.flush({});
 
@@ -337,7 +337,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: `${distributorPricingURI}/SelectLowestPrice`,
+        url: `${distributorPricingURI}/v1/distributorpricing/SelectLowestPrice`,
       });
       mockRequest.flush({});
 
@@ -363,11 +363,11 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'GET',
-        url: `${distributorPricingURI}/GetSelectedPriceItemsCount/12345`,
+        url: `${distributorPricingURI}/v1/distributorpricing/GetSelectedPriceItemsCount/12345`,
       });
       mockRequest.flush(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
 
-      expect(mockRequest.request.url).toEqual(`${distributorPricingURI}/GetSelectedPriceItemsCount/12345`);
+      expect(mockRequest.request.url).toEqual(`${distributorPricingURI}/v1/distributorpricing/GetSelectedPriceItemsCount/12345`);
       expect(result).toEqual(<SelectedPriceItemsCountDetails>{
         availablePriceItemsCount: 3,
         selectedPriceItemsCount: 1,

@@ -30,7 +30,7 @@ export class DistributorPricingService {
     pricingItems: PricingItem[]
   ): Observable<PublishItemsForDistributorPricingResponse> {
     return this.httpClient.post<PublishItemsForDistributorPricingResponse>(
-      `${this.pricingManagerBaseURI}/publishItems`,
+      `${this.pricingManagerBaseURI}/v1/distributorpricing/publishItems`,
       { applicationId, aggregateId, pricingItems }
     );
   }
@@ -45,11 +45,11 @@ export class DistributorPricingService {
       distributors,
       includeAlternates,
     };
-    return this.httpClient.post<boolean>(`${this.pricingManagerBaseURI}/publishDistributors`, body);
+    return this.httpClient.post<boolean>(`${this.pricingManagerBaseURI}/v1/distributorpricing/publishDistributors`, body);
   }
 
   notifyDistributorPricingStatus(pricingRequestId: string): Observable<void> {
-    return this.httpClient.post<void>(`${this.pricingManagerBaseURI}/notifyStatus/${pricingRequestId}`, null);
+    return this.httpClient.post<void>(`${this.pricingManagerBaseURI}/v1/distributorpricing/notifyStatus/${pricingRequestId}`, null);
   }
 
   getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {
@@ -59,7 +59,7 @@ export class DistributorPricingService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.pricingManagerBaseURI}/GetPricingResults/${requestOptions.pricingRequestId}`,
+      loadUrl: `${this.pricingManagerBaseURI}/v1/distributorpricing/GetPricingResults/${requestOptions.pricingRequestId}`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -73,27 +73,27 @@ export class DistributorPricingService {
   }
 
   acceptDistributorPrice(request: AcceptDistributorPriceRequest): Observable<boolean> {
-    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/AcceptDistributorPrice', request);
+    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/v1/distributorpricing/AcceptDistributorPrice', request);
   }
 
   clearAcceptedDistributorPrice(id: string, isAlternate: boolean): Observable<boolean> {
     const body = { id, isAlternate };
-    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/ClearAcceptedDistributorPrice', body);
+    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/v1/distributorpricing/ClearAcceptedDistributorPrice', body);
   }
 
   applyPricingSelections(pricingRequestId: string) {
     const body = { pricingRequestId };
-    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/ApplySelections', body);
+    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/v1/distributorpricing/ApplySelections', body);
   }
 
   selectLowestPrice(pricingRequestId: string): Observable<number> {
     const body = { pricingRequestId };
-    return this.httpClient.post<number>(this.pricingManagerBaseURI + '/SelectLowestPrice', body);
+    return this.httpClient.post<number>(this.pricingManagerBaseURI + '/v1/distributorpricing/SelectLowestPrice', body);
   }
 
   getSelectedPriceItemsCount(pricingRequestId: string): Observable<SelectedPriceItemsCountDetails> {
     return this.httpClient.get<SelectedPriceItemsCountDetails>(
-      `${this.pricingManagerBaseURI}/GetSelectedPriceItemsCount/${pricingRequestId}`
+      `${this.pricingManagerBaseURI}/v1/distributorpricing/GetSelectedPriceItemsCount/${pricingRequestId}`
     );
   }
 
