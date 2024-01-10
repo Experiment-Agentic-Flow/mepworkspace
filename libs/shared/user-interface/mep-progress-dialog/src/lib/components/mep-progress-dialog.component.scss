@@ -1,3 +1,10 @@
+@import 'trimbleThemes/core/colors.scss';
+
 #modalContainer {
   padding: 16px;
+}
+
+:host ::ng-deep .dx-progressbar-range {
+  background-color: $col_trimble_brand_blue;
+  border-color: $col_trimble_brand_blue;
 }

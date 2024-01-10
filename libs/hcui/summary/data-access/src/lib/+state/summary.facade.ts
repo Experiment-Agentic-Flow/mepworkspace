@@ -17,6 +17,7 @@ import {
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { SummaryDataAccessConfig } from '../config/summary.config';
+import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -70,8 +71,8 @@ export class SummaryFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  startUpdatePricing(userId: string, estimateId: string) {
-    this.store.dispatch(new StartUpdatePricing(userId, estimateId));
+  startUpdatePricing(manufacturerUpdateModel: ManufacturerUpdateModel) {
+    this.store.dispatch(new StartUpdatePricing(manufacturerUpdateModel));
   }
 
   loadSummaryNotifications() {

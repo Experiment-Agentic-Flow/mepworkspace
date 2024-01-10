@@ -122,9 +122,10 @@ export class SummaryEffects {
   startUpdatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.StartUpdatePricing),
-      switchMap((action: any)=> {
-        this.lineItemSummaryService.startPricingUpdate(action.userId, action.estimateId);
-        return of({ type: 'EMPTY' });
+      switchMap((action: any) => {
+        return this.lineItemSummaryService
+          .startPricingUpdate(action.manufacturerUpdateModel)
+          .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )
   );

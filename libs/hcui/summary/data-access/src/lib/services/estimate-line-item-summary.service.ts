@@ -10,13 +10,13 @@ import { map } from 'rxjs/operators';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
 
 @Injectable({
   providedIn: 'root',
@@ -130,13 +130,10 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  startPricingUpdate(userId: string, estimateId: string){
-    return this.httpClient.get<any>(
-      //`${this.estimateLineItemBaseURI}/pricingUpdate/${userId}/${estimateId}`
-      //`https://localhost:50649/EstimateLineItem/pricingUpdate/${userId}/${estimateId}`
-      `https://localhost:50649/v2/pricingUpdate/${userId}/${estimateId}`
-      //`${this.estimateLineItemBaseURI}/v2/estimatelineitem/pricingUpdate/${userId}/${estimateId}`
-
+  startPricingUpdate(manufacturerUpdate: ManufacturerUpdateModel){
+    return this.httpClient.post<any>(
+      `https://localhost:50649/price/manufacturerupdate`, manufacturerUpdate
+      //`${this.estimateLineItemBaseURI}/price/manufacturerupdate`, manufacturerUpdate
     );
   }
 }
