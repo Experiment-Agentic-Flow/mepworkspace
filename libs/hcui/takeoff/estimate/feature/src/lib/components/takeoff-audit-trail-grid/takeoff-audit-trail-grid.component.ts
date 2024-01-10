@@ -9,35 +9,34 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  defaultDeleteToolbarItem,
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
-import * as $ from 'jquery';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import * as $ from 'jquery';
+import cloneDeep from 'lodash/cloneDeep';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
-import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
-import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
+import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
-import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import cloneDeep from 'lodash/cloneDeep';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
+import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
