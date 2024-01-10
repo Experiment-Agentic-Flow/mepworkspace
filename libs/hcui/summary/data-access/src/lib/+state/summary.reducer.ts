@@ -53,6 +53,7 @@ export function summaryReducer(
         ...state,
         pricingUpdateStatus: { progress: 0, progressText: '' },
       };
+      break;
     }
 
     case SummaryActionTypes.EstimateLineItemsRetrieved: {
@@ -60,6 +61,7 @@ export function summaryReducer(
         ...state,
         pricingUpdateStatus: { progress: 20, progressText: 'EstimateLineItemsRetrieved' },
       };
+      break;
     }
 
     case SummaryActionTypes.NewPricesRetrieved: {
@@ -67,6 +69,7 @@ export function summaryReducer(
         ...state,
         pricingUpdateStatus: { progress: 40, progressText: 'NewPricesRetrieved' },
       };
+      break;
     }
 
     case SummaryActionTypes.ComputedNewPricesForEstimateLineItems: {
@@ -74,6 +77,7 @@ export function summaryReducer(
         ...state,
         pricingUpdateStatus: { progress: 60, progressText: 'ComputedNewPricesForEstimateLineItems' },
       };
+      break;
     }
 
     case SummaryActionTypes.ComputedNewPricesAssemblyLineItems: {
@@ -81,6 +85,7 @@ export function summaryReducer(
         ...state,
         pricingUpdateStatus: { progress: 80, progressText: 'ComputedNewPricesAssemblyLineItems' },
       };
+      break;
     }
 
     case SummaryActionTypes.PricingUpdateCompleted: {
@@ -88,6 +93,7 @@ export function summaryReducer(
         ...state,
         pricingUpdateStatus: { progress: 100, progressText: 'PricingUpdateCompleted' },
       };
+      break;
     }
 
     case SummaryActionTypes.SummaryGridLoadSuccess: {

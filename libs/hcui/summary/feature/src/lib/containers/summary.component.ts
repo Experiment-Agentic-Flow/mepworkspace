@@ -13,7 +13,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoService } from '@ngneat/transloco';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DialogService } from '@ngneat/dialog';
+import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
@@ -34,10 +34,10 @@ export class SummaryComponent implements CanComponentDeactivate {
   toolbarItems = [];
   estimateId: string;
   estimateName: string;
-  progress = 0;
-  progressText = '';
+  pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' })
   userId: string;
   private unsubscribe$ = new Subject<void>();
+  progressDialogRef: DialogRef;
 
   constructor(
     private summaryFacade: SummaryFacade,
@@ -227,16 +227,15 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    this.summaryFacade.startUpdatePricing(this.userId, this.estimateId);
-    /*const dialogRef = this.dialog.open(MepProgressDialogComponent, {
+    this.summaryFacade.startUpdatePricing({groupId: this.userId, estimateId: this.estimateId });
+    this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,
       data: {
         title: this.translocoService.translate('summaryFeature.updatePricesText'),
-        progress: this.progress,
-        progressText: this.progressText,
+        progressStatus$: this.pricingUpdateStatus$,
       },
-    });*/
+    });
   }
 
   ngOnInit() {
@@ -246,8 +245,10 @@ export class SummaryComponent implements CanComponentDeactivate {
     this.summaryFacade.pricingUpdateStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
-        this.progress = pricingUpdateStatus?.progress;
-        this.progressText = pricingUpdateStatus?.progressText;
+        this.pricingUpdateStatus$.next(pricingUpdateStatus);
+        if (pricingUpdateStatus?.progress === 100) {
+          this.progressDialogRef?.close();
+        }
       });
   }
 

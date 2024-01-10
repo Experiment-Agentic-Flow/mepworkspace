@@ -1,21 +1,24 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-progress-dialog',
   templateUrl: './mep-progress-dialog.component.html',
   styleUrls: ['./mep-progress-dialog.component.scss'],
 })
-export class MepProgressDialogComponent implements OnInit {
+export class MepProgressDialogComponent {
   public title: string;
-  public progress: number;
-  public progressText: string;
+  public progress: number = 0;
+  public progressText: string = '';
 
-  constructor(private dialogRef: DialogRef,) {
+  constructor(private dialogRef: DialogRef) {
     this.title = this.dialogRef.data.title;
-    this.progress = this.dialogRef.data.progress;
-    this.progressText = this.dialogRef.data.progressText;
+    this.dialogRef.data.progressStatus$
+      .pipe(takeUntilDestroyed())
+      .subscribe((status: { progress: number; progressText: string }) => {
+        this.progress = status.progress;
+        this.progressText = status.progressText;
+      });
   }
-
-  ngOnInit(): void {}
 }

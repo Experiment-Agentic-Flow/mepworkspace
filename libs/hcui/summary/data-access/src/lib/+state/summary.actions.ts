@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
+import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
 
 export enum SummaryActionTypes {
   StartUpdatePricing = '[Summary] Start Update Pricing',
@@ -34,7 +35,7 @@ export enum SummaryActionTypes {
 
 export class StartUpdatePricing implements Action {
   readonly type = SummaryActionTypes.StartUpdatePricing;
-  constructor(public userId: string, public estimateId: string) {}
+  constructor(public manufacturerUpdateModel: ManufacturerUpdateModel) {}
 }
 
 export class PricingUpdateConnected implements Action {
