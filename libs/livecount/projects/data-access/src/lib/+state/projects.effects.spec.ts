@@ -23,9 +23,10 @@ describe('LivecountProjectsEffects', () => {
       },
       langChanges$: of(),
     };
-    const LivecountProjectsFacadeStub = <any>{
+    const LivecountProjectsFacadeStub = MockService(LivecountProjectsFacade, {
       connectLicenseId$: of('LIC_123456'),
-    };
+    });
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
