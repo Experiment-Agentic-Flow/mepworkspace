@@ -60,8 +60,6 @@ export class OrderDetailsComponent implements OnInit {
   saveBillingAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   saveDeliveryAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   syncOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
-  loadBillingAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
-  loadDeliveryAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -148,9 +146,6 @@ export class OrderDetailsComponent implements OnInit {
         this.checkOrderRequiredByDate(this.order);
 
         this.getErpJobCode(order);
-
-        this.loadBillingAddressEvent.emit(order.billing);
-        this.loadDeliveryAddressEvent.emit(order.delivery);
 
         this.addressesAreValid();
         this.addressesAreEqual();

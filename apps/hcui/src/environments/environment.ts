@@ -101,10 +101,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
   },
-  get contactsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
-    //return "http://localhost:49791/contacts/contact";
-  },
   get contentPricingSignalrURI() {
     return 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub';
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';

@@ -44,16 +44,4 @@ describe('Distributor Management Actions', () => {
   it('should return selected relationshipId action', () => {
     expect(DistributorManagementActions.selectedRelationshipId.type).toEqual('[Relationship Manager] Selected RelationshipId');
   });
-
-  it('should return create relationship action', () => {
-    expect(DistributorManagementActions.createRelationship.type).toEqual('[Relationship Manager] Create Relationship');
-  });
-
-  it('should return create relationship success action', () => {
-    expect(DistributorManagementActions.createRelationshipSuccess.type).toEqual('[Relationship Manager] Create Relationship Success');
-  });
-
-  it('should return create relationship failure action', () => {
-    expect(DistributorManagementActions.createRelationshipFailure.type).toEqual('[Relationship Manager] Create Relationship Failure');
-  });
 });
