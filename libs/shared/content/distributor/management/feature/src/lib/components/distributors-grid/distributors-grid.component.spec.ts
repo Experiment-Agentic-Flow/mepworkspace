@@ -2,7 +2,7 @@ import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, Subject, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
@@ -84,12 +84,13 @@ describe('DistributorsGridComponent', () => {
         myDistributors$: EMPTY,
         erpVendors$: EMPTY,
         approvedDistributors$: EMPTY,
+        isDeletedRelationshipSuccess$: EMPTY,
+        isDeletedRelationshipFailure$: EMPTY,
         loadMyDistributors() {},
-        distributorDeleted() {},
+        deleteRelationship() {},
       });
 
       const distributorManagementServiceStub = MockService(DistributorManagementService, {
-        deleteDistributor: () => EMPTY,
         getMyDistributors: () => EMPTY
       });
 
@@ -332,6 +333,20 @@ describe('DistributorsGridComponent', () => {
   });
 
   describe('Delete Distributor', () => {
+    let distributorManagementFacade: DistributorManagementFacade;
+    let isDeletedRelationshipSuccessSubject: Subject<any>;
+    let isDeletedRelationshipFailureSubject: Subject<any>;
+
+    beforeEach(() => {
+      distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      isDeletedRelationshipSuccessSubject = new Subject();
+      isDeletedRelationshipFailureSubject = new Subject();
+
+      spyOn(distributorManagementFacade, 'deleteRelationship');
+      distributorManagementFacade.isDeletedRelationshipSuccess$ = isDeletedRelationshipSuccessSubject.asObservable();
+      distributorManagementFacade.isDeletedRelationshipFailure$ = isDeletedRelationshipFailureSubject.asObservable();
+    });
+
     it('should show disable tooltip text on hover delete button when no row selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject' as any)
@@ -414,10 +429,7 @@ describe('DistributorsGridComponent', () => {
       expect(emit).toBeFalsy();
     });
 
-    it('should remove selected distributor when delete button is clicked', fakeAsync(() => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor').withArgs('123').and.returnValue(of(false));
-
+    it('should remove selected distributor when delete button is clicked and call distributor deleted operation from facade', fakeAsync(() => {
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -439,10 +451,11 @@ describe('DistributorsGridComponent', () => {
       };
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      isDeletedRelationshipSuccessSubject.next(true);
 
       tick(100);
 
-      expect(distributorManagementService.deleteDistributor).toHaveBeenCalledWith('123');
+      expect(distributorManagementFacade.deleteRelationship).toHaveBeenCalledWith('123');
     }));
 
     it('should show success information when distributor successfully deleted', fakeAsync(() => {
@@ -456,8 +469,6 @@ describe('DistributorsGridComponent', () => {
 
         return <any>'';
       });
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
@@ -480,6 +491,7 @@ describe('DistributorsGridComponent', () => {
       };
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      isDeletedRelationshipSuccessSubject.next(true);
 
       tick(100);
 
@@ -500,10 +512,6 @@ describe('DistributorsGridComponent', () => {
         return <any>'';
       });
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor')
-        .withArgs('1')
-        .and.returnValue(throwError('failed to delete distributor'));
       fixture = TestBed.createComponent(DistributorsGridComponent);
       fixture.detectChanges();
 
@@ -515,14 +523,12 @@ describe('DistributorsGridComponent', () => {
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
       fixture.detectChanges();
 
+      isDeletedRelationshipFailureSubject.next(true);
+
       expect(toastService.error).toHaveBeenCalledWith('Failed to remove distributor');
     });
 
     it('should clear selected distributor when delete distributor is failed', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor')
-        .withArgs('1')
-        .and.returnValue(throwError('failed to delete distributor'));
       fixture = TestBed.createComponent(DistributorsGridComponent);
       fixture.detectChanges();
       fixture.componentInstance.mepGrid.dxGrid = <any>{
@@ -539,13 +545,12 @@ describe('DistributorsGridComponent', () => {
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
       fixture.detectChanges();
 
+      isDeletedRelationshipFailureSubject.next(true);
+
       expect(fixture.componentInstance.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
     });
 
     it('should hide the progress indicator on success', fakeAsync(() => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
-
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -571,6 +576,7 @@ describe('DistributorsGridComponent', () => {
       spinnerStates.push(component.showBusy);
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      isDeletedRelationshipSuccessSubject.next(true);
 
       tick(100);
 
@@ -581,10 +587,6 @@ describe('DistributorsGridComponent', () => {
     }));
 
     it('should hide progress indicator when delete distributor is failed', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor')
-        .withArgs('1')
-        .and.returnValue(throwError('failed to delete distributor'));
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -604,45 +606,12 @@ describe('DistributorsGridComponent', () => {
       spinnerStates.push(component.showBusy);
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      isDeletedRelationshipFailureSubject.next(true);
+
       fixture.detectChanges();
       spinnerStates.push(component.showBusy);
 
       expect(spinnerStates).toEqual([true, false]);
     });
-
-    it('should call  distributor deleted when distributor successfully deleted', fakeAsync(() => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorManagementFacade, 'distributorDeleted');
-
-      fixture = TestBed.createComponent(DistributorsGridComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
-      });
-
-      const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            getDataSource: jasmine.createSpy("getDataSource").and.returnValue({
-              reload: mockReload
-            })
-          }
-        },
-      };
-
-      mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
-
-      tick(100);
-
-      fixture.detectChanges();
-
-      expect(distributorManagementFacade.distributorDeleted).toHaveBeenCalledTimes(1);
-    }));
   });
 });

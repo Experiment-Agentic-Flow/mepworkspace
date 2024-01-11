@@ -165,27 +165,5 @@ describe('DistributorManagementService', () => {
       expect(emits).toEqual(dummyDistributors.items);
       httpTestingController.verify();
     });
-  })
-
-  describe('Delete MyDistributor', () => {
-    it('should delete distributor', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      let emit;
-      distributorManagementService.deleteDistributor('1').subscribe(
-        (result) => {
-          emit = result;
-        },
-        () => {}
-      );
-
-      const req = httpTestingController.expectOne(`${uri}/v3/relationships/1`);
-      req.flush({});
-
-      httpTestingController.verify();
-      expect(emit).toEqual({});
-      expect(req.request.method).toEqual('DELETE');
-    });
   });
 });

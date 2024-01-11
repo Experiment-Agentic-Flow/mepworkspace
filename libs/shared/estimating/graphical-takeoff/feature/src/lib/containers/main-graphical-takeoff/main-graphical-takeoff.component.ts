@@ -36,6 +36,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import {
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
+  AutocountReviewOnDrawingBottomPanelComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   MatchSelection,
@@ -85,7 +86,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { AutocountReviewOnDrawingBottomPanelComponent } from 'libs/shared/estimating/autocount/feature/src/lib/components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -1710,7 +1710,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedSearchId(subSearchId || searchId);
     this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
-    this.isAutoCountReviewInGridSubject.next(true);
+
+    this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
+      if (selectedSearch.isAutomated) {
+        this.autocountFacade.reviewOnDrawing();
+      } else {
+        this.isAutoCountReviewInGridSubject.next(true);
+      }
+    });
   }
 
   onCloseAutoCountSearchResult(): void {

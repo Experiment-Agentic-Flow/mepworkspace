@@ -89,6 +89,26 @@ export class DistributorManagementEffects {
     )
   );
 
+  deleteRelationship$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.deleteRelationship),
+      switchMap((action) => {
+        return this.relationshipManagerService.deleteRelationship(action.relationshipId).pipe(
+          map((response) => {
+            if(response.status !== 204) {
+              return DistributorManagementActions.deleteRelationshipFailure({ errorMessage: response.body });
+            }
+
+            return DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: action.relationshipId });
+          }),
+          catchError((errorMessage) => {
+            return of(DistributorManagementActions.deleteRelationshipFailure({ errorMessage }))
+          })
+        )
+      })
+    )
+  );
+
   mapStatus(status: string): string {
     if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() ||
       status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()||

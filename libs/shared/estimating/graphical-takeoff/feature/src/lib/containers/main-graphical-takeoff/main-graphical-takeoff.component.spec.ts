@@ -158,6 +158,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       inReviewOnDrawing$: EMPTY,
       reviewOnDrawing$: EMPTY,
       reviewSymbolsInGrid$: EMPTY,
+      selectedSearchId$: EMPTY,
+      selectedSearch$: of({ searchId: 'searchId', isAutomated: false } as SearchResult),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -283,13 +285,15 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
-    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService = MockService(ActiveCanvasService, {
+      activeTool$: new BehaviorSubject(undefined),
+      nextTakeoff$: EMPTY,
+      takeoffEditingDisabled$: of(false),
+      multiPageRunInprogress$: of(false),
+      currentMultiPageRunInfo$: EMPTY,
+      loadedDrawingId$: new BehaviorSubject<string>(null) as Observable<string>,
+    });
     spyOnAllFunctions(activeCanvasService);
-    activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
-    activeCanvasService.nextTakeoff$ = EMPTY;
-    activeCanvasService.takeoffEditingDisabled$ = of(false);
-    activeCanvasService.multiPageRunInprogress$ = of(false);
-    activeCanvasService.currentMultiPageRunInfo$ = EMPTY;
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
@@ -300,7 +304,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    activeCanvasService.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
 
     annotationsFacade = MockService(AnnotationsFacade, {
       activeCanvasCommand$: EMPTY,
@@ -1175,6 +1178,24 @@ describe('MainGraphicalTakeoffComponent', () => {
             createComponent().onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
 
             expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
+          });
+
+          it('should display the review on drawing bottom panel if the search result is automated', (done) => {
+            searchResult.isAutomated = true;
+            autocountFacade.selectedSearch$ = of(searchResult);
+
+            createComponent();
+
+            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOn(component.autoCountReviewOnDrawingPanelComponent, 'init');
+
+            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
+
+            expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
+            component.isAutoCountReviewInGrid$.subscribe((value) => {
+              expect(value).toEqual(false);
+              done();
+            });
           });
         });
       });

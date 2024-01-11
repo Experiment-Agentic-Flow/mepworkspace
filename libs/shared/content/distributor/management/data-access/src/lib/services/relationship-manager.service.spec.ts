@@ -103,4 +103,25 @@ describe('RelationshipManagerService', () => {
       httpTestingController.verify();
     });
   });
+
+  describe('deleteRelaionship', () => {
+    it('should delete relationship', () => {
+      const relationshipId = '1';
+      const config = TestBed.inject(RelationshipManagerConfig);
+      config.relationshipManagerURI = 'http://relationshipmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(RelationshipManagerService);
+
+      const results = [];
+      subject.deleteRelationship(relationshipId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://relationshipmanager/v1/contractors/relationships/${relationshipId}`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(`http://relationshipmanager/v1/contractors/relationships/${relationshipId}`);
+    });
+  });
 })
