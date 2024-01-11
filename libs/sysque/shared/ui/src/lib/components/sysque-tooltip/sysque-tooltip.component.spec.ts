@@ -58,7 +58,9 @@ describe('SysqueTooltipComponent', () => {
     const tooltipItems: TooltipItem[] = [
       { header: 'Sizes', value: '10, 20, 30', valueAsArray: [] },
       { header: 'Lead Length', value: '5, 10, 15', valueAsArray: [] },
-      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: [] }
+      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: [] },
+      { header: 'Description', value: 'Test Description', valueAsArray: [] },
+      { header: 'Service Color', value: '#FF0000', valueAsArray: []}
     ];
     component.tooltipItems = tooltipItems;
 
@@ -67,7 +69,12 @@ describe('SysqueTooltipComponent', () => {
 
     // Assert
     const result = component.tooltipItems !== null && component.tooltipItems.length
-    expect(result).toBe(3);
+    expect(result).toBe(5);
+    expect(component.tooltipItems[0].valueAsArray.length = 3);
+    expect(component.tooltipItems[1].valueAsArray.length = 3);
+    expect(component.tooltipItems[2].valueAsArray.length = 3);
+    expect(component.tooltipItems[3].valueAsArray.length = 0);
+    expect(component.tooltipItems[4].valueAsArray.length = 0);
   });
 
   it('should call ngAfterViewInit and set valueAsArray for size-related headers with non-empty value', () => {
