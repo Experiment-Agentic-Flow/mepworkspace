@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
@@ -9,6 +7,8 @@ using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using sxui_e2e.TestData.ProjectData;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -181,11 +181,31 @@ namespace sxui_e2e.Steps
       }
     }
 
-    private void AssertBom(BOMResults bomResults)
+    [When(@"the user creates a BOM from the BOM List page")]
+    public void WhenTheUserCreatesABOMFromTheBOMListPage()
+    {
+      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
+      _bOMHelper.ClickMyBOMsLink();
+      _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic, true);
+      _bOMDetailPage.WaitUntilCheckBoxClickable();
+      _bOMDetailPage.ClickCheckbox();
+    }
+
+    [Then(@"the BOM is created")]
+    public void ThenTheBOMIsCreated()
+    {
+      AssertBom(_bOMResultsAccubidClassic, false);
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectsPage.ClickProjectsLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
+    }
+
+    private void AssertBom(BOMResults bomResults, bool checkProjectName= true)
     {
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnBOMName());
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
+      if(checkProjectName) Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
       Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName(0));
       Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber(0));
       Assert.Equal(bomResults.ExpectedDescription, _bOMDetailPage.ReturnItemDescription());
@@ -193,6 +213,7 @@ namespace sxui_e2e.Steps
       Assert.Equal(bomResults.ExpectedOrderedQuantity, _bOMDetailPage.ReturnOrderedQuantity());
       Assert.Equal(bomResults.ExpectedOutstandingQuantity, _bOMDetailPage.ReturnOutstandingQuantity());
     }
+
     private void SetupBOM(BOMCreation bOMCreation)
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
