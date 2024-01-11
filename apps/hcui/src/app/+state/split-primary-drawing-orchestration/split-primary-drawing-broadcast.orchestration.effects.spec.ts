@@ -1,12 +1,10 @@
-import { BehaviorSubject } from 'rxjs';
+
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './split-primary-drawing-broadcast.orchestration.effects';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed, } from '@angular/core/testing';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
@@ -19,21 +17,12 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
   let effects: SplitPrimaryDrawingBroadcastOrchestrationEffects;
   let broadcastService: BroadcastService;
-  let licenseFacade: LicenseFacade;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
   let translocoServiceStub: TranslocoService;
   let mepToastServiceStub: MepToastService;
-
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
-
-    licenseFacade = MockService(LicenseFacade);
-    licenseFacade.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
-
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
     mepToastServiceStub = MockService(MepToastService);
     spyOnAllFunctions(mepToastServiceStub);
@@ -43,8 +32,6 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
-        { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
         SplitPrimaryDrawingBroadcastOrchestrationEffects,
@@ -108,9 +95,6 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
 
   describe('broadcastUpdateScale$', () => {
     it('should call TakeoffOrchestratorActions.updateScale when have featureSplitPrimaryDrawing', () => {
-      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-
       actions$ = hot('a', {
         a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
       });
@@ -120,41 +104,10 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
       expect(effects.broadcastUpdateScale$).toBeObservable(expected);
     });
-
-    [
-      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: false },
-      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: false },
-      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: true },
-    ].forEach((testCase) => {
-      it(`should NOT publish TakeoffOrchestratorActions.updateScale via broadcastService when 
-        featureSplitPrimaryDrawing is ${testCase.featureSplitPrimaryDrawing} 
-        and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}`, fakeAsync(() => {
-        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
-          testCase.isPrimaryDrawingDetached
-        );
-        (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(
-          testCase.featureSplitPrimaryDrawing
-        );
-
-        actions$ = hot('a', {
-          a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
-        });
-        let updateScaleResult = {};
-
-        effects.broadcastUpdateScale$.subscribe((data) => {
-          updateScaleResult = data;
-        });
-        tick();
-        expect(updateScaleResult).toEqual({});
-      }));
-    });
   });
 
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should call TakeoffOrchestratorActions.startDeleteTakeoff when have featureSplitPrimaryDrawing and isPrimaryDrawingDetached', () => {
-      (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-
       const deleteItem = {
         estimateLineItemId: 'estimateLineItemId1',
         annotationGroupId: 'annotationGroupId1',
@@ -174,38 +127,6 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
 
       expect(effects.broadcastStartDeleteTakeoff$).toBeObservable(expected);
-    });
-
-    [
-      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: false },
-      { isPrimaryDrawingDetached: true, featureSplitPrimaryDrawing: false },
-      { isPrimaryDrawingDetached: false, featureSplitPrimaryDrawing: true },
-    ].forEach((testCase) => {
-      it(`should NOT publish takeoffOrchestratorActions.startDeleteTakeoff via broadcastService when 
-        featureSplitPrimaryDrawing is ${testCase.featureSplitPrimaryDrawing} 
-        and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}`, fakeAsync(() => {
-        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
-          testCase.isPrimaryDrawingDetached
-        );
-        (licenseFacade.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(
-          testCase.featureSplitPrimaryDrawing
-        );
-        actions$ = hot('a', {
-          a: SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({
-            estimateLineItemId: 'estimateLineItemId1',
-            annotationGroupId: 'annotationGroupId1',
-            estimateId: 'estimateId1',
-          }),
-        });
-
-        let deleteTakeoffResult = {};
-
-        effects.broadcastStartDeleteTakeoff$.subscribe((data) => {
-          deleteTakeoffResult = data;
-        });
-        tick();
-        expect(deleteTakeoffResult).toEqual({});
-      }));
     });
   });
 
@@ -238,7 +159,6 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
     });
-
   });
 
   describe('broadcastDeleteTakeoffSuccess$', () => {
@@ -253,6 +173,6 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
 
       expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
-    })
+    });
   });
 });
