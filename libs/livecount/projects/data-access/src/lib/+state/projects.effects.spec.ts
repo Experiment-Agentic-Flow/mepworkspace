@@ -1,0 +1,78 @@
+import { TestBed } from '@angular/core/testing';
+import { ProfilesService, ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import * as LivecountProjectsActions from './projects.actions';
+import { LivecountProjectsEffects } from './projects.effects';
+import { LivecountProjectsFacade } from './projects.facade';
+
+describe('LivecountProjectsEffects', () => {
+  let actions$: Observable<any>;
+  let effects: LivecountProjectsEffects;
+
+  beforeEach(() => {
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+    const LivecountProjectsFacadeStub = MockService(LivecountProjectsFacade, {
+      connectLicenseId$: of('LIC_123456'),
+    });
+
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        LivecountProjectsEffects,
+        { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: LivecountProjectsFacade, useFactory: () => LivecountProjectsFacadeStub },
+        provideMockActions(() => actions$),
+      ],
+    });
+
+    effects = TestBed.inject(LivecountProjectsEffects);
+  });
+
+  it('should be created', () => {
+    const effects = TestBed.inject(LivecountProjectsEffects);
+    expect(effects).toBeTruthy();
+  });
+
+  describe('createProjectFromJobCreation$', () => {
+    it('should call createProject() method and dispatch createProjectFromJobCreationSuccess action with the created project when service responds', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
+
+      actions$ = hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreation(projectCreated.name) });
+
+      expect(effects.createProjectFromJobCreation$).toBeObservable(
+        hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreationSuccess(<any>projectCreated) })
+      );
+      expect(service.createProject).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch createProjectError action when error is thrown from service ', () => {
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      service.createProject = jasmine.createSpy('createProject').and.returnValue(throwError('error'));
+
+      actions$ = hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreation(projectCreated.name) });
+
+      expect(effects.createProjectFromJobCreation$).toBeObservable(
+        hot('-a', { a: ProjectsActions.createProjectError() })
+      );
+      expect(service.createProject).toHaveBeenCalledTimes(1);
+    });
+  });
+});

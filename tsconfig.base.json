@@ -201,6 +201,7 @@
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/models/model": ["libs/livecount/models/model/src/index.ts"],
       "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
+      "@hcworkspace/livecount/projects/data-access": ["libs/livecount/projects/data-access/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/data-access": [
         "libs/livecount/quantity-takeoff/data-access/src/index.ts"
       ],
