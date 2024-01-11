@@ -84,15 +84,16 @@ export const showLinkLineItemSnackbar = createAction(
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
-  props<{
+  props<{ 
     linkItem: {
-      annotationGroupId: string;
-      count: number;
-      estimateId: string;
-      estimateLineItemId: string;
-      length: number;
-      itemDescription: string;
-    };
+      annotationGroupId: string,
+      count: number,
+      estimateId: string,
+      estimateLineItemId: string,
+      length: number,
+      itemDescription: string,
+      annotationSourceName: string
+    } 
   }>()
 );
 

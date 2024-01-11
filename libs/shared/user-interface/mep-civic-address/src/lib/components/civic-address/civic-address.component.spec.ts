@@ -205,6 +205,41 @@ describe('CivicAddress', () => {
     });
   });
 
+  it('should not re-enable form when it is already enabled but sameAddressEvent is false', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(false);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+    spyOn(component.civicAddressForm, 'enable');
+
+    let result: boolean;
+    component.sameAddressEvent.subscribe(value => { result = value });
+
+    component.setupFormStatus();
+
+    expect(result).toBe(false);
+    expect(component.civicAddressForm.enable).not.toHaveBeenCalled();
+  });
+
+  it('should enable form when initially is disabled and sameAddressEvent is false', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(false);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+    component.civicAddressForm.disable();
+    spyOn(component.civicAddressForm, 'enable');
+
+    let result: boolean;
+    component.sameAddressEvent.subscribe(value => { result = value });
+
+    component.setupFormStatus();
+
+    expect(result).toBe(false);
+    expect(component.civicAddressForm.enable).toHaveBeenCalled();
+  });
+
   it('should enabled the shipping address form when sameAddressIsCheck is false', () => {
     type EventEmitterSubscription = (value: boolean) => void;
     spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {

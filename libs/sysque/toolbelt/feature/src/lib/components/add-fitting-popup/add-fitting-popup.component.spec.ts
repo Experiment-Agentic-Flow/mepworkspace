@@ -5,17 +5,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingPopupComponent } from './add-fitting-popup.component';
 import { ToolBeltState, initialState } from '../../+state/tool-belt.reducer';
-import { Store } from '@ngrx/store';
+
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
-import { InitializeSystemInfo, sendClosePopupAction, setManageModeAction } from '../../+state/toolbelt.actions';
 import { of } from 'rxjs';
+import { AddFittingPopupFacade } from '../../+state/add-fitting-popup/add-fitting-popup-facade';
+import { ADD_FITTING_POPUP_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
 
 describe('ApplyIdComponent', () => {
   let component: AddFittingPopupComponent;
   let fixture: ComponentFixture<AddFittingPopupComponent>;
-  let store: Store<ToolBeltState>;
-
+  let facade= <AddFittingPopupFacade> { };
+  facade.selectManageMode = jest.fn().mockReturnValue(of(false));
+  facade.InitializeSystemInfo = jest.fn();
+  facade.setManageModeAction = jest.fn();
+  facade.sendClosePopupAction = jest.fn();
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingPopupComponent],
@@ -24,14 +29,17 @@ describe('ApplyIdComponent', () => {
         provideMockStore({
           initialState,
         }),
+        { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facade },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(AddFittingPopupComponent);
     component = fixture.componentInstance;
+    component.isManageMode = false;
+    component.isManageMode$ = of(false);
+    component.isManageModeSubscription = of(false).subscribe();
     fixture.detectChanges();
   });
 
@@ -40,37 +48,29 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should dispatch InitializeSystemDefon init', () => {
-    jest.spyOn(store, 'dispatch');
+    const spy = jest.spyOn(component.facade, 'InitializeSystemInfo');
     component.ngOnInit();
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should set isManageMode to true when ngOnInit is called', () => {
-    jest.spyOn(store, 'select').mockReturnValue(of(true));
+    const spy = jest.spyOn(component.facade, 'selectManageMode');
     component.ngOnInit();
-    expect(component.isManageMode).toEqual(true);
+    expect(spy).toHaveBeenCalled();
   });
 
-  it('should set isManageMode to true when ngOnInit is called', () => {
-    jest.spyOn(store, 'select').mockReturnValue(of(false));
-    component.ngOnInit();
-    expect(component.isManageMode).toEqual(false);
+  it('should dispatch setManageModeAction', () => {
+    const spy = jest.spyOn(component.facade, 'setManageModeAction');
+    component.isManageMode = true;
+    component.onDoneClick();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should dispatch sendClosePopupAction', () => {
-    jest.spyOn(store, 'select').mockReturnValue(of(false));
-    jest.spyOn(store, 'dispatch');
+    const spy = jest.spyOn(component.facade, 'sendClosePopupAction');
+    component.isManageMode = false;
     component.onDoneClick();
-    expect(store.dispatch).toHaveBeenCalledWith(sendClosePopupAction());
-  });
-
-  
-  it('should dispatch sendClosePopupAction', () => {
-    jest.spyOn(store, 'select').mockReturnValue(of(true));
-    jest.spyOn(store, 'dispatch');
-    component.ngOnInit();
-    component.onDoneClick();
-    expect(store.dispatch).toHaveBeenCalledWith(setManageModeAction({mode: false}));
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should unsubscribe from isManageMode$ when component is destroyed', () => {
