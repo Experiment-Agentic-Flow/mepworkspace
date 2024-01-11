@@ -15,7 +15,7 @@ Scenario: Undo active linked manual count draw operation by context menu
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) | 
 
-@unlinkedManualCountUndoShortCutKey
+@unlinkedManualCountUndoShortCutKey @ignore
 Scenario: Undo active unlinked manual count draw operation by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

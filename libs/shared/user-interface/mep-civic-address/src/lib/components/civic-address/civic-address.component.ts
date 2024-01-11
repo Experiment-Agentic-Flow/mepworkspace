@@ -131,18 +131,18 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   setupFormStatus() {
     this.sameAddressEvent.subscribe((event) => {
-      event === true ? this.civicAddressForm.disable() : this.civicAddressForm.enable();
+      event === true ? this.civicAddressForm.disable() : this.verifyIfFormAlreadyEnabled();
     });
   }
 
   setupRequiredField() {
     return (this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital) && !this.isQuote;
   }
-
+  
   displayErrorMessage() {
     return this.isSubmitted && (this.isEmailToSupplierCheck || this.isDigital);
   }
-
+  
   displaySyncError() {
     if(this.isRequired) {
       return this.isSyncSubmitted;
@@ -150,7 +150,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
       return !(this.addressIsEmpty(this.civicAddress)) && this.isSyncSubmitted;
     }
   }
-
+  
   addValidationRules() {
     this.countryControl.updateValueAndValidity();
     this.address1Control.updateValueAndValidity();
@@ -158,6 +158,11 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
     this.cityControl.updateValueAndValidity();
     this.stateProvinceControl.updateValueAndValidity();
     this.postalCodeControl.updateValueAndValidity();
+  }
+
+  private verifyIfFormAlreadyEnabled(){    
+    if(this.civicAddressForm.disabled)
+      this.civicAddressForm.enable();
   }
 
   private setupForm() {
