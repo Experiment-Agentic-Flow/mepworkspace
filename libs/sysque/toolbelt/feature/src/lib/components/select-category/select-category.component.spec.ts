@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { SelectCategoryComponent } from './select-category.component';
-import { provideMockStore } from '@ngrx/store/testing';
 import { SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
 
 describe('SelectCategoryComponent', () => {
@@ -17,7 +16,6 @@ describe('SelectCategoryComponent', () => {
       declarations: [SelectCategoryComponent],
       imports: [StoreModule.forRoot({})],
       providers: [
-        provideMockStore({}),
         { provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade }],
 
     }).compileComponents();

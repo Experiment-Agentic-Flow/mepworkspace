@@ -22,8 +22,7 @@ describe('SystemOptionsFacade', () => {
                 {
                     provide: DotNetRequestMessageService,
                     useValue: messageHandler,
-                },
-                provideMockStore({})],
+                }],
         });
 
         facade = new SystemOptionsFacade(messageHandler);

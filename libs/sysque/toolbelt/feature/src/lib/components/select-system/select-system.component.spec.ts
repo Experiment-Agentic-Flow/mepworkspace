@@ -2,7 +2,6 @@ import { Subscription, of } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
-import { provideMockStore } from '@ngrx/store/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SelectSystemComponent', () => {
@@ -18,7 +17,6 @@ describe('SelectSystemComponent', () => {
       declarations: [SelectSystemComponent],
       imports: [],
       providers: [
-        provideMockStore({}),
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();
 
