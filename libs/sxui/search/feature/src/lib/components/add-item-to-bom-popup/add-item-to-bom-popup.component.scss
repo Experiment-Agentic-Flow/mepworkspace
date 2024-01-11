@@ -8,7 +8,8 @@
 
     .ng-select-container {
       height: 36px;
-      border-radius: 4px;
+      border-radius: 2px !important;
+      border-color: #cccccc;
 
       .ng-input input {
         color: $col_gray_13;
@@ -16,6 +17,10 @@
         font-family: Open Sans;
         font-weight: $font-weight-regular;
         line-height: 18px;
+      }
+
+      .ng-placeholder {
+        font-size: 12px;
       }
     }
 
@@ -54,6 +59,10 @@
       }
     }
   }
+  .dx-texteditor.dx-editor-outlined {
+    border-radius: 2px !important;
+    border-color: #cccccc;
+}  
 
   .add-items-to-bom-wrapper {
     .dx-popup-title.dx-toolbar {
