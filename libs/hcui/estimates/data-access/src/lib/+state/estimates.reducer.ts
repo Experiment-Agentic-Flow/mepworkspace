@@ -91,7 +91,8 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.duplicateEstimateFailed, (state, action) => ({
     ...state,
     duplicateEstimateInformation: action.duplicateEstimateInformation,
-    isSpinnerVisible: false
+    isSpinnerVisible: false,
+    isActionResultSuccessfull: false,
   })),
   on(HcuiEstimateActions.loadCustomerEstimates, (state) => ({ ...state, loaded: false })),
   on(HcuiEstimateActions.loadCustomerEstimatesSuccess, (state, action) => ({
