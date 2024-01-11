@@ -1,9 +1,7 @@
-
-
 import { Item } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/item";
 import { ISystemPanelFrameFacade } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
 import { SystemPanelFrameComponent } from "./system-panel-frame.component";
-import { of } from "rxjs";
+import { Observable, of } from "rxjs";
 import { GlobalConstants } from "../../constants/global-constants";
 import { SystemState } from "../../models/system-state";
 
@@ -20,13 +18,12 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectCategories = jest.fn().mockReturnValue(of([]));
 
   beforeEach(() => {
-    
     component = new SystemPanelFrameComponent(facade);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });  
+  });
 
   it('should initialize with default values', () => {
     component.ngOnInit();
@@ -88,8 +85,6 @@ describe('SystemPanelFrameComponent', () => {
     component.onCategoryChanged(event);
     expect(component.systemState.selectedCategory).toBe('test');
   });
-  
-
 
   it('should handle context menu item for create', () => {
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
@@ -115,30 +110,92 @@ describe('SystemPanelFrameComponent', () => {
     component.handleContextMenuItem('default');
     expect(sendPopupRoutingActionSpy).toHaveBeenCalled();
   });
-  
 
-    it('should have the correct initial disabled values', () => {
-      expect(component.menuItems[0].disabled).toBe(false);
-      expect(component.menuItems[1].disabled).toBe(true);
-      expect(component.menuItems[2].disabled).toBe(true);
+  it('should have the correct initial disabled values', () => {
+    expect(component.menuItems[0].disabled).toBe(false);
+    expect(component.menuItems[1].disabled).toBe(true);
+    expect(component.menuItems[2].disabled).toBe(true);
+  });
+
+  it('should update the disabled value when system is empty', () => {
+    component.system = '';
+    expect(component.menuItems[1].disabled).toBe(true);
+    expect(component.menuItems[2].disabled).toBe(true);
+  });
+
+  it('should reset state on beforeunloadHandler call', () => {
+    const consoleSpy = jest.spyOn(console, 'log');
+    const facadeSpy = jest.spyOn(facade, 'updateLocalStorage');
+    const event = new Event('beforeunload');
+
+    component.beforeunloadHandler(event);
+
+    expect(consoleSpy).toHaveBeenCalledWith('By refreshing this page you may lost all data.');
+    expect(component.showAddFittingBtn).toBe(false);
+    expect(facadeSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, new SystemState());
+  });
+
+  describe('SystemPanelFrameComponent', () => {
+    let component: SystemPanelFrameComponent;
+    let facade: ISystemPanelFrameFacade;
+    let fittingsList$: Observable<Item[]>;
+    let mockFittingsList: Item[];
+
+    beforeEach(() => {
+      mockFittingsList = [
+        {
+          fittingType: 'Elbow',
+          angle: '45',
+          connectors: '2',
+          displayPosition: 'Test Position',
+          manufacturer: 'Test Manufacturer',
+          sizeRange: 'Test Size Range',
+          shape: 'Test Shape',
+          lengthTooltip: '10',
+          serviceType: 'Test Service Type',
+          serviceColor: 'Test Service Color',
+          leadLength: '5',
+          bendRadius: '2',
+          id: '123',
+          isDefault: false,
+          image: '',
+          isEnabled: false,
+          tooltipItems: [],
+          name: 'Test Name',
+          category: 'Test Category',
+          unit: '',
+          spacing: '',
+          distFromFittings: '',
+          distFromCouplings: '',
+          distFromBeam: '',
+          diameter: '',
+          depth: '',
+          width: '',
+          errorRodLength: '',
+          errorHangerColor: '',
+          rodDiameter: '',
+          noOverride: false,
+          description: ''
+        }
+      ];
+
+      facade = {
+        notifyGetFittingsListAction: jest.fn(),
+        notifyGetCategoryListAction: jest.fn(),
+        selectCategories: jest.fn().mockReturnValue(of([])),
+        selectFitting: jest.fn().mockReturnValue(of(mockFittingsList)),
+        updateLocalStorage: jest.fn(),
+        sendPopupRoutingAction: jest.fn()
+      } as ISystemPanelFrameFacade;
+
+      component = new SystemPanelFrameComponent(facade);
+      fittingsList$ = component.fittingsList$;
     });
 
-    it('should update the disabled value when system is empty', () => {
-      component.system = '';
-      expect(component.menuItems[1].disabled).toBe(true);
-      expect(component.menuItems[2].disabled).toBe(true);
+    it('should initialize with default values', () => {
+      component.ngOnInit();
+      expect(component.system).toBe('');
+      expect(component.isPanelSystem).toBe(true);
     });
-
-
-    it('should reset state on beforeunloadHandler call', () => {
-      const consoleSpy = jest.spyOn(console, 'log');
-      const facadeSpy = jest.spyOn(facade, 'updateLocalStorage');
-      const event = new Event('beforeunload');
-    
-      component.beforeunloadHandler(event);
-    
-      expect(consoleSpy).toHaveBeenCalledWith('By refreshing this page you may lost all data.');
-      expect(component.showAddFittingBtn).toBe(false);
-      expect(facadeSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, new SystemState());
-    });
+  });
 });

@@ -10,7 +10,6 @@ import { DxButtonModule } from 'devextreme-angular';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { of } from 'rxjs';
-import { provideMockStore } from '@ngrx/store/testing';
 import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
 
 describe('ApplyIdComponent', () => {
@@ -28,8 +27,7 @@ describe('ApplyIdComponent', () => {
       declarations: [ApplyIdComponent],
       imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
       providers: [
-        provideMockStore({}),
-        { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },],
+        { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade }],
     }).compileComponents();
   });
 
