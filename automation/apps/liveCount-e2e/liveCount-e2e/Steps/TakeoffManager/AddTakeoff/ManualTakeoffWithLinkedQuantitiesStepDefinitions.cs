@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using MEP.automation.quantityTakeoff.Configs;
-using MEP.automation.quantityTakeoff.Helper;
 using MEP.automation.quantityTakeoff.Models;
 using MEP.automation.quantityTakeoff.Pages;
 using MEP.automation.quantityTakeoff.TestData.Mappings;
@@ -28,7 +27,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
     private TakeoffManagerHelper _takeoffManagerHelper;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithLinkedQuantities/QuantitiesDerivedFromAnnotations.json"));
-    private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
 
     public ManualTakeoffWithLinkedQuantitiesStepDefinitions(
       AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage,
@@ -37,8 +35,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       TakeoffManagerHelper takeoffManagerHelper,
       LC_AssertHelper assertHelper,
       CanvasSetupHelper canvasSetupHelper,
-      ScenarioContext scenarioContext,
-      AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper)
+      ScenarioContext scenarioContext)
     {
       this._addTakeoffItemSidePanelPage = _addTakeoffItemSidePanelPage;
       _takeoffItemDataProvided = takeoffItemDataProvided;
@@ -47,7 +44,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _assertHelper = assertHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _isMetric = scenarioContext.IsMetric();
-      _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
     }
 
     [When(@"the estimator opens the Add Takeoff Item side panel, enters the Item Description, selects Window from the Item Type dropdown, and links the Count quantity to an annotation")]
@@ -57,21 +53,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _takeoffManagerTablePage.ClickAddTakeoffButton();
       _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(TakeoffItemDescription);
       _addTakeoffItemSidePanelPage.SelectItemType(ItemType.Window);
-      _takeoffManagerHelper.LinkQuantityToAnnotationOnCanvas(Quantity.count);
-    }
-
-    [Given(@"opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and manually entered a value in the Count quantity field")]
-    public void GivenOpenedTheAddTakeoffItemSidePanelEnteredTheItemDescriptionSelectedWindowFromTheItemTypeDropdownAndManuallyEnteredAValueInTheCountQuantityField()
-    {
-      _takeoffManagerTablePage.ClickAddTakeoffButton();
-      _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(TakeoffItemDescription);
-      _addTakeoffItemSidePanelPage.SelectItemType(ItemType.Window);
-      _addTakeoffItemSidePanelHelper.EnterValueIntoQuantityField(Quantity.count, 3);
-    }
-
-    [When(@"the estimator links the Count quantity to an annotation")]
-    public void WhenTheEstimatorLinksTheCountQuantityToAnAnnotation()
-    {
       _takeoffManagerHelper.LinkQuantityToAnnotationOnCanvas(Quantity.count);
     }
 
