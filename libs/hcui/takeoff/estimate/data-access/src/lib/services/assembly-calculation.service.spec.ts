@@ -99,6 +99,19 @@ describe('AssemblyCalculationService', () => {
       isDuplicate: true,
       expectedResult: 30,
     },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,        
+        assemblyProperties: { 
+          itemQuantity: undefined,
+          itemFrequency: 1
+        },
+      },
+      assemblyLength: 0,
+      assemblyCount: 10,
+      isDuplicate: true,
+      expectedResult: 10,
+    },
   ].forEach((testcase) => {
     it('calculateTotal should return the correct value', () => {
       const result = service.calculateTotal(
