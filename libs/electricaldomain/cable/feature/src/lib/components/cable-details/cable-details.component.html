@@ -1,6 +1,12 @@
-<div class="details-container">
+<div class="common-item-content-area">
     <mep-cable-type-ui></mep-cable-type-ui>
     <mep-cable-euro-class-ui></mep-cable-euro-class-ui>
     <mep-cable-neutral-conductor-sizing-ui></mep-cable-neutral-conductor-sizing-ui>
-    <mep-cable-installation-method-ui></mep-cable-installation-method-ui>
+    <mep-cable-installation-method-ui style="padding-bottom:50px;"></mep-cable-installation-method-ui>
+    <mep-earth-fault-disconnection-limit
+        [storeType]="StoreType.CableEntity"
+        [store]="store"
+        [earthFaultDisconnectionTime]="earthFaultDisconnectionTime"
+        [earthFaultDisconnectionTimeOptions]="earthFaultDisconnectionTimeOptions">
+    </mep-earth-fault-disconnection-limit>
 </div>

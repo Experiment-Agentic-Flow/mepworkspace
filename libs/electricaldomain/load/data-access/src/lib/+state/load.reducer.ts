@@ -1,6 +1,6 @@
 import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
-import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ButtonStatus, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as LoadActions from './load.actions';
 import { CalculatedValues, LoadEntity } from './load.models';
 
@@ -260,6 +260,38 @@ const reducer = createReducer(
     }
   })),
   on(LoadActions.getIsAfddRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.setLoadMaxDisconnectionTimeMode, (state, { maxDisconnectionTimeMode }) => {
+    //console.log("LoadActions.setLoadMaxDisconnectionTimeMode -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+          }
+        }
+      }
+    });
+  }),
+
+  on(LoadActions.setLoadDisconnectionTime, (state, { disconnectionTime }) => {
+    //console.log("LoadActions.setLoadDisconnectionTime -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, disconnectionTime: disconnectionTime
+          }
+        }
+      }
+    });
+  }),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

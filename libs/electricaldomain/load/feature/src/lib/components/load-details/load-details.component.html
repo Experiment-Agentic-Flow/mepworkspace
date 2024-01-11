@@ -1,4 +1,10 @@
 <div class="common-item-content-area">
     <mep-load-type></mep-load-type>
     <mep-load-loading></mep-load-loading>
+    <mep-earth-fault-disconnection-limit
+        [storeType]="StoreType.LoadEntity"
+        [store]="store"
+        [earthFaultDisconnectionTime]="earthFaultDisconnectionTime"
+        [earthFaultDisconnectionTimeOptions]="earthFaultDisconnectionTimeOptions">
+    </mep-earth-fault-disconnection-limit>
 </div>

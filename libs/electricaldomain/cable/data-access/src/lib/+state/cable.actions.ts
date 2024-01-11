@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig, ReducedNeutral, MaxDisconnectionTimeMode, GroupingArrangement } from './cable.models';
-import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
+    CableConfig, ReducedNeutral, GroupingArrangement } from './cable.models';
+import { ApplyResponse, Phase, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
@@ -61,8 +61,8 @@ export const setReducedNeutralSizeId = createAction('[Set Reduced Neutral Size I
 export const setCompliesTo5226201Or5226204 = createAction('[Set CompliesTo5226201Or5226204]', props<{compliesTo5226201Or5226204: boolean}>());
 export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo5226202Or5226203]', props<{compliesTo5226202Or5226203: boolean}>());
 export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());
-export const setMaxDisconnectionTimeMode = createAction('[Set Max Disconnection Time Mode]', props<{maxDisconnectionTimeMode: MaxDisconnectionTimeMode}>());
-export const setDisconnectionTime = createAction('[Set Disconnection Time]', props<{disconnectionTime: number}>());
+export const setCableMaxDisconnectionTimeMode = createAction('[Set Cable Max Disconnection Time Mode]', props<{maxDisconnectionTimeMode: MaxDisconnectionTimeMode}>());
+export const setCableDisconnectionTime = createAction('[Set Cable Disconnection Time]', props<{disconnectionTime: number}>());
 export const setNoInParallel = createAction('[Set No In Parallel]', props<{noInParallel: number}>());
 export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two]', props<{isSpacedMoreThanTwo: boolean}>());
 
