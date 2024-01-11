@@ -70,7 +70,7 @@ describe('CurateSearchService', () => {
     const mockQuery = new CurateSearchVm();
    // const spy = jest.spyOn(store, 'dispatch');
 
-    const result = await service.getFittingDataByQuery(mockQuery, true);
+    const result = await service.getFittingDataByQuery(mockQuery, true,0);
 
     expect(result).toEqual([]);
   });
@@ -134,7 +134,7 @@ describe('CurateSearchService', () => {
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
 
-    service.getFittingDataByQuery(mockQuery, false).then((result) => {
+    service.getFittingDataByQuery(mockQuery, false,0).then((result) => {
       expect(result).toEqual([mockResultInfo]);
     });
   });
@@ -226,7 +226,7 @@ describe('CurateSearchService', () => {
       const mockQuery = new CurateSearchVm();
       mockQuery.productDisciplineID =[0,1]
   
-      service.getFittingDataByQuery(mockQuery, true).then((result) => {
+      service.getFittingDataByQuery(mockQuery, true,0).then((result) => {
         expect(result.length).toEqual(2);
       });
     });

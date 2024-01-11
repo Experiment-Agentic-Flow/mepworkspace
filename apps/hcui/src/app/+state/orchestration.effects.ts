@@ -195,15 +195,6 @@ export class OrchestrationEffects {
     )
   );
 
-  clearNodesFromNodeSolver$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DrawingsActionTypes.ClearDrawings),
-      map((_) => {
-        return AutomaticFittingsActions.clearNodes();
-      })
-    )
-  );
-
   deleteAllEstimatesFromJustDeletedProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.deleteProjectSuccess),

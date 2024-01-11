@@ -74,6 +74,13 @@ namespace sxui_e2e.Helper
       _bOMListPage.WaitUntilToastPopupIsVisible();
     }
 
+    public void DeleteBOMByDeleteAllBOMItems()
+    {
+      _bOMDetailPage.ClickBOMDeleteItemButton();                  // BOM SelectAll checkbox should be enabled
+      _bOMListPage.ClickConfirmBomDeleteButton();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
+    }
+
     public string ValidateProjectHasNoBom()
     {
       _bOMListPage.ClickProjectNameBreadCrumb();

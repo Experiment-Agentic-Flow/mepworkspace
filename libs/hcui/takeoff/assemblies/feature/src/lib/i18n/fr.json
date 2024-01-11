@@ -13,6 +13,7 @@
     "noItems": "Aucun article d'assemblage trouvé",
     "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "deleteButtonTooltip": "Supprimer",
     "addAssemblyItem": "Ajouter un article d'assemblage",
     "gridColumnCaptions": {
       "description": "Description",
@@ -31,7 +32,8 @@
     "length": "Longueur",
     "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0",
     "assemblyItemCountValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0",
-    "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
+    "assemblyMustContainCountAndLengthItems": "L'assemblage doit contenir à la fois des éléments basés sur la longueur et sur le nombre",
+    "assemblyItemListCannotBeEmpty": "La liste des éléments d'assemblage ne peut pas être vide"
   },
   "assemblyItemSearch": {
     "title": "Ajouter l'article dans l'assemblage",

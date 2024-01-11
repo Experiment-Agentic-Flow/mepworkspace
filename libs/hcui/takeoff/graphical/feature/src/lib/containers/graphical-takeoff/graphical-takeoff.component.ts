@@ -328,16 +328,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     combineLatest([
-      this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
       this.shouldGenerateFittings$,
     ])
       .pipe(
         filter(
-          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) =>
-            featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ([isFittingGenerationEnabled, shouldGenerateFittings]) =>
+            isFittingGenerationEnabled != null
         ),
-        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) => {
+        map(([isFittingGenerationEnabled, shouldGenerateFittings]) => {
           //enable/disable AF process
           return isFittingGenerationEnabled && shouldGenerateFittings;
         }),
@@ -357,12 +356,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffQuantityCleared$
       .pipe(
         withLatestFrom(
-          this.stateService.featureDevAutomaticFittingsPreview$,
           this.automaticFittingsToggleFacade.isFittingGenerationEnabled$
         ),
         filter(
-          ([_, featureDevAutomaticFittingsPreview, isFittingGenerationEnabled]) =>
-            featureDevAutomaticFittingsPreview && !!isFittingGenerationEnabled && this.automaticFittingsEnabled
+          ([_, isFittingGenerationEnabled]) =>
+            !!isFittingGenerationEnabled && this.automaticFittingsEnabled
         ),
         takeUntil(this.unsubscribe$)
       )
@@ -414,11 +412,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (!(<any>takeoff).isInEditMode) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
+      this.isAssemblyItemTakeoff = takeoff.isAssembly === true;
 
       if (this.isAutomaticFittings) {
-        this.isAssemblyItemTakeoff =
-          takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
-
         this.shouldGenerateFittings$.next(
           takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
         );
@@ -730,6 +726,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
+      annotationSourceName: this.selectedAnnotationGroup.sourceName
     });
   }
 

@@ -15,8 +15,8 @@ export interface EstimateLineItem {
   annotationGroupId?: string;
   //this property is used to determine whether the item is a main or sub item
   annotationId?: string;
-  assemblyItemFrequency?: number; // how often
-  assemblyItemQuantity?: number; // how many
+  annotationSourceName?: string;
+  assemblyProperties?: AssemblyProperties;
   assemblyCount?: number;
   assemblyLength?: number;
   assemblyType?: AssemblyType;
@@ -55,4 +55,9 @@ export interface EstimateLineItem {
   workBreakdown2?: string;
   workBreakdown3?: string;
   workBreakdown4?: string;
+}
+
+export interface AssemblyProperties {
+  itemFrequency?: number; // how often
+  itemQuantity?: number; // how many
 }

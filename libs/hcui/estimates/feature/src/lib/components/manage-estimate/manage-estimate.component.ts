@@ -66,9 +66,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedProject: any;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
-  isFormSubmitted = false;
   private selectedIndustries = [];
   selectedEstimateForCopy: EstimateInfo;
+  projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
   featureDuplicateEstimate: boolean;
   trimbleConnectLicenseId: string;
@@ -411,17 +411,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    if (this.isFormSubmitted) {
-      return;
-    }
-
     this.isOnSubmit = true;
     if (this.isEstimateDataFormInvalid()) {
       return;
     }
     this.mapFormFieldsToViewModel();
 
-    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
+    if (this.featureDuplicateEstimate && this.selectedEstimateForCopy !== undefined && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption) {
       this.handleCreateEstimateFromTemplate();
     } else {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
@@ -434,7 +430,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       if (this.isNewEstimate) {
         this.storeSelectedIndustry();
-        this.isFormSubmitted = true;
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
       } else {
@@ -549,6 +544,5 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateFacade.duplicateEstimate(this.selectedEstimateForCopy.id, this.estimateViewModel, generateNewProject, projectInfo);
 
     this.storeSelectedIndustry();
-    this.isFormSubmitted = true;
   }
 }

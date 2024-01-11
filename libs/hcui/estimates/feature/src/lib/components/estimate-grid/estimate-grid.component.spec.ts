@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
@@ -104,9 +104,9 @@ describe('HcuiEstimateGridComponent', () => {
 
     const stateServiceStub = <any>{
       selectedProjectId$: of(''),
-      applicationId$: of(ApplicationType.Mep),
       featureCreateJobs$: of(),
-      featureFlagData$: of({ TruEst_OpenFromProjectSight: true } as FeatureToggleData),
+      resetUsedWorkBreakdowns: () => {},
+      featureFlagData$: of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData),
     };
 
     const estimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -165,7 +165,6 @@ describe('HcuiEstimateGridComponent', () => {
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
-      stateService.featureFlagData$ = of({ TruEst_OpenFromProjectSight: true } as FeatureToggleData);
 
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.loaded$ = of(true);
@@ -186,41 +185,6 @@ describe('HcuiEstimateGridComponent', () => {
       expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
     });
 
-    it('should not call createEstimate when create-estimate path invoked but feature flag is false', () => {
-      const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;
-      let params = {};
-      params['id'] = 'ABCDEF123456';
-      params['name'] = 'test-name';
-      params['number'] = 'POC-345';
-
-      activatedRouteSub.queryParams = of(params);
-      activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedProjectId$ = of('test1');
-      stateService.featureFlagData$ = of({
-        TruEst_OpenFromProjectSight: false,
-      } as FeatureToggleData);
-
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.loaded$ = of(true);
-      const allEstimatesSubject = new Subject<HcuiEstimate[]>();
-      estimatesFacade.allEstimates$ = allEstimatesSubject.asObservable();
-
-      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const createSpy = spyOn(component, 'onCreateEstimate').and.callThrough();
-
-      allEstimatesSubject.next(estimates as HcuiEstimate[]);
-
-      expect(createSpy).not.toHaveBeenCalled();
-      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCDEF123456');
-      expect(component.autoCreateEstimateQueryParams.estimateName).toBe('test-name');
-      expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
-    });
-
     it('should check isValidGuid', () => {
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
@@ -233,33 +197,31 @@ describe('HcuiEstimateGridComponent', () => {
     });
 
     it('should set noValidGuidForQueryParamId on invalid estimate guid or missing guid', () => {
-      const ffData = { TruEst_OpenFromProjectSight: true } as FeatureToggleData;
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
 
       let estimateId = 'ABCDEF$*123456';
       component.autoCreateEstimateMode = true;
       component.noValidGuidForQueryParamId = false;
-      component.validateAutoCreateEstimate(ffData, estimateId, []);
+      component.validateAutoCreateEstimate(estimateId, []);
       expect(component.autoCreateEstimateMode).toBe(false);
       expect(component.noValidGuidForQueryParamId).toBe(true);
 
       estimateId = undefined;
       component.autoCreateEstimateMode = true;
       component.noValidGuidForQueryParamId = false;
-      component.validateAutoCreateEstimate(ffData, estimateId, []);
+      component.validateAutoCreateEstimate(estimateId, []);
       expect(component.autoCreateEstimateMode).toBe(false);
       expect(component.noValidGuidForQueryParamId).toBe(true);
     });
 
     it('should clear autoCreateEstimateMode when estimate guid matches existing estimate', () => {
-      const ffData = { TruEst_OpenFromProjectSight: true } as FeatureToggleData;
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
 
       let estimateId = 'ABCDEF123456';
       component.autoCreateEstimateMode = true;
-      component.validateAutoCreateEstimate(ffData, estimateId, [{ id: estimateId }]);
+      component.validateAutoCreateEstimate(estimateId, [{ id: estimateId }]);
       expect(component.autoCreateEstimateMode).toBe(false);
     });
   });
@@ -406,9 +368,7 @@ describe('HcuiEstimateGridComponent', () => {
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
-      stateService.featureFlagData$ = of({
-        TruEst_OpenFromProjectSight: false,
-      } as FeatureToggleData);
+     
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;

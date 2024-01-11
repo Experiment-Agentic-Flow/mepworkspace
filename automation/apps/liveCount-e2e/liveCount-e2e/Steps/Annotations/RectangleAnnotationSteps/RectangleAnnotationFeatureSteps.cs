@@ -293,6 +293,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       int[] xyCoords = { 85, 85 };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel();
       Thread.Sleep(300);
       _canvasStyleHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();
