@@ -9,7 +9,6 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';

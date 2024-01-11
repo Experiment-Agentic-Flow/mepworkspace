@@ -3,16 +3,24 @@ import { FormsModule } from '@angular/forms';
 import { SysqueSystemOptionsComponent, SystemOptionsReturnCodes } from './sysque-system-options.component';
 import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
-import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { SYSTEM_OPTIONS_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
+
 
 describe('SysqueSystemOptionsComponent', () => {
   let component: SysqueSystemOptionsComponent;
   let fixture: ComponentFixture<SysqueSystemOptionsComponent>;
   const buttonLabel = "button label"
+  const mockSystemOptionsFacade = {
+    requestSystemOptions: jest.fn().mockReturnValue(SystemOptionsReturnCodes.SystemExists),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueSystemOptionsComponent, SysQuePopupComponent],
-      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule]
+      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
+      providers: [
+        { provide: SYSTEM_OPTIONS_FACADE_TOKEN, useValue: mockSystemOptionsFacade },]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSystemOptionsComponent);
@@ -117,54 +125,56 @@ describe('SysqueSystemOptionsComponent', () => {
     // Assert
     expect(component.showAlertSelection).toHaveBeenCalled();
   });
-  
+
   it('should call requestSystemOptions when selectedCategory is defined', () => {
     // Arrange
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'requestSystemOptions');
-  
+
     // Act
     component.createSystem();
-  
+
     // Assert
     expect(component.requestSystemOptions).toHaveBeenCalled();
   });
-  
+
   it('should not call requestSystemOptions when selectedCategory is undefined', () => {
     // Arrange
     component.selectedCategory = undefined;
     jest.spyOn(component, 'requestSystemOptions');
-  
+
     // Act
     component.createSystem();
-  
+
     // Assert
     expect(component.requestSystemOptions).not.toHaveBeenCalled();
   });
-  
+
   it('should call showAlertOnSystemExists when response is systemExists', () => {
     // Arrange
+    const spy = jest.spyOn(mockSystemOptionsFacade, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.SystemExists);
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'showAlertOnSystemExists');
-    jest.spyOn(component, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.SystemExists);
-  
+
     // Act
     component.createSystem();
-  
+
     // Assert
+    expect(spy).toHaveBeenCalled();
     expect(component.showAlertOnSystemExists).toHaveBeenCalled();
   });
-  
+
   it('should call closeWindow when response is not null and not systemExists', () => {
     // Arrange
+    const spy = jest.spyOn(mockSystemOptionsFacade, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.Success);
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'closeWindow');
-    jest.spyOn(component, 'requestSystemOptions').mockReturnValue(SystemOptionsReturnCodes.Success);
-  
+
     // Act
     component.createSystem();
-  
+
     // Assert
+    expect(spy).toHaveBeenCalled();
     expect(component.closeWindow).toHaveBeenCalled();
   });
 
@@ -173,29 +183,27 @@ describe('SysqueSystemOptionsComponent', () => {
     component.data.buttonLabel = 'Create';
     component.systemName = 'Test System';
     component.selectedCategory = 'Test Category';
-    const expectedParams = ['OnCreateSystemDialogClick', ['Test System', 'Test Category']];
-    jest.spyOn(component.messageHandler, 'sendRequest');
-  
+    const spy = jest.spyOn(mockSystemOptionsFacade, 'requestSystemOptions')
+
     // Act
     component.requestSystemOptions();
-  
+
     // Assert
-    expect(component.messageHandler.sendRequest).toHaveBeenCalledWith(...expectedParams);
+    expect(spy).toHaveBeenCalledWith('OnCreateSystemDialogClick', component.systemName, component.selectedCategory);
   });
-  
+
   it('should call sendRequest with correct parameters when buttonLabel is "Apply"', () => {
     // Arrange
     component.data.buttonLabel = 'Rename';
     component.systemName = 'Test System';
     component.oldSystemName = 'Old Test System';
     component.selectedCategory = 'Test Category';
-    const expectedParams = ['OnRenameSystemDialogClick', ['Test System', 'Old Test System', 'Test Category']];
-    jest.spyOn(component.messageHandler, 'sendRequest');
-  
+    const spy = jest.spyOn(mockSystemOptionsFacade, 'requestSystemOptions')
+
     // Act
     component.requestSystemOptions();
-  
+
     // Assert
-    expect(component.messageHandler.sendRequest).toHaveBeenCalledWith(...expectedParams);
+    expect(spy).toHaveBeenCalledWith('OnRenameSystemDialogClick', component.systemName, component.selectedCategory, component.oldSystemName);
   });
 });
