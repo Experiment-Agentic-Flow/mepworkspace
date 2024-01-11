@@ -10,4 +10,3 @@ export * from './lib/distributor-address.model';
 export * from './lib/paginated.model';
 export * from './lib/erp-vendor-response.model';
 export * from './lib/update-relationship-request.model';
-export * from './lib/create-relationship-request.model';
