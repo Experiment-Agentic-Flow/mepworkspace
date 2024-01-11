@@ -91,19 +91,6 @@ describe('DistributorManagementFacade', () => {
         }
       });
     });
-  })
-
-  describe('distributorDeleted', () => {
-    it('should dispatch an action to distributor deleted', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DistributorManagementFacade);
-      subject.distributorDeleted('1');
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
-      );
-    });
   });
 
   describe('loadErpVendors', () => {
@@ -184,6 +171,18 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
+  describe('deleteRelationship', () => {
+    it('should dispatch an action to delete relationship', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.deleteRelationship('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteRelationship({ relationshipId: '1' }));
+    });
+  });
+
   describe('selectedRelationshipId', () => {
     it('should dispatch an action to selectedRelationship', () => {
       const storeMock = TestBed.inject(Store);
@@ -258,6 +257,30 @@ describe('DistributorManagementFacade', () => {
       actions$.next(DistributorManagementActions.createRelationshipFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isDeletedRelationshipSuccess$', () => {
+    it('should capture delete relationship success action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isDeletedRelationshipSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' }));
+    });
+  });
+
+  describe('isDeletedRelationshipFailure$', () => {
+    it('should capture delete relationship failure action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isDeletedRelationshipFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: 'error' }));
     });
   });
 });

@@ -100,7 +100,7 @@ describe('DistributorManagement Reducer', () => {
           ...initialState,
           myDistributors: myDistributors,
         },
-        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
+        DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' })
       );
 
       expect(newState.distributors).toEqual(<MyDistributor[]>[
