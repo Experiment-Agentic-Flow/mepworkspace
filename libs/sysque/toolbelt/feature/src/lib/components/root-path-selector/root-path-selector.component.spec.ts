@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RootPathSelectorComponent } from './root-path-selector.component';
 import { EventEmitter } from '@angular/core';
-import { provideMockStore } from '@ngrx/store/testing';
 import { ROOT_PATH_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 import { Subscription, of } from 'rxjs';
 
@@ -23,7 +22,6 @@ describe('RootPathSelectorComponent', () => {
       declarations: [RootPathSelectorComponent],
       imports: [],
       providers: [
-        provideMockStore({}),
         { provide: ROOT_PATH_FACADE_TOKEN, useValue: mockRootPathSelectorFacade }],
     }).compileComponents();
   });

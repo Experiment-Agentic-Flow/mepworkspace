@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { Store } from '@ngrx/store';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
-import { selectManageMode, selectSystemInfo } from '../../+state/tool-belt.selector';
-import { UpdateSystemInfoSuccess } from '../../+state/toolbelt.actions';
 import { SystemState } from '../../models/system-state';
 import { GlobalConstants } from '../../constants/global-constants';
-import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 
 @Component({
   selector: 'hcworkspace-select-system',
@@ -25,16 +26,16 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   isManageModeSubscription: Subscription;
   selectedSystem: string = "";
   systemState: SystemState;
-  constructor(private store: Store, private localStorageService: LocalStorageService) {}
+  constructor(@Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade) { }
 
   ngOnInit(): void {
-    this.isManageMode$ = this.store.select(selectManageMode);
+    this.isManageMode$ = this.selectSystemFacade.selectManageMode();
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "490px" : "323px";
     });
-    this.systemInfo$ = this.store.select(selectSystemInfo);
+    this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-    this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
+    this.systemState = this.selectSystemFacade.getSystemState();
     this.selectedSystem = this.systemState?.selectedSystem ?? "";
   }
 
@@ -45,7 +46,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.isManageModeSubscription) {
       this.isManageModeSubscription.unsubscribe();
-    }  
+    }
   }
 
   handleStorageEvent(event: StorageEvent) {
@@ -59,7 +60,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
 
     if (event.key === 'systemInfo') {
       const data = JSON.parse(event.newValue);
-      this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: data }));
+      this.selectSystemFacade.updateSystemInfo(data);
     }
   }
 }
