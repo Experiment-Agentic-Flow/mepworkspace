@@ -16,7 +16,7 @@ import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fit
 export class BackendService {
   popupRoutingValue = '';
 
-  constructor(private messageHandler: DotNetRequestMessageService) {}
+  constructor(public messageHandler: DotNetRequestMessageService) {}
 
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
