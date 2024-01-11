@@ -14,15 +14,19 @@ export class SysqueTooltipComponent {
   @Input() hide: boolean;
 
   ngAfterViewInit(): void {
-    this.tooltipItems?.forEach((item) => {
-      const isSizesHeader = item.header === 'Sizes';
-      const isLeadLengthHeader = item.header === 'Lead Length';
-      const isBendRadiusHeader = item.header === 'Bend Radius';
-      const isSizeRelatedHeader = isSizesHeader || isLeadLengthHeader || isBendRadiusHeader;
-      if (isSizeRelatedHeader && item.value) {
-        item.valueAsArray = (item.value).split(',');
-      }
-    });
+    const hasNonEmptyArray = this.tooltipItems !== null && this.tooltipItems !== undefined 
+      && this.tooltipItems.length > 0;
+    if (hasNonEmptyArray) {
+      this.tooltipItems.forEach((item) => {
+        const isSizesHeader = item.header === 'Sizes';
+        const isLeadLengthHeader = item.header === 'Lead Length';
+        const isBendRadiusHeader = item.header === 'Bend Radius';
+        const isSizeRelatedHeader = isSizesHeader || isLeadLengthHeader || isBendRadiusHeader;
+        if (isSizeRelatedHeader && item.value) {
+          item.valueAsArray = (item.value).split(',');
+        }
+      });
+    }
   }
 
   hasColor(tooltipItem: TooltipItem) {
@@ -58,7 +62,7 @@ export class SysqueTooltipComponent {
       return d;
     }
     else {
-       return d + ','
-    } 
+      return d + ','
+    }
   }
 }

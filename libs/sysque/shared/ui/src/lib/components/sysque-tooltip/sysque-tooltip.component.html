@@ -11,8 +11,9 @@
                     {{ getHtmlContent(item).data[0] }}</div>
                   <div *ngIf="getHtmlContent(item).templateName === 'size'">
                     <div  style="display: flex; flex-direction: row; flex-wrap: wrap;">
-                    <div *ngFor="let d of item.valueAsArray; let isLast=last">
-                      <span [ngClass]="endsWith(d) ? 'darkGraySpace' : 'preSpace'"> {{ slice(d, isLast) }}</span>
+                    <div *ngFor="let d of item.valueAsArray; let isLast=last; let isFirst=first">
+                      <span [ngClass]="isFirst? '': endsWith(d) 
+                      ? 'darkGraySpace' : 'preSpace'"> {{ slice(d, isLast) }}</span>
                     </div>
                   </div>
                   </div>
