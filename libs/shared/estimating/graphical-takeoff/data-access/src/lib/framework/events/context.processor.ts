@@ -193,8 +193,8 @@ export class ContextProcessor {
   }
 
   canToggleLock(contextInfo: ContextInfo) {
-    const { selectedObject, groups } = contextInfo;
-    return groups.length === 1 && this.annotationObjectInfo.supportsLock(selectedObject);
+    const { selectedObject } = contextInfo;
+    return this.annotationObjectInfo.supportsLock(selectedObject);
   }
 
   canAddToRun(contextInfo: ContextInfo) {
