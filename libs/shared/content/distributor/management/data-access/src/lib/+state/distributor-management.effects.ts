@@ -73,6 +73,22 @@ export class DistributorManagementEffects {
     )
   );
 
+  createRelationship$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.createRelationship),
+      switchMap((action) => {
+        return this.relationshipManagerService.createRelationship(action.createRelationshipRequest).pipe(
+          map((relationshipId) => {
+            return DistributorManagementActions.createRelationshipSuccess({ relationshipId });
+          }),
+          catchError((error) => {
+            return of(DistributorManagementActions.createRelationshipFailure({ errorMessage: error }));
+          })
+        )
+      })
+    )
+  );
+
   mapStatus(status: string): string {
     if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() ||
       status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()||

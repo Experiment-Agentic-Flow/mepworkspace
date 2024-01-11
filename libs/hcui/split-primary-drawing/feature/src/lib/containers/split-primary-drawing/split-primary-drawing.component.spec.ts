@@ -260,6 +260,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           id: 'test-group-id',
           estimateLineItemId: 'test-takeoff-id',
           annotations: [],
+          sourceName: "recepticle"
         } as AnnotationGroup;
 
         canvasCommand = {
@@ -324,6 +325,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           count: groupQuantities.countedCount,
           length: groupQuantities.countedLength,
           itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+          annotationSourceName: annotationGroup.sourceName
         });
       });
     });

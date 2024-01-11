@@ -18,6 +18,7 @@ export const broadcastLinkLineItemAnnotation = createAction(
       estimateLineItemId: string;
       length: number;
       itemDescription: string;
+      annotationSourceName: string;
     };
   }) => ({ payload })
 );
