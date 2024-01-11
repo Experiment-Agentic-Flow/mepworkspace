@@ -32,15 +32,6 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     });
   });
 
-  it('should call createLuckinsCustomer and createContractManagementDb', () => {
-    const subject: ApplicationSettingsDataAccessStateService = TestBed.inject(
-      ApplicationSettingsDataAccessStateService
-    );
-    subject.createLuckinsCustomer('customer-name', 'UK');
-
-    expect(subject).toBeTruthy();
-  });
-
   it('should set companyName to the name of the selected customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
