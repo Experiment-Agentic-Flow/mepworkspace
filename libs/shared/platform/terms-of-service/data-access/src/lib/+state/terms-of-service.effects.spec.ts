@@ -8,7 +8,6 @@ import { TermsOfServiceEffects } from './terms-of-service.effects';
 import { Terms } from '../models/terms.model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { TermsConfig } from '../config/termsConfig';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
@@ -25,7 +24,6 @@ describe('TermsOfServiceEffects', () => {
     const termsService: TermsService = <any>{
       getTermsOfService() {},
       acceptTermsOfService() {},
-      initializeCustomerId() {},
       getAcceptanceTermsStatus() {},
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
@@ -37,7 +35,6 @@ describe('TermsOfServiceEffects', () => {
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), RouterTestingModule.withRoutes(routes)],
       providers: [
         TermsOfServiceEffects,
-        { provide: TermsConfig, useValue: {} },
         { provide: TermsService, useFactory: () => termsService },
         { provide: ToastService, useFactory: () => toastService },
         provideMockActions(() => actions$),
@@ -116,7 +113,6 @@ describe('TermsOfServiceEffects', () => {
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'acceptTermsOfService').and.returnValue(of(true));
-      spyOn(termsService, 'initializeCustomerId').and.returnValue(of(true));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -128,7 +124,6 @@ describe('TermsOfServiceEffects', () => {
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'acceptTermsOfService').and.returnValue(cold('#', {}, 'error!'));
-      spyOn(termsService, 'initializeCustomerId').and.returnValue(of(true));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 

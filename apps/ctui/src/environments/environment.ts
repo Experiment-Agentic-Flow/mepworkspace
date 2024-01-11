@@ -25,6 +25,7 @@ export const environment: IEnvironment = {
   productId: 'fb745104-af85-4a3c-bfc6-41e4a29ae070',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
+  region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   regionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
@@ -33,7 +34,6 @@ export const environment: IEnvironment = {
   ],
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices';
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_workbench_local&response_type=code&redirect_uri=',
   type: 'dev',

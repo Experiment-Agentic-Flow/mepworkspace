@@ -56,18 +56,15 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
-  contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
-  contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://euservices.trimbleplatform.com/copyjoborchestrators',
   copyJobSagaHubConfig: {
     hubName: 'DuplicateHub',
-    url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub'
+    url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub',
   },
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
-  distributorPricingURI: 'https://eu1.api.trimble.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
@@ -94,12 +91,10 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  listManagementURI: 'https://euservices.trimbleplatform.com/contentlistmanager',
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
-  nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
@@ -109,7 +104,6 @@ export const environment: IEnvironment = {
     hubName: 'TakeoffHub',
     url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
-  termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
@@ -121,7 +115,6 @@ export const environment: IEnvironment = {
   workbenchRegionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
-  contentProcurementManagerURI: 'https://eu1.api.trimble.com/supplier-xchange/contentprocurementmanager/v1',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 

@@ -15,13 +15,6 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
-  contentPricingSignalrURI: 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub', //'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub',
-  distributorPricingURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
-  //distributorPricingURI: 'http://localhost:60015/contentpricingmanager/distributorpricing',
-
-  contentProcurementManagerSignalrURI: 'https://dev-services.mepdevelopment.net/contentprocurementmanager',
-  contentProcurementManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager',
-  // contentProcurementManagerURI: 'http://localhost:39417/contentprocurementmanager',
 
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
@@ -46,11 +39,11 @@ export const environment: IEnvironment = {
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
+  region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   type: 'dev',

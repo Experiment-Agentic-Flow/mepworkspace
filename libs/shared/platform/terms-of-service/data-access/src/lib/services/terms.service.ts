@@ -3,17 +3,12 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { HttpClient } from '@angular/common/http';
 import { Terms } from '../models/terms.model';
 import { Observable } from 'rxjs';
-import { TermsConfig } from '../config/termsConfig';
 import { AcceptedTerms } from '../models/accepted-terms.model';
-import { DistributorConfig } from "@hcworkspace/shared/content/distributor/management/data-access";
+import { TERMS_CONFIG_COMMON_TAG, TERMS_OF_SERVICE_BASE_URI } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @Injectable({ providedIn: 'root' })
 export class TermsService {
-  constructor(
-      @Inject(TermsConfig) private config: TermsConfig,
-      private distributorConfig: DistributorConfig,
-      private httpClient: HttpClient
-  ) {}
+  constructor(@Inject(TERMS_OF_SERVICE_BASE_URI) private termsOfServiceURI, @Inject(TERMS_CONFIG_COMMON_TAG) private termsCommonTag,  private httpClient: HttpClient) {}
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
@@ -21,24 +16,19 @@ export class TermsService {
     const language = this._getBrowserCultureLang();
     let termsIdentifier = sku;
     if (getByTag) {
-      termsIdentifier = this.config.termsCommonTag;
+      termsIdentifier = this.termsCommonTag;
     }
-    return this.httpClient.get<Terms>(this.config.termsURI + '/terms/' + termsIdentifier + '/' + language);
+    return this.httpClient.get<Terms>(this.termsOfServiceURI + '/terms/' + termsIdentifier + '/' + language);
   }
 
   acceptTermsOfService(acceptedTerms: AcceptedTerms): Observable<any> {
-    return this.httpClient.put<any>(this.config.termsURI + '/terms/accepted', acceptedTerms);
-  }
-
-  initializeCustomerId() {
-    const url = `${this.distributorConfig.distributorURI}/v1/initialSetup`;
-    return this.httpClient.put(url, {});
+    return this.httpClient.put<any>(this.termsOfServiceURI + '/terms/accepted', acceptedTerms);
   }
 
   getAcceptanceTermsStatus(sku: string, getByTag: boolean): Observable<boolean> {
-    let url = `${this.config.termsURI}/terms/status/${sku}`;
+    let url = `${this.termsOfServiceURI}/terms/status/${sku}`;
     if (getByTag) {
-      url = `${url}/${this.config.termsCommonTag}`;
+      url = `${url}/${this.termsCommonTag}`;
     }
     return this.httpClient.get<boolean>(url);
   }

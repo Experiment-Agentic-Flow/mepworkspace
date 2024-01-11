@@ -8,12 +8,14 @@ import { Discipline } from '../../../../feature/src/lib/models/result-informatio
 import { Observable, forkJoin, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
+import { LocalStorageService } from '../local-storage/local-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class CurateSearchService {
   constructor(
     private backendService: BackendService,
-    private buildDataApiService: BuildingDataApiService
+    private buildDataApiService: BuildingDataApiService,
+    private localStorageService:LocalStorageService
   ) { }
 
   getCurateSearchOption(): Observable<any> {
@@ -44,12 +46,13 @@ export class CurateSearchService {
 
   public async getFittingDataByQuery(
     fittingDataQuery: CurateSearchVm,
-    resetIndex: boolean
+    resetIndex: boolean,
+    resultcount: number
   ): Promise<ResultInformation[]> {
+    this.localStorageService.updateStorage('resultLength', 1);
     let count = 100;
     const resultInformation: ResultInformation[] = [];
     var page = 0;
-
     const queries: QueryParams[] = [];
     if (fittingDataQuery.productDisciplineID?.length > 0) {
       fittingDataQuery.productDisciplineID?.forEach((productDisciplineID) => {
@@ -80,13 +83,14 @@ export class CurateSearchService {
       while (true) {
         var isFirstIteration = page <= 0;
         resetIndex = page <= 0 ? resetIndex : false;
-        const result = await this.buildDataApiService.GetFittingDataByQuery(query, queryIndex, resetIndex, isFirstIteration);
+        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, resetIndex, isFirstIteration);
         for (const doc of result) {
-          doc.base64Image = "test"
-          if (doc.base64Image !== null && doc.base64Image !== undefined) {
+         
+          if (doc.base64Image !== null || doc.base64Image !== undefined) {
             const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
               resultInformation.push(resultInfo);
+              this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
             }
           }
         }
@@ -94,12 +98,20 @@ export class CurateSearchService {
         fittingDataQuery.startRecordIndex = count * page;
         if (resultInformation.length > 0 || result.length < count) {
           page = 0;
+          this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
+
           break;
         }
 
         page++;
       }
+      if(queryIndex == queries.length - 1){
+        this.localStorageService.updateStorage('resultLength', 100);
+        this.localStorageService.updateStorage('resultState', true);
+
+      }
     });
+
     return resultInformation;
   }
 
@@ -115,13 +127,12 @@ export class CurateSearchService {
     if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
-      resultInfo.Path = "assets/img/ItemImage.png";
+      resultInfo.Path = `data:image/png;base64,${fittingData.base64Image}`;
       resultInfo.Discipline = discipline;
       resultInfo.FittingId = fittingData.fittingEntryID;
       resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
       const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID)
       resultInfo.sizes = this.getDataSource(sizes);
-      console.log(resultInfo);
       return resultInfo;
     } else {
       return null;
