@@ -57,8 +57,17 @@ import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/cur
 import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-tree-view/fitting-tree-view-reducer';
 import { ResultContainerFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/result-container/result-container-facade';
 import { ToolbeltFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/toolbelt/toolbelt-facade';
+import { SelectCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/select-category/select-category-facade';
+import { SelectSystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/select-system/select-system-facade';
+import { AboutDialogFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/about-dialog/about-dialog-facade';
+import { SystemOptionsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-system-options/sysque-system-options-facade';
+
 
 import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
+import { SELECT_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-category-facade-interface';
+import { SELECT_SYSTEM_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-system-facade-interface';
+import { SYSTEM_OPTIONS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
+import { ABOUT_DIALOG_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 
 
 @NgModule({
@@ -113,18 +122,18 @@ import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib
     { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: FittingTreeViewFacade },
     { provide: ADD_FITTING_TAB_FACADE_TOKEN, useClass: AddFittingTabFacade },
     { provide: RESULT_CONTAINER_FACADE_TOKEN, useClass: ResultContainerFacade },
-
     { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useClass: ImportScheduleFacade },
     { provide: APPLY_ID_FACADE_TOKEN, useClass: ApplyIdFacade },
     { provide: PANEL_DATA_FACADE_TOKEN, useClass: PanelDataFacade },
-    {provide:SYSTEM_PANEL_FRAME_FACADE_TOKEN, useClass: SystemPanelFrameFacade},
-    {provide:TOOLBELT_FACADE_TOKEN, useClass: ToolbeltFacade},
-    {provide:APP_SHELL_FACADE_TOKEN, useClass: AppShellFacade},
-    
+    { provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useClass: SystemPanelFrameFacade },
+    { provide: TOOLBELT_FACADE_TOKEN, useClass: ToolbeltFacade },
+    { provide: APP_SHELL_FACADE_TOKEN, useClass: AppShellFacade },
     { provide: ROOT_PATH_FACADE_TOKEN, useClass: RootPathSelectorFacade },
     { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useClass: AddFittingPopupFacade },
-
-    
+    { provide: SELECT_CATEGORY_FACADE_TOKEN, useClass: SelectCategoryFacade },
+    { provide: SELECT_SYSTEM_FACADE_TOKEN, useClass: SelectSystemFacade },
+    { provide: ABOUT_DIALOG_FACADE_TOKEN, useClass: AboutDialogFacade },
+    { provide: SYSTEM_OPTIONS_FACADE_TOKEN, useClass: SystemOptionsFacade },
   ],
   bootstrap: [AppComponent],
 })
