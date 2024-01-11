@@ -86,7 +86,12 @@ namespace sxui_e2e.Pages
     public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
-    public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
+    public void WaitUntilToastPopupHasAppeared()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
+      WaitHelper.WaitUntilElementIsInvisible(_byToastSuccessElement);
+    }
+
     public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
     public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_byBomListNoDataElement);
 

@@ -81,3 +81,14 @@ Basic CRUD for BOMs
   Examples:
     | user         |
     | ProjectOwner |
+
+
+  @BOM
+  Scenario: Create new BOM from BOM List Page
+    Given the <user> has logged in
+    When the user creates a BOM from the BOM List page
+    Then the BOM is created
+
+  Examples:
+    | user         |
+    | ProjectOwner |
