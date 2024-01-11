@@ -8,7 +8,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { SystemState } from '../../models/system-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
+import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 
 @Component({
   selector: 'hcworkspace-system-panel-frame',
