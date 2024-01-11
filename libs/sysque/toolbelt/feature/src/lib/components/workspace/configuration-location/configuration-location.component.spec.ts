@@ -9,9 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
@@ -33,7 +31,6 @@ describe('ConfigurationLocationComponent', () => {
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule],
       providers: [
-      provideMockStore({}),
       { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },]
     }).compileComponents();
   });

@@ -142,6 +142,7 @@ export class GraphicalTakeoffStateService extends StateService {
     count: number;
     length: number;
     itemDescription: string;
+    annotationSourceName: string;
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
+import { PRICING_MANAGER_SIGNALR_BASE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { DistributorPricingSignalrBuilderService } from './distributor-pricing-signalr-builder.service';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 
@@ -13,7 +13,7 @@ describe('DistributorPricingSignalrBuilderService', () => {
     TestBed.configureTestingModule({
       providers: [
         DistributorPricingSignalrBuilderService,
-        { provide: DistributorPricingDataAccessConfig, useFactory: () => ({}) },
+        { provide: PRICING_MANAGER_SIGNALR_BASE_URI, useFactory: () => 'contentPricingSignalrURI' },
         {
           provide: HubConnectionBuilder,
           useFactory: () => hubConnectionBuilderStub,
@@ -43,8 +43,6 @@ describe('DistributorPricingSignalrBuilderService', () => {
       spyOn(hubConnectionBuilder, 'withUrl').and.returnValue(hubConnectionBuilder);
       spyOn(hubConnectionBuilder, 'configureLogging').and.returnValue(hubConnectionBuilder);
       spyOn(hubConnectionBuilder, 'build').and.returnValue(hubConnection);
-      const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.contentPricingSignalrURI = 'contentPricingSignalrURI';
       subject = TestBed.inject(DistributorPricingSignalrBuilderService);
       result = subject.createHubConnection('group-id-1');
     });
