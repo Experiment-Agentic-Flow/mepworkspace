@@ -1,0 +1,52 @@
+<div *ngIf="showEarthFaultDisconnectionLimit()">
+    <div class="common-content-area-section-header-text">{{getStringEarthFaultDisconnectionLimit()}}</div>
+    <div class="table">
+        <!-- 1st row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col" style="padding-top:8px; padding-left:25px;">
+                <mat-chip id="MaxDisconnectionTimeModeAuto" class="max-disconnection-time-mode-chip" disableRipple [highlighted]="chipAuto.selected"
+                (click)="onClickAuto()">{{getStringAuto()}}</mat-chip>
+            </div>
+            <!-- 2nd column -->
+            <div class="col modus-text-input" style="padding-top:8px; padding-left:25px; width:120px;">
+                <div class="input-container medium">
+                    <input id="AutoDisconnectionTime" inputmode="string" type="string" maxlength="10" name="AutoDisconnectionTime"
+                        [(ngModel)]="earthFaultDisconnectionTimeOptions!.autoDisconnectionTimeString" [disabled]="true"/>
+                </div>
+            </div>
+            <!-- 3rd column -->
+            <div *ngIf="showEarthFaultTable()" class="col">
+                &nbsp;
+                <label id="EarthFaultTable" class="basicFont">{{getStringEarthFaultTable()}}</label>
+            </div>
+            <!-- 4th column -->
+            <div *ngIf="showEarthFaultDisconnectionLimitInfo()" class="col">
+                <mat-icon id="EarthFaultDisconnectionLimitInfo" class="information"
+                    [matTooltip]="earthFaultDisconnectionTimeOptions!.earthFaultDisconnectionLimitInfo!"
+                    matTooltipPosition="above" matTooltipClass="custom-tooltip">info
+                </mat-icon><link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">    
+            </div>
+        </div>
+        <!-- 2nd row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col" style="padding-top:8px; padding-left:25px;">
+                <mat-chip id="MaxDisconnectionTimeModeFixed" class="max-disconnection-time-mode-chip" disableRipple [highlighted]="chipFixed.selected"
+                    (click)="onClickFixed()">{{getStringFixed()}}</mat-chip>
+            </div>
+            <!-- 2nd column -->
+            <div class="col" style="padding-top:8px; padding-left:25px;">
+                <mat-form-field style="width:120px;">
+                    <mat-select id="DisconnectionTime" class="mat-select-disconnection-time" [(ngModel)]="earthFaultDisconnectionTime!.disconnectionTime"
+                        (selectionChange)="onUpdateDisconnectionTime()" [disabled]="isAuto()">
+                        <mat-option class="mat-option-disconnection-time" *ngFor="let item of earthFaultDisconnectionTimeOptions!.disconnectionTime.availableOptions"
+                            [value]="item.value" [disabled]="!item.available">
+                            {{item.displayValue}}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </div>        
+    </div>
+</div>

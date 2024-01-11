@@ -296,4 +296,28 @@ export interface ButtonStatus{
     isApplying: boolean;
 }
 
+export enum StoreType {
+    SupplyEntity,
+    CableEntity,
+    LoadEntity,
+}
+
+export enum MaxDisconnectionTimeMode {
+    Auto = 1,
+    Fixed
+}
+
+export interface EarthFaultDisconnectionTime {
+    maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
+    disconnectionTime: number;
+}
+
+export interface EarthFaultDisconnectionTimeOptions {
+    maxDisconnectionTimeMode: SelectionOptions<MaxDisconnectionTimeMode>;
+    disconnectionTime: SelectionOptions<number>;
+    autoDisconnectionTime: number | null;
+    autoDisconnectionTimeString: string;
+    earthFaultDisconnectionLimitInfo: string | null;
+}
+
 export const accessTokenConstant = 'accessToken';

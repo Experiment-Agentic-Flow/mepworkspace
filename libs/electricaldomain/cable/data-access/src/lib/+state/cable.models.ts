@@ -2,7 +2,7 @@
  * Interface for the 'Cable' data
  */
 
-import { BooleanOptions, NumberOptions, SelectionOptions, Phase, RegulatoryAuthority } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, NumberOptions, SelectionOptions, Phase, RegulatoryAuthority, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -178,16 +178,6 @@ export interface CableThermalProperties {
   shouldOverrideCa: boolean;
 }
 
-export interface EarthFaultDisconnectionTime {
-  maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
-  disconnectionTime: number;
-}
-
-export enum MaxDisconnectionTimeMode {
-  Auto = 1,
-  Fixed
-}
-
 export interface InGroundProperties {
   depthOfLay: number;
   shouldOverrideCd: boolean;
@@ -356,14 +346,6 @@ export interface NeutralSizeConductorOptions {
   reducedNeutral: SelectionOptions<ReducedNeutral>;
   reducedNeutralSizeId: SelectionOptions<number>;
   showReducedNeutralSizeSettings: boolean;
-}
-
-export interface EarthFaultDisconnectionTimeOptions {
-  maxDisconnectionTimeMode: SelectionOptions<MaxDisconnectionTimeMode>;
-  disconnectionTime: SelectionOptions<number>;
-  autoDisconnectionTime: number;
-  autoDisconnectionTimeString: string;
-  earthFaultDisconnectionLimitInfo: string;
 }
 
 export interface ParallelCablesSettingsOptions {
