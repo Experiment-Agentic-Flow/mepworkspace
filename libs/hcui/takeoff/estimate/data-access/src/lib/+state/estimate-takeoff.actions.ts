@@ -21,10 +21,7 @@ export const createAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
-export const editAssembly = createAction(
-  '[EstimateTakeoff] Edit Assembly',
-  props<{ assembly: EstimateLineItem }>()
-);
+export const editAssembly = createAction('[EstimateTakeoff] Edit Assembly', props<{ assembly: EstimateLineItem }>());
 export const editAssemblySuccess = createAction(
   '[EstimateTakeoff] Edit Assembly Success',
   props<{ assembly: EstimateLineItem }>()
@@ -143,6 +140,11 @@ export const replaceEstimateLineItem = createAction(
 
 export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
 
+export const selectAnnotationForAuditTrailItem = createAction(
+  '[EstimateTakeoff] Select Annotation For Audit Trail Item',
+  props<{ selectedLineItemId: string }>()
+);
+
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
   createLineItem,
@@ -175,7 +177,8 @@ const estimateTakeoffActions = union({
   setIsLineItemDescriptionUniqueError,
   updateLineItemQuantities,
   editAssembly,
-  editAssemblySuccess
+  editAssemblySuccess,
+  selectAnnotationForAuditTrailItem,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

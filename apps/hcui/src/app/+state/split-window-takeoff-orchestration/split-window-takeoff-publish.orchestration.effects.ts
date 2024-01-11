@@ -7,6 +7,7 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class SplitWindowTakeoffPublishOrchestrationEffects {
@@ -38,7 +39,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
   selectAnnotationForAuditTrailItem$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TakeoffOrchestratorActions.selectAnnotationForAuditTrailItem),
+        ofType(EstimateTakeoffActions.selectAnnotationForAuditTrailItem),
         map((action) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationForAuditTrailItem({

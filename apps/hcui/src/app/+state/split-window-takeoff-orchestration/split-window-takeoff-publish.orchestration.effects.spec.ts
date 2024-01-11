@@ -9,6 +9,7 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 
@@ -76,7 +77,6 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
-     
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.showLinkLineItemSnackbar({
@@ -97,14 +97,14 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     it('should publish broadcastSelectAnnotationForAuditTrailItem via broadcastService', () => {
       const selectedLineItemId = 'line_item_id';
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.selectAnnotationForAuditTrailItem({ selectedLineItemId: selectedLineItemId }),
+        a: EstimateTakeoffActions.selectAnnotationForAuditTrailItem({ selectedLineItemId: selectedLineItemId }),
       });
 
       effects.selectAnnotationForAuditTrailItem$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationForAuditTrailItem({selectedLineItemId})
+        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationForAuditTrailItem({ selectedLineItemId })
       );
     });
   });

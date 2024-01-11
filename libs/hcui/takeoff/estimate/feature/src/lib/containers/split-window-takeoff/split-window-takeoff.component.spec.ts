@@ -2,21 +2,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
   let fixture: ComponentFixture<SplitWindowTakeoffComponent>;
   let stateService: jasmine.SpyObj<StateService>;
+  let estimateTakeoffFacade: EstimateTakeoffFacade;
 
   beforeEach(() => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
@@ -30,8 +31,8 @@ describe('SplitWindowTakeoffComponent', () => {
       'disconnectTakeoffHub',
       'createTakeoffHubConnection',
       'showLinkLineItemSnackbar',
-      'selectAnnotationForAuditTrailItem'
     ]);
+    estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -40,7 +41,10 @@ describe('SplitWindowTakeoffComponent', () => {
         MockComponent(TakeoffToolbarComponent),
       ],
       imports: [RouterTestingModule],
-      providers: [{ provide: StateService, useValue: stateService }],
+      providers: [
+        { provide: StateService, useValue: stateService },
+        { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+      ],
     });
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
     component = fixture.componentInstance;
@@ -237,7 +241,7 @@ describe('SplitWindowTakeoffComponent', () => {
       expect(stateService.showLinkLineItemSnackbar).not.toHaveBeenCalled();
     });
 
-    it('should open snack bar', () => {      
+    it('should open snack bar', () => {
       const input = {
         isOpen: true,
         lineItem: <EstimateLineItem>{ id: 'test_id', itemDescription: 'test_description' },
@@ -258,10 +262,11 @@ describe('SplitWindowTakeoffComponent', () => {
   describe('onSelectItemIdFromAuditTrail', () => {
     it('should call selectAnnotationForAuditTrailItem method in order to select annotation corresponding to selected audit trail item', () => {
       const selectedLineItemId = 'test_id';
+      const spy = spyOn(estimateTakeoffFacade, 'selectAnnotationForAuditTrailItem');
 
       component.onSelectItemIdFromAuditTrail(selectedLineItemId);
 
-      expect(stateService.selectAnnotationForAuditTrailItem).toHaveBeenCalledOnceWith(selectedLineItemId);
+      expect(spy).toHaveBeenCalledOnceWith(selectedLineItemId);
     });
   });
 
