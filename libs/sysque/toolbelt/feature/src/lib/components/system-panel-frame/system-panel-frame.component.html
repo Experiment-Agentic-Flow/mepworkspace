@@ -62,7 +62,7 @@
 
 <div [ngClass]="{
   'std-position': addFittingMode ? false : true,
-  'manage-mode-position': addFittingMode ? true : false,
+  'manage-mode-position': addFittingMode || manageMode ? true : false,
 
 }">
     <hcworkspace-add-fitting-btn *ngIf="showAddFittingBtn && !addFittingMode"></hcworkspace-add-fitting-btn>

@@ -11,6 +11,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { of } from 'rxjs';
 import { SystemState } from '../../models/system-state';
+import { By } from '@angular/platform-browser';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -45,7 +46,7 @@ describe('SystemPanelFrameComponent', () => {
     const ngZone = TestBed.inject(NgZone);
 
     expect(component).toBeTruthy();
-  });  
+  });
 
   it('should handle value changes', () => {
     component.isPanelSystem = true;
@@ -69,25 +70,25 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const event = { value: 'testCategory' };
     const expectedAction = getFittingsListAction({ systemName: component.system, category: event.value });
-  
+
     // Act
     component.onCategoryChanged(event);
-  
+
     // Assert
     expect(store.dispatch).toHaveBeenCalledWith(expectedAction);
   });
-  
+
   it('should update systemState and call updateStorage when category changes', () => {
     // Arrange
     const event = { value: 'testCategory' };
-  
+
     // Act
     component.onCategoryChanged(event);
-  
+
     // Assert
     expect(component.systemState.selectedCategory).toBe(event.value);
     expect(localStorageService.updateStorage).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, component.systemState);
-  });  
+  });
 
   it('should dispatch create system action when Create System is selected', () => {
     let width: any = 493;
@@ -197,26 +198,108 @@ describe('SystemPanelFrameComponent', () => {
         // Arrange
         const event = { /* mock event object */ };
         const updateStorageSpy = jest.spyOn((component as any).localStorageService, 'updateStorage');
-  
+
         // Act
         component.beforeunloadHandler(event);
-  
+
         // Assert
         expect(component.showAddFittingBtn).toBe(false);
         expect(updateStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, new SystemState());
       });
-  
+
       it('should log a warning message', () => {
         // Arrange
         const event = { /* mock event object */ };
         const consoleSpy = jest.spyOn(console, 'log');
-  
+
         // Act
         component.beforeunloadHandler(event);
-  
+
         // Assert
         expect(consoleSpy).toHaveBeenCalledWith('By refreshing this page you may lost all data.');
       });
+
+      //#region manage mode styling tests
+      it('should have the manage-mode class when in manage mode', () => {
+        component.manageMode = true;
+        fixture.detectChanges();
+        const element = fixture.debugElement.query(By.css('.s-panel-frame'));
+        expect(element).toBeTruthy();
+        const className = element.nativeElement.className;
+        expect(className).toContain('manage-mode');
+        //assert default values because Jest doesn't seem to be able to get the computed styles
+        const width = window.getComputedStyle(element.nativeElement).width;
+        expect(width).toEqual('');
+        const height = window.getComputedStyle(element.nativeElement).height;
+        expect(height).toEqual('');
+        const padding = window.getComputedStyle(element.nativeElement).padding;
+        expect(padding).toEqual('0px');
+        const gap = window.getComputedStyle(element.nativeElement).gap;
+        expect(gap).toEqual('');
+      });
+
+      it('should not have the manage-mode class when not in manage mode', () => {
+        component.manageMode = false;
+        fixture.detectChanges();
+        const element = fixture.debugElement.query(By.css('.s-panel-frame'));
+        expect(element).toBeTruthy();
+        const className = element.nativeElement.className;
+        expect(className).toContain('s-panel-frame');
+        expect(className).not.toContain('manage-mode');
+        //assert default values because Jest doesn't seem to be able to get the computed styles
+        const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
+        expect(flexDirection).toEqual('column');
+        const justifyContent = window.getComputedStyle(element.nativeElement).justifyContent;
+        expect(justifyContent).toEqual('');
+        const alignItems = window.getComputedStyle(element.nativeElement).alignItems;
+        expect(alignItems).toEqual('');
+        const gap = window.getComputedStyle(element.nativeElement).gap;
+        expect(gap).toEqual('');
+        const display = window.getComputedStyle(element.nativeElement).display;
+        expect(display).toEqual('flex');
+        const padding = window.getComputedStyle(element.nativeElement).padding;
+        expect(padding).toEqual('0px');
+        const paddingLeft = window.getComputedStyle(element.nativeElement).paddingLeft;
+        expect(paddingLeft).toEqual('0px');
+        const paddingTop = window.getComputedStyle(element.nativeElement).paddingTop;
+        expect(paddingTop).toEqual('0px');
+        const flex = window.getComputedStyle(element.nativeElement).flex;
+        expect(flex).toEqual('');
+      });
+
+      it('should have the manage-mode-position class when in manage mode', () => {
+        component.manageMode = true;
+        fixture.detectChanges();
+        const element = fixture.debugElement.query(By.css('.std-position'));
+        expect(element).toBeTruthy();
+        const className = element.nativeElement.className;
+        expect(className).toContain('manage-mode-position');
+        //assert default values because Jest doesn't seem to be able to get the computed styles
+        const position = window.getComputedStyle(element.nativeElement).position;
+        expect(position).toEqual('');
+        const bottom = window.getComputedStyle(element.nativeElement).bottom;
+        expect(bottom).toEqual('');
+      });
+
+      it('should not have the manage-mode-position class when not in manage mode', () => {
+        component.manageMode = false;
+        fixture.detectChanges();
+        const element = fixture.debugElement.query(By.css('.std-position'));
+        expect(element).toBeTruthy();
+        const className = element.nativeElement.className;
+        expect(className).toContain('std-position');
+        expect(className).not.toContain('manage-mode-position');
+        //assert default values because Jest doesn't seem to be able to get the computed styles
+        const position = window.getComputedStyle(element.nativeElement).position;
+        expect(position).toEqual('');
+        const bottom = window.getComputedStyle(element.nativeElement).bottom;
+        expect(bottom).toEqual('');
+        const display = window.getComputedStyle(element.nativeElement).display;
+        expect(display).toEqual('block');
+        const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
+        expect(flexDirection).toEqual('');
+      });
+      //#endregion manage mode styling tests
     });
   });
 });
