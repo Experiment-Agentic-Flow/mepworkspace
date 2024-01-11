@@ -75,5 +75,4 @@ export abstract class StateService {
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
-  abstract selectAnnotationForAuditTrailItem(selectedLineItemId: string);
 }

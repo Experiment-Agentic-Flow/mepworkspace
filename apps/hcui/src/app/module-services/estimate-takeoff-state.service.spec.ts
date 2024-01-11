@@ -1007,17 +1007,4 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  describe('selectAnnotationForAuditTrailItem$', () => {
-    it('should call selectAnnotationForAuditTrailItem from takeoffOrchestratorFacade', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOn(takeoffOrchestratorFacade, 'selectAnnotationForAuditTrailItem');
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      const selectedLineItemId ='selectedLineItemId';
-
-      service.selectAnnotationForAuditTrailItem(selectedLineItemId);
-      expect(takeoffOrchestratorFacade.selectAnnotationForAuditTrailItem).toHaveBeenCalledWith(
-        selectedLineItemId
-      );
-    });
-  });
 });

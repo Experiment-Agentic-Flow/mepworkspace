@@ -92,7 +92,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
-  updateScaleInformation$: Observable<{success: boolean}>;
+  updateScaleInformation$: Observable<{ success: boolean }>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -275,10 +275,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
-  }
-
-  selectAnnotationForAuditTrailItem(selectedLineItemId: string) {
-    this.takeoffOrchestratorFacade.selectAnnotationForAuditTrailItem(selectedLineItemId);
   }
 
   ngOnDestroy() {
