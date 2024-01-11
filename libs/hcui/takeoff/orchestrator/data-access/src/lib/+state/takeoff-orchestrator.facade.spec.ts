@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { ISignalRHub } from 'ngrx-signalr-core';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
@@ -158,6 +158,7 @@ describe('Service: TakeoffOrchestrator', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
+      annotationSourceName: 'recepticle'
     };
 
     subject.linkLineItemAnnotation(item);
@@ -231,12 +232,15 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const selectedLineItemId = 'estimateLineItemId1';
     const itemDescription = 'itemDescription';
-    const takeoffTool = null;
 
-    subject.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, takeoffTool);
+    subject.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, AnnotationGroupType.manualCountTakeoff);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.showLinkLineItemSnackbar({selectedLineItemId, itemDescription, takeoffTool})
+      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        selectedLineItemId,
+        itemDescription,
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      })
     );
   });
 
@@ -250,7 +254,7 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.updateScale(drawingId, scaleMultiplierRatio);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateScale({drawingId, scaleMultiplierRatio})
+      TakeoffOrchestratorActions.updateScale({ drawingId, scaleMultiplierRatio })
     );
   });
 

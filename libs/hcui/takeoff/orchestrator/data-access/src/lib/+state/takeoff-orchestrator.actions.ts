@@ -1,5 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -80,20 +79,21 @@ export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete
 
 export const showLinkLineItemSnackbar = createAction(
   '[TakeoffOrchestrator] Show Link Line Item Snackbar',
-  props<{ selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }>()
+  props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
 );
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
-  props<{
+  props<{ 
     linkItem: {
-      annotationGroupId: string;
-      count: number;
-      estimateId: string;
-      estimateLineItemId: string;
-      length: number;
-      itemDescription: string;
-    };
+      annotationGroupId: string,
+      count: number,
+      estimateId: string,
+      estimateLineItemId: string,
+      length: number,
+      itemDescription: string,
+      annotationSourceName: string
+    } 
   }>()
 );
 

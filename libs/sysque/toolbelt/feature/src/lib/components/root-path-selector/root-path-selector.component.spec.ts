@@ -1,31 +1,32 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RootPathSelectorComponent } from './root-path-selector.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { RootpathService } from 'libs/sysque/toolbelt/utils/src/lib/rootpath.service';
-import { Observable, Subscription, of } from 'rxjs';
-import { provideMockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
-import { ToolBeltState, initialState } from '../../+state/tool-belt.reducer';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-const mockMessageService = {
-  sendRequest: jest.fn(),
-};
+import { EventEmitter } from '@angular/core';
+import { ROOT_PATH_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
+import { Subscription, of } from 'rxjs';
+
 describe('RootPathSelectorComponent', () => {
   let component: RootPathSelectorComponent;
   let fixture: ComponentFixture<RootPathSelectorComponent>;
-  let service: RootpathService;
-  let store: Store<ToolBeltState>;
-  let win: Window;
+  const mockRootPathSelectorFacade = {
+    initializeRootPath: jest.fn(),
+    setRootPath: jest.fn(),
+    selectRootPath: jest.fn(),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RootPathSelectorComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      imports: [],
       providers: [
-        { provide: DotNetRequestMessageService, useValue: mockMessageService, window: win },
-        provideMockStore({ initialState }),
-      ],
+        { provide: ROOT_PATH_FACADE_TOKEN, useValue: mockRootPathSelectorFacade }],
     }).compileComponents();
-    store = TestBed.inject(Store);
+  });
+
+  beforeEach(() => {
     fixture = TestBed.createComponent(RootPathSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -35,35 +36,43 @@ describe('RootPathSelectorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit a value when onValueChanged is called', () => {
-    const spy = jest.spyOn(component.valueChanged, 'emit');
-    component.onValueChanged('test');
-    expect(spy).toHaveBeenCalledWith('test');
+  it('should unsubscribe on destroy', () => {
+    const subscription: Subscription = new Subscription;
+    component.isRootPathValueSubscription = subscription;
+    const spy = jest.spyOn(subscription, "unsubscribe");
+    component.ngOnDestroy();
+    expect(spy).toHaveBeenCalled();
   });
 
-  it('should set userEmail and version on getInitialData', () => {
-    // Arrange
-    const expectedRootPath = 'abc';
-
-    const messageHandlerSpy = jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue(expectedRootPath);
-    const setRootPathChangeSpy = jest.spyOn(component.rootPathService, 'setRootPathChange');
-    const detectChangesSpy = jest.spyOn(component.cdr, 'detectChanges');
-    // Act
-    component.getRootPath();
-
-    // Assert
-    expect(messageHandlerSpy).toHaveBeenCalledWith('SelectRootPath');
-    component.rootPath$.subscribe((path) => expect(path).toEqual(expectedRootPath));
-    expect(setRootPathChangeSpy).toHaveBeenCalledWith(expectedRootPath);
-    expect(detectChangesSpy).toHaveBeenCalled();
-  });
-
-  it('should handle storage event correctly for get root path', () => {
-    const event = new StorageEvent('storage', {
-      key: 'rootPath',
-      newValue: 'test',
-    });
+  it('should handle storage event correctly', (done) => {
+    const event = { key: 'rootPath', newValue: 'newRootPath' } as StorageEvent;
     component.handleStorageEvent(event);
-    expect(component.rootPath$.subscribe((path) => expect(path).toEqual('test')));
+    component.rootPath$.subscribe(value => {
+      expect(value).toEqual(event.newValue);
+      done();
+    });
+  });
+
+  it('should not handle storage event if key is not rootPath', () => {
+    const event = { key: 'otherKey', newValue: 'newRootPath' } as StorageEvent;
+    component.handleStorageEvent(event);
+    expect(component.rootPath$).not.toEqual(of(event.newValue));
+  });
+
+  it('should get root path correctly', () => {
+    const rootPathValue = 'rootPathValue';
+    const selectRootPath = jest.spyOn(mockRootPathSelectorFacade, 'selectRootPath').mockReturnValue(rootPathValue);
+    const detectChange = jest.spyOn(component.cdr, 'detectChanges');
+    component.getRootPath();
+    expect(selectRootPath).toHaveBeenCalled();
+    expect(detectChange).toHaveBeenCalled();
+  });
+
+  it('should emit valueChanged event when onValueChanged is called', () => {
+    const event = 'event';
+    component.valueChanged = new EventEmitter<any>();
+    const emitSpy = jest.spyOn(component.valueChanged, 'emit');
+    component.onValueChanged(event);
+    expect(emitSpy).toHaveBeenCalledWith(event);
   });
 });

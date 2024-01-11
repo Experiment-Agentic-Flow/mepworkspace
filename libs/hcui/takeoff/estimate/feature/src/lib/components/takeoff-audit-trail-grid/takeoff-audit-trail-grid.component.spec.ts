@@ -15,17 +15,16 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { Directive, Input } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
-  CanvasCommand,
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -72,7 +71,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     @Input() mepSpinnerPosition;
   }
 
-  let toolsProvider: ToolsProvider;
 
   beforeEach(() => {
     const stateServiceStub = {
@@ -123,6 +121,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
+    const assemblyTakeoffService = MockService(AssemblyTakeoffService);
 
     const gridConfigFactoryStub = {
       getGridOptions() {
@@ -145,50 +144,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       workBreakdownExtendedColumns: [],
     };
 
-    toolsProvider = MockService(ToolsProvider, {
-      get manualCountTakeoffAnnotation(): CanvasCommand {
-        return {
-          id: 'manualCountTakeoff',
-          type: TOOL_TYPE.annotation,
-          category: TOOL_CATEGORY.annotations,
-          command: COMMAND.drawAnnotation,
-          executeImmediately: true,
-          name: 'manualCountTakeoff',
-          tool: {
-            name: AnnotationGroupType.manualCountTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.count,
-        };
-      },
-      get lengthTakeoffAnnotation(): CanvasCommand {
-        return {
-          id: 'canvasToolLength',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: '',
-          tool: {
-            name: AnnotationGroupType.lengthTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-            hoverCursor: 'default',
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.length,
-        };
-      },
-    });
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -197,6 +152,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         MockDirective(MEPTemplateDirective),
         MepSpinnerDirectiveStub,
         MockDirective(SpinnerDirective),
+        MockComponent(UnableToEditAssemblyPopup)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -204,8 +160,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },        
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -731,7 +688,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(tooltip).toEqual('en.estimateTakeoffFeature.editAssemblyButtonTooltip');
     });
 
-    it('should emit the selected rows when editButton is clicked', () => {
+    it('should emit the selected rows when the editButton is clicked and the assembly is editable', () => {
+      const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(
+        <any>[
+          {
+            assemblyProperties:{
+              itemFrequency: 5
+            }
+          }
+        ]));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
@@ -742,7 +708,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
           data: mockData,
         },
       });
-      const stateService = TestBed.inject(StateService);
       component.isEditAssemblyAfterTOEnabled = true;
 
       fixture.detectChanges();
@@ -762,6 +727,67 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.editSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
+    });
+
+    [
+      { assemblyProperites: {} },
+      { assemblyProperites: null },
+      {},
+      null,
+    ].forEach((testCase) => {
+      it('should show the unable to edit popup and not emit the selected rows when the editButton is clicked and the assembly is not editable', () => {
+        const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
+        spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(
+          <any>[testCase]));
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;      
+        const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+        component.dataSource = new DataSource({
+          store: {
+            type: 'array',
+            key: 'id',
+            data: mockData,
+          },
+        });
+
+        component.isEditAssemblyAfterTOEnabled = true;
+
+        fixture.detectChanges();
+
+        component.mepGrid.dxGrid = <any>{
+          instance: {
+            getSelectedRowsData() {
+              return <any>[{ id: '1', quantity: 10 }];
+            },
+          },
+        };
+
+        component.editSelectedRowClicked.emit = jasmine.createSpy('emit');
+        const emits = [];
+        component.showCannotEditAssemblyMessage$.subscribe((action) => emits.push(action));
+
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+        item.itemClicked(undefined);
+      
+        expect(component.editSelectedRowClicked.emit).not.toHaveBeenCalled();
+        expect(emits[emits.length - 1]).toEqual(true);
+      });
+    });
+  });
+
+  describe('onUnableToEditPopupClosed', () => {
+    it('should set showCannotEditAssemblyMessage to false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.showCannotEditAssemblyMessage$.subscribe((action) => emits.push(action));
+      
+      component.onUnableToEditPopupClosed();
+
+      expect(emits[emits.length - 1]).toEqual(false);
     });
   });
 
@@ -2265,7 +2291,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           isOpen: true,
           lineItem: selectedRow,
           isAnnotationDetailsPanelVisible: false,
-          takeoffTool: toolsProvider.manualCountTakeoffAnnotation,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         };
 
         expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2301,7 +2327,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           isOpen: true,
           lineItem: selectedRow,
           isAnnotationDetailsPanelVisible: false,
-          takeoffTool: toolsProvider.manualCountTakeoffAnnotation,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
         };
 
         expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2336,7 +2362,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           isOpen: true,
           lineItem: selectedRow,
           isAnnotationDetailsPanelVisible: false,
-          takeoffTool: toolsProvider.lengthTakeoffAnnotation,
+          lineItemType: AnnotationGroupType.lengthTakeoff,
         };
 
         expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2373,7 +2399,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
             isOpen: true,
             lineItem: selectedRow,
             isAnnotationDetailsPanelVisible: false,
-            takeoffTool: toolsProvider.lengthTakeoffAnnotation,
+            lineItemType: AnnotationGroupType.lengthTakeoff,
           };
 
           expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2606,7 +2632,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         annotationGroupId: selectedAnnotationGroup.id,
       },
       isAnnotationDetailsPanelVisible: true,
-      takeoffTool: null,
+      lineItemType: AnnotationGroupType.manualCountTakeoff,
     };
     expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });
