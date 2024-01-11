@@ -12,6 +12,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
     >
       <div class="icon-wrapper" *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid'">
         <a
+          *ngIf="cell.data.totalErrors > 0"
           id="notification{{ cell.rowIndex }}"
           [attr.data-test-field]="'priceFileNotificationIcon'"
           class="notification-icon"
