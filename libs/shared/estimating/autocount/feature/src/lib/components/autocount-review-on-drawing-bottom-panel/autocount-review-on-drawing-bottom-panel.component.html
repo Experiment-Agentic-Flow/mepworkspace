@@ -2,14 +2,17 @@
   <div id="reviewOnDrawingBottomPanelUpperSide">
     <div id="reviewOnDrawingSearchResultAndSelectionCount">
       <div id="autoCountSearchResultName">
+        <span class="automated-search-icon">
+          <i class="modus-icons" aria-hidden="true" *ngIf="selectedSearch?.isAutomated">stars</i>
+        </span>
         {{ getSearchTitle(selectedSearch) }}
       </div>
       <div id="remainingSelectionCount">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</div>
     </div>
 
     <button
+      *ngIf="!selectedSearch?.isAutomated"
       id="autoCountReviewSymbolsInGridButton"
-      type="button"
       class="theme-button-outline-compact"
       (click)="onReviewSymbolsInGrid()"
     >
