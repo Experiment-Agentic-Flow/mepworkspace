@@ -18,9 +18,16 @@
 
     #reviewOnDrawingSearchResultAndSelectionCount {
       #autoCountSearchResultName {
+        display: flex;
         font-size: $font-size-18;
         font-weight: $font-weight-semi-bold;
         font-style: $sans-serif;
+
+        .automated-search-icon {
+          width: 24px;
+          height: 24px;
+          color: #fbad26;
+        }
       }
 
       #remainingSelectionCount {

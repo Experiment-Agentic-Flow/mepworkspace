@@ -270,6 +270,7 @@ describe('AssemblyTakeoffEffects', () => {
             itemId: assembly.itemId,
             description: assembly.description,
             measureType: assembly.measureType,
+            isAssembly: true
           } as any,
           length: undefined,
           count: undefined,
@@ -299,6 +300,7 @@ describe('AssemblyTakeoffEffects', () => {
             itemId: assembly.itemId,
             description: assembly.description,
             measureType: assembly.measureType,
+            isAssembly: true
           } as any,
           length: 5,
           count: 2,
@@ -326,10 +328,11 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('editLineItem$', () => {
-    it('should dispatch the takeoff orchestrator editLineItem action', () => {
+    it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the assemblyTakeoff value if set', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
         assemblyType: AssemblyType.LengthAndCount,
+        contentCatalog: Catalog.Assemblies,
         annotationGroupId: '123',
         assemblyItems: [
           { 
@@ -340,7 +343,52 @@ describe('AssemblyTakeoffEffects', () => {
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: 15,
         length: 25,
-        id: '567'
+        id: '567',
+        catalog: Catalog.Custom
+        
+      } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.editLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffEdited);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
+        estimateLineItem: {
+          assemblyCount: 15,
+          assemblyLength: 25,
+          assemblyType: AssemblyType.LengthAndCount,
+          catalog: Catalog.Assemblies,
+          children: [
+            jasmine.objectContaining({itemId: '1234'})
+          ],
+          isAssembly: true,
+          annotationGroupId: '123',
+          id: '567'
+        }
+      } as any)));
+    });
+
+    it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the takeoff value if assembly takeoff catalog notset', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+        assemblyType: AssemblyType.LengthAndCount,
+        contentCatalog: undefined,
+        annotationGroupId: '123',
+        assemblyItems: [
+          { 
+            itemId: '1234'
+          }
+        ] 
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        count: 15,
+        length: 25,
+        id: '567',
+        catalog: Catalog.Custom
+        
       } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -375,7 +423,8 @@ describe('AssemblyTakeoffEffects', () => {
           { 
             itemId: '1234'
           }
-        ] 
+        ],
+        contentCatalog: Catalog.Assemblies 
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: null,
@@ -395,7 +444,7 @@ describe('AssemblyTakeoffEffects', () => {
           assemblyCount: undefined,
           assemblyLength: undefined,
           assemblyType: AssemblyType.LengthAndCount,
-          catalog: Catalog.Custom,
+          catalog: Catalog.Assemblies,
           children: [
             jasmine.objectContaining({itemId: '1234'})
           ],

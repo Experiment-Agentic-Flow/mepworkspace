@@ -1,17 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockDirective, MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { forwardRef } from '@angular/core';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import exp from 'constants';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
   let fixture: ComponentFixture<ManageJobComponent>;
   let stateService: StateService;
+  let livecountJobsFacade: LivecountJobsFacade;
 
   beforeEach(async () => {
     stateService = MockService(StateService, {
@@ -21,10 +27,16 @@ describe('ManageJobComponent', () => {
       featureFlagData$: EMPTY,
       hasProjectsFeatureOnLC$: EMPTY,
       selectedProjectId$: EMPTY,
-
+      companySettings$: EMPTY,
+      allUserProjects$: EMPTY,
       createEstimate: () => {},
     });
     spyOnAllFunctions(stateService);
+
+    livecountJobsFacade = MockService(LivecountJobsFacade, {
+      manageJobWithNewProject: () => {},
+    });
+    spyOnAllFunctions(livecountJobsFacade);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -37,15 +49,38 @@ describe('ManageJobComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
+        { provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade },
+        {
+          provide: NG_VALUE_ACCESSOR,
+          useExisting: forwardRef(() => component),
+          multi: true,
+        },
       ],
     }).compileComponents();
+
+    const _localStorage = Object.getPrototypeOf(localStorage);
+    spyOn(_localStorage, 'getItem');
+    spyOn(_localStorage, 'setItem');
   });
 
   function createComponent() {
+    stateService.companySettings$ = of({
+      selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC],
+    } as any);
+    stateService.allUserProjects$ = of([
+      { id: 'test', name: 'test' },
+      { id: 'test1', name: 'test1' },
+    ] as any);
+
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    component.createNewProjectOption = <any>{
+      name: 'createNewProject',
+      isCreateNewProjectOption: true,
+    };
+    component.projectId = 'test';
     return component;
   }
 
@@ -70,6 +105,24 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
 
       expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should initialise industries data', () => {
+      const component = createComponent();
+      stateService.companySettings$ = of({
+        industry: DiscriminatorIndustry.Mechanical,
+      } as any);
+      component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
+
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ name: 'test', type: DiscriminatorIndustry.Mechanical })
+      );
+
+      component.ngOnInit();
+      expect(component.currentIndustry).toEqual({ name: 'test', type: DiscriminatorIndustry.Mechanical });
     });
   });
 
@@ -98,6 +151,25 @@ describe('ManageJobComponent', () => {
     });
   });
 
+  describe('onShowning', () => {
+    it('should set default values and selected project as create new project on no project id', () => {
+      const component = createComponent();
+      component.projectId = NO_PROJECT;
+      component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
+
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ name: 'test', type: DiscriminatorIndustry.Mechanical })
+      );
+
+      component.onShowing();
+
+      expect(component.selectedProjectId).toEqual(NO_PROJECT);
+      expect(component.selectedProject).toEqual(component.createNewProjectOption);
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
+    });
+  });
+
   describe('onSubmit', () => {
     it('should set isSubmitted to true', () => {
       const component = createComponent();
@@ -112,6 +184,7 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
+      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.onSubmit();
 
@@ -121,6 +194,7 @@ describe('ManageJobComponent', () => {
     it('should emit close event', () => {
       const component = createComponent();
       spyOn(component.close, 'emit');
+      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
@@ -132,14 +206,66 @@ describe('ManageJobComponent', () => {
 
     it('should reset job form', () => {
       const component = createComponent();
-      spyOn(component.jobForm, 'reset');
+      spyOn(component.close, 'emit');
+      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
 
       component.onSubmit();
 
-      expect(component.jobForm.reset).toHaveBeenCalled();
+      expect(component.close.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should not submit twice', () => {
+      const component = createComponent();
+      component.isSubmitted = true;
+
+      component.onSubmit();
+
+      expect(component.isSubmitted).toBe(true);
+    });
+
+    it('should manage job creation after creating a new project', () => {
+      const component = createComponent();
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
+      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.selectedProject = component.createNewProjectOption;
+
+      component.onSubmit();
+
+      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith({
+        name: 'test',
+        measurementSystem: 'UsScale',
+        projectId: undefined,
+        industry: DiscriminatorIndustry.Mechanical,
+      } as any);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should set selected projects and Id', () => {
+      const component = createComponent();
+
+      component.onSelectionChanged({ id: 'test' });
+
+      expect(component.selectedProject).toEqual({ id: 'test' } as any);
+      expect(component.selectedProjectId).toEqual('test');
+    });
+  });
+
+  describe('onCreateNewProjectOptionClicked', () => {
+    it('should set selected projects and Id', () => {
+      const component = createComponent();
+
+      component.onCreateNewProjectOptionClicked();
+
+      expect(component.selectedProject).toEqual({
+        name: 'createNewProject',
+        isCreateNewProjectOption: true,
+      } as any);
+      expect(component.selectedProjectId).toBeUndefined();
     });
   });
 

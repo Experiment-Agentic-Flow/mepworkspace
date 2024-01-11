@@ -11,7 +11,6 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromContentData from './+state/content-data.reducer';
 import { ContentDataEffects } from './+state/content-data.effects';
-import { HcuiLegacyLuckinsModule } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
@@ -38,7 +37,6 @@ export const searchItemRoutes: Route[] = [
       initialState: fromContentData.initialState,
     }),
     EffectsModule.forFeature([ContentDataEffects]),
-    HcuiLegacyLuckinsModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepSpinnerModule,
