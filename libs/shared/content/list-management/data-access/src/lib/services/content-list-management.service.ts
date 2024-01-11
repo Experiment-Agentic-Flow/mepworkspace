@@ -2,15 +2,12 @@ import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
-import { ContentListManagementConfig } from '../config/content-list-management.config';
+import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { map } from 'rxjs/operators';
 
 @Injectable()
 export class ContentListManagementService {
-  constructor(
-    @Inject(ContentListManagementConfig) private listManagementConfig: ContentListManagementConfig,
-    private httpClient: HttpClient
-  ) {}
+  constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
 
   checkListExists(description: string, parentId: string = undefined): Observable<boolean> {
     const queryParams = new URLSearchParams();
@@ -20,7 +17,7 @@ export class ContentListManagementService {
     }
 
     return this.httpClient.get<boolean>(
-      `${this.listManagementConfig.listManagementURI}/contentlist/listexists?${queryParams.toString()}`
+      `${this.listManagementBaseURI}/contentlist/lists/listexists?${queryParams.toString()}`
     );
   }
 
@@ -29,7 +26,7 @@ export class ContentListManagementService {
       categories: categories,
       ...contentList,
     };
-    return this.httpClient.post<ContentList>(`${this.listManagementConfig.listManagementURI}/contentlist`, body);
+    return this.httpClient.post<ContentList>(`${this.listManagementBaseURI}/contentlist/lists`, body);
   }
 
   addItemToList(listId: string, item: ResolvedListItem): Observable<ContentListItem> {
@@ -37,7 +34,7 @@ export class ContentListManagementService {
       ...item,
     };
     return this.httpClient.post<ContentListItem>(
-      `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items`,
+      `${this.listManagementBaseURI}/contentlist/lists/${listId}/items`,
       body
     );
   }
@@ -50,24 +47,24 @@ export class ContentListManagementService {
     }
 
     return this.httpClient.get<ContentList[]>(
-      `${this.listManagementConfig.listManagementURI}/contentlist/lists?${queryParams.toString()}`
+      `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
     );
   }
 
   deleteList(listId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`);
+    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`);
   }
 
   moveList(listId: string, newParentId: string): Observable<boolean> {
     const body = [{ op: 'replace', path: '/parentId', value: newParentId }];
 
-    return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`, body);
+    return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
   renameList(listId: string, newDescription: string): Observable<boolean> {
     const body = [{ op: 'replace', path: '/description', value: newDescription }];
 
-    return this.httpClient.patch<boolean>(`${this.listManagementConfig.listManagementURI}/contentlist/${listId}`, body);
+    return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
   loadListItems(listId: string, sourceFilters: string[]): Observable<ContentListItem[]> {
@@ -79,14 +76,12 @@ export class ContentListManagementService {
 
     return this.httpClient
       .get<{ data: ContentListItem[] }>(
-        `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`
+        `${this.listManagementBaseURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`
       )
       .pipe(map((response) => response.data));
   }
 
   deleteItem(listId: string, itemId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(
-      `${this.listManagementConfig.listManagementURI}/contentlist/lists/${listId}/items/${itemId}`
-    );
+    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);
   }
 }

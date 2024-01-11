@@ -703,9 +703,6 @@ describe('EstimateTakeoffStateService', () => {
 
         assembliesFacade.isRootFoldersLoaded$ = of(testCase.isRootFoldersLoaded);
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
-        licenseFacade.featureFlagData$ = of({
-          TruEst_DEV_Assemblies_UK: false,
-        } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
         spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(testCase.isUkLicenseFlag));
@@ -719,50 +716,6 @@ describe('EstimateTakeoffStateService', () => {
         service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
 
         expect(result[0]).toEqual(testCase.expected);
-      });
-    });
-
-    [true, false].forEach((isUKAssembliesEnabled) => {
-      it(`should ${
-        isUKAssembliesEnabled ? '' : 'not '
-      }enable UK Electrical Assemblies when TruEst_DEV_Assemblies_UK is ${isUKAssembliesEnabled}`, () => {
-        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-        spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(true));
-        licenseFacade.featureFlagData$ = of({
-          TruEst_DEV_Assemblies_UK: isUKAssembliesEnabled,
-        } as FeatureToggleData);
-        const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(
-          of(DiscriminatorIndustry.Electrical)
-        );
-        const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-        const result = [];
-
-        service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
-
-        expect(result[0]).toEqual(isUKAssembliesEnabled);
-      });
-    });
-
-    [true, false].forEach((isUKAssembliesEnabled) => {
-      it(`should ${
-        isUKAssembliesEnabled ? '' : 'not '
-      }enable UK Mechanical Assemblies when TruEst_DEV_Assemblies_UK is ${isUKAssembliesEnabled}`, () => {
-        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-        spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(true));
-        licenseFacade.featureFlagData$ = of({
-          TruEst_DEV_Assemblies_UK: isUKAssembliesEnabled,
-        } as FeatureToggleData);
-        const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(
-          of(DiscriminatorIndustry.Mechanical)
-        );
-        const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-        const result = [];
-
-        service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
-
-        expect(result[0]).toEqual(isUKAssembliesEnabled);
       });
     });
   });

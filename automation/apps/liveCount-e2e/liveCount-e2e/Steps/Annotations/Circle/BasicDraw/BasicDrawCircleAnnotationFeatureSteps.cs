@@ -16,36 +16,47 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
   [Binding]
   internal class BasicDrawCircleAnnotationFeatureSteps
   {
+    #region Private Variables
+
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
-    // Data
-    private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"))[0];
+    #endregion Private Variables
 
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"))[0];
     private Common commonCircleData = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/Circle/Common.json"))[0];
     private Imperial imperialCircleData = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Circle/BasicDraw/Imperial.json"))[0];
     private Metric metricCircleData = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Circle/BasicDraw/Metric.json"))[0];
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public BasicDrawCircleAnnotationFeatureSteps
      (
+     CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator validates the circle annotation drawn on custom layer and style via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheCircleAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
@@ -121,6 +132,18 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
       };
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Circle", "ClickAndDrag", xyCoords);
+    }
+
+    [When(@"the estimator locks the circle annotation via the context menu")]
+    public void WhenTheEstimatorLocksTheCircleAnnotationViaTheContextMenu()
+    {
+      int[] xyCoords = {
+          xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+          xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+        };
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Circle", "ClickAndDrag", xyCoords);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
   }
 }

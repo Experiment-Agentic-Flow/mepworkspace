@@ -47,7 +47,7 @@
     justify-content: center;
     align-items: flex-start;
     align-self: stretch;
-    font-family:"Segoe UI Variable", system-ui, sans-serif;
+    font-family:$primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -82,7 +82,7 @@
     align-items: center;
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     font-feature-settings: 'init' on, 'fina' on;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family:$primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -118,7 +118,7 @@
   .switch-elements{
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     font-feature-settings: 'rclt' off;
-    font-family:  "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -139,7 +139,7 @@
   .description-element{
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -167,7 +167,7 @@
     gap: 8px;
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -196,7 +196,7 @@
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     text-align: center;
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -239,7 +239,7 @@
     color: var(--light-fill-color-text-on-accent-primary, #FFF);
     text-align: center;
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;

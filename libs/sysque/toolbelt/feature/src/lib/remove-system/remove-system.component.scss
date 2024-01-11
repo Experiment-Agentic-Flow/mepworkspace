@@ -42,7 +42,7 @@
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
 
     /* Subtitle */
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family:  $primary-font;;
     font-size: 20px;
     font-style: normal;
     font-weight: 600;
@@ -53,7 +53,7 @@
 .message {
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family:  $primary-font;;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -64,7 +64,7 @@
 .message-sys {
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family:  $primary-font;;
     font-size: 14px;
     font-style: normal;
     font-weight: 700;

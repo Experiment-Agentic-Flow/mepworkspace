@@ -75,7 +75,7 @@
 .label{
     color: rgba(0, 0, 0, 0.90);
 font-size: 20px;
-font-family: "Segoe UI Variable", system-ui, sans-serif;
+font-family: $primary-font;
 font-weight: 600;
 line-height: 28px;
 word-wrap: break-word
@@ -93,7 +93,7 @@ word-wrap: break-word
     margin-top: -130px;
     color: rgba(0, 0, 0, 0.36);
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word

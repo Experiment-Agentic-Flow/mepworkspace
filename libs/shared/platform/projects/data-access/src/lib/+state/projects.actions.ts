@@ -65,6 +65,8 @@ export const deleteProjectError = createAction('[Projects] Delete Project Error'
 
 export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
 
+export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
+
 export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders');
 
 export const getFilesAndFoldersSuccess = createAction(

@@ -52,4 +52,51 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastUnlinkAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed),
+        map(() => {
+          this.toastService.error(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.unlinkAnnotation.failedUnlink')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastUpdateScale$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.updateScale),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({
+              drawingId: action.payload.drawingId,
+              scaleMultiplier: action.payload.scaleMultiplier,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastStartDeleteTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.startDeleteTakeoff),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({
+              estimateLineItemId: action.payload.estimateLineItemId,
+              annotationGroupId: action.payload.annotationGroupId,
+              estimateId: action.payload.estimateId,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
 }

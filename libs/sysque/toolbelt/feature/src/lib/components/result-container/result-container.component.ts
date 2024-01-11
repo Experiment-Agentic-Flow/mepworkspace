@@ -1,42 +1,78 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Observable, Subscription } from 'rxjs';
-import { selectCurateSearchResult, selectLastCurateSearchQuery, selectHideGetMoreCurateSearchResult } from '../../+state/tool-belt.selector';
-import { searchForCurateSearchAction, showAddFittingResultPanelAction } from '../../+state/toolbelt.actions';
+import {  Component, Inject,OnInit, ViewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
+import {
+  IResultContainerFacade,
+  RESULT_CONTAINER_FACADE_TOKEN,
+} from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/result-container-facade-interface';
 
 @Component({
   selector: 'hcworkspace-result-container',
   templateUrl: './result-container.component.html',
   styleUrls: ['./result-container.component.scss'],
 })
-export class ResultContainerComponent implements OnInit, OnDestroy {
-  resultInformation$ : Observable<ResultInformation[]>;
-  resultInformation : ResultInformation[] = [];
-  resultInformationSub$ : Subscription;
+export class ResultContainerComponent implements OnInit {
+  resultInformation: ResultInformation[] = [];
+  resultInformationSub$: Subscription;
+  treeViewResultInformationSub$: Subscription;
   lastCurateSearchQuery: CurateSearchVm;
+  value = '0';
+  visibility = false;
 
-  constructor(private store:Store){}
+  constructor(@Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade) {
+  }
 
+  
   ngOnInit(): void {
-    this.resultInformation$ = this.store.select(selectCurateSearchResult);
-    this.resultInformationSub$ = this.resultInformation$.subscribe((data)=>{
-      this.resultInformation = data??[];
+    this.subscribeToLocalStorageUpdates();
+    this.subscribeToLastCurateSearchQuery();
+    this.subscribeToSelectorChanges();
+  }
+  
+   subscribeToLocalStorageUpdates() {
+    this.resultContainerFacade.getLocalStorageUpdate().subscribe((key) => {
+      switch (key) {
+        case 'resultLength':
+          this.handleResultLengthUpdate();
+          break;
+        case 'resultState':
+          this.handleResultStateUpdate();
+          break;
+      }
     });
-    this.store.select(selectLastCurateSearchQuery).subscribe((data) =>this.lastCurateSearchQuery = data);
   }
-  ngOnDestroy(): void {
-    this.resultInformationSub$.unsubscribe();
+  
+   handleResultLengthUpdate() {
+    const resultLength = this.resultContainerFacade.getLocalStorageItem('resultLength');
+    this.value = resultLength;
+    this.visibility = resultLength !== '100';
+  }
+  
+   handleResultStateUpdate() {
+    const state = this.resultContainerFacade.getLocalStorageItem('resultState');
+    this.visibility = state === 'true';
+  }
+  
+   subscribeToLastCurateSearchQuery() {
+    this.resultContainerFacade.selectLastCurateSearchQuery().subscribe(
+      (data) => (this.lastCurateSearchQuery = data)
+    );
+  }
+  
+   subscribeToSelectorChanges() {
+    this.resultContainerFacade.notifySelectorChange$.subscribe(() => {
+      this.resultContainerFacade.result$.subscribe(
+        (data) => (this.resultInformation = data ?? [])
+      );
+    });
+  }
+  
+  getNext() {
+    this.resultContainerFacade.getNext(this.lastCurateSearchQuery, this.resultInformation.length);
   }
 
-  getNext(){
-    this.store.dispatch(searchForCurateSearchAction({ query: this.lastCurateSearchQuery, resetIndex:false }));
-    this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
-  }
-
-  itemClick(e:any){
+  itemClick(e: any) {
     console.log(e.itemData.text);
   }
-
 }

@@ -87,6 +87,7 @@ export const linkLineItemAnnotation = createAction(
       estimateLineItemId: string;
       length: number;
       itemDescription: string;
+      annotationSourceName: string;
     };
   }>()
 );
