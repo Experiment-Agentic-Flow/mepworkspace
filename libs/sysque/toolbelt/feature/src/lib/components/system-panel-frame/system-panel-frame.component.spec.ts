@@ -1,11 +1,12 @@
 import { Item } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/item";
-import { ISystemPanelFrameFacade } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
+import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
 import { SystemPanelFrameComponent } from "./system-panel-frame.component";
 import { Observable, of } from "rxjs";
 import { GlobalConstants } from "../../constants/global-constants";
 import { SystemState } from "../../models/system-state";
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -18,11 +19,18 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectFitting = jest.fn().mockReturnValue(of([]));
   facade.updateLocalStorage = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
-  facade.selectCategories = jest.fn().mockReturnValue(of([]));
 
-  beforeEach(() => {
-    component = new SystemPanelFrameComponent(facade);
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      declarations: [SystemPanelFrameComponent],
+      imports: [RouterTestingModule],
+      providers: [
+        { provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade }],
+
+    }).compileComponents();
     fixture = TestBed.createComponent(SystemPanelFrameComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
@@ -204,7 +212,7 @@ describe('SystemPanelFrameComponent', () => {
 
           //#region manage mode styling tests
           it('should have the manage-mode class when in manage mode', () => {
-            component.manageMode = true;
+            fixture.componentInstance.manageMode = true;
             fixture.detectChanges();
             const element = fixture.debugElement.query(By.css('.s-panel-frame'));
             expect(element).toBeTruthy();
@@ -222,7 +230,7 @@ describe('SystemPanelFrameComponent', () => {
           });
     
           it('should not have the manage-mode class when not in manage mode', () => {
-            component.manageMode = false;
+            fixture.componentInstance.manageMode = false;
             fixture.detectChanges();
             const element = fixture.debugElement.query(By.css('.s-panel-frame'));
             expect(element).toBeTruthy();
@@ -251,7 +259,7 @@ describe('SystemPanelFrameComponent', () => {
           });
     
           it('should have the manage-mode-position class when in manage mode', () => {
-            component.manageMode = true;
+            fixture.componentInstance.manageMode = true;
             fixture.detectChanges();
             const element = fixture.debugElement.query(By.css('.std-position'));
             expect(element).toBeTruthy();
@@ -265,7 +273,7 @@ describe('SystemPanelFrameComponent', () => {
           });
     
           it('should not have the manage-mode-position class when not in manage mode', () => {
-            component.manageMode = false;
+            fixture.componentInstance.manageMode = false;
             fixture.detectChanges();
             const element = fixture.debugElement.query(By.css('.std-position'));
             expect(element).toBeTruthy();
