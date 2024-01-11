@@ -10,6 +10,7 @@ import { ManageContractorsFacade } from "@hcworkspace/sxui/manage-contractors/da
 import { EMPTY, of } from "rxjs";
 import { Paginated } from "@hcworkspace/sxui/orders/model";
 import { MetricsResponseModel } from "../../../../../../manage-contractors/model/src/lib/models/metrics-response.model";
+import mockMetricsData from './../../assets/json/mock-metrics-data.json';
 
 describe('PriceFileProcessingListGridComponent', () => {
   let component: PriceFileProcessingListGridComponent;
@@ -163,34 +164,15 @@ describe('PriceFileProcessingListGridComponent', () => {
     });
 
     it('should load metrics list', () => {
-      const mockData = {
-        items: [{
-          fileName: "fileName",
-          priceFileId: "priceFileId",
-          priceColumnName: "priceColumnName",
-          distributorId: "distributorId",
-          dateProcessed: new Date("2025-01-04T02:11:02Z"),
-          status: "Completed",
-          totalErrors: 157,
-          totalItems: 113,
-          percentageErrors: 169,
-          hasPriceAlerts: false,
-          id: 'id'
-        }],
-        itemCount: 1,
-        totalPages: 1,
-        totalItems: 1,
-        pageNumber: 1,
-        pageSize: 100
-      } as Paginated<MetricsResponseModel>;
+      const mockMetrics = mockMetricsData as Paginated<MetricsResponseModel>;
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.getMetricsList$ = of(mockData);
+      manageContractorsFacade.getMetricsList$ = of(mockMetrics);
 
       component.getPriceFileProcessingList();
 
       fixture.detectChanges();
-      expect(component.gridOptions.dataSource).toEqual(mockData.items);
+      expect(component.gridOptions.dataSource).toEqual(mockMetrics.items);
     });
   });
 });

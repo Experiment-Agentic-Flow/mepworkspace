@@ -6,6 +6,7 @@ import { HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from './distributor-files.service';
 import { DistributorFilesConfig } from '../config/distributor-files.config';
 import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
+import mockMetricsData from "../../../../../price-file-processing/feature/src/lib/assets/json/mock-metrics-data.json";
 
 
 describe('DistributorFilesTsService', () => {
@@ -60,26 +61,7 @@ describe('DistributorFilesTsService', () => {
   })
 
   describe('getMetrics', ()=> {
-    mockMetrics = {
-      items: [{
-        fileName: "fileName",
-        priceFileId: "priceFileId",
-        priceColumnName: "priceColumnName",
-        distributorId: "distributorId",
-        dateProcessed: new Date("2025-01-04T02:11:02Z"),
-        status: "Completed",
-        totalErrors: 157,
-        totalItems: 113,
-        percentageErrors: 169,
-        hasPriceAlerts: false,
-        id: 'id'
-      }],
-      itemCount: 1,
-      totalPages: 1,
-      totalItems: 1,
-      pageNumber: 1,
-      pageSize: 100
-    } as Paginated<MetricsResponseModel>;
+    mockMetrics = mockMetricsData as Paginated<MetricsResponseModel>;
 
     it('should get metrics columns', ()=> {
       const payload = { pageNumber: 1, pageSize: 100 }
