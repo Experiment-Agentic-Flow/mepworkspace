@@ -4,7 +4,7 @@ export interface MetricsResponseModel {
   priceFileId: string;
   priceColumnName: string;
   distributorId: string;
-  dateProcessed: Date;
+  dateProcessed: string;
   status: string;
   totalErrors: number;
   totalItems: number;
