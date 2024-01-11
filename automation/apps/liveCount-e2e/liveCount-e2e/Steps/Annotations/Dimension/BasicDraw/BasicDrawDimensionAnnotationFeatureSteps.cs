@@ -1,53 +1,51 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData.Dimension;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Pages;
-using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.Dimension;
 using Newtonsoft.Json;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using TechTalk.SpecFlow;
 using System.Threading;
+using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 {
   [Binding]
-  class BasicDrawDimensionAnnotationFeatureSteps
+  internal class BasicDrawDimensionAnnotationFeatureSteps
   {
-
     #region Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Data
 
     #region Private Variables
 
-    private static List<DimensionData> _dimensionDataAll;
-    private static DimensionData _imperialDimensionData;
-    private static DimensionData _metricDimensionData;
     private static DimensionData _customDimensionStyleData;
     private static DimensionData _defaultDimensionStyleData;
+    private static List<DimensionData> _dimensionDataAll;
     private static DimensionData _expectedDimensionLengthData;
     private static DimensionData _expectedDimensionStyleData;
+    private static DimensionData _imperialDimensionData;
+    private static DimensionData _metricDimensionData;
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private HeaderPage _headerPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private bool _isMetric;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
 
@@ -58,6 +56,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     public BasicDrawDimensionAnnotationFeatureSteps
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -72,6 +71,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -90,30 +90,68 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     #endregion Constructor
 
+    [Then(@"the estimator validates the dimension annotation drawn on custom layer and style")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyle()
+    {
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
+    }
+
+    [Then(@"the estimator validates the dimension annotation drawn on default layer and style")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnDefaultLayerAndStyle()
+    {
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
+    }
+
+    [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyle()
+    {
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.polarModeTotalLength);
+    }
+
+    [When(@"the estimator locks the dimension annotation via the context menu")]
+    public void WhenTheEstimatorLocksTheDimensionAnnotationViaTheContextMenu()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      };
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+    }
+
+    [When(@"the estimator selects the dimension annotation")]
+    public void WhenTheEstimatorSelectsTheDimensionAnnotation()
+    {
+      int[] xyCoords = { 85, 115 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [When(@"the estimator selects the dimension annotation drawn with polar active")]
+    public void WhenTheEstimatorSelectsTheDimensionAnnotationDrawnWithPolarActive()
+    {
+      int[] xyCoords = { 100, 85 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [When(@"the estimator upload a single page drawing, activates polar mode then draws a dimension annotation on default layer with default style")]
+    public void WhenTheEstimatorUploadASinglePageDrawingActivatesPolarModeThenDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      DrawDefaultDimensionPolarMode();
+    }
+
+    [When(@"the estimator upload a single page drawing and draws a dimension annotation on custom layer with custom style")]
+    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      DrawCustomDimension();
+    }
+
     [When(@"the estimator upload a single page drawing and draws a dimension annotation on default layer with default style")]
     public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawDefaultDimension();
-    }
-
-    private void DrawDefaultDimension()
-    {
-      int[] xyCoords1 = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
-      };
-
-      _expectedDimensionLengthData = _imperialDimensionData;
-      _expectedDimensionStyleData = _defaultDimensionStyleData;
-
-      if (_isMetric)
-      {
-        _expectedDimensionLengthData = _metricDimensionData;
-        _expectedDimensionStyleData = _defaultDimensionStyleData;
-      }
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
     }
 
     [When(@"the estimator uploads a multi page drawing and draws a dimension annotation on default layer with default style")]
@@ -123,16 +161,10 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       DrawDefaultDimension();
     }
 
-    [Then(@"the estimator validates the dimension annotation drawn on default layer and style")]
-    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnDefaultLayerAndStyle()
+    [When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with custom style")]
+    public void WhenTheEstimatorUploadsAMultiplePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
     {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
-    }
-
-    [When(@"the estimator upload a single page drawing and draws a dimension annotation on custom layer with custom style")]
-    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
-    {
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       DrawCustomDimension();
     }
 
@@ -158,30 +190,23 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
     }
 
-    [When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with custom style")]
-    public void WhenTheEstimatorUploadsAMultiplePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
+    private void DrawDefaultDimension()
     {
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      DrawCustomDimension();
-    }
+      int[] xyCoords1 = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      };
 
-    [When(@"the estimator selects the dimension annotation")]
-    public void WhenTheEstimatorSelectsTheDimensionAnnotation()
-    {
-      int[] xyCoords = { 85, 115 };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _defaultDimensionStyleData;
 
-    [Then(@"the estimator validates the dimension annotation drawn on custom layer and style")]
-    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyle()
-    {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
-    }
-
-    [When(@"the estimator upload a single page drawing, activates polar mode then draws a dimension annotation on default layer with default style")]
-    public void WhenTheEstimatorUploadASinglePageDrawingActivatesPolarModeThenDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      DrawDefaultDimensionPolarMode();
+      if (_isMetric)
+      {
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _defaultDimensionStyleData;
+      }
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
     }
 
     private void DrawDefaultDimensionPolarMode()
@@ -210,19 +235,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
-    }
-
-    [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style")]
-    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyle()
-    {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.polarModeTotalLength);
-    }
-
-    [When(@"the estimator selects the dimension annotation drawn with polar active")]
-    public void WhenTheEstimatorSelectsTheDimensionAnnotationDrawnWithPolarActive()
-    {
-      int[] xyCoords = { 100, 85 };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
   }
 }

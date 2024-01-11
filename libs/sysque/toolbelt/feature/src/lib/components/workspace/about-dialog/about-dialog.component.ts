@@ -1,6 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { AboutInfo } from '../../../models/about-info';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 
 @Component({
   selector: 'hcworkspace-about-dialog',
@@ -19,17 +23,18 @@ export class AboutDialogComponent {
   showCloseButton = false;
   userEmail: string = 'dummyuser@trimble.com';
   version: string = '1.1.1';
-  constructor(public messageHandler: DotNetRequestMessageService) {
+
+  constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade) {
     this.getInitialData();
   }
   closeWindow() {
-    this.messageHandler.sendRequest('OnCloseWindow');
+    this.aboutDialogFacade.closeWindow();
     this.visible = false;
     this.close.emit();
   }
 
   getInitialData() {
-    const response = this.messageHandler.sendRequest('OnAboutDialogClick');
+    const response = this.aboutDialogFacade.getUserData('OnAboutDialogClick');
     if (response != null) {
       this.userEmail = response.item1;
       this.version = response.item2;

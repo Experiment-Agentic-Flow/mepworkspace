@@ -36,10 +36,24 @@ export class SysqueMsgPopupComponent implements OnInit {
       if (JSON.parse(event.newValue) === '') {
         return;
       }
-      const msgresponse = JSON.parse(event.newValue);
       this.msgcontent = this.localStorageService.getStorage('msgContent');
+      this.setHeight();
     }
   }
+
+  setHeight() {
+    if (this.msgcontent === undefined || this.msgcontent === null) {
+      return '';
+    }
+    if (this.msgcontent.length < 70) {
+      this.height = 180;
+    } else if (this.msgcontent.length > 70 && this.msgcontent.length < 140) {
+      this.height = 220;
+    } else {
+      this.height = 250;
+    }
+  }
+
   onClick(): void {
     this.visible = false;
   }

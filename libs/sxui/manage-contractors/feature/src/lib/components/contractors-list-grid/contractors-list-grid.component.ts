@@ -1,6 +1,6 @@
 import { ContractorService, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   ContactResponseItem,
   Contractor,
@@ -10,13 +10,19 @@ import {
 import { Observable, Subject } from 'rxjs';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
+import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
   templateUrl: './contractors-list-grid.component.html',
-  styleUrls: ['./contractors-list-grid.component.scss']
+  styleUrls: ['./contractors-list-grid.component.scss'],
+  providers: [ContractorsListGridConfig, ContractorsListGridColumnDefinition],
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   isBusy = false;
   initialLoadDone = false;
   contractors: Contractor[] = [];
@@ -35,9 +41,10 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   constructor(
     private manageContractorsFacade: ManageContractorsFacade,
     private contractorService: ContractorService,
-    private cdref: ChangeDetectorRef
-  ) {
-  }
+    private translocoService: TranslocoService,
+    private cdref: ChangeDetectorRef,
+    private gridConfig: ContractorsListGridConfig
+  ) {}
 
   ngOnInit() {
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
@@ -53,11 +60,42 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
           this.relationships
         )
       ];
+      this.gridOptions.dataSource = this.contractors;
     });
+
+    this.setupGridOptions();
   }
 
   ngAfterContentChecked() {
     this.cdref.detectChanges();
+  }
+
+  setupGridOptions(): void {
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.height = '100%';
+    this.gridOptions.width = '100%';
+    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.repaintChangesOnly = true;
+    this.gridOptions.scrolling.mode = 'standard';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.showColumnLines = true;
+    this.gridOptions.showBorders = true;
+    this.gridOptions.allowColumnResizing = true;
+    this.gridOptions.allowColumnReordering = false;
+    this.gridOptions.remoteOperations = false;
+    this.gridOptions.rowAlternationEnabled = false;
+    this.gridOptions.sorting.mode = 'multiple';
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.headerFilter = {
+      visible: true,
+      texts: { ok: `${this.translocoService.translate('manageContractors.contractorsListGrid.apply')}` },
+    };
+    this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
+    this.gridOptions.onCellClick = this.onCellClick.bind(this);
   }
 
   onUpdate(data): void {
@@ -72,13 +110,15 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
 
         contractor = { ...contractor, ...updatedData };
       }
-
       return contractor;
     });
+
+    this.gridOptions.dataSource = this.contractors;
+    this.mepGrid.dxGrid.instance.repaint();
   }
 
   onCellClick = (e: CellClickEvent) => {
-    if (e.rowType === 'header' || e.columnIndex === 5 || e.columnIndex === 8) {
+    if (e.rowType === 'header' || e.columnIndex === 5 || e.columnIndex === 8 || e.rowType === undefined) {
       return;
     }
     this.isDrawerOpen = true;
