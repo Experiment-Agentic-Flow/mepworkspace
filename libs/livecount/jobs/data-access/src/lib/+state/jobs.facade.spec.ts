@@ -66,4 +66,31 @@ describe('LivecountJobsFacade', () => {
 
     });
   });
+
+  describe('manageJobWithNewProject', () => {
+    it('should dispatch an action to copy a job', () => {
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+      
+      livecountJobsFacade.manageJobWithNewProject({name: "Test 1", id: "1", projectId: "1234"} as any);
+      
+      expect(store.dispatch).toHaveBeenCalledWith(LivecountJobsActions.manageJobWithNewProject({pendingJob: {name: "Test 1", id: "1", projectId: "1234"}} as any));
+    });
+  });
+
+  describe('pendingJob$', () => {
+    it('should return a pendingJob', () => {
+      (store.select as jasmine.Spy).and.callFake((selector) => {
+        if (selector === LivecountJobsSelectors.getPendingJob) {
+          return of({job: {newId: "1234"}});
+        }
+        return EMPTY;
+      });
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+      const emits = [];
+
+      livecountJobsFacade.pendingJob$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual({job: {newId: "1234"}});
+    });
+  });
 });

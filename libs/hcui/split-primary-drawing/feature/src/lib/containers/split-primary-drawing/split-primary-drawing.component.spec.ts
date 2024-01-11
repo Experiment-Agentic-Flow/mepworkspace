@@ -11,7 +11,7 @@ import {
   MainGraphicalTakeoffComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -31,6 +31,7 @@ describe('SplitPrimaryDrawingComponent', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let component: SplitPrimaryDrawingComponent;
   let fixture: ComponentFixture<SplitPrimaryDrawingComponent>;
+  let canvasManagerService: CanvasManager;
 
   beforeEach(() => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
@@ -45,6 +46,9 @@ describe('SplitPrimaryDrawingComponent', () => {
         takeoffTool: CanvasCommand;
       };
     }>();
+    splitPrimaryDrawingFacade.isTakeoffStarted$ = new Subject();
+    splitPrimaryDrawingFacade.deleteAnnotationFailed$ = new Subject<void>();
+    splitPrimaryDrawingFacade.deleteAnnotationSuccess$ = new Subject<void>();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -52,12 +56,16 @@ describe('SplitPrimaryDrawingComponent', () => {
     primaryDrawingStateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(primaryDrawingStateService);
     primaryDrawingStateService.selectedAnnotationGroup$ = new Subject<AnnotationGroup>();
+    primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
+
+    canvasManagerService = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManagerService);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -71,6 +79,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: CanvasManager, useValue: canvasManagerService },
       ],
     }).compileComponents();
   });
@@ -190,6 +199,38 @@ describe('SplitPrimaryDrawingComponent', () => {
 
         expect(component.isSpinnerVisible).toEqual(false);
       });
+
+      it('should call setTakeoffTool from the canvas manager when starting takeoff drawing', () => {
+        const takeoffTool: CanvasCommand = {
+          tool: {
+            name: 'test',
+          },
+        } as CanvasCommand;
+        const estimateLineItemId = '1';
+
+        initComponent();
+
+        let isTakeoffStarted = {
+          payload: {
+            takeoffTool: takeoffTool,
+            estimateLineItemId: estimateLineItemId,
+          },
+        };
+
+        (
+          splitPrimaryDrawingFacade.isTakeoffStarted$ as Subject<{
+            payload: {
+              takeoffTool: CanvasCommand;
+              estimateLineItemId: string;
+            };
+          }>
+        ).next(isTakeoffStarted);
+
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(
+          isTakeoffStarted.payload.takeoffTool,
+          isTakeoffStarted.payload.estimateLineItemId
+        );
+      });
     });
 
     describe('beforeUnloadHandler', () => {
@@ -219,6 +260,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           id: 'test-group-id',
           estimateLineItemId: 'test-takeoff-id',
           annotations: [],
+          sourceName: "recepticle"
         } as AnnotationGroup;
 
         canvasCommand = {
@@ -260,6 +302,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue(groupQuantities);
         (primaryDrawingStateService.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(annotationGroup);
       });
+
       it('should make visible the spinner', () => {
         component.onAnnotationLinkBtnClicked();
 
@@ -282,8 +325,98 @@ describe('SplitPrimaryDrawingComponent', () => {
           count: groupQuantities.countedCount,
           length: groupQuantities.countedLength,
           itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+          annotationSourceName: annotationGroup.sourceName
         });
       });
     });
+
+    describe('onAnnotationLinkCancelled', () => {
+      it('should close the snackbar by calling toggleAnnotationLink in drawingSnackbarService with false', () => {
+        initComponent();
+
+        component.onAnnotationLinkCancelled();
+
+        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
+      });
+
+      it('should allow subsequent selection of annotations for different item type in the canvas', () => {
+        initComponent();
+
+        component.onAnnotationLinkCancelled();
+
+        expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+      });
+    });
+  });
+
+
+  describe('onScaleChanged', () => {
+    it('should call primaryDrawingFacade.updateScale  when scaleMultiplier !== 1', () => {
+      initComponent();
+      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: 1.4 }
+      component.onScaleChanged(scale);
+
+      expect(splitPrimaryDrawingFacade.updateScale).toHaveBeenCalled();
+    });
+  });
+
+  [
+    { scaleMultiplier: 1 },
+    { scaleMultiplier: Infinity },
+  ].forEach((testCase) => {
+    it('should not call primaryDrawingFacade.updateScale  when scaleMultiplier is 1 or Infinity', () => {
+      initComponent();
+      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: testCase.scaleMultiplier }
+      component.onScaleChanged(scale);
+
+      expect(splitPrimaryDrawingFacade.updateScale).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onCanvasAnnotationsDeleted', () => {
+    it('should call primaryDrawingFacade.startDeleteTakeoff', () => {
+      initComponent();
+      const estimateId = '3';
+      const expectedItemId = 'eli_id1';
+      const expectedAnnotationGroupIdToDelete = 'aG_id1';
+      (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next(estimateId);
+
+      component.onCanvasAnnotationsDeleted({
+        itemId: expectedItemId,
+        itemDescription: null,
+        takeoffIdsToDelete: [expectedItemId],
+        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
+      });
+
+      expect(splitPrimaryDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
+      expect(splitPrimaryDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
+        expectedItemId,
+        expectedAnnotationGroupIdToDelete,
+        estimateId
+      );
+      expect(component.isSpinnerVisible).toEqual(true);
+    });
+  });
+
+  it('should set isSpinnerVisible when is trigger deleteAnnotationSuccess$', () => {
+
+    initComponent();
+    component.isSpinnerVisible = true;
+    fixture.detectChanges();
+
+    (splitPrimaryDrawingFacade.deleteAnnotationSuccess$ as Subject<void>).next(null);
+
+    expect(component.isSpinnerVisible).toEqual(false);
+  });
+
+  it('should set isSpinnerVisible when is trigger deleteAnnotationFailed$', () => {
+
+    initComponent();
+    component.isSpinnerVisible = true;
+    fixture.detectChanges();
+
+    (splitPrimaryDrawingFacade.deleteAnnotationFailed$ as Subject<void>).next(null);
+
+    expect(component.isSpinnerVisible).toEqual(false);
   });
 });

@@ -15,6 +15,7 @@ export class SysQuePopupComponent {
   @Input() hideOnOutsideClick: boolean;
   @Output() onHiding = new EventEmitter<void>();
   showCloseButton=false;
+ 
   constructor() {
     this.applicationTitle = '';
     this.componentTitle = '';

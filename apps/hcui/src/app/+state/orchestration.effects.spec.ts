@@ -16,7 +16,6 @@ import {
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -167,7 +166,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('createEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject, createEstimate and resetUsedWorkBreakdowns when createProjectFromEstimateCreationSuccess is dispatched', () => {
+    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
@@ -179,10 +178,9 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
-        hot('(abc)', {
+        hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
           b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
-          c: WbsActions.resetUsedWorkBreakdowns(),
         })
       );
     });
@@ -632,18 +630,6 @@ describe('Orchestration effects', () => {
     expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
   });
 
-  describe('clearNodesFromNodeSolver$', () => {
-    it('should dispatch [AutomaticFittings] Clear Nodes action on [Drawings] Clear Drawings action', () => {
-      actions$ = hot('a', {
-        a: new DrawingsActions.ClearDrawings(),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.clearNodesFromNodeSolver$).toBeObservable(hot('a', { a: AutomaticFittingsActions.clearNodes() }));
-    });
-  });
-
   describe('getRootFoldersFailure$', () => {
     [AssembliesActions.getRootFoldersFailure({ error: 'error' }), AssembliesActions.getRootFoldersEmpty()].forEach(
       (action) => {
@@ -673,7 +659,6 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree}
         and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
-        and ${WbsActions.resetUsedWorkBreakdowns}
     actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
@@ -682,11 +667,10 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.duplicateEstimateSuccess$).toBeObservable(
-        cold('(abcd)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: ItemManagerActions.clearSelectedFavorite(),
-          d: WbsActions.resetUsedWorkBreakdowns(),
         })
       );
     });

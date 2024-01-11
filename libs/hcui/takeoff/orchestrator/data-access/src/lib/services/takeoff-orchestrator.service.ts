@@ -38,7 +38,9 @@ export class TakeoffOrchestratorService {
     estimateId: string,
     count: number, 
     length: number,
-    itemDescription: string }
+    itemDescription: string,
+    annotationSourceName: string 
+  }
     ) {
 
     const request = {

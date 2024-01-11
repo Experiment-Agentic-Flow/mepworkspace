@@ -6,14 +6,18 @@ import {
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
+  closeBottomPanel,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
+  drawResults,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  reviewOnDrawing,
+  reviewSymbolsInGrid,
   setSelectedSearchId,
   setTranslationLoaded,
   updateCountsSuccess,
@@ -357,6 +361,112 @@ describe('Autocount Reducer', () => {
     });
   });
 
+  describe('on drawResults', () => {
+    it('should optimistically mark the drawn matches as counted so that they are removed from UI and primary search is selected', () => {
+      const state = {
+        activeDrawingSearches: [
+          {
+            searchId: 'search-Id1',
+            matches: [
+              { className: 'match1', counted: false },
+              { className: 'match2', counted: false },
+              { className: 'match3', counted: false },
+              { className: 'match4', counted: true },
+            ],
+            subSearches: [{ searchId: 'sub-search-Id1', matches: [{ className: 'match1', counted: false }] }],
+          },
+        ],
+        selectedSearchId: 'search-Id1',
+      } as AutocountState;
+
+      const result = autocountReducer(
+        state,
+        drawResults({
+          resultsToDraw: {
+            searchId: 'search-Id1',
+            matches: [
+              { className: 'match1', counted: false },
+              { className: 'match3', counted: false },
+            ] as MatchExtended[],
+          },
+        })
+      );
+
+      expect(result.activeDrawingSearches).toEqual([
+        {
+          searchId: 'search-Id1',
+          matches: [
+            { className: 'match1', counted: true },
+            { className: 'match2', counted: false },
+            { className: 'match3', counted: true },
+            { className: 'match4', counted: true },
+          ],
+          subSearches: [{ searchId: 'sub-search-Id1', matches: [{ className: 'match1', counted: false }] }],
+        },
+      ] as SearchResult[]);
+    });
+
+    it('should optimistically mark the drawn matches as counted so that they are removed from UI and secondary search is selected', () => {
+      const state = {
+        activeDrawingSearches: [
+          {
+            searchId: 'search-Id1',
+            matches: [
+              { className: 'match1', counted: false },
+              { className: 'match2', counted: false },
+            ],
+            subSearches: [
+              {
+                searchId: 'sub-search-Id1',
+                matches: [
+                  { className: 'match1', counted: false },
+                  { className: 'match2', counted: false },
+                  { className: 'match3', counted: true },
+                  { className: 'match4', counted: false },
+                ],
+              },
+            ],
+          },
+        ],
+        selectedSearchId: 'sub-search-Id1',
+      } as AutocountState;
+
+      const result = autocountReducer(
+        state,
+        drawResults({
+          resultsToDraw: {
+            searchId: 'sub-search-Id1',
+            matches: [
+              { className: 'match1', counted: false },
+              { className: 'match4', counted: false },
+            ] as MatchExtended[],
+          },
+        })
+      );
+
+      expect(result.activeDrawingSearches).toEqual([
+        {
+          searchId: 'search-Id1',
+          matches: [
+            { className: 'match1', counted: false },
+            { className: 'match2', counted: false },
+          ],
+          subSearches: [
+            {
+              searchId: 'sub-search-Id1',
+              matches: [
+                { className: 'match1', counted: true },
+                { className: 'match2', counted: false },
+                { className: 'match3', counted: true },
+                { className: 'match4', counted: true },
+              ],
+            },
+          ],
+        },
+      ] as SearchResult[]);
+    });
+  });
+
   describe('on deletePatternSubSearch', () => {
     it('should remove subSearch from primary and insert subSearchId into deletedSubSearchIdsSet collection', () => {
       const state = {
@@ -462,6 +572,29 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, setSelectedSearchId('search-Id2'));
 
       expect(result.selectedSearchId).toEqual('search-Id2');
+      expect(result.selectedMatches).toEqual([]);
+    });
+
+    it('should set selected search id with subSearch id when subSearch is found', () => {
+      const selectedMatches: MatchSelection[] = [
+        {
+          searchId: 'search-Id1',
+          className: 'match1',
+          selected: false,
+        },
+      ];
+      const state = {
+        activeDrawingSearches: [
+          { searchId: 'search-Id1', matches: [{ className: 'match1' }], subSearches: [{ searchId: 'sub-search-Id1' }] },
+          { searchId: 'search-Id2', matches: [{ className: 'match2' }], subSearches: [{ searchId: 'sub-search-Id2' }] },
+        ] as SearchResult[],
+        selectedSearchId: 'search-Id1',
+        selectedMatches: selectedMatches,
+      } as AutocountState;
+
+      const result = autocountReducer(state, setSelectedSearchId('sub-search-Id1'));
+
+      expect(result.selectedSearchId).toEqual('sub-search-Id1');
       expect(result.selectedMatches).toEqual([]);
     });
 
@@ -675,6 +808,42 @@ describe('Autocount Reducer', () => {
         className: 'match2',
         selected: true,
       });
+    });
+  });
+
+  describe('on reviewOnDrawing', () => {
+    it('should set inReviewOnDrawing with true', () => {
+      const state = {
+        inReviewOnDrawing: false,
+      } as AutocountState;
+
+      const result = autocountReducer(state, reviewOnDrawing());
+
+      expect(result.inReviewOnDrawing).toEqual(true);
+    });
+  });
+
+  describe('on closeBottomPanel', () => {
+    it('should set inReviewOnDrawing with false', () => {
+      const state = {
+        inReviewOnDrawing: true,
+      } as AutocountState;
+
+      const result = autocountReducer(state, closeBottomPanel());
+
+      expect(result.inReviewOnDrawing).toEqual(false);
+    });
+  });
+
+  describe('on reviewSymbolsInGrid', () => {
+    it('should set inReviewOnDrawing with false', () => {
+      const state = {
+        inReviewOnDrawing: true,
+      } as AutocountState;
+
+      const result = autocountReducer(state, reviewSymbolsInGrid());
+
+      expect(result.inReviewOnDrawing).toEqual(false);
     });
   });
 

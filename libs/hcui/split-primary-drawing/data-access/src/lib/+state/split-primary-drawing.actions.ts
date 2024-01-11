@@ -16,10 +16,21 @@ export const linkLineItemAnnotation = createAction(
       estimateLineItemId: string;
       length: number;
       itemDescription: string;
+      annotationSourceName: string;
     };
   }) => ({ payload })
 );
 
 export const linkLineItemAnnotationCompleted = createAction(
   '[Split Primary Drawing] Link LineItem Annotation Completed'
+);
+
+export const updateScale = createAction(
+  '[Split Primary Drawing] Update Scale',
+  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
+);
+
+export const startDeleteTakeoff = createAction(
+  '[Split Primary Drawing] Start DeleteTakeoff',
+  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
 );

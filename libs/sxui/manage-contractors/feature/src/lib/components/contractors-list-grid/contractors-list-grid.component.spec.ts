@@ -231,22 +231,27 @@ describe('ContractorsListGridComponent', () => {
   });
 
   describe('Cell click', () => {
-
     const cases: any = [
       {
         columnIndex: 1,
         key: 1,
         component: {selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>>{return undefined}},
-        expected: true,
+        expected: false,
       },
       {
         columnIndex: 5,
-        key:2,
+        key: 2,
         component: {selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>>{return undefined}},
         expected: false,
       },
+      {
+        columnIndex: 6,
+        key: 3,
+        component: {selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>>{return undefined}},
+        rowType:' data',
+        expected: true,
+      },
     ];
-
     cases.forEach((testData) => {
       it(`should open and close drawer based on column index: ${testData.columnIndex}`, () => {
         const fixture = TestBed.createComponent(ContractorsListGridComponent);
@@ -276,15 +281,6 @@ describe('ContractorsListGridComponent', () => {
         const result = component.getTranslation(testData.count);
         expect(result).toEqual(testData.expected);
       });
-    });
-  });
-
-  describe('onAssignPopUpClose', () => {
-    it(`should close assign popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onAssignPopUpClose();
     });
   });
 
@@ -378,7 +374,15 @@ describe('ContractorsListGridComponent', () => {
 
       component.relationships = mockRelationships.items
       component.distributorsBranches = [mockDistributorResponse];
-
+     
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            repaint: jasmine.createSpy('repaint')
+          },
+        },
+      };
+      
       component.onUpdate(data);
 
       const updatedContractors = component['contractors'];

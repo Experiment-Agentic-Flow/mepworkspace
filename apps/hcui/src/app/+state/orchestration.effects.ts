@@ -195,15 +195,6 @@ export class OrchestrationEffects {
     )
   );
 
-  clearNodesFromNodeSolver$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DrawingsActionTypes.ClearDrawings),
-      map((_) => {
-        return AutomaticFittingsActions.clearNodes();
-      })
-    )
-  );
-
   deleteAllEstimatesFromJustDeletedProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.deleteProjectSuccess),
@@ -246,7 +237,6 @@ export class OrchestrationEffects {
         return [
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.createEstimate({ estimate: pendingEstimate }),
-          WbsActions.resetUsedWorkBreakdowns(),
         ];
       })
     )
@@ -292,8 +282,7 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
-          WbsActions.resetUsedWorkBreakdowns()
+          ItemManagerActions.clearSelectedFavorite()
         ];
       })
     )

@@ -27,7 +27,7 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
   CustomerFacade,
@@ -283,11 +283,11 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 
-  describe('fetchFlagsByRegion', () => {
+  describe('fetchFlagsByRegionAndCustomerId', () => {
     describe('saveApplicationSettingsSuccess', () => {
       it(`should dispatch
             SendGainsightInfo,
-            LoadFeatureFlagsByGroup,
+            LoadFeatureFlagsByGroups,
             UpdateCompanySettingsLoading and
             createFolderStructure when have
               FEA-MEP-CRAFTTABLE feature and have
@@ -295,6 +295,7 @@ describe('LoginOrchestrationEffects', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         const trimbleLicense = {
           features: ['FEA-MEP-CRAFTTABLE'],
+          accountId: 'account-id',
         } as TrimbleLicense;
 
         licenseFacade.license$ = of(trimbleLicense);
@@ -310,10 +311,10 @@ describe('LoginOrchestrationEffects', () => {
 
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
-        expect(subject.fetchFlagsByRegion$).toBeObservable(
+        expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
           hot('(abcd)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+            b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             d: AssembliesActions.createFolderStructure(),
           })
@@ -326,7 +327,7 @@ describe('LoginOrchestrationEffects', () => {
       ].forEach((testCase) => {
         it(`should dispatch
           SendGainsightInfo,
-          LoadFeatureFlagsByGroup,
+          LoadFeatureFlagsByGroups,
           UpdateCompanySettingsLoading when
           feature is ${testCase.feature} and
           checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
@@ -334,6 +335,7 @@ describe('LoginOrchestrationEffects', () => {
 
           const trimbleLicense = {
             features: [testCase.feature],
+            accountId: 'account-id',
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
 
@@ -350,10 +352,10 @@ describe('LoginOrchestrationEffects', () => {
 
           const subject = TestBed.inject(LoginOrchestrationEffects);
 
-          expect(subject.fetchFlagsByRegion$).toBeObservable(
+          expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
             hot('(abc)', {
               a: OrchestrationActions.sendGainsightInfo(),
-              b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+              b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
               c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
                 isApplicationSettingsPending: true,
               }),
@@ -366,7 +368,7 @@ describe('LoginOrchestrationEffects', () => {
     describe('loadApplicationSettingsSuccess', () => {
       it(`should dispatch
             SendGainsightInfo,
-            LoadFeatureFlagsByGroup,
+            LoadFeatureFlagsByGroups,
             UpdateCompanySettingsLoading and
             createFolderStructure when
               feature is FEA-MEP-CRAFTTABLE and
@@ -375,6 +377,7 @@ describe('LoginOrchestrationEffects', () => {
 
         const trimbleLicense = {
           features: ['FEA-MEP-CRAFTTABLE'],
+          accountId: 'account-id',
         } as TrimbleLicense;
         licenseFacade.license$ = of(trimbleLicense);
         (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
@@ -388,10 +391,10 @@ describe('LoginOrchestrationEffects', () => {
 
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
-        expect(subject.fetchFlagsByRegion$).toBeObservable(
+        expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
           hot('(abcd)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+            b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             d: AssembliesActions.createFolderStructure(),
           })
@@ -405,7 +408,7 @@ describe('LoginOrchestrationEffects', () => {
       ].forEach((testCase) => {
         it(`should dispatch
           SendGainsightInfo,
-          LoadFeatureFlagsByGroup,
+          LoadFeatureFlagsByGroups,
           UpdateCompanySettingsLoading when
             feature is ${testCase.feature} and
             checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
@@ -413,6 +416,7 @@ describe('LoginOrchestrationEffects', () => {
 
           const trimbleLicense = {
             features: [testCase.feature],
+            accountId: 'account-id',
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
           (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
@@ -428,10 +432,10 @@ describe('LoginOrchestrationEffects', () => {
 
           const subject = TestBed.inject(LoginOrchestrationEffects);
 
-          expect(subject.fetchFlagsByRegion$).toBeObservable(
+          expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
             hot('(abc)', {
               a: OrchestrationActions.sendGainsightInfo(),
-              b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+              b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
               c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
                 isApplicationSettingsPending: true,
               }),

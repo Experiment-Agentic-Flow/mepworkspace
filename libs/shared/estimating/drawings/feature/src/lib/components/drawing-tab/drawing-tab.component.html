@@ -10,7 +10,7 @@
   <div #dropdownContent *ngIf="isDropdownOpen" class="dropdown-content">
     <div class="dropdown-content-container">
       <div
-        *ngIf="enableOrganizeDrawings && (drawingFilesAndFolders$ | async)?.length > 0"
+        *ngIf="(drawingFilesAndFolders$ | async)?.length > 0"
         class="drawing-selector-container"
       >
         <mep-drawings-folder-options></mep-drawings-folder-options>

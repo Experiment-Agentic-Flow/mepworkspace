@@ -1869,7 +1869,31 @@ describe('MEPGridComponent', () => {
         columnPickerItem.itemClicked();
 
         expect(component.columnPickerItems.filter((c) => c.key === 'columnBand')).toEqual([
-          { key: 'columnBand', text: '', isSelected: false },
+          {
+            key: 'columnBand',
+            text: '',
+            isSelected: false,
+            expanded: false,
+            parentKey: undefined,
+            children: [
+              {
+                key: 'columnC',
+                text: '',
+                isSelected: false,
+                expanded: true,
+                children: undefined,
+                parentKey: 'columnBand',
+              },
+              {
+                key: 'columnD',
+                text: '',
+                isSelected: false,
+                expanded: true,
+                children: undefined,
+                parentKey: 'columnBand',
+              },
+            ],
+          },
         ]);
       });
 
@@ -1880,6 +1904,10 @@ describe('MEPGridComponent', () => {
             name: 'columnA',
             showInColumnChooser: true,
             visible: true,
+            columns: [
+              { caption: '', name: 'columnA-1', showInColumnChooser: true, visible: true },
+              { caption: '', name: 'columnA-2', showInColumnChooser: true, visible: true },
+            ],
           },
           {
             caption: '',
@@ -1893,15 +1921,23 @@ describe('MEPGridComponent', () => {
           offsetHeight: 200,
         };
         component.dxGridElementRef = dxGridElementRefSpy;
-        component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }];
+        component.dxGrid.instance.getVisibleColumns = () => [
+          { name: 'columnA' },
+          { name: 'columnA-1' },
+          { name: 'columnA-2' }
+      ];
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
-        expect(component.columnPickerItems.filter((c) => c.isSelected)).toEqual([
-          jasmine.objectContaining({ key: 'columnA' }),
+        const columnA = component.columnPickerItems.find((c) => c.key === 'columnA');
+        
+        expect(columnA.isSelected).toEqual(true);
+        expect(columnA.children.filter((c) => c.isSelected)).toEqual([
+          jasmine.objectContaining({ key: 'columnA-1' }),
+          jasmine.objectContaining({ key: 'columnA-2' }),
         ]);
       });
 
@@ -1911,6 +1947,10 @@ describe('MEPGridComponent', () => {
             caption: 'columnC',
             showInColumnChooser: true,
             visible: true,
+            columns: [
+              { caption: 'columnD', showInColumnChooser: true, visible: true },
+              { caption: 'columnAA', showInColumnChooser: true, visible: true },
+            ],
           },
           {
             caption: 'columnA',
@@ -1936,6 +1976,7 @@ describe('MEPGridComponent', () => {
         columnPickerItem.itemClicked();
 
         expect(component.columnPickerItems.map((c) => c.text)).toEqual(['columnA', 'columnB', 'columnC']);
+        expect(component.columnPickerItems[2].children.map((c) => c.text)).toEqual(['columnAA', 'columnD']);
       });
     });
 

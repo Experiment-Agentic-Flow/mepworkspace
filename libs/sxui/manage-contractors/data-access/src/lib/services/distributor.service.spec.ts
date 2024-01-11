@@ -87,4 +87,25 @@ describe('DistributorServiceTsService', () => {
       })
     })
   })
+
+  describe('initializeCustomerId', ()=> {
+    it('should call correct endpoint on initializeCustomerId()', () => {
+      const config = TestBed.inject(DistributorConfig);
+      config.distributorURI = 'http://distributorServiceUrl/distributor';
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const emissions = [];
+      service.initializeCustomerId().subscribe(e => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: config.distributorURI + '/v1/initialSetup',
+        method: 'PUT'
+      });
+
+      req.flush(<any>{});
+
+      expect(req.request.method).toEqual('PUT');
+      expect(req.request.url).toEqual(config.distributorURI + '/v1/initialSetup');
+      expect(emissions[0]).toEqual(<any>{});
+    });
+  })
 });

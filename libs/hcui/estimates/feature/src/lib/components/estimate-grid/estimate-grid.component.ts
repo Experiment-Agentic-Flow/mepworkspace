@@ -101,9 +101,9 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       .subscribe(([allEstimates, loaded, projectId, ffData]) => {
         this.projectId = projectId;
         this.isDuplicateEstimateFeatureEnabled = ffData.TruEst_DEV_DuplicateEstimate;
-
+        
         if (this.autoCreateEstimateMode) {
-          this.validateAutoCreateEstimate(ffData, this.autoCreateEstimateQueryParams.estimateId, allEstimates);
+          this.validateAutoCreateEstimate(this.autoCreateEstimateQueryParams.estimateId, allEstimates);
         }
 
         if (loaded) {
@@ -139,30 +139,23 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
-    this.stateService.resetUsedWorkBreakdowns();
   }
 
   // check that everything is in order for proceeding with the create-estimate request
-  validateAutoCreateEstimate(ffData: FeatureToggleData, estimateId: string, allEstimates: { id: string }[]) {
-    let allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
-
+  validateAutoCreateEstimate(estimateId: string, allEstimates: { id: string }[]) {
     this.noValidGuidForQueryParamId = false;
 
-    if (!allowAutoCreate) {
+    if (!estimateId) {
+      // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
       this.autoCreateEstimateMode = false;
-    } else {
-      if (!estimateId) {
-        // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
-        this.autoCreateEstimateMode = false;
-        this.noValidGuidForQueryParamId = true;
-      } else if (allEstimates.find((e) => e.id === estimateId)) {
-        // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
-        this.autoCreateEstimateMode = false;
-      } else if (!this.isValidGuid(estimateId)) {
-        // malformed GUID is a no go
-        this.autoCreateEstimateMode = false;
-        this.noValidGuidForQueryParamId = true;
-      }
+      this.noValidGuidForQueryParamId = true;
+    } else if (allEstimates.find((e) => e.id === estimateId)) {
+      // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
+      this.autoCreateEstimateMode = false;
+    } else if (!this.isValidGuid(estimateId)) {
+      // malformed GUID is a no go
+      this.autoCreateEstimateMode = false;
+      this.noValidGuidForQueryParamId = true;
     }
   }
 

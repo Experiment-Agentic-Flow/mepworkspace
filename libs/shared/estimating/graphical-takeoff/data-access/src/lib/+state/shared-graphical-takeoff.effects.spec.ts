@@ -6,6 +6,7 @@ import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-s
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup, LinkedView } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DrawingsFacade,
@@ -24,6 +25,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, from, of } from 'rxjs';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
@@ -34,16 +36,22 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   const translocoService = { translate() {} };
   let annotationsFacade: AnnotationsFacade;
+  let autoCountFacade: AutocountFacade;
   let drawingsFacade: DrawingsFacade;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let toastService: MepToastService;
+  let activeCanvasService: ActiveCanvasService;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationsSaved$: NEVER,
       annotationsDeleted$: NEVER,
       annotationGroups$: NEVER,
+    });
+
+    autoCountFacade = MockService(AutocountFacade, {
+      resultsToReviewOnDrawing$: NEVER,
     });
 
     drawingsFacade = MockService(DrawingsFacade, {
@@ -58,16 +66,21 @@ describe('SharedGraphicalTakeoffEffects', () => {
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         SharedGraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AutocountFacade, useValue: autoCountFacade },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: MepToastService, useValue: toastService },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -217,6 +230,50 @@ describe('SharedGraphicalTakeoffEffects', () => {
     beforeEach(() => {
       store = TestBed.inject(Store);
       spyOn(store, 'dispatch');
+    });
+
+    describe('drawResultsToReviewOnDrawing', () => {
+      it('should do nothing if canvas manager is not initialized', () => {
+        autoCountFacade.resultsToReviewOnDrawing$ = of({
+          searchId: 'search-id',
+          matches: [],
+        });
+        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(false);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(canvasManager.removeReviewAnnotations).not.toHaveBeenCalled();
+        expect(canvasManager.drawReviewResults).not.toHaveBeenCalled();
+      });
+
+      it('should draw review results and remove review annotations', () => {
+        autoCountFacade.resultsToReviewOnDrawing$ = of({
+          searchId: 'search-id',
+          matches: [],
+        });
+        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(canvasManager.removeReviewAnnotations).toHaveBeenCalled();
+        expect(canvasManager.drawReviewResults).toHaveBeenCalledWith({
+          searchId: 'search-id',
+          matches: [],
+        });
+      });
+
+      it('should remove review annotations', () => {
+        autoCountFacade.resultsToReviewOnDrawing$ = of(null);
+        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(canvasManager.removeReviewAnnotations).toHaveBeenCalled();
+        expect(canvasManager.drawReviewResults).not.toHaveBeenCalled();
+      });
     });
 
     describe('updateDrawingHasAnnotationsOnAnnotationsSaved', () => {

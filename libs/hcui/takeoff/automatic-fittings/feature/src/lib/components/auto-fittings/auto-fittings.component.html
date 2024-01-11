@@ -3,7 +3,7 @@
     <ng-template #sectionContents>
       <div class="items-container">
         <mep-takeoff-auto-fittings-toggle ></mep-takeoff-auto-fittings-toggle>
-        <mep-takeoff-auto-fittings-preview *ngIf="isAutoFittingsPreviewVisible && isFittingGenerationEnabled$ | async"></mep-takeoff-auto-fittings-preview>
+        <mep-takeoff-auto-fittings-preview *ngIf="isFittingGenerationEnabled$ | async"></mep-takeoff-auto-fittings-preview>
       </div>
     </ng-template>
   </mep-accordion>
