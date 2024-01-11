@@ -158,6 +158,7 @@ describe('PrimaryDrawingFacade', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
+      annotationSourceName: "Recepticle"
     };
 
     facade.linkLineItemAnnotation(linkItem);

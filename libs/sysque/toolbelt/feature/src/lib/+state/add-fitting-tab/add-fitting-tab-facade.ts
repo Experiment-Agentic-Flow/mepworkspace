@@ -8,7 +8,7 @@ import { BehaviorSubject } from "rxjs";
 @Injectable({providedIn:'root'})
 export class AddFittingTabFacade implements IAddFittingTabFacade{
 
-    constructor(private store: Store){ }
+    constructor(public store: Store){ }
     notifySelectorChange: BehaviorSubject<string> = new BehaviorSubject<string>('curateSearch');
 
   
