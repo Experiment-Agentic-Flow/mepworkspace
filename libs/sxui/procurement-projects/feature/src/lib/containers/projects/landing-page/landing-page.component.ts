@@ -68,6 +68,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       licenseId: currentProjectDetails.license?.id,
       completionDate: currentProjectDetails.endDate,
       createdOn: currentProjectDetails.createdOn,
+      updatedOn: currentProjectDetails.updatedOn,
       createdBy: `${currentProjectDetails.createdBy?.firstName} ${currentProjectDetails.createdBy?.lastName}`,
       address: currentProjectDetails.address,
       procurement: {

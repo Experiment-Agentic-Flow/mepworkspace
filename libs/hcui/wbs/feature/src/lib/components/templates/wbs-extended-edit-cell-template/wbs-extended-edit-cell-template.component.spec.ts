@@ -30,10 +30,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
-      declarations: [
-        WbsExtendedEditCellTemplateComponent,
-        MockDirective(DxTemplateDirective)
-      ],
+      declarations: [WbsExtendedEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
 
@@ -59,18 +56,20 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
         forestId: 'testForestId',
         treeId: 'testTreeId',
         nodeName: 'Area 2',
+        id: '1',
       },
       <any>{
         forestId: 'testForestId',
         treeId: 'testTreeId',
         nodeName: 'Level 1',
+        id: '2',
       },
     ];
 
     const fixture = TestBed.createComponent(WbsExtendedEditCellTemplateComponent);
     const component = fixture.componentInstance;
     const cellInfo: any = { value: 'Level 1' };
-    const expectedSelectedTag = wbsNodes.find((node) => node.nodeName === cellInfo.value);
+    const expectedSelectedKeys = ['2'];
 
     fixture.detectChanges();
     const cellLookupData = { wbsNodes: wbsNodes };
@@ -81,7 +80,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
 
     const result = component.loadItems(cellInfo);
     expect(result).toEqual(wbsNodes);
-    expect(component.selectedTags).toEqual([expectedSelectedTag]);
+    expect(component.selectedKeys).toEqual(expectedSelectedKeys);
     expect(component.categoryActiveNodes).toEqual(wbsNodes);
   });
 
@@ -114,7 +113,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
     const result = component.loadItems(cellInfo);
 
     expect(result).toEqual(wbsNodes);
-    expect(component.selectedTags).toEqual([]);
+    expect(component.selectedKeys).toEqual([]);
     expect(component.categoryActiveNodes).toEqual(wbsNodes);
   });
 
@@ -137,7 +136,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
         forestId: 'testForestId',
         treeId: 'testTreeId',
         key: 'workBreakdown2',
-        categoryName: 'workBreakdown2'
+        categoryName: 'workBreakdown2',
       },
     },
   ].forEach((testData) => {

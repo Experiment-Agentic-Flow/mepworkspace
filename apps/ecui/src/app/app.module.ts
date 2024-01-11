@@ -95,7 +95,6 @@ import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { termsConfig } from './module-configs/terms.config';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -133,7 +132,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -181,7 +179,6 @@ import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -209,6 +206,9 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -220,6 +220,18 @@ const env = browserWindow['__environment'] || {};
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => environment.env,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => environment.region,
+    },
+    {
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => environment.termsCommonTag,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -282,6 +294,7 @@ const env = browserWindow['__environment'] || {};
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     HttpClientModule,
     SharedProjectsDataAccessModule.forRoot(projectConfig),
@@ -294,7 +307,6 @@ const env = browserWindow['__environment'] || {};
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
@@ -361,7 +373,7 @@ const env = browserWindow['__environment'] || {};
     SharedMepLicenseFeatureModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceDataAccessModule,
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedPlatformGainsightUtilModule,

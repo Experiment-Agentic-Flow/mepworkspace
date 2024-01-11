@@ -18,12 +18,12 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -71,6 +71,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
   isEditAssemblyAfterTOEnabled = false;
+  private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
+  showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -96,7 +98,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private toastService: ToastService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
-    private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition
+    private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
+    private assemblyTakeoffService: AssemblyTakeoffService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -183,8 +186,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           ),
         itemClicked: (action: MEPToolbarItem) => {
           const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
-          this.editSelectedRowClicked.emit(selectedAssembly);
-          this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
+
+          this.canEditAssembly(selectedAssembly.estimateId, selectedAssembly.id).subscribe((canEdit) => {
+            if (canEdit) {
+              this.editSelectedRowClicked.emit(selectedAssembly);
+              this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
+            } else {
+              this.showCannotEditAssemblyMessage.next(true);
+            }
+          });
         },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
@@ -301,6 +311,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         },
       },
     ];
+  }
+
+  onUnableToEditPopupClosed() {
+    this.showCannotEditAssemblyMessage.next(false);
+  }
+
+  private canEditAssembly(estimateId: string, assemblyId: string) {
+    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(
+      take(1),
+      map((content) => {
+        return !!content[0]?.assemblyProperties?.itemFrequency;
+      }),
+      catchError((error) => {
+        return of(false);
+      })
+    );
   }
 
   ngOnInit() {

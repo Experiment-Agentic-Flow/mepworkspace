@@ -12,7 +12,6 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestratorDataAccessStateServiceInterface {
-  featureDevAutomaticFittingsPreview$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   currentAnnotation$: Observable<AnnotationGroup>;
@@ -24,10 +23,8 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     private drawingFacade: DrawingsFacade,
     private annotationsFacade: AnnotationsFacade,
     private wbsFacade: WbsFacade
-  ) {
+    ) {
     super();
-
-    this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;

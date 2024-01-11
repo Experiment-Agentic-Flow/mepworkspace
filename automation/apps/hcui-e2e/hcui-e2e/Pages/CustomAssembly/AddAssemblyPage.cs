@@ -27,7 +27,7 @@ namespace hcui_e2e.Pages.CustomAssembly
     private By _byItemDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
     private By _byLibraryLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffSearch");
     private By _bySearchButton = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] button[id='btnSearch']");
-    private By _bySelectFirstRow = By.CssSelector("[data-test-field=\"description\"]");
+    private By _bySelectFirstRow = By.CssSelector("[data-test-field=\"itemType\"]");
 
     #endregion By locators
 

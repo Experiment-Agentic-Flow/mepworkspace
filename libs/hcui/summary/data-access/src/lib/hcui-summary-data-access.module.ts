@@ -4,7 +4,6 @@ import { summaryReducer, SUMMARY_FEATURE_KEY, initialState } from './+state/summ
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SummaryEffects } from './+state/summary.effects';
-import { SummaryDataAccessConfig } from './config/summary.config';
 
 @NgModule({
   imports: [
@@ -14,10 +13,4 @@ import { SummaryDataAccessConfig } from './config/summary.config';
   ]
 })
 export class HcuiSummaryDataAccessModule {
-  static forRoot(config: SummaryDataAccessConfig): ModuleWithProviders<HcuiSummaryDataAccessModule> {
-    return {
-      ngModule: HcuiSummaryDataAccessModule,
-      providers: [{ provide: SummaryDataAccessConfig, useValue: config }]
-    };
-  }
 }

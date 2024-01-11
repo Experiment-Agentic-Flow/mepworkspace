@@ -24,7 +24,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
-    private By _byContinueAutoRenameSidePanelButton = By.CssSelector("#sidePanel > div.panel-footer > div > button.theme-button-primary");
+    private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
@@ -146,7 +146,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
 
-    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton);
+    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton, 4);
 
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 

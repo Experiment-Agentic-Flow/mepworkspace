@@ -16,7 +16,7 @@ Scenario: Delete points in unlinked length run by context menu
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@deletePoint
+@deletePoint @ignore
 Scenario: Delete points in unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

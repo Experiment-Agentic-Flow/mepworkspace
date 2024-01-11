@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardPropertiesComponent } from './standard-properties.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -22,19 +22,34 @@ describe('StandardPropertiesComponent', () => {
   let component: StandardPropertiesComponent;
   let fixture: ComponentFixture<StandardPropertiesComponent>;
   let hvacFacade: HvacStandardsFacade;
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
 
   beforeEach(
     waitForAsync(() => {
       hvacFacade = MockService(HvacStandardsFacade);
-      spyOnAllFunctions(hvacFacade);
-      hvacFacade.selectedStandardId$ = new Observable<string>();
-      hvacFacade.selectedShopId$ = new Observable<string>();
-      hvacFacade.standards$ = new Observable<UiStandard[]>();
+
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, StandardPropertiesComponent, MepSpinnerDirectiveStub],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -49,6 +64,10 @@ describe('StandardPropertiesComponent', () => {
       id: 'standardId',
       pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
     } as UiStandard;
+    hvacFacade.selectedStandardId$ = new Observable<string>();
+
+    hvacFacade.selectedShopId$ = new Observable<string>();
+    hvacFacade.standards$ = new Observable<UiStandard[]>();
     fixture.detectChanges();
   });
 
@@ -92,25 +111,25 @@ describe('StandardPropertiesComponent', () => {
     it('should return true if pressureClasses is not empty', () => {
       component.standard.pressureClasses = [{ id: 'pressureClassId', name: 'pressureClass' }]
 
-      expect(component.hasPressureClasses).toBeTrue();
+      expect(component.hasPressureClasses).toBeTruthy();
     });
 
     it('should return false if pressureClasses is null', () => {
       component.standard.pressureClasses = null;
 
-      expect(component.hasPressureClasses).toBeFalse();
+      expect(component.hasPressureClasses).toBeFalsy();
     });
 
     it('should return false if pressureClasses is empty', () => {
       component.standard.pressureClasses = [];
 
-      expect(component.hasPressureClasses).toBeFalse();
+      expect(component.hasPressureClasses).toBeFalsy();
     });
 
     it('should return false if standard is null', () => {
       component.standard = null;
 
-      expect(component.hasPressureClasses).toBeFalse();
+      expect(component.hasPressureClasses).toBeFalsy();
     });
   });
 
@@ -121,13 +140,13 @@ describe('StandardPropertiesComponent', () => {
         pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
       } as UiStandard;
 
-      expect(component.hasStandard).toBeTrue();
+      expect(component.hasStandard).toBeTruthy();
     });
 
     it('should return false if standard is null', () => {
       component.standard = null;
 
-      expect(component.hasStandard).toBeFalse();
+      expect(component.hasStandard).toBeFalsy();
     });
   });
 });

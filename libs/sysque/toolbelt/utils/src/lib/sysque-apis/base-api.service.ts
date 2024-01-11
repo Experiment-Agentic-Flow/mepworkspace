@@ -14,12 +14,14 @@ export class BaseApiService {
   apiKey!: string;
   userKey!: string;
   headers: any;
+  imagesFolder: string = 'sysque';
   messageHandler: DotNetRequestMessageService
   constructor(
     private httpClient: HttpClient = inject(HttpClient),
      messageHandler: DotNetRequestMessageService = inject(DotNetRequestMessageService)
   ) {
    this.messageHandler = messageHandler;
+   this.initHeaders();
   }
 
   public getAccessToken() {
@@ -51,7 +53,8 @@ export class BaseApiService {
       .append('accept', 'application/json')
       .append('user-Key', this.userKey)
       .append('api-key', this.apiKey)
-      .append('Authorization', 'Bearer ' + this.accessToken);
+      .append('Authorization', 'Bearer ' + this.accessToken)
+      .append('imagesFolder', this.imagesFolder);
 
     return this.headers;
   }
@@ -76,7 +79,6 @@ export class BaseApiService {
    * @returns
    */
   public async post<TBody, TResult>(href: string, body: TBody): Promise<TResult | undefined> {
-    this.initHeaders();
     const url = href;
     const result = await this.httpClient.post<TResult>(url, body,{ headers: this.headers});
     const promise = result.toPromise();

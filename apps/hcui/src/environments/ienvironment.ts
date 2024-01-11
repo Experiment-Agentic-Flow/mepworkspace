@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionIndustries} from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -7,8 +7,8 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly production: boolean;
-  readonly type: string;
-  readonly envName: string;
+  readonly region: 'NA' | 'EU';
+  readonly type: 'dev' | 'stg' | 'prod';
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly redirectUrl: string;
@@ -24,7 +24,6 @@ export interface IEnvironment {
   readonly ampURI: string;
   readonly patternURI: string;
   readonly annotationsURI: string;
-  readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
@@ -36,7 +35,6 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly contactsURI: string;
   readonly contentPricingSignalrURI: string;
   readonly copyJobOrchestratorURI: string;
   readonly copyJobSagaHubConfig: { hubName: string; url: string };
@@ -71,13 +69,10 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
-  readonly listManagementURI: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
-  readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
-  readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
   readonly symbolPointsURI: string;
@@ -85,7 +80,6 @@ export interface IEnvironment {
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly termsCommonTag: string;
-  readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssembliesURI: string;
   readonly topazDiscoveryURI: string;
@@ -94,7 +88,6 @@ export interface IEnvironment {
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
-  readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -130,7 +123,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationId = null;
   production = null;
   type = null;
-  envName = null;
+  region = null;
   showToasts = null;
   tpaasUrl = null;
   redirectUrl = null;
@@ -146,7 +139,6 @@ export class IEnvironmentTest implements IEnvironment {
   ampURI = null;
   patternURI = null;
   annotationsURI = null;
-  annotationsStylesURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
@@ -158,7 +150,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  contactsURI = null;
   contentPricingSignalrURI = null;
   copyJobOrchestratorURI = null;
   copyJobSagaHubConfig = null;
@@ -188,13 +179,10 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
-  measurementReportURI = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
-  nodesolverURI = null;
   organizerURI = null;
   scalesURI = null;
   symbolPointsURI = null;
@@ -202,7 +190,6 @@ export class IEnvironmentTest implements IEnvironment {
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;
   termsCommonTag = null;
-  termsURI = null;
   toolsURI = null;
   topazAssembliesURI = null;
   topazDiscoveryURI = null;
@@ -211,7 +198,6 @@ export class IEnvironmentTest implements IEnvironment {
   viewsURI = null;
   wbsReferenceDataURI = null;
   logRocketKey = null;
-  contentProcurementManagerURI = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;
   requestSupplierFromName = null;

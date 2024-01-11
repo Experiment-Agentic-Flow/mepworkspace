@@ -3,10 +3,8 @@ import { ToolbeltActionsNames } from './toolbelt-actions-names';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
-import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
-import { CurateSearchVm } from '../models/curate-search-vm';
+import {  SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { FittingTreeView } from '../models/fitting-tree-view-vm';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -53,11 +51,6 @@ export const setManageModeAction = createAction(
   props<{ mode: boolean }>()
 );
 
-export const showAddFittingResultPanelAction = createAction(
-  ToolbeltActionsNames.showAddFittingResultPanelAction(),
-  props<{ mode: boolean }>()
-);
-
 export const sendPopupRoutingAction = createAction(
   ToolbeltActionsNames.sendPopupRoutingAction(),
   props<{ route: string, width: number, height: number }>()
@@ -81,28 +74,10 @@ export const getCategoryListAction = createAction(
   ToolbeltActionsNames.getCategoryListAction(),
   props<{ systemName: string }>()
 );
-export const searchForCurateSearchAction = createAction(
-  ToolbeltActionsNames.searchForCurateSearchAction(),
-  props<{ query: CurateSearchVm, resetIndex: boolean }>()
-);
 
 export const getCategoryListActionSuccess = createAction(
   ToolbeltActionsNames.getCategoryListActionSuccess(),
   props<{ categoryList: TabDescription[] }>()
-);
-
-export const searchForCurateSearchActionSuccess = createAction(
-  ToolbeltActionsNames.searchForCurateSearchActionSuccess(),
-  props<{ response: ResultInformation[], lastCurateSearchQuery: CurateSearchVm, resetIndex: boolean }>()
-);
-
-export const getCurateSearchOptionsAction = createAction(
-  ToolbeltActionsNames.getCurateSearchOptionsAction()
-);
-
-export const getCurateSearchOptionsActionSuccess = createAction(
-  ToolbeltActionsNames.getCurateSearchOptionsActionSuccess(),
-  props<{ response: any }>()
 );
 
 export const getFittingsListAction = createAction(
@@ -130,18 +105,4 @@ export const InitializeRootPathSuccess = createAction(
   props<{ filePath: string }>()
 );
 
-export const GetTreeViewRootDirectory = createAction(ToolbeltActionsNames.getTreeViewRootDirectory());
-
-export const GetTreeViewRootDirectorySucces = createAction(ToolbeltActionsNames.getTreeViewRootDirectorySuccess(),
-  props<{ response: any }>());
-
-  export const UpdateTreeViewNodeOnExpansionChanged = createAction(
-    ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChanged(),
-    props<{ treeViewItem: FittingTreeView }>()
-  );
-  
-  export const UpdateTreeViewNodeOnExpansionChangedSuccess = createAction(
-    ToolbeltActionsNames.UpdateTreeViewNodeOnExpansionChangedSuccess(),
-    props<{ updatedTreeViewItem: FittingTreeView }>()
-  );
 

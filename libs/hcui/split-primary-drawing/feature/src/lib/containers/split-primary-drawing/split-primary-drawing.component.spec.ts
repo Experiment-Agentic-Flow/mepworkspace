@@ -47,6 +47,8 @@ describe('SplitPrimaryDrawingComponent', () => {
       };
     }>();
     splitPrimaryDrawingFacade.isTakeoffStarted$ = new Subject();
+    splitPrimaryDrawingFacade.deleteAnnotationFailed$ = new Subject<void>();
+    splitPrimaryDrawingFacade.deleteAnnotationSuccess$ = new Subject<void>();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -54,6 +56,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     primaryDrawingStateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(primaryDrawingStateService);
     primaryDrawingStateService.selectedAnnotationGroup$ = new Subject<AnnotationGroup>();
+    primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -257,6 +260,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           id: 'test-group-id',
           estimateLineItemId: 'test-takeoff-id',
           annotations: [],
+          sourceName: "recepticle"
         } as AnnotationGroup;
 
         canvasCommand = {
@@ -321,6 +325,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           count: groupQuantities.countedCount,
           length: groupQuantities.countedLength,
           itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
+          annotationSourceName: annotationGroup.sourceName
         });
       });
     });
@@ -342,5 +347,76 @@ describe('SplitPrimaryDrawingComponent', () => {
         expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
       });
     });
+  });
+
+
+  describe('onScaleChanged', () => {
+    it('should call primaryDrawingFacade.updateScale  when scaleMultiplier !== 1', () => {
+      initComponent();
+      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: 1.4 }
+      component.onScaleChanged(scale);
+
+      expect(splitPrimaryDrawingFacade.updateScale).toHaveBeenCalled();
+    });
+  });
+
+  [
+    { scaleMultiplier: 1 },
+    { scaleMultiplier: Infinity },
+  ].forEach((testCase) => {
+    it('should not call primaryDrawingFacade.updateScale  when scaleMultiplier is 1 or Infinity', () => {
+      initComponent();
+      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: testCase.scaleMultiplier }
+      component.onScaleChanged(scale);
+
+      expect(splitPrimaryDrawingFacade.updateScale).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onCanvasAnnotationsDeleted', () => {
+    it('should call primaryDrawingFacade.startDeleteTakeoff', () => {
+      initComponent();
+      const estimateId = '3';
+      const expectedItemId = 'eli_id1';
+      const expectedAnnotationGroupIdToDelete = 'aG_id1';
+      (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next(estimateId);
+
+      component.onCanvasAnnotationsDeleted({
+        itemId: expectedItemId,
+        itemDescription: null,
+        takeoffIdsToDelete: [expectedItemId],
+        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
+      });
+
+      expect(splitPrimaryDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
+      expect(splitPrimaryDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
+        expectedItemId,
+        expectedAnnotationGroupIdToDelete,
+        estimateId
+      );
+      expect(component.isSpinnerVisible).toEqual(true);
+    });
+  });
+
+  it('should set isSpinnerVisible when is trigger deleteAnnotationSuccess$', () => {
+
+    initComponent();
+    component.isSpinnerVisible = true;
+    fixture.detectChanges();
+
+    (splitPrimaryDrawingFacade.deleteAnnotationSuccess$ as Subject<void>).next(null);
+
+    expect(component.isSpinnerVisible).toEqual(false);
+  });
+
+  it('should set isSpinnerVisible when is trigger deleteAnnotationFailed$', () => {
+
+    initComponent();
+    component.isSpinnerVisible = true;
+    fixture.detectChanges();
+
+    (splitPrimaryDrawingFacade.deleteAnnotationFailed$ as Subject<void>).next(null);
+
+    expect(component.isSpinnerVisible).toEqual(false);
   });
 });

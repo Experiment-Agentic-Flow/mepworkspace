@@ -58,7 +58,6 @@ describe('DrawingTabComponent', () => {
           provide: StateService,
           useValue: {
             clearSession() {},
-            enableOrganizeDrawings$: of(true),
             getFilesAndFolders() {},
           },
         },

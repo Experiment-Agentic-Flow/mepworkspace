@@ -55,7 +55,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
 
     // temporary code for investigate the problem of failed tests that use shortcut keys
-    private By _byTotalCountAnnotationFlyout = By.CssSelector("#annotation-flyout > div:nth-of-type(1) > [_ngcontent-ng-c3442163824]");
+    private By _byAnnotationFlyout = By.Id("annotation-flyout");
     #endregion By Locators
 
     #region Methods
@@ -159,8 +159,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     /// </summary>
     public void WaitForTotalLengthText(string totalLengthWithUom) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationContent, $"Total Length: {totalLengthWithUom}");
 
-    // temporary code for investigate the problem of failed tests that use shortcut keys
-    public string ReturnTextTotalCountAnnotationFlyout() => ActionsHelper.ReturnText(_byTotalCountAnnotationFlyout);
+    // temporary code for investigate the problem of failed tests that use shortcut keys    public void WaitForFlyoutText(string text)
+      => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
     #endregion Methods
   }
 }

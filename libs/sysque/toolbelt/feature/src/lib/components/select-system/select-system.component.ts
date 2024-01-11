@@ -1,50 +1,46 @@
-import {  Component,  EventEmitter,  OnDestroy,  OnInit, Output} from '@angular/core';
-import { Store } from '@ngrx/store';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
-import { selectManageMode, selectSystemInfo } from '../../+state/tool-belt.selector';
-import { UpdateSystemInfoSuccess } from '../../+state/toolbelt.actions';
 import { SystemState } from '../../models/system-state';
 import { GlobalConstants } from '../../constants/global-constants';
-import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 
 @Component({
   selector: 'hcworkspace-select-system',
   templateUrl: './select-system.component.html'
 })
-export class SelectSystemComponent implements OnInit, OnDestroy  {
+export class SelectSystemComponent implements OnInit, OnDestroy {
   systemInfo$: Observable<any[]>;
-  disabled= false;
-  key= "name";
-  showClearButton= false;
-  placeholder="System";
+  disabled = false;
+  key = "name";
+  showClearButton = false;
+  placeholder = "System";
   isManageMode$: Observable<boolean>;
-  width= "323px";
-  height="30px";
-  className= "select-system-box"
+  width = "323px";
+  height = "30px";
+  className = "select-system-box"
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   isManageModeSubscription: Subscription;
   selectedSystem: string = "";
-  systemState: SystemState ;
-  constructor(private store: Store, private localStorageService: LocalStorageService) {
-
-  }
+  systemState: SystemState;
+  constructor(@Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade) { }
 
   ngOnInit(): void {
-    this.isManageMode$ = this.store.select(selectManageMode);
+    this.isManageMode$ = this.selectSystemFacade.selectManageMode();
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "490px" : "323px";
     });
-    this.systemInfo$ = this.store.select(selectSystemInfo); 
-    window.addEventListener('storage', this.handleStorageEvent .bind(this));
-    this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
-    this.selectedSystem = this.systemState?.selectedSystem??"";
-  
-}
+    this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    this.systemState = this.selectSystemFacade.getSystemState();
+    this.selectedSystem = this.systemState?.selectedSystem ?? "";
+  }
 
-  onValueChanged(e:any){
+  onValueChanged(e: any) {
     this.valueChanged.emit(e);
-    
-   
   }
 
   ngOnDestroy(): void {
@@ -54,21 +50,17 @@ export class SelectSystemComponent implements OnInit, OnDestroy  {
   }
 
   handleStorageEvent(event: StorageEvent) {
-   
-       if(event.key === GlobalConstants.SYSTEM_STATE){
-        
-         const data = JSON.parse(event.newValue);
-         console.log(`new system was selected: ${data.selectedSystem}`);
-         if( this.selectedSystem !== data.selectedSystem){
-          this.selectedSystem = data.selectedSystem
-        }
-       }
-     
-
-       if (event.key === 'systemInfo') {
-        const data = JSON.parse(event.newValue);
-        this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: data }));
+    if (event.key === GlobalConstants.SYSTEM_STATE) {
+      const data = JSON.parse(event.newValue);
+      console.log(`new system was selected: ${data.selectedSystem}`);
+      if (this.selectedSystem !== data.selectedSystem) {
+        this.selectedSystem = data.selectedSystem
       }
+    }
 
+    if (event.key === 'systemInfo') {
+      const data = JSON.parse(event.newValue);
+      this.selectSystemFacade.updateSystemInfo(data);
+    }
   }
 }

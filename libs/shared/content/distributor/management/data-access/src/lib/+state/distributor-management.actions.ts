@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import {
+  CreateRelationshipRequest,
   ErpVendorResponse,
   MyDistributor,
   Paginated,
@@ -23,6 +24,9 @@ export enum RelationshipActionType {
   UpdateRelationship = '[Relationship Manager] Update Relationship',
   UpdateRelationshipSuccess = '[Relationship Manager] Update Relationship Success',
   UpdateRelationshipFailure = '[Relationship Manager] Update Relationship Failure',
+  CreateRelationship = '[Relationship Manager] Create Relationship',
+  CreateRelationshipSuccess = '[Relationship Manager] Create Relationship Success',
+  CreateRelationshipFailure = '[Relationship Manager] Create Relationship Failure',
   SelectedRelationshipId = '[Relationship Manager] Selected RelationshipId'
 }
 
@@ -46,6 +50,12 @@ export const updateRelationship = createAction(RelationshipActionType.UpdateRela
 export const updateRelationshipSuccess = createAction(RelationshipActionType.UpdateRelationshipSuccess);
 
 export const updateRelationshipFailure = createAction(RelationshipActionType.UpdateRelationshipFailure, props<{ errorMessage: any }>());
+
+export const createRelationship = createAction(RelationshipActionType.CreateRelationship, props<{ createRelationshipRequest: CreateRelationshipRequest }>());
+
+export const createRelationshipSuccess = createAction(RelationshipActionType.CreateRelationshipSuccess, props<{ relationshipId: string }>());
+
+export const createRelationshipFailure = createAction(RelationshipActionType.CreateRelationshipFailure, props<{ errorMessage: any }>());
 
 export const selectedRelationshipId = createAction(RelationshipActionType.SelectedRelationshipId, props<{ selectedRelationshipId: string }>());
 
