@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { DistributorPricingService } from './distributor-pricing.service';
-import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
+import { PRICING_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import {
   AcceptDistributorPriceRequest,
   PricingItem,
@@ -38,7 +38,7 @@ describe('DistributorPricingService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         DistributorPricingService,
-        { provide: DistributorPricingDataAccessConfig, useFactory: () => ({}) },
+        { provide: PRICING_MANAGER_BASE_URI, useFactory: () => 'https://distributorPricing' },
         {
           provide: LogsFacade,
           useFactory: () =>
@@ -57,8 +57,7 @@ describe('DistributorPricingService', () => {
 
   describe('publishItemsForDistributorPricing', () => {
     it('should publish items for distributor pricing', () => {
-      const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.distributorPricingURI = 'https://distributorPricing';
+      const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -81,7 +80,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/publishItems',
+        url: `${distributorPricingURI}/v1/distributorpricing/publishItems`,
       });
       mockRequest.flush({ pricingRequestId: '1' });
 
@@ -104,8 +103,7 @@ describe('DistributorPricingService', () => {
 
   describe('publishDistributors', () => {
     it('should publish distributors for getting prices on selected items', () => {
-      const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.distributorPricingURI = 'https://distributorPricing';
+      const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -124,7 +122,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/publishDistributors',
+        url: `${distributorPricingURI}/v1/distributorpricing/publishDistributors`,
       });
       mockRequest.flush({});
 
@@ -143,8 +141,7 @@ describe('DistributorPricingService', () => {
 
   describe('notifyDistributorPricingStatus', () => {
     it('should notify the status of distributor pricing', () => {
-      const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.distributorPricingURI = 'https://distributorPricing';
+      const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -156,11 +153,11 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/notifyStatus/1',
+        url: `${distributorPricingURI}/v1/distributorpricing/notifyStatus/1`,
       });
       mockRequest.flush({});
 
-      expect(mockRequest.request.url).toEqual('https://distributorPricing/notifyStatus/1');
+      expect(mockRequest.request.url).toEqual(`${distributorPricingURI}/v1/distributorpricing/notifyStatus/1`);
     });
   });
 
@@ -203,9 +200,6 @@ describe('DistributorPricingService', () => {
     });
 
     it('should amend token on header before making request', () => {
-      const config: DistributorPricingDataAccessConfig = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.distributorPricingURI = 'http://content-pricingManager-service';
-
       const distributorPricingService = TestBed.inject(DistributorPricingService);
 
       const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
@@ -240,8 +234,7 @@ describe('DistributorPricingService', () => {
   describe('acceptDistributorPrice', () => {
     [true, false].forEach((isAlternate) => {
       it('should select distributor price', () => {
-        const config = TestBed.inject(DistributorPricingDataAccessConfig);
-        config.distributorPricingURI = 'https://distributorPricing';
+        const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
         const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -260,7 +253,7 @@ describe('DistributorPricingService', () => {
         // Assert
         const mockRequest = httpTestingController.expectOne({
           method: 'POST',
-          url: 'https://distributorPricing/AcceptDistributorPrice',
+          url: `${distributorPricingURI}/v1/distributorpricing/AcceptDistributorPrice`,
         });
         mockRequest.flush({});
 
@@ -277,8 +270,7 @@ describe('DistributorPricingService', () => {
   describe('clearAcceptedDistributorPrice', () => {
     [true, false].forEach((isAlternate) => {
       it('should clear selected distributor price', () => {
-        const config = TestBed.inject(DistributorPricingDataAccessConfig);
-        config.distributorPricingURI = 'https://distributorPricing';
+        const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
         const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -291,7 +283,7 @@ describe('DistributorPricingService', () => {
         // Assert
         const mockRequest = httpTestingController.expectOne({
           method: 'POST',
-          url: 'https://distributorPricing/ClearAcceptedDistributorPrice',
+          url: `${distributorPricingURI}/v1/distributorpricing/ClearAcceptedDistributorPrice`,
         });
         mockRequest.flush({});
 
@@ -306,8 +298,7 @@ describe('DistributorPricingService', () => {
 
   describe('applyPricingSelections', () => {
     it('should apply distributor price', () => {
-      const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.distributorPricingURI = 'https://distributorPricing';
+      const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -320,7 +311,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/ApplySelections',
+        url: `${distributorPricingURI}/v1/distributorpricing/ApplySelections`,
       });
       mockRequest.flush({});
 
@@ -333,8 +324,7 @@ describe('DistributorPricingService', () => {
 
   describe('selectLowestPrice', () => {
     it('should select lowest distributor price for each pricing item', () => {
-      const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.distributorPricingURI = 'https://distributorPricing';
+      const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -347,7 +337,7 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/SelectLowestPrice',
+        url: `${distributorPricingURI}/v1/distributorpricing/SelectLowestPrice`,
       });
       mockRequest.flush({});
 
@@ -360,8 +350,7 @@ describe('DistributorPricingService', () => {
 
   describe('getSelectedPriceItemsCount', () => {
     it('should return selected price items count details', () => {
-      const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.distributorPricingURI = 'https://distributorPricing';
+      const distributorPricingURI = TestBed.inject(PRICING_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
 
@@ -374,11 +363,11 @@ describe('DistributorPricingService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'GET',
-        url: 'https://distributorPricing/GetSelectedPriceItemsCount/12345',
+        url: `${distributorPricingURI}/v1/distributorpricing/GetSelectedPriceItemsCount/12345`,
       });
       mockRequest.flush(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
 
-      expect(mockRequest.request.url).toEqual('https://distributorPricing/GetSelectedPriceItemsCount/12345');
+      expect(mockRequest.request.url).toEqual(`${distributorPricingURI}/v1/distributorpricing/GetSelectedPriceItemsCount/12345`);
       expect(result).toEqual(<SelectedPriceItemsCountDetails>{
         availablePriceItemsCount: 3,
         selectedPriceItemsCount: 1,
