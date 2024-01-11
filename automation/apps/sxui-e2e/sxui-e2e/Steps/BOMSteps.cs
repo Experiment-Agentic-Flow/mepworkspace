@@ -95,7 +95,7 @@ namespace sxui_e2e.Steps
         case "Accubid Classic":
           AssertBom(_bOMResultsAccubidClassic);
           break;
-        case "Five Hundred BOM":
+        case "Accubid Classic BOM 500 Items":
           AssertBom(_bOMResults500Items);
           break;
         case "Autobid":
@@ -160,7 +160,7 @@ namespace sxui_e2e.Steps
         case "Accubid Classic":
           SetupBOM(_bOMFieldsAccubidClassic);
           break;
-        case "Five Hundred BOM":
+        case "Accubid Classic BOM 500 Items":
           SetupBOM(_bOMFieldsAccubidClassic500);
           break;
         case "Autobid":
