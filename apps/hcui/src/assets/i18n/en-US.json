@@ -630,7 +630,7 @@
     "EstimateAssemblies": "Estimate Assemblies",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
-    "EstimateAssembly": "Estimate Assembly"
+    "EstimateAssembly": "Estimate Assemblies"
   },
   "takeoff": {
     "countBased": "Count Based",
