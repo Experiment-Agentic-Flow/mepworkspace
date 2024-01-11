@@ -93,6 +93,22 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     });
   });
 
+  describe('selectAnnotationForAuditTrailItem$', () => {
+    it('should publish broadcastSelectAnnotationForAuditTrailItem via broadcastService', () => {
+      const selectedLineItemId = 'line_item_id';
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.selectAnnotationForAuditTrailItem({ selectedLineItemId: selectedLineItemId }),
+      });
+
+      effects.selectAnnotationForAuditTrailItem$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationForAuditTrailItem({selectedLineItemId})
+      );
+    });
+  });
+
   describe('linkLineItemAnnotationFailed$', () => {
     it('should publish broadcastLinkLineItemAnnotationFailed via broadcastService when have featureSplitPrimaryDrawing', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
@@ -330,7 +346,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
       expect(broadcastService.publish).not.toHaveBeenCalled();
     });
 
-    it(`should publish broadcastChangeMeasureType via broadcastService when CoreTakeoffAction.measureTypeChanged 
+    it(`should publish broadcastChangeMeasureType via broadcastService when CoreTakeoffAction.measureTypeChanged
         and have isPrimaryDrawingDetached`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
@@ -391,7 +407,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
       { isPrimaryDrawingDetached: true, deletedAnnotationGroupId: null },
       { isPrimaryDrawingDetached: true, deletedAnnotationGroupId: undefined },
     ].forEach((testCase) => {
-      it(`should NOT publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when 
+      it(`should NOT publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when
         and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}
         and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
         (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(

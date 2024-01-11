@@ -30,6 +30,7 @@ describe('SplitWindowTakeoffComponent', () => {
       'disconnectTakeoffHub',
       'createTakeoffHubConnection',
       'showLinkLineItemSnackbar',
+      'selectAnnotationForAuditTrailItem'
     ]);
 
     TestBed.configureTestingModule({
@@ -251,6 +252,16 @@ describe('SplitWindowTakeoffComponent', () => {
         'test_description',
         AnnotationGroupType.lengthTakeoff
       );
+    });
+  });
+
+  describe('onSelectItemIdFromAuditTrail', () => {
+    it('should call selectAnnotationForAuditTrailItem method in order to select annotation corresponding to selected audit trail item', () => {
+      const selectedLineItemId = 'test_id';
+
+      component.onSelectItemIdFromAuditTrail(selectedLineItemId);
+
+      expect(stateService.selectAnnotationForAuditTrailItem).toHaveBeenCalledOnceWith(selectedLineItemId);
     });
   });
 

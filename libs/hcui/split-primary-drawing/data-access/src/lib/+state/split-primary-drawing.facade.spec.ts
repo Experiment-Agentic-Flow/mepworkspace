@@ -121,6 +121,23 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationForAuditTrailItem and selectedAuditTrailItem$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+    const selectedLineItemId = '1';
+
+    facade.selectedAuditTrailItem$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
+
+    actions$.next(
+      SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationForAuditTrailItem({ selectedLineItemId })
+    );
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing Broadcast] Select Annotation For Audit Trail Item',
+      selectedLineItemId,
+    });
+  });
+
   it('should dispatch splitPrimaryDrawing action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');
@@ -164,7 +181,6 @@ describe('PrimaryDrawingFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   });
-
 
   it('should dispatch updateScale action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);

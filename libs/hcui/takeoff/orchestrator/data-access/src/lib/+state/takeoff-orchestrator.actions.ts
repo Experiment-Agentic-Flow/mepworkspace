@@ -133,6 +133,11 @@ export const updateScaleFailure = createAction(
 
 export const auditTrailRefreshed = createAction('[TakeoffOrchestrator] Audit Trail Refreshed');
 
+export const selectAnnotationForAuditTrailItem = createAction(
+  '[TakeoffOrchestrator] Select Annotation For Audit Trail Item',
+  props<{ selectedLineItemId: string }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -152,6 +157,7 @@ const takeoffOrchestratorActions = union({
   updateScaleSuccess,
   updateScaleFailure,
   auditTrailRefreshed,
+  selectAnnotationForAuditTrailItem
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

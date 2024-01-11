@@ -139,6 +139,10 @@ export class SplitWindowTakeoffComponent implements OnInit {
     );
   }
 
+  onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
+    this.stateService.selectAnnotationForAuditTrailItem(selectedLineItemId);
+  }
+
   ngOnDestroy(): void {
     this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
   }

@@ -58,7 +58,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-
+    splitPrimaryDrawingFacade.selectedAuditTrailItem$ = new Subject<{ selectedLineItemId: string }>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -256,38 +256,6 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
     });
 
-    it('should close the spinner when link LineItem to Annotation failed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
-
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
-    it('should close the spinner when delete takeoff failed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.deleteTakeoffFailed$ as Subject<{ annotationGroupId: string }>).next({
-        annotationGroupId: '1',
-      });
-
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
-    it('should close the spinner when delete takeoff completed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.deleteTakeoffCompleted$ as Subject<void>).next(null);
-
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
     it('should call canvas manager setTakeoffTool with Count takeoff when starting takeoff with measure type count and is a digital drawing', () => {
       initComponent();
 
@@ -377,6 +345,54 @@ describe('SplitPrimaryDrawingComponent', () => {
       ).next(activeTakeOff);
 
       expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+    });
+
+    it('should close the spinner when link LineItem to Annotation failed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should close the spinner when delete takeoff failed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.deleteTakeoffFailed$ as Subject<{ annotationGroupId: string }>).next({
+        annotationGroupId: '1',
+      });
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should close the spinner when delete takeoff completed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.deleteTakeoffCompleted$ as Subject<void>).next(null);
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should set selectedItemIdFromAuditTrail$ with the new selected value from the audit trail', () => {
+      initComponent();
+      const selectedLineItemId = 'selected_line_item_id';
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.selectedAuditTrailItem$ as Subject<{ selectedLineItemId: string }>).next({
+        selectedLineItemId: selectedLineItemId,
+      });
+
+      const results = [];
+      component.selectedItemIdFromAuditTrail$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(selectedLineItemId);
     });
   });
 

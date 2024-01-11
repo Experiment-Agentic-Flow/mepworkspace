@@ -273,4 +273,17 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
   });
+
+  it('selectAnnotationForAuditTrailItem() should dispatch a TakeoffOrchestratorActions.selectAnnotationForAuditTrailItem() action with the selected audit trail item id', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const selectedLineItemId = 'id';
+
+    subject.selectAnnotationForAuditTrailItem(selectedLineItemId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.selectAnnotationForAuditTrailItem({ selectedLineItemId })
+    );
+  });
 });

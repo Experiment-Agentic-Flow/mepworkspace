@@ -143,6 +143,7 @@ describe('EstimateTakeoffStateService', () => {
       get updateScaleInformation$() {
         return EMPTY;
       },
+      selectAnnotationForAuditTrailItem() {},
     };
 
     const projectsFacadeStub = <any>{
@@ -1003,6 +1004,20 @@ describe('EstimateTakeoffStateService', () => {
 
         expect(emit[0]).toEqual(testcase);
       });
+    });
+  });
+
+  describe('selectAnnotationForAuditTrailItem$', () => {
+    it('should call selectAnnotationForAuditTrailItem from takeoffOrchestratorFacade', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOn(takeoffOrchestratorFacade, 'selectAnnotationForAuditTrailItem');
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const selectedLineItemId ='selectedLineItemId';
+
+      service.selectAnnotationForAuditTrailItem(selectedLineItemId);
+      expect(takeoffOrchestratorFacade.selectAnnotationForAuditTrailItem).toHaveBeenCalledWith(
+        selectedLineItemId
+      );
     });
   });
 });
