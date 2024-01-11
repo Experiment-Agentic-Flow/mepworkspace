@@ -85,8 +85,8 @@ export class CurateSearchService {
         resetIndex = page <= 0 ? resetIndex : false;
         const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, resetIndex, isFirstIteration);
         for (const doc of result) {
-          doc.base64Image = "test"
-          if (doc.base64Image !== null && doc.base64Image !== undefined) {
+         
+          if (doc.base64Image !== null || doc.base64Image !== undefined) {
             const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
               resultInformation.push(resultInfo);
@@ -98,6 +98,8 @@ export class CurateSearchService {
         fittingDataQuery.startRecordIndex = count * page;
         if (resultInformation.length > 0 || result.length < count) {
           page = 0;
+          this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
+
           break;
         }
 
@@ -125,7 +127,7 @@ export class CurateSearchService {
     if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
-      resultInfo.Path = "assets/img/ItemImage.png";
+      resultInfo.Path = `data:image/png;base64,${fittingData.base64Image}`;
       resultInfo.Discipline = discipline;
       resultInfo.FittingId = fittingData.fittingEntryID;
       resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
