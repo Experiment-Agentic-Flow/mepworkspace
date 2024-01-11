@@ -15,18 +15,17 @@ namespace hcui_e2e.Pages.Estimates
     private By _byCancelDeleteButton = By.Id("modalCancel");
     private By _byCreateEstimateButton = By.Id("createEstimate");
     private By _byCreateEstimateFromProjectsPage = By.Id("createEstimateFromProjectsPage");
+    private By _byCreateFromEstimateDropDown = By.Id("copyEstimate");
     private By _byDeleteEstimate = By.Id("deleteEstimate");
     private By _byEditButton = By.Id("editEstimate");
-    private By _byEstimatesMenu = By.Id("menuEstimates");
+    private By _byEstimateId = By.CssSelector("[data-test-field='estimateid']");
     private By _byEstimateName = By.CssSelector("[data-test-field='name']");
+    private By _byEstimatesMenu = By.Id("menuEstimates");
+    private By _byEstimateStatus = By.CssSelector("[data-test-field='status']");
     private By _byFilterEstimatesTextbox = By.CssSelector(".dx-texteditor-input");
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
     private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
     private By _byYesDeleteButton = By.Id("modalSubmit");
-    private By _byCreateFromEstimateDropDown = By.Id("copyEstimate");
-    private By _byEstimateId = By.CssSelector("[data-test-field='estimateid']");
-    private By _byEstimateStatus = By.CssSelector("[data-test-field='status']");
-
     #endregion By Elements
 
     #region Methods
@@ -36,6 +35,8 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickCreateEstimateButton() => ActionsHelper.Click(_byCreateEstimateButton);
 
     public void ClickCreateEstimateButtonFromProjectPage() => ActionsHelper.Click(_byCreateEstimateFromProjectsPage);
+
+    public void ClickCreateFromEstimateDropDown() => ActionsHelper.Click(_byCreateFromEstimateDropDown);
 
     public void ClickDeleteEstimateButton() => ActionsHelper.Click(_byDeleteEstimate);
 
@@ -61,13 +62,9 @@ namespace hcui_e2e.Pages.Estimates
 
     public void EnterValueInFilterEstimatesTextbox(string value) => ActionsHelper.SendKeys(_byFilterEstimatesTextbox, value);
 
+    public string EstimateStatusDisplayedValue() => ActionsHelper.ReturnText(_byEstimateStatus);
+
     public bool IsCreateEstimateButtonDisplayed() => ActionsHelper.IsElementVisible(_byCreateEstimateButton);
-
-    public bool IsEstimateDisplayedInGrid(string estimateName) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title=\"" + estimateName + "\"]"));
-
-    public void IsEstimatesMenuVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
-
-    public void IsEstimatesPageVisible() => WaitHelper.WaitUntilElementIsClickable(_byCreateEstimateButton);
 
     public void IsCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
 
@@ -75,14 +72,20 @@ namespace hcui_e2e.Pages.Estimates
 
     public void IsEditEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
 
+    public bool IsEstimateDisplayedInGrid(string estimateName) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title=\"" + estimateName + "\"]"));
+
+    public void IsEstimatesMenuVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
+
+    public void IsEstimatesPageVisible() => WaitHelper.WaitUntilElementIsClickable(_byCreateEstimateButton);
     public bool IsNoEstimatesTextDisplayed() => ActionsHelper.IsElementDisplayed(_byNoEstimatesTextDisplayed);
 
-    public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
-    public void ClickCreateFromEstimateDropDown() => ActionsHelper.Click(_byCreateFromEstimateDropDown);
-    public string ReturnTextForEstimateName(int index) => ActionsHelper.ReturnText(_byEstimateName, index: index);
     public string ReturnTextForEstimateId(int index) => ActionsHelper.ReturnText(_byEstimateId, index: index);
+
+    public string ReturnTextForEstimateName(int index) => ActionsHelper.ReturnText(_byEstimateName, index: index);
+
     public string ReturnTextForEstimateStatus(int index) => ActionsHelper.ReturnText(_byEstimateStatus, index: index);
 
+    public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
     #endregion Methods
   }
 }

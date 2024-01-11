@@ -23,6 +23,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public string EditProjectName1 = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string EditProjectName2 = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string EditEstimateCreateProjectName = "Estimate Name Edit" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     private EstimatesPage _estimatesPage;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
@@ -108,8 +109,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.NavigateToProjects();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
-      bool value = _projectsPage.IsCreateProjectButtonDisplayed;
-      Assert.True(value);
+      _projectsPage.IsProjectDisplayedInGrid(EditEstimateCreateProjectName);
+      Assert.Equal(2, _projectsPage.ReturnNumberOfProjects());
       _projectHelper.DeleteAllProjects();
     }
 

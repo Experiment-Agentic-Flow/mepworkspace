@@ -145,11 +145,11 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenUpdatedEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
       _estimatesPage.IsEstimatesPageVisible();
-      bool value = _estimatesPage.IsEstimateDisplayedInGrid(_createEstimateData.Status);
+      _estimatesPage.IsEstimateDisplayedInGrid(_createEstimateData.Status);
       _estimatesPage.IsCreateEstimateButtonVisible();
       _estimatesPage.IsDeleteEstimateButtonVisible();
       _estimatesPage.IsEditEstimateButtonVisible();
-      Assert.True(value);
+      Assert.Equal(_createEstimateData.Status,_estimatesPage.EstimateStatusDisplayedValue());
       _projectHelper.DeleteAllProjects();
     }
 
@@ -225,6 +225,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void WhenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnCancelButton()
     {
       _estimateHelper.CancelEditEstimateWithCreateNewProject();
+      _estimatesPage.IsNoEstimatesTextDisplayed();
     }
   }
 }
