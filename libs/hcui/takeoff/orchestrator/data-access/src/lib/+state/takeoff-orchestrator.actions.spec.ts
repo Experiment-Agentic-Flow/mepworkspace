@@ -118,7 +118,8 @@ describe('TakeoffOrchestrator Actions', () => {
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
             length: 0,
-            itemDescription: 'itemDescription'
+            itemDescription: 'itemDescription',
+            annotationSourceName: 'recepticle'
           },
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');

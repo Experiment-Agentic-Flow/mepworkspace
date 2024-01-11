@@ -6,7 +6,7 @@ import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
 import { distributorManagementQuery } from './distributor-management.selectors';
-import { ErpVendorResponse, MyDistributor, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { CreateRelationshipRequest, ErpVendorResponse, MyDistributor, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('DistributorManagementFacade', () => {
@@ -91,19 +91,6 @@ describe('DistributorManagementFacade', () => {
         }
       });
     });
-  })
-
-  describe('distributorDeleted', () => {
-    it('should dispatch an action to distributor deleted', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DistributorManagementFacade);
-      subject.distributorDeleted('1');
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
-      );
-    });
   });
 
   describe('loadErpVendors', () => {
@@ -166,6 +153,36 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
+  describe('createRelationship', () => {
+    it('should dispatch an action to createRelationship', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const createRelationshipRequest = {
+        accountNumber: 'accountNumber',
+        distributorId: 'distributorId',
+        message: 'message'
+      } as CreateRelationshipRequest;
+
+      subject.createRelationship(createRelationshipRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.createRelationship({createRelationshipRequest}));
+    });
+  });
+
+  describe('deleteRelationship', () => {
+    it('should dispatch an action to delete relationship', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.deleteRelationship('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteRelationship({ relationshipId: '1' }));
+    });
+  });
+
   describe('selectedRelationshipId', () => {
     it('should dispatch an action to selectedRelationship', () => {
       const storeMock = TestBed.inject(Store);
@@ -216,6 +233,54 @@ describe('DistributorManagementFacade', () => {
       actions$.next(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isCreatedRelationshipSuccess$', () => {
+    it('should capture create relationship success action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isCreatedRelationshipSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(DistributorManagementActions.createRelationshipSuccess({ relationshipId: 'relationshipId' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipSuccess({ relationshipId: 'relationshipId' }));
+    });
+  });
+
+  describe('isCreatedRelationshipFailure$', () => {
+    it('should capture created relationship failure action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isCreatedRelationshipFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(DistributorManagementActions.createRelationshipFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isDeletedRelationshipSuccess$', () => {
+    it('should capture delete relationship success action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isDeletedRelationshipSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' }));
+    });
+  });
+
+  describe('isDeletedRelationshipFailure$', () => {
+    it('should capture delete relationship failure action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isDeletedRelationshipFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: 'error' }));
     });
   });
 });
