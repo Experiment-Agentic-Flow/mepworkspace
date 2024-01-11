@@ -1,30 +1,30 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
 using Newtonsoft.Json;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
-using System.Threading;
-using liveCount_e2e.TestData.GeneralDrawData;
-using System.Linq;
 
 namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 {
   [Binding]
   internal class BasicDrawLinkedLengthAnnotationFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
@@ -34,20 +34,27 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
-    private SettingsStyleHelper _settingsStyleHelper;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
-    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
 
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public BasicDrawLinkedLengthAnnotationFeatureSteps
     (
       CanvasAnnotationHelper canvasAnnotationHelper,
-      CanvasLayerHelper canvasLayerHelper,
+      CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasSetupHelper canvasSetupHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
@@ -56,14 +63,13 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       HeaderPage headerpage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      SettingsStyleHelper settingsStyleHelper,
       UserSettingsPage userSettingsPage,
       WaitHelper waitHelper,
       ScenarioContext scenarioContext
     )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasLayerHelper = canvasLayerHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
@@ -72,11 +78,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _settingsStyleHelper = settingsStyleHelper;
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
       _scenarioContext = scenarioContext;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel for (.*)")]
     [Then(@"the estimator validates the linked one segment on compare to drawing for '([^']*)'")]
@@ -338,6 +345,19 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator locks the linked length annotation via the context menu")]
+    public void WhenTheEstimatorLocksTheLinkedLengthAnnotationViaTheContextMenu()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      };
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     [When(@"the estimator selects the annotation drawn with polar mode")]

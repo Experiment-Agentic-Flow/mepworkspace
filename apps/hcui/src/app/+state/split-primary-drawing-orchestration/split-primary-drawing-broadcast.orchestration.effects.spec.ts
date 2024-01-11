@@ -209,6 +209,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       };
 
       actions$ = hot('a', {
