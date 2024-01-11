@@ -676,7 +676,7 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
 
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ isNewProject:false, duplicateEstimateInformation: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.duplicateEstimateSuccess$).toBeObservable(
@@ -694,7 +694,7 @@ describe('Orchestration effects', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
-      actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
+      actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ isNewProject: false, duplicateEstimateInformation: <any>{} }) });
 
       const subject = TestBed.inject(OrchestrationEffects);
       subject.duplicateEstimateSuccess$.subscribe();
