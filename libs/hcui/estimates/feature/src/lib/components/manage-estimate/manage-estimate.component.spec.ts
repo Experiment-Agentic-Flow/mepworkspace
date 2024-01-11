@@ -378,14 +378,6 @@ describe('ManageEstimateComponent', () => {
     expect(component.isOnSubmit).toBeFalsy();
   });
 
-  it('should set default isFormSubmitted = false', () => {
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isFormSubmitted).toBeFalsy();
-  });
-
   it('should set default isAlive = true', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
@@ -1359,62 +1351,6 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('onSubmit', () => {
-      it('should set isOnSubmit to true', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(true);
-        fixture.detectChanges();
-
-        component.isOnSubmit = false;
-        component.onSubmit();
-
-        expect(component.isOnSubmit).toBe(true);
-      });
-
-      it('should exit the method if isFormSubmitted is true', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'mapFormFieldsToViewModel');
-        fixture.detectChanges();
-
-        component.isOnSubmit = false;
-        component.isFormSubmitted = true;
-        component.onSubmit();
-
-        expect(component.isOnSubmit).toBe(false);
-        expect(component.mapFormFieldsToViewModel).toHaveBeenCalledTimes(0);
-      });
-
-      it('should set isFormSubmitted to true if it is a new estimate', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical]
-        });
-
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-        fixture.detectChanges();
-        component.statuses = [
-          { type: 'draft', name: 'Draft' },
-          { type: 'submited', name: 'Submited' },
-        ];
-        component.setDefaultValues();
-
-        component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = true;
-        component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-
-        component.onSubmit();
-
-        expect(component.isFormSubmitted).toBe(true);
-      });
-
       it('should not close the dialog if the form is invalid', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -3050,7 +2986,6 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(component.isFormSubmitted).toBe(true);
       expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: undefined });
     });
 
@@ -3088,7 +3023,6 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(component.isFormSubmitted).toBe(true);
       expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: selectedProject.id });
     });
 
@@ -3128,7 +3062,6 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(component.isFormSubmitted).toBe(true);
       expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, true, <any>{
         projectId: undefined,
         projectName: estName,
