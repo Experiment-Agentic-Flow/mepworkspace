@@ -37,6 +37,14 @@ namespace sxui_e2e.Helper
       _webDriverManager = webDriverManager;
     }
 
+    public void ClickMyBOMsLink()
+    {
+      _navigationPanelPage.ClickMyBOMsLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void CreateBOM(BOMCreation bOMFields, bool assignToProject= false)
     {
       _projectDetailPage.ClickCreateNewBOMButton();
@@ -75,14 +83,17 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickBOMFirstRow();
       _bOMListPage.ClickBOMDeleteButton();
       _bOMListPage.ClickConfirmBomDeleteButton();
-      _bOMListPage.WaitUntilToastPopupHasAppeared();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
+      _bOMListPage.WaitUntilToastPopupIsInvisible();
     }
 
     public void DeleteBOMByDeleteAllBOMItems()
     {
-      _bOMDetailPage.ClickBOMDeleteItemButton();                  // BOM SelectAll checkbox should be enabled
+      // BOM SelectAll checkbox should be enabled
+      _bOMDetailPage.ClickBOMDeleteItemButton();
       _bOMListPage.ClickConfirmBomDeleteButton();
-      _bOMListPage.WaitUntilToastPopupHasAppeared();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
+      _bOMListPage.WaitUntilToastPopupIsInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -91,14 +102,6 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickProjectNameBreadCrumb();
       _projectDetailPage.WaitUntilCreateNewBomButtonIsVisible();
       return _projectDetailPage.ReturnTextTotalBomsCount();
-    }
-
-    public void ClickMyBOMsLink()
-    {
-      _navigationPanelPage.ClickMyBOMsLink();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }

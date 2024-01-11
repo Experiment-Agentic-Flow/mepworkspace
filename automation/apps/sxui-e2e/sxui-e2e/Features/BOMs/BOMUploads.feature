@@ -25,8 +25,8 @@ Basic CRUD for BOMs
   @BOM
   Scenario: Create Accubid Classic BOM 500 Items
     Given the <user> has logged in
-    When the user creates an Accubid Classic BOM 500 Items
-    Then the Five Hundred BOM is created
+    When the user creates an Accubid Classic BOM 500 Items BOM
+    Then the Accubid Classic BOM 500 Items BOM is created
 
   Examples:
     | user         |
