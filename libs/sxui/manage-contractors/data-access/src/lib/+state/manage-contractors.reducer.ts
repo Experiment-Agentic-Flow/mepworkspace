@@ -122,7 +122,20 @@ const reducer = createReducer(
   })),
   on(ManageContractorsActions.getMetricsSuccess, (state, action) => ({
     ...state,
-    metrics: action.metrics
+    metrics: {
+      ...action.metrics,
+      items: action.metrics.items.map(metric => {
+        const totalItems = Number(metric.totalItems);
+        const totalErrors = Number(metric.totalErrors);
+        const processedItems = totalItems - totalErrors;
+        const processedPercentage = totalErrors ? (processedItems / totalItems * 100) : 100;
+        return {
+          ...metric,
+          processedItems,
+          processedPercentage
+        }
+      })
+    }
   })),
   on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadContractorDetailsSuccess, (state, action) => ({

@@ -1,8 +1,4 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import mockData from './../../assets/json/mockdata.json';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import { PriceFileProcessing } from '@hcworkspace/sxui/price-file-processing/model';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { Observable, Subject } from 'rxjs';
 import { PriceFileProcessingListGridColumnDefinition } from './configuration/price-file-processing-list-grid-column-definition';
@@ -22,8 +18,6 @@ import { takeUntil } from "rxjs/operators";
 export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  priceFileProcessingListDataSource: DataSource;
-  priceFileProcessingList: PriceFileProcessing[] = mockData.priceFileProcessingMockData;
   isPriceFileUploadPopupVisible$: Observable<boolean>;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   private countPriceFile: MEPToolbarItem = {
