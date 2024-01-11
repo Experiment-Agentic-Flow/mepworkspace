@@ -86,7 +86,7 @@ namespace MEP.automation.quantityTakeoff.Helper
     }
 
     // Enters the provided value into the quantity field provided as its argument
-    public void EnterValueIntoQuantityField(Quantity quantityFieldName, int value)
+    public void EnterValueIntoQuantityField(Quantity quantityFieldName, decimal value)
     {
       ClickIntoQuantityField(quantityFieldName);
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(value.ToString());
@@ -112,7 +112,7 @@ namespace MEP.automation.quantityTakeoff.Helper
       return _actionsHelper.ReturnAttributeValue(quantityField, "aria-valuenow");
     }
 
-    public bool IsQuantityFieldEnabled(Quantity quantityFieldName) 
+    public bool IsQuantityFieldEnabled(Quantity quantityFieldName)
     {
       var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "'] div div input");
       return _actionsHelper.IsElementEnabled(quantityField, 5000);

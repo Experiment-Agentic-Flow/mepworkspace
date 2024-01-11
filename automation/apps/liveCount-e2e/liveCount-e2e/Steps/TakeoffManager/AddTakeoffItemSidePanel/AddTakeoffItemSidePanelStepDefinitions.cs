@@ -1,12 +1,8 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.QuantityTakeoff;
-using MEP.automation.graphicalTakeoff.Helper;
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Configs;
 using MEP.automation.quantityTakeoff.Helper;
 using MEP.automation.quantityTakeoff.Pages;
 using Newtonsoft.Json;
-using System;
 using System.IO;
 using TechTalk.SpecFlow;
 using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
@@ -20,25 +16,21 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
     private readonly bool _isMetric;
     private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
     private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private TakeoffManagerHelper _takeoffManagerHelper;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/TakeoffManager/AnnotationSelectionCoordinates.json"));
     private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithLinkedQuantities/QuantitiesDerivedFromAnnotations.json"));
 
     public AddTakeoffItemSidePanelStepDefinitions(
       AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage,
       AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
-      CanvasAnnotationHelper canvasAnnotationHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       TakeoffManagerTablePage takeoffManagerTablePage,
+      TakeoffManagerHelper takeoffManagerHelper,
       ScenarioContext scenarioContext)
     {
       _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
       _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
-      _canvasAnnotationHelper = canvasAnnotationHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _takeoffManagerTablePage = takeoffManagerTablePage;
+      _takeoffManagerHelper = takeoffManagerHelper;
       _isMetric = scenarioContext.IsMetric();
     }
 
@@ -60,6 +52,14 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
       Assert.False(_addTakeoffItemSidePanelPage.IsItemTypeComboBoxEnabled());
     }
 
+    [Then(@"the value entered in the Count quantity field should be overridden by the value of the linked annotation")]
+    public void ThenTheValueEnteredInTheCountQuantityFieldShouldBeOverriddenByTheValueOfTheLinkedAnnotation()
+    {
+      Assert.Equal
+      (quantitiesDerivedFromAnnotations.Quantities[ItemType.Window][_isMetric ? UnitOfMeasure.Metric : UnitOfMeasure.Imperial][Quantity.count],
+      decimal.Parse(_addTakeoffItemSidePanelHelper.GetQuantityFieldValue(Quantity.count)));
+    }
+
     [When(@"clicks the Add Takeoff button in the Add Takeoff Item side panel")]
     public void WhenClicksTheAddTakeoffButtonInTheAddTakeoffItemSidePanel()
     {
@@ -72,11 +72,10 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
       _addTakeoffItemSidePanelHelper.ClearQuantityField(Quantity.count);
     }
 
-    [Then(@"the value entered in the Count quantity field should be overridden by the value of the linked annotation")]
-    public void ThenTheValueEnteredInTheCountQuantityFieldShouldBeOverriddenByTheValueOfTheLinkedAnnotation()
+    [When(@"the estimator links the Count quantity to an annotation")]
+    public void WhenTheEstimatorLinksTheCountQuantityToAnAnnotation()
     {
-      Assert.Equal
-      (quantitiesDerivedFromAnnotations.Quantities[ItemType.Window][_isMetric ? UnitOfMeasure.Metric : UnitOfMeasure.Imperial][Quantity.count], Convert.ToDecimal(_addTakeoffItemSidePanelHelper.GetQuantityFieldValue(Quantity.count)));
+      _takeoffManagerHelper.LinkQuantityToAnnotationOnCanvas(Quantity.count);
     }
   }
 }
