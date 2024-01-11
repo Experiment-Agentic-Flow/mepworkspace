@@ -22,8 +22,7 @@ describe('AboutDialogFacade', () => {
                 {
                     provide: DotNetRequestMessageService,
                     useValue: messageHandler,
-                },
-                provideMockStore({})],
+                }],
         });
 
         facade = new AboutDialogFacade(messageHandler);

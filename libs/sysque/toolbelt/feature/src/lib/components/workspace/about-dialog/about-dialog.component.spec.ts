@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
 import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
-import { provideMockStore } from '@ngrx/store/testing';
 import { SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { AboutInfo } from '../../../models/about-info';
@@ -22,7 +21,6 @@ describe('AboutDialogComponent', () => {
       declarations: [AboutDialogComponent, SysQuePopupComponent, DxPopupComponent],
       imports: [DxButtonModule, SysQueSharedUiModule],
       providers: [
-        provideMockStore({}),
         { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
       ],
     }).compileComponents();
