@@ -245,10 +245,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
     //return 'http://localhost:49792/takeoffs/v2/summary';
   },
-  get takeoffOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    //return 'https://localhost:57947/takeofforchestrators/takeofforchestrator';
-  },
   get takeoffSagaHubConfig() {
     return {
       hubName: 'TakeoffHub',
