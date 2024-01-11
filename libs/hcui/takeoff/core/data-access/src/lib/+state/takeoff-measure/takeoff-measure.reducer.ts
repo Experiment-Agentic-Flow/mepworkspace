@@ -7,6 +7,7 @@ import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 export interface TakeoffMeasureState extends TakeoffMeasure {
   isTakeoffMeasureReadOnly: boolean;
   isInEditMode: boolean;
+  isLinked: boolean;
 }
 
 export const initialMeasureState: TakeoffMeasureState = {
@@ -15,6 +16,7 @@ export const initialMeasureState: TakeoffMeasureState = {
   measureType: ItemMeasureType.Count,
   isTakeoffMeasureReadOnly: false,
   isInEditMode: false,
+  isLinked: false
 };
 
 export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
@@ -34,6 +36,11 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       ...state,
       count: action.count,
     };
+
+    if(newState.isInEditMode && newState.isLinked){
+      return newState;
+    }
+    
     if (!newState.count && !newState.length) {
       newState.isTakeoffMeasureReadOnly = false;
     }
@@ -44,6 +51,11 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       ...state,
       length: action.length,
     };
+
+    if(newState.isInEditMode && newState.isLinked){
+      return newState;
+    }
+    
     if (!newState.length && !newState.count) {
       newState.isTakeoffMeasureReadOnly = false;
     }
@@ -74,6 +86,7 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     length: action.length,
     count: action.count,
     isTakeoffMeasureReadOnly: action.isLinked,
+    isLinked: action.isLinked
   })),
   on(CoreTakeoffAction.measureTypeChanged, (state, action) => ({
     ...state,
