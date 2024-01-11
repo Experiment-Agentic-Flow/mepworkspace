@@ -87,6 +87,7 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 if (environment.production) {
   enableProdMode();
@@ -95,6 +96,7 @@ if (environment.production) {
 bootstrapApplication(AppComponent, {
   providers: [
     AssembliesGuard,
+    RedirectGuard, 
     DatePipe,
     importProvidersFrom(
       AppEndpointModule,

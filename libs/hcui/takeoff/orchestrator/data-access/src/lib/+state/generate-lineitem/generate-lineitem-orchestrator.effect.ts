@@ -50,6 +50,7 @@ export class GenerateLineItemOrchestratorEffects {
               ...action.estimateLineItem,
               ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
+              annotationSourceName: annotationGroup?.sourceName
             };
 
             //cant map assembly children wbs data until the child assembly items have been mapped.

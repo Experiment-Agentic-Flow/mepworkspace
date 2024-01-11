@@ -73,6 +73,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       };
       const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem });
       actions$ = hot('-a', { a: action });
@@ -154,20 +155,4 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastDeleteTakeoffFailure$', () => {
-    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
-      const message = 'failed unlink annotation message';
-      const args = 'splitPrimaryDrawingDataAccess.deleteItem.failureDelete';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
-      actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
-      });
-
-      effects.broadcastDeleteTakeoffFailure$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
-    });
-  });
 });

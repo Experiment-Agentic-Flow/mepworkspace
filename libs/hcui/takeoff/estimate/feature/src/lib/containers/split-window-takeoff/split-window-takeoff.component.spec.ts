@@ -8,7 +8,10 @@ import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -58,181 +61,204 @@ describe('SplitWindowTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  [
-    { industry: DiscriminatorIndustry.HVAC, expectedResult: true },
-    { industry: DiscriminatorIndustry.Electrical, expectedResult: false },
-  ].forEach(({ industry, expectedResult }) => {
-    it('should set showHvacTakeoff$', () => {
-      stateService.selectedEstimate$ = of(<any>{ industry });
-      stateService.hvacIndustryEnabled$ = of(true);
+  describe('ngOnInit', () => {
+    [
+      { industry: DiscriminatorIndustry.HVAC, expectedResult: true },
+      { industry: DiscriminatorIndustry.Electrical, expectedResult: false },
+    ].forEach(({ industry, expectedResult }) => {
+      it('should set showHvacTakeoff$', () => {
+        stateService.selectedEstimate$ = of(<Estimate>{ industry });
+        stateService.hvacIndustryEnabled$ = of(true);
+
+        component.ngOnInit();
+
+        let result: boolean;
+        component.showHvacTakeoff$.subscribe({
+          next: (value) => (result = value),
+        });
+
+        expect(result).toBe(expectedResult);
+      });
+    });
+
+    [
+      { industry: DiscriminatorIndustry.HVAC, expectedResult: false },
+      { industry: DiscriminatorIndustry.Electrical, expectedResult: true },
+    ].forEach(({ industry, expectedResult }) => {
+      it('should set showAssembliesTakeoff$', () => {
+        stateService.selectedEstimate$ = of(<Estimate>{ industry });
+        stateService.isAssembliesTakeoffEnabled$ = of(true);
+
+        component.ngOnInit();
+
+        let result: boolean;
+        component.showAssembliesTakeoff$.subscribe({
+          next: (value) => (result = value),
+        });
+
+        expect(result).toBe(expectedResult);
+      });
+    });
+
+    [
+      { featureSaveEditedAssemblyValue: true, expectedResult: true },
+      { featureSaveEditedAssemblyValue: false, expectedResult: false },
+    ].forEach(({ featureSaveEditedAssemblyValue, expectedResult }) => {
+      it('should set showEstimateAssembliesTakeoff$', () => {
+        stateService.selectedEstimate$ = of(<Estimate>{ industry: DiscriminatorIndustry.HVAC });
+        stateService.isAssembliesTakeoffEnabled$ = of(true);
+        stateService.featureSaveEditedAssembly$ = of(featureSaveEditedAssemblyValue);
+
+        component.ngOnInit();
+
+        let result: boolean;
+        component.showEstimateAssembliesTakeoff$.subscribe({
+          next: (value) => (result = value),
+        });
+
+        expect(result).toBe(expectedResult);
+      });
+    });
+
+    it('should set estimate id and user id', () => {
+      stateService.selectedEstimateId$ = of('test_id');
+      stateService.userId$ = of('test_id');
 
       component.ngOnInit();
 
-      let result: boolean;
-      component.showHvacTakeoff$.subscribe({
-        next: (value) => (result = value),
-      });
-
-      expect(result).toBe(expectedResult);
+      expect(stateService.createTakeoffHubConnection).toHaveBeenCalledWith('test_id', 'test_id');
     });
-  });
 
-  [
-    { industry: DiscriminatorIndustry.HVAC, expectedResult: false },
-    { industry: DiscriminatorIndustry.Electrical, expectedResult: true },
-  ].forEach(({ industry, expectedResult }) => {
-    it('should set showAssembliesTakeoff$', () => {
-      stateService.selectedEstimate$ = of(<any>{ industry });
-      stateService.isAssembliesTakeoffEnabled$ = of(true);
+    it('should navigate to graphical takeoff when the primary window is not detached', () => {
+      stateService.isPrimaryDrawingDetachable$ = of(true);
+      stateService.isPrimaryDrawingDetached$ = of(false);
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
 
       component.ngOnInit();
 
-      let result: boolean;
-      component.showAssembliesTakeoff$.subscribe({
-        next: (value) => (result = value),
-      });
-
-      expect(result).toBe(expectedResult);
+      expect(spy).toHaveBeenCalledWith(['graphical-takeoff']);
     });
-  });
 
-  [
-    { featureSaveEditedAssemblyValue: true, expectedResult: true },
-    { featureSaveEditedAssemblyValue: false, expectedResult: false },
-  ].forEach(({ featureSaveEditedAssemblyValue, expectedResult }) => {
-    it('should set showEstimateAssembliesTakeoff$', () => {
-      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.HVAC });
-      stateService.isAssembliesTakeoffEnabled$ = of(true);
-      stateService.featureSaveEditedAssembly$ = of(featureSaveEditedAssemblyValue);
+    it('should not navigate to graphical takeoff when the primary window is already detached', () => {
+      stateService.isPrimaryDrawingDetachable$ = of(true);
+      stateService.isPrimaryDrawingDetached$ = of(true);
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
 
       component.ngOnInit();
 
-      let result: boolean;
-      component.showEstimateAssembliesTakeoff$.subscribe({
-        next: (value) => (result = value),
-      });
-
-      expect(result).toBe(expectedResult);
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
-  it('should set estimate id and user id', () => {
-    stateService.selectedEstimateId$ = of('test_id');
-    stateService.userId$ = of('test_id');
+  describe('onTakeoffToolbarSearch', () => {
+    it('should set active bottom panel type to library', () => {
+      component.activeBottomPanel = null;
 
-    component.ngOnInit();
+      component.onTakeOffToolbarSearch();
 
-    expect(stateService.createTakeoffHubConnection).toHaveBeenCalledWith('test_id', 'test_id');
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.Library);
+    });
   });
 
-  it('should navigate to graphical takeoff when the primary window is not detached', () => {
-    stateService.isPrimaryDrawingDetachable$ = of(true);
-    stateService.isPrimaryDrawingDetached$ = of(false);
-    const router = TestBed.inject(Router);
-    const spy = spyOn(router, 'navigate');
+  describe('onTakeoffToolbarFavorites', () => {
+    it('should set active bottom panel type to audit trail', () => {
+      component.activeBottomPanel = null;
 
-    component.ngOnInit();
+      component.onTakeOffToolbarAuditTrail();
 
-    expect(spy).toHaveBeenCalledWith(['graphical-takeoff']);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+    });
   });
 
-  it('should not navigate to graphical takeoff when the primary window is already detached', () => {
-    stateService.isPrimaryDrawingDetachable$ = of(true);
-    stateService.isPrimaryDrawingDetached$ = of(true);
-    const router = TestBed.inject(Router);
-    const spy = spyOn(router, 'navigate');
+  describe('onTakeoffToolbarAddCustomItem', () => {
+    it('should set active bottom panel type to custom item', () => {
+      component.activeBottomPanel = null;
 
-    component.ngOnInit();
+      component.onTakeOffToolbarAddCustomItem();
 
-    expect(spy).not.toHaveBeenCalled();
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.CustomItem);
+    });
   });
 
-  it('should set active bottom panel type to library', () => {
-    component.activeBottomPanel = null;
+  describe('onTakeoffToolbarHvacTakeoff', () => {
+    it('should set active bottom panel type to favorites', () => {
+      component.activeBottomPanel = null;
 
-    component.onTakeOffToolbarSearch();
+      component.onTakeOffToolbarFavoritesTakeoff();
 
-    expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.Library);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.Favorites);
+    });
   });
 
-  it('should set active bottom panel type to audit trail', () => {
-    component.activeBottomPanel = null;
+  describe('onTakeoffToolbarHvacTakeoff', () => {
+    it('should set active bottom panel type to hvac', () => {
+      component.activeBottomPanel = null;
 
-    component.onTakeOffToolbarAuditTrail();
+      component.onTakeoffToolbarHvacTakeoff();
 
-    expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.HVAC);
+    });
   });
 
-  it('should set active bottom panel type to custom item', () => {
-    component.activeBottomPanel = null;
+  describe('onTakeoffToolbarAssembliesTakeoff', () => {
+    it('should set active bottom panel type to assemblies', () => {
+      component.activeBottomPanel = null;
 
-    component.onTakeOffToolbarAddCustomItem();
+      component.onTakeoffToolbarAssembliesTakeoff();
 
-    expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.CustomItem);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.Assemblies);
+    });
   });
 
-  it('should set active bottom panel type to favorites', () => {
-    component.activeBottomPanel = null;
+  describe('onTakeoffToolbarEstimateAssembliesTakeoff', () => {
+    it('should set active bottom panel type to estimate assemblies', () => {
+      component.activeBottomPanel = null;
 
-    component.onTakeOffToolbarFavoritesTakeoff();
+      component.onTakeoffToolbarEstimateAssembliesTakeoff();
 
-    expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.Favorites);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.EstimateAssemblies);
+    });
   });
 
-  it('should set active bottom panel type to hvac', () => {
-    component.activeBottomPanel = null;
+  describe('onLinkChange', () => {
+    it('should not open snack bar', () => {
+      const input = {
+        isOpen: false,
+        lineItem: { id: 'test_id', itemDescription: 'test_description' } as EstimateLineItem,
+        isAnnotationDetailsPanelVisible: false,
+        lineItemType: AnnotationGroupType.lengthTakeoff,
+      };
 
-    component.onTakeoffToolbarHvacTakeoff();
+      component.onLinkChange(input);
 
-    expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.HVAC);
+      expect(stateService.showLinkLineItemSnackbar).not.toHaveBeenCalled();
+    });
+
+    it('should open snack bar', () => {      
+      const input = {
+        isOpen: true,
+        lineItem: <EstimateLineItem>{ id: 'test_id', itemDescription: 'test_description' },
+        isAnnotationDetailsPanelVisible: false,
+        lineItemType: AnnotationGroupType.lengthTakeoff,
+      };
+
+      component.onLinkChange(input);
+
+      expect(stateService.showLinkLineItemSnackbar).toHaveBeenCalledOnceWith(
+        'test_id',
+        'test_description',
+        AnnotationGroupType.lengthTakeoff
+      );
+    });
   });
 
-  it('should set active bottom panel type to assemblies', () => {
-    component.activeBottomPanel = null;
+  describe('ngOnDestroy', () => {
+    it('should disconnect takeoff hub on destroy', () => {
+      component.ngOnDestroy();
 
-    component.onTakeoffToolbarAssembliesTakeoff();
-
-    expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.Assemblies);
-  });
-
-  it('should set active bottom panel type to estimate assemblies', () => {
-    component.activeBottomPanel = null;
-
-    component.onTakeoffToolbarEstimateAssembliesTakeoff();
-
-    expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.EstimateAssemblies);
-  });
-
-  it('should not open snack bar', () => {
-    const input = {
-      isOpen: false,
-      lineItem: null,
-      isAnnotationDetailsPanelVisible: false,
-      takeoffTool: null,
-    };
-
-    component.onLinkChange(input);
-
-    expect(stateService.showLinkLineItemSnackbar).not.toHaveBeenCalled();
-  });
-
-  it('should open snack bar', () => {
-    const takeoffTool = <any>{};
-    const input = {
-      isOpen: true,
-      lineItem: <any>{ id: 'test_id', itemDescription: 'test_description' },
-      isAnnotationDetailsPanelVisible: false,
-      takeoffTool,
-    };
-
-    component.onLinkChange(input);
-
-    expect(stateService.showLinkLineItemSnackbar).toHaveBeenCalledOnceWith('test_id', 'test_description', takeoffTool);
-  });
-
-  it('should disconnect takeoff hub on destroy', () => {
-    component.ngOnDestroy();
-
-    expect(stateService.disconnectTakeoffHub).toHaveBeenCalled();
+      expect(stateService.disconnectTakeoffHub).toHaveBeenCalled();
+    });
   });
 });
