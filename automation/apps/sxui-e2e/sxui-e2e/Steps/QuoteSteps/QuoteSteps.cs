@@ -1,4 +1,6 @@
 using MEP.automation.core;
+using MEP.automation.project.Helper;
+using MEP.automation.project.Pages;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using TechTalk.SpecFlow;
@@ -10,12 +12,16 @@ namespace sxui_e2e.Steps.QuoteSteps;
 [Binding]
 public class QuoteSteps
 {
+  private readonly ProjectHelper _projectHelper;
+  private readonly ProjectsPage _projectsPage;
   private readonly QuoteHelper _quoteHelper;
   private readonly ScenarioContext _scenarioContext;
 
-  public QuoteSteps( OrderHelper orderHelper, QuoteHelper quoteHelper,
+  public QuoteSteps( OrderHelper orderHelper, ProjectsPage projectsPage, ProjectHelper projectHelper, QuoteHelper quoteHelper,
     QuoteDetailPage quoteDetailPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
   {
+    _projectHelper = projectHelper;
+    _projectsPage = projectsPage;
     _quoteHelper = quoteHelper;
     _scenarioContext = scenarioContext;
   }
@@ -32,10 +38,24 @@ public class QuoteSteps
     _quoteHelper.AssertStatus();
   }
 
+  [Then(@"the quote is visible on the Project Detail page")]
+  public void ThenTheQuoteIsVisibleOnTheProjectDetailPage()
+  {
+  }
+
   [When(@"the user creates a quote")]
   public void WhenTheUserCreatesAQuote()
   {
     _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title + " Project");
+  }
+
+  [When(@"the user creates a quote and navigates to the Project Detail page")]
+  public void WhenTheUserCreatesAQuoteAndNavigatesToTheProjectDetailPage()
+  {
+    var projectName = _scenarioContext.ScenarioInfo.Title + " Project";
+    _quoteHelper.CreateQuote(projectName);
+    _projectHelper.NavigateToProjects();
+    _projectsPage.ClickOnProjectName(projectName);
   }
 
   [When(@"the user sends a quote")]
