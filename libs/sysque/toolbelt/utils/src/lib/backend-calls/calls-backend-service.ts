@@ -26,9 +26,4 @@ OnWindowResize(nameOfWindowMethod: string, height: number, width?: number) {
     result = this.messageHandler.sendRequest(nameOfWindowMethod, [width, height]);
     return of(result as boolean);   
 }
-
-onShowWindow(){
-    this.messageHandler.sendRequest('ShowWindow');
-    return of(true);
-}
 }
