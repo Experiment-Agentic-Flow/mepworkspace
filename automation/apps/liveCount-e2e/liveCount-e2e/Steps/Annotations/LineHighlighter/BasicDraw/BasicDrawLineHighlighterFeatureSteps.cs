@@ -17,21 +17,20 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
   {
     #region Data
 
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private Common annotationPropertiesLineHighlighter = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/LineHighlighter/Common.json"))[0];
-    private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Data
 
     #region Private Variables
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
-    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -39,20 +38,18 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
 
     public BasicDrawLineHighlighterFeatureSteps
      (
-     CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-     WaitHelper waitHelper
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
-      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -99,6 +96,19 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LineHighlighter", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator locks the line highlighter annotation via the context menu")]
+    public void WhenTheEstimatorLocksTheLineHighlighterAnnotationViaTheContextMenu()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
+      };
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LineHighlighter", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
   }
 }

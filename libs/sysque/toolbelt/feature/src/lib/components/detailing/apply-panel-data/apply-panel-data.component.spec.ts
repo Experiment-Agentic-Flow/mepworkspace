@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
 import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { provideMockStore } from '@ngrx/store/testing';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { of } from 'rxjs';
 
@@ -24,7 +23,6 @@ describe('ApplyPanelDataComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
       providers: [
-        provideMockStore({}),
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },]
     }).compileComponents();
   });

@@ -85,6 +85,13 @@ namespace MEP.automation.quantityTakeoff.Helper
       }
     }
 
+    // Enters the provided value into the quantity field provided as its argument
+    public void EnterValueIntoQuantityField(Quantity quantityFieldName, decimal value)
+    {
+      ClickIntoQuantityField(quantityFieldName);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(value.ToString());
+    }
+
     // Returns the annotation type based on the quantity provided as its argument
     public string GetAnnotationTypeBasedOnQuantity(Quantity quantity)
     {
@@ -102,7 +109,7 @@ namespace MEP.automation.quantityTakeoff.Helper
     public string GetQuantityFieldValue(Quantity quantityFieldName)
     {
       var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "'] div div input");
-      return _actionsHelper.ReturnText(quantityField);
+      return _actionsHelper.ReturnAttributeValue(quantityField, "aria-valuenow");
     }
 
     public bool IsQuantityFieldEnabled(Quantity quantityFieldName)
