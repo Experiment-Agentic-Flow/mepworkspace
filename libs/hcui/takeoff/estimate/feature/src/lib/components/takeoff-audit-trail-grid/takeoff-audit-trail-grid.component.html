@@ -3,3 +3,8 @@
   mepSpinnerPosition="centre">
   <mep-grid id="auditTrailGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
+
+<mep-unable-to-edit-assembly-pop-up
+  [visible]="showCannotEditAssemblyMessage$ | async"
+  (closed)="onUnableToEditPopupClosed()"
+></mep-unable-to-edit-assembly-pop-up>

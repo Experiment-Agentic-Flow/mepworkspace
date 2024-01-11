@@ -7,7 +7,7 @@ import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
-import { CreateRelationshipRequest, ErpVendorResponse, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 
@@ -67,8 +67,7 @@ describe('DistributorManagementEffects', () => {
     });
 
     const relationshipManagerService = MockService(RelationshipManagerService, {
-      updateRelationship: () => EMPTY,
-      createRelationship: () => EMPTY
+      updateRelationship: () => EMPTY
     });
 
     actions$ = new ReplaySubject(1);
@@ -313,48 +312,6 @@ describe('DistributorManagementEffects', () => {
 
       expect(service.updateRelationship).toHaveBeenCalledTimes(1);
       expect(result).toEqual(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
-    });
-  });
-
-  describe('createRelationship', () => {
-    it('should return an action when create relationship got success', () => {
-      const createRelationshipRequest = {
-        accountNumber: 'accountNumber',
-        distributorId: 'distributorId',
-        message: 'message'
-      } as CreateRelationshipRequest;
-
-      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'createRelationship').and.returnValue(of('relationshipId'));
-
-      const effect = TestBed.inject(DistributorManagementEffects);
-      const emits = [];
-
-      effect.createRelationship$.subscribe((result) => emits.push(result));
-      actions$.next(DistributorManagementActions.createRelationship({ createRelationshipRequest }));
-
-      expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipSuccess({ relationshipId: 'relationshipId' }));
-      expect(relationshipManagerService.createRelationship).toHaveBeenCalledWith(createRelationshipRequest);
-    });
-
-    it('should return an action when create relationship got failure', () => {
-      const createRelationshipRequest = {
-        accountNumber: 'accountNumber',
-        distributorId: 'distributorId',
-        message: 'message'
-      } as CreateRelationshipRequest;
-
-      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
-      spyOn(relationshipManagerService, 'createRelationship').and.returnValue(throwError('error'));
-
-      const effect = TestBed.inject(DistributorManagementEffects);
-      const emits = [];
-
-      effect.createRelationship$.subscribe((result) => emits.push(result));
-      actions$.next(DistributorManagementActions.createRelationship({ createRelationshipRequest }));
-
-      expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipFailure({ errorMessage: 'error' }));
-      expect(relationshipManagerService.createRelationship).toHaveBeenCalledWith(createRelationshipRequest);
     });
   });
 });
