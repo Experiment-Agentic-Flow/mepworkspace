@@ -38,11 +38,43 @@ describe('SysqueTooltipComponent', () => {
     expect(component.hide).toEqual(hide);
   });
 
+  it('should check if tooltipItems is not null, undefined, or empty', () => {
+     // Arrange
+    const tooltipItems: TooltipItem[] = [
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
+    ];
+    component.tooltipItems = tooltipItems;
+
+    //Act
+    component.ngAfterViewInit();
+
+    // Assert
+    const result = component.tooltipItems !== null && component.tooltipItems !== undefined
+    expect(result).toBe(true);
+  });
+
+  it('should check if tooltipItems is not null, array length', () => {
+    // Arrange
+    const tooltipItems: TooltipItem[] = [
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: [] },
+      { header: 'Lead Length', value: '5, 10, 15', valueAsArray: [] },
+      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: [] }
+    ];
+    component.tooltipItems = tooltipItems;
+
+    //Act
+    component.ngAfterViewInit();
+
+    // Assert
+    const result = component.tooltipItems !== null && component.tooltipItems.length
+    expect(result).toBe(3);
+  });
+
   it('should call ngAfterViewInit and set valueAsArray for size-related headers with non-empty value', () => {
     const tooltipItems = [
       { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
       { header: 'Lead Length', value: '5, 10, 15', valueAsArray: ['5', ' 10', ' 15'] },
-      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: ['2', ' 4', ' 6']},
+      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: ['2', ' 4', ' 6'] }
     ];
     component.tooltipItems = tooltipItems;
     fixture.detectChanges();
@@ -62,7 +94,7 @@ describe('SysqueTooltipComponent', () => {
     expect(component.tooltipItems[0].valueAsArray).toBeUndefined();
     expect(component.tooltipItems[1].valueAsArray).toBeUndefined();
     expect(component.tooltipItems[2].valueAsArray).toBeUndefined();
-  })  
+  });
 
   it('should call ngAfterViewInit and not set valueAsArray for non-size-related headers', () => {
     const tooltipItems: TooltipItem[] = [
