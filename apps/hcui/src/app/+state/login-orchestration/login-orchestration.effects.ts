@@ -17,14 +17,11 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import {
-  AssembliesActions,
-  FEA_MEP_CRAFTTABLE,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import {
   CustomerActions,
   CustomerFacade,
@@ -191,7 +188,7 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  fetchFlagsByRegion$ = createEffect(() =>
+  fetchFlagsByRegionAndCustomerId$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
         ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
@@ -209,14 +206,18 @@ export class LoginOrchestrationEffects {
         ) {
           return [
             OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+            LicenseActions.loadFeatureFlagsByGroups({
+              groups: [action.applicationSettings.region, license?.accountId],
+            }),
             ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             AssembliesActions.createFolderStructure(),
           ];
         } else {
           return [
             OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+            LicenseActions.loadFeatureFlagsByGroups({
+              groups: [action.applicationSettings.region, license?.accountId],
+            }),
             ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           ];
         }

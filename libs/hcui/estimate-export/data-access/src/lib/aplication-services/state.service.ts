@@ -6,7 +6,6 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract closeoutState$: Observable<CloseoutState>;
-  abstract featureImproveFinalPricing$: Observable<boolean>;
   abstract loadedSub$: Observable<boolean>;
   abstract loadedEquipment$: Observable<boolean>;
   abstract loadedGeneralExpense$: Observable<boolean>;

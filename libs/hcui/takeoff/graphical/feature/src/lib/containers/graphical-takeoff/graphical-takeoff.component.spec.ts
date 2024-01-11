@@ -67,6 +67,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -75,6 +76,7 @@ describe('GraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
+  let autocountFacade: AutocountFacade;
   let canvasManager: CanvasManager;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -133,7 +135,6 @@ describe('GraphicalTakeoffComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      featureDevAutomaticFittingsPreview$: of(false),
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
@@ -178,6 +179,11 @@ describe('GraphicalTakeoffComponent', () => {
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
+
+    autocountFacade = MockService(AutocountFacade, {
+      inReviewOnDrawing$: EMPTY,
+    });
+    spyOnAllFunctions(autocountFacade);
 
     toolsProvider = MockService(ToolsProvider, {
       get manualCountTakeoffAnnotation(): CanvasCommand {
@@ -263,6 +269,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
@@ -280,14 +287,23 @@ describe('GraphicalTakeoffComponent', () => {
           ],
         },
       })
-
       .compileComponents();
   });
 
-  it('should create component', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
+  beforeEach(() => {
+    // reset so that they are not retained between tests
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+  }
+
+  it('should create component', () => {
+    createComponent();
 
     expect(component).toBeTruthy();
   });
@@ -379,18 +395,24 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('takeoffStarted$', () => {
-      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group', () => {
+      let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+      let component: GraphicalTakeoffComponent;
+
+      beforeEach(() => {
         stateService.userId$ = of('user123');
         stateService.userName$ = of('Test user');
 
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         stateService.selectedEstimateId$ = of('EST_123');
         spyOn(component, 'closeAndDisableBottomPanel');
         component.activeDrawing = {
           id: 'Draw1',
           isDigitalDrawing: true,
         };
+      });
+      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is visible', () => {
+        component.isCanvasVisible = true;
 
         fixture.detectChanges();
 
@@ -406,6 +428,30 @@ describe('GraphicalTakeoffComponent', () => {
           tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
         };
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'test-takeoff-id');
+        expect(graphicalTakeoffFacade.setTakeoffToolInSplitWindow).not.toHaveBeenCalled();
+      });
+
+      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is not visible', () => {
+        component.isCanvasVisible = false;
+
+        fixture.detectChanges();
+
+        takeoffSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+        } as ActiveTakeoff);
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        const expectedTakeoffTool = {
+          ...toolsProvider.manualCountTakeoffAnnotation,
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
+        };
+        expect(graphicalTakeoffFacade.setTakeoffToolInSplitWindow).toHaveBeenCalledWith(
+          expectedTakeoffTool,
+          'test-takeoff-id'
+        );
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
 
       it(`for non digital drawing - should close the bottom panel but not create a new annotation group`, () => {
@@ -425,6 +471,36 @@ describe('GraphicalTakeoffComponent', () => {
         } as ActiveTakeoff);
 
         expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+      });
+
+      it(`should not call settakeofftool when in edit mode`, () => {
+        stateService.userId$ = of('user123');
+        stateService.userName$ = of('Test user');
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        stateService.selectedEstimateId$ = of('EST_123');
+        spyOn(component, 'closeAndDisableBottomPanel');
+        component.activeDrawing = {
+          id: 'Draw1',
+          isDigitalDrawing: true,
+        };
+
+        fixture.detectChanges();
+
+        takeoffSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+          isInEditMode: true
+        } as any);
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        const expectedTakeoffTool = {
+          ...toolsProvider.manualCountTakeoffAnnotation,
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
+        };
         expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
     });
@@ -1947,6 +2023,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
+        sourceName: 'recepticle'
       };
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
 
@@ -2007,6 +2084,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
+        sourceName: 'recepticle'
       };
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2025,6 +2103,7 @@ describe('GraphicalTakeoffComponent', () => {
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       });
     });
   });
@@ -2291,9 +2370,7 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffId: 'takeoffId',
       } as NextTakeoff);
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -2308,9 +2385,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
       activeCanvasService.nextTakeoff$ = of(null);
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -2320,6 +2395,38 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isCanvasToolbarDisabled).toBe(false);
       expect(component.isAnnotationDetailsPanelOpen).toBe(true);
       expect(results[0]).toBe(false);
+    });
+  });
+
+  describe('closeAndOpenBottomPanelDuringReviewOnDrawing()', () => {
+    it('should close and disable bottom panel when review is in progress', () => {
+      const inReviewOnDrawing$ = new BehaviorSubject(false);
+      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+
+      createComponent();
+      inReviewOnDrawing$.next(true);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(true);
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
+
+    it('should open and enable bottom panel when review is no longer progress', () => {
+      const inReviewOnDrawing$ = new BehaviorSubject(true);
+      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+
+      createComponent();
+      inReviewOnDrawing$.next(false);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(false);
+      expect(component.isBottomPanelOpen).toBe(true);
     });
   });
 
@@ -2371,7 +2478,6 @@ describe('GraphicalTakeoffComponent', () => {
   describe('automatic fittings preview', () => {
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled from the toggle, item is not assembly and the measure type is length when takeoff started', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2388,7 +2494,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled, item is not assembly and measure type changes to length', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2406,7 +2511,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2426,7 +2530,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled on changing measure type to count', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2448,7 +2551,6 @@ describe('GraphicalTakeoffComponent', () => {
     [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
       it('should set automaticFittingsEnabled to false when the takeoff item is an assembly', () => {
         stateService.featureAutomaticFittings$ = of(true);
-        stateService.featureDevAutomaticFittingsPreview$ = of(true);
         stateService.currentAnnotation$ = of(<any>{});
 
         const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2468,27 +2570,25 @@ describe('GraphicalTakeoffComponent', () => {
 
       [
         [ItemMeasureType.Count, ItemMeasureType.Length],
-        [ItemMeasureType.Length, ItemMeasureType.Count]
-      ]
-        .forEach(([actualMeasureType, nextMeasureType]) => {
-         it(`should set automaticFittingsEnabled to false and clear solutions from state when the automatic fittings process is enabled, item is assembly and measure type changes to ${nextMeasureType}`, () => {
-            stateService.featureAutomaticFittings$ = of(true);
-            stateService.featureDevAutomaticFittingsPreview$ = of(true);
-            stateService.currentAnnotation$ = of(<any>{});
+        [ItemMeasureType.Length, ItemMeasureType.Count],
+      ].forEach(([actualMeasureType, nextMeasureType]) => {
+        it(`should set automaticFittingsEnabled to false and clear solutions from state when the automatic fittings process is enabled, item is assembly and measure type changes to ${nextMeasureType}`, () => {
+          stateService.featureAutomaticFittings$ = of(true);
+          stateService.currentAnnotation$ = of(<any>{});
 
-            const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-            automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
 
-            const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-            const component = fixture.componentInstance;
-            fixture.detectChanges();
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
 
-            takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, catalog: assembly });
-            measureTypeChangedSubject.next({ measureType: nextMeasureType });
+          takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, isAssembly: true });
+          measureTypeChangedSubject.next({ measureType: nextMeasureType });
 
-            expect(component.automaticFittingsEnabled).toEqual(false);
-          });
+          expect(component.automaticFittingsEnabled).toEqual(false);
         });
+      });
     });
 
     describe('drawing a line segment', () => {
@@ -2536,7 +2636,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2609,7 +2708,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2677,7 +2775,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2737,7 +2834,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2789,7 +2885,6 @@ describe('GraphicalTakeoffComponent', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
 
           stateService.featureAutomaticFittings$ = of(true);
-          stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
 
           const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2814,7 +2909,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should unsubscribe AF events when takeoffFinished$ emits and automaticFittingsEnabled is true', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
@@ -2834,7 +2928,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should clear solutions from state when the quantity is cleared, the automatic fittings process is enabled and solutions are generated', () => {
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
 
       const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);

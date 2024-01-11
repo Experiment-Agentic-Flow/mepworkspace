@@ -2,13 +2,10 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { map, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
-import {
-  DistributorManagementFacade,
-  DistributorManagementService,
-} from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorStatus, ErpVendorResponse, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -38,7 +35,6 @@ export class DistributorsGridComponent implements OnInit {
     private translocoService: TranslocoService,
     private distributorManagementFacade: DistributorManagementFacade,
     private toastService: ToastService,
-    private distributorManagementService: DistributorManagementService,
     private stateService: StateService
   ) {}
 
@@ -175,26 +171,24 @@ export class DistributorsGridComponent implements OnInit {
 
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;
-    this.distributorManagementService.deleteDistributor(relationshipId).pipe(
-      takeUntil(this.unsubscribe)).subscribe(
-      (_) => {
-        this.distributorManagementFacade.distributorDeleted(relationshipId);
+    this.distributorManagementFacade.deleteRelationship(relationshipId);
 
-        this.mepGrid.dxGrid.instance.getDataSource().reload().then(() => {
-          this.showBusy = false;
-          this.toastService.success(
-            this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
-          );
-        });
-      },
-      (_) => {
+    this.distributorManagementFacade.isDeletedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
+      this.mepGrid.dxGrid.instance.getDataSource().reload().then(() => {
         this.showBusy = false;
-        this.mepGrid.dxGrid?.instance.clearSelection();
-        this.toastService.error(
-          this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
+        this.toastService.success(
+          this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
         );
-      },
-    );
+      });
+    });
+
+    this.distributorManagementFacade.isDeletedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
+      this.showBusy = false;
+      this.mepGrid.dxGrid?.instance.clearSelection();
+      this.toastService.error(
+        this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
+      );
+    });
   }
 
   onCloseEditDialog() {

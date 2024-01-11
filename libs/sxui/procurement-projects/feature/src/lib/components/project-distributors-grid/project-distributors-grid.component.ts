@@ -2,7 +2,6 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Properties } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
@@ -28,9 +27,6 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   dialogType: DialogType = { alert, custom };
 
   gridOptions: MEPGridOptions;
-  deleteTooltipText$ = new BehaviorSubject(
-    this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.deleteDisabledTooltip')
-  );
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectedDistributor: MyDistributor;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -55,16 +51,6 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultDeleteToolbarItem,
-        disableItem$: this.toolbarItemDisabled$,
-        itemClicked: (action: MEPToolbarItem) => {
-          this.deleteDistributor(this.selectedDistributor);
-        },
-        tooltipText$: this.deleteTooltipText$,
-      },
-    ];
   }
 
   deleteDistributor(distributor: MyDistributor) {
@@ -76,11 +62,6 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
             this.sxuiProjectsFacade.deleteProjectDistributor(distributor.relationshipId);
             this.mepGrid.dxGrid.instance.deselectAll();
             this.toolbarItemDisabled$.next(true);
-            this.deleteTooltipText$.next(
-              this.translocoService.translate(
-                'procurementProjects.projectDetails.distributorsGrid.deleteDisabledTooltip'
-              )
-            );
           }
         });
       }
@@ -118,9 +99,6 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
     if (distributor?.length > 0) {
       this.selectedDistributor = distributor[0];
       this.toolbarItemDisabled$.next(false);
-      this.deleteTooltipText$.next(
-        this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.deleteEnabledTooltip')
-      );
     }
   }
 

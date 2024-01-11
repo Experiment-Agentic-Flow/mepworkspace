@@ -124,12 +124,6 @@ export const setIsLineItemDescriptionUniqueError = createAction(
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
-
-export const generateAutoFittingsWithLineItems = createAction(
-  '[EstimateTakeoff] Generate Auto Fittings With Line Items',
-  props<{ estimateLineItem: EstimateLineItem }>()
-);
-
 export const saveLineItemsSuccess = createAction(
   '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()
@@ -174,7 +168,6 @@ const estimateTakeoffActions = union({
   setSelectedLineItemSize,
   resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
-  generateAutoFittingsWithLineItems,
   saveLineItemsSuccess,
   saveTakeoffError,
   replaceEstimateLineItem,

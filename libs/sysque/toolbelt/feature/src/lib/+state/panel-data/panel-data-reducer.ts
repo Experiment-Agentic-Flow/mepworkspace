@@ -1,5 +1,4 @@
 import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
-import { ApplyPanelDataActionsNames } from './panel-data-action-name';
 import {
   InitializeProjectDataSuccess,
   InitializePanelDataSuccess,

@@ -1,30 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 import {
   Count,
+  MatchExtended,
   MatchSelection,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
+  ResultsToDraw,
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 import { AutocountPartialState, initialState } from './autocount.reducer';
 import * as AutocountSelectors from './autocount.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('AutocountFacade', () => {
   let autocountFacade: AutocountFacade;
+  let actions$: Observable<Action>;
   let store: MockStore<AutocountPartialState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AutocountFacade, provideMockStore({ initialState })],
+      providers: [AutocountFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
@@ -248,6 +252,53 @@ describe('AutocountFacade', () => {
 
       autocountFacade.updateSubSearch(subSearchModel);
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.updateSubSearch({ subSearchModel }));
+    });
+  });
+
+  describe('reviewOnDrawing', () => {
+    it('should dispatch review on drawing action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.reviewOnDrawing();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewOnDrawing());
+    });
+  });
+
+  describe('drawResults', () => {
+    it('should dispatch draw result action', () => {
+      const resultsToDraw = {
+        searchId: 'results-to-draw-id',
+        matches: [
+          { className: 'match1-name' } as MatchExtended,
+          { className: 'match2-name' } as MatchExtended,
+        ] as MatchExtended[],
+      } as ResultsToDraw;
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.drawResults(resultsToDraw);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawResults({ resultsToDraw }));
+    });
+  });
+
+  describe('closeBottomPanel', () => {
+    it('should dispatch close bottom panel action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.closeBottomPanel();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.closeBottomPanel());
+    });
+  });
+
+  describe('reviewSymbolsInGrid', () => {
+    it('should dispatch review symbols in grid action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.reviewSymbolsInGrid();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewSymbolsInGrid());
     });
   });
 });

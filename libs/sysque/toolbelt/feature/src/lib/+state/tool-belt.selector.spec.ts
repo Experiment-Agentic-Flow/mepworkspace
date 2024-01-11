@@ -4,18 +4,14 @@ import * as toolbeltReducer from './tool-belt.reducer';
 import {
   selectCategories,
   selectAddFittingMode,
-  selectCurateSearchResult,
   selectElectricalToolBeltState,
   selectHangerSpecifications,
   selectHideGetMoreCurateSearchResult,
   selectManageMode,
-  selectShowAddFittingResultPanel,
   selectSysquePopup,
   selectSystemInfo,
   selectToolBeltItems,
   selectFittings,
-  selectTreeViewItems,
-  selectUpdatedTreeViewItem
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
@@ -82,10 +78,6 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual(undefined);
   });
 
-  it('should select the state of showFittingResultPanel', () => {
-    const result = selectShowAddFittingResultPanel.projector(state);
-    expect(result).toEqual(false);
-  });
 
   it('should select the addFittingMode state', () => {
     const result = selectAddFittingMode.projector(state);
@@ -102,10 +94,6 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual(false);
   });
 
-  it('should select the CurateSearchResult state', () => {
-    const result = selectCurateSearchResult.projector(state);
-    expect(result).toEqual([]);
-  });
 
   it('should select the categories', () => {
     const result = selectCategories.projector(state);
@@ -127,13 +115,5 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual(undefined);
   });
 
-  it('should select the tool belt state', () => {
-    const result = selectTreeViewItems.projector(state);
-    expect(result).toEqual(state.treeViewItems);
-  });
 
-  it('should select the expanded nodes', () => {
-    const result = selectUpdatedTreeViewItem.projector(state);
-    expect(result).toEqual(state.updatedTreeViewItem);
-  });
 });

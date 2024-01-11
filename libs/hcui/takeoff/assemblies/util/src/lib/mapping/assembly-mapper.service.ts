@@ -56,7 +56,7 @@ export class AssemblyMapperService {
       estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
-      frequency: lineItem.assemblyItemFrequency,
+      frequency: lineItem.assemblyProperties?.itemFrequency,
       itemDescription: lineItem.itemDescription,
       itemId: lineItem.itemId,
       itemType: lineItem.itemType,
@@ -66,7 +66,7 @@ export class AssemblyMapperService {
       material: lineItem.material,
       measureType: lineItem.measureType,
       priceQuantity: lineItem.priceQuantity,
-      quantity: lineItem.assemblyItemQuantity,
+      quantity: lineItem.assemblyProperties?.itemQuantity,
       size: lineItem.sizeString,
       totalQuantity: lineItem.quantity,
       unitPrice: lineItem.unitPrice,
@@ -78,8 +78,10 @@ export class AssemblyMapperService {
   mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem): Partial<EstimateLineItem> => {
     const lineItem: Partial<EstimateLineItem> = {
       id: assemblyItem.assemblyItemId,
-      assemblyItemFrequency: assemblyItem.frequency,
-      assemblyItemQuantity: assemblyItem.quantity,
+      assemblyProperties: {
+        itemFrequency: assemblyItem.frequency,
+        itemQuantity: assemblyItem.quantity,
+      },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
       itemDescription: assemblyItem.itemDescription,
@@ -121,22 +123,22 @@ export class AssemblyMapperService {
       assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      frequency: item.assemblyItemFrequency, //howOften
+      frequency: item.assemblyProperties?.itemFrequency, //howOften
       frequencyManuallyChanged: false, 
       itemDescription: item.itemDescription,
       itemId: item.itemId,
       itemType: item.itemType,
-      laborHours: item.laborTotal,
+      laborHours: item.labor, //labor hours per labor quantity, not labor total hours
       laborQuantity: item.laborQuantity,
       manufacturer: item.manufacturer,
       material: item.material,
       measureType: item.measureType,
       priceQuantity: item.priceQuantity,
-      quantity: item.assemblyItemQuantity, //howMany
+      quantity: item.assemblyProperties?.itemQuantity, //howMany
       quantityManuallyChanged: false,
       size: item.sizeString,
       totalQuantity: item.quantity,
-      unitPrice: item.unitPrice,
+      unitPrice: item.unitPrice, //unit price per price quantity.
     } as AssemblyItem;
   }
 

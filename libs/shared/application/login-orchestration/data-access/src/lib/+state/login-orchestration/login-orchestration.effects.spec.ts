@@ -7,7 +7,7 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
@@ -46,8 +46,8 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const mepFeatureServiceStub = {
-      isAvailableFeatureFlag: () => {}
-    }
+      isAvailableFeatureFlag: () => {},
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -83,9 +83,7 @@ describe('LoginOrchestrationEffects', () => {
     const mepFeatureService = TestBed.inject(MepFeatureService);
     spyOn(mepFeatureService, 'isAvailableFeatureFlag').and.returnValue(of(true));
 
-    expect(subject.clearCustomerState$).toBeObservable(
-      hot('a', { a: LicenseActions.checkFlagAvailability() })
-    );
+    expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: LicenseActions.checkFlagAvailability() }));
   });
 
   it('should dispatch a checkFlagAvailabilitySuccess action after the checkFlagAvailability action', () => {

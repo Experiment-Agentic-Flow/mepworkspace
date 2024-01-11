@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import {
+  CreateRelationshipRequest,
   ErpVendorResponse,
   MyDistributor,
   Paginated,
@@ -9,8 +10,7 @@ import {
 export enum MyDistributorsActionTypes {
   LoadMyDistributors = '[DistributorManagement] Load MyDistributors',
   LoadMyDistributorsSuccess = '[DistributorManagement] Load MyDistributors Success',
-  LoadMyDistributorsFailure = '[DistributorManagement] Load MyDistributors Failure',
-  DistributorDeleted = '[DistributorManagement] Distributor Deleted',
+  LoadMyDistributorsFailure = '[DistributorManagement] Load MyDistributors Failure'
 }
 
 export enum ContractorActionTypes {
@@ -23,6 +23,12 @@ export enum RelationshipActionType {
   UpdateRelationship = '[Relationship Manager] Update Relationship',
   UpdateRelationshipSuccess = '[Relationship Manager] Update Relationship Success',
   UpdateRelationshipFailure = '[Relationship Manager] Update Relationship Failure',
+  CreateRelationship = '[Relationship Manager] Create Relationship',
+  CreateRelationshipSuccess = '[Relationship Manager] Create Relationship Success',
+  CreateRelationshipFailure = '[Relationship Manager] Create Relationship Failure',
+  DeleteRelationship = '[Relationship Manager] Delete Relationship',
+  DeleteRelationshipSuccess = '[Relationship Manager] Delete Relationship Success',
+  DeleteRelationshipFailure = '[Relationship Manager] Delete Relationship Failure',
   SelectedRelationshipId = '[Relationship Manager] Selected RelationshipId'
 }
 
@@ -47,11 +53,16 @@ export const updateRelationshipSuccess = createAction(RelationshipActionType.Upd
 
 export const updateRelationshipFailure = createAction(RelationshipActionType.UpdateRelationshipFailure, props<{ errorMessage: any }>());
 
+export const createRelationship = createAction(RelationshipActionType.CreateRelationship, props<{ createRelationshipRequest: CreateRelationshipRequest }>());
+
+export const createRelationshipSuccess = createAction(RelationshipActionType.CreateRelationshipSuccess, props<{ relationshipId: string }>());
+
+export const createRelationshipFailure = createAction(RelationshipActionType.CreateRelationshipFailure, props<{ errorMessage: any }>());
+
+export const deleteRelationship = createAction(RelationshipActionType.DeleteRelationship, props<{ relationshipId: string }>());
+
+export const deleteRelationshipSuccess = createAction(RelationshipActionType.DeleteRelationshipSuccess, props<{ relationshipId: string }>());
+
+export const deleteRelationshipFailure = createAction(RelationshipActionType.DeleteRelationshipFailure, props<{ errorMessage: any }>());
+
 export const selectedRelationshipId = createAction(RelationshipActionType.SelectedRelationshipId, props<{ selectedRelationshipId: string }>());
-
-export const distributorDeleted = createAction(
-  MyDistributorsActionTypes.DistributorDeleted,
-  props<{ relationshipId: string }>()
-);
-
-
