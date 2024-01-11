@@ -1,6 +1,6 @@
 import { ContractorService, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   ContactResponseItem,
   Contractor,
@@ -21,6 +21,8 @@ import { ContractorsListGridColumnDefinition } from './configuration/contractors
   providers: [ContractorsListGridConfig, ContractorsListGridColumnDefinition],
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   isBusy = false;
   initialLoadDone = false;
   contractors: Contractor[] = [];
@@ -108,9 +110,11 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
 
         contractor = { ...contractor, ...updatedData };
       }
-
       return contractor;
     });
+
+    this.gridOptions.dataSource = this.contractors;
+    this.mepGrid.dxGrid.instance.repaint();
   }
 
   onCellClick = (e: CellClickEvent) => {
