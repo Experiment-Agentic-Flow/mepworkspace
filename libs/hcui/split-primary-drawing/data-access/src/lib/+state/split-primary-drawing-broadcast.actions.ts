@@ -1,6 +1,7 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { createAction } from '@ngrx/store';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { createAction, props } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
 
@@ -56,4 +57,8 @@ export const broadcastDeleteTakeoffFailed = createAction(
   (payload:{ annotationGroupId: string }) => ({ payload })
 );
 
+export const broadcastSelectAnnotationForAuditTrailItem = createAction(
+  '[Split Primary Drawing Broadcast] Select Annotation For Audit Trail Item',
+  props<{ selectedLineItemId: string }>()
+);
 

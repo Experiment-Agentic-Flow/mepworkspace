@@ -228,7 +228,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
-   
+
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
@@ -257,10 +257,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) { 
+  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, lineItemType);
   }
-  
+
   initializeGraphicalTakeoffStateForSaga() {
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
@@ -275,6 +275,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
+  }
+
+  selectAnnotationForAuditTrailItem(selectedLineItemId: string) {
+    this.takeoffOrchestratorFacade.selectAnnotationForAuditTrailItem(selectedLineItemId);
   }
 
   ngOnDestroy() {

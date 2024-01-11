@@ -88,4 +88,12 @@ export class TakeoffOrchestratorFacade {
       TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
     );
   }
+
+  selectAnnotationForAuditTrailItem(selectedLineItemId: string) {
+    this.store.dispatch(
+      TakeoffOrchestratorActions.selectAnnotationForAuditTrailItem({
+        selectedLineItemId,
+      })
+    );
+  }
 }
