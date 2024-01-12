@@ -15,8 +15,7 @@ import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/m
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
-import mockMetricsData from "../../../../../price-file-processing/feature/src/lib/assets/json/mock-metrics-data.json";
+import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('ManageContractors Selectors', () => {
   let state: ManageContractorsPartialState;
@@ -170,7 +169,26 @@ describe('ManageContractors Selectors', () => {
       pageSize: 100
     } as Paginated<string>;
 
-    mockMetrics = mockMetricsData as Paginated<MetricsResponseModel>;
+    mockMetrics = {
+      "items": [{
+        "fileName": "fileName",
+        "priceFileId": "priceFileId",
+        "priceColumnName": "priceColumnName",
+        "distributorId": "distributorId",
+        "dateProcessed": "2025-01-04T02:11:02Z",
+        "status": "Completed",
+        "totalErrors": 68,
+        "totalItems": 100,
+        "percentageErrors": 169,
+        "hasPriceAlerts": false,
+        "id": "id"
+      }],
+      "itemCount": 1,
+      "totalPages": 1,
+      "totalItems": 1,
+      "pageNumber": 1,
+      "pageSize": 100
+    } as Paginated<MetricsResponseModel>;
 
     mockDistributorUser = { id: 1, name: 'distributorUserTestName' };
 

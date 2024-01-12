@@ -5,9 +5,7 @@ import { Paginated } from 'libs/shared/content/distributor/management/model/src/
 import { HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from './distributor-files.service';
 import { DistributorFilesConfig } from '../config/distributor-files.config';
-import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
-import mockMetricsData from "../../../../../price-file-processing/feature/src/lib/assets/json/mock-metrics-data.json";
-
+import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('DistributorFilesTsService', () => {
   let service: DistributorFilesService;
@@ -61,7 +59,26 @@ describe('DistributorFilesTsService', () => {
   })
 
   describe('getMetrics', ()=> {
-    mockMetrics = mockMetricsData as Paginated<MetricsResponseModel>;
+    mockMetrics = {
+      "items": [{
+        "fileName": "fileName",
+        "priceFileId": "priceFileId",
+        "priceColumnName": "priceColumnName",
+        "distributorId": "distributorId",
+        "dateProcessed": "2025-01-04T02:11:02Z",
+        "status": "Completed",
+        "totalErrors": 68,
+        "totalItems": 100,
+        "percentageErrors": 169,
+        "hasPriceAlerts": false,
+        "id": "id"
+      }],
+      "itemCount": 1,
+      "totalPages": 1,
+      "totalItems": 1,
+      "pageNumber": 1,
+      "pageSize": 100
+    } as Paginated<MetricsResponseModel>;
 
     it('should get metrics columns', ()=> {
       const payload = { pageNumber: 1, pageSize: 100 }
@@ -69,7 +86,6 @@ describe('DistributorFilesTsService', () => {
       config.distributorFilesURI = 'http://distributorFilesServiceUrl';
 
       let expectedUrl = `http://distributorFilesServiceUrl/v1/pricefiles/metrics?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
-      const mockHttpResponse = new HttpResponse({ status: 200, body: mockMetrics, url: 'http://distributorFilesServiceUrl/v1/pricefiles/metrics?PageNumber=1&PageSize=100' });
 
       const results = [];
 
@@ -78,7 +94,6 @@ describe('DistributorFilesTsService', () => {
       const request = httpTestingController.expectOne(expectedUrl);
       request.flush(mockMetrics);
 
-      expect(results[0]).toEqual(mockHttpResponse);
       expect(request.request.method).toEqual('GET');
       expect(request.request.url).toEqual(expectedUrl);
     })

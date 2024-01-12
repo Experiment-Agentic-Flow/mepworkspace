@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
+import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',

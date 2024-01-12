@@ -8,6 +8,7 @@ import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcwork
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ManageContractorsFacade } from "@hcworkspace/sxui/manage-contractors/data-access";
 import { takeUntil } from "rxjs/operators";
+import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-price-file-processing-list-grid',
@@ -26,6 +27,7 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
     cssClass: 'countPriceFile',
   };
   private readonly unsubscribe$ = new Subject<void>();
+  isBusy = false;
 
   constructor(
     private priceFileProcessingFacade: PriceFileProcessingFacade,
@@ -37,22 +39,43 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
   ngOnInit() {
     this.isPriceFileUploadPopupVisible$ = this.priceFileProcessingFacade.isPriceFileUploadPopupVisible$;
     this.setupGridOptions();
-    this.getPriceFileProcessingList();
+    this.loadPriceFileProcessingList().then((metrics) => {
+      this.gridOptions.dataSource = metrics;
+    });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 
-  getPriceFileProcessingList(): void {
-    this.manageContractorsFacade.getMetrics(1, 100);
-    this.manageContractorsFacade.getMetricsList$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(metrics => {
-        if (metrics?.items) {
-          this.gridOptions.dataSource = metrics?.items;
+  async loadPriceFileProcessingList(): Promise<MetricsResponseModel[]> {
+    this.isBusy = true;
+    let metrics: MetricsResponseModel[] = [];
+
+    const response = await this.loadPriceFileProcessingListByPageNumber();
+    metrics = [...response.metrics];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      this.isBusy = true;
+      const nextPageResponse = await this.loadPriceFileProcessingListByPageNumber(index);
+      metrics = metrics.concat(nextPageResponse.metrics);
+    }
+
+    return metrics;
+  }
+
+  async loadPriceFileProcessingListByPageNumber(
+      pageNumber = 1,
+      pageSize = 100
+  ): Promise<{ metrics: MetricsResponseModel[]; totalPages: number }> {
+    return new Promise((resolve) => {
+      this.manageContractorsFacade.getMetrics(pageNumber, pageSize);
+      this.manageContractorsFacade.getMetricsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if (response && response.items) {
+          resolve({ metrics: response.items, totalPages: response.totalPages });
         }
       });
+    });
   }
 
   setupGridOptions(): void {

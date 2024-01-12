@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import { PriceFileProcessingListGridComponent } from './price-file-processing-list-grid.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
@@ -9,8 +9,7 @@ import { By } from '@angular/platform-browser';
 import { ManageContractorsFacade } from "@hcworkspace/sxui/manage-contractors/data-access";
 import { EMPTY, of } from "rxjs";
 import { Paginated } from "@hcworkspace/sxui/orders/model";
-import { MetricsResponseModel } from "../../../../../../manage-contractors/model/src/lib/models/metrics-response.model";
-import mockMetricsData from './../../assets/json/mock-metrics-data.json';
+import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('PriceFileProcessingListGridComponent', () => {
   let component: PriceFileProcessingListGridComponent;
@@ -163,16 +162,65 @@ describe('PriceFileProcessingListGridComponent', () => {
       expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
     });
 
-    it('should load metrics list', () => {
-      const mockMetrics = mockMetricsData as Paginated<MetricsResponseModel>;
+  });
 
-      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+  describe('Grid loadPriceFileProcessingList', () => {
+    let mockMetrics;
+    let manageContractorsFacade;
+
+    beforeEach(() => {
+      mockMetrics = {
+        "items": [{
+          "fileName": "fileName",
+          "priceFileId": "priceFileId",
+          "priceColumnName": "priceColumnName",
+          "distributorId": "distributorId",
+          "dateProcessed": "2025-01-04T02:11:02Z",
+          "status": "Completed",
+          "totalErrors": 68,
+          "totalItems": 100,
+          "percentageErrors": 169,
+          "hasPriceAlerts": false,
+          "id": "id"
+        }],
+        "itemCount": 1,
+        "totalPages": 1,
+        "totalItems": 1,
+        "pageNumber": 1,
+        "pageSize": 100
+      } as Paginated<MetricsResponseModel>;
+      manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
       manageContractorsFacade.getMetricsList$ = of(mockMetrics);
+    })
 
-      component.getPriceFileProcessingList();
+    it('should call loadPriceFileProcessingListByPageNumber on loadPriceFileProcessingList call only ones', fakeAsync(() => {
+      spyOn(component, 'loadPriceFileProcessingListByPageNumber').and.returnValue(Promise.resolve({totalPages: 1, metrics: mockMetrics.items}));
 
-      fixture.detectChanges();
-      expect(component.gridOptions.dataSource).toEqual(mockMetrics.items);
-    });
+      component.loadPriceFileProcessingList();
+      tick(100)
+
+      expect(component.loadPriceFileProcessingListByPageNumber).toHaveBeenCalled();
+    }));
+
+    it('should call loadPriceFileProcessingList and loadPriceFileProcessingListByPageNumber call multiple times based on totalPages value', fakeAsync(() => {
+      spyOn(component, 'loadPriceFileProcessingListByPageNumber').and.returnValue(Promise.resolve({totalPages: 2, metrics: mockMetrics.items}));
+
+      component.loadPriceFileProcessingList();
+      tick(100)
+
+      expect(component.loadPriceFileProcessingListByPageNumber).toHaveBeenCalledTimes(2);
+    }));
+
+    it('should call loadPriceFileProcessingList and empty array', fakeAsync(() => {
+      manageContractorsFacade.getMetricsList$ = of(null);
+      const loadMetricsSpy = spyOn(manageContractorsFacade, 'getMetrics')
+
+      spyOn(component, 'loadPriceFileProcessingList').and.returnValue(Promise.resolve([]));
+
+      component.loadPriceFileProcessingListByPageNumber();
+      tick()
+
+      expect(loadMetricsSpy).toHaveBeenCalled()
+    }));
   });
 });

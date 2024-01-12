@@ -27,8 +27,7 @@ import * as ManageContractorsActions from './manage-contractors.actions';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from '../services/distributor-files.service';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import { MetricsResponseModel } from "../../../../model/src/lib/models/metrics-response.model";
-import mockMetricsData from "../../../../../price-file-processing/feature/src/lib/assets/json/mock-metrics-data.json";
+import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('ManageContractorsEffects', () => {
 
@@ -472,17 +471,32 @@ describe('ManageContractorsEffects', () => {
   });
 
   describe('getMetrics$', () => {
-    const mockMetrics = mockMetricsData as Paginated<MetricsResponseModel>;
+    const mockMetrics = {
+      "items": [{
+        "fileName": "fileName",
+        "priceFileId": "priceFileId",
+        "priceColumnName": "priceColumnName",
+        "distributorId": "distributorId",
+        "dateProcessed": "2025-01-04T02:11:02Z",
+        "status": "Completed",
+        "totalErrors": 68,
+        "totalItems": 100,
+        "percentageErrors": 169,
+        "hasPriceAlerts": false,
+        "id": "id"
+      }],
+      "itemCount": 1,
+      "totalPages": 1,
+      "totalItems": 1,
+      "pageNumber": 1,
+      "pageSize": 100
+    } as Paginated<MetricsResponseModel>;
 
-    it('should return metrics with success, when status 204 ', () => {
+    it('should return metrics with success ', () => {
       const request = { pageNumber: 1, pageSize: 100 };
       const distributorFilesService = TestBed.inject(DistributorFilesService);
-      const response = {
-        status: 204,
-        body: mockMetrics
-      } as HttpResponse<Paginated<MetricsResponseModel>>;
 
-      spyOn(distributorFilesService, 'getMetrics').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+      spyOn(distributorFilesService, 'getMetrics').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(mockMetrics));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
