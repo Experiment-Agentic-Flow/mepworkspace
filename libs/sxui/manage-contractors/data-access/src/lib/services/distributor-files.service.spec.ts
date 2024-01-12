@@ -94,6 +94,7 @@ describe('DistributorFilesTsService', () => {
       const request = httpTestingController.expectOne(expectedUrl);
       request.flush(mockMetrics);
 
+      expect(results[0]).toEqual(mockMetrics);
       expect(request.request.method).toEqual('GET');
       expect(request.request.url).toEqual(expectedUrl);
     })
