@@ -6,13 +6,14 @@ import { Observable } from 'rxjs';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { FormsModule } from '@angular/forms';
+import {OverrideButtonsComponent} from "@hcworkspace/electricaldomain/common/components/override-buttons";
 
 defineCustomElements();
 
 @Component({
   selector: 'mep-cable-temperature-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, OverrideButtonsComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './cable-temperature.ui.html',
   styleUrls: ['./cable-temperature.ui.scss'],
@@ -60,8 +61,12 @@ export class CableTemperatureUi {
     }
   }
 
-  checkApplyBtnStatus() : void{
+  checkApplyBtnStatus() : void {
     this.cableFacade.updateApplyEnable( this.isOverrideCaValid && this.isTempValid );
+  }
+
+  onUpdateShouldOverrideCa(updatedValue: boolean) {
+    this.cableFacade.updateShouldOverrideCa(updatedValue);
   }
 
 }
