@@ -69,4 +69,10 @@ Scenario: Draw a linked length annotation with active polar mode using default l
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |  
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@annotationLock
+Scenario: Lock linked length annotation via the context menu
+  Given the estimator for LcSelenium has logged in
+  When the estimator locks the linked length annotation via the context menu
+  Then the estimator validates the annotation is locked via the context menu

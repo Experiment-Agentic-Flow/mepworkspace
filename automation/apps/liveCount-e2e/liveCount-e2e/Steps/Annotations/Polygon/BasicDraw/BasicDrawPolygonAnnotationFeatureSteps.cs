@@ -1,13 +1,8 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.Polygon.BasicDraw;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -19,64 +14,50 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
   [Binding]
   internal class BasicDrawPolygonAnnotationFeatureSteps
   {
-    private CanvasLayerHelper _canvasLayerHelper;
+    #region Private Variables
 
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
-    private HeaderPage _headerPage;
+    #endregion Private Variables
 
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    #region Data
 
-    private SettingsStyleHelper _settingsStyleHelper;
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static List<Imperial> imperial = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Polygon/BasicDraw/Imperial.json"));
+    private static List<Metric> metric = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Polygon/BasicDraw/Metric.json"));
+    private Imperial annotationPropertiesImperialCustomLayerStyle = imperial[1];
+    private Imperial annotationPropertiesImperialDefaultLayerStyle = imperial[0];
+    private Metric annotationPropertiesMetricCustomLayerStyle = metric[1];
+    private Metric annotationPropertiesMetricDefaultLayerStyle = metric[0];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
-    private WaitHelper _waitHelper;
+    #endregion Data
 
-    private Imperial annotationPropertiesImperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Polygon/BasicDraw/Imperial.json"))[1];
-
-    //Annotation Properties Data - Imperial
-    private Imperial annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Polygon/BasicDraw/Imperial.json"))[0];
-
-    private Metric annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Polygon/BasicDraw/Metric.json"))[1];
-
-    //Annotation Properties Data - Metric
-    private Metric annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Polygon/BasicDraw/Metric.json"))[0];
-
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    #region Constructor
 
     public BasicDrawPolygonAnnotationFeatureSteps
      (
-     CanvasLayerHelper canvasLayerHelper,
+     CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-     HeaderPage headerpage,
-     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-     SettingsStyleHelper settingsStyleHelper,
-     WaitHelper waitHelper
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
-      _canvasLayerHelper = canvasLayerHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _headerPage = headerpage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _settingsStyleHelper = settingsStyleHelper;
-      _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator validates the polygon annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesThePolygonAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
@@ -162,15 +143,10 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     public void WhenTheEstimatorDrawsAPolygonAnnotationOnCustomLayerWithCustomStyle()
     {
       int[] xyCoords = {
-        //xy coordonates
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
@@ -182,20 +158,31 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     public void WhenTheEstimatorDrawsAPolygonAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
-        //xy coordonates
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord,
-        xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
 
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Polygon", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator locks the polygon annotation via the context menu")]
+    public void WhenTheEstimatorLocksThePolygonAnnotationViaTheContextMenu()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+      };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Polygon", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
   }
 }

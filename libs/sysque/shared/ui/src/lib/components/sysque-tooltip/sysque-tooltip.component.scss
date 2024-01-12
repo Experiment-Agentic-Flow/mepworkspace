@@ -23,21 +23,17 @@
 
 .subtitle {
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-
-    /* Subtitle */
     font-family: $primary-font;
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
-    line-height: 28px;
-    color: black;
+    line-height: 20px;
     text-wrap: wrap;    
-    /* 140% */
 }
 
 .frameLayout {
     display: flex;
-    width: 410px;
+    width: 425px;
     flex-direction: column;
     align-items: flex-start;
     gap: 18px;
@@ -94,4 +90,13 @@
     font-weight: 600;
     line-height: 20px;
     /* 142.857% */
+}
+
+.darkGraySpace{
+    color: darkgray;
+    white-space: pre;
+}
+
+.preSpace{
+    white-space: pre;
 }

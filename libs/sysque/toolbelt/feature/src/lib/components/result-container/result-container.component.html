@@ -13,7 +13,7 @@
   <div class="result-container">
     <div *ngFor="let item of this.resultInformation">
       <div style="display: flex; flex-direction: column;  align-items: center;">
-      <img   id="f_{{ item.FittingId }}" src="{{item.Path}}" style="transform: rotate(-90deg); width: 58px; height: 58px" />
+      <img   id="f_{{ item.FittingId }}" src="{{item.Path}}" style="transform: rotate(-90deg); width: 58px; height: 58px" alt="logo" />
       <label >{{ item.NameResult?.length > 6? item.NameResult?.substring(0,5): item.NameResult }}...</label>
       <dx-context-menu 
         [dataSource]="item.sizes" 
@@ -40,7 +40,7 @@
 
 
   <button
-    id="showMoreBnt"
+    id="showMoreBnt" *ngIf="resultInformation.length > 0"
     [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 100 > 0 ? 'show-more-button' : 'show-more-button-enable'"
     [disabled]="resultInformation.length === 0 || resultInformation.length % 100 > 0"
     (click)="getNext()"
