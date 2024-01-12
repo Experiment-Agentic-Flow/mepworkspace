@@ -1,6 +1,6 @@
 import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
-import { ButtonStatus, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as LoadActions from './load.actions';
 import { CalculatedValues, LoadEntity } from './load.models';
 

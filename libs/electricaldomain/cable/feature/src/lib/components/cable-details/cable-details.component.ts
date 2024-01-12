@@ -3,7 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.facade';
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
-import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, StoreType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { setCableDisconnectionTime, setCableMaxDisconnectionTimeMode } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
 import { EarthFaultDisconnectionLimitComponent } from "../../../../../../common/feature/src/lib/components/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component";
 import { CableEuroClassUi } from '../cable-euro-class/cable-euro-class.ui';
 import { CableInstallationMethodUi } from '../cable-installation-method/cable-installation-method.ui';
@@ -27,9 +28,8 @@ import { CableTypeUi } from '../cable-type/cable-type.ui';
 export class CableDetailsComponent implements OnInit {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
-  StoreType = StoreType;
 
-  constructor(private cableFacade: CableFacade, public readonly store: Store<CableEntity>) {
+  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
     this.initialize();
   }
 
@@ -51,5 +51,19 @@ export class CableDetailsComponent implements OnInit {
         this.earthFaultDisconnectionTimeOptions = earthFaultDisconnectionTimeOpts;
       }
     });
+  }
+
+  updateMaxDisconnectionTimeMode(): void {
+    console.log("Entered the \"updateMaxDisconnectionTimeMode\" function");
+
+    //console.log("Called the \"setCableMaxDisconnectionTimeMode\" action");
+    this.store!.dispatch(setCableMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode }));
+  }
+
+  updateDisconnectionTime(): void {
+    console.log("Entered the \"updateDisconnectionTime\" function");
+
+    //console.log("Called the \"setCableDisconnectionTime\" action");
+    this.store!.dispatch(setCableDisconnectionTime({ disconnectionTime: this.earthFaultDisconnectionTime!.disconnectionTime }));
   }
 }

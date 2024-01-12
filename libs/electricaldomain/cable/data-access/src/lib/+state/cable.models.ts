@@ -2,7 +2,8 @@
  * Interface for the 'Cable' data
  */
 
-import { BooleanOptions, NumberOptions, SelectionOptions, Phase, RegulatoryAuthority, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority, 
+  SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
