@@ -91,6 +91,13 @@
     "saveEstimateError": "Failed to save job",
     "deleteEstimateError": "Failed to delete job",
     "save": "Save",
-    "create": "Create"
-  }
+    "create": "Create",
+    "industry": "Industry"
+  },
+  "industry": {
+    "mechanical": "Mechanical",
+    "electrical": "Electrical"
+  },
+  "projectPlaceholder": "Select Project",
+  "createNewProject": "Create New Project"
 }
