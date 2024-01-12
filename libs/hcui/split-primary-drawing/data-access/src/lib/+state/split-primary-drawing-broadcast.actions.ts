@@ -1,5 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
@@ -47,14 +48,28 @@ export const broadcastChangeMeasureType = createAction(
   (payload: { measureType: ItemMeasureType }) => ({ payload })
 );
 
-export const  broadcastStartDeleteTakeoff = createAction(
+export const broadcastStartDeleteTakeoff = createAction(
   '[Split Primary Drawing Broadcast] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId: string }) => ({ payload })
 );
 
 export const broadcastDeleteTakeoffFailed = createAction(
   '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
-  (payload:{ annotationGroupId: string }) => ({ payload })
+  (payload: { annotationGroupId: string }) => ({ payload })
 );
 
+export const broadcastDeleteLineItemsByAnnotations = createAction(
+  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations',
+  (payload: {
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) => ({ payload })
+);
 
+export const broadcastDeleteLineItemsByAnnotationsFailed = createAction(
+  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Failed'
+);
+
+export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Success'
+);
