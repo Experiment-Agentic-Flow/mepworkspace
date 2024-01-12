@@ -121,7 +121,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       } else {
         this.stateService.createEstimate(job);
       }
-
+      this.isNoProjectSelected = false;
       this.close.emit(true);
     }
   }

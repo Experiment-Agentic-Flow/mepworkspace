@@ -192,6 +192,7 @@ describe('ManageJobComponent', () => {
       component.onSubmit();
 
       expect(stateService.createEstimate).toHaveBeenCalled();
+      expect(component.isNoProjectSelected).toBeFalsy();
     });
 
     it('should emit close event', () => {
