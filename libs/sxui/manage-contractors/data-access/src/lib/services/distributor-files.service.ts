@@ -3,7 +3,7 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Observable } from 'rxjs';
 import { DistributorFilesConfig } from '../config/distributor-files.config';
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 const defaultVersion = 'v1';
 

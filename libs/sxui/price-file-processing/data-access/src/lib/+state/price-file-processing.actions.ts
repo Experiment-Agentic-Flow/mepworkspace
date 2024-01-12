@@ -1,6 +1,6 @@
 import { PriceFileUploadPopupRequest } from '@hcworkspace/sxui/price-file-processing/model';
 import { createAction, props } from '@ngrx/store';
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 import { Paginated } from "@hcworkspace/sxui/procurement-projects/model";
 
 export const openPriceFileUploadPopUp = createAction('[PriceFileProcessing/API] Open Price File Upload Popup', props<{ priceFileUploadPopupRequest: PriceFileUploadPopupRequest }>());

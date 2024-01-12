@@ -5,7 +5,7 @@ import { Paginated } from 'libs/shared/content/distributor/management/model/src/
 import { HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from './distributor-files.service';
 import { DistributorFilesConfig } from '../config/distributor-files.config';
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 describe('DistributorFilesTsService', () => {
   let service: DistributorFilesService;
