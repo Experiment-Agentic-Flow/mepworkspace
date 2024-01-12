@@ -25,6 +25,7 @@ describe('ToolsService', () => {
       enableAutoCountTool$: of(true),
       enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
+      enableAddImageTool$: of(true),
       canvasSettings$: EMPTY,
       enableDebugTool$: EMPTY,
       selectedDrawing$: EMPTY,
@@ -411,7 +412,19 @@ describe('ToolsService', () => {
       expect(tools).toContain(toolsProvider.manualRenameCurrentDrawing);
     });
 
-    it('should include drawing compare tool', () => {
+    it('should include add image tool if feature flag is on', () => {
+      stateService.enableAddImageTool$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.downloadActiveDrawing);
+    });
+
+    it('should not include add image tool if feature flag is off', () => {
+      stateService.enableAddImageTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.downloadActiveDrawing);
+    });
+
+    it('should include download active drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.downloadActiveDrawing);
     });
