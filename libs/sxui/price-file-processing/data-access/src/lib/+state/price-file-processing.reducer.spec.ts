@@ -1,5 +1,7 @@
 import * as PriceFileProcessingActions from './price-file-processing.actions';
 import { PriceFileProcessingState, priceFileProcessingReducer } from './price-file-processing.reducer';
+import { Paginated } from "@hcworkspace/sxui/orders/model";
+import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('PriceFileProcessing Reducer', () => {
   const mockRequest1 = {
@@ -9,6 +11,28 @@ describe('PriceFileProcessing Reducer', () => {
   const mockRequest2 = {
     flag: false,
   };
+
+  const mockMetrics: Paginated<MetricsResponseModel> = {
+    "items": [{
+      "fileName": "fileName",
+      "priceFileId": "priceFileId",
+      "priceColumnName": "priceColumnName",
+      "distributorId": "distributorId",
+      "dateProcessed": "2025-01-04T02:11:02Z",
+      "status": "Completed",
+      "totalErrors": 68,
+      "totalItems": 100,
+      "percentageErrors": 169,
+      "hasPriceAlerts": false,
+      "id": "id"
+    }],
+    "itemCount": 1,
+    "totalPages": 1,
+    "totalItems": 1,
+    "pageNumber": 1,
+    "pageSize": 100
+  } as Paginated<MetricsResponseModel>;
+
 
   describe('price file upload popup', () => {
     it('should open price file upload popup', () => {
@@ -33,6 +57,45 @@ describe('PriceFileProcessing Reducer', () => {
       );
 
       expect(result.priceFileUploadPopupVisible).toBeFalsy();
+    });
+  });
+
+  describe('load metrics', () => {
+    it('should get metrics columns with success and calculate the correct processedItems and processedPercentage', () => {
+      const action = PriceFileProcessingActions.getMetricsSuccess({ metrics: mockMetrics });
+
+      const result = priceFileProcessingReducer(
+          { metrics: mockMetrics } as PriceFileProcessingState,
+          action
+      );
+
+      expect(result.metrics).toEqual({
+        ...mockMetrics,
+        items: [{
+          ...mockMetrics.items[0],
+          processedItems: 32,
+          processedPercentage: 32
+        }]
+      } as any);
+    });
+
+    it('should get metrics columns with success and calculate the correct processedItems and processedPercentage when totalErrors is 0 ', () => {
+      mockMetrics.items = [{...mockMetrics.items[0], totalErrors: 0}];
+      const action = PriceFileProcessingActions.getMetricsSuccess({ metrics: mockMetrics });
+
+      const result = priceFileProcessingReducer(
+          { metrics: mockMetrics } as PriceFileProcessingState,
+          action
+      );
+
+      expect(result.metrics).toEqual({
+        ...mockMetrics,
+        items: [{
+          ...mockMetrics.items[0],
+          processedItems: 100,
+          processedPercentage: 100
+        }]
+      } as any);
     });
   });
 });

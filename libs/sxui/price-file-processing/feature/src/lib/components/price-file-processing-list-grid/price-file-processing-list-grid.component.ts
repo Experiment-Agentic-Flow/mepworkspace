@@ -6,7 +6,6 @@ import { PriceFileProcessingListGridConfig } from './configuration/price-file-pr
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ManageContractorsFacade } from "@hcworkspace/sxui/manage-contractors/data-access";
 import { takeUntil } from "rxjs/operators";
 import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
@@ -33,7 +32,6 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
     private priceFileProcessingFacade: PriceFileProcessingFacade,
     private gridConfig: PriceFileProcessingListGridConfig,
     private translocoService: TranslocoService,
-    private manageContractorsFacade: ManageContractorsFacade,
   ) {}
 
   ngOnInit() {
@@ -69,8 +67,8 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
       pageSize = 100
   ): Promise<{ metrics: MetricsResponseModel[]; totalPages: number }> {
     return new Promise((resolve) => {
-      this.manageContractorsFacade.getMetrics(pageNumber, pageSize);
-      this.manageContractorsFacade.getMetricsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.priceFileProcessingFacade.getMetrics(pageNumber, pageSize);
+      this.priceFileProcessingFacade.getMetricsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
         if (response && response.items) {
           resolve({ metrics: response.items, totalPages: response.totalPages });
         }

@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',
@@ -98,20 +97,6 @@ export const loadPriceColumnsSuccess = createAction(
 );
 
 export const loadPriceColumnsFailure = createAction('[DistributorFiles/API] Get Price Columns Failure');
-
-export const getMetrics = createAction(
-  '[DistributorFiles/API] Get Metrics',
-  props<{ pageNumber: number, pageSize: number }>()
-);
-
-export const getMetricsSuccess = createAction(
-  '[DistributorFiles/API] Get Metrics Success',
-  props<{ metrics: Paginated<MetricsResponseModel> }>()
-);
-
-export const getMetricsFailure = createAction('[DistributorFiles/API] Get Metrics Failure', props<{
-  errorMessage: string
-}>());
 
 export const loadDistributorUsers = createAction(
   '[ManageContractors/API] Get Distributor Users',

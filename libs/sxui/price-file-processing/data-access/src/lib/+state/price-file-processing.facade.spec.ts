@@ -51,4 +51,16 @@ describe('PriceFileProcessingFacade', () => {
       );
     });
   });
+
+  describe('getMetricsList$', () => {
+    it('should dispatch an action to get metrics', () => {
+      const props = { pageNumber: 1, pageSize: 100 };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(PriceFileProcessingFacade);
+      subject.getMetrics(props.pageNumber, props.pageSize);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(PriceFileProcessingActions.getMetrics(props));
+    });
+  });
 });

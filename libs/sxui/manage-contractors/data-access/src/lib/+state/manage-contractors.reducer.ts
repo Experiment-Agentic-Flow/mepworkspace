@@ -11,7 +11,6 @@ import { Action, createReducer, on } from '@ngrx/store';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 export const MANAGE_CONTRACTORS_FEATURE_KEY = 'manageContractors';
 
@@ -24,7 +23,6 @@ export interface ManageContractorsState {
   contractorDetails: BatchResponse<ContactResponseItem>;
   distributorBranches: Paginated<DistributorResponse>;
   priceColumns: Paginated<string>;
-  metrics: Paginated<MetricsResponseModel>;
   assignPopupData: Contractor;
   editRelationshipData: Contractor;
   uploadPopupVisible: boolean;
@@ -47,7 +45,6 @@ export const initialManageContractorsState: ManageContractorsState = {
   contractorDetails: null,
   distributorBranches: null,
   priceColumns: null,
-  metrics: null,
   uploadPopupVisible: false,
   editPopupVisible: false,
   editRelationshipData: null,
@@ -119,23 +116,6 @@ const reducer = createReducer(
   on(ManageContractorsActions.loadPriceColumnsSuccess, (state, action) => ({
     ...state,
     priceColumns: action.priceColumns
-  })),
-  on(ManageContractorsActions.getMetricsSuccess, (state, action) => ({
-    ...state,
-    metrics: {
-      ...action.metrics,
-      items: action.metrics.items.map(metric => {
-        const totalItems = Number(metric.totalItems);
-        const totalErrors = Number(metric.totalErrors);
-        const processedItems = totalItems - totalErrors;
-        const processedPercentage = totalErrors ? (processedItems / totalItems * 100) : 100;
-        return {
-          ...metric,
-          processedItems,
-          processedPercentage
-        }
-      })
-    }
   })),
   on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadContractorDetailsSuccess, (state, action) => ({

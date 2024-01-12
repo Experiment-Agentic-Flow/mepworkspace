@@ -264,18 +264,6 @@ describe('ManageContractorsFacade', () => {
     });
   });
 
-  describe('getMetricsList$', () => {
-    it('should dispatch an action to get metrics', () => {
-      const props = { pageNumber: 1, pageSize: 100 };
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(ManageContractorsFacade);
-      subject.getMetrics(props.pageNumber, props.pageSize);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.getMetrics(props));
-    });
-  });
-
   describe('isUpdatedRelationshipDetailsSuccess$', () => {
     it('should capture update relation ship details success action', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
@@ -323,18 +311,6 @@ describe('ManageContractorsFacade', () => {
       subject.loadPriceColumns(props.pageNumber, props.pageSize);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadPriceColumns(props));
-    });
-  });
-
-  describe('getMetrics', () => {
-    it('should dispatch an action to get metrics', () => {
-      const props = { pageNumber: 1, pageSize: 100 };
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(ManageContractorsFacade);
-      subject.getMetrics(props.pageNumber, props.pageSize);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.getMetrics(props));
     });
   });
 

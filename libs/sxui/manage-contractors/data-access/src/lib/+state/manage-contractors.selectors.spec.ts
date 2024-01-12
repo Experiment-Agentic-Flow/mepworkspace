@@ -15,7 +15,6 @@ import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/m
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('ManageContractors Selectors', () => {
   let state: ManageContractorsPartialState;
@@ -61,7 +60,6 @@ describe('ManageContractors Selectors', () => {
   let mockContactResponseItem: ContactResponseItem;
   let mockContractorDetails: BatchResponse<ContactResponseItem>;
   let mockPriceColumns: Paginated<string>;
-  let mockMetrics: Paginated<MetricsResponseModel>;
   let mockDistributorUser: DistributorUserResponseModel;
   let mockDistributorContact: DistributorContactModel;
   let mockDistributorUsersResponse: Paginated<DistributorContactModel>;
@@ -168,27 +166,6 @@ describe('ManageContractors Selectors', () => {
       pageNumber: 1,
       pageSize: 100
     } as Paginated<string>;
-
-    mockMetrics = {
-      "items": [{
-        "fileName": "fileName",
-        "priceFileId": "priceFileId",
-        "priceColumnName": "priceColumnName",
-        "distributorId": "distributorId",
-        "dateProcessed": "2025-01-04T02:11:02Z",
-        "status": "Completed",
-        "totalErrors": 68,
-        "totalItems": 100,
-        "percentageErrors": 169,
-        "hasPriceAlerts": false,
-        "id": "id"
-      }],
-      "itemCount": 1,
-      "totalPages": 1,
-      "totalItems": 1,
-      "pageNumber": 1,
-      "pageSize": 100
-    } as Paginated<MetricsResponseModel>;
 
     mockDistributorUser = { id: 1, name: 'distributorUserTestName' };
 
@@ -345,19 +322,6 @@ describe('ManageContractors Selectors', () => {
       };
       const result = ManageContractorsSelectors.getPriceColumns(state);
       expect(result).toEqual(mockPriceColumns);
-    });
-  });
-
-  describe('getMetricsList', () => {
-    it('should return metrics columns', () => {
-      state = {
-        manageContractors: {
-          ...initialManageContractorsState,
-          metrics: mockMetrics
-        }
-      };
-      const result = ManageContractorsSelectors.getMetricsList(state);
-      expect(result).toEqual(mockMetrics);
     });
   });
 
