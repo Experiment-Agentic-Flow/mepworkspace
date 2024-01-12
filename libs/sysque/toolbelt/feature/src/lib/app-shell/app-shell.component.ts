@@ -85,18 +85,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.localStorageService.updateStorage('msgContent', '');
     this.msgPopupContent = '';
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-console.log('ConvertSystemResponse');
-    this.localStorageService.localStorageUpdate$.subscribe((key) => {
-      debugger;
-      if (key === 'ConvertSystemResponse' ) {
-       this.newValue = this.localStorageService.getStorage('ConvertSystemResponse');
-      }
-       if(key ===  'PlaceCouplingResponse')
-       {
-        this.newValue = this.localStorageService.getStorage('PlaceCouplingResponse');
-       }
-        this.showAlertForConvertSystem(this.newValue);
-      });
+
+    // this.localStorageService.localStorageUpdate$.subscribe((key) => {
+    //   debugger;
+    //   if (key === 'ConvertSystemResponse' ) {
+    //    this.newValue = this.localStorageService.getStorage('ConvertSystemResponse');
+    //   }
+    //    if(key ===  'PlaceCouplingResponse')
+    //    {
+    //     this.newValue = this.localStorageService.getStorage('PlaceCouplingResponse');
+    //    }
+    //     this.showAlertForConvertSystem(this.newValue);
+    //   });
     
   }
   
