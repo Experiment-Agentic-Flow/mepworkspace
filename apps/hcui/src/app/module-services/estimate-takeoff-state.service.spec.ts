@@ -139,6 +139,7 @@ describe('EstimateTakeoffStateService', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
+      deleteLineItem() {},
     };
 
     const projectsFacadeStub = <any>{
@@ -921,10 +922,12 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(deleteErrorInformation);
   });
 
-  it('deleteLineItem should call deleteTakeoff from GraphicalTakeoffFacade', () => {
+  it('deleteLineItem should call deleteTakeoff from takeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    const deleteLineItemSpy = spyOn(takeoffOrchestratorFacade, 'deleteLineItem');
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     service.deleteLineItem('lineItemID', 'lineItemDescription');
 
-    expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('lineItemID', 'lineItemDescription');
+    expect(deleteLineItemSpy).toHaveBeenCalledWith('lineItemID', 'lineItemDescription');
   });
 });
