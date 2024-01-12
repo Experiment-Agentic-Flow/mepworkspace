@@ -44,7 +44,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAreaTool$ = of(true);
   enableAddImageTool$ = of(true);
   enableAutoCountTool$ = of(true);
-  enableAutomateTakeoffTool$ = of(false);
   enableDebugTool$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);

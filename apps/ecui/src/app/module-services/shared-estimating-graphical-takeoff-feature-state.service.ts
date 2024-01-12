@@ -52,9 +52,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
   );
   enableAddImageTool$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddImageToDrawing));
-  enableAutomateTakeoffTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
-  );
   enableDebugTool$ = of(environment.features.debugTools);
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
