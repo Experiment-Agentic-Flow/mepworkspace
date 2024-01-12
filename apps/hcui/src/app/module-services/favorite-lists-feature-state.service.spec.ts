@@ -30,7 +30,6 @@ describe('FavoriteListsFeatureStateService', () => {
       isUkLicenseFlag$: new BehaviorSubject(false),
       isCHLicenseFlag$: new BehaviorSubject(false),
       featureTopazDiscoveryUK$: new BehaviorSubject(false),
-      featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
       featureHvacIndustry$: EMPTY,
     });
 
@@ -168,23 +167,9 @@ describe('FavoriteListsFeatureStateService', () => {
     });
   });
 
-  it('should provide Item Library configuration when the license is not UK and the industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
-    const expectedConfigs = [libraryConfig];
-
-    const subject = TestBed.inject(FavoriteListsFeatureStateService);
-    let actualConfigs: ContentSearchProviderConfig[];
-    subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
-
-    expect(actualConfigs.length).toEqual(1);
-    expect(actualConfigs).toEqual(expectedConfigs);
-  });
-
-  it('should provide Item Library and Topaz NA Mechanical configuration when the license is not UK and the industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
+  it('should provide Item Library and Topaz NA Mechanical configuration when the license is not UK and the industry is Mechanical', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig, libraryConfig];
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevTopazDiscoveryNAMech$ = new BehaviorSubject(true);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
