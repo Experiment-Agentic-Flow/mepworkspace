@@ -109,7 +109,9 @@ export const getMetricsSuccess = createAction(
   props<{ metrics: Paginated<MetricsResponseModel> }>()
 );
 
-export const getMetricsFailure = createAction('[DistributorFiles/API] Get Metrics Failure');
+export const getMetricsFailure = createAction('[DistributorFiles/API] Get Metrics Failure', props<{
+  errorMessage: string
+}>());
 
 export const loadDistributorUsers = createAction(
   '[ManageContractors/API] Get Distributor Users',

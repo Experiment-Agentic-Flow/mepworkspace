@@ -525,7 +525,7 @@ describe('ManageContractorsEffects', () => {
         )
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.getMetricsFailure());
+      expect(emits[0]).toEqual(ManageContractorsActions.getMetricsFailure({ errorMessage: 'error' }));
     });
   });
 
