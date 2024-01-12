@@ -26,11 +26,11 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     #region Private Variables
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -40,6 +40,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     public BasicDrawNoteAnnotationFeatureSteps
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -48,6 +49,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -103,6 +105,18 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(annotationPropertiesNote.noteText);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+    }
+
+    [When(@"the estimator locks the note annotation via the context menu")]
+    public void WhenTheEstimatorLocksTheNoteAnnotationViaTheContextMenu()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
   }
 }

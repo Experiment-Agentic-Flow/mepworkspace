@@ -1,0 +1,30 @@
+{
+  "name": "livecount-projects-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/livecount/projects/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/livecount/projects/data-access/**/*.ts", "libs/livecount/projects/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/livecount/projects/data-access/src/test.ts",
+        "tsConfig": "libs/livecount/projects/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/projects/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/livecount-projects-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:livecount", "type:data-access"]
+}
