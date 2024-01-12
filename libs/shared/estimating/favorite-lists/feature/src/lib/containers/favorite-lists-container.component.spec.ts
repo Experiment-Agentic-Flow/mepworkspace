@@ -4,7 +4,7 @@ import { Observable, Subject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { MockComponent, MockService } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
@@ -21,6 +21,7 @@ describe('FavoriteListsContainerComponent', () => {
       componentProviders$: of([]),
       applicationSettings$: of({} as any),
       hvacFeatureEnabled$: of(false),
+      region$: of('NA' as Region),
       getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
         return of([]);
       },
@@ -105,7 +106,7 @@ describe('FavoriteListsContainerComponent', () => {
     });
   });
 
-  it('should set the selected industry to the first available industry', () => { 
+  it('should set the selected industry to the first available industry', () => {
     const availableIndustries = [
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
@@ -125,9 +126,12 @@ describe('FavoriteListsContainerComponent', () => {
   });
 
   describe('Content list configuration', () => {
-    it('should configure the list catagories based on the currently active industry and the default category', () => {
+    it('should configure the list catagories based on the currently active industry, region and the default category', () => {
       const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
       favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+
+      const stateService = TestBed.inject(StateService);
+      stateService.region$ = of('NA' as Region);
 
       initComponent();
 
@@ -135,7 +139,7 @@ describe('FavoriteListsContainerComponent', () => {
         .query(By.directive(ContentListContainerComponent))
         .injector.get(ContentListContainerComponent);
 
-      expect(contentListContainer.options.categories).toEqual(['Favorites', 'Electrical']);
+      expect(contentListContainer.options.categories).toEqual(['Favorites', 'Electrical', 'NA']);
     });
 
     it('should configure the add item options with search configurations for the active industry', () => {
