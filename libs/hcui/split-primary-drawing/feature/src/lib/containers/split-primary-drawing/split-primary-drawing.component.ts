@@ -75,6 +75,10 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
+    this.primaryDrawingFacade.cancelTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.canvasManager.cancelRun(true);
+    });
+
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));

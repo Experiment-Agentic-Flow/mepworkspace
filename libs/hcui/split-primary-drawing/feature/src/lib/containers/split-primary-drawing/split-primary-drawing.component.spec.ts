@@ -58,7 +58,8 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-
+    splitPrimaryDrawingFacade.cancelTakeoff$ = new Subject<void>();
+    
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -286,6 +287,15 @@ describe('SplitPrimaryDrawingComponent', () => {
       (splitPrimaryDrawingFacade.deleteTakeoffCompleted$ as Subject<void>).next(null);
 
       expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should cancel current action of canvas on cancel takeoff', () => {
+      initComponent();
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.cancelTakeoff$ as Subject<void>).next(null);
+
+      expect(canvasManagerService.cancelRun).toHaveBeenCalledOnceWith(true);
     });
 
     it('should call canvas manager setTakeoffTool with Count takeoff when starting takeoff with measure type count and is a digital drawing', () => {
