@@ -38,9 +38,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   createNewProjectOption: ProjectResponse;
   projects: ProjectResponse[];
   isAlive: boolean;
-  isNoProjectSelected = () => {
-    return !this.projectId || this.projectId === NO_PROJECT;
-  };
+  isNoProjectSelected: boolean;
 
   constructor(
     private stateService: StateService,
@@ -74,6 +72,10 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.stateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
       const projectsCopy = cloneDeep(projects);
       this.projects = projectsCopy.sort((a, b) => a.name?.localeCompare(b.name));
+    });
+
+    this.stateService.hasProjectsFeatureOnLC$.pipe(takeWhile(() => this.isAlive)).subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
+      this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
     });
   }
 
@@ -154,7 +156,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.loadPreviousIndustry();
     this.jobForm.controls.measurementSystem.setValue(this.MeasurementSystemKeys[0]);
 
-    if (this.isNoProjectSelected()) {
+    if (this.isNoProjectSelected) {
       this.selectedProject = this.createNewProjectOption;
     } else {
       const selectedProject = this.projects.find((item) => item.id === this.selectedProjectId);
