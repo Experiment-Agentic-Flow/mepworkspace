@@ -91,11 +91,18 @@ describe('SystemPanelFrameComponent', () => {
     expect(tooltipItems.length).toBeGreaterThan(0);
   });
 
-  it('should handle category changes', () => {
+  it('should handle category changes and update local storage', () => {
     const event = { value: 'test' };
+    const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
     component.system = 'system';
     component.onCategoryChanged(event);
+
     expect(component.systemState.selectedCategory).toBe('test');
+    expect(component.fittingsList).toEqual([]);
+    expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.system, event.value);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, component.systemState);
   });
 
   it('should handle context menu item for create', () => {
