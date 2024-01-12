@@ -5,5 +5,17 @@
   "prefix": "hcworkspace",
   "tags": [],
   "projectType": "library",
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/common/components/override-buttons/src/test.ts",
+        "tsConfig": "libs/electricaldomain/common/components/override-buttons/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/common/components/override-buttons/karma.conf.js"
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/electricaldomain-common-components-override-buttons"
+      ]
+    }
+  }
 }
