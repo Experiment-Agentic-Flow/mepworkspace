@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { ContactsConfig, ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
+import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -14,6 +14,7 @@ import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Observable, of } from 'rxjs';
 import { ContactsComponent } from './contacts.component';
+import { CONTACTS_CONFIG_BASE_URI } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -144,7 +145,7 @@ describe('ContactsComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContactsConfig, useFactory: () => contactsConfigStub },
+        { provide: CONTACTS_CONFIG_BASE_URI, useFactory: () => contactsConfigStub },
         { provide: ContactsFacade, useValue: contactsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],

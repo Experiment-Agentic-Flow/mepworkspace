@@ -299,6 +299,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     return filteredUsers.map((user) => user.email);
   }
 
+  onStartDateChanged() {
+    this.projectForm.get('endDate').updateValueAndValidity();
+  }
+
   ngOnDestroy() {
     this.unsubscribe.next();
   }

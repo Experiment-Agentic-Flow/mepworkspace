@@ -5,6 +5,7 @@
   align-items: flex-start;
   gap: 5px;
   display: flex;
+  padding: 15px !important;
   padding-left: 12px;
   padding-top: 5px;
   flex: 1;
@@ -189,6 +190,7 @@
   padding: 18px;
   gap: 16px;
 }
+
 ::ng-deep .root-path-container {
   background-color: rgba(255, 255, 255, 0);
 }
@@ -203,5 +205,3 @@
   position: absolute !important;
   bottom: 70px !important;
 }
-
-

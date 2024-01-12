@@ -10,6 +10,7 @@ import { LocalStorageService } from '../../../../../../utils/src/lib/local-stora
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemState } from '../../../models/system-state';
 import { Router } from '@angular/router';
+import { BackendService } from '../../../../../../utils/src/lib/sysque-backend/backend.service';
 
 @Component({
   selector: 'hcworkspace-convert-options',
@@ -50,12 +51,14 @@ export class ConvertOptionsComponent implements OnInit {
     public messageHandler: DotNetRequestMessageService,
     public localStorageService: LocalStorageService,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private router: Router
+    private router: Router,
+    private service: BackendService
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
   ngOnInit(): void {
+    this.service.onShowWindow();
     this.getButtonContent();
     this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
     this.systemName = this.systemState?.selectedSystem ?? '';
