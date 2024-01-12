@@ -31,3 +31,12 @@ Examples:
       | user           |
       | ProjectOwner   |
 
+@projects
+Scenario: Create Project and Validate Project List Page
+Given the <user> has logged in
+When the user creates a new project
+Then the Project List page is Valid
+
+Examples:
+      | user           |
+      | ProjectOwner   |

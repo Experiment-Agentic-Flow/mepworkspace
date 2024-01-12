@@ -248,7 +248,7 @@ namespace MEP.automation.project.Pages
     public string ReturnPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byPostalCode, attributeValue);
 
     public string ReturnProjectManager(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byProjectManager, attributeValue);
-
+    public string ReturnFirstProjectNameDisplayed() => ActionsHelper.ReturnText(_byDataTestFieldName, index: 0);
     public string ReturnProjectOwnershipHeader() => ActionsHelper.ReturnText(_byProjectOwnershipHeader);
 
     public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStartDateTextInput, attributeValue);
