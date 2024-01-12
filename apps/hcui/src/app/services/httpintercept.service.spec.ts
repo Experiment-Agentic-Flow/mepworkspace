@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -9,9 +8,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { using } from 'jasmine-test-cases';
 import { of, throwError } from 'rxjs';
 import { HttpinterceptService } from './httpintercept.service';
+import { CONNECT_ECOM_URI, ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 describe('HttpinterceptService', () => {
-  const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any>{
@@ -28,7 +27,8 @@ describe('HttpinterceptService', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         HttpinterceptService,
-        { provide: WbsConfig, useFactory: () => wbsConfig },
+        { provide: ORGANIZER_URI, useFactory: () => 'org.connect' },
+        { provide: CONNECT_ECOM_URI, useFactory: () => 'ecom.connect' },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
@@ -139,7 +139,7 @@ describe('HttpinterceptService', () => {
     );
 
     expect(nextHandlerStub.handle).toHaveBeenCalled();
-    
+
   });
 
   // See note on licence in ts file for why this has been disabled.

@@ -1,15 +1,11 @@
 import { using } from 'jasmine-test-cases';
 import { EMPTY, of } from 'rxjs';
-import { WbsConfig } from '../config/wbsConfig';
 import { TestBed } from '@angular/core/testing';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { OrganizerClient } from './organizer.client';
+import { ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 describe('OrganizerClient', () => {
-  const wbsConfig: WbsConfig = <any>{
-    organizerURI: 'https://org-test.uri.com',
-    environmentType: 'test'
-  };
   const wbsStateService: WbsStateService = <any>{
     accessToken$: EMPTY
   };
@@ -19,7 +15,7 @@ describe('OrganizerClient', () => {
       imports: [],
       providers: [
         OrganizerClient,
-        { provide: WbsConfig, useFactory: () => wbsConfig },
+        { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com' },
         { provide: WbsStateService, useFactory: () => wbsStateService }
       ]
     })
@@ -35,12 +31,14 @@ describe('OrganizerClient', () => {
     const TOKEN: string = '1234567890';
     wbsStateService.accessToken$ = of(TOKEN);
 
+    const organizerURI = TestBed.inject(ORGANIZER_URI);
+
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
 
     expect(orgClient).toBeTruthy();
     expect(orgClient.config).toBeTruthy();
 
-    expect(orgClient.config.serviceUri).toEqual(wbsConfig.organizerURI);
+    expect(orgClient.config.serviceUri).toEqual(organizerURI);
 
     expect(orgClient.config.credentials).toBeTruthy();
     expect(orgClient.config.credentials.token).toEqual(TOKEN);
@@ -50,7 +48,9 @@ describe('OrganizerClient', () => {
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
     wbsStateService.accessToken$ = of(token);
 
-    const orgClient: OrganizerClient = new OrganizerClient(wbsConfig, wbsStateService);
+    const organizerURI = TestBed.inject(ORGANIZER_URI);
+
+    const orgClient: OrganizerClient = new OrganizerClient(organizerURI, wbsStateService);
 
     expect(orgClient).toBeTruthy();
     expect(orgClient.config).toBeTruthy();

@@ -33,7 +33,7 @@ export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVIC
 
 /**
   Base URI for making requests to platform services deployed within North America.
-  This token is required for services that do not have multi region deployment and are fixed to 
+  This token is required for services that do not have multi region deployment and are fixed to
   North America regardless of the environment e.g. Authorization, License, Featureflags.
 
   If your service is deployed across regions then the PLATFORM_SERVICES_URI is the appropriate token to use.
@@ -105,6 +105,44 @@ export const MEP_DEVELOPMENT_URI_FACTORY = new InjectionToken<EnvironmentRegionU
         return 'https://dev-services.mepdevelopment.net';
       case 'stg':
         return 'https://stg-services.mepdevelopment.net';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
+  URI factory for the Trimble Organizer API
+**/
+export const TRIMBLE_ORGANIZER_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_ORGANIZER_API_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA'  = 'NA') => {
+    switch (env) {
+      case 'dev':
+        return 'https://org-api.us-east-1.stage.connect.trimble.com';
+      case 'stg':
+        return 'https://org-api.us-east-1.stage.connect.trimble.com';
+      case 'prod':
+        return region === 'EU' ? 'https://org-api.eu-west-1.connect.trimble.com' : 'https://org-api.us-east-1.connect.trimble.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
+  URI factory for the Trimble Connect Ecom API
+**/
+export const TRIMBLE_CONNECT_ECOM_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CONNECT_ECOM_API_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string) => {
+    switch (env) {
+      case 'dev':
+        return 'https://ecom.stage.connect.trimble.com';
+      case 'stg':
+        return 'https://ecom.stage.connect.trimble.com';
+      case 'prod':
+        return 'https://ecom.connect.trimble.com';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }
