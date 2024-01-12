@@ -2,7 +2,8 @@
  * Interface for the 'Load' data
  */
 
-import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, Regulation, SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, Regulation,
+  SelectionOptions} from "../../../../../common/data-access/src/lib/common.models";
 
 export interface LoadEntity {
   currentState?: ViewLoad | null;

@@ -4,9 +4,10 @@
     <mep-cable-neutral-conductor-sizing-ui></mep-cable-neutral-conductor-sizing-ui>
     <mep-cable-installation-method-ui style="padding-bottom:50px;"></mep-cable-installation-method-ui>
     <mep-earth-fault-disconnection-limit
-        [storeType]="StoreType.CableEntity"
-        [store]="store"
         [earthFaultDisconnectionTime]="earthFaultDisconnectionTime"
-        [earthFaultDisconnectionTimeOptions]="earthFaultDisconnectionTimeOptions">
+        [earthFaultDisconnectionTimeOptions]="earthFaultDisconnectionTimeOptions"
+        [showEarthFaultTable]="false"
+        (updateMaxDisconnectionTimeMode)="updateMaxDisconnectionTimeMode()"
+        (updateDisconnectionTime)="updateDisconnectionTime()">
     </mep-earth-fault-disconnection-limit>
 </div>

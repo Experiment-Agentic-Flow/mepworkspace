@@ -1,13 +1,13 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { CableEntity } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CommonModule } from '@angular/common';
-import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
-import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Store } from '@ngrx/store';
 import { setCableDisconnectionTime, setCableMaxDisconnectionTimeMode } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.actions';
+import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
+import { CableEntity } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
   selector: 'mep-cable-earth-fault-disconnection-limit',
@@ -67,7 +67,7 @@ export class CableEarthFaultDisconnectionLimitComponent implements OnInit {
     //console.log("earthFaultDisconnectionTime!.maxDisconnectionTimeMode: " + this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
 
     //console.log("Called the \"setCableMaxDisconnectionTimeMode\" action");
-    this.store.dispatch(setCableMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode}));
+    this.store.dispatch(setCableMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode }));
   }
 
   onUpdateDisconnectionTime(): void {

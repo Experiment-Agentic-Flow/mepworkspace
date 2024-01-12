@@ -6,7 +6,7 @@
             <!-- 1st column -->
             <div class="col" style="padding-top:8px; padding-left:25px;">
                 <mat-chip id="MaxDisconnectionTimeModeAuto" class="max-disconnection-time-mode-chip" disableRipple [highlighted]="chipAuto.selected"
-                (click)="onClickAuto()">{{getStringAuto()}}</mat-chip>
+                    (click)="onClickAuto()">{{getStringAuto()}}</mat-chip>
             </div>
             <!-- 2nd column -->
             <div class="col modus-text-input" style="padding-top:8px; padding-left:25px; width:120px;">
@@ -16,7 +16,7 @@
                 </div>
             </div>
             <!-- 3rd column -->
-            <div *ngIf="showEarthFaultTable()" class="col">
+            <div *ngIf="showEarthFaultTable" class="col">
                 &nbsp;
                 <label id="EarthFaultTable" class="basicFont">{{getStringEarthFaultTable()}}</label>
             </div>

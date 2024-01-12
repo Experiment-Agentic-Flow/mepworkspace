@@ -1,13 +1,14 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LoadTypeComponent } from "../load-type/load-type.component";
+import { Component, OnInit } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
+import { LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
+import { EarthFaultDisconnectionLimitComponent } from "../../../../../../common/feature/src/lib/components/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component";
+import { setLoadDisconnectionTime, setLoadMaxDisconnectionTimeMode } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 import { LoadLoadingComponent } from '../load-loading/load-loading.component';
 import { LoadPhaseComponent } from "../load-phase/load-phase.component";
-import { EarthFaultDisconnectionLimitComponent } from "../../../../../../common/feature/src/lib/components/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component";
-import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, StoreType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
-import { Store } from '@ngrx/store';
-import { LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
+import { LoadTypeComponent } from "../load-type/load-type.component";
 
 @Component({
     selector: 'mep-load-details',
@@ -25,13 +26,12 @@ import { LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+stat
 export class LoadDetailsComponent implements OnInit {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
-  StoreType = StoreType;
 
-  constructor(private loadFacade: LoadFacade, public readonly store: Store<LoadEntity>) {
+  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.initialize();
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   initialize(): void {
     //console.log('initialize in mep-load-details');
@@ -49,5 +49,19 @@ export class LoadDetailsComponent implements OnInit {
         this.earthFaultDisconnectionTimeOptions = earthFaultDisconnectionTimeOpts;
       }
     });
+  }
+
+  updateMaxDisconnectionTimeMode(): void {
+    console.log("Entered the \"updateMaxDisconnectionTimeMode\" function");
+
+    //console.log("Called the \"setLoadMaxDisconnectionTimeMode\" action");
+    this.store!.dispatch(setLoadMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode }));
+  }
+
+  updateDisconnectionTime(): void {
+    console.log("Entered the \"updateDisconnectionTime\" function");
+
+    //console.log("Called the \"setLoadDisconnectionTime\" action");
+    this.store!.dispatch(setLoadDisconnectionTime({ disconnectionTime: this.earthFaultDisconnectionTime!.disconnectionTime }));
   }
 }

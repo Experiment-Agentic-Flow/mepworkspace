@@ -296,12 +296,6 @@ export interface ButtonStatus{
     isApplying: boolean;
 }
 
-export enum StoreType {
-    SupplyEntity,
-    CableEntity,
-    LoadEntity,
-}
-
 export enum MaxDisconnectionTimeMode {
     Auto = 1,
     Fixed

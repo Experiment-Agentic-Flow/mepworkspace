@@ -2,9 +2,10 @@
     <mep-load-type></mep-load-type>
     <mep-load-loading></mep-load-loading>
     <mep-earth-fault-disconnection-limit
-        [storeType]="StoreType.LoadEntity"
-        [store]="store"
         [earthFaultDisconnectionTime]="earthFaultDisconnectionTime"
-        [earthFaultDisconnectionTimeOptions]="earthFaultDisconnectionTimeOptions">
+        [earthFaultDisconnectionTimeOptions]="earthFaultDisconnectionTimeOptions"
+        [showEarthFaultTable]="true"
+        (updateMaxDisconnectionTimeMode)="updateMaxDisconnectionTimeMode()"
+        (updateDisconnectionTime)="updateDisconnectionTime()">
     </mep-earth-fault-disconnection-limit>
 </div>
