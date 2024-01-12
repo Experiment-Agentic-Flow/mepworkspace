@@ -1,0 +1,9 @@
+{
+  "name": "electricaldomain-common-components-override-buttons",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/common/components/override-buttons/src",
+  "prefix": "hcworkspace",
+  "tags": [],
+  "projectType": "library",
+  "targets": {}
+}
