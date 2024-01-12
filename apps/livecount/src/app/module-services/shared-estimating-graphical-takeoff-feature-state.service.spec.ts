@@ -263,17 +263,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableAutomateTakeoffTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_2DCanvas_AutomateTakeoff: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAutomateTakeoffTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableDebugTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

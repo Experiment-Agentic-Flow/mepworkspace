@@ -23,7 +23,6 @@ describe('ToolsService', () => {
     stateService = MockService(StateService, {
       enableAreaTool$: of(true),
       enableAutoCountTool$: of(true),
-      enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
       enableAddImageTool$: of(true),
       canvasSettings$: EMPTY,
@@ -124,7 +123,6 @@ describe('ToolsService', () => {
   describe('getTakeoffTools()', () => {
     it('should return all takeoff tools if all features are enabled', () => {
       stateService.enableAutoCountTool$ = of(true);
-      stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
@@ -139,7 +137,6 @@ describe('ToolsService', () => {
 
     it('should only include tools that work on detached if requested', () => {
       stateService.enableAutoCountTool$ = of(true);
-      stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools(true);

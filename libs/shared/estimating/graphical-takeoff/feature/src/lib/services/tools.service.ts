@@ -10,7 +10,6 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableAutoCountTool = false;
-  private enableAutomateTakeoff = false;
   private enableAreaTool = false;
   private enableAddImageTool = false;
   private enableDebugTool = false;
@@ -20,9 +19,6 @@ export class ToolsService implements OnDestroy {
   constructor(private toolsProvider: ToolsProvider, stateService: StateService) {
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
-    });
-    stateService.enableAutomateTakeoffTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutomateTakeoff) => {
-      this.enableAutomateTakeoff = enableAutomateTakeoff;
     });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
