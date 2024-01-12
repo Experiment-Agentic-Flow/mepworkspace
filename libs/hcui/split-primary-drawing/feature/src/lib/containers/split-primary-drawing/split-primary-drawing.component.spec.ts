@@ -67,6 +67,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     primaryDrawingStateService.selectedAnnotationGroup$ = new Subject<AnnotationGroup>();
     primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
     primaryDrawingStateService.selectedDrawing$ = new Subject<Drawing>();
+    primaryDrawingStateService.featureAutomaticFittings$ = new Subject<boolean>();
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -518,6 +519,49 @@ describe('SplitPrimaryDrawingComponent', () => {
         estimateId
       );
       expect(component.isSpinnerVisible).toEqual(true);
+    });
+  });
+
+  describe('updateLineItemAnnotationGroup', () => {
+    it('should call primaryDrawingFacade.deleteLineItemsByAnnotations when isAutomaticFittings is true and idsToDelete.length > 0', () => {
+      initComponent();
+      const estimateId = '3';
+      const expectedItemId = 'eli_id1';
+      (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next(estimateId);
+      (primaryDrawingStateService.featureAutomaticFittings$ as BehaviorSubject<boolean>).next(true);
+
+      component.updateLineItemAnnotationGroup({
+        annotationGroup: null,
+        countedCount: 10,
+        countedLength: 0,
+        idsToDelete: [expectedItemId],
+      });
+      const annotationDetails = {
+        annotationGroup: null,
+        countedCount: 10,
+        countedLength: 0,
+      };
+
+      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).toHaveBeenCalledTimes(1);
+      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
+        [expectedItemId],
+        annotationDetails
+      );
+    });
+
+    it('should not call primaryDrawingFacade.deleteLineItemsByAnnotations when isAutomaticFittings is false or idsToDelete is an empty list', () => {
+      initComponent();
+      (primaryDrawingStateService.featureAutomaticFittings$ as BehaviorSubject<boolean>).next(false);
+
+      component.updateLineItemAnnotationGroup({
+        annotationGroup: null,
+        countedCount: 10,
+        countedLength: 0,
+        idsToDelete: [],
+      });
+      
+      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).not.toHaveBeenCalledTimes(1);
+
     });
   });
 });
