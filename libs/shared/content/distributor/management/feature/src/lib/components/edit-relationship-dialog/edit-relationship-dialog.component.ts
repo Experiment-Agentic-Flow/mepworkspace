@@ -4,8 +4,9 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
 import { ErpVendorResponse, UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { TranslocoService } from "@ngneat/transloco";
-import { Subject } from "rxjs";
+import { Observable, Subject, of } from "rxjs";
 import { take, takeUntil } from "rxjs/operators";
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 @Component({
   selector: 'mep-edit-relationship-dialog',
@@ -17,6 +18,8 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() isErpVendorVisible: boolean;
   @Input() displayEditDialog: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  
+  contacts$: Observable<Contact[]> = of([]);
 
   private unsubscribe$ = new Subject<void>();
   editRelationshipForm: FormGroup;
@@ -24,6 +27,18 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   get erpVendorCodeControl() {
     return this.editRelationshipForm?.get('erpVendorCode');
+  }
+
+  get supplierNameControl() {
+    return this.editRelationshipForm?.get('supplierName');
+  }
+
+  get addressControl() {
+    return this.editRelationshipForm?.get('address');
+  }
+
+  get emailControl() {
+    return this.editRelationshipForm?.get('email');
   }
 
   constructor(
@@ -37,8 +52,14 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.createEditRelationshipForm();
   }
 
+  onSelectedContactsChange(contacts) {
+    this.editRelationshipForm.patchValue({
+      email: [...this.editRelationshipForm.get('email').value, contacts[contacts.length-1].email]
+    });
+  }
+
   createEditRelationshipForm(): void {
-    this.editRelationshipForm = this.formBuilder.group({ erpVendorCode: [] });
+    this.editRelationshipForm = this.formBuilder.group({ erpVendorCode: [], supplierName: '', address: '', email: [''] });
   }
 
   onUpdateEvent(): void {

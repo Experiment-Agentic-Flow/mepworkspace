@@ -108,6 +108,13 @@
     "title": "Edit Supplier Details",
     "erpVendorCodeLabel": "ERP Vendor Code",
     "erpVendorCodePlaceholder": "Select ERP Vendor Code",
+    "supplierNameLabel": "Supplier Name",
+    "supplierNamePlaceholder": "Supplier Name",
+    "addressLabel": "Address",
+    "addressPlaceholder": "Address",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Email",
+    "infoLabel": "Add multiple emails by separating them with a comma.",
     "cancel": "Cancel",
     "save": "Save Changes"
   },
