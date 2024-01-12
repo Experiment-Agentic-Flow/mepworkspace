@@ -4,6 +4,7 @@
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
   selector: 'hcworkspace-apply-panel-data',
@@ -29,9 +30,11 @@ export class ApplyPanelDataComponent implements OnInit {
   panel$: any;
   circuit$: any;
 
-  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) { }
+  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
+  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
 
   ngOnInit(): void {
+    this.toolbeltFacade.showWindow();
     this.project$ = this.panelDataFacade.initializeProjectData();
   }
 
