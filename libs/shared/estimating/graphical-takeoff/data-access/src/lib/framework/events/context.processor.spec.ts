@@ -627,7 +627,7 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return false if multiple groups are selected', () => {
+    it('should return true even if multiple groups are selected', () => {
       (annotationObjectInfo.supportsLock as jasmine.Spy).and.returnValue(true);
 
       const selectedObject = {} as FabricAnnotation;
@@ -636,7 +636,7 @@ describe('ContextProcessor', () => {
         groups: [[selectedObject], [{}]],
       } as ContextInfo);
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
     });
 
     it('should return true if selected object supports lock', () => {
