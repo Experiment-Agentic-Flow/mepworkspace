@@ -43,14 +43,14 @@
     "createNewList": "Create New list",
     "renameList": "Rename list",
     "closeTooltip": "Close",
-    "listDescriptionLabel": "List Name",
+    "listDescriptionLabel": "Name",
     "listDescriptionPlaceholder": "Enter name",
     "addTopLevelListLabel": "Add top level list",
     "cancelButton": "Cancel",
     "renameButton": "Save",
     "createButton": "Create",
-    "noValueValidationMessage": "List name is required",
-    "duplicateValueValidationMessage": "List name must be unique at the same level"
+    "noValueValidationMessage": "Name is required",
+    "duplicateValueValidationMessage": "Name must be unique at the same level"
   },
   "contentListItemManagement": {
     "addItemsToList": "Add Items to List",
