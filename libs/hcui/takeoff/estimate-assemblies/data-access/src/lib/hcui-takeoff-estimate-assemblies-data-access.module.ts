@@ -10,6 +10,7 @@ import { EstimateAssembliesTakeoffEffects } from './+state/estimate-assemblies-t
 import { ESTIMATE_ASSEMBLIES_TAKEOFF_FEATURE_KEY, estimateAssembliesTakeoffReducer } from './+state/estimate-assemblies-takeoff.reducer';
 import { EstimateAssembliesDataSourceBuilderService } from './services/estimate-assemblies-datasource-builder.service';
 import { featureScopeFactory } from './transloco.scope';
+import { HcuiTakeoffEstimateDataAccessModule } from '@hcworkspace/takeoff/estimate/data-access';
 
 @NgModule({
   imports: [
@@ -20,6 +21,7 @@ import { featureScopeFactory } from './transloco.scope';
       metaReducers: [clearTakeoffFeatureState],
     }),
     EffectsModule.forFeature([EstimateAssembliesTakeoffEffects]),
+    HcuiTakeoffEstimateDataAccessModule,
   ],
   providers: [
     EstimateAssembliesDataSourceBuilderService,
