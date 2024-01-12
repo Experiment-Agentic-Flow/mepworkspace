@@ -87,7 +87,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
   
       const expectedFilterOptions = [
         ['estimateId', '=', '123'],
-        ['catalog', '=', ContentCatalog.Custom]
       ];
   
       const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
@@ -102,7 +101,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       const result = service.getDataSourceConfiguration(null);
   
       expect(result).toBeDefined();
-      //expect(result.key()).toEqual('id');
     });
   });
 

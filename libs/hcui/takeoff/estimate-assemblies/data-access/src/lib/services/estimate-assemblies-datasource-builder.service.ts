@@ -67,9 +67,7 @@ export class EstimateAssembliesDataSourceBuilderService {
   }
 
   private buildFilter() {
-    const filter = [['estimateId', '=', this.selectedEstimateId]];
-    filter.push(['catalog', '=', ContentCatalog.Custom]);
-
+    const filter = [['estimateId', '=', this.selectedEstimateId]];    
     return filter;
   }
 }
