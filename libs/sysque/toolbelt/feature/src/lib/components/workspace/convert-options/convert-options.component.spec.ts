@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConvertOptionsComponent } from './convert-options.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
-import { provideMockStore } from '@ngrx/store/testing';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import { DxButtonModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
@@ -15,14 +14,13 @@ describe('ConvertOptionsComponent', () => {
   let fixture: ComponentFixture<ConvertOptionsComponent>;
   let convertSystemInfo: ConvertSystemInfo;
   let localStorageService: LocalStorageService;
-  let systemState: SystemState = new SystemState();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConvertOptionsComponent, SysqueAlertComponent],
       imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [provideMockStore({}), LocalStorageService],
+      providers: [ LocalStorageService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConvertOptionsComponent);
