@@ -1,4 +1,4 @@
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PriceFileProcessingListGridComponent } from './price-file-processing-list-grid.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
@@ -6,8 +6,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
-import { ManageContractorsFacade } from "@hcworkspace/sxui/manage-contractors/data-access";
-import { EMPTY, of } from "rxjs";
+import { of } from "rxjs";
 import { Paginated } from "@hcworkspace/sxui/orders/model";
 import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
 
@@ -18,9 +17,6 @@ describe('PriceFileProcessingListGridComponent', () => {
     openPriceFileUploadPopUp: () => {},
     closePriceFileUploadPopUp: () => {},
   });
-  const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-    getMetricsList$: EMPTY,
-  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -30,7 +26,6 @@ describe('PriceFileProcessingListGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
-        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ]
     })
     .compileComponents();
@@ -166,7 +161,7 @@ describe('PriceFileProcessingListGridComponent', () => {
 
   describe('Grid loadPriceFileProcessingList', () => {
     let mockMetrics;
-    let manageContractorsFacade;
+    let priceFileProcessingFacade;
 
     beforeEach(() => {
       mockMetrics = {
@@ -189,8 +184,8 @@ describe('PriceFileProcessingListGridComponent', () => {
         "pageNumber": 1,
         "pageSize": 100
       } as Paginated<MetricsResponseModel>;
-      manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      manageContractorsFacade.getMetricsList$ = of(mockMetrics);
+      priceFileProcessingFacade = TestBed.inject(PriceFileProcessingFacade);
+      priceFileProcessingFacade.getMetricsList$ = of(mockMetrics);
     })
 
     it('should call loadPriceFileProcessingListByPageNumber on loadPriceFileProcessingList call only ones', fakeAsync(() => {
@@ -212,8 +207,8 @@ describe('PriceFileProcessingListGridComponent', () => {
     }));
 
     it('should call loadPriceFileProcessingList and empty array', fakeAsync(() => {
-      manageContractorsFacade.getMetricsList$ = of(null);
-      const loadMetricsSpy = spyOn(manageContractorsFacade, 'getMetrics')
+      priceFileProcessingFacade.getMetricsList$ = of(null);
+      const loadMetricsSpy = spyOn(priceFileProcessingFacade, 'getMetrics')
 
       spyOn(component, 'loadPriceFileProcessingList').and.returnValue(Promise.resolve([]));
 

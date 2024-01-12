@@ -97,18 +97,6 @@ export class ManageContractorsEffects {
     )
   );
 
-  getMetrics$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ManageContractorsActions.getMetrics),
-      mergeMap((action) =>
-        this.distributorFilesService.getMetrics(action.pageNumber, action.pageSize).pipe(
-          map(metrics => ManageContractorsActions.getMetricsSuccess({ metrics })),
-          catchError(error => of(ManageContractorsActions.getMetricsFailure({ errorMessage: error })))
-        )
-      )
-    )
-  );
-
   updateRelationshipDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.updatedRelationshipDetails),
