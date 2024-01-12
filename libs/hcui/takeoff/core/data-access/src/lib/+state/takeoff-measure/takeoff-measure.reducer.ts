@@ -37,11 +37,9 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       count: action.count,
     };
 
-    if(newState.isInEditMode && newState.isLinked){
-      return newState;
-    }
+    const keepTakeoffMeasureReadOnly = newState.isInEditMode && newState.isLinked;
     
-    if (!newState.count && !newState.length) {
+    if (!keepTakeoffMeasureReadOnly && !newState.count && !newState.length) {
       newState.isTakeoffMeasureReadOnly = false;
     }
     return newState;
@@ -52,11 +50,9 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       length: action.length,
     };
 
-    if(newState.isInEditMode && newState.isLinked){
-      return newState;
-    }
+    const keepTakeoffMeasureReadOnly = newState.isInEditMode && newState.isLinked;
     
-    if (!newState.length && !newState.count) {
+    if (!keepTakeoffMeasureReadOnly && !newState.length && !newState.count) {
       newState.isTakeoffMeasureReadOnly = false;
     }
     return newState;
