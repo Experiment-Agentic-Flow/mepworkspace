@@ -1,5 +1,5 @@
 import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
-import { MetricsResponseModel } from "@hcworkspace/sxui/manage-contractors/model";
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 import { TestBed } from "@angular/core/testing";
 import {
     DistributorFilesService

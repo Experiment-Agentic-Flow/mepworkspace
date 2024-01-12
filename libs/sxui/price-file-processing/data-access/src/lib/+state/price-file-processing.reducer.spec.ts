@@ -1,7 +1,7 @@
 import * as PriceFileProcessingActions from './price-file-processing.actions';
 import { PriceFileProcessingState, priceFileProcessingReducer } from './price-file-processing.reducer';
 import { Paginated } from "@hcworkspace/sxui/orders/model";
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 describe('PriceFileProcessing Reducer', () => {
   const mockRequest1 = {

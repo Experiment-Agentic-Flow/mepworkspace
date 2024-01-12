@@ -2,7 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as PriceFileProcessingActions from './price-file-processing.actions';
 import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
-import { MetricsResponseModel } from "@hcworkspace/sxui/manage-contractors/model";
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 export const PRICE_FILE_PROCESSING_FEATURE_KEY = 'priceFileProcessing';
 

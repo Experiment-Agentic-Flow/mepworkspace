@@ -1,6 +1,6 @@
 import { PriceFileProcessingPartialState, initialPriceFileProcessingState } from './price-file-processing.reducer';
 import * as PriceFileProcessingSelectors from './price-file-processing.selectors';
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('PriceFileProcessing Selectors', () => {

@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { takeUntil } from "rxjs/operators";
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 @Component({
   selector: 'mep-price-file-processing-list-grid',

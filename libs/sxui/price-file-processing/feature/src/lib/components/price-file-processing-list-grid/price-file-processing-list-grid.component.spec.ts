@@ -8,7 +8,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
 import { of } from "rxjs";
 import { Paginated } from "@hcworkspace/sxui/orders/model";
-import { MetricsResponseModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 describe('PriceFileProcessingListGridComponent', () => {
   let component: PriceFileProcessingListGridComponent;
