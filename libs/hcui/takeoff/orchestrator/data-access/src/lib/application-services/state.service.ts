@@ -8,4 +8,6 @@ export abstract class TakeoffOrchestratorDataAccessStateServiceInterface {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract selectedNodesExtended$: Observable<WbsNodeExtended[]>;
+  abstract featureAutomaticFittings$: Observable<boolean>;
+  abstract annotationGroups$: Observable<AnnotationGroup[]>;
 }
