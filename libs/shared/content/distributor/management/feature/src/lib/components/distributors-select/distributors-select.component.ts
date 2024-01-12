@@ -1,14 +1,12 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import CustomStore from 'devextreme/data/custom_store';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-distributors-select',
@@ -30,37 +28,33 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.gridOptions = this.setupGridOptions();
-    this.loadApprovedDistributors();
-  }
-
-  async loadApprovedDistributors() {
-    this.isBusy = true;
-    let distributors: MyDistributor[] = [];
-    const response = await this.loadDistributorsByPage();
-    distributors = [...response.distributors];
-
-    for (let index = 2; index <= response.totalPages; index++) {
-      const nextPageResponse = await this.loadDistributorsByPage(index);
-      distributors = [...distributors, ...nextPageResponse.distributors];
-    }
-
-    this.gridOptions.dataSource = distributors;
+    this.loadApprovedRelationships();
     this.isBusy = false;
   }
 
-  async loadDistributorsByPage(pageNumber = 1): Promise<{distributors: MyDistributor[], totalPages: number}> {
-    return new Promise((resolve) => {
-      this.isBusy = true;
-      this.distributorManagementFacade.loadMyDistributors(pageNumber);
+  async loadApprovedRelationships() {
+    this.isBusy = true;
+    let relationships: RelationshipResponse[] = [];
+    const response = await this.loadRelationshipsByPage();
+    relationships = [...response.relationships];
 
-      combineLatest([this.distributorManagementFacade.myDistributors$, this.distributorManagementFacade.approvedDistributors$])
-        .pipe(takeUntil(this.unsubscribe))
-        .subscribe(([response, approvedDistributors]) => {
-          if (response && approvedDistributors) {
-            resolve({ distributors: approvedDistributors, totalPages: response.totalPages });
-            this.isBusy = false;
-          }
-        });
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadRelationshipsByPage(index);
+      relationships = [...relationships, ...nextPageResponse.relationships];
+    }
+
+    this.gridOptions.dataSource = relationships;
+  }
+
+  async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.distributorManagementFacade.loadRelationships(pageNumber, 100, RelationshipStatus.Approved);
+
+      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+        if(response && response.items && response.totalPages) {
+          resolve({ relationships: response.items, totalPages: response.totalPages });
+        }
+      });
     });
   }
 

@@ -1,6 +1,4 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Properties } from 'devextreme/ui/button';
@@ -10,6 +8,7 @@ import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectDistributorsGridColumnDefinition } from './configuration/project-distributors-grid-column-definition';
 import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
+import { RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
 
 interface DialogType {
   alert: Function;
@@ -28,21 +27,16 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  selectedDistributor: MyDistributor;
+  selectedDistributor: RelationshipResponse;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
     private gridConfig: ProjectDistributorsGridConfig,
     private stateService: StateService,
-    private sxuiProjectsFacade: SxuiProjectsFacade,
     private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
-    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      this.sxuiProjectsFacade.loadProjectDistributors(result.items);
-    });
-
     this.setupGridOptions();
     this.setupDatasource();
   }
@@ -53,13 +47,13 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
   }
 
-  deleteDistributor(distributor: MyDistributor) {
+  deleteDistributor(relationship: RelationshipResponse) {
     if (this.selectedDistributor) {
       const result = this.showDeleteConfirmationDialog();
       if (result) {
         result.show().then((dialogResult: any) => {
           if (dialogResult) {
-            this.sxuiProjectsFacade.deleteProjectDistributor(distributor.relationshipId);
+            this.stateService.deleteRelationship(relationship.id);
             this.mepGrid.dxGrid.instance.deselectAll();
             this.toolbarItemDisabled$.next(true);
           }
@@ -95,16 +89,16 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDistributorSelected(distributor: MyDistributor[]) {
-    if (distributor?.length > 0) {
-      this.selectedDistributor = distributor[0];
+  onDistributorSelected(relationships: RelationshipResponse[]) {
+    if (relationships?.length > 0) {
+      this.selectedDistributor = relationships[0];
       this.toolbarItemDisabled$.next(false);
     }
   }
 
   setupDatasource(): void {
-    this.sxuiProjectsFacade.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((myDistributors) => {
-      this.gridOptions.dataSource = myDistributors;
+    this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((relationships) => {
+      this.gridOptions.dataSource = relationships;
     });
   }
 

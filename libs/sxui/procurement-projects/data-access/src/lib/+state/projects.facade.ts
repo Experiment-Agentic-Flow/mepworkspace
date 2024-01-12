@@ -14,12 +14,9 @@ import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
-  myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
-  approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
   boms$ = this.store.select(projectsQuery.getBoms);
   bom$ = this.store.select(projectsQuery.getBom);
   bomLines$ = this.store.select(projectsQuery.getBomLines);
@@ -51,14 +48,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     protected projectsService: ProjectsService
   ) {
     super(store, actions$, projectsService);
-  }
-
-  loadProjectDistributors(distributors: MyDistributor[]) {
-    this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
-  }
-
-  deleteProjectDistributor(relationshipId: string) {
-    this.store.dispatch(SxuiProjectsActions.deleteProjectDistributor(relationshipId));
   }
 
   loadBom(bomId: string) {

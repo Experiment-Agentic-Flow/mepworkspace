@@ -120,9 +120,9 @@
               <dx-select-box
                 id="supplierDropdown"
                 [inputAttr]="{id: 'inputSupplier'}"
-                [dataSource] = "suppliers"
-                [valueExpr]="'name'"
-                [displayExpr]="'name'"
+                [dataSource] = "relationships"
+                [valueExpr]="'distributor.name'"
+                [displayExpr]="'distributor.name'"
                 [title] = "tooltipText"
                 [disabled]="!isDraft"
                 [searchEnabled]="true"

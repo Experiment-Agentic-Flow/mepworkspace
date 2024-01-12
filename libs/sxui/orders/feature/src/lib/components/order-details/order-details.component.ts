@@ -15,7 +15,7 @@ import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/us
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -49,7 +49,7 @@ export class OrderDetailsComponent implements OnInit {
   isDeliveryValid: boolean;
   deliveryMethods: string[];
   tooltipText: string;
-  suppliers: MyDistributor[] = [];
+  relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
 
   private unsubscribe$ = new Subject<void>();
@@ -125,11 +125,6 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.stateService.loadMyDistributors();
-    this.stateService.approvedDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributors) => {
-      this.suppliers = distributors;
-    });
-
     this.setupOrderForm();
     this.orderContacts$ = this.ordersFacade.order$.pipe(
       filter((order) => !!order),
@@ -185,6 +180,10 @@ export class OrderDetailsComponent implements OnInit {
           ]
       });
 
+    if(this.order.isDigital === false && this.order.phaseType === PhaseTypeEnum.Quote) {
+      this.loadApprovedRelationships();
+    }
+
     const changeOrder$ = this.ordersFacade.order$.pipe(
       pairwise(),
       filter(([previousOrder, currentOrder]) => previousOrder?.id != currentOrder?.id)
@@ -197,6 +196,31 @@ export class OrderDetailsComponent implements OnInit {
         this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
       });
+  }
+
+  async loadApprovedRelationships() {
+    let relationships: RelationshipResponse[] = [];
+    const response = await this.loadRelationshipsByPage();
+    relationships = [...response.relationships];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadRelationshipsByPage(index);
+      relationships = [...relationships, ...nextPageResponse.relationships];
+    }
+
+    this.relationships = relationships;
+  }
+
+  async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.stateService.loadRelationships(pageNumber, 100, RelationshipStatus.Approved);
+
+      this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if(response && response.items && response.totalPages) {
+          resolve({ relationships: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   ngAfterContentChecked() {
@@ -416,7 +440,7 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        const supplierId = this.suppliers.find(x => x.name === this.supplierControl.value)?.distributorId;
+        const supplierId = this.relationships.find(x => x.distributor.name === this.supplierControl.value)?.distributor.id;
 
         this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
         this.order.contactEmails = this.contactEmailsControl.value;
