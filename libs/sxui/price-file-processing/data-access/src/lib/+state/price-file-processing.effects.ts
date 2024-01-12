@@ -3,9 +3,7 @@ import { Actions, createEffect, ofType } from "@ngrx/effects";
 import * as PriceFileProcessingActions from './price-file-processing.actions';
 import { catchError, map, mergeMap } from "rxjs/operators";
 import { of } from "rxjs";
-import {
-    DistributorFilesService
-} from "../../../../../manage-contractors/data-access/src/lib/services/distributor-files.service";
+import { DistributorFilesService } from "@hcworkspace/sxui/price-file-processing/data-access";
 
 @Injectable()
 export class PriceFileProcessingEffects {
@@ -23,6 +21,6 @@ export class PriceFileProcessingEffects {
     );
 
     constructor(private actions$: Actions,
-                private distributorFilesService: DistributorFilesService,) {
+                private distributorFilesService: DistributorFilesService) {
     }
 }

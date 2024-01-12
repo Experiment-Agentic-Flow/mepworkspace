@@ -1,9 +1,7 @@
 import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
 import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 import { TestBed } from "@angular/core/testing";
-import {
-    DistributorFilesService
-} from "../../../../../manage-contractors/data-access/src/lib/services/distributor-files.service";
+import { DistributorFilesService } from "@hcworkspace/sxui/price-file-processing/data-access";
 import { EMPTY, of, ReplaySubject, throwError } from "rxjs";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { PriceFileProcessingEffects } from "./price-file-processing.effects";
@@ -16,7 +14,7 @@ describe('PriceFileProcessingEffects', () => {
 
     beforeEach(() => {
         const distributorFilesServiceStub = MockService(DistributorFilesService, {
-            getPriceColumns: () => EMPTY
+            getMetrics: () => EMPTY
         });
 
         actions$ = new ReplaySubject(1);
@@ -87,6 +85,4 @@ describe('PriceFileProcessingEffects', () => {
             expect(emits[0]).toEqual(PriceFileProcessingActions.getMetricsFailure({ errorMessage: 'error' }));
         });
     });
-
-
 });
