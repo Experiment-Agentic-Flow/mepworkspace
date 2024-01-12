@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
 
 @Component({
@@ -10,7 +11,7 @@ import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../d
   styleUrls: ['./sysque-system-options.component.scss'],
 })
 
-export class SysqueSystemOptionsComponent {
+export class SysqueSystemOptionsComponent implements OnInit {
   @Input() visible: boolean;
   @Input() button: string;
   @Input() width: number;
@@ -31,7 +32,12 @@ export class SysqueSystemOptionsComponent {
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
-  constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade) { }
+  constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade,
+  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
+ 
+  ngOnInit(): void {
+    this.toolbeltFacade.showWindow();
+  }
 
   onUserInputChanged() {
     this.validateCreateButton();

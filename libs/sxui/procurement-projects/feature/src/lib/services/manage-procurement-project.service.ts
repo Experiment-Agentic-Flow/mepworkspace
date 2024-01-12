@@ -16,7 +16,7 @@ export class ManageProcurementProjectService {
       projectName: ['', [this.whitespaceValidator]],
       projectDescription: [],
       startDate: [],
-      endDate: [],
+      endDate: [null , [this.endDateAfterStartDateValidator.bind(this)]],
       projectUsers: [],
       projectAddress: [],
       estimator: [],
@@ -75,5 +75,23 @@ export class ManageProcurementProjectService {
     const value = control?.value?.toString() || '';
     const isEmpty = value.trim() === '';
     return isEmpty ? { whitespace: true } : null;
+  }
+
+  endDateAfterStartDateValidator(control: AbstractControl) {
+    const value = control?.value;
+    if (!value) {
+      return null;
+    }
+
+    const startDateValue = this.projectForm?.get('startDate').value;
+    if (!startDateValue) {
+      return null;
+    }
+
+    if (startDateValue && value && new Date(startDateValue) <= new Date(value)) {
+      return null;
+    }
+
+    return { invalidEndDate: true };
   }
 }
