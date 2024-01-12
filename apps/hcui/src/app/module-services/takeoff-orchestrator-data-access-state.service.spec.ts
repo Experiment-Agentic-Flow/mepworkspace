@@ -97,7 +97,7 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
     subject.annotationGroups$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual({ id: '5678' });
+    expect(emits[0]).toEqual([{ id: '5678' }]);
   });
 
   it('should set "featureAutomaticFittings$" to value from license facade', () => {
@@ -106,7 +106,7 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
 
     const emits = [];
     const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
-    subject.annotationGroups$.subscribe((e) => emits.push(e));
+    subject.featureAutomaticFittings$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTrue();
   });
