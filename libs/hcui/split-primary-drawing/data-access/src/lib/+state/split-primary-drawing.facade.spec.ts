@@ -206,6 +206,19 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoff and cancelTakeoff$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.cancelTakeoff$.subscribe((completed) => emits.push(completed));
+
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoff());
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing Broadcast] Cancel Takeoff',
+    });
+  });
+
   it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastDeleteTakeoffFailed and deleteTakeoffFailed$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];

@@ -145,6 +145,26 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     { dispatch: false }
   );
 
+  cancelTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffActions.panelCancelled),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoff()
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
   measureTypeChanged$ = createEffect(
     () =>
       this.actions$.pipe(

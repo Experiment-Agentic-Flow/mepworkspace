@@ -57,4 +57,8 @@ export const broadcastDeleteTakeoffFailed = createAction(
   (payload:{ annotationGroupId: string }) => ({ payload })
 );
 
+export const broadcastCancelTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Cancel Takeoff'
+);
+
 
