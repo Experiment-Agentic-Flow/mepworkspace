@@ -1,6 +1,5 @@
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { from, Observable, throwError } from 'rxjs';
-import { WbsConfig } from './../config/wbsConfig';
 import { Inject, Injectable } from '@angular/core';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
@@ -23,13 +22,17 @@ import { TranslocoService } from '@ngneat/transloco';
 import { switchMap, catchError, concatMap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { CONNECT_ECOM_URI, ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WbsOrganizerService {
   constructor(
-    @Inject(WbsConfig) private wbsConfig: WbsConfig,
+    @Inject(ENVIRONMENT_TYPE) private environmentType: string,
+    @Inject(ORGANIZER_URI) private organizerURI: string,
+    @Inject(CONNECT_ECOM_URI) private connectEcomURI: string,
     private organizerClient: OrganizerClient,
     private logsFacade: LogsFacade,
     private translocoService: TranslocoService,
@@ -72,7 +75,7 @@ export class WbsOrganizerService {
     this.validateConfiguration();
     this.validateWbsReferenceTreeId(treeToCreate.id);
 
-    treeToCreate.forestId = `${forest}_${this.wbsConfig.environmentType}`;
+    treeToCreate.forestId = `${forest}_${this.environmentType}`;
 
     return this.createTreeWithRetry(treeToCreate);
   }
@@ -167,11 +170,11 @@ export class WbsOrganizerService {
   }
 
   refreshClaimsCache() {
-    return this.httpClient.get<any>(this.wbsConfig.organizerURI + 'me?refresh=true');
+    return this.httpClient.get<any>(this.organizerURI + 'me?refresh=true');
   }
 
   refreshConnectActivations() {
-    return this.httpClient.get<any>(this.wbsConfig.connectEcomURI + 'activations?refresh=true');
+    return this.httpClient.get<any>(this.connectEcomURI + 'activations?refresh=true');
   }
 
   private validateConfiguration() {
