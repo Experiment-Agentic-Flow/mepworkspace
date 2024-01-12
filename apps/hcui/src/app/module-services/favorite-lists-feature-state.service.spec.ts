@@ -15,7 +15,6 @@ import {
   DiscoveryUKMechanicalContentProvider,
   ItemLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -43,7 +42,6 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
       applicationSettings$: new BehaviorSubject({} as any),
-      region$: new BehaviorSubject('CA' as Region),
     });
 
     TestBed.configureTestingModule({
@@ -83,15 +81,6 @@ describe('FavoriteListsFeatureStateService', () => {
       const emits = [];
       subject.isUkLicense$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(false);
-    });
-  });
-
-  describe('region$', () => {
-    it('should provide the region', () => {
-      const subject = TestBed.inject(FavoriteListsFeatureStateService);
-      const emits = [];
-      subject.region$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual('CA');
     });
   });
 

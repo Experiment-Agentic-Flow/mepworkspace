@@ -36,15 +36,15 @@ export class FavoriteListsContainerComponent {
 
     this.contentListOptions$ = combineLatest([
       this.favoriteListsFacade.activeIndustry$,
-      this.stateService.region$,
+      this.stateService.applicationSettings$,
     ]).pipe(
       takeUntilDestroyed(),
-      switchMap(([activeIndustry, region]) => {
+      switchMap(([activeIndustry, applicationSettings]) => {
         return this.stateService.getSearchConfigs(DiscriminatorIndustry[activeIndustry]).pipe(
           map((searchConfigs) => {
             const options: ContentListOptions = {
               scope: this.scope,
-              categories: [this.scope, DiscriminatorIndustry[activeIndustry], region],
+              categories: [this.scope, DiscriminatorIndustry[activeIndustry], applicationSettings.region],
               addListItemOptions: {
                 searchConfigs: searchConfigs,
               },

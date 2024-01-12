@@ -3,8 +3,8 @@ import { FavoriteListsContainerComponent } from './favorite-lists-container.comp
 import { Observable, Subject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { MockComponent, MockService } from 'ng-mocks';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
@@ -21,7 +21,6 @@ describe('FavoriteListsContainerComponent', () => {
       componentProviders$: of([]),
       applicationSettings$: of({} as any),
       hvacFeatureEnabled$: of(false),
-      region$: of('NA' as Region),
       getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
         return of([]);
       },
@@ -126,12 +125,14 @@ describe('FavoriteListsContainerComponent', () => {
   });
 
   describe('Content list configuration', () => {
-    it('should configure the list catagories based on the currently active industry, region and the default category', () => {
+    it('should configure the list categories based on the currently active industry, region and the default category', () => {
       const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
       favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
 
+      const applicationSettings = new ApplicationSettings();
+      applicationSettings.region = 'NA' as Region;
       const stateService = TestBed.inject(StateService);
-      stateService.region$ = of('NA' as Region);
+      stateService.applicationSettings$ = of(applicationSettings);
 
       initComponent();
 

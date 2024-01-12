@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
@@ -24,7 +24,6 @@ export class FavoriteListsFeatureStateService extends StateService {
   hvacFeatureEnabled$: Observable<boolean>;
   componentProviders$: Observable<ContentProvider[]>;
   isUkLicense$: Observable<boolean>;
-  region$: Observable<Region>;
 
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade,
@@ -49,7 +48,6 @@ export class FavoriteListsFeatureStateService extends StateService {
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.hvacFeatureEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
-    this.region$ = this.applicationSettingsFacade.region$;
   }
 
   getSearchConfigs(industry: string): Observable<ContentSearchProviderConfig[]> {
