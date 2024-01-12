@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { dialogMap } from '../../../../feature/src/lib/constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -12,7 +16,7 @@ import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fit
 export class BackendService {
   popupRoutingValue = '';
 
-  constructor(private messageHandler: DotNetRequestMessageService) {}
+  constructor(public messageHandler: DotNetRequestMessageService) {}
 
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
@@ -25,6 +29,11 @@ export class BackendService {
     }
     return of('OK');
   }
+
+  onShowWindow(){
+    this.messageHandler.sendRequest('ShowWindow');
+    return of(true);
+}
 
   sendClosePopupAction() {
     this.messageHandler.sendRequest('OnClosePopupAction');
