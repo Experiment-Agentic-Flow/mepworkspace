@@ -103,9 +103,7 @@ export class ManageContractorsEffects {
       mergeMap((action) =>
         this.distributorFilesService.getMetrics(action.pageNumber, action.pageSize).pipe(
           map(metrics => ManageContractorsActions.getMetricsSuccess({ metrics })),
-          catchError(() => {
-            return of(ManageContractorsActions.getMetricsFailure());
-          })
+          catchError(error => of(ManageContractorsActions.getMetricsFailure({ errorMessage: error })))
         )
       )
     )
