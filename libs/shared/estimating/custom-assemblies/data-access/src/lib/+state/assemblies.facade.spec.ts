@@ -50,7 +50,7 @@ describe('AssembliesFacade', () => {
     });
 
     store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
-    spyOn(store, 'dispatch');
+    jest.spyOn(store, 'dispatch');
   });
 
   it('should be created', () => {
@@ -64,7 +64,7 @@ describe('AssembliesFacade', () => {
       { id: '1234', name: 'Folder3', path: '/root/GUI' },
       { id: '1235', name: 'Folder2', path: '/root/TREE' },
     ];
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
       if (selector === assembliesQuery.getAllFolders) {
         return of(expectedFolders);
       }
@@ -107,7 +107,7 @@ describe('AssembliesFacade', () => {
 
   it('editFolder should dispatch editFolder action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(); //TODO
     const subject = TestBed.inject(AssembliesFacade);
     const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
 
@@ -120,7 +120,7 @@ describe('AssembliesFacade', () => {
 
   it('moveFolder should dispatch moveFolder action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(); //TODO
     const subject = TestBed.inject(AssembliesFacade);
     const folderId = 'folderId';
     const folderName = 'name';
@@ -184,7 +184,7 @@ describe('AssembliesFacade', () => {
   it('getError$ should return  error', () => {
     const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
       if (selector === assembliesQuery.getError) {
         return of({ error: 'error' });
       }
@@ -204,7 +204,7 @@ describe('AssembliesFacade', () => {
   it('saveFolderStatus$ should return  save folder status', () => {
     const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
       if (selector === assembliesQuery.getSaveFolderStatus) {
         return of(FolderStatusMode.Done);
       }
@@ -359,7 +359,7 @@ describe('AssembliesFacade', () => {
 
   it('isSpinnerVisible$ should return isSpinnerVisible', () => {
     const expected = true;
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
       if (selector === assembliesQuery.getIsSpinnerVisible) {
         return of(expected);
       }
@@ -424,7 +424,7 @@ describe('AssembliesFacade', () => {
       { id: '422875', path: 'Folder', assetName: 'New Assembly' },
       { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
     ];
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
       if (selector === assembliesQuery.getAllAssemblies) {
         return of(expectedAssemblies);
       }
@@ -448,7 +448,7 @@ describe('AssembliesFacade', () => {
   [true, false].forEach((value) => {
     it('assembliesLoaded$ should return assemblies status state', () => {
       const expectedValue = value;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
         if (selector === assembliesQuery.getAssembliesLoadedStatus) {
           return of(expectedValue);
         }
@@ -497,7 +497,7 @@ describe('AssembliesFacade', () => {
 
   it('expandedFoldersKeys$ should return expanded folders keys', () => {
     const expectedFolders = ['1', '2', '3', '4'];
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
       if (selector === assembliesQuery.getExpandedFoldersKeys) {
         return of(expectedFolders);
       }
@@ -520,7 +520,7 @@ describe('AssembliesFacade', () => {
 
   it('setRootFolderId should dispatch setRootFolderId action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(); //TODO
     const subject = TestBed.inject(AssembliesFacade);
     const selectedFolderId = '123';
 
@@ -590,7 +590,7 @@ describe('AssembliesFacade', () => {
   describe('selectedRootFolderName$', () => {
     it('should return the selected root folder name', () => {
       const expectedSelectedIndustry = 'Mechanical';
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => { //TODO
         if (selector === assembliesQuery.getSelectedRootFolderName) {
           return of(expectedSelectedIndustry);
         }
