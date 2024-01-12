@@ -46,7 +46,7 @@ describe('SysqueTooltipComponent', () => {
     component.tooltipItems = tooltipItems;
 
     //Act
-    component.ngAfterViewInit();
+    component.ngOnInit();
 
     // Assert
     const result = component.tooltipItems !== null && component.tooltipItems !== undefined
@@ -65,7 +65,7 @@ describe('SysqueTooltipComponent', () => {
     component.tooltipItems = tooltipItems;
 
     //Act
-    component.ngAfterViewInit();
+    component.ngOnInit();
 
     // Assert
     const result = component.tooltipItems !== null && component.tooltipItems.length
@@ -77,7 +77,7 @@ describe('SysqueTooltipComponent', () => {
     expect(component.tooltipItems[4].valueAsArray.length = 0);
   });
 
-  it('should call ngAfterViewInit and set valueAsArray for size-related headers with non-empty value', () => {
+  it('should call ngOnInit and set valueAsArray for size-related headers with non-empty value', () => {
     const tooltipItems = [
       { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
       { header: 'Lead Length', value: '5, 10, 15', valueAsArray: ['5', ' 10', ' 15'] },
@@ -90,7 +90,7 @@ describe('SysqueTooltipComponent', () => {
     expect(component.tooltipItems[2].valueAsArray).toEqual(['2', ' 4', ' 6']);
   });
 
-  it('should call ngAfterViewInit and not set valueAsArray for size-related headers with empty value', () => {
+  it('should call ngOnInit and not set valueAsArray for size-related headers with empty value', () => {
     const tooltipItems: TooltipItem[] = [
       { header: 'Sizes', value: '', valueAsArray: undefined },
       { header: 'Lead Length', value: '', valueAsArray: undefined },
@@ -103,7 +103,7 @@ describe('SysqueTooltipComponent', () => {
     expect(component.tooltipItems[2].valueAsArray).toBeUndefined();
   });
 
-  it('should call ngAfterViewInit and not set valueAsArray for non-size-related headers', () => {
+  it('should call ngOnInit and not set valueAsArray for non-size-related headers', () => {
     const tooltipItems: TooltipItem[] = [
       { header: 'Description', value: 'Lorem ipsum dolor sit amet', valueAsArray: undefined },
       { header: 'Service Color', value: '#FF0000', valueAsArray: undefined },

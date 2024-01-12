@@ -13,7 +13,7 @@ export class SysqueTooltipComponent {
   @Input() target: string;
   @Input() hide: boolean;
 
-  ngAfterViewInit(): void {
+  ngOnInit(): void {
     const hasNonEmptyArray = this.tooltipItems !== null && this.tooltipItems !== undefined 
       && this.tooltipItems.length > 0;
     if (hasNonEmptyArray) {
