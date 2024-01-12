@@ -279,6 +279,7 @@ export class OrchestrationEffects {
       filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
       mergeMap(([action]) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        const projectId = action.duplicateEstimateInformation.estimate.projectId ?? '';
 
         if (action.isNewProject) {
           return [
@@ -286,7 +287,7 @@ export class OrchestrationEffects {
             AnnotationsActions.updateCurrentAdderOrElevationValue(null),
             ItemManagerActions.clearSelectedFavorite(),
             ProjectsActions.selectProjectOnDuplicate({
-              id: action.duplicateEstimateInformation.estimate.projectId,
+              id: projectId,
               name: action.duplicateEstimateInformation.estimate.name,
             }),
           ];
@@ -296,7 +297,7 @@ export class OrchestrationEffects {
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ItemManagerActions.clearSelectedFavorite(),
-          ProjectsActions.selectProject( action.duplicateEstimateInformation.estimate.projectId ),
+          ProjectsActions.selectProject( projectId ),
         ];
       })
     )

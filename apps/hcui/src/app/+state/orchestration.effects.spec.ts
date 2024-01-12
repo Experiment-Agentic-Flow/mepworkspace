@@ -714,7 +714,12 @@ describe('Orchestration effects', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
-    actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ isNewProject: false, duplicateEstimateInformation: <any>{} }) });
+    actions$ = hot('--a', {
+      a: HcuiEstimateActions.duplicateEstimateSuccess({
+        isNewProject: false,
+        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: 'test' } },
+      }),
+    });
 
     const subject = TestBed.inject(OrchestrationEffects);
     subject.duplicateEstimateSuccess$.subscribe();
