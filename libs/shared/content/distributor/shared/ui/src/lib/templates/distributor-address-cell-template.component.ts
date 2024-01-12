@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { DistributorAddress } from '@hcworkspace/shared/content/distributor/management/model';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 @Component({
   template: `
@@ -19,7 +19,7 @@ export class DistributorAddressCellTemplateComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  getDistributorAddress(distributorAddress: DistributorAddress) {
+  getDistributorAddress(distributorAddress: CivicAddress) {
     const address = [
       [
         distributorAddress.address1,

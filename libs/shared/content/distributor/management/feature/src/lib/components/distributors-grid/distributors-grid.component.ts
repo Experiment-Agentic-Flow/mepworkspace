@@ -6,7 +6,7 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorStatus, ErpVendorResponse, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, ErpVendorResponse, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -22,7 +22,7 @@ import { StateService } from '../../application-services/state.service';
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
+  private selectedRows = new BehaviorSubject<RelationshipResponse[]>([]);
   private unsubscribe = new Subject<void>();
   showBusy = false;
   erpVendors: ErpVendorResponse[] = [];
@@ -46,7 +46,7 @@ export class DistributorsGridComponent implements OnInit {
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.loadPanel = { enabled: false };
-    options.onSelectionChanged = (e: { selectedRowsData: MyDistributor[] }) => {
+    options.onSelectionChanged = (e: { selectedRowsData: RelationshipResponse[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
     options.toolbarOptions.visible = true;
@@ -59,7 +59,7 @@ export class DistributorsGridComponent implements OnInit {
             if (rows.length > 0) {
               return this.translocoService.translateObject(
                 `distributorManagement.distributorsGrid.${
-                  rows[0].status === DistributorStatus.Submitted
+                  rows[0].status === RelationshipStatus.Submitted
                     ? 'disableDeleteTooltipOnSubmittedStatus'
                     : 'deleteTooltip'
                 }`
@@ -73,10 +73,10 @@ export class DistributorsGridComponent implements OnInit {
         ),
         disableItem$: this.selectedRows.pipe(
           map((rows) => {
-            return rows.length === 0 || rows[0].status === DistributorStatus.Submitted;
+            return rows.length === 0 || rows[0].status === RelationshipStatus.Submitted;
           })
         ),
-        itemClicked: (_) => this.onDeleteDistributorClicked(this.selectedRows.value[0].relationshipId)
+        itemClicked: (_) => this.onDeleteDistributorClicked(this.selectedRows.value[0].id)
       },
       {
         ...defaultCreateToolbarItem,
@@ -145,21 +145,38 @@ export class DistributorsGridComponent implements OnInit {
 
   private setupDatasource() {
     this.gridOptions.dataSource = new CustomStore({
-      load: this.loadDistributors
+      load: this.loadRelationships
     });
   }
 
-  loadDistributors = (loadOptions): Promise<{ data: MyDistributor[], totalCount: number }> => {
+  loadRelationships = (loadOptions): Promise<{ data: RelationshipResponse[], totalCount: number }> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
 
-    this.distributorManagementFacade.loadMyDistributors(pageNumber, pageSize);
+    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
 
     return new Promise((resolve, reject) => {
-      this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe))
+      let relationships: RelationshipResponse[] = [];
+
+      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe))
         .subscribe((response) => {
-          if(response) {
-            resolve({data: response.items, totalCount: response.totalItems})
+          if(response && response.items) {
+
+            //this extras calls to GET distributor by id is a temporary solution. We need to do these calls because the new GET relationships endpoint
+            //does not return distributor address information and we need the address information in order to populate the address column of grid
+            //from MySupplier page. The additional calls will be removed in this task: https://jira.trimble.tools/browse/CONHI-39519 after
+            //the GET relationships will be modified to return the address information in this task: https://jira.trimble.tools/browse/CONHI-39518
+            response.items.forEach((item) => {
+              this.distributorManagementFacade.loadDistributor(item.distributor.id);
+
+              this.distributorManagementFacade.distributor$.pipe(takeUntil(this.unsubscribe)).subscribe((distributor) => {
+                item.distributor.address = distributor.address;
+
+                relationships.push(item);
+              });
+            });
+
+            resolve({data: relationships, totalCount: response.totalItems})
           }
         }
       ),

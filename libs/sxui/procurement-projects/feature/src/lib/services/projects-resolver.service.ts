@@ -22,7 +22,7 @@ export class ProjectsResolverService  {
     this.stateService.license$.pipe(take(1)).subscribe((license) => {
       this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
       this.projectsFacade.loadCustomerProjects();
-      this.stateService.loadMyDistributors();
+      this.stateService.loadRelationships();
     });
 
     const success$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess), mapTo(true));

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
+import { RelationshipStatusCellTemplateComponent } from '../templates/relationship-status-cell-template.component';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { StateService } from '../../../application-services/state.service';
 import { DistributorActionsCellTemplateComponent } from '../templates/distributor-actions-cell-template.component';
@@ -52,7 +52,7 @@ export class DistributorsGridColumnDefinition {
       dataField: 'status',
       customCellTemplate: {
         templateName: 'statusTemplate',
-        component: DistributorStatusCellTemplateComponent,
+        component: RelationshipStatusCellTemplateComponent,
       },
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
     });
