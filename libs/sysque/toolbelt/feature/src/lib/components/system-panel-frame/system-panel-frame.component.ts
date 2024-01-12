@@ -135,6 +135,8 @@ export class SystemPanelFrameComponent  implements OnInit {
   }
 
   onCategoryChanged(e: any) {
+    this.fittingsList$ = of([]);
+    this.fittingsList = [];
     this.facade.notifyGetFittingsListAction(this.system, e.value)
     this.systemState.selectedCategory = e.value;
     this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
