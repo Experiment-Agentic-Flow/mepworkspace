@@ -278,4 +278,52 @@ describe('ManageProcurementProjectService', () => {
       });
     });
   });
+
+  describe('endDateAfterStartDateValidator()', () => {
+    [
+      { control: { value: '1970-01-01' }, startDate: { value: '1970-02-02' }, expected: { invalidEndDate: true }},
+    ].forEach(({ control, startDate, expected }) => {
+      it(`should return an error value when below startDate`, () => {
+        const procurementProject = {
+          startDate: startDate.value
+        };
+
+        const service = TestBed.inject(ManageProcurementProjectService);
+        service.createProjectForm();
+        service.patchFormValue(service.projectForm, procurementProject as any, []);
+
+        expect(service.projectForm.get('startDate').value).toEqual(startDate.value);
+
+        const mockControl = control as any;
+        const result = service.endDateAfterStartDateValidator(mockControl);
+        expect(result).toEqual(expected);
+      });
+    });
+
+    [
+      { control: null, startDate: { value: '1970-02-02' }, expected: null},
+      { control: { value: null }, startDate: { value: '1970-02-02' }, expected: null },
+      { control: { value: '' }, startDate: { value: '1970-02-02' }, expected: null },
+      { control: { value: '1970-03-03' }, startDate: { value: '1970-02-02' }, expected: null },
+      { control: { value: '1970-02-02' }, startDate: { value: '1970-02-02' }, expected: null },
+      { control: { value: '1970-03-03' }, startDate: { value: null }, expected: null },
+      { control: { value: '1970-03-03' }, startDate: { value: '' }, expected: null },
+    ].forEach(({ control, startDate, expected }) => {
+      it(`should return null when control value is null, start date null, value after start date or value equal to start date`, () => {
+        const procurementProject = {
+          startDate: startDate.value
+        };
+
+        const service = TestBed.inject(ManageProcurementProjectService);
+        service.createProjectForm();
+        service.patchFormValue(service.projectForm, procurementProject as any, []);
+
+        expect(service.projectForm.get('startDate').value).toEqual(startDate.value);
+
+        const mockControl = control as any;
+        const result = service.endDateAfterStartDateValidator(mockControl);
+        expect(result).toBe(expected);
+      });
+    });
+  });
 });

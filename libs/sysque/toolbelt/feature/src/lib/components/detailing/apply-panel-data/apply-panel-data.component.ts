@@ -3,10 +3,8 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
-import {
-  IPanelDataFacade,
-  PANEL_DATA_FACADE_TOKEN,
-} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
@@ -43,11 +41,17 @@ export class ApplyPanelDataComponent implements OnInit {
   isApplyButtonDisabled: boolean = true;
   circuitCheck: string[] = [];
   projectIndex: number = 0;
-  panelIndex: number = 0;
+  panelIndex: number = -1;
+  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
+  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
+ 
   
-  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) {}
+ 
 
   ngOnInit(): void {
+    this.toolbeltFacade.showWindow();
+    this.project$ = this.panelDataFacade.initializeProjectData();
+  
     this.validateApplySelection();
     if (this.isValid) {
       this.project$ = this.panelDataFacade.initializeProjectData();
@@ -72,6 +76,7 @@ export class ApplyPanelDataComponent implements OnInit {
       this.getPanelData(true);
     }
   }
+  
 
   onValueChanged(event: any, itemChecked: any) {
     if (event.detail && !this.circuitCheck.includes(itemChecked.circuitName)) {
@@ -131,6 +136,8 @@ export class ApplyPanelDataComponent implements OnInit {
         );
         this.panelIndex = this.panelList.findIndex((panel) => panel.panelName === this.panel.toString());
       }
+      console.log(this.panelIndex);
+      console.log(this.panelList);
       this.getCircuitData();
     }
   }

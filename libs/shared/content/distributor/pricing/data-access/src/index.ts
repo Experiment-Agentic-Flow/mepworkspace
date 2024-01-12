@@ -1,5 +1,4 @@
 export * from './lib/shared-content-distributor-pricing-data-access.module';
-export * from './lib/config/distributor-pricing-data-access.config';
 export * from './lib/+state/distributor-pricing.actions';
 export * from './lib/+state/distributor-pricing.facade';
 export * from './lib/+state/distributor-pricing.reducer';

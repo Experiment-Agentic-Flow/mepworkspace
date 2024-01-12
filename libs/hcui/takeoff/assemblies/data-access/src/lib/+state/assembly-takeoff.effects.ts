@@ -89,7 +89,8 @@ export class AssemblyTakeoffEffects {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
             itemId: action.assembly.itemId,
-            measureType: action.assembly.measureType
+            measureType: action.assembly.measureType,
+            isAssembly: true
           },
         })
       )
