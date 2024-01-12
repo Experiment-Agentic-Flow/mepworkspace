@@ -12,28 +12,6 @@ describe('PriceFileProcessing Reducer', () => {
     flag: false,
   };
 
-  const mockMetrics: Paginated<MetricsResponseModel> = {
-    "items": [{
-      "fileName": "fileName",
-      "priceFileId": "priceFileId",
-      "priceColumnName": "priceColumnName",
-      "distributorId": "distributorId",
-      "dateProcessed": "2025-01-04T02:11:02Z",
-      "status": "Completed",
-      "totalErrors": 68,
-      "totalItems": 100,
-      "percentageErrors": 169,
-      "hasPriceAlerts": false,
-      "id": "id"
-    }],
-    "itemCount": 1,
-    "totalPages": 1,
-    "totalItems": 1,
-    "pageNumber": 1,
-    "pageSize": 100
-  } as Paginated<MetricsResponseModel>;
-
-
   describe('price file upload popup', () => {
     it('should open price file upload popup', () => {
       const action = PriceFileProcessingActions.openPriceFileUploadPopUp({ priceFileUploadPopupRequest: mockRequest1 });
@@ -62,6 +40,26 @@ describe('PriceFileProcessing Reducer', () => {
 
   describe('load metrics', () => {
     it('should get metrics columns with success and calculate the correct processedItems and processedPercentage', () => {
+      const mockMetrics: Paginated<MetricsResponseModel> = {
+        "items": [{
+          "fileName": "fileName",
+          "priceFileId": "priceFileId",
+          "priceColumnName": "priceColumnName",
+          "distributorId": "distributorId",
+          "dateProcessed": "2025-01-04T02:11:02Z",
+          "status": "Completed",
+          "totalErrors": 68,
+          "totalItems": 100,
+          "percentageErrors": 169,
+          "hasPriceAlerts": false,
+          "id": "id"
+        }],
+        "itemCount": 1,
+        "totalPages": 1,
+        "totalItems": 1,
+        "pageNumber": 1,
+        "pageSize": 100
+      } as Paginated<MetricsResponseModel>;
       const action = PriceFileProcessingActions.getMetricsSuccess({ metrics: mockMetrics });
 
       const result = priceFileProcessingReducer(
@@ -80,7 +78,26 @@ describe('PriceFileProcessing Reducer', () => {
     });
 
     it('should get metrics columns with success and calculate the correct processedItems and processedPercentage when totalErrors is 0 ', () => {
-      mockMetrics.items = [{...mockMetrics.items[0], totalErrors: 0}];
+      const mockMetrics: Paginated<MetricsResponseModel> = {
+        "items": [{
+          "fileName": "fileName",
+          "priceFileId": "priceFileId",
+          "priceColumnName": "priceColumnName",
+          "distributorId": "distributorId",
+          "dateProcessed": "2025-01-04T02:11:02Z",
+          "status": "Completed",
+          "totalErrors": 0,
+          "totalItems": 100,
+          "percentageErrors": 169,
+          "hasPriceAlerts": false,
+          "id": "id"
+        }],
+        "itemCount": 1,
+        "totalPages": 1,
+        "totalItems": 1,
+        "pageNumber": 1,
+        "pageSize": 100
+      } as Paginated<MetricsResponseModel>;
       const action = PriceFileProcessingActions.getMetricsSuccess({ metrics: mockMetrics });
 
       const result = priceFileProcessingReducer(
