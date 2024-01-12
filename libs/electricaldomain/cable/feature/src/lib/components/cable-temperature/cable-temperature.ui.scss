@@ -51,13 +51,9 @@
     border-radius: 2px;
 }
 
-// .cable-temp-input-text {
-//     display: flex;
-//     width: 240px;
-//     padding: 7px 8px;
-//     align-items: center;
-//     gap: 8px;
-//     border-radius: 2px;
-//     border: 1px solid var(--Neutral-Gray-0, #E0E1E9);
-//     background: var(--Neutral-White, #FFF);
-// }
+.override-button-container {
+    display: flex;
+    width: 48px;
+    justify-content: flex-end;
+    align-items: center;
+}

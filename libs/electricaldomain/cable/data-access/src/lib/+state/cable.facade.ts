@@ -100,4 +100,8 @@ export class CableFacade {
     this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled}))
   }
 
+  updateShouldOverrideCa(shouldOverrideCa: boolean): void {
+    this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
+  }
+
 }

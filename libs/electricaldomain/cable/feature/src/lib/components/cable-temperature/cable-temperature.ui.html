@@ -1,4 +1,4 @@
-<div
+<div 
     *ngIf="{settings: cableThermalSettings$ | async, opts: cableThermalSettingsOptions$ | async, calcValue: calculatedCa$ | async } as cableTemp">
     <div *ngIf="cableTemp.settings !== undefined && cableTemp.opts !== undefined">
         <div class="cable-temp-container">
@@ -7,32 +7,42 @@
                     <div class="label-container">
                         <label class="label-text-normal">Ambient temperature (°C)</label>
                     </div>
-                    <div class="input-container medium" [ngClass]="{'error' : checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature) === false }">
+                    <div class="input-container medium"
+                        [ngClass]="{'error' : checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature) === false }">
                         <input inputmode="numeric" maxlength="10" type="number" name="ambTemp" id="ambTemp"
                             [(ngModel)]="cableTemp.settings.temperature"
-                            (change)="onUpdateTemperature(cableTemp.settings.temperature)" 
-                            (keyup)="checkApplyBtnStatus()"/>
+                            (change)="onUpdateTemperature(cableTemp.settings.temperature)"
+                            (keyup)="checkApplyBtnStatus()" />
                     </div>
-                    <label *ngIf="!checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature)" class="sub-text error">Temperature should be between
+                    <label *ngIf="!checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature)"
+                        class="sub-text error">Temperature should be between
                         {{cableTemp.opts.temperature.minValue}} °C and {{cableTemp.opts.temperature.maxValue}}
                         °C</label>
                 </div>
 
-                <div class="modus-text-input cable-temp-label-inputtext-container"
-                    [ngClass]="{'disabled' : cableTemp.settings.shouldOverrideCa === false}">
+                <div class="modus-text-input cable-temp-label-inputtext-container">
                     <div class="label-container">
-                        <label class="label-text-normal">Ca</label>
+                        <label class="label-text-normal" style="width: 184px;">Ca</label>
+                        <div class="override-button-container">
+                            <mep-electricaldomain-override-button [shouldOverride]="cableTemp.settings.shouldOverrideCa"
+                                (updateOverride)="onUpdateShouldOverrideCa($event)">
+                            </mep-electricaldomain-override-button>
+                        </div>
                     </div>
-                    <div class="input-container medium cable-temp-input-text"
-                        [ngClass]="{'error' : checkIfCaValid(ca.value, cableTemp.opts.overrideCa) === false }">
-                        <input inputmode="numeric" maxlength="10" type="number" name="ca" id="ca" #ca
-                            [(ngModel)]="cableTemp.settings.shouldOverrideCa === true ? cableTemp.settings.overrideCa : cableTemp.calcValue"
-                            (change)="onUpdateOverrideCa(ca.value)"
-                            (keyup)="checkApplyBtnStatus()"/>
+                    <div class="modus-text-input"
+                        [ngClass]="{'disabled' : cableTemp.settings.shouldOverrideCa === false}">
+                        <div class="input-container medium cable-temp-input-text"
+                            [ngClass]="{'error' : checkIfCaValid(ca.value, cableTemp.opts.overrideCa) === false }">
+                            <input inputmode="numeric" maxlength="10" type="number" name="ca" id="ca" #ca
+                                [(ngModel)]="cableTemp.settings.shouldOverrideCa === true ? cableTemp.settings.overrideCa : cableTemp.calcValue"
+                                (change)="onUpdateOverrideCa(ca.value)" (keyup)="checkApplyBtnStatus()" />
+                        </div>
+                        <label *ngIf="!checkIfCaValid(ca.value, cableTemp.opts.overrideCa)"
+                            class="sub-text error">Overriden Ca should be between
+                            {{cableTemp.opts.overrideCa.minValue}} and {{cableTemp.opts.overrideCa.maxValue}}</label>
                     </div>
-                    <label *ngIf="!checkIfCaValid(ca.value, cableTemp.opts.overrideCa)" class="sub-text error">Overriden Ca should be between
-                        {{cableTemp.opts.overrideCa.minValue}} and {{cableTemp.opts.overrideCa.maxValue}}</label>
                 </div>
+
             </div>
         </div>
     </div>
