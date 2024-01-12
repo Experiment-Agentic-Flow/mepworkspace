@@ -23,6 +23,57 @@
             <div class="edit-container">
               <div class="col">
                 <div *ngIf="isErpVendorVisible" [formGroup]="editRelationshipForm">
+                  <div class="form-group custom-theme-form">
+                  <label class="theme-input-label">
+                    {{ t('supplierNameLabel') }}
+                  </label>
+                    <input
+                      #supplierName
+                      id="supplierName"
+                      class="theme-input custom-theme-input"
+                      name="supplierName"
+                      formControlName="supplierName"
+                      [placeholder]="t('supplierNamePlaceholder')"
+                      maxlength="255"
+                    />
+                  </div>
+
+                  <div class="form-group custom-theme-form">
+                    <label class="theme-input-label">
+                      {{ t('addressLabel') }}
+                    </label>
+                      <input
+                        #address
+                        id="address"
+                        class="theme-input custom-theme-input"
+                        name="address"
+                        formControlName="address"
+                        [placeholder]="t('addressPlaceholder')"
+                        maxlength="255"
+                      />
+                  </div>
+
+                  <div class="form-group custom-theme-form">
+                      <label class="theme-input-label">
+                        {{ t('emailLabel') }}
+                      </label>
+                        <mep-contact-select
+                          class="contact-select"
+                          [allowMultipleSelection]="true"
+                          [contacts$]="contacts$"
+                          [placeholder]="t('emailPlaceholder')"
+                          (selectedContactsChange)="onSelectedContactsChange($event)"
+                          [hideDropdown]="true"
+                        ></mep-contact-select>
+                        <div class="custom-theme-info">
+                          <img src="assets/shared/images/info-outline-blue.svg" id="info-icon">
+                          <span>
+                            {{ t('infoLabel') }}
+                          </span>
+                        </div>
+                  </div>
+
+                  <div class="custom-theme-form">
                   <label class="theme-input-label">{{ t('erpVendorCodeLabel') }}</label>
                   <dx-select-box
                     displayExpr="erpVendorCode"
@@ -43,6 +94,7 @@
                       <div class="erp-vendor-code" title="{{ data.name }}">{{ data.name }}</div>
                     </div>
                   </dx-select-box>
+                </div>
                 </div>
               </div>
             </div>
