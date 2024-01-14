@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
@@ -5,23 +7,22 @@ using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
-using System.Collections.Generic;
-using System.IO;
 using TechTalk.SpecFlow;
 
 namespace sxui_e2e.Helper
 {
-  public class BOMHelper
+  public class BomHelper
   {
     private BOMCreation _bOMCreation;
     private BOMDetailPage _bOMDetailPage;
     private BOMListPage _bOMListPage;
     private ProjectDetailPage _projectDetailPage;
+    private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
-    private ProjectsPage _projectsPage;
     private WebDriverManager _webDriverManager;
-    public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
+
+    public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
       Spinners spinner, ProjectsPage projectsPage, WebDriverManager webDriverManager)
     {
       _bOMDetailPage = bOMDetailPage;
@@ -59,6 +60,13 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.ClickGetPricesButton();
     }
 
+    public void DeleteBOMByDeleteAllBOMItems()
+    {
+      _bOMDetailPage.ClickBOMDeleteItemButton();
+      _bOMListPage.ClickConfirmBomDeleteButton();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
+    }
+
     public void DeleteBOMFromProject(string bomName)
     {
       _projectsPage.ClickProjectsLink();
@@ -70,13 +78,6 @@ namespace sxui_e2e.Helper
       _webDriverManager.WebDriver.Navigate().Refresh();
       _bOMListPage.ClickBOMFirstRow();
       _bOMListPage.ClickBOMDeleteButton();
-      _bOMListPage.ClickConfirmBomDeleteButton();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-    }
-
-    public void DeleteBOMByDeleteAllBOMItems()
-    {
-      _bOMDetailPage.ClickBOMDeleteItemButton();                  // BOM SelectAll checkbox should be enabled
       _bOMListPage.ClickConfirmBomDeleteButton();
       _bOMListPage.WaitUntilToastPopupIsVisible();
     }
