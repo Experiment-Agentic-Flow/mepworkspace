@@ -20,7 +20,7 @@ public class QuoteHelper : BasePageModel
 
   private readonly BOMCreation _bOMCreation;
   private readonly BOMDetailPage _bOMDetailPage;
-  private readonly BOMHelper _bOMHelper;
+  private readonly BomHelper _bOMHelper;
   private readonly Dictionary<QuotesFields, int> _itemsInQuote = new();
   private readonly OrderHelper _orderHelper;
   private readonly ProjectFields _projectFields;
@@ -42,7 +42,7 @@ public class QuoteHelper : BasePageModel
   private readonly WebDriverManager _webDriverManager;
 
 
-  public QuoteHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
+  public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
     QuoteDetailPage quoteDetailPage, Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
   {
     var orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
