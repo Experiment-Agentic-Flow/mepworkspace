@@ -1,5 +1,5 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
-import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
+import { Observable, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -74,6 +74,9 @@ export class SplitWindowTakeoffComponent implements OnInit {
       });
 
     this.combinePrimaryDrawingWindow();
+
+    this.updateTakeoffCountOnAnnotationDrawn();
+    this.updateTakeoffLengthOnAnnotationDrawn();
   }
 
   private combinePrimaryDrawingWindow() {
@@ -137,6 +140,18 @@ export class SplitWindowTakeoffComponent implements OnInit {
       linkSnackBarDetails.lineItem.itemDescription,
       linkSnackBarDetails.takeoffTool
     );
+  }
+
+  private updateTakeoffCountOnAnnotationDrawn() {
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy),).subscribe((qty) => {
+      this.stateService.updateTakeoffCount(qty?.countedCount || null);
+    });
+  }
+
+  private updateTakeoffLengthOnAnnotationDrawn() {
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy),).subscribe((qty) => {
+      this.stateService.updateTakeoffLength(qty?.countedLength || null);
+    });
   }
 
   ngOnDestroy(): void {
