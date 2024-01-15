@@ -20,8 +20,10 @@ export function convertFileOrFolderItemToTreeView(fileOrFolder: FileOrFolder): F
     itemTreeView.text = fileOrFolder.label;
     itemTreeView.expanded = false;
     itemTreeView.isFolder = fileOrFolder.isFolder;
+    itemTreeView.image = fileOrFolder.image;
     itemTreeView.scheduleID = fileOrFolder.scheduleID;
     itemTreeView.fittingEntryID = fileOrFolder.fittingEntryID;
+    itemTreeView.fittingIDNumber = fileOrFolder.fittingIDNumber;
     itemTreeView.manufacturerName = fileOrFolder.manufacturerName;
     itemTreeView.items = []; // Initialize items as an empty array
     if (fileOrFolder.isFolder && fileOrFolder.fileOrDirectory) {
@@ -52,6 +54,8 @@ export function convertTreeViewItemToFileOrFolder(treeViewItem: FittingTreeView)
     fileOrFolder.label = treeViewItem.text;
     fileOrFolder.isFolder = treeViewItem.isFolder;
     fileOrFolder.scheduleID = treeViewItem.scheduleID;
+    fileOrFolder.image = treeViewItem.image;
+    fileOrFolder.fittingIDNumber = treeViewItem.fittingIDNumber;
     fileOrFolder.fittingEntryID = treeViewItem.fittingEntryID;
     fileOrFolder.manufacturerName = treeViewItem.manufacturerName;
     fileOrFolder.fileOrDirectory = [];

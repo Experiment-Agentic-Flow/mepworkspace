@@ -47,7 +47,6 @@ export class DrawingTabComponent {
   );
 
   isDropdownOpen = false;
-  enableOrganizeDrawings: boolean;
   private hideOnOutsideClickListener: { remove: () => void };
 
   constructor(
@@ -58,13 +57,7 @@ export class DrawingTabComponent {
     private dropdownUtilitiesService: DropdownUtilitiesService,
     private router: Router
   ) {
-    this.stateService.enableOrganizeDrawings$.pipe(take(1)).subscribe((enableState) => {
-      this.enableOrganizeDrawings = enableState;
-      if (enableState) {
-        this.stateService.getFilesAndFolders();
-      }
-    });
-
+    this.stateService.getFilesAndFolders();
     this.drawingsFacade.currentDrawings$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.scrollToActiveDrawing();
     });

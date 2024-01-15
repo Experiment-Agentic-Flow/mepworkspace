@@ -1,8 +1,12 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { FileOrFolder, FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
+import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
 
 describe('BackendService', () => {
@@ -31,6 +35,12 @@ describe('BackendService', () => {
   it('should not set the popupRoutingValue', () => {
     service.sendPopupRouting('unknown-Key', 10, 10);
     expect(service.popupRoutingValue).toEqual('');
+  });
+
+  it('should call sendRequest with "ShowWindow" when onShowWindow is called', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.onShowWindow();
+    expect(spy).toHaveBeenCalledWith('ShowWindow');
   });
 
   it('should send close popup notification', () => {
@@ -137,6 +147,8 @@ describe('BackendService', () => {
         label: 'label1',
         isFolder: true,
         scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
         fittingEntryID: 1,
         manufacturerName: 'manufacturer1',
         fileOrDirectory: [
@@ -145,6 +157,8 @@ describe('BackendService', () => {
             label: 'label1_1',
             isFolder: false,
             scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
             fittingEntryID: 1,
             manufacturerName: 'manufacturer1',
             fileOrDirectory: [],
@@ -156,6 +170,8 @@ describe('BackendService', () => {
       label: 'label1',
       isFolder: true,
       scheduleID: '123',
+      image: 'image1',
+      fittingIDNumber: '123',
       fittingEntryID: 1,
       manufacturerName: 'manufacturer1',
       fileOrDirectory: [
@@ -164,6 +180,8 @@ describe('BackendService', () => {
           label: 'label1_1',
           isFolder: false,
           scheduleID: '123',
+          image: 'image1',
+          fittingIDNumber: '123',
           fittingEntryID: 1,
           manufacturerName: 'manufacturer1',
           fileOrDirectory: [],

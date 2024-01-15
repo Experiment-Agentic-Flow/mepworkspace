@@ -39,16 +39,7 @@ namespace MEP.automation.pricing.Helper
       else _pricingResultsPage.WaitUntilLowestPriceVisibleDist2();
       _pricingResultsPage.WaitUntilLowestPriceIconVisible();
     }
-
-    public void ApplyPriceSelections()
-    {
-      _pricingResultsPage.ClickApplySelectionsButton();
-      _waitHelper.WaitUntilElementIsClickable(_pricingResultsPage._byAddItemsButton);
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
+   
     public void GetPrices(string ordertype = "manual")
     {
       PickSuppliers(ordertype);
@@ -56,7 +47,7 @@ namespace MEP.automation.pricing.Helper
       _pickSuppliersPage.WaitUntilAlternatesSwitchOnIsInvisible();
       _waitHelper.PowerNap("large");
       SelectLowestPrice(ordertype);
-      ApplyPriceSelections();
+      _pricingResultsPage.ClickApplySelectionsButton();     
     }
 
     public void PickSuppliers(string ordertype = "manual")

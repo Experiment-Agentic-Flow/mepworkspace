@@ -1,4 +1,4 @@
-import { copyJobFailure, copyJobSuccess } from './jobs.actions';
+import { copyJobFailure, copyJobSuccess, manageJobWithNewProject } from './jobs.actions';
 import { jobsReducer, LivecountJobsState } from './jobs.reducer';
 
 describe('LivecountJobsReducer', () => {
@@ -23,6 +23,18 @@ describe('LivecountJobsReducer', () => {
       const result = jobsReducer(state, copyJobFailure({ error: 'test error' }));
 
       expect(result.copyJobError).toEqual('test error');
+    });
+  });
+
+  describe('manageJobWithNewProject', () => {
+    it('should set the pendingJob', () => {
+      const state = {
+        pendingJob: null,
+      } as LivecountJobsState;
+
+      const result = jobsReducer(state, manageJobWithNewProject({ pendingJob: {name: "Test 1", id: "1", projectId: "1234"} } as any));
+
+      expect(result.pendingJob).toEqual({name: "Test 1", id: "1", projectId: "1234"} as any);
     });
   });
 });

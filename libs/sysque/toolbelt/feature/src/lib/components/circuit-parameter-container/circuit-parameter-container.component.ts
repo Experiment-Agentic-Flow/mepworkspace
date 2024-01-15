@@ -1,0 +1,40 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'hcworkspace-circuit-parameter-container',
+  templateUrl: './circuit-parameter-container.component.html',
+  styleUrls: ['./circuit-parameter-container.component.scss'],
+})
+export class CircuitParameterContainerComponent {
+
+  menuState: Map<string, boolean> = new Map<string, boolean>();
+  showFilter = false;
+  projects = ['project1', 'project2', 'project3'];
+  constructor() {
+    this.menuState.set("circuit", true);
+    this.menuState.set("conduitData", false);
+    this.menuState.set("cableTrayData", false);
+    this.menuState.set("viewPanel", false);
+  }
+  onClick(targetKey: string) {
+    this.menuState.forEach((value, key) => {
+      if (key === targetKey) {
+        this.menuState.set(key, true);
+      } else {
+        this.menuState.set(key, false);
+      }
+    });
+
+    if (targetKey == "viewPanel") {
+      this.showFilter = true;
+    }
+    else {
+      this.showFilter = false;
+    }
+
+  }
+
+  onColorValueChange(e: any) {
+    console.log(e);
+  }
+}

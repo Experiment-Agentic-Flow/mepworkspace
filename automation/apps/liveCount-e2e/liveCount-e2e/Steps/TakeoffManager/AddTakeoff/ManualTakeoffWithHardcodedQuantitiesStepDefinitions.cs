@@ -16,7 +16,10 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
   [Binding]
   public class ManualTakeoffWithHardcodedQuantitiesStepDefinitions
   {
+    public string TakeoffItemDescription = "VicoNext " + id;
+    private static Guid id = Guid.NewGuid();
     private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
+    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private LC_AssertHelper _assertHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private TakeoffManagerHelper _takeoffManagerHelper;
@@ -29,7 +32,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
       LC_AssertHelper assertHelper,
       CanvasSetupHelper canvasSetupHelper,
-      TakeoffManagerHelper takeoffManagerHelper)
+      TakeoffManagerHelper takeoffManagerHelper,
+      AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
@@ -37,18 +41,23 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _canvasSetupHelper = canvasSetupHelper;
       _takeoffManagerHelper = takeoffManagerHelper;
       _windowBasedTakeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithHardcodedQuantities/TakeoffItemData.json"));
+      _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
     }
 
-    [Given(@"created a new job, uploaded the drawing, and set the scale")]
-    public void GivenCreatedANewJobUsingUploadedTheDrawingAndSetTheScale()
+    [Given(@"created a new job, uploaded the drawing, set the scale, and navigated to the Quantity Takeoff page")]
+    public void GivenCreatedANewJobUsingUploadedTheDrawingSetTheScaleAndNavigatedToTheQuantityTakeoffPage()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _takeoffManagerHelper.ClickQuantityTakeoffLink();
     }
 
-    [Given(@"navigated to the Quantity Takeoff page")]
-    public void GivenNavigatedToTheQuantityTakeoffPage()
+    [Given(@"opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and manually entered a value in the Count quantity field")]
+    public void GivenOpenedTheAddTakeoffItemSidePanelEnteredTheItemDescriptionSelectedWindowFromTheItemTypeDropdownAndManuallyEnteredAValueInTheCountQuantityField()
     {
-      _takeoffManagerHelper.ClickQuantityTakeoffLink();
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(TakeoffItemDescription);
+      _addTakeoffItemSidePanelPage.SelectItemType(ItemType.Window);
+      _addTakeoffItemSidePanelHelper.EnterValueIntoQuantityField(Quantity.count, 3);
     }
 
     [Given(@"performed a takeoff for a Window-based Item with manually entered quantity values")]
@@ -81,7 +90,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
         List<Quantity> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeToQuantities[_windowBasedTakeoffItemDataJson.ItemType];
         foreach (var quantity in quantitiesForTheGivenItemType)
         {
-          decimal quantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity.ToString(), 0);
+          string valueReturnedFromQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity.ToString(), 0);
+          decimal quantityGridCellValue = Math.Round(decimal.Parse(valueReturnedFromQtyCell), 2);
           takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
         }
 

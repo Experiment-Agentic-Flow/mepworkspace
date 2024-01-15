@@ -2,7 +2,7 @@
  * Interface for the 'Load' data
  */
 
-import { BooleanOptions, NumberOptions, Phase, SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, NumberOptions, Phase, Regulation, SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface LoadEntity {
   currentState?: ViewLoad | null;
@@ -29,6 +29,7 @@ export interface LoadOptions {
   phase?: SelectionOptions<Phase>;
   loadType?: LoadTypeOptions;
   loading?: LoadingOptions;
+  regulation?: Regulation;
   nonEditableProperties: string[];
   unrestrictedProperties: string[];
 }
@@ -87,14 +88,60 @@ export interface Loading {
 }
 
 export interface LoadTypeOptions {
+  // The options for the load type id.
   id: LoadTypeSelectionOptions;
+
+  // Options to specify if the load is domestic lighting.
   isDomesticLighting: BooleanOptions;
+
+  // Options to specify the length to first fitting.
   lengthToFirstFitting: NumberOptions;
+
+  // Options to specify whether the load type is installed in a location which requires an AFDD
+  //  - Higher Risk Residential Buildings
+  //  - Houses in Multiple Occupation
+  //  - Purpose built accommodation
+  //  - Care Homes
+  // Only applicable for certain load type ids  
   installedInLocationWhichRequiresAfdd: BooleanOptions;
+
+  // Options to specify whether the socket is identified for use with a particular item of equipment.
+  // Sometimes this property is named "SocketIdentified"
+  // Only applicable in non-UK regulations
+  // Only applicable for certain load type ids
   socketIsForSpecificEquipment: BooleanOptions;
+
+  // Options to specify whether the socket will be used by an instructed (BA4) or skilled (BA5) and has a documented risk assessment
+  // person and a documented risk assessment is provided.
+  // Sometimes this property is named "SocketSupervised"
+  // Only applicable in UK Amendment 2
+  // Only applicable for certain load type ids
   socketUsedByInstructedOrSkilledPerson: BooleanOptions;
+
+  // Options to specify whether the socket is in use under the supervision of qualified or adequately instructed persons
+  // Sometimes this property is named "SocketInstructed"
+  // Only applicable in European regulations
+  // Only applicable for certain load type ids
   socketUsedUnderSupervision: BooleanOptions;
+
+  // Options to specify whether the socket is not in a dwelling and has a documented risk assessment
+  // person and a documented risk assessment is provided.
+  // Sometimes this property is named "SocketSupervised"
+  // Only applicable in UK (not Amendment 2), ADDC and DEWA.
+  // Only applicable for certain load type ids
   socketNotInDwelling: BooleanOptions;
+
+  // Specify whether the "30mA RCD: Required/May not be required" message should be shown.
+  show30mARcdIsRequiredMessage: boolean;
+
+  // Specify whether 30mA RCD is required or may not be required.
+  is30mARcdRequired: boolean | null;
+
+  // Specify whether the "AFDD: Required/May not be required" message should be shown.
+  showAfddIsRequiredMessage: boolean;
+
+  // Specify whether AFDD is required or may not be required.
+  isAfddRequired: boolean | null;
 }
 
 export interface LoadTypeSelectionOptions {
@@ -111,4 +158,65 @@ export interface LoadingOptions {
   current: NumberOptions;
   powerFactor: NumberOptions;
   thirdHarmonic: NumberOptions;
+}
+
+export interface CalculatedValues {
+  // Specify whether 30mA RCD is required or may not be required.
+  // True if 30mA RCD is required; False if 30mA RCD may not be required; Null if the value could not be calculated.
+  is30mARcdRequired?: boolean | null;
+  
+  // Specify whether AFDD is required or may not be required.
+  // True if AFDD is required; False if AFDD may not be required; Null if the value could not be calculated.
+  isAfddRequired?: boolean | null;
+}
+
+interface LoadTypeBaseRequest {
+  // The regulation.
+  regulation: Regulation;
+
+  // The id of the load type.
+  loadTypeId: number;
+}
+
+// Request body that contains the information used for getting the value for Is30mARcdRequired.
+export interface GetIs30mARcdRequiredRequest extends LoadTypeBaseRequest {
+  // Specify if the load is domestic lighting.
+  isDomesticLighting: boolean;
+
+  // Specify whether the socket is identified for use with a particular item of equipment.
+  // Sometimes this property is named "SocketIdentified"
+  // Only applicable in non-UK regulations
+  // Only applicable for certain load type ids
+  socketIsForSpecificEquipment: boolean;
+
+  // Specify whether the socket will be used by an instructed (BA4) or skilled (BA5) and has a documented risk assessment
+  // person and a documented risk assessment is provided.
+  // Sometimes this property is named "SocketSupervised"
+  // Only applicable in UK Amendment 2
+  // Only applicable for certain load type ids
+  socketUsedByInstructedOrSkilledPerson: boolean;
+
+  // Specify whether the socket is in use under the supervision of qualified or adequately instructed persons
+  // Sometimes this property is named "SocketInstructed"
+  // Only applicable in European regulations
+  // Only applicable for certain load type ids
+  socketUsedUnderSupervision: boolean;
+
+  // Specify whether the socket is not in a dwelling and has a documented risk assessment
+  // person and a documented risk assessment is provided.
+  // Sometimes this property is named "SocketSupervised"
+  // Only applicable in UK (not Amendment 2), ADDC and DEWA.
+  // Only applicable for certain load type ids
+  socketNotInDwelling: boolean;
+}
+
+// Request body that contains the information used for getting the value for IsAfddRequired.
+export interface GetIsAfddRequiredRequest extends LoadTypeBaseRequest {
+  // Specify whether the load type is installed in a location which requires an AFDD
+  //  - Higher Risk Residential Buildings
+  //  - Houses in Multiple Occupation
+  //  - Purpose built accommodation
+  //  - Care Homes
+  // Only applicable for certain load type ids
+  installedInLocationWhichRequiresAfdd: boolean;
 }

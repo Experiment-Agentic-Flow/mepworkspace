@@ -1,202 +1,203 @@
+@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .title-bar {
-    align-self: stretch;
-    position: relative;
-    background-color: #fff;
-    height: 32px;
-    display: none;
+  align-self: stretch;
+  position: relative;
+  background-color: #fff;
+  height: 32px;
+  display: none;
 }
 
 .base {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    top: 0px;
-    right: 0px;
-    bottom: 0px;
-    left: 0px;
-    border-radius: 0px 7px 0px 0px;
-    background-color: rgba(255, 255, 255, 0);
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+  border-radius: 0px 7px 0px 0px;
+  background-color: rgba(255, 255, 255, 0);
 }
 
 ::ng-deep .dx-popup-content {
     padding: 0px;
     overflow: hidden !important;
     height: 100%;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .chromeclose {
-    position: absolute;
-    top: calc(50% - 8px);
-    left: calc(50% - 8px);
-    line-height: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
+  position: absolute;
+  top: calc(50% - 8px);
+  left: calc(50% - 8px);
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
 }
 
 .parts-title-bar-caption-cont1 {
-    position: absolute;
-    height: 100%;
-    top: 0px;
-    bottom: 0px;
-    left: 92px;
-    width: 46px;
+  position: absolute;
+  height: 100%;
+  top: 0px;
+  bottom: 0px;
+  left: 92px;
+  width: 46px;
 }
 
 .parts-title-bar-caption-cont {
-    position: absolute;
-    right: 0px;
-    bottom: 0px;
-    border-radius: 0px 7px 0px 0px;
-    width: 138px;
-    height: 32px;
-    overflow: hidden;
+  position: absolute;
+  right: 0px;
+  bottom: 0px;
+  border-radius: 0px 7px 0px 0px;
+  width: 138px;
+  height: 32px;
+  overflow: hidden;
 }
 
 .icon-and-title {
-    align-self: stretch;
+  align-self: stretch;
 }
 
 .parts-title-bar-icon-title {
-    position: absolute;
-    height: 100%;
-    top: 0px;
-    bottom: 0px;
-    left: 0px;
-    border-radius: 0px 7px 0px 0px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0px 8px 0px 4px;
-    box-sizing: border-box;
+  position: absolute;
+  height: 100%;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  border-radius: 0px 7px 0px 0px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0px 8px 0px 4px;
+  box-sizing: border-box;
 }
 
 .title-bar1 {
-    align-self: stretch;
-    position: relative;
-    background-color: #fff;
-    height: 32px;
+  align-self: stretch;
+  position: relative;
+  background-color: #fff;
+  height: 32px;
 }
 
 .dialog-title {
-    align-self: stretch;
-    position: relative;
-    font-size: 20px;
-    line-height: 28px;
+  align-self: stretch;
+  position: relative;
+  font-size: 20px;
+  line-height: 28px;
 }
 
 .body {
-    flex: 1;
-    position: relative;
-    line-height: 20px;
+  flex: 1;
+  position: relative;
+  line-height: 20px;
 }
 
 .body-wrapper {
-    align-self: stretch;
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 5px 40px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 5px 40px;
 }
 
 .icon-and-text {
-    align-self: stretch;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 0px 18px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0px 18px;
 }
 
 .side-nav-parts-divider {
-    align-self: stretch;
-    position: relative;
-    max-width: 100%;
-    overflow: hidden;
-    height: 8px;
-    flex-shrink: 0;
+  align-self: stretch;
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  height: 8px;
+  flex-shrink: 0;
 }
 
 .checkbox-icon {
-    position: relative;
-    width: 20px;
-    height: 20px;
+  position: relative;
+  width: 20px;
+  height: 20px;
 }
 
 .checkbox-wrapper {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 6px 0px 0px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 6px 0px 0px;
 }
 
 .text {
-    position: relative;
-    line-height: 20px;
+  position: relative;
+  line-height: 20px;
 }
 
 .minwidth {
-    position: relative;
-    border-top: 1px solid rgba(0, 0, 0, 0);
-    box-sizing: border-box;
-    width: 81px;
-    height: 1px;
+  position: relative;
+  border-top: 1px solid rgba(0, 0, 0, 0);
+  box-sizing: border-box;
+  width: 81px;
+  height: 1px;
 }
 
 .text-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 5px 0px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 5px 0px 7px;
 }
 
 .checkbox-checkbox {
-    align-self: stretch;
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 0px 8px;
-    gap: 8px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0px 8px;
+  gap: 8px;
 }
 
 .icon1 {
-    position: absolute;
-    top: calc(50% - 8px);
-    left: calc(50% - 8px);
-    line-height: 16px;
+  position: absolute;
+  top: calc(50% - 8px);
+  left: calc(50% - 8px);
+  line-height: 16px;
 }
 
 .icon {
-    position: relative;
-    border-radius: 2px;
-    width: 16px;
-    height: 16px;
-    overflow: hidden;
-    flex-shrink: 0;
+  position: relative;
+  border-radius: 2px;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .body2 {
     position: relative;
     font-size: 14px;
     line-height: 20px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     text-align: left;
 }
 
 .icon-and-text1 {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 .icon-and-text-parent {
@@ -209,62 +210,62 @@
     gap: 18px;
     text-align: center;
     font-size: 16px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .base2 {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    top: 0px;
-    right: 0px;
-    bottom: 0px;
-    left: 0px;
-    border-radius: 999px;
-    background-color: #9d5d00;
-    border: 1px solid #9d5d00;
-    box-sizing: border-box;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+  border-radius: 999px;
+  background-color: #9d5d00;
+  border: 1px solid #9d5d00;
+  box-sizing: border-box;
 }
 
 .importantbadge12 {
-    position: absolute;
-    top: calc(50% - 6px);
-    left: calc(50% - 6px);
-    line-height: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 12px;
-    height: 12px;
+  position: absolute;
+  top: calc(50% - 6px);
+  left: calc(50% - 6px);
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
 }
 
 .badge-badge {
-    position: absolute;
-    top: 3px;
-    left: 0px;
-    width: 16px;
-    height: 16px;
+  position: absolute;
+  top: 3px;
+  left: 0px;
+  width: 16px;
+  height: 16px;
 }
 
 .layout-adjustment-layer {
-    position: relative;
-    width: 16px;
-    height: 22px;
+  position: relative;
+  width: 16px;
+  height: 22px;
 }
 
 .text2 {
-    align-self: stretch;
-    position: relative;
-    line-height: 20px;
+  align-self: stretch;
+  position: relative;
+  line-height: 20px;
 }
 
 .text1 {
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 0px 0px 15px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0px 0px 15px;
 }
 
 .text-and-button {
@@ -276,31 +277,31 @@
     text-align: left;
     font-size: 14px;
     color: rgba(0, 0, 0, 0.9);
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .left {
-    align-self: stretch;
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 13px 15px 0px 0px;
-    gap: 13px;
+  align-self: stretch;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 13px 15px 0px 0px;
+  gap: 13px;
 }
 
 .base1 {
-    align-self: stretch;
-    border-radius: 3px;
-    background-color: #fff4ce;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 0px 0px 0px 15px;
+  align-self: stretch;
+  border-radius: 3px;
+  background-color: #fff4ce;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0px 0px 0px 15px;
 }
 
 .info-bar-info-bar {
@@ -313,7 +314,7 @@
     text-align: center;
     font-size: 12px;
     color: #fff;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .contentwrapper {
@@ -327,41 +328,41 @@
     gap: 18px;
     text-align: left;
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .divider {
-    align-self: stretch;
-    position: relative;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    box-sizing: border-box;
-    height: 1px;
+  align-self: stretch;
+  position: relative;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  height: 1px;
 }
 
 .base3 {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    top: 0px;
-    right: 0px;
-    bottom: 0px;
-    left: 0px;
-    border-radius: 3px;
-    background-color: #005fb8;
-    border: 1px solid #005fb8;
-    box-sizing: border-box;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+  border-radius: 3px;
+  background-color: #005fb8;
+  border: 1px solid #005fb8;
+  box-sizing: border-box;
 }
 
 .acceptmedium {
-    position: absolute;
-    top: calc(50% - 6px);
-    left: calc(50% - 6px);
-    line-height: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 12px;
-    height: 12px;
+  position: absolute;
+  top: calc(50% - 6px);
+  left: calc(50% - 6px);
+  line-height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
 }
 
 .text-wrapper1 {
@@ -373,42 +374,42 @@
     text-align: left;
     font-size: 14px;
     color: rgba(0, 0, 0, 0.9);
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .checkbox-checkbox1 {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 0px 8px 0px 4px;
-    gap: 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0px 8px 0px 4px;
+  gap: 8px;
 }
 
 .button-button {
-    flex: 1;
-    width: 100%;
-    position: relative;
-    border-radius: 4px;
-    background-color: #005fb8;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 5px 12px 7px;
-    box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  position: relative;
+  border-radius: 4px;
+  background-color: #005fb8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px 7px;
+  box-sizing: border-box;
 
     text-align: center;
     font-size: 14px;
     color: #fff;
     height: 35px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .min-width {
-    position: relative;
-    width: 96px;
-    height: 0px;
+  position: relative;
+  width: 96px;
+  height: 0px;
 }
 
 .button-button1 {
@@ -423,36 +424,35 @@
     box-sizing: border-box;
     max-width: 300px;
     font-size: 14px;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .button-grid {
-    align-self: stretch;
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding: 28px;
-    gap: 18px;
-    font-size: 12px;
-    color: #fff;
+  align-self: stretch;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 28px;
+  gap: 18px;
+  font-size: 12px;
+  color: #fff;
 }
 
 .dialog-base-fill-stroke {
-
-    background-color: #f3f3f3;
-    box-sizing: border-box;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
+  background-color: #f3f3f3;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
 .min-width-320 {
-    position: relative;
-    width: 320px;
-    height: 0px;
+  position: relative;
+  width: 320px;
+  height: 0px;
 }
 
 .place-couplings {
@@ -468,23 +468,31 @@
     text-align: center;
     font-size: 10px;
     color: rgba(0, 0, 0, 0.9);
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
 }
 
 .warning-alert {
-    display: flex;
-    padding: 1px;
-    justify-content: center;
-    align-self: stretch;
+  display: flex;
+  padding: 1px;
+  justify-content: center;
+  align-self: stretch;
 }
 
 .warning-alert ::content {
-    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
     font-feature-settings: 'rclt' off;
-    font-family: "Segoe UI Variable", system-ui, sans-serif;
+    font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 20px;
+}
 
+::ng-deep #sysque-popup {
+  .component-title {
+    margin-left: 30px;
+    font-size: 20px;
+  }
+
+  
 }

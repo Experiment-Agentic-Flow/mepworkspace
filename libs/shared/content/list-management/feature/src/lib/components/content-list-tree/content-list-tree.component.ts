@@ -35,7 +35,6 @@ export class ContentListTreeComponent implements OnChanges {
   isEditModeEnabled = false;
   expandedRowKeys: string[] = [];
   isSpinnerVisible$: Observable<boolean>;
-  private lists: ContentList[];
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
   constructor(
@@ -49,7 +48,6 @@ export class ContentListTreeComponent implements OnChanges {
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
 
     this.contentListTreeFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
-      this.lists = lists;
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -62,6 +60,10 @@ export class ContentListTreeComponent implements OnChanges {
       this.selectedList = selectedList;
     });
 
+    this.contentListTreeFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
+      this.expandedRowKeys = expandedListIds;
+    });
+
     this.isSpinnerVisible$ = this.contentListTreeFacade.isSpinnerVisible$;
 
     this.setupToolbarItems();
@@ -69,8 +71,6 @@ export class ContentListTreeComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     this.contentListTreeFacade.categoriesUpdated(changes.categories.currentValue);
-    //Temporary set the expandedRowKeys empty to fix the issue of tree list having the rows expanded from previous category when switching between categories
-    this.expandedRowKeys = [];
   }
 
   onSelectionChanged(e) {
@@ -82,9 +82,11 @@ export class ContentListTreeComponent implements OnChanges {
   }
 
   onRowExpanded(e) {
-    if (!this.lists.some((list) => list.parentId === e.key)) {
-      this.contentListTreeFacade.listsLoaded(this.categories, e.key);
-    }
+    this.contentListTreeFacade.listExpanded(e.key);
+  }
+
+  onRowCollapsed(e) {
+    this.contentListTreeFacade.listCollapsed(e.key);
   }
 
   isRowSelected(currentRowKey: string, tree: any) {
@@ -139,6 +141,12 @@ export class ContentListTreeComponent implements OnChanges {
       return;
     }
 
+    if(sourceList.isSeeded || destinationList?.isSeeded) {
+      this.toastService.error(this.translocoService.translate(`${featureScopeName}.contentListsTree.${sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError' }`));
+      e.cancel = true;
+      return;
+    }
+
     this.moveList(sourceList.id, destinationListId);
   }
 
@@ -153,11 +161,11 @@ export class ContentListTreeComponent implements OnChanges {
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         id: 'deleteListButton',
-        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list))),
+        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list) || list.isSeeded)),
         tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
           map((list) =>
             list
-              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`)
+              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.${list.isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'}`)
               : this.translocoService.translate(
                   `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
                 )
@@ -170,11 +178,11 @@ export class ContentListTreeComponent implements OnChanges {
       {
         ...defaultEditToolbarItem,
         id: 'editListButton',
-        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list))),
+        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list) || list.isSeeded)),
         tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
           map((list) =>
             list
-              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`)
+              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.${list.isSeeded ? 'seededListTooltipDisabled' : 'editListTooltip'}`)
               : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`)
           )
         ),
@@ -186,7 +194,12 @@ export class ContentListTreeComponent implements OnChanges {
       createToolbarItem({
         ...defaultAddToolbarItem,
         id: 'addListButton',
-        tooltipText: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`),
+        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => list?.isSeeded)),
+        tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
+          map((list) =>
+            this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.${list?.isSeeded ? 'seededListTooltipDisabled' : 'addListTooltip'}`)
+          )
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = false;
           this.isManageListPopUpVisible = true;

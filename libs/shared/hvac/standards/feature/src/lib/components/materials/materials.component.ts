@@ -14,7 +14,7 @@ import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE, ProviderScope } fro
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash/cloneDeep';
 import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { MaterialDetailsComponent } from '../material-details/material-details.component';
@@ -69,7 +69,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
-  ) { 
+  ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
   }
 

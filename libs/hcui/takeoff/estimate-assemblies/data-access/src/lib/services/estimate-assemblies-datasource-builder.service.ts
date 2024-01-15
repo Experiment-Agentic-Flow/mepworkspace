@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
@@ -18,6 +19,7 @@ export class EstimateAssembliesDataSourceBuilderService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI: string,
     private toastService: MepToastService,
+    private translocoService: TranslocoService,    
     private stateService: StateService
   ) {
     this.stateService.selectedEstimateId$.subscribe((selectedEstimateId) => {
@@ -36,7 +38,7 @@ export class EstimateAssembliesDataSourceBuilderService {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: async (method: any, options: any) => {
-        errorHandler = (error) => this.toastService.error(error.message);
+        errorHandler = (error) => this.onErrorHandler(method, error);
         const accessToken$ = this.stateService.accessToken$.pipe(
           tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
           take(1)
@@ -46,6 +48,7 @@ export class EstimateAssembliesDataSourceBuilderService {
         return await lastValueFrom(accessToken$);
       },
       loadUrl: loadUrl,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,      
       errorHandler: (error) => errorHandler(error),
     };
 
@@ -64,6 +67,14 @@ export class EstimateAssembliesDataSourceBuilderService {
     this.dataSource = dataSource;
 
     return dataSource;
+  }
+
+  private onErrorHandler(method: any, error: Error) {
+    if (method === 'update') {
+      this.toastService.error(this.translocoService.translate('takeoffEstimateAssembliesDataAccess.changeNotSavedMessage'));
+    } else {
+      this.toastService.error(error.message);
+    }
   }
 
   private buildFilter() {

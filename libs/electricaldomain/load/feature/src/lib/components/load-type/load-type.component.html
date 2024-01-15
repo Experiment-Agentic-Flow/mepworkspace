@@ -74,24 +74,40 @@
                 </modus-checkbox>
             </div>
 
+            <!-- 30mARcdIsRequiredMessage -->
+            <div *ngIf="show30mARcdIsRequiredMessage()">
+                <div id="30mARcdIsRequiredMessage" class="protectionMessage">
+                    {{getString30mARcdIsRequiredMessage()}}
+                </div>
+                <div style="padding-bottom:10px;"></div>
+            </div>
+            
             <!-- InstalledInLocationWhichRequiresAfdd -->
             <div *ngIf="showInstalledInLocationWhichRequiresAfdd()" class="table" style="padding-bottom:10px;">
                 <!-- 1st row -->
                 <div class="row">
                     <!-- 1st column -->
                     <div class="col verticalAlignTop">
-                        <modus-checkbox #installedInLocationWhichRequiresAfdd id="installedInLocationWhichRequiresAfdd"
-                            [checked]="loadType!.installedInLocationWhichRequiresAfdd"
-                            (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichRequiresAfdd.checked)">
+                        <modus-checkbox #installedInLocationWhichDoesNotRequireAfdd id="installedInLocationWhichDoesNotRequireAfdd"
+                            [checked]="!loadType!.installedInLocationWhichRequiresAfdd"
+                            (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)">
                         </modus-checkbox>
                     </div>
                     <!-- 2nd column -->
                     <div class="col">
                         <label class="whiteSpacePreWrap">
-                            {{getStringInstalledInLocationWhichRequiresAfdd()}}
+                            {{getStringInstalledInLocationWhichDoesNotRequireAfdd()}}
                         </label>
                     </div>
                 </div>
+            </div>
+
+            <!-- AfddIsRequiredMessage -->
+            <div *ngIf="showAfddIsRequiredMessage()">
+                <div id="afddIsRequiredMessage" class="protectionMessage">
+                    {{getStringAfddIsRequiredMessage()}}
+                </div>
+                <div style="padding-bottom:10px;"></div>
             </div>
 
             <!-- LengthToFirstFitting -->

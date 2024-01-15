@@ -1,0 +1,22 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ColorVm } from './color-vm';
+
+@Component({
+  selector: 'hcworkspace-sysque-select-color',
+  templateUrl: './sysque-select-color.component.html',
+  styleUrls: ['./sysque-select-color.component.scss'],
+})
+export class SysqueSelectColorComponent {
+  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+  data: ColorVm[] = [
+    { name: 'Black', color: '#000000' },
+    { name: 'White', color: '#FFFFFF' },
+    { name: 'Blue', color: '#009AD9' },
+    { name: 'Green', color: '#C5E251' },
+    { name: 'Red', color: '#F37149' },
+  ]
+
+  onValueChanged($event: any) {
+    this.valueChanged.emit($event);
+  }
+}

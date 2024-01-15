@@ -5,7 +5,6 @@ import {
   StateService,
   SummaryFacade,
   ProcurementService,
-  SummaryDataAccessConfig,
 } from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -57,7 +56,6 @@ describe('SummaryComponent', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
@@ -145,6 +143,9 @@ describe('SummaryComponent', () => {
       { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
       { region: 'US', industry: 'Electrical', cxProcurementStatus: false, expected: true },
       { region: 'US', industry: 'Electrical', cxProcurementStatus: true, expected: false },
+      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, expected: true },
+      { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, expected: false },
     ].forEach((testCase) => {
       it('should set sendBomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);

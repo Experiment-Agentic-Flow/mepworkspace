@@ -18,7 +18,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void AddToRunDefaultKeyboardShortcut()
     {
       _actions.Reset();
-      _actions.KeyDown(Keys.LeftControl).SendKeys("a").KeyUp(Keys.LeftControl).Build().Perform();
+      _actions.KeyDown(Keys.Control).SendKeys("a").KeyUp(Keys.Control).Build().Perform();
     }
 
     public void DisconnectedDefaultKeyboardShortcut()
