@@ -6,6 +6,7 @@ using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -26,6 +27,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private CommonHelper _commonHelper;
     private CreateEstimateDataModel _copyEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[1];
     private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[0];
+    private string _addDateTimeToEstimate = "_" + DateTime.Now.ToString("yyyyMMddHH");
 
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper)
     {
@@ -145,11 +147,11 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenUpdatedEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
       _estimatesPage.IsEstimatesPageVisible();
-      _estimatesPage.IsEstimateDisplayedInGrid(_createEstimateData.Status);
+      _estimatesPage.IsEstimateDisplayedInGrid(_createEstimateData.EstimateName);
       _estimatesPage.IsCreateEstimateButtonVisible();
       _estimatesPage.IsDeleteEstimateButtonVisible();
       _estimatesPage.IsEditEstimateButtonVisible();
-      Assert.Equal(_createEstimateData.Status,_estimatesPage.EstimateStatusDisplayedValue());
+      Assert.Equal(_createEstimateData.EstimateName + _addDateTimeToEstimate, _estimatesPage.EstimateNameDisplayedValue());
       _projectHelper.DeleteAllProjects();
     }
 
@@ -215,17 +217,23 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"Update all fields with the Create New Project selected and click on save button")]
-    public void WhenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnSaveButton()
+    [When(@"the estimator clicks estimate edit icon to update all fields with Create New Project and saves changes")]
+    public void WhenTheEstimatorClicksEstimateEditIconToUpdateAllFieldsWithCreateNewProjectAndSavesChanges()
     {
+      _estimateHelper.NavigateToEstimates();
+      _estimatesPage.ClickFirstEstimateDisplayed();
+      _estimatesPage.ClickEditEstimateButton();
       _estimateHelper.EditEstimateWithCreateNewProject();
+      _estimatesPage.IsNoEstimatesTextDisplayed();
     }
 
-    [When(@"Update all fields with the Create New Project selected and click on cancel button")]
-    public void WhenUpdateAllFieldsWithTheCreateNewProjectSelectedAndClickOnCancelButton()
+    [When(@"the estimator clicks estimate edit icon to update all fields with Create New Project and cancels changes")]
+    public void WhenTheEstimatorClicksEstimateEditIconToUpdateAllFieldsWithCreateNewProjectAndCancelsChanges()
     {
+      _estimateHelper.NavigateToEstimates();
+      _estimatesPage.ClickFirstEstimateDisplayed();
+      _estimatesPage.ClickEditEstimateButton();
       _estimateHelper.CancelEditEstimateWithCreateNewProject();
-      _estimatesPage.IsNoEstimatesTextDisplayed();
     }
   }
 }
