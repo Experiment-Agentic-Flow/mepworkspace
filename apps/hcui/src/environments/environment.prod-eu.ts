@@ -61,7 +61,6 @@ export const environment: IEnvironment = {
     hubName: 'DuplicateHub',
     url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub',
   },
-  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
