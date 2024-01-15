@@ -1,9 +1,7 @@
 import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 import { inject, TestBed } from '@angular/core/testing';
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -61,89 +59,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     }
   ));
 
-  describe('CreateEstimate$', () => {
-    it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
-      const estimateLineItem: EstimateLineItem = <any>{
-        estimateId: '123',
-        wbsMetadata: {
-          workBreakdown1: {
-            nodeId: 'nodeId',
-            forestId: 'forestId',
-            treeId: 'treeId',
-          },
-        },
-      };
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.createLineItemSuccess({
-          item: estimateLineItem,
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      expect(effect.createLineItemSuccess$).toBeObservable(
-        hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
-      );
-    });
-
-    it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
-      const assemblyLineItem: EstimateLineItem = <any>{
-        estimateId: '123',
-        isAssembly: true,
-        children: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-          },
-        ],
-        wbsMetadata: {
-          workBreakdown1: {
-            nodeId: 'nodeId',
-            forestId: 'forestId',
-            treeId: 'treeId',
-          },
-        },
-      };
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.createAssemblySuccess({
-          assembly: assemblyLineItem,
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      expect(effect.createAssemblySuccess$).toBeObservable(
-        hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: assemblyLineItem }) })
-      );
-    });
-  });
-
-  describe('generateAutoFittingsWithLineItems$', () => {
-    it('should dispatch getConnectorPoints action', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-
-      const estimateLineItem = <any>{ id: '1234', isAssembly: false };
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.generateAutoFittingsWithLineItems({
-          estimateLineItem: estimateLineItem,
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-      const emits = [];
-      effect.generateAutoFittingsWithLineItems$.subscribe((result) => emits.push(result));
-
-      expect(effect.generateAutoFittingsWithLineItems$).toBeObservable(
-        cold('b', { b: AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: estimateLineItem }) })
-      );
-    });
-  });
-
   describe('updateLineItemAnnotationGroup$', () => {
     it('should dispatch updateLineItemAnnotationGroup action with the annotation details', () => {
       const annotationGroup = {
@@ -178,43 +93,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     });
   });
 
-  describe('createLineItemsWithAutomaticFittings$', () => {
-    it('should dispatch createLineItemsAnnotations action with the automatic fittings lineItems and the annotationGroup', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const currentAnnotationGroup = {
-        id: '1',
-        annotations: [{ id: '111', type: 'circle' }],
-      } as AnnotationsState['currentAnnotation'];
-      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
-
-      const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
-      const automaticFittings: EstimateLineItem[] = [
-        <any>{ itemDescription: 'Bend 1' },
-        <any>{ itemDescription: 'Bend 2' },
-      ];
-      actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
-          estimateLineItem: estimateLineItem,
-          automaticFittings: automaticFittings,
-        }),
-      });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
-        cold('b', {
-          b: TakeoffOrchestratorActions.createLineItemsAnnotations({
-            lineItems: [estimateLineItem, ...automaticFittings],
-            annotationGroup: currentAnnotationGroup,
-          }),
-        })
-      );
-    });
-  });
-
   describe('deleteLineItemsByAnnotationGroupSuccess$', () => {
     it('should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -230,7 +108,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess and setLastUsedWorkBreakdowns on takeoffCreated', () => {
+    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -249,14 +127,11 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.takeoffCreated$).toBeObservable(
-        cold('(abc)', {
+        cold('(ab)', {
           a: EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: [estimateLineItem],
           }),
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
-          c: WbsActions.setLastUsedWorkBreakdowns({
-            estimateLineItem: estimateLineItem,
-          }),
         })
       );
     });

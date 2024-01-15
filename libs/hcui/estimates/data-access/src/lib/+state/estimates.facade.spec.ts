@@ -12,6 +12,7 @@ import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 
+
 describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
     copyJobSagaHubConfig:  {
@@ -343,5 +344,17 @@ describe('HcuiEstimatesFacade', () => {
       url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+  });
+
+
+  it('should dispatch a loadCustomerEstimates action when loadCustomerEstimates is called', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+    subject.loadCustomerEstimates(["1","2"]);
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      HcuiEstimateActions.loadCustomerEstimates({allUserProjects:["1","2"]})
+    );
   });
 });

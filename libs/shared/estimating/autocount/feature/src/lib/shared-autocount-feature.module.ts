@@ -25,6 +25,8 @@ import { AutoCountSearchResultComponent } from './components/autocount-search-re
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { AutocountReviewOnDrawingBottomPanelComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
+import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
 
 @NgModule({
   imports: [
@@ -54,12 +56,15 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     AutoCountSearchResultComponent,
     AutocountResultMatchesComponent,
     AutocountRepeatSearchComponent,
+    AutocountReviewOnDrawingBottomPanelComponent,
+    AutocountDrawComponent,
   ],
   exports: [
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
     AutoCountSearchResultComponent,
     AutocountRepeatSearchComponent,
+    AutocountReviewOnDrawingBottomPanelComponent,
   ],
   providers: [
     {

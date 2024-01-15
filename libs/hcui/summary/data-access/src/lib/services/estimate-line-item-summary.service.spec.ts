@@ -9,7 +9,6 @@ import { of } from 'rxjs';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryFacade } from '../+state/summary.facade';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -54,7 +53,6 @@ describe('Estimate Line Item Summary Service', () => {
       imports: [HttpClientTestingModule],
       providers: [
         EstimateLineItemSummaryService,
-        { provide: SummaryDataAccessConfig, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },

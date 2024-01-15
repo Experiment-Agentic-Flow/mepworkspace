@@ -11,7 +11,7 @@ import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
 export const ngrxSignalr = {
   createSignalRHub,
   stopSignalRHub,
-  findHub
+  findHub,
 };
 
 @Injectable({
@@ -19,7 +19,7 @@ export const ngrxSignalr = {
 })
 export class TakeoffOrchestratorFacade {
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
-  isLinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
+  linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   linkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getLinkErrorInformation);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
@@ -34,7 +34,7 @@ export class TakeoffOrchestratorFacade {
     const hub = {
       url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
-      automaticReconnect: true
+      automaticReconnect: true,
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
@@ -53,11 +53,19 @@ export class TakeoffOrchestratorFacade {
     );
   }
 
-  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string }) {
+  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
 
-  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; count: number; length: number, estimateId: string; itemDescription: string  }) {
+  linkLineItemAnnotation(linkItem: {
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    count: number;
+    length: number;
+    estimateId: string;
+    itemDescription: string;
+    annotationSourceName: string;
+  }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }
 

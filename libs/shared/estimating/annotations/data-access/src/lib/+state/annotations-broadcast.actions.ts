@@ -1,3 +1,4 @@
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, union } from '@ngrx/store';
 
 export const broadcastDeleteTakeoffSuccess = createAction(
@@ -5,8 +6,24 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
 
+export const broadcastLinkAnnotationSuccess = createAction(
+  '[Annotations Broadcast] Link Annotation Success',
+  (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
+    estimateLineItemId,
+    annotationGroupId,
+    itemDescription,
+  })
+);
+
+export const broadcastUnlinkAnnotationSuccess = createAction(
+  '[Annotations Broadcast] Unlink Annotation Success',
+  (unlinkTakeoffIds: UnlinkTakeoffId[]) => ({ unlinkTakeoffIds })
+);
+
 const allAnnotationBroadcastActions = union({
   broadcastDeleteTakeoffSuccess,
+  broadcastLinkAnnotationSuccess,
+  broadcastUnlinkAnnotationSuccess,
 });
 
 export type AnnotationBroadcastActionsUnion = typeof allAnnotationBroadcastActions;

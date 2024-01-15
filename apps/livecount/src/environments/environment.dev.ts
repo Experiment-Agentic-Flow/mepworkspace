@@ -3,9 +3,10 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  envType: 'dev',
   applicationHome: 'assemblies',
   applicationId: 'livecount-next',
+  region: 'NA',
+  type: 'dev',
   production: false,
   productId: '35b3b9a7-1b4a-4b6c-95db-5169312f339c',
   tpaasUrl:
@@ -18,7 +19,6 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
-  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
 
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
@@ -32,7 +32,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   notificationsSettings: {
@@ -74,7 +73,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextdev',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',

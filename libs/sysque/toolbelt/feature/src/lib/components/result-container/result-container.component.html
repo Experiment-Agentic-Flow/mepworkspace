@@ -1,9 +1,20 @@
-<div style="display: flex; flex-direction: column">
+  
+  <div  [ngClass]="visibility?'visible':'hide'" style="z-index: 2; position: absolute; margin-top: 280px; margin-left: 36px; width: 300px;">
+
+  <sysque-progress-bar 
+    #sysqueProgress
+    [actionName]="'Searching'" 
+    [actionText]="'Loading Components'"
+    [value]="value"
+    ></sysque-progress-bar>
+
+  </div>
+<div   [ngClass]="visibility?'hide':'visible'" style="display: flex; flex-direction: column; z-index: 1; position: relative">
   <div class="result-container">
-    <div *ngFor="let item of resultInformation">
+    <div *ngFor="let item of this.resultInformation">
       <div style="display: flex; flex-direction: column;  align-items: center;">
-      <img   id="f_{{ item.FittingId }}" src="assets/img/ItemImage.png" style="transform: rotate(-90deg); width: 24px; height: 24px" />
-      <label >{{ item.NameResult.substring(0,5) }}...</label>
+      <img   id="f_{{ item.FittingId }}" src="{{item.Path}}" style="transform: rotate(-90deg); width: 58px; height: 58px" alt="logo" />
+      <label >{{ item.NameResult?.length > 6? item.NameResult?.substring(0,5): item.NameResult }}...</label>
       <dx-context-menu 
         [dataSource]="item.sizes" 
         target="#f_{{ item.FittingId }}"   
@@ -23,9 +34,13 @@
     </div>
      
     </div>
+
   </div>
+
+
+
   <button
-    id="showMoreBnt"
+    id="showMoreBnt" *ngIf="resultInformation.length > 0"
     [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 100 > 0 ? 'show-more-button' : 'show-more-button-enable'"
     [disabled]="resultInformation.length === 0 || resultInformation.length % 100 > 0"
     (click)="getNext()"
@@ -35,3 +50,4 @@
     </div>
   </button>
 </div>
+

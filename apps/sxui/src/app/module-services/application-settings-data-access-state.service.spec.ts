@@ -44,11 +44,6 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     expect(emits[0]).toEqual(environment.applicationId);
   });
 
-  it('should stub the luckins requirement', () => {
-    const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
-    expect(() => subject.createLuckinsCustomer('', '').subscribe()).not.toThrow();
-  });
-
   describe('hvacIndustryEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

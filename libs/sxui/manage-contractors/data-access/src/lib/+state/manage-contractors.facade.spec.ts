@@ -6,6 +6,7 @@ import { ManageContractorsState } from './manage-contractors.reducer';
 import {
   AssignPopupRequest,
   Contractor,
+  DistributorContactModel,
   EditPopupRequest,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest,
@@ -23,6 +24,7 @@ interface TestSchema {
 
 describe('ManageContractorsFacade', () => {
   let actions$: ReplaySubject<any>;
+  let mockDistributorContact: DistributorContactModel;
 
   const contractorsMockData = {
     branch: 'TSC',
@@ -57,6 +59,15 @@ describe('ManageContractorsFacade', () => {
     op: '/add',
     path: '/status',
     value: RelationshipStatusEnum.Approved
+  };
+
+
+  mockDistributorContact = {
+    attachmentFlag: true,
+    id: 1,
+    imageSrc: '/assets/images/profile.svg',
+    notificationFlag: true,
+    userName: 'User Name 1'
   };
   let store: MockStore<ManageContractorsState>;
   actions$ = new ReplaySubject(1);
@@ -300,6 +311,53 @@ describe('ManageContractorsFacade', () => {
       subject.loadPriceColumns(props.pageNumber, props.pageSize);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadPriceColumns(props));
+    });
+  });
+
+  describe('loadDistributorUsers', () => {
+    it('should dispatch an action to load distributor users', () => {
+      const props = { pageNumber: 1, pageSize: 100 };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.loadDistributorUsers(props.pageNumber, props.pageSize);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadDistributorUsers(props));
+    });
+  });
+
+  describe('loadDistributorContacts', () => {
+    it('should dispatch an action to load distributor contacts', () => {
+      const props = { pageNumber: 1, pageSize: 100, relationshipId: 'testId' };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.loadDistributorContacts(props.pageNumber, props.pageSize, props.relationshipId);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadDistributorContacts(props));
+    });
+  });
+
+  describe('updateDistributorContacts', () => {
+    it('should dispatch an action to update distributor contacts', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.updateDistributorContacts(mockDistributorContact, testRelationshipId);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContacts({contact: mockDistributorContact, relationshipId: testRelationshipId}));
+    });
+  });
+
+  describe('updateDistributorContacts', () => {
+    it('should dispatch an action to reset distributor contacts data in the store', () => {
+      const props = { pageNumber: 1, pageSize: 100, relationshipId: 'testId' };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.resetDistributorContactsData();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.resetDistributorContactsData());
     });
   });
 });

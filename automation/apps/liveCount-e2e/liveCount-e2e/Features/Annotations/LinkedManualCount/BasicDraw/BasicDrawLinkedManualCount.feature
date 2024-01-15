@@ -41,3 +41,9 @@ Scenario: Draw a 5 point linked manual count annotation with active polar mode u
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
+
+@annotationLock
+Scenario: Lock linked manual count annotation via the context menu
+  Given the estimator for LcSelenium has logged in
+  When the estimator locks the linked manual count annotation via the context menu
+  Then the estimator validates the annotation is locked via the context menu

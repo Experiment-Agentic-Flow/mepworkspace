@@ -285,7 +285,7 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: true },
         { searchId: 's1', className: 'c4', selected: false },
       ];
-      autocountFacade.selectedMatches$ = of(selectedMatches);
+      autocountFacade.matchSelections$ = of(selectedMatches);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -302,7 +302,7 @@ describe('AutocountEffects', () => {
         { searchId: 's1', className: 'c3', selected: false },
         { searchId: 's1', className: 'c4', selected: false },
       ];
-      autocountFacade.selectedMatches$ = of(selectedMatches);
+      autocountFacade.matchSelections$ = of(selectedMatches);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -314,7 +314,7 @@ describe('AutocountEffects', () => {
 
     it('should dispatch noSelectedMatchesToDelete, if there is no selected search', () => {
       const selectedMatches: MatchSelection[] = [];
-      autocountFacade.selectedMatches$ = of(selectedMatches);
+      autocountFacade.matchSelections$ = of(selectedMatches);
       actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
 
       autocountEffects = TestBed.inject(AutocountEffects);

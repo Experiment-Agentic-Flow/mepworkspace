@@ -1,4 +1,4 @@
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'mep-root',
@@ -33,7 +34,7 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe(([x, lr]) => {
         if (lr) {
-          this.aptrinsicService.initializeGainsight();
+          this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
         }
       });
 

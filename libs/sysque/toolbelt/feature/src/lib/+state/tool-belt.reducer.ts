@@ -1,28 +1,21 @@
 import { createReducer, on } from '@ngrx/store';
 import {
-  GetFolderPathSuccess,
-  InitializeHangerSpecificationsSuccess, 
-  InitializeRootPathSuccess, 
-  InitializeSystemInfoSuccess, 
+  InitializeHangerSpecificationsSuccess,
+  InitializeRootPathSuccess,
+  InitializeSystemInfoSuccess,
   InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,
   UpdateSystemInfoSuccess,
-  UpdateRootPath,
   UpdateRootPathSuccess,
   getCategoryListActionSuccess,
-  getCurateSearchOptionsActionSuccess,
-  searchForCurateSearchActionSuccess,
   getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
-  showAddFittingResultPanelAction,
-  GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
-import { ResultInformation, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
 ;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -39,18 +32,12 @@ export interface ToolBeltState {
   sysquePopupConfig?: SysquePopupConfig;
   addFittingMode: boolean;
   manageMode: boolean;
-  showAddFittingResultPanel: boolean;
-  curateSearchResult: ResultInformation[];
-  curateSearchOptions: any;
-  lastCurateSearchResult: any;
   curateSearchLastIndex: number;
   hideGetMoreCurateSearchResult: boolean;
   lastCurateSearchQuery?: CurateSearchVm;
-  folderPath?: string;
-  statusCode?: number;
   updateRootPath: string;
-  rootPath:string;
-  treeViewItems:any;
+  rootPath: string;
+  treeViewItems: any;
   updatedTreeViewItem: FittingTreeView;
 }
 
@@ -63,28 +50,13 @@ export const initialState: ToolBeltState = {
   sysquePopupConfig: undefined,
   addFittingMode: false,
   manageMode: false,
-  showAddFittingResultPanel: false,
-  curateSearchResult: [],
-  lastCurateSearchResult: {},
   curateSearchLastIndex: 0,
   hideGetMoreCurateSearchResult: true,
-  rootPath:"",
-  updateRootPath:"",
-  curateSearchOptions:{
-    groups:[],
-    installTypes: [],
-    manufacturers: [],
-    productTypes: [],
-    subProductTypes: [],
-  },
-  folderPath: '',
-  statusCode: 0,
-  treeViewItems:[],
+  rootPath: "",
+  updateRootPath: "",
+  treeViewItems: [],
   updatedTreeViewItem: new FittingTreeView(),
-  };
- 
- 
-
+};
 
 export const toolbeltReducer = createReducer(
   initialState,
@@ -107,14 +79,6 @@ export const toolbeltReducer = createReducer(
     });
   }),
 
-  on(GetFolderPathSuccess, (state, action) => {
-    return ({
-      ...state,
-      folderPath: action.folderPath,
-      statusCode: action.statusCode
-    })
-  }),
-
   on(InitializeHangerSpecificationsSuccess, (state, action) => ({
     ...state,
     hangerSpecifications: action.hangerSpecifications,
@@ -135,19 +99,6 @@ export const toolbeltReducer = createReducer(
     manageMode: action.mode,
   })),
 
-  on(showAddFittingResultPanelAction, (state, action) => ({
-    ...state,
-    showAddFittingResultPanel: action.mode,
-  })),
-
-  on(searchForCurateSearchActionSuccess, (state, action) => ({
-    ...state,
-    curateSearchResult: addCurateSearchResult(state, action.response, action.resetIndex),
-    lastCurateSearchQuery: action.lastCurateSearchQuery,
-    curateSearchLastIndex: action.resetIndex ? 1000 : state.curateSearchLastIndex + 1000,
-
-  })),
-
   on(getCategoryListActionSuccess, (state, action) => ({
     ...state,
     categoryList: action.categoryList,
@@ -157,7 +108,6 @@ export const toolbeltReducer = createReducer(
     ...state,
     fittingsList: action.fittingsList,
   })),
-
 
   on(InitializeRootPathSuccess, (state, action) => ({
     ...state,
@@ -171,33 +121,4 @@ export const toolbeltReducer = createReducer(
       updateRootPath: action.updatedRootPath,
     });
   }),
-  
-
-  
-  on(getCurateSearchOptionsActionSuccess, (state, action) => ({
-    ...state,
-    curateSearchOptions: action.response,
-
-  })),
-
-  on(GetTreeViewRootDirectorySucces, (state, action) => ({
-    ...state,
-    treeViewItems: action.response,
-  })),
-
-  on(UpdateTreeViewNodeOnExpansionChangedSuccess, (state, action) => ({
-    ...state,
-    updatedTreeViewItem: action.updatedTreeViewItem,
-  }))
-
 );
-
-function addCurateSearchResult(state: ToolBeltState, response: ResultInformation[], resetIndex: boolean): ResultInformation[] {
-  var oldResult = state.curateSearchResult;
-  if (resetIndex) {
-    oldResult = [];
-  }
-  oldResult?.forEach(element => { response.push(element) });
-  return response;
-}
-

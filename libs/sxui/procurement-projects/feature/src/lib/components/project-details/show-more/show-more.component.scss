@@ -1,0 +1,23 @@
+@import 'trimbleThemes/theme.scss';
+
+.show-more-wrapper {
+  padding: 0 10px;
+  color: $col_blue;
+  width: 127px;
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 30px;
+  font-weight: 600;
+  font-size: 12px;
+  img {
+    vertical-align: text-top;
+    margin-left: 3px;
+  }
+  .show-less {
+    transform: rotate(180deg);
+  }
+}
+
+.show-less-wrapper {
+  margin-top: 10px;
+}

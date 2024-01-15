@@ -3,9 +3,10 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  envType: 'dev',
   applicationHome: 'assemblies',
   applicationId: 'livecount-next',
+  region: 'NA',
+  type: 'dev',
   production: false,
   productId: '7aac7237-b154-4263-85c4-c432e633792e',
   tpaasUrl:
@@ -23,10 +24,6 @@ export const environment: IEnvironment = {
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     //return 'http://localhost:12485/annotations';
-  },
-  get annotationsStylesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-    //return 'http://localhost:49791/annotationsstyles';
   },
 
   get licenseURIv3() {
@@ -57,10 +54,6 @@ export const environment: IEnvironment = {
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
-  },
-  get measurementReportURI() {
-    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
-    // return "https://localhost:50020";
   },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
@@ -130,7 +123,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecount2local',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices'
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',

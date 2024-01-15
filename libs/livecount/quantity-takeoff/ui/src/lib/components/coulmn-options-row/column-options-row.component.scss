@@ -1,8 +1,10 @@
+@import 'trimbleThemes/theme.scss';
+
 .column-option-row {
   display: flex;
   height: 48px;
   width: 100%;
-  padding: 0px 16px 0px 10px;
+  padding: 0px 16px 0px 30px;
   align-items: center;
   background: var(--neutral-white, #fff);
 }
@@ -12,4 +14,8 @@
   font-size: 14px;
   font-weight: 700;
   padding-top: 10px;
+}
+
+.image-button {
+  @include trimble-toolbar-icon-wrapper;
 }

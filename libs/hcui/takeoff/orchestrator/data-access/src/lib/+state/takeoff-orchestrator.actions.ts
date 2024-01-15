@@ -74,13 +74,17 @@ export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
-  props<{ linkItem: {
-    annotationGroupId: string,
-    count: number,
-    estimateId: string,
-    estimateLineItemId: string,
-    length: number,
-    itemDescription: string } }>()
+  props<{ 
+    linkItem: {
+      annotationGroupId: string,
+      count: number,
+      estimateId: string,
+      estimateLineItemId: string,
+      length: number,
+      itemDescription: string,
+      annotationSourceName: string
+    } 
+  }>()
 );
 
 export const linkLineItemAnnotationSuccess = createAction(

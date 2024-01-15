@@ -16,19 +16,17 @@ namespace MEP.automation.quantityTakeoff.Helper
     public string TakeoffItemDescription = "VicoNext " + id;
     private static Guid id = Guid.NewGuid();
     private ActionsHelper _actionsHelper;
+    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private AnnotationTypeQuantitiesMapping _annotationTypeQuantitiesMapping = JsonConvert.DeserializeObject<AnnotationTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/AnnotationTypeQuantitiesMapping.json"));
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private Spinners _spinners;
-    private TakeoffManagerTablePage _takeoffManagerTablePage;
     private WebDriverManager _webDriverManager;
     private ItemTypeQuantitiesMapping itemTypeQuantitiesMapping = JsonConvert.DeserializeObject<ItemTypeQuantitiesMapping>(File.ReadAllText(@"TestData/Mappings/ItemTypeQuantitiesMapping.json"));
 
     public AddTakeoffItemSidePanelHelper(
       WebDriverManager webDriverManager,
       AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage,
-      TakeoffManagerTablePage takeoffManagerTablePage,
       ActionsHelper actionsHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -36,7 +34,6 @@ namespace MEP.automation.quantityTakeoff.Helper
     {
       _webDriverManager = webDriverManager;
       _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
-      _takeoffManagerTablePage = takeoffManagerTablePage;
       _actionsHelper = actionsHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -44,6 +41,13 @@ namespace MEP.automation.quantityTakeoff.Helper
     }
 
     #region
+
+    // Clears the quantity field by clicking the corresponding Clear button
+    public void ClearQuantityField(Quantity quantityFieldName)
+    {
+      var clearButton = By.CssSelector("span[id^='" + quantityFieldName + "'][id$='ClearBtn']");
+      _actionsHelper.Click(clearButton);
+    }
 
     // Clicks the Add Takeoff button on the side panel
     public void ClickAddTakeoffButton()
@@ -81,6 +85,13 @@ namespace MEP.automation.quantityTakeoff.Helper
       }
     }
 
+    // Enters the provided value into the quantity field provided as its argument
+    public void EnterValueIntoQuantityField(Quantity quantityFieldName, decimal value)
+    {
+      ClickIntoQuantityField(quantityFieldName);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(value.ToString());
+    }
+
     // Returns the annotation type based on the quantity provided as its argument
     public string GetAnnotationTypeBasedOnQuantity(Quantity quantity)
     {
@@ -92,6 +103,19 @@ namespace MEP.automation.quantityTakeoff.Helper
         }
       }
       throw new ArgumentException($"No annotation type found for the {quantity}");
+    }
+
+    // Returns the quantity value from the quantity field provided as its argument
+    public string GetQuantityFieldValue(Quantity quantityFieldName)
+    {
+      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "'] div div input");
+      return _actionsHelper.ReturnAttributeValue(quantityField, "aria-valuenow");
+    }
+
+    public bool IsQuantityFieldEnabled(Quantity quantityFieldName)
+    {
+      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldName + "'] div div input");
+      return _actionsHelper.IsElementEnabled(quantityField, 5000);
     }
 
     // Links the quantity field in the side panel to the annotation on the drawing

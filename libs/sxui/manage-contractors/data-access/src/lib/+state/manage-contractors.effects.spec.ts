@@ -5,6 +5,7 @@ import {
   ContactResponse,
   ContactResponseItem,
   ContractorResponse,
+  DistributorContactModel,
   DistributorResponse,
   EditPopupRequest,
   Relationship,
@@ -25,6 +26,7 @@ import { ManageContractorsEffects } from './manage-contractors.effects';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from '../services/distributor-files.service';
+import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 describe('ManageContractorsEffects', () => {
 
@@ -37,6 +39,10 @@ describe('ManageContractorsEffects', () => {
   let mockRelationships: Paginated<Relationship>;
   let mockDistributors: Paginated<DistributorResponse>;
   let mockDistributorResponse: DistributorResponse;
+  let mockDistributorUser: DistributorUserResponseModel;
+  let mockDistributorContact: DistributorContactModel;
+  let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
+  let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
   let mockAddressResponse: AddressResponse;
   let mockContactResponse: ContactResponse;
   let mockContractorResponse: ContractorResponse;
@@ -58,6 +64,7 @@ describe('ManageContractorsEffects', () => {
       name: 'distributorTestName',
       url: 'distributorTestUrl'
     } as DistributorSummary;
+
     mockContractorSummary = {
       id: '2',
       name: 'contractorTestName',
@@ -126,6 +133,34 @@ describe('ManageContractorsEffects', () => {
       pageNumber: 1,
       pageSize: 100
     } as Paginated<DistributorResponse>;
+
+    mockDistributorUser = { id: 1, name: 'distributorUserTestName' };
+
+    mockDistributorContact = {
+      attachmentFlag: true,
+      id: 1,
+      imageSrc: '/assets/images/profile.svg',
+      notificationFlag: true,
+      userName: 'User Name 1'
+    };
+
+    mockDistributorUsersResponse = {
+      items: [mockDistributorUser],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 100
+    };
+
+    mockDistributorContactsResponse = {
+      items: [mockDistributorContact],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 100
+    };
 
     mockContractorResponse = {
       id: '10',
@@ -451,6 +486,180 @@ describe('ManageContractorsEffects', () => {
         pageNumber: request.pageNumber,
         pageSize: request.pageSize
       }));
+    });
+  });
+
+  describe('getDistributorUsers$', () => {
+    it('should return distributor users with success, when status 200', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 200,
+        body: mockDistributorUsersResponse
+      } as HttpResponse<Paginated<DistributorUserResponseModel>>;
+
+      spyOn(relationshipManagerService, 'getDistributorUsers').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getDistributorUsers$.subscribe((result) => emits.push(result));
+      actions$.next(
+        ManageContractorsActions.loadDistributorUsers(request)
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: mockDistributorUsersResponse }));
+    });
+
+    it('should return distributor users with failure, when status 204', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 204,
+        body: mockDistributorUsersResponse
+      } as HttpResponse<Paginated<DistributorUserResponseModel>>;
+
+      spyOn(relationshipManagerService, 'getDistributorUsers').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getDistributorUsers$.subscribe((result) => emits.push(result));
+      actions$.next(
+        ManageContractorsActions.loadDistributorUsers(request)
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'No users were found' }));
+    });
+
+    it('should get distributor users, but fails', () => {
+      const request = { pageNumber: 1, pageSize: 100 };
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'getDistributorUsers').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getDistributorUsers$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.loadDistributorUsers(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' }));
+    });
+  });
+
+  describe('getDistributorContacts$', () => {
+    it('should return distributor contacts with success, when status 200', () => {
+      const request = { pageNumber: 1, pageSize: 100, relationshipId: 'testId' };
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 200,
+        body: mockDistributorContactsResponse
+      } as HttpResponse<Paginated<DistributorContactModel>>;
+
+      spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
+
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getDistributorContacts$.subscribe((result) => emits.push(result));
+      actions$.next(
+        ManageContractorsActions.loadDistributorContacts(request)
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }));
+    });
+
+    it('should return distributor contacts with failure, when status 204', () => {
+      const request = { pageNumber: 1, pageSize: 100, relationshipId: 'testId' };
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 204,
+        body: mockDistributorContactsResponse
+      } as HttpResponse<Paginated<DistributorContactModel>>;
+
+      spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
+
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getDistributorContacts$.subscribe((result) => emits.push(result));
+      actions$.next(
+        ManageContractorsActions.loadDistributorContacts(request)
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'No distributor contacts were found' }));
+    });
+
+    it('should get price columns, but fails', () => {
+      const request = { pageNumber: 1, pageSize: 100, relationshipId: 'testId' };
+
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'getDistributorContacts').and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getDistributorContacts$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.loadDistributorContacts(
+          request
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'Failed to load distributor contacts' }));
+    });
+  });
+
+  describe('updateDistributorContacts$', () => {
+    const mockContactData = {
+      RelationshipId: 'testRelationship',
+      DistributorUserId: 'testDistributorId',
+      NotifyOfRequests: false,
+      AttachAnalysisToNotification: false
+    };
+
+
+    it('should update distributor contacts with  success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'updateDistributorContacts').and.returnValue(of(response));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.updateDistributorContacts$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.updateDistributorContacts({
+          contact: mockDistributorContact,
+          relationshipId: mockContactData.RelationshipId
+        })
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactsSuccess());
+      expect(relationshipManagerService.updateDistributorContacts).toHaveBeenCalledWith(mockDistributorContact, mockContactData.RelationshipId);
+    });
+
+    it('should return a update distributor contacts failure', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      spyOn(relationshipManagerService, 'updateDistributorContacts').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.updateDistributorContacts$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.updateDistributorContacts({
+          contact: mockDistributorContact,
+          relationshipId: mockContactData.RelationshipId
+        })
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactsFailure({ errorMessage: 'Failed to update distributor contacts' }));
     });
   });
 });

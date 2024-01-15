@@ -210,20 +210,6 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
-  describe('enableOrganizeDrawings$', () => {
-    [true, false].forEach((featureFlagValue) =>
-      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
-        environment.features.organizeDrawings = false;
-
-        const subject = TestBed.inject(SharedDrawingsStateService);
-
-        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
-      })
-    );
-  });
-
   describe('enableTrimbleConnectProjects$', () => {
     [true, false].forEach((featureFlagValue) =>
       it(`should provide (${featureFlagValue}) based on feature flag`, () => {

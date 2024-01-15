@@ -24,7 +24,6 @@ describe('EditLineItemOrchestratorEffects', () => {
     });
 
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
-      featureDevAutomaticFittingsPreview$: of(false),
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
       currentAnnotation$: of(<any>{
@@ -66,7 +65,7 @@ describe('EditLineItemOrchestratorEffects', () => {
     TestBed.configureTestingModule({
       providers: [
         EditLineItemOrchestratorEffects,
-        { provide: CoreTakeoffFacade, useFactory: () => MockService(CoreTakeoffFacade, coreTakeoffFacadeStub) },       
+        { provide: CoreTakeoffFacade, useFactory: () => MockService(CoreTakeoffFacade, coreTakeoffFacadeStub) },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
@@ -80,7 +79,7 @@ describe('EditLineItemOrchestratorEffects', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('editEstimateLineItem$', () => {  
+  describe('editEstimateLineItem$', () => {
     it('should dispatch an editAssembly action if an assembly item', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
@@ -144,7 +143,7 @@ describe('EditLineItemOrchestratorEffects', () => {
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-      
+
       const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
 
@@ -156,7 +155,7 @@ describe('EditLineItemOrchestratorEffects', () => {
 
       const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedNodesExtended$ = selectedNodesExtendedBehaviorSubject.asObservable();
-      
+
       const activeTakeoff = <any>{
         id: '123456',
         catalogNumber: 'catalog-number-1',
@@ -277,7 +276,7 @@ describe('EditLineItemOrchestratorEffects', () => {
   });
 
   describe('editEstimateLineItemSuccess$', () => {
-   
+
     it('should dispatch the takeoffEditSuccess when takeoff has been edited successfully', () => {
       const effect = TestBed.inject(EditLineItemOrchestratorEffects);
       const emits = [];

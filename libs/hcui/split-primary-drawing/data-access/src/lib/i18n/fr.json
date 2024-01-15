@@ -1,0 +1,8 @@
+{
+  "linkAnnotation": {
+    "failedLink": "Erreur lors de l'association de l'article à l'annotation"
+  },
+  "unlinkAnnotation": {
+    "failedUnlink": "Erreur lors de l'association de l'article à l'annotation"
+  }
+}

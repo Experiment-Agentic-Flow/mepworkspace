@@ -21,31 +21,21 @@ import {
   InitializeHangerSpecificationsSuccess,
   InitializeToolbeltAccordionGroups,
   InitializeToolbeltAccordionGroupsSuccess,
-  getCurateSearchOptionsAction,
-  getCurateSearchOptionsActionSuccess,
-  searchForCurateSearchAction,
-  searchForCurateSearchActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
-  GetFolderPath,
-  GetFolderPathSuccess,
   UpdateSystemInfo,
   InitializeRootPath,
-  GetTreeViewRootDirectory,
-  GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChanged,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
-import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { FileOrFolder } from "libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder";
+import { ResultInformation } from '../models/result-information';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -121,8 +111,6 @@ describe('ToolbeltEffects', () => {
       },
     ])
   );
-
-  dataInitializerService.GetFolderPath = jest.fn(() => of(['test', ConfigurationLocationReturnCodes.Success]));
 
   dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() =>
     of([
@@ -237,6 +225,8 @@ describe('ToolbeltEffects', () => {
     ],
   } as FittingTreeView));
 
+  curateSearchService.getResultInformationFromTreeViewFolderItems = jest.fn(async () => []);
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -287,15 +277,6 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should get the folder path', () => {
-    actions$ = of(GetFolderPath);
-    const spy = jest.spyOn(dataInitializerService, 'GetFolderPath');
-    effects.GetFolderPath$.subscribe((result) => {
-      expect(result).toEqual(GetFolderPathSuccess({ folderPath: result.folderPath, statusCode: result.statusCode }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   it('should populate Hanger Specifications', () => {
     actions$ = of(InitializeHangerSpecifications);
     const spy = jest.spyOn(dataInitializerService, 'InitializeHangerSpecificationFromJson');
@@ -341,54 +322,11 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should get CurateSearchOption', () => {
-    actions$ = of(getCurateSearchOptionsAction);
-    const spy = jest.spyOn(curateSearchService, 'getCurateSearchOption');
-    effects.getCurateSearchOptionsAction$.subscribe((res) => {
-      expect(res).toEqual(getCurateSearchOptionsActionSuccess({ response: res.response }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should get CurateSearchOption', () => {
-    actions$ = of(searchForCurateSearchAction);
-    const spy = jest.spyOn(curateSearchService, 'getFittingDataByQuery');
-    effects.searchForCurateSearchAction$.subscribe((res) => {
-      expect(res).toEqual(
-        searchForCurateSearchActionSuccess({
-          response: res.response,
-          lastCurateSearchQuery: res.lastCurateSearchQuery,
-          resetIndex: res.resetIndex,
-        })
-      );
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   it('should send routing', () => {
     actions$ = of(InitializeRootPath);
     const spy = jest.spyOn(dataInitializerService, 'InitializeRootPath');
     effects.RootPath$.subscribe((res) => {
       expect(res).toEqual(sendPopupRoutingActionSuccess({ response: res.filePath }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should getTreeViewRootDirectory', () => {
-    actions$ = of(GetTreeViewRootDirectory);
-    const spy = jest.spyOn(backendService, 'getTreeViewRootDirectory');
-    effects.GetTreeViewRootDirectory$.subscribe((res) => {
-      expect(res).toEqual(GetTreeViewRootDirectorySucces({ response: res.response }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-
-  it('should getTreeViewRootDirectory', () => {
-    actions$ = of(UpdateTreeViewNodeOnExpansionChanged);
-    const spy = jest.spyOn(backendService, 'updateTreeViewNodeOnExpansionChanged');
-    effects.UpdateTreeViewNodeOnExpansionChanged$.subscribe((res) => {
-      expect(res).toEqual(UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: res.updatedTreeViewItem }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

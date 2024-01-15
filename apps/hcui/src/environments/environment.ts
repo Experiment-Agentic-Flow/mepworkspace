@@ -9,8 +9,9 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  production: false,
+  region: 'NA',
   type: 'dev',
+  production: false,
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
@@ -61,10 +62,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     //return "http://localhost:12485/annotations";
   },
-  get annotationsStylesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-    //return "http://localhost:36713/annotationsstyles";
-  },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
     //return "http://localhost:50009/applicationsettings";
@@ -104,14 +101,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
   },
-  get contactsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
-    //return "http://localhost:49791/contacts/contact";
-  },
-  get contentPricingSignalrURI() {
-    return 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub';
-    //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
-  },
   get copyJobOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
@@ -138,10 +127,6 @@ export const environment: IEnvironment = {
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
-  },
-  get distributorPricingURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing';
-    //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
@@ -220,10 +205,6 @@ export const environment: IEnvironment = {
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';
   },
-  get listManagementURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentlistmanager';
-    //return "https://localhost:57296/contentlistmanager";
-  },
   get luckinsURI() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice';
     //return "http://localhost:59792/luckinsservice";
@@ -232,18 +213,11 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2';
     //return "http://localhost:59792/luckinsservice/v2";
   },
-  get measurementReportURI() {
-    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
-    // return "https://localhost:50020";
-  },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
-  },
-  get nodesolverURI() {
-    return 'https://stg-nodesolverws.mepdevelopment.com';
   },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
@@ -270,10 +244,6 @@ export const environment: IEnvironment = {
     };
     //return { hubName: 'TakeoffHub', url: 'https://localhost:57947/takeofforchestrators/takeoffhub' };
   },
-  get termsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "https://localhost:50010/termsofservices";
-  },
   get toolsURI() {
     return '';
   },
@@ -297,11 +267,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "https://localhost:50291/wbsreferencedata";
   },
-  get contentProcurementManagerURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentprocurementmanager/v1';
-    // return 'http://localhost:39417/contentprocurementmanager';
-  },
-
   get mantaEmailServiceURI() {
     //return 'http://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';

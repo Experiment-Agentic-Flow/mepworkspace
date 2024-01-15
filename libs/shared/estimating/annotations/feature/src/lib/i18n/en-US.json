@@ -79,7 +79,9 @@
     "unlinked": "Unlinked",
     "stylePresetLabel": "Style Preset",
     "customDescription": "Description",
-    "enterDescription": "Enter description"
+    "enterDescription": "Enter description",
+    "sourceName": "Source Name",
+    "enterSourceName": "Enter source name"
   },
   "sidebar": {
     "annotationDetails": "Annotation Details",

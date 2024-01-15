@@ -15,7 +15,7 @@ export const mapToEstimateLineItem = (
     catalogNumber: takeoff.catalogNumber,
     children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
     discountMultiplier: 1,
-    drawingId: drawing?.id,
+    drawingId: drawing ? drawing.id : estimateId,
     estimateId: estimateId,
     id: takeoff.id ?? estimateLineItem.id,
     isAssembly: estimateLineItem.isAssembly,
