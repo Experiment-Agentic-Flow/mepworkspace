@@ -15,9 +15,9 @@
     },
     "alternateItemTooltip": "Dies ist ein alternativer Artikel"
   },
-  "estimateLineItemsRetrieved": "Estimate Line Items Retrieved",
-  "newPricesRetrieved": "New Prices Retrieved",
-  "computedNewPricesForEstimateLineItems": "Computed New Prices For Estimate Line Items",
-  "computedNewPricesAssemblyLineItems": "Computed New Prices For Assembly Line Items",
-  "pricingUpdateCompleted": "Pricing Update Completed"
+  "EstimateLineItemsRetrieved": "Estimate Line Items Retrieved",
+  "NewPricesRetrieved": "New Prices Retrieved",
+  "ComputedNewPricesForEstimateLineItems": "Computed New Prices For Estimate Line Items",
+  "ComputedNewPricesAssemblyLineItems": "Computed New Prices For Assembly Line Items",
+  "PricingUpdateCompleted": "Pricing Update Completed"
 }

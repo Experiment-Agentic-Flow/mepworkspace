@@ -1,5 +1,5 @@
 import { Store } from '@ngrx/store';
-import { SummaryFacade, ngrxSignalr } from './summary.facade';
+import { SummaryFacade } from './summary.facade';
 import { SummaryState } from './summary.reducer';
 import {
   LoadContacts,
@@ -11,13 +11,14 @@ import {
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
   ClearNotificationsFilter,
-  StartPricingUpdate,
+  ManufacturerPricingUpdate,
+  SummaryLoaded,
+  SummaryUnloaded,
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
 describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
-  const pricingUpdateHubConfig = { hubName: 'pricingUpdateTest', url: 'test_url' };
 
   beforeEach(() => {
     storeStub = <any>{
@@ -28,55 +29,43 @@ describe('SummaryFacade', () => {
     };
   });
 
-  it('createPricingUpdateHubConnection should dispatch a createSignalRHub action', () => {
-    spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
-
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
-
-    const userId = 'userId';
-    subject.createPricingUpdateHubConnection(userId);
-
-    const expectedHubConnection = {
-      url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
-      hubName: pricingUpdateHubConfig.hubName,
-      automaticReconnect: true
-    };
-    expect(dispatchSpy).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
-  });
-
-  it('disconnectPricingUpdateHub should dispatch a stopSignalRHub action', () => {
-    spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
-
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
-
-    const userId = 'userId';
-    subject.disconnectPricingUpdateHub(userId);
-
-    const expectedHubConnection = {
-      url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
-      hubName: pricingUpdateHubConfig.hubName,
-    };
-    expect(dispatchSpy).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-  });
-
-  it('startUpdatePricing should dispatch a summary StartUpdatePricing action', () => {
+  it('summaryLoaded should dispatch a summaryLoaded action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
-    const manufacturerUpdateModel = {groupId: 'groupId', estimateId: 'estimateId'};
-    subject.startPricingUpdate(manufacturerUpdateModel);
+    subject.summaryLoaded('userId');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new StartPricingUpdate(manufacturerUpdateModel));
+    expect(action).toEqual(new SummaryLoaded('userId'));
+  });
+
+  it('summaryUnloaded should dispatch a summaryUnloaded action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.summaryUnloaded('userId');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new SummaryUnloaded('userId'));
+  });
+
+  it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.manufacturerPricingUpdate('groupId', 'estimateId');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new ManufacturerPricingUpdate('groupId', 'estimateId'));
   });
 
   it('loadContacts should dispatch a summary LoadContacts action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
     subject.loadContacts();
     const action = dispatchSpy.calls.first().args[0];
@@ -87,7 +76,7 @@ describe('SummaryFacade', () => {
   it('loadSummary should dispatch a loadSummaryNotifications & LoadSummaryNotification actions', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
     subject.loadSummaryNotifications();
 
@@ -98,7 +87,7 @@ describe('SummaryFacade', () => {
     it('should dispatch an action on checking price update for estimate line items', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-      const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+      const subject = new SummaryFacade(<any>storeStub);
 
       subject.checkingPriceUpdateForEstimateLineItems();
 
@@ -110,7 +99,7 @@ describe('SummaryFacade', () => {
     it('should dispatch an action on updated price estimate line items', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-      const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+      const subject = new SummaryFacade(<any>storeStub);
 
       subject.priceUpdateEstimateLineItemsLoaded([
         {
@@ -138,7 +127,7 @@ describe('SummaryFacade', () => {
 
   it('applyEstimateLineItemsPricingUpdate should dispatch a summary ApplyPricingUpdateforEstimateLineItems action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
     subject.applyEstimateLineItemsPricingUpdate();
     const action = dispatchSpy.calls.first().args[0];
@@ -148,7 +137,7 @@ describe('SummaryFacade', () => {
 
   it('filterSummaryPricingUpdateItems should dispatch a summary FilterSummaryPricingUpdateItems action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
     subject.filterSummaryPricingUpdateItems(true);
     const action = dispatchSpy.calls.first().args[0];
@@ -158,7 +147,7 @@ describe('SummaryFacade', () => {
 
   it('filterSummaryMissingPriceItems should dispatch a summary FilterSummaryMissingPriceItems action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
     subject.filterSummaryMissingPriceItems(true);
     const action = dispatchSpy.calls.first().args[0];
@@ -168,7 +157,7 @@ describe('SummaryFacade', () => {
 
   it('filterSummaryMissingLaborItems should dispatch a summary FilterSummaryMissingLaborItems action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
     subject.filterSummaryMissingLaborItems(true);
     const action = dispatchSpy.calls.first().args[0];
@@ -178,7 +167,7 @@ describe('SummaryFacade', () => {
 
   it('summaryGridLoaded$ should provide the loaded state of the summary grid from state', () => {
     spyOn(storeStub, 'select').and.callFake((selector) => of(true));
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
     let gridLoaded;
     subject.summaryGridLoaded$.subscribe((result) => (gridLoaded = result));
 
@@ -187,7 +176,7 @@ describe('SummaryFacade', () => {
 
   it('clearNotificationsFilter should dispatch a summary ClearNotificationsFilter action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new SummaryFacade(pricingUpdateHubConfig, <any>storeStub);
+    const subject = new SummaryFacade(<any>storeStub);
 
     subject.clearNotificationsFilter();
     const action = dispatchSpy.calls.first().args[0];

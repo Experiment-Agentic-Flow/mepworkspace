@@ -32,7 +32,7 @@ describe('SummaryComponent', () => {
     const summaryFacadeStub = MockService(SummaryFacade, {
       loadSummaryNotifications() {},
       pricingUpdateStatus$: of({ progress: 0, progressText: '' }),
-      startPricingUpdate() {},
+      manufacturerPricingUpdate() {},
     });
 
     const dialogServiceStub: MepDialogService = <any>{
@@ -200,9 +200,9 @@ describe('SummaryComponent', () => {
       expect(fixture.componentInstance.onUpdatePricesButtonClicked).toHaveBeenCalled();
     });
 
-    it('should startPricingUpdate', () => {
+    it('should start manufacturerPricingUpdate', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const startPricingUpdateSpy = spyOn(summaryFacade, 'startPricingUpdate');
+      const startPricingUpdateSpy = spyOn(summaryFacade, 'manufacturerPricingUpdate');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();

@@ -15,7 +15,6 @@ import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
@@ -303,9 +302,9 @@ describe('Estimate Line Item Summary Service', () => {
         .subscribe((estimateLineItems) => (data = estimateLineItems));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = `${
-        estimateLineItemURI
-      }/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`;
+      const expectedUrl = `${estimateLineItemURI}/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
+        catalogs
+      )}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -391,7 +390,7 @@ describe('Estimate Line Item Summary Service', () => {
         catalogNumber: 'catalog-number-1',
         itemDescription: 'item-description-1',
         manufacturer: 'manufacturer-1',
-        sizeString: 'size-string-1'
+        sizeString: 'size-string-1',
       } as ReplacedItemDetail;
 
       testRequest.flush(resultToReturn);
@@ -399,13 +398,12 @@ describe('Estimate Line Item Summary Service', () => {
     });
   });
 
-  describe('startPricingUpdate', () => {
+  describe('manufacturerPricingUpdate', () => {
     it('should call httpClient get with correct URL', () => {
-      const manufacturerUpdateModel: ManufacturerUpdateModel = <any>{};
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      subject.startPricingUpdate(manufacturerUpdateModel).subscribe();
+      subject.manufacturerPricingUpdate('groupId', 'estimateId').subscribe();
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl = estimateLineItemURI + '/price/manufacturerupdate';
       const request = httpTestingController.expectOne(expectedUrl);

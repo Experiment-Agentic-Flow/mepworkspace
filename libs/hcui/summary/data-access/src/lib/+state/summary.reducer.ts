@@ -1,4 +1,12 @@
-import { SummaryAction, SummaryActionTypes } from './summary.actions';
+import {
+  ComputedNewPricesAssemblyLineItems,
+  ComputedNewPricesForEstimateLineItems,
+  EstimateLineItemsRetrieved,
+  NewPricesRetrieved,
+  PricingUpdateCompleted,
+  SummaryAction,
+  SummaryActionTypes,
+} from './summary.actions';
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
@@ -47,8 +55,7 @@ export function summaryReducer(
   action: SummaryAction | RouterNavigatedAction
 ): SummaryState {
   switch (action.type) {
-
-    case SummaryActionTypes.StartPricingUpdate: {
+    case SummaryActionTypes.ManufacturerPricingUpdate: {
       state = {
         ...state,
         pricingUpdateStatus: { progress: 0, progressText: '' },
@@ -59,7 +66,10 @@ export function summaryReducer(
     case SummaryActionTypes.EstimateLineItemsRetrieved: {
       state = {
         ...state,
-        pricingUpdateStatus: { progress: 20, progressText: action.payload },
+        pricingUpdateStatus: {
+          progress: 20,
+          progressText: EstimateLineItemsRetrieved.name,
+        },
       };
       break;
     }
@@ -67,7 +77,7 @@ export function summaryReducer(
     case SummaryActionTypes.NewPricesRetrieved: {
       state = {
         ...state,
-        pricingUpdateStatus: { progress: 40, progressText: action.payload },
+        pricingUpdateStatus: { progress: 40, progressText: NewPricesRetrieved.name },
       };
       break;
     }
@@ -75,7 +85,10 @@ export function summaryReducer(
     case SummaryActionTypes.ComputedNewPricesForEstimateLineItems: {
       state = {
         ...state,
-        pricingUpdateStatus: { progress: 60, progressText: action.payload },
+        pricingUpdateStatus: {
+          progress: 60,
+          progressText: ComputedNewPricesForEstimateLineItems.name,
+        },
       };
       break;
     }
@@ -83,7 +96,10 @@ export function summaryReducer(
     case SummaryActionTypes.ComputedNewPricesAssemblyLineItems: {
       state = {
         ...state,
-        pricingUpdateStatus: { progress: 80, progressText: action.payload },
+        pricingUpdateStatus: {
+          progress: 80,
+          progressText: ComputedNewPricesAssemblyLineItems.name,
+        },
       };
       break;
     }
@@ -91,7 +107,10 @@ export function summaryReducer(
     case SummaryActionTypes.PricingUpdateCompleted: {
       state = {
         ...state,
-        pricingUpdateStatus: { progress: 100, progressText: action.payload },
+        pricingUpdateStatus: {
+          progress: 100,
+          progressText: PricingUpdateCompleted.name,
+        },
       };
       break;
     }

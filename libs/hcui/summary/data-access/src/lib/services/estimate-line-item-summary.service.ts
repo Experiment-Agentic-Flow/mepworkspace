@@ -16,7 +16,6 @@ import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
 
 @Injectable({
   providedIn: 'root',
@@ -60,9 +59,7 @@ export class EstimateLineItemSummaryService {
   }
 
   getReplacedItemDetail(replacedId: string): Observable<ReplacedItemDetail> {
-    return this.httpClient.get<ReplacedItemDetail>(
-      `${this.estimateLineItemBaseURI}/ReplacedItemDetail/${replacedId}`
-    );
+    return this.httpClient.get<ReplacedItemDetail>(`${this.estimateLineItemBaseURI}/ReplacedItemDetail/${replacedId}`);
   }
 
   quoteExists(estimateId: string, quoteName: string): Observable<boolean> {
@@ -96,10 +93,7 @@ export class EstimateLineItemSummaryService {
     estimateId: string,
     updates: EstimateLineItemPriceUpdate[]
   ): Observable<boolean> {
-    return this.httpClient.post<boolean>(
-      `${this.estimateLineItemBaseURI}/summary/priceupdate/${estimateId}`,
-      updates
-    );
+    return this.httpClient.post<boolean>(`${this.estimateLineItemBaseURI}/summary/priceupdate/${estimateId}`, updates);
   }
 
   private onBeforeSend(method: any, options: any, requestOptions: SummaryRequestOptions): any {
@@ -123,17 +117,14 @@ export class EstimateLineItemSummaryService {
 
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
-      this.estimateLineItemBaseURI +
-        '/summary/' +
-        estimateId +
-        `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
+      this.estimateLineItemBaseURI + '/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
     );
   }
 
-  startPricingUpdate(manufacturerUpdate: ManufacturerUpdateModel){
-    return this.httpClient.post<any>(
-      `${this.estimateLineItemBaseURI}/price/manufacturerupdate`, manufacturerUpdate
-      //`https://localhost:50649/price/manufacturerupdate`, manufacturerUpdate
-    );
+  manufacturerPricingUpdate(groupId: string, estimateId: string) {
+    return this.httpClient.post<any>(`${this.estimateLineItemBaseURI}/price/manufacturerupdate`, {
+      groupId,
+      estimateId,
+    });
   }
 }
