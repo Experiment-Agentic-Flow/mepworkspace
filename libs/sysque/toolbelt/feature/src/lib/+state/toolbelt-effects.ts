@@ -23,7 +23,6 @@ import {
 } from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
-import { from } from 'rxjs';
 
 @Injectable()
 export class ToolbeltEffects {
@@ -121,6 +120,7 @@ export class ToolbeltEffects {
       )
     );
   });
+  
   FittingsListAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(getFittingsListAction),

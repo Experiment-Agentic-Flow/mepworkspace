@@ -50,9 +50,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAutoCountTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
   );
-  enableAutomateTakeoffTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
-  );
+  enableAddImageTool$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddImageToDrawing));
   enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.LC_DebugTools || environment.features.debugTools)
   );
@@ -62,7 +60,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
-  featureOverlaySettings$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
+ 
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(

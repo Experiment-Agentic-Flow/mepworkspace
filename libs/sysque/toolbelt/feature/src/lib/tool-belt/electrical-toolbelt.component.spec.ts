@@ -46,7 +46,7 @@ describe('ElectricalToolbelComponent', () => {
         provideMockStore({
           initialState,
         }),
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
+      { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
       ],
     }).compileComponents();
   });

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import {  Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import { ScaleChangeOrchestratorEffects } from './scale-change-orchestrator.effects';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,7 +16,7 @@ describe('ScaleChangeOrchestratorEffects', () => {
   let effects: ScaleChangeOrchestratorEffects;
   let estimateLineItemService: EstimateLineItemService;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     estimateLineItemService = MockService(EstimateLineItemService);
     spyOnAllFunctions(estimateLineItemService);
 
@@ -86,7 +86,7 @@ describe('ScaleChangeOrchestratorEffects', () => {
   });
 
   describe('updateScaleSuccess$', () => {
-    it('should return the auditTrailRefreshed action on updateScaleSuccess', () => {
+    it('should return the updateScaleCompleted action on updateScaleSuccess', () => {
       const drawingId = 'drawingId';
 
       actions$ = hot('a', {
@@ -94,10 +94,10 @@ describe('ScaleChangeOrchestratorEffects', () => {
           drawingId,
         }),
       });
-      
+
       expect(effects.updateScaleSuccess$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.auditTrailRefreshed(),
+          a: TakeoffOrchestratorActions.updateScaleCompleted(),
         })
       );
     });

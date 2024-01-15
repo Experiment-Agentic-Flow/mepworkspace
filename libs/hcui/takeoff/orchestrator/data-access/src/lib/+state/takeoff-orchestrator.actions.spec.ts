@@ -128,12 +128,13 @@ describe('TakeoffOrchestrator Actions', () => {
       expect(
         TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: {
-            annotationGroupId: 'annoationGroupId',
+            annotationGroupId: 'annotationGroupId',
             count: 3,
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
             length: 0,
             itemDescription: 'itemDescription',
+            annotationSourceName: 'recepticle',
           },
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
@@ -145,7 +146,7 @@ describe('TakeoffOrchestrator Actions', () => {
           linkInformation: {
             success: true,
             estimateLineItemId: 'estimateLineItemId',
-            annotationGroupId: 'annoationGroupId',
+            annotationGroupId: 'annotationGroupId',
             itemDescription: 'itemDescription',
           },
         }).type
@@ -184,7 +185,7 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return auditTrailRefreshed action', () => {
-    expect(TakeoffOrchestratorActions.auditTrailRefreshed().type).toBe('[TakeoffOrchestrator] Audit Trail Refreshed');
+  it('should return updateScaleCompleted action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
   });
 });

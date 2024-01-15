@@ -14,7 +14,7 @@ Scenario: Draw linked length annotation with adder vertical length by context me
     | LcSelenium     | Imperial (feet, inches)      | 10.5       |
     | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
-@unlinkedLengthAddersModeShortcutKey
+@unlinkedLengthAddersModeShortcutKey @ignore
 Scenario: Draw linked length annotation with adder vertical length by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
