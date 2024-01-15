@@ -31,7 +31,8 @@
     "toolbar": {
       "addItem": "Add Item",
       "deleteItemTooltip": "Remove Item",
-      "deleteItemTooltipDisabled": "Select an item to be removed"
+      "deleteItemTooltipDisabled": "Select an item to be removed",
+      "itemReadonlyTooltip": "Trimble Recommendations lists cannot be modified"
     },
     "deleteItemDialogTitle": "Remove Item?",
     "deleteItemDialogDescription": "This will permanently remove this item from the list",
