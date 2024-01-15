@@ -41,9 +41,7 @@ describe('FavoriteListsFeatureStateService', () => {
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
 
     const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
-      get applicationSettings$() {
-        return of({} as any);
-      },
+      applicationSettings$: new BehaviorSubject({} as any),
     });
 
     TestBed.configureTestingModule({
