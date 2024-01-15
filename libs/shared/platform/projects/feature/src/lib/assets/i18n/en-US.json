@@ -21,6 +21,7 @@
   "inviteOthersToProject": "Invite Others To This Project",
   "addPeopleByEmail": "Add people by email address",
   "invalidEmailValidationError": "One or more email addresses are invalid",
+  "invalidEndDateValidationError": "End Date must be after Start Date or equal",
   "failedToInvitePeopleToProject": "Failed to invite people to project: ",
   "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
   "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",

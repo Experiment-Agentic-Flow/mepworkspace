@@ -7,6 +7,7 @@ import { ApplyPanelDataComponent } from './apply-panel-data.component';
 import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 
 describe('ApplyPanelDataComponent', () => {
@@ -17,13 +18,18 @@ describe('ApplyPanelDataComponent', () => {
     getPanelData: jest.fn(),
     getCircuitData: jest.fn()
   }
+  const mockToolbeltFacade = {
+    showWindow: jest.fn()
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
       providers: [
-        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },]
+        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
+        {provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade}]
     }).compileComponents();
   });
 
@@ -41,6 +47,12 @@ describe('ApplyPanelDataComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call showWindow method of toolbeltFacade on initialization', () => {
+    const spy = jest.spyOn(mockToolbeltFacade, 'showWindow');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+  
   it('should dispatch InitializeProjectData on init', () => {
     const mockData = [{ project: "project1", id: 1 }];
     const spy = jest.spyOn(mockPanelDataFacade, 'initializeProjectData').mockReturnValue(of(mockData));

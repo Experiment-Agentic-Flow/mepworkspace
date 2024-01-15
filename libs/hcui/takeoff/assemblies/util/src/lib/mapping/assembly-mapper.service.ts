@@ -128,7 +128,7 @@ export class AssemblyMapperService {
       itemDescription: item.itemDescription,
       itemId: item.itemId,
       itemType: item.itemType,
-      laborHours: item.laborTotal,
+      laborHours: item.labor, //labor hours per labor quantity, not labor total hours
       laborQuantity: item.laborQuantity,
       manufacturer: item.manufacturer,
       material: item.material,
@@ -138,7 +138,7 @@ export class AssemblyMapperService {
       quantityManuallyChanged: false,
       size: item.sizeString,
       totalQuantity: item.quantity,
-      unitPrice: item.unitPrice,
+      unitPrice: item.unitPrice, //unit price per price quantity.
     } as AssemblyItem;
   }
 
