@@ -27,7 +27,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
   searchOpenedFromBomPage$ = this.store.select(projectsQuery.getSearchOpenedFromState);
   selectedBomLines$ = this.store.select(projectsQuery.getSelectedBomLines);
-  bomImportPressed$ = this.store.select(projectsQuery.getBomImportPressed);
+  bomImportStarted$ = this.store.select(projectsQuery.getBomImportStarted);
 
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isCreatedBomDefinitionSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionSuccess));
@@ -119,8 +119,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.searchOpenedFromBomPage({ searchOpenedFromBomPage }));
   }
 
-  pressBomImport(bomImportPressed: boolean): void {
-    this.store.dispatch(SxuiProjectsActions.bomImportPressed({bomImportPressed}));
+  startBomImport(bomImportStarted: boolean): void {
+    this.store.dispatch(SxuiProjectsActions.bomImportStarted({bomImportStarted}));
   }
 
   addNewBom(bom: AddNewBomModel): void {

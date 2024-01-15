@@ -464,16 +464,16 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('Bom Import Pressed', () => {
-    it('Should set the bomImportPressed flag when the action was triggered', () => {
+  describe('Bom Import Started', () => {
+    it('Should set the bomImportStarted flag when the action was triggered', () => {
       const initialState = {
-        bomImportPressed: false
+        bomImportStarted: false
       };
 
-      const action = SxuiProjectsActions.bomImportPressed({ bomImportPressed: true });
+      const action = SxuiProjectsActions.bomImportStarted({ bomImportStarted: true });
       const result = reducer(initialState as any, action);
 
-      expect(result.bomImportPressed).toEqual(true);
+      expect(result.bomImportStarted).toEqual(true);
   });
 });
 

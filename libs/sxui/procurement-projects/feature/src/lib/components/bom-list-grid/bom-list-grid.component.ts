@@ -94,9 +94,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       this.tableBuffering = true;
     }
 
-    this.projectsFacade.bomImportPressed$.pipe(takeUntil(this.unsubscribe$)).subscribe((isBomImportPressed) => {
-      if(isBomImportPressed){
-        this.projectsFacade.pressBomImport(false);
+    this.projectsFacade.bomImportStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((isBomImportStarted) => {
+      if(isBomImportStarted){
+        this.projectsFacade.startBomImport(false);
         this.handleCreateBomSignalREvents();
       }
 

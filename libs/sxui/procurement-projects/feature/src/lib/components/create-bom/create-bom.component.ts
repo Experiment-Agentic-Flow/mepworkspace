@@ -1,7 +1,7 @@
 import { DialogRef } from '@ngneat/dialog';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { take, takeUntil } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
@@ -146,7 +146,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     });
 
     this.projectsFacade.isCreatedBomDefinitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.projectsFacade.pressBomImport(true);
+      this.projectsFacade.startBomImport(true);
       this.closeDialog();
     });
 
