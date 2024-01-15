@@ -279,7 +279,7 @@ export class OrchestrationEffects {
       filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
       mergeMap(([action]) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-        const projectId = action.duplicateEstimateInformation.estimate.projectId ?? '';
+        const projectId = action.duplicateEstimateInformation.estimate.projectId;
 
         if (action.isNewProject) {
           return [
