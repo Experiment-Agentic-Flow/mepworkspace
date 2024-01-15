@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ISignalRHub } from 'ngrx-signalr-core';
 import { EMPTY, of } from 'rxjs';
-import { AnnotationGroupType, TakeoffOrchestratorConfig } from './../config/takeoff-orchestrator.config';
+import { TakeoffOrchestratorConfig } from './../config/takeoff-orchestrator.config';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
