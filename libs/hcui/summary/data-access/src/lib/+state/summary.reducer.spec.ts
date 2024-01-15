@@ -14,6 +14,12 @@ import {
   ClearNotificationsFilter,
   GetReplacedItemDetailSuccess,
   AlternateItemSelected,
+  StartPricingUpdate,
+  EstimateLineItemsRetrieved,
+  NewPricesRetrieved,
+  ComputedNewPricesForEstimateLineItems,
+  ComputedNewPricesAssemblyLineItems,
+  PricingUpdateCompleted,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -21,6 +27,48 @@ import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 describe('Summary Reducer', () => {
+  describe('pricing update actions', () => {
+    [
+      {
+        action: new StartPricingUpdate({ groupId: '1', estimateId: '1' }),
+        currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
+        newPricingUpdateStatus: { progress: 0, progressText: '' },
+      },
+      {
+        action: new EstimateLineItemsRetrieved('EstimateLineItemsRetrieved'),
+        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        newPricingUpdateStatus: { progress: 20, progressText: 'EstimateLineItemsRetrieved' },
+      },
+      {
+        action: new NewPricesRetrieved('NewPricesRetrieved'),
+        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        newPricingUpdateStatus: { progress: 40, progressText: 'NewPricesRetrieved' },
+      },
+      {
+        action: new ComputedNewPricesForEstimateLineItems('ComputedNewPricesForEstimateLineItems'),
+        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        newPricingUpdateStatus: { progress: 60, progressText: 'ComputedNewPricesForEstimateLineItems' },
+      },
+      {
+        action: new ComputedNewPricesAssemblyLineItems('ComputedNewPricesAssemblyLineItems'),
+        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        newPricingUpdateStatus: { progress: 80, progressText: 'ComputedNewPricesAssemblyLineItems' },
+      },
+      {
+        action: new PricingUpdateCompleted('PricingUpdateCompleted'),
+        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        newPricingUpdateStatus: { progress: 100, progressText: 'PricingUpdateCompleted' },
+      },
+    ].forEach((input) => {
+      it(`should set the pricingUpdateStatus to progress: ${input.newPricingUpdateStatus.progress} and progressText: ${input.newPricingUpdateStatus.progressText}`, () => {
+        const state = <any>{ pricingUpdateStatus: input.currentPricingUpdateStatus };
+        const result: SummaryState = summaryReducer(state, input.action);
+
+        expect(result.pricingUpdateStatus).toEqual(input.newPricingUpdateStatus);
+      });
+    });
+  });
+
   describe('valid summary notification actions', () => {
     describe('LoadSummaryNotification', () => {
       it('should set the summary notification state loaded to false', () => {

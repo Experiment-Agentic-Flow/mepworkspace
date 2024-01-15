@@ -12,7 +12,7 @@ import {
   ClearNotificationsFilter,
   CheckingPriceUpdateForEstimateLineItems,
   PriceUpdateEstimateLineItemsLoaded,
-  StartUpdatePricing,
+  StartPricingUpdate,
 } from './summary.actions';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
@@ -71,8 +71,8 @@ export class SummaryFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  startUpdatePricing(manufacturerUpdateModel: ManufacturerUpdateModel) {
-    this.store.dispatch(new StartUpdatePricing(manufacturerUpdateModel));
+  startPricingUpdate(manufacturerUpdateModel: ManufacturerUpdateModel) {
+    this.store.dispatch(new StartPricingUpdate(manufacturerUpdateModel));
   }
 
   loadSummaryNotifications() {
