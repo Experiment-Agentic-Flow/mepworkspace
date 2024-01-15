@@ -58,7 +58,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-    splitPrimaryDrawingFacade.selectedAuditTrailItem$ = new Subject<{ payload:{selectedLineItemId: string }}>();
+    splitPrimaryDrawingFacade.selectedEstimateLineItemId$ = new Subject<{ payload:{selectedLineItemId: string }}>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -379,17 +379,17 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(component.isSpinnerVisible).toEqual(false);
     });
 
-    it('should set selectedItemIdFromAuditTrail$ with the new selected value from the audit trail', () => {
+    it('should set selectedEstimateLineItemId$ with the new selected estimate line item id value', () => {
       initComponent();
       const selectedLineItemId = 'selected_line_item_id';
       fixture.detectChanges();
 
-    (splitPrimaryDrawingFacade.selectedAuditTrailItem$ as Subject<{ payload:{selectedLineItemId: string }}>).next(
+    (splitPrimaryDrawingFacade.selectedEstimateLineItemId$ as Subject<{ payload:{selectedLineItemId: string }}>).next(
         { payload:{selectedLineItemId: selectedLineItemId }}
       );
 
       const results = [];
-      component.selectedItemIdFromAuditTrail$.subscribe((result) => {
+      component.selectedEstimateLineItemId$.subscribe((result) => {
         results.push(result);
       });
       expect(results[0]).toBe(selectedLineItemId);

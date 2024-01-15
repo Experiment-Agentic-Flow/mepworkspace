@@ -18,7 +18,7 @@ export class SplitPrimaryDrawingFacade {
   linkLineItemAnnotationFailed$: Observable<void>;
   deleteTakeoffFailed$: Observable<{ annotationGroupId: string }>;
   deleteTakeoffCompleted$: Observable<void>;
-  selectedAuditTrailItem$: Observable<{
+  selectedEstimateLineItemId$: Observable<{
     payload: {
       selectedLineItemId: string;
     };
@@ -54,7 +54,7 @@ export class SplitPrimaryDrawingFacade {
 
     this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingActions.deleteTakeoffCompleted));
 
-    this.selectedAuditTrailItem$ = this.actions$.pipe(
+    this.selectedEstimateLineItemId$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotation)
     );
   }

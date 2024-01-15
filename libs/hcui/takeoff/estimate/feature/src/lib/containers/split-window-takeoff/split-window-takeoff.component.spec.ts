@@ -260,9 +260,9 @@ describe('SplitWindowTakeoffComponent', () => {
   });
 
   describe('onSelectItemIdFromAuditTrail', () => {
-    it('should call selectAnnotationForAuditTrailItem method in order to select annotation corresponding to selected audit trail item', () => {
+    it('should call selectAnnotationByEstimateLineItemId method in order to select annotation corresponding to selected audit trail item', () => {
       const selectedLineItemId = 'test_id';
-      const spy = spyOn(estimateTakeoffFacade, 'selectAnnotationForAuditTrailItem');
+      const spy = spyOn(estimateTakeoffFacade, 'selectAnnotationByEstimateLineItemId');
 
       component.onSelectItemIdFromAuditTrail(selectedLineItemId);
 

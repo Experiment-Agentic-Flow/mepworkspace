@@ -39,7 +39,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
   selectAnnotation$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateTakeoffActions.selectAnnotationForAuditTrailItem),
+        ofType(EstimateTakeoffActions.selectAnnotationByEstimateLineItemId),
         map((action) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotation({

@@ -308,16 +308,16 @@ describe('EstimateTakeoffFacade', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('selectAnnotationForAuditTrailItem should dispatch an action to select the annotations corresponding to the selected audit trail item id', () => {
+  it('selectAnnotationByEstimateLineItemId should dispatch an action to select the annotations corresponding to the selected audit trail item id', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
     const selectedLineItemId = 'id';
 
-    subject.selectAnnotationForAuditTrailItem(selectedLineItemId);
+    subject.selectAnnotationByEstimateLineItemId(selectedLineItemId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.selectAnnotationForAuditTrailItem({ selectedLineItemId })
+      EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId })
     );
   });
 });

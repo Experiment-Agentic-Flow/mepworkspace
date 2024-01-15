@@ -93,11 +93,11 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     });
   });
 
-  describe('selectAnnotationForAuditTrailItem$', () => {
+  describe('selectAnnotation$', () => {
     it('should publish broadcastSelectAnnotation via broadcastService', () => {
       const selectedLineItemId = 'line_item_id';
       actions$ = hot('a', {
-        a: EstimateTakeoffActions.selectAnnotationForAuditTrailItem({ selectedLineItemId: selectedLineItemId }),
+        a: EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
       });
 
       effects.selectAnnotation$.subscribe();

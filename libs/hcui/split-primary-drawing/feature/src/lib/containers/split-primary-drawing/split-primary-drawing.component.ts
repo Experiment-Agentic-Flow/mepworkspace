@@ -19,7 +19,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent {
-  selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+  selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
@@ -76,12 +76,12 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
-    this.primaryDrawingFacade.selectedAuditTrailItem$
+    this.primaryDrawingFacade.selectedEstimateLineItemId$
       .pipe(
         takeUntilDestroyed(),
       )
       .subscribe((selectedLineItem) => {
-        this.selectedItemIdFromAuditTrail$.next(selectedLineItem.payload.selectedLineItemId);
+        this.selectedEstimateLineItemId$.next(selectedLineItem.payload.selectedLineItemId);
       });
 
     this.stateService.selectedEstimateId$

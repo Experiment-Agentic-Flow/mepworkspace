@@ -140,8 +140,8 @@ export const replaceEstimateLineItem = createAction(
 
 export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
 
-export const selectAnnotationForAuditTrailItem = createAction(
-  '[EstimateTakeoff] Select Annotation For Audit Trail Item',
+export const selectAnnotationByEstimateLineItemId = createAction(
+  '[EstimateTakeoff] Select Annotation By Estimate Line Item Id',
   props<{ selectedLineItemId: string }>()
 );
 
@@ -178,7 +178,7 @@ const estimateTakeoffActions = union({
   updateLineItemQuantities,
   editAssembly,
   editAssemblySuccess,
-  selectAnnotationForAuditTrailItem,
+  selectAnnotationByEstimateLineItemId,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
