@@ -8,13 +8,14 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -36,6 +37,8 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
+  isPrimaryDrawingDetached$: Observable<boolean>;
+  isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
   allDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
@@ -86,6 +89,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
+  featureAutomaticFittings$: Observable<boolean>;
+  isAnnotationGroupUpdated$: Observable<boolean>;
+  updateScaleInformation$: Observable<{ success: boolean }>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -102,7 +108,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
-    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
+    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -220,6 +227,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
+
+    this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
+
+    this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
+    this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
+    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
+    this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -240,6 +254,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
+  }
+
+  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
+    this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, lineItemType);
   }
 
   initializeGraphicalTakeoffStateForSaga() {

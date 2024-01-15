@@ -7,23 +7,6 @@ export const saveAnnotationsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const updateScale = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale',
-  props<{ drawingId: string; scaleMultiplierRatio: number }>()
-);
-
-export const updateScaleSuccess = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale Success',
-  props<{ drawingId: string }>()
-);
-
-export const updateScaleFailure = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale Failure',
-  props<{ message: any }>()
-);
-
-export const auditTrailRefreshed = createAction('[GraphicalTakeoff] Audit Trail Refreshed');
-
 export const updateAnnotationGroup = createAction(
   '[GraphicalTakeoff] Update Annotation Group',
   props<{ annotationGroup: AnnotationGroup; quantity: number }>()
@@ -75,14 +58,4 @@ export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeof
 
 export const initializeStateForCreateLineItemsAnnotation = createAction(
   '[GraphicalTakeoff] Initialize State For Create Line Items Annotation'
-);
-
-export const showDrawingSnackbarInPrimaryDrawingWindow = createAction(
-  '[GraphicalTakeoff] Show Drawing Snackbar In Split Window',
-  props<{ selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }>()
-);
-
-export const setTakeoffToolInSplitWindow = createAction(
-  '[GraphicalTakeoff] Set Takeoff Tool In Split Window',
-  props<{ takeoffTool: CanvasCommand; estimateLineItemId: string }>()
 );
