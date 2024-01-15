@@ -156,7 +156,7 @@ const takeoffOrchestratorActions = union({
   updateScale,
   updateScaleSuccess,
   updateScaleFailure,
-  updateScaleCompleted,,
+  updateScaleCompleted,
   deleteLineItem,
 });
 

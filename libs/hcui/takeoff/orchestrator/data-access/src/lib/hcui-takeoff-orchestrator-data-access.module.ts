@@ -22,7 +22,7 @@ import { featureScopeFactory } from './transloco.scope';
       TakeoffOrchestratorEffects,
       GenerateLineItemOrchestratorEffects,
       EditLineItemOrchestratorEffects,
-      ScaleChangeOrchestratorEffects
+      ScaleChangeOrchestratorEffects,
       DeleteLineItemOrchestratorEffect,
     ]),
   ],
