@@ -19,7 +19,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() displayEditDialog: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   
-  contacts$: Observable<Contact[]> = of([]);
+  contacts$: Observable<Partial<Contact>[]> = of([]);
 
   private unsubscribe$ = new Subject<void>();
   editRelationshipForm: FormGroup;
@@ -53,8 +53,9 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   }
 
   onSelectedContactsChange(contacts) {
+    this.contacts$ = of(contacts.map((contact) => ({id: contact.email, email: contact.email})))
     this.editRelationshipForm.patchValue({
-      email: [...this.editRelationshipForm.get('email').value, contacts[contacts.length-1].email]
+      email: contacts.map(contact => contact.email)
     });
   }
 
