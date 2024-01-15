@@ -1,3 +1,4 @@
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction } from '@ngrx/store';
 
 export const splitPrimaryDrawing = createAction('[Split Primary Drawing] Split Primary Drawing');
@@ -36,5 +37,10 @@ export const startDeleteTakeoff = createAction(
 
 export const deleteTakeoffCompleted = createAction(
   '[Split Primary Drawing] Delete Takeoff Completed'
+);
+
+export const setCurrentAnnotationGroup = createAction(
+  '[Split Primary Drawing] Set Current Annotation',
+  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 

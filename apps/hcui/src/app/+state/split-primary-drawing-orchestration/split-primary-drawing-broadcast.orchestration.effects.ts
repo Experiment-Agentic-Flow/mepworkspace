@@ -8,6 +8,7 @@ import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphica
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
@@ -98,6 +99,24 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
       map(() => {
         return SplitPrimaryDrawingActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+
+  broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
+      withLatestFrom(
+        this.licenseFacade.featureSplitPrimaryDrawing$,
+        this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+      ),
+      filter(
+        ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
+          isPrimaryDrawingDetachable && isPrimaryDrawingDetached
+      ),
+      map(([action, _]) => {
+        
+        return AnnotationAction.setCurrentAnnotationGroup( action.payload.currentAnnotation );
       })
     )
   );

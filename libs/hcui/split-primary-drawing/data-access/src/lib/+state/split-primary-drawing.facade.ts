@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { Observable } from 'rxjs';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -80,6 +81,12 @@ export class SplitPrimaryDrawingFacade {
   startDeleteTakeoff(estimateLineItemId: string, annotationGroupId: string, estimateId: string) {
     this.store.dispatch(
       SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId, annotationGroupId, estimateId })
+    );
+  }
+
+  setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
+    this.store.dispatch(
+      SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation })
     );
   }
 }

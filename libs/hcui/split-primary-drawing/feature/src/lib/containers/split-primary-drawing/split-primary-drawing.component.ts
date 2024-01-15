@@ -12,6 +12,7 @@ import { filter } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -25,6 +26,7 @@ export class SplitPrimaryDrawingComponent {
   isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
+  private currentAnnotation: AnnotationGroup;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -73,6 +75,10 @@ export class SplitPrimaryDrawingComponent {
 
     this.primaryDrawingFacade.deleteTakeoffCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
+    });
+
+    this.stateService.currentAnnotation$.pipe(takeUntilDestroyed()).subscribe((currentAnnotation) => {
+      this.currentAnnotation = currentAnnotation;
     });
 
     this.stateService.selectedEstimateId$
@@ -160,5 +166,11 @@ export class SplitPrimaryDrawingComponent {
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
     this.primaryDrawingFacade.startDeleteTakeoff(itemId, annotationGroupIdToDelete, this.selectedEstimateId);
     this.isSpinnerVisible = true;
+  }
+
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
+    if (e.name === CANVAS_CALLBACK_NAME.getCurrentRunCallBack) {
+      this.primaryDrawingFacade.setCurrentAnnotationGroup(this.currentAnnotation);
+    }
   }
 }
