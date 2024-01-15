@@ -26,8 +26,8 @@
           <label class="label">Source System</label>
         </div>
         <hcworkspace-system-panel-frame
-          [addFittingMode]="true"
-          [manageMode]="false"
+          [addFittingMode]="addFittingMode"
+          [manageMode]="isManageMode"
           [showRootPath]="true"
           *ngIf="isManageMode || addFittingMode"
         ></hcworkspace-system-panel-frame>
