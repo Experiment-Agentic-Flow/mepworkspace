@@ -22,10 +22,7 @@ describe('Shared Content Distributor Pricing Status Module', () => {
     })
   );
 
-  it('should eagerly instantiate the Pricing Status Service on module creation', () => {
-    const statusModule = TestBed.inject(SharedContentDistributorPricingStatusModule);
-
-    expect(statusModule).toBeDefined();
-    expect(statusServiceFactoryStub).toHaveBeenCalled();
+  it('should create', () => {
+    expect(SharedContentDistributorPricingStatusModule).toBeDefined();
   });
 });

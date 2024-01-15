@@ -248,13 +248,13 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableAutomateTakeoffTool$', () => {
+  describe('enableAddImageTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_2DCanvas_AutomateTakeoff: value } });
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddImageToDrawing: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAutomateTakeoffTool$).toBeObservable(hot('a', { a: value }));
+        expect(subject.enableAddImageTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -427,18 +427,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           done();
         });
     });
-  });
-
-  describe('featureOverlaySettings$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_OverlaySettings: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.featureOverlaySettings$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('AutocountFacade', () => {

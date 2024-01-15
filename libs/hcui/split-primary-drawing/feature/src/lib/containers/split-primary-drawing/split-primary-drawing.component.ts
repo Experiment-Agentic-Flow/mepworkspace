@@ -157,6 +157,7 @@ export class SplitPrimaryDrawingComponent {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
+      annotationSourceName: this.selectedAnnotationGroup.sourceName
     });
   }
 

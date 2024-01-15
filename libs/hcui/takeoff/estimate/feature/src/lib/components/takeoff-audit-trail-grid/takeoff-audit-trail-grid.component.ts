@@ -93,7 +93,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
@@ -101,8 +101,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
-    private assemblyTakeoffService: AssemblyTakeoffService,
-
+    private assemblyTakeoffService: AssemblyTakeoffService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -190,16 +189,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          this.canEditAssembly(selectedAssembly.estimateId,selectedAssembly.id)
-            .subscribe(canEdit => {
-              if (canEdit){
-                this.editSelectedRowClicked.emit(selectedAssembly);
-                this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
-              }
-              else{
-                this.showCannotEditAssemblyMessage.next(true);
-              }
-            });
+          this.canEditAssembly(selectedAssembly.estimateId, selectedAssembly.id).subscribe((canEdit) => {
+            if (canEdit) {
+              this.editSelectedRowClicked.emit(selectedAssembly);
+              this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
+            } else {
+              this.showCannotEditAssemblyMessage.next(true);
+            }
+          });
         },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
@@ -323,7 +320,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private canEditAssembly(estimateId: string, assemblyId: string) {
-    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(take(1),
+    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(
+      take(1),
       map((content) => {
         return !!content[0]?.assemblyProperties?.itemFrequency;
       }),
@@ -554,7 +552,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const lineItemType = this.getLineItemType(lineItem);
     const linkSnackBarDetails = {
       isOpen: true,
-      lineItem: this.selectedRows.value[0],
+      lineItem,
       isAnnotationDetailsPanelVisible: false,
       lineItemType,
     };

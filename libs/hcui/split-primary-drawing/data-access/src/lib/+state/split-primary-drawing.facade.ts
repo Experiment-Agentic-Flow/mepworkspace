@@ -78,6 +78,7 @@ export class SplitPrimaryDrawingFacade {
     count: number;
     length: number;
     itemDescription: string;
+    annotationSourceName: string;
   }) {
     this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }

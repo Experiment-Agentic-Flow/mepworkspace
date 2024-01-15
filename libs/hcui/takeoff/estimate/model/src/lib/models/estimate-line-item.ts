@@ -15,6 +15,7 @@ export interface EstimateLineItem {
   annotationGroupId?: string;
   //this property is used to determine whether the item is a main or sub item
   annotationId?: string;
+  annotationSourceName?: string;
   assemblyProperties?: AssemblyProperties;
   assemblyCount?: number;
   assemblyLength?: number;

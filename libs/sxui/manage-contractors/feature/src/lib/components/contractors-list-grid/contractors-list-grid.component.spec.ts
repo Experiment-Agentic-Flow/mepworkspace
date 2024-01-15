@@ -374,7 +374,15 @@ describe('ContractorsListGridComponent', () => {
 
       component.relationships = mockRelationships.items
       component.distributorsBranches = [mockDistributorResponse];
-
+     
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            repaint: jasmine.createSpy('repaint')
+          },
+        },
+      };
+      
       component.onUpdate(data);
 
       const updatedContractors = component['contractors'];
