@@ -7,6 +7,7 @@ import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +23,9 @@ export class ProjectsResolverService  {
     this.stateService.license$.pipe(take(1)).subscribe((license) => {
       this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
       this.projectsFacade.loadCustomerProjects();
-      this.stateService.loadRelationships();
+      //The reason we only load 25 relationships is because also display only 25 orders and boms
+      //The Project Detail page shows a summary of the data(relationships/orders/boms), not all of it
+      this.stateService.loadRelationships(1, 25, RelationshipStatus.Approved);
     });
 
     const success$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess), mapTo(true));

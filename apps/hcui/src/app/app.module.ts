@@ -273,7 +273,6 @@ import { contractorIntegrationConfig } from './module-configs/contractor-integra
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
-import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { distributorConfig } from './module-configs/disrtibutor.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
@@ -645,7 +644,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
-      distributorManagementConfig,
       distributorConfig,
       relationshipManagerConfig,
       contractorIntegrationConfig

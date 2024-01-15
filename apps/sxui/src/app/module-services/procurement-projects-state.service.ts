@@ -69,8 +69,8 @@ export class ProcurementProjectsStateService extends StateService {
     this.ordersFacade.loadOrderSummariesByProjectId(projectId, pageNumber, pageSize);
   }
 
-  loadRelationships() {
-    this.distributorManagementFacade.loadRelationships();
+  loadRelationships(pageNumber: number, pageSize: number, status: string) {
+    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize, status);
   }
 
   deleteRelationship(relationshipId: string) {
