@@ -560,10 +560,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
+    activeCanvasService.multiPageRunInprogress$ = of(false);
+
     createComponent();
-    component.isMultiPageRunInProgress$ = of(false);
-    component.getScalesData();
-    fixture.detectChanges();
+
     component.scales$.subscribe((scales) => {
       expect(scales.length).toEqual(1);
     });
@@ -574,10 +574,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
+    activeCanvasService.multiPageRunInprogress$ = of(false);
+
     createComponent();
-    component.isMultiPageRunInProgress$ = of(false);
-    component.getScalesData();
-    fixture.detectChanges();
+
     component.scales$.subscribe((scales) => {
       expect(scales.length).toEqual(1);
     });
@@ -590,10 +590,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
+    activeCanvasService.multiPageRunInprogress$ = of(true);
+
     createComponent();
-    component.isMultiPageRunInProgress$ = of(true);
-    component.getScalesData();
-    fixture.detectChanges();
+
     component.scales$.subscribe((scales) => {
       expect(scales.length).toEqual(1);
     });
@@ -1593,7 +1593,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
       component.activeCommand = null;
-      component.activeCommandId = null;
 
       spyOn(component, 'streamActiveCanvasCommand');
 
@@ -1606,10 +1605,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
       createComponent();
       const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-      component.activeCommand$ = of(dummyCanvasCommand);
+      (component as any).activeCommand$ = of(dummyCanvasCommand);
 
       component.activeCommand = null;
-      component.activeCommandId = null;
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
@@ -1617,16 +1615,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       flush();
 
       expect(component.activeCommand).toEqual(dummyCanvasCommand);
-      expect(component.activeCommandId).toEqual(dummyCanvasCommand.id);
     }));
 
     it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
       createComponent();
       const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
-      component.activeCommand$ = of(dummyCanvasCommand);
+      (component as any).activeCommand$ = of(dummyCanvasCommand);
 
       component.activeCommand = null;
-      component.activeCommandId = null;
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
@@ -1634,7 +1630,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       flush();
 
       expect(component.activeCommand).toEqual(null);
-      expect(component.activeCommandId).toEqual(null);
     }));
 
     it('streamActiveCanvasCommand emit should call cancelMerge if the commands category is annotations', fakeAsync(() => {
@@ -1645,10 +1640,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         executeImmediately: false,
         category: TOOL_CATEGORY.annotations,
       };
-      component.activeCommand$ = of(dummyCanvasCommand);
+      (component as any).activeCommand$ = of(dummyCanvasCommand);
 
       component.activeCommand = null;
-      component.activeCommandId = null;
 
       spyOn(component, 'cancelMerge');
 
@@ -1668,10 +1662,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         executeImmediately: false,
         category: TOOL_CATEGORY.views,
       };
-      component.activeCommand$ = of(dummyCanvasCommand);
+      (component as any).activeCommand$ = of(dummyCanvasCommand);
 
       component.activeCommand = null;
-      component.activeCommandId = null;
 
       spyOn(component, 'cancelMerge');
 
@@ -1691,10 +1684,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         executeImmediately: false,
         category: TOOL_CATEGORY.annotations,
       };
-      component.activeCommand$ = of(dummyCanvasCommand);
+      (component as any).activeCommand$ = of(dummyCanvasCommand);
 
       component.activeCommand = null;
-      component.activeCommandId = null;
 
       spyOn(component, 'cancelSplit');
 
@@ -1714,10 +1706,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         executeImmediately: false,
         category: TOOL_CATEGORY.views,
       };
-      component.activeCommand$ = of(dummyCanvasCommand);
+      (component as any).activeCommand$ = of(dummyCanvasCommand);
 
       component.activeCommand = null;
-      component.activeCommandId = null;
 
       spyOn(component, 'cancelSplit');
 
@@ -2568,7 +2559,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         stateService.selectedEstimateId$ = of('test-estimate-id');
         estimatesFacade.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
         createComponent();
-        component.selectedItemId = 'test-takeoff-id';
 
         const annotations = [
           { id: '123', type: 'circle' },
@@ -2630,7 +2620,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
         createComponent();
-        component.isMultiPageRunInProgress$ = of(false);
+        (component as any).isMultiPageRunInProgress$ = of(false);
         const event = {
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
@@ -4767,7 +4757,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      component.isMultiPageRunInProgress$ = of(false);
+      (component as any).isMultiPageRunInProgress$ = of(false);
     });
 
     describe('activateMultiPageRunTool()', () => {
