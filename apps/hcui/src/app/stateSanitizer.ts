@@ -19,10 +19,10 @@ export function stateSanitizer(state: any): any {
       customerTrees: undefined,
       wbsReferenceDataList: undefined,
     },
-    annotations: {
-      ...state.annotations,
-      annotationGroups: undefined,
-    },
+    // annotations: {
+    //   ...state.annotations,
+    //   annotationGroups: undefined,
+    // },
     scales: {
       ...state.scales,
       scales: undefined,

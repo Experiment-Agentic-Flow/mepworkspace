@@ -1204,6 +1204,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           );
           this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationGroup);
         }
+        this.canvasCallback.emit(event);
         break;
       }
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {

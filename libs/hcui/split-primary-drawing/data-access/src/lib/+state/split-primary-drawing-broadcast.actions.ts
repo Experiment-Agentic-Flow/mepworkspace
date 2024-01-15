@@ -1,4 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction } from '@ngrx/store';
 
@@ -54,6 +55,11 @@ export const  broadcastStartDeleteTakeoff = createAction(
 export const broadcastDeleteTakeoffFailed = createAction(
   '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
   (payload:{ annotationGroupId: string }) => ({ payload })
+);
+
+export const  broadcastSetCurrentAnnotationGroup = createAction(
+  '[Split Primary Drawing Broadcast] Set Current Annotation',
+  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
 
