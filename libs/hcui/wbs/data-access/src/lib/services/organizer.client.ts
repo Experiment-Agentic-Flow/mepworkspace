@@ -18,7 +18,7 @@ export class OrganizerClient extends TC.Organizer implements OnDestroy {
       )
       .subscribe(token => {
         this.config.credentials = { token: token };
-        this.config.serviceUri = this.organizerURI;
+        this.config.serviceUri = this.organizerURI + '/';
       });
   }
 

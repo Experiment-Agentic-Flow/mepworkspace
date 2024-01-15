@@ -31,7 +31,7 @@ describe('OrganizerClient', () => {
     const TOKEN: string = '1234567890';
     wbsStateService.accessToken$ = of(TOKEN);
 
-    const organizerURI = TestBed.inject(ORGANIZER_URI);
+    const organizerURI = TestBed.inject(ORGANIZER_URI) + "/";
 
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
 

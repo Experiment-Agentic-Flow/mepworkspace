@@ -46,8 +46,8 @@ describe('WbsOrganizerService', () => {
       providers: [
         WbsOrganizerService,
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
-        { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com/v1/' },
-        { provide: CONNECT_ECOM_URI, useFactory: () => 'https://ecom.connect.test.com/' },
+        { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com/v1' },
+        { provide: CONNECT_ECOM_URI, useFactory: () => 'https://ecom.connect.test.com' },
         { provide: OrganizerClient, useFactory: () => orgClientStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -530,7 +530,7 @@ describe('WbsOrganizerService', () => {
     const organizerURI = TestBed.inject(ORGANIZER_URI);
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const requestCache = httpTestingController.expectOne(`${organizerURI}me?refresh=true`);
+    const requestCache = httpTestingController.expectOne(`${organizerURI}/me?refresh=true`);
     expect(requestCache.request.method).toEqual('GET');
   });
 
@@ -541,7 +541,7 @@ describe('WbsOrganizerService', () => {
     const connectEcomURI = TestBed.inject(CONNECT_ECOM_URI);
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const requestActivations = httpTestingController.expectOne(`${connectEcomURI}activations?refresh=true`);
+    const requestActivations = httpTestingController.expectOne(`${connectEcomURI}/activations?refresh=true`);
     expect(requestActivations.request.method).toEqual('GET');
   });
 

@@ -20,7 +20,7 @@ export const ORGANIZER_URI = new InjectionToken<string>('ORGANIZER_URI', {
   providedIn: 'root',
   factory: () => {
     const organizerUriFactory = inject(TRIMBLE_ORGANIZER_API_URI_FACTORY);
-    let organizerURI = `${organizerUriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/v1/`;
+    let organizerURI = `${organizerUriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/v1`;
 
     return organizerURI;
   }
@@ -30,7 +30,7 @@ export const CONNECT_ECOM_URI = new InjectionToken<string>('CONNECT_ECOM_URI', {
   providedIn: 'root',
   factory: () => {
     const connectEcomUriFactory = inject(TRIMBLE_CONNECT_ECOM_API_URI_FACTORY);
-    const connectEcomURI = `${connectEcomUriFactory(inject(ENVIRONMENT_TYPE))}/v1/`;
+    const connectEcomURI = `${connectEcomUriFactory(inject(ENVIRONMENT_TYPE))}/v1`;
 
     return connectEcomURI;
   }

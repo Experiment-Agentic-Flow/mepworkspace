@@ -8,7 +8,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { using } from 'jasmine-test-cases';
 import { of, throwError } from 'rxjs';
 import { HttpinterceptService } from './httpintercept.service';
-import { CONNECT_ECOM_URI, ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 describe('HttpinterceptService', () => {
 
@@ -27,8 +26,6 @@ describe('HttpinterceptService', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         HttpinterceptService,
-        { provide: ORGANIZER_URI, useFactory: () => 'org.connect' },
-        { provide: CONNECT_ECOM_URI, useFactory: () => 'ecom.connect' },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
