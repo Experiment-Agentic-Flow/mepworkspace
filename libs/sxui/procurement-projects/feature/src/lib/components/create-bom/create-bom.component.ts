@@ -74,7 +74,6 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private router: Router,
-    private signalRService: CreateBomSignalRReceiverService
     ) {
    }
 
@@ -108,8 +107,6 @@ export class CreateBomComponent implements OnInit, OnDestroy {
         .subscribe(project => {
           project && this.assignToProjectControl.setValue(project.name)
         });
-
-    this.handleCreateBomSignalREvents();
   }
 
   setupBomForm(){
@@ -147,6 +144,12 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       this.showSpinner = false;
       this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
     });
+
+    this.projectsFacade.isCreatedBomDefinitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.projectsFacade.pressBomImport(true);
+      this.closeDialog();
+    });
+
   }
 
   uploadFile(e): void {
@@ -160,44 +163,11 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     this.dialogRef.close();
   }
 
-  private handleCreateBomSignalREvents(): void {
-    this.signalRService.createBomSuccess$
-     .pipe(takeUntil(this.unsubscribe$)).subscribe((bomId) => {
-      if (bomId) {
-        this.signalRService.createBomRequest.next(undefined);
-        this.signalRService.createBomSuccessSubject.next(undefined);
-
-        this.showSpinner = false;
-
-        this.closeDialog();
-        this.toastService.success(
-          `${this.translocoService.translate('procurementProjects.createBomDialog.uploadComplete')}`
-        );
-        this.navigateToBOM(bomId);
-      }
-    });
-
-    this.signalRService.createBomFailed$
-      .pipe(takeUntil(this.unsubscribe$)).subscribe((reason) => {
-       if (reason) {
-        this.signalRService.createBomRequest.next(undefined);
-        this.signalRService.createBomFailedSubject.next(undefined);
-
-        this.showSpinner = false;
-        this.toastService.error(
-          `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
-        );
-        }
-    });
-  }
 
   private closeDialog() {
     this.dialogRef?.close();
   }
 
-  private navigateToBOM(id: string) {
-    this.router.navigate([`/bom/${id}`]);
-  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

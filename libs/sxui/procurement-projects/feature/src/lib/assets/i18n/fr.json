@@ -62,7 +62,8 @@
       "yesDelete": "Yes, Delete",
       "close": "Close",
       "showAll": "Show all",
-      "projectName": "Project Name"
+      "projectName": "Project Name",
+      "preparingBomTable": "Preparing BOM table...   {{count}}%"
     },
     "bomGrid": {
       "manufacturer": "Fabricant",

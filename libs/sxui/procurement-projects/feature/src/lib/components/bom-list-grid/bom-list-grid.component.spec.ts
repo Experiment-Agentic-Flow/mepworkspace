@@ -115,17 +115,25 @@ describe('BomListGridComponent', () => {
       },
     });
 
+    const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
+      createBomRequest$: EMPTY,
+      createBomSuccess$: EMPTY,
+      createBomFailed$: EMPTY
+    })
+
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: EMPTY,
       selectedProjectId$: EMPTY,
       isDeleteBomSuccess$: of(),
       isDeleteBomFailure$: of(),
       isDeleteBomLinesSuccess$: EMPTY,
+      bomImportPressed$: of(),
       boms$: EMPTY,
       bomsAll$: EMPTY,
       loadBoms: () => {},
       deleteBom: () => {},
-      loadBomLines: () => {}
+      loadBomLines: () => {},
+      pressBomImport: () => {}
     };
 
     const dialogServiceStub = <any>{
@@ -166,7 +174,8 @@ describe('BomListGridComponent', () => {
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: MepToastService, useFactory: () => toastServiceStub }
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+        {provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub}
       ],
     }).compileComponents();
   });
@@ -518,6 +527,82 @@ describe('BomListGridComponent', () => {
       tick()
       expect(toastService.error).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMFailed`);
     }));
+  });
+
+  describe('bomImportPressed$ subscription', () => {
+
+      let signalR: CreateBomSignalRReceiverService;
+      let translocoService: TranslocoService;
+      let toastService: MepToastService;
+      let projectsFacade: SxuiProjectsFacade;
+      let bomImportPressedSubject = new Subject<boolean>();
+
+    beforeEach(() => {
+      signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      translocoService = TestBed.inject(TranslocoService);
+      toastService = TestBed.inject(MepToastService);
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+      signalR.createBomSuccessSubject = new Subject<string>();
+      signalR.createBomProgressUpdatedSubject = new Subject<number>();
+      signalR.createBomFailedSubject = new Subject<string>();
+
+      projectsFacade.bomImportPressed$ = bomImportPressedSubject.asObservable();
+      signalR.createBomSuccess$ = signalR.createBomSuccessSubject.asObservable();
+      signalR.createBomProgressUpdated$ = signalR.createBomProgressUpdatedSubject.asObservable();
+      signalR.createBomFailed$ = signalR.createBomFailedSubject.asObservable();
+
+      signalR.createBomRequest = new Subject<string>;
+    })
+
+    it('should create BOM with toast message after success signalR', () =>{
+      const bomId = '7f882a5c-dc14-4248-b85d-059a9dec1b7c';
+      spyOn(translocoService, 'translate').and.returnValue(<any>'BOM created.');
+      spyOn(toastService, 'success');
+
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true) as any);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      bomImportPressedSubject.next(true);
+      signalR.createBomSuccessSubject.next(bomId);
+
+
+      expect(router.navigate).toHaveBeenCalledWith([`/bom/${bomId}`]);
+      expect(component.isBomImportLoading).toBe(false);
+      expect(toastService.success).toHaveBeenCalledWith('BOM created.');
+    })
+
+    it('should show spinner with percentage when BOM import is in progress', () => {
+      spyOn(translocoService, 'translate').and.returnValue(<any>'Preparing BOM table...   10%');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      bomImportPressedSubject.next(true);
+      signalR.createBomProgressUpdatedSubject.next(10);
+
+      expect(component.isBomImportLoading).toBe(true);
+      expect(component.spinnerText).toBe('Preparing BOM table...   10%');
+
+    })
+
+    it('should display error toast message after failed signalR message', () => {
+      spyOn(translocoService, 'translate').and.returnValue(<any>'Error processing BOM file.');
+      spyOn(toastService, 'error');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      bomImportPressedSubject.next(true);
+      signalR.createBomFailedSubject.next('reason');
+
+      expect(component.isBomImportLoading).toBe(false);
+      expect(toastService.error).toHaveBeenCalledWith('Error processing BOM file.');
+    })
+
   });
 
   describe('deleteBomToolbarItem', () => {

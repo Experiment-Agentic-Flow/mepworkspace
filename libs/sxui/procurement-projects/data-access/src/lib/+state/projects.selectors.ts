@@ -16,6 +16,7 @@ const getErpProjects = createSelector(getProjectsState, (state) => state.erpProj
 const getBomLines = createSelector(getProjectsState, (state) => state.bomLines);
 const getSearchOpenedFromState = createSelector(getProjectsState, (state) => state.searchOpenedFromBomPage);
 const getSelectedBomLines = createSelector(getProjectsState, (state) => state.selectedBomLines);
+const getBomImportPressed = createSelector(getProjectsState, (state) => state.bomImportPressed);
 
 export const projectsQuery = {
   getMyDistributors,
@@ -26,5 +27,6 @@ export const projectsQuery = {
   getErpProjects,
   getBomLines,
   getSearchOpenedFromState,
-  getSelectedBomLines
+  getSelectedBomLines,
+  getBomImportPressed,
 };
