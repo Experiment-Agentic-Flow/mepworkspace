@@ -183,6 +183,8 @@
       "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
+      "@hcworkspace/shared/platform/mep-contacts/tokens": ["libs/shared/platform/mep-contacts/tokens.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
