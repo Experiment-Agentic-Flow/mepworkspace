@@ -29,6 +29,7 @@ import { summaryQuery } from './summary.selectors';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
+import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/summary/tokens';
 import {
   HubAction,
   switchMapHubToAction,
@@ -36,7 +37,6 @@ import {
   signalrHubUnstarted,
   startSignalRHub,
 } from 'ngrx-signalr-core';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { TranslocoService } from '@ngneat/transloco';
 
 export const ngrxSignalr = {
@@ -54,13 +54,13 @@ export class SummaryEffects {
     private summaryFacade: SummaryFacade,
     private translocoService: TranslocoService,
     private store: Store<SummaryPartialState>,
-    @Inject(SummaryDataAccessConfig) private summaryDataAccessConfig: SummaryDataAccessConfig
+    @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any,
   ) {}
 
   listenToPricingUpdateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
-      filter((action) => action.hubName === this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName),
+      filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onEstimateLineItemsRetrieved$ = hub.on('EstimateLineItemsRetrieved').pipe(
           map(() => {
@@ -120,7 +120,7 @@ export class SummaryEffects {
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrDisconnected),
-      filter((action) => action.hubName === this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName),
+      filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       map(() => {
         return new PricingUpdateDisconnected();
       })

@@ -33,18 +33,15 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { summaryQuery } from './summary.selectors';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { hot } from 'jasmine-marbles';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/summary/tokens';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
 
-  const configStub = {
-    contentProcurementManagerURI: '',
-    pricingUpdateHubConfig: { hubName: 'pricingUpdateTest', url: 'test_url' },
-  } as SummaryDataAccessConfig;
+  const pricingUpdateHubConfig = { hubName: 'pricingUpdateTest', url: 'test_url' };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -83,7 +80,7 @@ describe('SummaryEffects', () => {
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
-        { provide: SummaryDataAccessConfig, useFactory: () => configStub },
+        { provide: PRICING_UPDATE_SIGNALR_BASE_CONFIG, useFactory: () => pricingUpdateHubConfig },
       ],
     });
   });
@@ -135,7 +132,7 @@ describe('SummaryEffects', () => {
           };
         }) as any);
 
-        actions$.next(signalrHubUnstarted(configStub.pricingUpdateHubConfig));
+        actions$.next(signalrHubUnstarted(pricingUpdateHubConfig));
 
         const subject = TestBed.inject(SummaryEffects);
 
@@ -151,7 +148,7 @@ describe('SummaryEffects', () => {
 
   describe('hubDisconnected$', () => {
     it('should return PricingUpdateDisconnected on signalrDisconnected', () => {
-      actions$.next(signalrDisconnected(configStub.pricingUpdateHubConfig));
+      actions$.next(signalrDisconnected(pricingUpdateHubConfig));
       const subject = TestBed.inject(SummaryEffects);
 
       const emits = [];

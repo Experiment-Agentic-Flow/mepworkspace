@@ -16,8 +16,8 @@ import {
 } from './summary.actions';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
+import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/summary/tokens';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -50,14 +50,14 @@ export class SummaryFacade {
   pricingUpdateStatus$ = this.store.select(summaryQuery.getPricingUpdateStatus);
 
   constructor(
-    @Inject(SummaryDataAccessConfig) private summaryDataAccessConfig: SummaryDataAccessConfig,
+    @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any,
     private store: Store<SummaryPartialState>
   ) {}
 
   createPricingUpdateHubConnection(userId: string) {
     const hub = {
-      url: `${this.summaryDataAccessConfig.pricingUpdateHubConfig.url}?groupId=${userId}`,
-      hubName: this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName,
+      url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${userId}`,
+      hubName: this.pricingUpdateSignalrBaseConfig.hubName,
       automaticReconnect: true,
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
@@ -65,8 +65,8 @@ export class SummaryFacade {
 
   disconnectPricingUpdateHub(userId: string) {
     const hub = {
-      url: `${this.summaryDataAccessConfig.pricingUpdateHubConfig.url}?groupId=${userId}`,
-      hubName: this.summaryDataAccessConfig.pricingUpdateHubConfig.hubName,
+      url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${userId}`,
+      hubName: this.pricingUpdateSignalrBaseConfig.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
