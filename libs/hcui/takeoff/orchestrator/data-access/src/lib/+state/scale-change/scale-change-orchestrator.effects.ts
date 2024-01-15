@@ -36,7 +36,7 @@ export class ScaleChangeOrchestratorEffects {
                 return throwError(() => new Error(error));
               })
             )
-          ),          
+          )
         );
 
         return updateEstimateLineItem$.pipe(
@@ -55,7 +55,7 @@ export class ScaleChangeOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateScaleSuccess),
       switchMap((action) => {
-        return of(TakeoffOrchestratorActions.auditTrailRefreshed());
+        return of(TakeoffOrchestratorActions.updateScaleCompleted());
       })
     )
   );
