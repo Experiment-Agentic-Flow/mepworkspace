@@ -27,16 +27,19 @@ export class ApplyPanelDataComponent implements OnInit {
   projectList: ProjectList[];
   panelList: PanelList[];
   circuitList: CircuitList[];
-  project: string;
+  project: string="";
   panel: string;
   isSuccess: boolean = false;
   isWarning: boolean = false;
   isError: boolean = false;
-  project$: any;
-  panel$: any;
-  circuit$: any;
+  project$: Observable<any>;
+  panel$: Observable<any>;
+  circuit$: Observable<any>;
   validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
+  projectSubscription: Subscription;
+  panelSubscription: Subscription;
+  circuitSubscription: Subscription;
   isValid: boolean = false;
   isApplyButtonDisabled: boolean = true;
   circuitCheck: string[] = [];
@@ -49,13 +52,12 @@ export class ApplyPanelDataComponent implements OnInit {
  
 
   ngOnInit(): void {
-    this.toolbeltFacade.showWindow();
-    this.project$ = this.panelDataFacade.initializeProjectData();
-  
+   
+     
     this.validateApplySelection();
     if (this.isValid) {
       this.project$ = this.panelDataFacade.initializeProjectData();
-      this.project$.subscribe((response: ProjectList[]) => {
+     this.projectSubscription= this.project$.subscribe((response) => {
         this.projectList = response;
       });
       if (
@@ -74,6 +76,22 @@ export class ApplyPanelDataComponent implements OnInit {
         this.projectIndex = this.projectList.findIndex((project) => project.projectName === this.project.toString());
       }
       this.getPanelData(true);
+      this.toolbeltFacade.showWindow();
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.validSelectionSubscription) {
+      this.validSelectionSubscription.unsubscribe();
+    }
+    if(this.projectSubscription) {
+      this.projectSubscription.unsubscribe();
+    }
+    if (this.panelSubscription) {
+      this.panelSubscription.unsubscribe();
+    }
+    if(this.circuitSubscription) {
+      this.circuitSubscription.unsubscribe();
     }
   }
   
@@ -100,7 +118,7 @@ export class ApplyPanelDataComponent implements OnInit {
   onProjectValueChanged(event: any) {
     this.project = event.value.projectName;
     this.panel = '';
-    this.circuit$ = [];
+    
     this.circuitCheck = [];
     this.isWarning = false;
     this.getPanelData(false);
@@ -116,9 +134,9 @@ export class ApplyPanelDataComponent implements OnInit {
 
   getPanelData(initialize: boolean) {
     this.panel = '';
-    this.circuit$ = [];
+   
     this.panel$ = this.panelDataFacade.getPanelData(this.project, initialize);
-    this.panel$.subscribe((response) => {
+   this.panelSubscription= this.panel$.subscribe((response) => {
       this.panelList = response;
     });
 
@@ -143,11 +161,11 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   getCircuitData() {
-    this.circuit$ = [];
+    
     this.isWarning = false;
     if (this.project != '' && this.panel != '' && this.project != '--Select--' && this.panel != '--Select--') {
       this.circuit$ = this.panelDataFacade.getCircuitData(this.project, this.panel);
-      this.circuit$.subscribe((response: CircuitList[]) => {
+     this.circuitSubscription= this.circuit$.subscribe((response) => {
         this.circuitList = response;
       });
     }
