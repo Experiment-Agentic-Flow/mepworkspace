@@ -27,7 +27,7 @@ describe('PriceFileProcessingListGridConfig', () => {
       status: {
         dataField: 'status',
       },
-      hasPriceAlerts: {
+      action: {
         dataField: 'hasPriceAlerts',
       },
     });

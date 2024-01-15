@@ -148,7 +148,7 @@ export class PriceFileProcessingListGridColumnDefinition {
     });
   }
 
-  get hasPriceAlerts() {
+  get action() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.action`),
       dataField: 'hasPriceAlerts',

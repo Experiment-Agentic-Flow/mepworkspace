@@ -28,7 +28,7 @@ export class PriceFileProcessingListGridConfig {
       this.columnDefinitions.totalItems,
       this.columnDefinitions.processedItems,
       this.columnDefinitions.status,
-      this.columnDefinitions.hasPriceAlerts,
+      this.columnDefinitions.action,
     ];
   }
 
