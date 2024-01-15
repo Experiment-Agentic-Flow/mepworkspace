@@ -37,6 +37,7 @@ import {
   startSignalRHub,
 } from 'ngrx-signalr-core';
 import { SummaryDataAccessConfig } from '../config/summary.config';
+import { TranslocoService } from '@ngneat/transloco';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -51,6 +52,7 @@ export class SummaryEffects {
     private estimatesFacade: HcuiEstimatesFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private summaryFacade: SummaryFacade,
+    private translocoService: TranslocoService,
     private store: Store<SummaryPartialState>,
     @Inject(SummaryDataAccessConfig) private summaryDataAccessConfig: SummaryDataAccessConfig
   ) {}
@@ -62,31 +64,37 @@ export class SummaryEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onEstimateLineItemsRetrieved$ = hub.on('EstimateLineItemsRetrieved').pipe(
           map(() => {
-            return new EstimateLineItemsRetrieved();
+            return new EstimateLineItemsRetrieved(
+              this.translocoService.translate('summaryFeature.estimateLineItemsRetrieved')
+            );
           })
         );
 
         const onNewPricesRetrieved$ = hub.on('NewPricesRetrieved').pipe(
           map(() => {
-            return new NewPricesRetrieved();
+            return new NewPricesRetrieved(this.translocoService.translate('summaryFeature.newPricesRetrieved'));
           })
         );
 
         const onComputedNewPricesForEstimateLineItems$ = hub.on('ComputedNewPricesForEstimateLineItems').pipe(
           map(() => {
-            return new ComputedNewPricesForEstimateLineItems();
+            return new ComputedNewPricesForEstimateLineItems(
+              this.translocoService.translate('summaryFeature.computedNewPricesForEstimateLineItems')
+            );
           })
         );
 
         const onComputedNewPricesAssemblyLineItems$ = hub.on('ComputedNewPricesAssemblyLineItems').pipe(
           map(() => {
-            return new ComputedNewPricesAssemblyLineItems();
+            return new ComputedNewPricesAssemblyLineItems(
+              this.translocoService.translate('summaryFeature.computedNewPricesAssemblyLineItems')
+            );
           })
         );
 
         const onPricingUpdateCompleted$ = hub.on('PricingUpdateCompleted').pipe(
           map(() => {
-            return new PricingUpdateCompleted();
+            return new PricingUpdateCompleted(this.translocoService.translate('summaryFeature.pricingUpdateCompleted'));
           })
         );
 
@@ -121,7 +129,7 @@ export class SummaryEffects {
 
   startUpdatePricing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SummaryActionTypes.StartUpdatePricing),
+      ofType(SummaryActionTypes.StartPricingUpdate),
       switchMap((action: any) => {
         return this.lineItemSummaryService
           .startPricingUpdate(action.manufacturerUpdateModel)

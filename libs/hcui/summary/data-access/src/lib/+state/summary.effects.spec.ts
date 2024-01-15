@@ -1,8 +1,8 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { SummaryEffects } from './summary.effects';
+import { ngrxSignalr, SummaryEffects } from './summary.effects';
 import {
   LoadSummaryNotification,
   SummaryNotificationLoaded,
@@ -13,6 +13,14 @@ import {
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
+  StartPricingUpdate,
+  PricingUpdateDisconnected,
+  EstimateLineItemsRetrieved,
+  PricingUpdateFailed,
+  NewPricesRetrieved,
+  ComputedNewPricesForEstimateLineItems,
+  ComputedNewPricesAssemblyLineItems,
+  PricingUpdateCompleted,
 } from './summary.actions';
 
 // !! Dev Note: Dependencies on other data-access libs should be avoided where possible as this usually points to an unwanted coupling.
@@ -25,9 +33,18 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { summaryQuery } from './summary.selectors';
+import { SummaryDataAccessConfig } from '../config/summary.config';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { hot } from 'jasmine-marbles';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
+
+  const configStub = {
+    contentProcurementManagerURI: '',
+    pricingUpdateHubConfig: { hubName: 'pricingUpdateTest', url: 'test_url' },
+  } as SummaryDataAccessConfig;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -57,20 +74,112 @@ describe('SummaryEffects', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       providers: [
         SummaryEffects,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
         provideMockStore({}),
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
+        { provide: SummaryDataAccessConfig, useFactory: () => configStub },
       ],
     });
   });
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('listenToPricingUpdateEvents$', () => {
+    [
+      {
+        eventName: 'EstimateLineItemsRetrieved',
+        action: new EstimateLineItemsRetrieved('en.summaryFeature.estimateLineItemsRetrieved'),
+      },
+      { eventName: 'NewPricesRetrieved', action: new NewPricesRetrieved('en.summaryFeature.newPricesRetrieved') },
+      {
+        eventName: 'ComputedNewPricesForEstimateLineItems',
+        action: new ComputedNewPricesForEstimateLineItems('en.summaryFeature.computedNewPricesForEstimateLineItems'),
+      },
+      {
+        eventName: 'ComputedNewPricesAssemblyLineItems',
+        action: new ComputedNewPricesAssemblyLineItems('en.summaryFeature.computedNewPricesAssemblyLineItems'),
+      },
+      {
+        eventName: 'PricingUpdateCompleted',
+        action: new PricingUpdateCompleted('en.summaryFeature.pricingUpdateCompleted'),
+      },
+      { eventName: 'PricingUpdateFailed', action: new PricingUpdateFailed() },
+    ].forEach((input) => {
+      it(`should start hub, handle ${input.eventName} event`, () => {
+        const hub = {
+          on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+            if (eventName === input.eventName) {
+              return of(EMPTY);
+            } else {
+              return EMPTY;
+            }
+          }),
+        };
+
+        spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+          const result = callback({ hub });
+          return () => result;
+        }) as any);
+        spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+          return {
+            type: 'fake-startSignalRHub',
+            hub: hub,
+          };
+        }) as any);
+
+        actions$.next(signalrHubUnstarted(configStub.pricingUpdateHubConfig));
+
+        const subject = TestBed.inject(SummaryEffects);
+
+        expect(subject.listenToPricingUpdateEvents$).toBeObservable(
+          hot('(ab|)', {
+            a: input.action,
+            b: { type: 'fake-startSignalRHub', hub },
+          })
+        );
+      });
+    });
+  });
+
+  describe('hubDisconnected$', () => {
+    it('should return PricingUpdateDisconnected on signalrDisconnected', () => {
+      actions$.next(signalrDisconnected(configStub.pricingUpdateHubConfig));
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.hubDisconnected$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([new PricingUpdateDisconnected()]);
+    });
+  });
+
+  describe('startUpdatePricing$', () => {
+    it('should start pricing update and return no action', () => {
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const manufacturerUpdateModel = { groupId: '', estimateId: '' };
+      spyOn(estLineItemSummaryService, 'startPricingUpdate')
+        .withArgs(manufacturerUpdateModel)
+        .and.returnValue(of(EMPTY));
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.startUpdatePricing$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new StartPricingUpdate(manufacturerUpdateModel));
+
+      // Assert
+      expect(emits).toEqual([{ type: 'NO_ACTION' }]);
+    });
   });
 
   describe('loadSummaryNotifications$', () => {
@@ -251,9 +360,7 @@ describe('SummaryEffects', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(lineItemSummaryService, 'getReplacedItemDetail')
-        .withArgs(replacedId)
-        .and.returnValue(throwError('error'));
+      spyOn(lineItemSummaryService, 'getReplacedItemDetail').withArgs(replacedId).and.returnValue(throwError('error'));
 
       const subject = TestBed.inject(SummaryEffects);
 

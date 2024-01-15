@@ -132,8 +132,8 @@ export class EstimateLineItemSummaryService {
 
   startPricingUpdate(manufacturerUpdate: ManufacturerUpdateModel){
     return this.httpClient.post<any>(
-      `https://localhost:50649/price/manufacturerupdate`, manufacturerUpdate
-      //`${this.estimateLineItemBaseURI}/price/manufacturerupdate`, manufacturerUpdate
+      `${this.estimateLineItemBaseURI}/price/manufacturerupdate`, manufacturerUpdate
+      //`https://localhost:50649/price/manufacturerupdate`, manufacturerUpdate
     );
   }
 }

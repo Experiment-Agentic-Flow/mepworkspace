@@ -15,8 +15,8 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-summary',
@@ -47,7 +47,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
@@ -227,7 +227,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    this.summaryFacade.startUpdatePricing({groupId: this.userId, estimateId: this.estimateId });
+    this.summaryFacade.startPricingUpdate({groupId: this.userId, estimateId: this.estimateId });
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,

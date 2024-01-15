@@ -16,6 +16,7 @@ import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
@@ -397,6 +398,20 @@ describe('Estimate Line Item Summary Service', () => {
 
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);
+    });
+  });
+
+  describe('startPricingUpdate', () => {
+    it('should call httpClient get with correct URL', () => {
+      const manufacturerUpdateModel: ManufacturerUpdateModel = <any>{};
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      subject.startPricingUpdate(manufacturerUpdateModel).subscribe();
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl = estimateLineItemURI + '/price/manufacturerupdate';
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
     });
   });
 });
