@@ -1,0 +1,26 @@
+<div id="splitWindowTakeoffComponent" class="split-window-takeoff hasBreadcrumbs">
+  <div id="split-window-takeoff-toolbar" class="col-12">
+    <mep-takeoff-toolbar
+      [allowCombinePrimaryDrawing]="true"
+      [showHvacTakeoff]="showHvacTakeoff$ | async"
+      [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
+      [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
+      (searchClicked)="onTakeOffToolbarSearch()"
+      (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
+      (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
+      (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
+      (hvacTakeoffClicked)="onTakeoffToolbarHvacTakeoff()"
+      (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
+      (estimateAssembliesTakeoffClicked)="onTakeoffToolbarEstimateAssembliesTakeoff()"
+    >
+    </mep-takeoff-toolbar>
+  </div>
+  <div class="col-12 takeoff-container">
+    <mep-takeoff-bottom-panel
+      [isPanelOpen]="true"
+      [activePanel]="activeBottomPanel"
+      (linkAnnotationChanged)="onLinkChange($event)"
+    >
+    </mep-takeoff-bottom-panel>
+  </div>
+</div>

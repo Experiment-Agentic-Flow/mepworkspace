@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -76,6 +76,10 @@ export const deleteTakeoffFailed = createAction(
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
+export const showLinkLineItemSnackbar = createAction(
+  '[TakeoffOrchestrator] Show Link Line Item Snackbar',
+  props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
+);
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
@@ -112,6 +116,23 @@ export const linkLineItemAnnotationFailed = createAction(
 );
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
 
+export const updateScale = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale',
+  props<{ drawingId: string; scaleMultiplierRatio: number }>()
+);
+
+export const updateScaleSuccess = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale Success',
+  props<{ drawingId: string }>()
+);
+
+export const updateScaleFailure = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure',
+  props<{ message: any }>()
+);
+
+export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
+
 export const deleteLineItem = createAction(
   '[TakeoffOrchestrator] Delete LineItem',
   props<{ estimateLineItemId: string; estimateLineItemDescription: string }>()
@@ -132,6 +153,10 @@ const takeoffOrchestratorActions = union({
   deleteTakeoffSuccess,
   deleteTakeoffFailed,
   deleteTakeoffCompleted,
+  updateScale,
+  updateScaleSuccess,
+  updateScaleFailure,
+  updateScaleCompleted,,
   deleteLineItem,
 });
 

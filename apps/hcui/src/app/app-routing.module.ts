@@ -242,7 +242,12 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { ProjectsResolverService, EstimatesWithoutProjectResolverService, EstimatesResolverService, user: UserResolverService },
+    resolve: {
+      ProjectsResolverService,
+      EstimatesWithoutProjectResolverService,
+      EstimatesResolverService,
+      user: UserResolverService,
+    },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
@@ -312,13 +317,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [
-      MepAuthenticateGuard,
-      AccessGuard,
-      AssembliesGuard,
-      AssemblyBuilderGuard,
-      FeatureGuard,
-    ],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard, FeatureGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
@@ -379,11 +378,43 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'split-window-takeoff',
+    loadChildren: () =>
+    import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),          
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {      
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      breadcrumbScopeName: estimateTakeoffScope,
+      routeTranslationKey: 'takeoff',
+      estimatesGuard: { redirectTo: 'estimates' },
+      estimateV2Guard: {
+        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeGraphicalTakeoff: 'graphical-takeoff',
+      },
+      menuType: menuType.estimates,
+      menuItemIds: ['menuGraphicalTakeoff'],
+      featureFlagGuard: {
+        name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow',
+        redirectTo: 'apiError',
+        useDefaultRedirect: false,
+      },
+    },
+    resolve: {
+      WbsNodesResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
+    },
+  },
+  {
     path: 'primary-drawing',
     loadChildren: () =>
-    import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
-      canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-      data: {
+      import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
       breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -392,7 +423,11 @@ const appRoutes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
-      featureFlagGuard: { name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow', redirectTo: 'apiError',  useDefaultRedirect: false},
+      featureFlagGuard: {
+        name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow',
+        redirectTo: 'apiError',
+        useDefaultRedirect: false,
+      },
     },
   },
   {

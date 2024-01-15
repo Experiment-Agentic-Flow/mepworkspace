@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, findHub, stopSignalRHub } from 'ngrx-signalr-core';
@@ -24,6 +24,7 @@ export class TakeoffOrchestratorFacade {
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
+  updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
 
   constructor(
     @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
@@ -57,6 +58,16 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
 
+  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
+    this.store.dispatch(
+      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        selectedLineItemId,
+        itemDescription,
+        lineItemType,
+      })
+    );
+  }
+
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
     annotationGroupId: string;
@@ -71,6 +82,12 @@ export class TakeoffOrchestratorFacade {
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem }));
+  }
+
+  updateScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.store.dispatch(
+      TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
+    );
   }
 
   deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {

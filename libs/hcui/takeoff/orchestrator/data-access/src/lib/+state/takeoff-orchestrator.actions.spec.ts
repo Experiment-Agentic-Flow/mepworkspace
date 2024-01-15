@@ -1,3 +1,4 @@
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
@@ -112,6 +113,16 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return showLinkLineItemSnackbar action', () => {
+    expect(
+      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        itemDescription: null,
+        selectedLineItemId: '',
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      }).type
+    ).toBe('[TakeoffOrchestrator] Show Link Line Item Snackbar');
+  });
+
   it('should return deleteLineItem action', () => {
     expect(
       TakeoffOrchestratorActions.deleteLineItem({
@@ -126,7 +137,7 @@ describe('TakeoffOrchestrator Actions', () => {
       expect(
         TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: {
-            annotationGroupId: 'annoationGroupId',
+            annotationGroupId: 'annotationGroupId',
             count: 3,
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
@@ -144,7 +155,7 @@ describe('TakeoffOrchestrator Actions', () => {
           linkInformation: {
             success: true,
             estimateLineItemId: 'estimateLineItemId',
-            annotationGroupId: 'annoationGroupId',
+            annotationGroupId: 'annotationGroupId',
             itemDescription: 'itemDescription',
           },
         }).type
@@ -163,5 +174,27 @@ describe('TakeoffOrchestrator Actions', () => {
         '[TakeoffOrchestrator] Link LineItem Annotation Completed'
       );
     });
+  });
+
+  it('should return updateScale action', () => {
+    expect(TakeoffOrchestratorActions.updateScale({ drawingId: '', scaleMultiplierRatio: 1 }).type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale'
+    );
+  });
+
+  it('should return updateScaleSuccess action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: '' }).type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale Success'
+    );
+  });
+
+  it('should return updateScaleFailure action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleFailure({ message: '' }).type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure'
+    );
+  });
+
+  it('should return updateScaleCompleted action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
   });
 });
