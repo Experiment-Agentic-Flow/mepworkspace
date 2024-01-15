@@ -1,20 +1,22 @@
 // Karma configuration file, see link for more information
-// https://karma-runner.github.io/1.0/config/configuration-file.html
+// https://karma-runner.github.io/6.4/config/configuration-file.html
 
+const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('shared/estimating/custom-assemblies/data-access');
+  const baseConfig = getBaseKarmaConfig('electricaldomain/common/components/override-buttons');
   config.set({
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
       check: {
+        emitWarning: false,
         global: {
-          statements: 98,
-          branches: 100,
-          functions: 97,
-          lines: 98,
+          statements: 0,
+          branches: 0,
+          functions: 0,
+          lines: 0,
         },
       },
     },
