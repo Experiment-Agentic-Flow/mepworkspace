@@ -119,7 +119,6 @@ export const TRIMBLE_ORGANIZER_API_URI_FACTORY = new InjectionToken<EnvironmentR
   factory: () => (env: string, region: 'EU' | 'NA'  = 'NA') => {
     switch (env) {
       case 'dev':
-        return 'https://org-api.us-east-1.stage.connect.trimble.com';
       case 'stg':
         return 'https://org-api.us-east-1.stage.connect.trimble.com';
       case 'prod':
@@ -138,7 +137,6 @@ export const TRIMBLE_CONNECT_ECOM_API_URI_FACTORY = new InjectionToken<Environme
   factory: () => (env: string) => {
     switch (env) {
       case 'dev':
-        return 'https://ecom.stage.connect.trimble.com';
       case 'stg':
         return 'https://ecom.stage.connect.trimble.com';
       case 'prod':
