@@ -1,5 +1,5 @@
 import { InjectionToken } from "@angular/core";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Observable } from "rxjs";
 
 export interface IAddFittingTabFacade{
   getTreeViewRootDirectory():any;
