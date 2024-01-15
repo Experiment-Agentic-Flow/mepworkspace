@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationSerializer,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
+  FABRIC_LEGEND_GROUP_ID,
+  FABRIC_LEGEND_ID,
   FabricArrowAnnotation,
   FabricLegend,
   FabricObjectWith,
@@ -25,6 +28,7 @@ import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
 describe('DataSerializer', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSerializer: AnnotationSerializer;
@@ -33,6 +37,9 @@ describe('DataSerializer', () => {
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
@@ -56,6 +63,10 @@ describe('DataSerializer', () => {
 
     dataSerializer = TestBed.configureTestingModule({
       providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
         {
           provide: AnnotationObjectStyler,
           useValue: annotationObjectStyler,
@@ -135,6 +146,8 @@ describe('DataSerializer', () => {
     });
 
     it('should involve save legend position callback if object group type is legend', () => {
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ top: -180, left: -50 });
+
       dataSerializer.saveObjects(
         [
           {
@@ -448,6 +461,39 @@ describe('DataSerializer', () => {
       ]);
       expect(callbackData.options).toEqual({ actionType: ActionType.split });
     });
+  });
+
+  it('should invoke separate callback for legend', () => {
+    spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{
+      objects: [{ id: '12345' }],
+      options: { test: 'test123' },
+    });
+    (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ top: 10, left: 20 });
+
+    const annotationGroupSaveObjects = [
+      {
+        group: [
+          {
+            id: FABRIC_LEGEND_ID,
+            groupId: FABRIC_LEGEND_GROUP_ID,
+            groupType: MiscFabricGroupType.legend,
+            top: 11,
+            left: 22,
+            angle: 30,
+            scaleX: 4,
+            scaleY: 5,
+          } as FabricLegend,
+        ],
+        crudOperation: CrudOperation.save,
+      },
+    ];
+
+    dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, {});
+
+    expect(CallbackInvoker.invoke).toHaveBeenCalled();
+    const callbackData = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+    expect(callbackData.name).toBe(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack);
+    expect(callbackData.data).toEqual({ top: 10, left: 20, angle: 30, scaleX: 4, scaleY: 5 });
   });
 
   describe('updateAndSaveCollidingObjects', () => {
