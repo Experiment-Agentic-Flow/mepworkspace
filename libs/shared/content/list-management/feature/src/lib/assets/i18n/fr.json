@@ -7,7 +7,8 @@
       "deleteListTooltip": "Supprimer la liste",
       "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer",
       "editListTooltip": "Renommer la liste",
-      "editListTooltipDisabled": "Sélectionnez une liste à renommer"
+      "editListTooltipDisabled": "Sélectionnez une liste à renommer",
+      "seededListTooltipDisabled": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
     },
     "deleteListDialogTitle": "Supprimer la liste?",
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
@@ -18,7 +19,9 @@
     "listMovedFailure": "La liste n'a pas été déplacée",
     "listMovedDuplicateNameFailure": "La liste n'a pas été déplacée. Deux listes de niveau supérieur ou listes enfants sous le même parent ne sont pas autorisées à porter le même nom.",
     "listRenamedSuccess": "La liste a été renommée avec succès",
-    "listRenamedFailure": "Impossible de renommer la liste"
+    "listRenamedFailure": "Impossible de renommer la liste",
+    "seededListMoveError": "Les listes de recommandations Trimble ne peuvent pas être déplacées",
+    "listToSeededListMoveError": "Les listes ne peuvent pas être déplacées dans Trimble Recommendations"
   },
   "contentListsGrid": {
     "noItems": "Le dossier sélectionné ne contient aucun élément",
@@ -28,7 +31,8 @@
     "toolbar": {
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
-      "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer"
+      "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
+      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
     },
     "deleteItemDialogTitle": "Retirer l'objet?",
     "deleteItemDialogDescription": "Cela supprimera définitivement cet élément de la liste",
@@ -40,14 +44,14 @@
     "createNewList": "Créer une nouvelle liste",
     "renameList": "Renommer la liste",
     "closeTooltip": "Fermer",
-    "listDescriptionLabel": "Nom de liste",
+    "listDescriptionLabel": "Nom",
     "listDescriptionPlaceholder": "Entrez le nom",
     "addTopLevelListLabel": "Ajouter une liste de niveau supérieur",
     "cancelButton": "Annuler",
     "createButton": "Créer",
     "renameButton": "Sauvegarder",
-    "noValueValidationMessage": "Le nom de la liste est obligatoire",
-    "duplicateValueValidationMessage": "Le nom de la liste doit être unique au même niveau"
+    "noValueValidationMessage": "Le nom est obligatoire",
+    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau"
   },
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",

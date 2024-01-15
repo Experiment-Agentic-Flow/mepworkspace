@@ -37,7 +37,7 @@ const reducer = createReducer(
     ...state,
     erpVendors: action.erpVendors
   })),
-  on(DistributorManagementActions.distributorDeleted, (state, action) => ({
+  on(DistributorManagementActions.deleteRelationshipSuccess, (state, action) => ({
     ...state,
     distributors: state.myDistributors.items.filter((distributor) => distributor.relationshipId !== action.relationshipId),
   })),

@@ -5,6 +5,7 @@ import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SYSTEM_OPTIONS_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
+import { TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 
 describe('SysqueSystemOptionsComponent', () => {
@@ -14,13 +15,18 @@ describe('SysqueSystemOptionsComponent', () => {
   const mockSystemOptionsFacade = {
     requestSystemOptions: jest.fn().mockReturnValue(SystemOptionsReturnCodes.SystemExists),
   };
+  const mockToolbeltFacade = {
+    showWindow: jest.fn(),
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueSystemOptionsComponent, SysQuePopupComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
-        { provide: SYSTEM_OPTIONS_FACADE_TOKEN, useValue: mockSystemOptionsFacade },]
+        { provide: SYSTEM_OPTIONS_FACADE_TOKEN, useValue: mockSystemOptionsFacade },
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSystemOptionsComponent);

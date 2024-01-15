@@ -21,6 +21,7 @@
   "inviteOthersToProject": "Andere zu diesem Projekt einladen",
   "addPeopleByEmail": "Personen nach E-Mail-Adresse hinzufügen",
   "invalidEmailValidationError": "Eine oder mehrere E-Mail-Adressen sind ungültig",
+  "invalidEndDateValidationError": "Enddatum muss nach dem Startdatum oder gleich sein",
   "failedToInvitePeopleToProject": "Fehler beim Einladen von Personen zum Projekt: ",
   "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
   "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
