@@ -1,5 +1,4 @@
 import { Actions, ofType } from '@ngrx/effects';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Injectable } from '@angular/core';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
@@ -7,6 +6,7 @@ import { Store } from '@ngrx/store';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { Observable } from 'rxjs';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -16,24 +16,19 @@ export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 export class SplitPrimaryDrawingFacade {
   linkLineItemAnnotationCompleted$: Observable<void>;
   linkLineItemAnnotationFailed$: Observable<void>;
-  deleteAnnotationFailed$: Observable<void>;
-  deleteAnnotationSuccess$: Observable<void>;
+  deleteTakeoffFailed$: Observable<{ annotationGroupId: string }>;
+  deleteTakeoffCompleted$: Observable<void>;
 
   selectedLineItemToBeLinked$: Observable<{
     payload: {
       selectedLineItemId: string;
       itemDescription: string;
-      takeoffTool: CanvasCommand;
-    };
-  }>;
-  isTakeoffStarted$: Observable<{
-    payload: {
-      takeoffTool: CanvasCommand;
-      estimateLineItemId: string;
+      lineItemType: AnnotationGroupType;
     };
   }>;
 
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
+  activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
@@ -48,15 +43,11 @@ export class SplitPrimaryDrawingFacade {
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
     );
 
-    this.isTakeoffStarted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetTakeoffTool));
-
-    this.deleteAnnotationFailed$ = this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteAnnotationFailed)
+    this.deleteTakeoffFailed$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteTakeoffFailed)
     );
 
-    this.deleteAnnotationSuccess$ = this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteAnnotationSuccess)
-    );
+    this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingActions.deleteTakeoffCompleted));
   }
 
   splitPrimaryDrawing() {
@@ -83,19 +74,13 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }
 
-
-  updateScale(
-    drawingId: string,
-    scaleMultiplier: number
-) {
-    this.store.dispatch(SplitPrimaryDrawingActions.updateScale({drawingId, scaleMultiplier}));
+  updateScale(drawingId: string, scaleMultiplier: number) {
+    this.store.dispatch(SplitPrimaryDrawingActions.updateScale({ drawingId, scaleMultiplier }));
   }
 
-  startDeleteTakeoff(
-    estimateLineItemId: string,
-    annotationGroupId: string,
-    estimateId : string
-) {
-    this.store.dispatch(SplitPrimaryDrawingActions.startDeleteTakeoff({estimateLineItemId, annotationGroupId,estimateId }));
+  startDeleteTakeoff(estimateLineItemId: string, annotationGroupId: string, estimateId: string) {
+    this.store.dispatch(
+      SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId, annotationGroupId, estimateId })
+    );
   }
 }
