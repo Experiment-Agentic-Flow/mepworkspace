@@ -81,7 +81,7 @@ export class SplitPrimaryDrawingComponent {
         takeUntilDestroyed(),
       )
       .subscribe((selectedLineItem) => {
-        this.selectedItemIdFromAuditTrail$.next(selectedLineItem.selectedLineItemId);
+        this.selectedItemIdFromAuditTrail$.next(selectedLineItem.payload.selectedLineItemId);
       });
 
     this.stateService.selectedEstimateId$

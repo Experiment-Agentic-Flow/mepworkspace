@@ -58,7 +58,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-    splitPrimaryDrawingFacade.selectedAuditTrailItem$ = new Subject<{ selectedLineItemId: string }>();
+    splitPrimaryDrawingFacade.selectedAuditTrailItem$ = new Subject<{ payload:{selectedLineItemId: string }}>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -384,9 +384,9 @@ describe('SplitPrimaryDrawingComponent', () => {
       const selectedLineItemId = 'selected_line_item_id';
       fixture.detectChanges();
 
-      (splitPrimaryDrawingFacade.selectedAuditTrailItem$ as Subject<{ selectedLineItemId: string }>).next({
-        selectedLineItemId: selectedLineItemId,
-      });
+    (splitPrimaryDrawingFacade.selectedAuditTrailItem$ as Subject<{ payload:{selectedLineItemId: string }}>).next(
+        { payload:{selectedLineItemId: selectedLineItemId }}
+      );
 
       const results = [];
       component.selectedItemIdFromAuditTrail$.subscribe((result) => {
@@ -408,7 +408,7 @@ describe('SplitPrimaryDrawingComponent', () => {
 
   describe('onAnnotationLinkBtnClicked', () => {
     let groupQuantities: Quantities;
-    let annotationGroup: AnnotationGroup;    
+    let annotationGroup: AnnotationGroup;
     let selectedLineItemToBeLinked;
 
     beforeEach(() => {
