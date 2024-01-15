@@ -149,7 +149,7 @@ describe('PriceListProcessingListGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'hasPriceAlerts',
+        propertyName: 'action',
         expected: {
           dataField: 'hasPriceAlerts',
           name: 'action',
