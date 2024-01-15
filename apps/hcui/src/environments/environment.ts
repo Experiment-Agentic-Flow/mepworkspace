@@ -263,15 +263,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/drawings/view';
     //return 'http://localhost:29791/view';
   },
-  get wbsReferenceDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
-    //return "https://localhost:50291/wbsreferencedata";
-  },
   get mantaEmailServiceURI() {
     //return 'http://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';
   },
-
   get requestSupplierFromAddress() {
     return 'noreply@trimble.com';
   },
