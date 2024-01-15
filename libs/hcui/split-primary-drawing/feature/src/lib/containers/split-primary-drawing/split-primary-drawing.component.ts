@@ -1,18 +1,17 @@
 import { Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { filter } from 'rxjs';
+import { distinctUntilChanged, filter, skip } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -77,8 +76,12 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
-    this.stateService.currentAnnotation$.pipe(takeUntilDestroyed()).subscribe((currentAnnotation) => {
-      this.currentAnnotation = currentAnnotation;
+    this.stateService.currentAnnotation$.pipe(
+      takeUntilDestroyed(),
+      distinctUntilChanged(),
+      skip(1)) //
+      .subscribe((currentAnnotation) => {
+      this.primaryDrawingFacade.setCurrentAnnotationGroup(currentAnnotation);
     });
 
     this.stateService.selectedEstimateId$
@@ -168,9 +171,9 @@ export class SplitPrimaryDrawingComponent {
     this.isSpinnerVisible = true;
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
-    if (e.name === CANVAS_CALLBACK_NAME.getCurrentRunCallBack) {
-      this.primaryDrawingFacade.setCurrentAnnotationGroup(this.currentAnnotation);
-    }
-  }
+  // onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
+  //   if (e.name === CANVAS_CALLBACK_NAME.getCurrentRunCallBack) {
+  //     this.primaryDrawingFacade.setCurrentAnnotationGroup(this.currentAnnotation);
+  //   }
+  // }
 }
