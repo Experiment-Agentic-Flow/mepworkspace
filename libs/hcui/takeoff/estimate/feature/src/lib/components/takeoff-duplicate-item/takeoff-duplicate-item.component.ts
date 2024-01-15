@@ -34,7 +34,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
   unsubscribe$ = new Subject<void>();
   isFormDisabled = false;
-  selectedItems: WbsNode[];
+  selectedKeys: string[];
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -90,21 +90,16 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
     );
 
-    this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
-      if (!this.isSelectedWbsNodeSet) {
-        if (this.duplicateItem.wbsMetadata != null) {
-          this.selectedItems = wbsNodes.filter(
-            (node) =>
-              node.id === this.duplicateItem.wbsMetadata['workBreakdown1']?.nodeId ||
-              node.id === this.duplicateItem.wbsMetadata['workBreakdown2']?.nodeId ||
-              node.id === this.duplicateItem.wbsMetadata['workBreakdown3']?.nodeId ||
-              node.id === this.duplicateItem.wbsMetadata['workBreakdown4']?.nodeId
-          );
-        }
-        this.duplicateAuditTrailForm.addControl('workBreakdowns', new FormGroup({}));
-        this.isSelectedWbsNodeSet = true;
-      }
-    });
+    if (this.duplicateItem.wbsMetadata != null) {
+      this.selectedKeys = [
+        this.duplicateItem.wbsMetadata['workBreakdown1']?.nodeId,
+        this.duplicateItem.wbsMetadata['workBreakdown2']?.nodeId,
+        this.duplicateItem.wbsMetadata['workBreakdown3']?.nodeId,
+        this.duplicateItem.wbsMetadata['workBreakdown4']?.nodeId,
+      ].filter((id) => !!id);
+    }
+
+    this.duplicateAuditTrailForm.addControl('workBreakdowns', new FormGroup({}));
 
     this.notifyDuplicateItemPanelOpened();
   }
