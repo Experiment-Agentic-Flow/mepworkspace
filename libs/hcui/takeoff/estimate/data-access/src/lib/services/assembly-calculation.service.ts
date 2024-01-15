@@ -13,19 +13,14 @@ export class AssemblyCalculationService {
     assemblyLength: number,
     assemblyCount: number
   ) {
+    const isLengthItem = estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length;
+    const assemblyLengthOrCount = (isLengthItem ? assemblyLength : assemblyCount) ?? 0;
 
-    if (!estimateLineItem.assemblyProperties.itemFrequency){
+    if (!estimateLineItem.assemblyProperties?.itemFrequency) {
       //unsure if this existing code is the correct calculation buut left in for now for older assemblies
-      if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-        return estimateLineItem.quantity * assemblyLength;
-      } else {
-        return estimateLineItem.quantity * assemblyCount;
-      }
+      return estimateLineItem.quantity * assemblyLengthOrCount;
     }
 
-    if (estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-      return ((assemblyLength || 0) * estimateLineItem.assemblyProperties.itemQuantity) / estimateLineItem.assemblyProperties.itemFrequency;
-    }
-    return ((assemblyCount || 0) * estimateLineItem.assemblyProperties.itemQuantity) / estimateLineItem.assemblyProperties.itemFrequency;
+    return (assemblyLengthOrCount * (estimateLineItem.assemblyProperties?.itemQuantity ?? 1)) / estimateLineItem.assemblyProperties.itemFrequency;
   }
 }

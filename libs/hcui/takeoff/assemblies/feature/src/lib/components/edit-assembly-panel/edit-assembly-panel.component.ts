@@ -10,13 +10,13 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   selector: 'mep-edit-assembly-panel',
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
-  providers: [AssemblyFacade]
+  providers: [AssemblyFacade],
 })
 export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
-  selectedWbsItems: WbsNode[];
-  
+  selectedWbsKeys: string[];
+
   @Input() title: string;
   @Input() editItem: EstimateLineItem;
 
@@ -27,29 +27,23 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private assemblyFacade: AssemblyFacade
-  ) { 
+  ) {
     this.currency$ = this.stateService.currency$;
-    this.stateService.customerWbsNodes$.pipe(takeUntil(this.isDestroyed$)).subscribe((wbsNodes) => {
-      this.wbsNodes = wbsNodes;
-      this.selectWbsItems();
-    });    
   }
 
-  ngOnChanges(changes: SimpleChanges) {  
-    if (changes.editItem)
-      this.selectWbsItems();
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.editItem) this.selectWbsKeys();
   }
 
-  selectWbsItems() {
-    if (this.wbsNodes && this.editItem?.wbsMetadata) {
-      this.selectedWbsItems = this.wbsNodes.filter(
-        (node) =>
-          node.id === this.editItem.wbsMetadata['workBreakdown1']?.nodeId ||
-          node.id === this.editItem.wbsMetadata['workBreakdown2']?.nodeId ||
-          node.id === this.editItem.wbsMetadata['workBreakdown3']?.nodeId ||
-          node.id === this.editItem.wbsMetadata['workBreakdown4']?.nodeId
-      );  
-    }  
+  selectWbsKeys() {
+    if (this.editItem.wbsMetadata) {
+      this.selectedWbsKeys = [
+        this.editItem.wbsMetadata['workBreakdown1']?.nodeId,
+        this.editItem.wbsMetadata['workBreakdown2']?.nodeId,
+        this.editItem.wbsMetadata['workBreakdown3']?.nodeId,
+        this.editItem.wbsMetadata['workBreakdown4']?.nodeId,
+      ].filter((id) => !!id);
+    }
   }
 
   onTakeoffCommitted() {

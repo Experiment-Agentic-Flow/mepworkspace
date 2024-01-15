@@ -23,6 +23,10 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -30,7 +34,8 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private orchestrationFacade: OrchestrationFacade
+    private orchestrationFacade: OrchestrationFacade,
+    private livecountJobsFacade: LivecountJobsFacade
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -182,4 +187,38 @@ export class OrchestrationEffects {
       })
     )
   );
+
+  createProjectFromJobCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(JobActions.manageJobWithNewProject),
+      map((action) => {
+        return LivecountProjectsActions.createProjectFromJobCreation(action.pendingJob.name);
+      })
+    )
+  );
+
+  failedCreateProjectFromJobCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createProjectError),
+      map((action) => {
+        return JobActions.failedProjectCreationFromManageJob();
+      })
+    )
+  );
+
+  createJobWhenNewProjectWasCreated$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
+    withLatestFrom(this.livecountJobsFacade.pendingJob$),
+    mergeMap(([action, pendingJob]) => {
+      const newPendingJob = { ...pendingJob };
+        newPendingJob.projectId = action.payload.id;
+        pendingJob = newPendingJob;
+        return [
+          ProjectsActions.selectProject(action.payload.id),
+          EstimateActions.createEstimate({ estimate: pendingJob }),
+        ];
+    })
+  )
+);
 }

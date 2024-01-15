@@ -2023,6 +2023,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
+        sourceName: 'recepticle'
       };
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
 
@@ -2083,6 +2084,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
+        sourceName: 'recepticle'
       };
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2101,6 +2103,7 @@ describe('GraphicalTakeoffComponent', () => {
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       });
     });
   });
@@ -2580,7 +2583,7 @@ describe('GraphicalTakeoffComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, catalog: assembly });
+          takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, isAssembly: true });
           measureTypeChangedSubject.next({ measureType: nextMeasureType });
 
           expect(component.automaticFittingsEnabled).toEqual(false);

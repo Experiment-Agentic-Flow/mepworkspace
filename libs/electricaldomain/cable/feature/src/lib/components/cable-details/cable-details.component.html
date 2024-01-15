@@ -1,13 +1,8 @@
-<div class="common-item-content-area">
+<div class="details-container">
     <mep-cable-type-ui></mep-cable-type-ui>
     <mep-cable-euro-class-ui></mep-cable-euro-class-ui>
     <mep-cable-neutral-conductor-sizing-ui></mep-cable-neutral-conductor-sizing-ui>
-    <mep-cable-installation-method-ui style="padding-bottom:50px;"></mep-cable-installation-method-ui>
-    <mep-earth-fault-disconnection-limit
-        [earthFaultDisconnectionTime]="earthFaultDisconnectionTime"
-        [earthFaultDisconnectionTimeOptions]="earthFaultDisconnectionTimeOptions"
-        [showEarthFaultTable]="false"
-        (updateMaxDisconnectionTimeMode)="updateMaxDisconnectionTimeMode()"
-        (updateDisconnectionTime)="updateDisconnectionTime()">
-    </mep-earth-fault-disconnection-limit>
+    <mep-cable-installation-method-ui></mep-cable-installation-method-ui>
+    <mep-cable-configuration-ui></mep-cable-configuration-ui>
+    <mep-cable-temperature-ui></mep-cable-temperature-ui>
 </div>
