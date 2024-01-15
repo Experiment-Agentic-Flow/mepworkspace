@@ -172,6 +172,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         visible: !this.defaultConfiguration,
         url: '/bomlist',
         itemClicked: () => {
+          //no need to listen to other obeservables because we are leaving this page
+          this.unsubscribe$.next();
+
           let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
           let previousRoute = { route: route };
 
