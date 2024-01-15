@@ -59,3 +59,9 @@ Scenario: Draw a polygon workspace with default name and custom scale on custom 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
+
+@annotationLock
+Scenario: Lock polygon workspace annotation via the context menu
+  Given the estimator for LcSelenium has logged in
+  When the estimator locks the polygon workspace annotation via the context menu
+  Then the estimator validates the annotation is locked via the context menu
