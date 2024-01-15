@@ -170,11 +170,11 @@ export class WbsOrganizerService {
   }
 
   refreshClaimsCache() {
-    return this.httpClient.get<any>(this.organizerURI + 'me?refresh=true');
+    return this.httpClient.get<any>(this.organizerURI + '/me?refresh=true');
   }
 
   refreshConnectActivations() {
-    return this.httpClient.get<any>(this.connectEcomURI + 'activations?refresh=true');
+    return this.httpClient.get<any>(this.connectEcomURI + '/activations?refresh=true');
   }
 
   private validateConfiguration() {
