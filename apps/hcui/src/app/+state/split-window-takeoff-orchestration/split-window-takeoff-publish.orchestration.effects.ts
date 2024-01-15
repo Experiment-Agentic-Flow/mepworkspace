@@ -1,0 +1,214 @@
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { Injectable } from '@angular/core';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+
+@Injectable()
+export class SplitWindowTakeoffPublishOrchestrationEffects {
+  constructor(
+    private actions$: Actions,
+    private broadcastService: BroadcastService,
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+  ) {}
+
+  showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.showLinkLineItemSnackbar),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastShowSnackbarToLinkAnnotation({
+              selectedLineItemId: action.selectedLineItemId,
+              itemDescription: action.itemDescription,
+              lineItemType: action.lineItemType,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  linkAnnotationSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          const bcAction = AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+            action.linkInformation.estimateLineItemId,
+            action.linkInformation.annotationGroupId,
+            action.linkInformation.itemDescription
+          );
+          this.broadcastService.publish(bcAction);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  linkLineItemAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.linkLineItemAnnotationFailed),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  unlinkAnnotationSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess([
+              { takeoffId: action.unlinkInformation.estimateLineItemId },
+            ])
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  unlinkAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.unlinkAnnotationFailed),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  setActiveTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
+              itemDescription: action.details.description,
+              estimateLineItemId: action.details.itemId,
+              measureType: action.details.measureType,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  measureTypeChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          TakeoffActions.MeasureTakeoffAction.measureTypeSelected,
+          TakeoffActions.CoreTakeoffAction.measureTypeChanged
+        ),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
+              measureType: action.measureType,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteTakeoffSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([action, isPrimaryDrawingDetached]) =>
+            action.deleteInformation.annotationGroupId && isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(action.deleteInformation.annotationGroupId)
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteTakeoffFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetached
+        ),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
+              annotationGroupId: action.deleteErrorInformation.annotationGroupId,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+}
