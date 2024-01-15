@@ -431,18 +431,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('featureOverlaySettings$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_OverlaySettings: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.featureOverlaySettings$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('AutocountFacade', () => {
     it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
       const autocountFacadeStub = TestBed.inject(AutocountFacade);
