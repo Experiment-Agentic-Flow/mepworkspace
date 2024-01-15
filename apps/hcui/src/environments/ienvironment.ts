@@ -84,7 +84,6 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
-  readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -192,7 +191,6 @@ export class IEnvironmentTest implements IEnvironment {
   topazURI = null;
   trimbleEcom = null;
   viewsURI = null;
-  wbsReferenceDataURI = null;
   logRocketKey = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;

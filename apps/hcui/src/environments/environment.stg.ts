@@ -113,7 +113,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
-  wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
   workbenchRegionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
