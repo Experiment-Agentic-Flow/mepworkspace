@@ -13,7 +13,7 @@ export class DistributorsGridColumnDefinition {
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'name',
+      dataField: 'distributor.name',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
       sortIndex: 0,
       sortOrder: 'asc',

@@ -6,7 +6,7 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { RelationshipStatus, ErpVendorResponse, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, ErpVendorResponse, RelationshipResponse, DistributorResponse, SummaryView } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -159,22 +159,26 @@ export class DistributorsGridComponent implements OnInit {
       let relationships: RelationshipResponse[] = [];
 
       this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe))
-        .subscribe((response) => {
+        .subscribe(async (response) => {
           if(response && response.items) {
-
             //this extras calls to GET distributor by id is a temporary solution. We need to do these calls because the new GET relationships endpoint
             //does not return distributor address information and we need the address information in order to populate the address column of grid
             //from MySupplier page. The additional calls will be removed in this task: https://jira.trimble.tools/browse/CONHI-39519 after
             //the GET relationships will be modified to return the address information in this task: https://jira.trimble.tools/browse/CONHI-39518
-            response.items.forEach((item) => {
-              this.distributorManagementFacade.loadDistributor(item.distributor.id);
+            for (const item of response.items) {
+              const response = await this.loadDistributorById(item.distributor.id);
+              const newItem = {
+                ...item,
+                distributor: {
+                  id: item.distributor.id,
+                  address: response.distributor.address,
+                  url: item.distributor.url,
+                  name: item.distributor.name
+                } as SummaryView
+              };
 
-              this.distributorManagementFacade.distributor$.pipe(takeUntil(this.unsubscribe)).subscribe((distributor) => {
-                item.distributor.address = distributor.address;
-
-                relationships.push(item);
-              });
-            });
+              relationships.push(newItem);
+            }
 
             resolve({data: relationships, totalCount: response.totalItems})
           }
@@ -185,6 +189,17 @@ export class DistributorsGridComponent implements OnInit {
       }
     });
   };
+
+  async loadDistributorById(distributorId): Promise<{distributor: DistributorResponse}> {
+    return new Promise((resolve) => {
+      this.distributorManagementFacade.loadDistributor(distributorId);
+      this.distributorManagementFacade.distributor$.pipe(takeUntil(this.unsubscribe)).subscribe((distributor) => {
+        if(distributor) {
+          resolve({ distributor: distributor });
+        }
+      });
+    });
+  }
 
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;

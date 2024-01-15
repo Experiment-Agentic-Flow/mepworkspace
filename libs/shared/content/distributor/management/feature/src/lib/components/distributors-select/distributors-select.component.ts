@@ -5,7 +5,7 @@ import { takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, DistributorResponse, RelationshipResponse, RelationshipStatus, SummaryView } from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -29,12 +29,12 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.gridOptions = this.setupGridOptions();
     this.loadApprovedRelationships();
-    this.isBusy = false;
   }
 
   async loadApprovedRelationships() {
     this.isBusy = true;
     let relationships: RelationshipResponse[] = [];
+
     const response = await this.loadRelationshipsByPage();
     relationships = [...response.relationships];
 
@@ -43,16 +43,46 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
       relationships = [...relationships, ...nextPageResponse.relationships];
     }
 
+    this.isBusy = false;
     this.gridOptions.dataSource = relationships;
   }
 
   async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
+    let relationships: RelationshipResponse[] = [];
+
     return new Promise((resolve) => {
       this.distributorManagementFacade.loadRelationships(pageNumber, 100, RelationshipStatus.Approved);
 
-      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe)).subscribe(async (response) => {
         if(response && response.items && response.totalPages) {
-          resolve({ relationships: response.items, totalPages: response.totalPages });
+          //this extras calls to GET distributor by id is a temporary solution. We need to do these calls because the new GET relationships endpoint
+          //does not return distributor address information and we need the address information in order to populate the address column of grid
+          //from MySupplier page. The additional calls will be removed in this task: https://jira.trimble.tools/browse/CONHI-39519 after
+          //the GET relationships will be modified to return the address information in this task: https://jira.trimble.tools/browse/CONHI-39518
+          for (const item of response.items) {
+              const response = await this.loadDistributorById(item.distributor.id);
+              const newItem = {
+                ...item,
+                distributor: {
+                  ...item.distributor,
+                  address: response.distributor.address,
+                } as SummaryView
+              };
+
+              relationships.push(newItem);
+            }
+          resolve({ relationships: relationships, totalPages: response.totalPages });
+        }
+      });
+    });
+  }
+
+  async loadDistributorById(distributorId): Promise<{distributor: DistributorResponse}> {
+    return new Promise((resolve) => {
+      this.distributorManagementFacade.loadDistributor(distributorId);
+      this.distributorManagementFacade.distributor$.pipe(takeUntil(this.unsubscribe)).subscribe((distributor) => {
+        if(distributor) {
+          resolve({ distributor: distributor });
         }
       });
     });
@@ -86,7 +116,18 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged = (event) => {
-    this.selectionChanged.emit(event.selectedRowsData);
+    let selectedDistributors: Distributor[] = [];
+
+    event.selectedRowsData.forEach(element => {
+      let selectedDistributor = {
+        distributorId: element.distributor.id,
+        name: element.distributor.name
+      } as Distributor;
+
+      selectedDistributors.push(selectedDistributor);
+    });
+
+    this.selectionChanged.emit(selectedDistributors);
   };
 
   ngOnDestroy(): void {

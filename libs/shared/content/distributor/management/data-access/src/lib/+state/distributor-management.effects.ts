@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
@@ -24,8 +24,8 @@ export class DistributorManagementEffects {
       switchMap((action) =>
         this.relationshipManagerService.getRelationships(action.pageNumber, action.pageSize, action.status).pipe(
           map((relationships: Paginated<RelationshipResponse>) => {
-            relationships.items = relationships.items.map((relationship) =>
-              <RelationshipResponse>{ ...relationship, status: this.mapStatus(relationship.status.replace(/\s/g, '')) });
+            relationships.items = relationships.items.map((response: any) =>
+              <RelationshipResponse>{ ...response.relationship, status: this.mapStatus(response.relationship.status.replace(/\s/g, '')) });
 
             return DistributorManagementActions.loadRelationshipsSuccess({ relationships: relationships });
           }),
@@ -40,7 +40,7 @@ export class DistributorManagementEffects {
   loadDistributor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorManagementActions.loadDistributor),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.distributorService.getDistributor(action.distributorId).pipe(
           map((distributor) => {
             return DistributorManagementActions.loadDistributorSuccess({ distributor: distributor });
