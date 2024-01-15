@@ -103,7 +103,7 @@ describe('PrimaryDrawingFacade', () => {
     const selectedLineItemId = '1';
     const itemDescription = 'item';
     const lineItemType = AnnotationGroupType.manualCountTakeoff;
-   
+
     const mockPayload = {
       selectedLineItemId,
       itemDescription,
@@ -121,20 +121,22 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationForAuditTrailItem and selectedAuditTrailItem$ should return the action', () => {
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotation and selectedAuditTrailItem$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
-    const selectedLineItemId = '1';
 
     facade.selectedAuditTrailItem$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
 
+    const mockPayload = {
+      selectedLineItemId: '1',
+    };
     actions$.next(
-      SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationForAuditTrailItem({ selectedLineItemId })
+      SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotation(mockPayload)
     );
 
     expect(emits[0]).toEqual({
-      type: '[Split Primary Drawing Broadcast] Select Annotation For Audit Trail Item',
-      selectedLineItemId,
+      type: '[Split Primary Drawing Broadcast] Select Annotation',
+      payload: mockPayload,
     });
   });
 
