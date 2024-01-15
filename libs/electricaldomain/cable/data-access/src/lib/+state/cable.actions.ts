@@ -61,8 +61,8 @@ export const setReducedNeutralSizeId = createAction('[Set Reduced Neutral Size I
 export const setCompliesTo5226201Or5226204 = createAction('[Set CompliesTo5226201Or5226204]', props<{compliesTo5226201Or5226204: boolean}>());
 export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo5226202Or5226203]', props<{compliesTo5226202Or5226203: boolean}>());
 export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());
-export const setCableMaxDisconnectionTimeMode = createAction('[Set Cable Max Disconnection Time Mode]', props<{ maxDisconnectionTimeMode: MaxDisconnectionTimeMode }>());
-export const setCableDisconnectionTime = createAction('[Set Cable Disconnection Time]', props<{ disconnectionTime: number }>());
+export const setMaxDisconnectionTimeMode = createAction('[Set Cable Max Disconnection Time Mode]', props<{ maxDisconnectionTimeMode: MaxDisconnectionTimeMode }>());
+export const setDisconnectionTime = createAction('[Set Cable Disconnection Time]', props<{ disconnectionTime: number }>());
 export const setNoInParallel = createAction('[Set No In Parallel]', props<{noInParallel: number}>());
 export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two]', props<{isSpacedMoreThanTwo: boolean}>());
 

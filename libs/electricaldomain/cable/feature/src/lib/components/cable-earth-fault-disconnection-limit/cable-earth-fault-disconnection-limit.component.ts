@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
 import { Store } from '@ngrx/store';
-import { setCableDisconnectionTime, setCableMaxDisconnectionTimeMode } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.actions';
+import { setDisconnectionTime, setMaxDisconnectionTimeMode } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.actions';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity } from "../../../../../data-access/src/lib/+state/cable.models";
@@ -66,14 +66,14 @@ export class CableEarthFaultDisconnectionLimitComponent implements OnInit {
     console.log("Entered the \"onUpdateMaxDisconnectionTimeMode\" function");
     //console.log("earthFaultDisconnectionTime!.maxDisconnectionTimeMode: " + this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
 
-    //console.log("Called the \"setCableMaxDisconnectionTimeMode\" action");
-    this.store.dispatch(setCableMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode }));
+    //console.log("Called the \"setMaxDisconnectionTimeMode\" action");
+    this.store.dispatch(setMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode }));
   }
 
   onUpdateDisconnectionTime(): void {
     console.log("Entered the \"onUpdateDisconnectionTime\" function");
 
-    //console.log("Called the \"setCableDisconnectionTime\" action");
-    this.store.dispatch(setCableDisconnectionTime({ disconnectionTime: this.earthFaultDisconnectionTime!.disconnectionTime }));
+    //console.log("Called the \"setDisconnectionTime\" action");
+    this.store.dispatch(setDisconnectionTime({ disconnectionTime: this.earthFaultDisconnectionTime!.disconnectionTime }));
   }
 }

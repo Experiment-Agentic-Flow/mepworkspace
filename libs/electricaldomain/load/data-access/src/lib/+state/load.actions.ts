@@ -36,5 +36,5 @@ export const getIsAfddRequired = createAction('[Get Is Afdd Required]');
 export const getIsAfddRequiredSuccess = createAction('Get Is Afdd Required Success', props<{ isAfddRequired: boolean | null | undefined }>());
 export const getIsAfddRequiredFailure = createAction('Get Is Afdd Required Failure', props<{ error: any }>());
 
-export const setLoadMaxDisconnectionTimeMode = createAction('[Set Load Max Disconnection Time Mode]', props<{ maxDisconnectionTimeMode: MaxDisconnectionTimeMode }>());
-export const setLoadDisconnectionTime = createAction('[Set Load Disconnection Time]', props<{ disconnectionTime: number }>());
+export const setMaxDisconnectionTimeMode = createAction('[Set Load Max Disconnection Time Mode]', props<{ maxDisconnectionTimeMode: MaxDisconnectionTimeMode }>());
+export const setDisconnectionTime = createAction('[Set Load Disconnection Time]', props<{ disconnectionTime: number }>());
