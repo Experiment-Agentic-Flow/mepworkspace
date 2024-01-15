@@ -261,8 +261,8 @@ const reducer = createReducer(
   })),
   on(LoadActions.getIsAfddRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.setLoadMaxDisconnectionTimeMode, (state, { maxDisconnectionTimeMode }) => {
-    //console.log("LoadActions.setLoadMaxDisconnectionTimeMode -> inside load.reducer.ts");
+  on(LoadActions.setMaxDisconnectionTimeMode, (state, { maxDisconnectionTimeMode }) => {
+    //console.log("LoadActions.setMaxDisconnectionTimeMode -> inside load.reducer.ts");
     return ({
       ...state,
       loadEntity: {
@@ -277,8 +277,8 @@ const reducer = createReducer(
     });
   }),
 
-  on(LoadActions.setLoadDisconnectionTime, (state, { disconnectionTime }) => {
-    //console.log("LoadActions.setLoadDisconnectionTime -> inside load.reducer.ts");
+  on(LoadActions.setDisconnectionTime, (state, { disconnectionTime }) => {
+    //console.log("LoadActions.setDisconnectionTime -> inside load.reducer.ts");
     return ({
       ...state,
       loadEntity: {

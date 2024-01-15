@@ -432,8 +432,8 @@ on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state
     }
   })),
   
-on(CableActions.setCableMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => {
-  //console.log("CableActions.setCableMaxDisconnectionTimeMode -> inside cable.reducer.ts");
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => {
+  //console.log("CableActions.setMaxDisconnectionTimeMode -> inside cable.reducer.ts");
   return ({
     ...state,
     cableEntity: {
@@ -448,8 +448,8 @@ on(CableActions.setCableMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeM
   });
 }),
 
-on(CableActions.setCableDisconnectionTime, (state, {disconnectionTime}) => {
-  //console.log("CableActions.setCableDisconnectionTime -> inside cable.reducer.ts");
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => {
+  //console.log("CableActions.setDisconnectionTime -> inside cable.reducer.ts");
   return ({
     ...state,
     cableEntity: {
