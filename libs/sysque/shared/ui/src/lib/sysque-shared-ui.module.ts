@@ -23,6 +23,7 @@ import { SysqueMsgPopupComponent } from './components/sysque-msg-popup/sysque-ms
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sysque-progress-bar.component';
+import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 
 @NgModule({
   imports: [
@@ -49,6 +50,9 @@ import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sys
     SysqueOptionsLineComponent,
     SysqueProgressBarComponent,
     SysqueMsgPopupComponent,
+    SysqueProgressBarComponent,
+    ContextMenuComponent,
+    SysqueOptionsLineComponent
   ],
   exports: [
     SysQuePopupComponent,
@@ -62,6 +66,9 @@ import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sys
     SysqueProgressBarComponent,
     SysqueMsgPopupComponent,
     DxButtonModule,
+    SysqueProgressBarComponent,
+    ContextMenuComponent,
+    SysqueOptionsLineComponent
   ],
 })
 export class SysQueSharedUiModule {}

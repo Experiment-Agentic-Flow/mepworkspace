@@ -160,6 +160,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
         annotations: [{ id: '5678' }],
+        sourceName: 'recepticle'
       });
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
@@ -213,12 +214,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
               estimateId: 'est_1234',
+              annotationSourceName: 'recepticle'
             }),
           ],
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
             description: 'description',
+            sourceName: 'recepticle'
           },
         })
       );
@@ -642,6 +645,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const estimateId = 'est_456';
       const annotationGroupId = 'ann_789';
       const lineItemPipeId = 'pipe_444';
+      const sourceName = 'recepticle'
 
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
       stateService.selectedEstimateId$ = of(estimateId);
@@ -655,6 +659,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       stateService.currentAnnotation$ = of(<any>{
         id: annotationGroupId,
         annotations: drawnAnnotations,
+        sourceName: sourceName
       });
 
       stateService.selectedDrawing$ = of(<any>{
@@ -748,6 +753,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               quantity: undefined,
               unitPrice: 4.7,
               children: null,
+              annotationSourceName: 'recepticle'
             },
             <any>{
               isAutomaticFitting: fittingSolution1.isAutomaticFitting,
@@ -782,6 +788,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           ],
           annotationGroup: <any>{
             id: annotationGroupId,
+            sourceName: 'recepticle',
             annotations: [
               { id: '111', takeoffId: lineItemPipeId, type: 'line' }, //pipe
               { id: '222', takeoffId: fittingSolution1.id, type: 'circle' }, //bend 45

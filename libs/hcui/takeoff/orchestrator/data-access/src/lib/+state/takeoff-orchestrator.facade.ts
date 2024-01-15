@@ -64,6 +64,7 @@ export class TakeoffOrchestratorFacade {
     length: number;
     estimateId: string;
     itemDescription: string;
+    annotationSourceName: string;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }

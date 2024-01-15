@@ -169,14 +169,6 @@ describe('ContentListTreeComponent', () => {
         );
       });
 
-      it('should call translate for add tooltip text', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
-        initComponent();
-
-        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
-      });
-
       it('should set isManageListPopUpVisible to true and isEditModeEnabled to false when create item clicked', () => {
         initComponent();
 
@@ -199,6 +191,19 @@ describe('ContentListTreeComponent', () => {
         );
       });
 
+      it('should call translate for disabled delete tooltip text when seededList list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+        initComponent();
+
+        component.toolbarItems[0].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(
+          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+        );
+      });
+
       it('should call translate for enabled delete tooltip text when a list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -215,6 +220,16 @@ describe('ContentListTreeComponent', () => {
 
       it('should be disabled the delete button when no list is selected', () => {
         contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeTruthy();
+      });
+
+      it('should be disabled the delete button when seeded list is selected', () => {
+        contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
         initComponent();
 
         let result: boolean;
@@ -249,6 +264,19 @@ describe('ContentListTreeComponent', () => {
         );
       });
 
+      it('should call translate for disabled edit tooltip text when seeded list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+        initComponent();
+
+        component.toolbarItems[1].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(
+          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+        );
+      });
+
       it('should call translate for enabled edit tooltip text when a list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -263,8 +291,45 @@ describe('ContentListTreeComponent', () => {
         expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`);
       });
 
+      it('should call translate for disabled add tooltip text when seeded list is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+        initComponent();
+
+        component.toolbarItems[2].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(
+          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+        );
+      });
+
+      it('should call translate for enabled add tooltip text', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        contentListTreeFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+        initComponent();
+
+        component.toolbarItems[2].tooltipText$.subscribe();
+
+        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
+      });
+
       it('should be disabled the edit button when no list is selected', () => {
         contentListTreeFacade.selectedList$ = of(null);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeTruthy();
+      });
+
+      it('should be disabled the edit button when seeded list is selected', () => {
+        contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
         initComponent();
 
         let result: boolean;
@@ -284,6 +349,16 @@ describe('ContentListTreeComponent', () => {
         component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
 
         expect(result).toBeFalsy();
+      });
+
+      it('should be disabled the add button when seeded list is selected', () => {
+        contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+        initComponent();
+
+        let result: boolean;
+        component.toolbarItems[2].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeTruthy();
       });
 
       it('should set isManageListPopUpVisible to true and isEditModeEnabled to true when edit item clicked', () => {
@@ -489,6 +564,74 @@ describe('ContentListTreeComponent', () => {
       expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
       expect(eventObject.cancel).toBeTrue();
+    });
+
+    it('should not allow to drag a normal list into seeded list', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null, isSeeded: true } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 2,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
+      expect(eventObject.cancel).toBeTrue();
+      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.listToSeededListMoveError`)
+    });
+
+    it('should not allow to drag a seeded list into normal list', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root', isSeeded: true } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root', isSeeded: true } };
+        },
+      };
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 2,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
+      expect(eventObject.cancel).toBeTrue();
+      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.seededListMoveError`)
     });
 
     it('should allow to drag a list on top of all lists in the tree, to index 0', () => {

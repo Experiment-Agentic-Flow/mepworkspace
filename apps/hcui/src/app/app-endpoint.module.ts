@@ -1,11 +1,14 @@
 import { NgModule } from '@angular/core';
 // KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
-import { ANNOTATION_STYLES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/annotation-styles/tokens'
+import { ANNOTATION_STYLES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/annotation-styles/tokens';
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { MEASUREMENT_REPORT_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
+import { PROCUREMENT_MANAGER_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
+import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/list-management/tokens';
+import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
+import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 
 @NgModule({
   providers: [
@@ -16,6 +19,10 @@ import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/toke
     //{ provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     //{ provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
     //{ provide: WBS_REFERENCE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50291' },
+    //{ provide: LIST_MANAGEMENT_HOST_OVERRIDE_URI, useValue: 'https://localhost:57296' },
+    //{ provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
+    //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
+    //{ provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE , useValue: 'http://localhost:49791' },
   ],
 })
 export class AppEndpointModule {}

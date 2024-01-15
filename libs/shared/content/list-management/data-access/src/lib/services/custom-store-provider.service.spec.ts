@@ -1,17 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomStoreProviderService } from './custom-store-provider.service';
-import { ContentListManagementConfig } from '../config/content-list-management.config';
+import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('CustomStoreProviderService', () => {
-  const config: ContentListManagementConfig = {
-    listManagementURI: '',
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [CustomStoreProviderService, { provide: ContentListManagementConfig, useValue: config }],
+      providers: [
+        CustomStoreProviderService,
+        { provide: LIST_MANAGEMENT_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
+      ],
     });
   });
 

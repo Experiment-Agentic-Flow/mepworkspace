@@ -14,6 +14,7 @@ export class SelectProjectComponent implements OnInit {
   @ViewChild('projectSelector') projectSelector: NgSelectComponent;
 
   @Input() selectedProject: ProjectResponse;
+  @Input() dropdownPosition: string = 'auto';
   @Output() newProjectOptionClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() selectionChanged: EventEmitter<ProjectResponse> = new EventEmitter();
   projects: ProjectResponse[];

@@ -1,99 +1,96 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.drawingUpload.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
-using System.Threading;
-using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.Canvas;
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
   [Binding]
   public class RectangleAnnotationFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private CanvasLayerHelper _canvasLayerHelper;
-
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private CanvasStyleHelper _canvasStyleHelper;
-
     private CanvasToasterPage _canvasToasterPage;
-
     private DrawingsHelper _drawingsHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
     private WaitHelper _waitHelper;
 
-    private AnnotationProperties annotationPropertiesImperialCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[45];
+    #endregion Private Variables
 
-    // Annotation Properties Data
-    private AnnotationProperties annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[0];
+    #region Data
 
-    private AnnotationProperties annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[46];
-
-    private AnnotationProperties annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[1];
-
-    // Canvas Drawings Data
+    private static List<AnnotationProperties> annotationProperties = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"));
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static List<DrawingScale> drawingScale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private AnnotationProperties annotationPropertiesImperialCustomLayerStyle = annotationProperties[45];
+    private AnnotationProperties annotationPropertiesImperialDefaultLayerStyle = annotationProperties[0];
+    private AnnotationProperties annotationPropertiesMetricCustomLayerStyle = annotationProperties[46];
+    private AnnotationProperties annotationPropertiesMetricDefaultLayerStyle = annotationProperties[1];
     private CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
-
-    // Toaster Message Text
     private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+    private DrawingScale imperialScales = drawingScale[0];
+    private DrawingScale metricScales = drawingScale[1];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
-    // Drawing Scale Data
-    private DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
+    #endregion Data
 
-    private DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
+    #region Constructor
 
     public RectangleAnnotationFeatureSteps
       (
-      DrawingsHelper drawingsHelper,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      CanvasAnnotationHelper canvasAnnotationHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      WaitHelper waitHelper,
-      CanvasLayerHelper canvasLayerHelper,
-      CanvasToasterPage canvasToasterPage,
-      CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasStyleHelper canvasStyleHelper,
-      CanvasSetupHelper canvasSetupHelper
+        CanvasAnnotationHelper canvasAnnotationHelper,
+        CanvasContextMenuHelper canvasContextMenuHelper,
+        CanvasLayerHelper canvasLayerHelper,
+        CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+        CanvasToasterPage canvasToasterPage,
+        CanvasSetupHelper canvasSetupHelper,
+        CanvasStyleHelper canvasStyleHelper,
+        DrawingsHelper drawingsHelper,
+        GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+        GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+        LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+        WaitHelper waitHelper
       )
     {
-      _drawingsHelper = drawingsHelper;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _waitHelper = waitHelper;
-      _canvasLayerHelper = canvasLayerHelper;
-      _canvasToasterPage = canvasToasterPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
-      _canvasStyleHelper = canvasStyleHelper;
+      _canvasLayerHelper = canvasLayerHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _canvasStyleHelper = canvasStyleHelper;
+      _canvasToasterPage = canvasToasterPage;
+      _drawingsHelper = drawingsHelper;
+      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
@@ -228,7 +225,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator draws a rectangle annotation on default layer with default style")]
     public void WhenIDrawARectangleAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = { 85, 85, 200, 200 };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
@@ -238,27 +235,27 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      int[] xyCoords = { 85, 88 };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, 88 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [When(@"the estimator deletes the annotation via context menu")]
     public void WhenTheEstimatorDeletesTheAnnotationWithContextMenu()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(85, 200, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
     }
 
     [When(@"the estimator deletes the annotation via delete key")]
     public void WhenTheEstimatorDeletesTheAnnotationWithDeleteKey()
     {
-      int[] xyCoords = { 85, 200 };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords);
     }
 
     [When(@"the estimator deletes the annotation via shift delete keys")]
     public void WhenTheEstimatorDeletesTheAnnotationWithShiftDeleteKeys()
     {
-      int[] xyCoords = { 85, 200 };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
     }
@@ -266,19 +263,29 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator draws a rectangle annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsARectangleAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = { 85, 85, 200, 200 };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }
 
+    [When(@"the estimator locks the rectangular annotation via the context menu")]
+    public void WhenTheEstimatorLocksTheRectangularAnnotationViaTheContextMenu()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+    }
+
     [When(@"the estimator moves the annotation to a new location, leaves and returns to the canvas")]
     public void WhenTheEstimatorMovesTheAnnotationToANewLocationLeavesAndReturnsToTheCanvas()
     {
-      int[] xyCoordsSelectAnnotation = { 250, 300 };
+      int[] xyCoordsSelectAnnotation = { xy250CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord };
 
-      int[] xyCoordsMoveAnnotation = { 85, 200, 250, 300 };
+      int[] xyCoordsMoveAnnotation = { xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord };
 
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsMoveAnnotation);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
@@ -290,9 +297,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator updates layer and style to new value")]
     public void WhenTheEstimatorUpdatesLayerAndStyleToNewValue()
     {
-      int[] xyCoords = { 85, 85 };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel();
       Thread.Sleep(300);
       _canvasStyleHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();

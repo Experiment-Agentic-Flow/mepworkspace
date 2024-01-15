@@ -46,8 +46,4 @@ export class DistributorManagementService {
       )
     );
   }
-
-  deleteDistributor(relationshipId: string) {
-    return this.httpClient.delete(`${this.distributorManagementURI}/relationships/${relationshipId}`);
-  }
 }
