@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
@@ -12,18 +12,11 @@ import {
   ClearNotificationsFilter,
   CheckingPriceUpdateForEstimateLineItems,
   PriceUpdateEstimateLineItemsLoaded,
-  StartPricingUpdate,
+  ManufacturerPricingUpdate,
+  SummaryLoaded,
+  SummaryUnloaded,
 } from './summary.actions';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
-import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
-import { ManufacturerUpdateModel } from '../models/manufacturer-update.model';
-import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/summary/tokens';
-
-export const ngrxSignalr = {
-  createSignalRHub,
-  stopSignalRHub,
-  findHub,
-};
 
 @Injectable({
   providedIn: 'root',
@@ -49,30 +42,18 @@ export class SummaryFacade {
 
   pricingUpdateStatus$ = this.store.select(summaryQuery.getPricingUpdateStatus);
 
-  constructor(
-    @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any,
-    private store: Store<SummaryPartialState>
-  ) {}
+  constructor(private store: Store<SummaryPartialState>) {}
 
-  createPricingUpdateHubConnection(userId: string) {
-    const hub = {
-      url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${userId}`,
-      hubName: this.pricingUpdateSignalrBaseConfig.hubName,
-      automaticReconnect: true,
-    };
-    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
+  summaryLoaded(userId: string) {
+    this.store.dispatch(new SummaryLoaded(userId));
   }
 
-  disconnectPricingUpdateHub(userId: string) {
-    const hub = {
-      url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${userId}`,
-      hubName: this.pricingUpdateSignalrBaseConfig.hubName,
-    };
-    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
+  summaryUnloaded(userId: string) {
+    this.store.dispatch(new SummaryUnloaded(userId));
   }
 
-  startPricingUpdate(manufacturerUpdateModel: ManufacturerUpdateModel) {
-    this.store.dispatch(new StartPricingUpdate(manufacturerUpdateModel));
+  manufacturerPricingUpdate(groupId: string, estimateId: string) {
+    this.store.dispatch(new ManufacturerPricingUpdate(groupId, estimateId));
   }
 
   loadSummaryNotifications() {

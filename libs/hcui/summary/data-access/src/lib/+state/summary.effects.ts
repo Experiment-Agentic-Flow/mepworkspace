@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import {
-  PricingUpdateDisconnected,
+  ManufacturerPricingUpdateDisconnected,
   PricingUpdateCompleted,
   SummaryActionTypes,
   SummaryNotificationLoaded,
@@ -36,12 +36,15 @@ import {
   signalrDisconnected,
   signalrHubUnstarted,
   startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
 } from 'ngrx-signalr-core';
-import { TranslocoService } from '@ngneat/transloco';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
   startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
 };
 
 @Injectable()
@@ -52,53 +55,74 @@ export class SummaryEffects {
     private estimatesFacade: HcuiEstimatesFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private summaryFacade: SummaryFacade,
-    private translocoService: TranslocoService,
     private store: Store<SummaryPartialState>,
-    @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any,
+    @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any
   ) {}
+
+  summaryLoaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.SummaryLoaded),
+      switchMap((action: any) => {
+        const hub = {
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          hubName: this.pricingUpdateSignalrBaseConfig.hubName,
+          automaticReconnect: true,
+        };
+        return of(ngrxSignalr.createSignalRHub(hub));
+      })
+    )
+  );
+
+  summaryUnloaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.SummaryUnloaded),
+      switchMap((action: any) => {
+        const hub = {
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          hubName: this.pricingUpdateSignalrBaseConfig.hubName,
+          automaticReconnect: true,
+        };
+        return of(ngrxSignalr.stopSignalRHub(hub));
+      })
+    )
+  );
 
   listenToPricingUpdateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onEstimateLineItemsRetrieved$ = hub.on('EstimateLineItemsRetrieved').pipe(
+        const onEstimateLineItemsRetrieved$ = hub.on(EstimateLineItemsRetrieved.name).pipe(
           map(() => {
-            return new EstimateLineItemsRetrieved(
-              this.translocoService.translate('summaryFeature.estimateLineItemsRetrieved')
-            );
+            return new EstimateLineItemsRetrieved();
           })
         );
 
-        const onNewPricesRetrieved$ = hub.on('NewPricesRetrieved').pipe(
+        const onNewPricesRetrieved$ = hub.on(NewPricesRetrieved.name).pipe(
           map(() => {
-            return new NewPricesRetrieved(this.translocoService.translate('summaryFeature.newPricesRetrieved'));
+            return new NewPricesRetrieved();
           })
         );
 
-        const onComputedNewPricesForEstimateLineItems$ = hub.on('ComputedNewPricesForEstimateLineItems').pipe(
+        const onComputedNewPricesForEstimateLineItems$ = hub.on(ComputedNewPricesForEstimateLineItems.name).pipe(
           map(() => {
-            return new ComputedNewPricesForEstimateLineItems(
-              this.translocoService.translate('summaryFeature.computedNewPricesForEstimateLineItems')
-            );
+            return new ComputedNewPricesForEstimateLineItems();
           })
         );
 
-        const onComputedNewPricesAssemblyLineItems$ = hub.on('ComputedNewPricesAssemblyLineItems').pipe(
+        const onComputedNewPricesAssemblyLineItems$ = hub.on(ComputedNewPricesAssemblyLineItems.name).pipe(
           map(() => {
-            return new ComputedNewPricesAssemblyLineItems(
-              this.translocoService.translate('summaryFeature.computedNewPricesAssemblyLineItems')
-            );
+            return new ComputedNewPricesAssemblyLineItems();
           })
         );
 
-        const onPricingUpdateCompleted$ = hub.on('PricingUpdateCompleted').pipe(
+        const onPricingUpdateCompleted$ = hub.on(PricingUpdateCompleted.name).pipe(
           map(() => {
-            return new PricingUpdateCompleted(this.translocoService.translate('summaryFeature.pricingUpdateCompleted'));
+            return new PricingUpdateCompleted();
           })
         );
 
-        const onPricingUpdateFailed$ = hub.on('PricingUpdateFailed').pipe(
+        const onPricingUpdateFailed$ = hub.on(PricingUpdateFailed.name).pipe(
           map(() => {
             return new PricingUpdateFailed();
           })
@@ -122,17 +146,17 @@ export class SummaryEffects {
       ofType(signalrDisconnected),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       map(() => {
-        return new PricingUpdateDisconnected();
+        return new ManufacturerPricingUpdateDisconnected();
       })
     )
   );
 
-  startUpdatePricing$ = createEffect(() =>
+  manufacturerPricingUpdate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SummaryActionTypes.StartPricingUpdate),
+      ofType(SummaryActionTypes.ManufacturerPricingUpdate),
       switchMap((action: any) => {
         return this.lineItemSummaryService
-          .startPricingUpdate(action.manufacturerUpdateModel)
+          .manufacturerPricingUpdate(action.groupId, action.estimateId)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )

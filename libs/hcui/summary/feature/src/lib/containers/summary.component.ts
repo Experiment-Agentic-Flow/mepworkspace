@@ -34,7 +34,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   toolbarItems = [];
   estimateId: string;
   estimateName: string;
-  pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' })
+  pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' });
   userId: string;
   private unsubscribe$ = new Subject<void>();
   progressDialogRef: DialogRef;
@@ -47,7 +47,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
-    private toastService: MepToastService,
+    private toastService: MepToastService
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
@@ -227,7 +227,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    this.summaryFacade.startPricingUpdate({groupId: this.userId, estimateId: this.estimateId });
+    this.summaryFacade.manufacturerPricingUpdate(this.userId, this.estimateId);
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,
@@ -241,11 +241,17 @@ export class SummaryComponent implements CanComponentDeactivate {
   ngOnInit() {
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
-    this.summaryFacade.createPricingUpdateHubConnection(this.userId);
+    this.summaryFacade.summaryLoaded(this.userId);
     this.summaryFacade.pricingUpdateStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
-        this.pricingUpdateStatus$.next(pricingUpdateStatus);
+        const progressTextTranslated = pricingUpdateStatus?.progressText
+          ? this.translocoService.translate(`summaryFeature.${pricingUpdateStatus.progressText}`)
+          : pricingUpdateStatus?.progressText;
+        this.pricingUpdateStatus$.next({
+          progress: pricingUpdateStatus?.progress,
+          progressText: progressTextTranslated,
+        });
         if (pricingUpdateStatus?.progress === 100) {
           this.progressDialogRef?.close();
         }
@@ -253,7 +259,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   ngOnDestroy(): void {
-    this.summaryFacade.disconnectPricingUpdateHub(this.userId);
+    this.summaryFacade.summaryUnloaded(this.userId);
     this.unsubscribe$.next();
   }
 }

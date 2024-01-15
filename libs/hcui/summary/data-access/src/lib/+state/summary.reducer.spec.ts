@@ -14,12 +14,12 @@ import {
   ClearNotificationsFilter,
   GetReplacedItemDetailSuccess,
   AlternateItemSelected,
-  StartPricingUpdate,
+  ManufacturerPricingUpdate,
   EstimateLineItemsRetrieved,
   NewPricesRetrieved,
   ComputedNewPricesForEstimateLineItems,
   ComputedNewPricesAssemblyLineItems,
-  PricingUpdateCompleted,
+  PricingUpdateCompleted
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -30,34 +30,49 @@ describe('Summary Reducer', () => {
   describe('pricing update actions', () => {
     [
       {
-        action: new StartPricingUpdate({ groupId: '1', estimateId: '1' }),
+        action: new ManufacturerPricingUpdate('1', '1'),
         currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
         newPricingUpdateStatus: { progress: 0, progressText: '' },
       },
       {
-        action: new EstimateLineItemsRetrieved('EstimateLineItemsRetrieved'),
+        action: new EstimateLineItemsRetrieved(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: { progress: 20, progressText: 'EstimateLineItemsRetrieved' },
+        newPricingUpdateStatus: {
+          progress: 20,
+          progressText: EstimateLineItemsRetrieved.name,
+        },
       },
       {
-        action: new NewPricesRetrieved('NewPricesRetrieved'),
+        action: new NewPricesRetrieved(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: { progress: 40, progressText: 'NewPricesRetrieved' },
+        newPricingUpdateStatus: {
+          progress: 40,
+          progressText: NewPricesRetrieved.name,
+        },
       },
       {
-        action: new ComputedNewPricesForEstimateLineItems('ComputedNewPricesForEstimateLineItems'),
+        action: new ComputedNewPricesForEstimateLineItems(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: { progress: 60, progressText: 'ComputedNewPricesForEstimateLineItems' },
+        newPricingUpdateStatus: {
+          progress: 60,
+          progressText: ComputedNewPricesForEstimateLineItems.name,
+        },
       },
       {
-        action: new ComputedNewPricesAssemblyLineItems('ComputedNewPricesAssemblyLineItems'),
+        action: new ComputedNewPricesAssemblyLineItems(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: { progress: 80, progressText: 'ComputedNewPricesAssemblyLineItems' },
+        newPricingUpdateStatus: {
+          progress: 80,
+          progressText: ComputedNewPricesAssemblyLineItems.name,
+        },
       },
       {
-        action: new PricingUpdateCompleted('PricingUpdateCompleted'),
+        action: new PricingUpdateCompleted(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: { progress: 100, progressText: 'PricingUpdateCompleted' },
+        newPricingUpdateStatus: {
+          progress: 100,
+          progressText: PricingUpdateCompleted.name,
+        },
       },
     ].forEach((input) => {
       it(`should set the pricingUpdateStatus to progress: ${input.newPricingUpdateStatus.progress} and progressText: ${input.newPricingUpdateStatus.progressText}`, () => {
