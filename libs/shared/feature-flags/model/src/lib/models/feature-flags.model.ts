@@ -46,7 +46,6 @@ export interface IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_OverlaySettings: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
@@ -119,7 +118,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_OverlaySettings: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
@@ -194,7 +192,6 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
-  TruEst_OverlaySettings: false,
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
   TruEst_DEV_FavouritesNewUX: false,

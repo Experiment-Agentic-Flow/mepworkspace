@@ -41,7 +41,8 @@ describe('Takeoff Measure Selectors', () => {
         count: 1,
         length: 0,
         measureType: ItemMeasureType.Count,
-        isInEditMode: false
+        isInEditMode: false,
+        isLinked: false
       } as TakeoffMeasureState);
     });
   });
