@@ -808,6 +808,7 @@
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
     "measurementSummary": "Aperçu des mesures",
+    "addImage": "Ajouter une image",
     "downloadActiveDrawing": "Télécharger le dessin actif",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
