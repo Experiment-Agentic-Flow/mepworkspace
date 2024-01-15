@@ -98,7 +98,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
 
   setupDatasource(): void {
     this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((relationships) => {
-      this.gridOptions.dataSource = relationships;
+      this.gridOptions.dataSource = relationships.items;
     });
   }
 

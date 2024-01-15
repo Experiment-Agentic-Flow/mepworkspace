@@ -9,13 +9,13 @@ export class ProjectDistributorsGridColumnDefinition {
   distributorName = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.name'),
-    dataField: 'name',
+    dataField: 'distributor.name',
     sortOrder: 'asc',
   });
 
   accountId = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.distributorsGrid.accountId'),
-    dataField: 'distributorId',
+    dataField: 'distributor.id',
   });
 }

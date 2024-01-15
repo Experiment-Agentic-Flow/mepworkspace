@@ -178,11 +178,11 @@ export class OrderDetailsComponent implements OnInit {
             this.translocoService.translate('orders.delivery'),
             this.translocoService.translate('orders.pickup')
           ]
-      });
 
-    if(this.order.isDigital === false && this.order.phaseType === PhaseTypeEnum.Quote) {
-      this.loadApprovedRelationships();
-    }
+        if(this.order.isDigital === false && this.order.phaseType === PhaseTypeEnum.Quote) {
+          this.loadApprovedRelationships();
+        }
+      });
 
     const changeOrder$ = this.ordersFacade.order$.pipe(
       pairwise(),
