@@ -1,7 +1,6 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     #drawingTab
-    *ngFor="let tab of tabs"
     [selectedDrawing]="activeDrawing"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
@@ -156,7 +155,6 @@
     <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
-      (drawResults)="onDrawAutoCountResults($event)"
       (defineSecondarySearchArea)="activateAutoCountTool($event)"
       (editSearch)="onEditPrimarySearch()"
     >
@@ -213,7 +211,7 @@
     [isOpen]="isFilterAndViewsPanelOpen"
     [panelHeight]="'100%'"
     [panelTopPosition]="'0px'"
-    [panelWidth]="225"
+    [panelWidth]="'225'"
     [showCloseBtn]="true"
     (close)="onFilterAndViewsPanelClose()"
   >
@@ -444,7 +442,7 @@
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >
-  <mep-new-style [style]="style" [styleLevel]="styleLevel"></mep-new-style>
+  <mep-new-style [styleLevel]="styleLevel"></mep-new-style>
 </dx-popup>
 
 <mep-snackbar
