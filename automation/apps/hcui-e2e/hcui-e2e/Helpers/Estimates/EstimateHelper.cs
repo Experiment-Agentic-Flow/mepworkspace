@@ -166,7 +166,7 @@ namespace hcui_e2e.Helpers.Estimates
     (string regionIndustry,CreateEstimateDataModel createEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
       _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
@@ -182,7 +182,7 @@ namespace hcui_e2e.Helpers.Estimates
     (string regionIndustry,CreateEstimateDataModel editEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
       _estimatePopUpPage.EnterEstimateId(editEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(editEstimateData.Status);
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");

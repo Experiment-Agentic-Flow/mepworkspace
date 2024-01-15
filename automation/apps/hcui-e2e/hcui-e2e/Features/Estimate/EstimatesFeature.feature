@@ -127,8 +127,7 @@ Scenario: Cancel Delete Estimate
 Scenario: Edit an estimate with Create New Project
  Given the estimator for <regionIndustry> has logged in
  And the estimator has created an estimate in a project
- When the estimator click on the estimate in the grid and click on edit icon
- And Update all fields with the Create New Project selected and click on save button
+ When the estimator clicks estimate edit icon to update all fields with Create New Project and saves changes
  Then Project is created with edit estimate name displayed in the project overview grid page
 
  Examples:
@@ -138,8 +137,7 @@ Scenario: Edit an estimate with Create New Project
 Scenario: Cancel Edit Estimate with Create New Project selected
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created an estimate in a project
-  When the estimator click on the estimate in the grid and click on edit icon
-  And Update all fields with the Create New Project selected and click on cancel button
+  When the estimator clicks estimate edit icon to update all fields with Create New Project and cancels changes 
   Then Updated estimate details are not displayed in estimate overview page grid
 
   Examples:

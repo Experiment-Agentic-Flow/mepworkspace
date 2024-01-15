@@ -62,7 +62,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void EnterValueInFilterEstimatesTextbox(string value) => ActionsHelper.SendKeys(_byFilterEstimatesTextbox, value);
 
-    public string EstimateStatusDisplayedValue() => ActionsHelper.ReturnText(_byEstimateStatus);
+    public string EstimateNameDisplayedValue() => ActionsHelper.ReturnText(_byEstimateName);
 
     public bool IsCreateEstimateButtonDisplayed() => ActionsHelper.IsElementVisible(_byCreateEstimateButton);
 
