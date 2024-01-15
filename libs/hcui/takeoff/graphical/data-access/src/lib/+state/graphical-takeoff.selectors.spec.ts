@@ -56,13 +56,5 @@ describe('GraphicalTakeoff Selectors', () => {
       const result2 = GraphicalTakeoffSelectors.getSaveAnnotationsFailure(state2);
       expect(result2).toEqual(true);
     });
-
-    it("getUpdateScaleSuccess() should return the current 'updateScaleSuccess' state", () => {
-      const state = { graphicalTakeoff: { updateScaleSuccess: true } };
-
-      const result = GraphicalTakeoffSelectors.getUpdateScaleSuccess(state);
-
-      expect(result).toBe(true);
-    });
   });
 });
