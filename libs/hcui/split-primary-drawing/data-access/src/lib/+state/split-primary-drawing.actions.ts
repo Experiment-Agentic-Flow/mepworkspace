@@ -34,3 +34,8 @@ export const startDeleteTakeoff = createAction(
   '[Split Primary Drawing] Start DeleteTakeoff',
   (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
 );
+
+export const deleteTakeoffCompleted = createAction(
+  '[Split Primary Drawing] Delete Takeoff Completed'
+);
+

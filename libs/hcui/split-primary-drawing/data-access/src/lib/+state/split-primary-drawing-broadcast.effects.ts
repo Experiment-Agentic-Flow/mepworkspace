@@ -98,5 +98,4 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
-
 }

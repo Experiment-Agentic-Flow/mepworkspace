@@ -1,3 +1,4 @@
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as PrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import * as PrimaryDrawingActions from './split-primary-drawing.actions';
 import { initialState, primaryDrawingReducer } from './split-primary-drawing.reducer';
@@ -29,4 +30,50 @@ describe('PrimaryDrawingReducer', () => {
       });
     }
   );
+
+  it(`should set activeTakeoff on ${PrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff} action`, () => {
+    const state = primaryDrawingReducer(
+      {
+        ...initialState,
+        activeTakeoff: {
+          estimateLineItemId: '11',
+          measureType: ItemMeasureType.Length,
+          itemDescription: 'description1',
+        },
+      },
+      PrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
+        estimateLineItemId: '1',
+        measureType: ItemMeasureType.Count,
+        itemDescription: 'description',
+      })
+    );
+
+    expect(state.activeTakeoff).toEqual({
+      estimateLineItemId: '1',
+      measureType: ItemMeasureType.Count,
+      itemDescription: 'description',
+    });
+  });
+
+  it(`should set measureType on ${PrimaryDrawingBroadcastActions.broadcastChangeMeasureType} action`, () => {
+    const state = primaryDrawingReducer(
+      {
+        ...initialState,
+        activeTakeoff: {
+          estimateLineItemId: '11',
+          measureType: ItemMeasureType.Length,
+          itemDescription: 'description1',
+        },
+      },
+      PrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
+        measureType: ItemMeasureType.Count,
+      })
+    );
+
+    expect(state.activeTakeoff).toEqual({
+      estimateLineItemId: '11',
+      measureType: ItemMeasureType.Count,
+      itemDescription: 'description1',
+    });
+  });
 });
