@@ -699,32 +699,32 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('bomImportPressed$', () => {
+  describe('bomImportStarted$', () => {
     it('should capture a state when bom import button was pressed', () => {
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === projectsQuery.getBomImportPressed) {
+        if (selector === projectsQuery.getBomImportStarted) {
           return of(true);
         }
         return EMPTY;
       });
       const facade = TestBed.inject(SxuiProjectsFacade);
-      let expectedBomImportPressed = false;
+      let expectedBomImportStarted = false;
 
-      facade.bomImportPressed$.subscribe((bomImportPressed) => (expectedBomImportPressed = bomImportPressed));
+      facade.bomImportStarted$.subscribe((bomImportStarted) => (expectedBomImportStarted = bomImportStarted));
 
-      expect(expectedBomImportPressed).toEqual(true);
+      expect(expectedBomImportStarted).toEqual(true);
     });
   });
 
-  describe('bomImportPressed', () => {
+  describe('bomImportStarted', () => {
     it('should dispatch an action that bom import button was pressed', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.pressBomImport(true);
+      subject.startBomImport(true);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        SxuiProjectsActions.bomImportPressed({ bomImportPressed: true }));
+        SxuiProjectsActions.bomImportStarted({ bomImportStarted: true }));
     });
   });
 

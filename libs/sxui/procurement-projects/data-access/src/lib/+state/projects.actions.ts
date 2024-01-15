@@ -183,7 +183,7 @@ export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom 
 
 export const deleteBomFailure = createAction('[Procurement Projects] Delete Bom Failure', props<{ errorMessage: string }>());
 
-export const bomImportPressed = createAction('Procurement Projects] Bom Import Pressed', props<{bomImportPressed: boolean}>());
+export const bomImportStarted = createAction('[Procurement Projects] Bom Import Started', props<{bomImportStarted: boolean}>());
 
 export const assignProject = createAction(
   '[Projects] Assign Project',

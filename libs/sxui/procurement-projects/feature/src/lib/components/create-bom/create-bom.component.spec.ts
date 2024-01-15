@@ -32,7 +32,7 @@ describe('CreateBomComponent', () => {
 
   const mockProjectFacade = <any>{
     createBomDefinition: (bomDefinition: CreateBomDefinitionRequest, file: File) => { },
-    pressBomImport: (bomImportPressed: boolean) => {},
+    startBomImport: (bomImportStarted: boolean) => {},
 
     allUserProjects$: of([{ name: 'Company Inc.', id: '1234' }]),
     selectedProject$: of({ name: 'TestProject' }),
@@ -185,7 +185,7 @@ describe('CreateBomComponent', () => {
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'createBomDefinition');
-      spyOn(projectsFacade, 'pressBomImport');
+      spyOn(projectsFacade, 'startBomImport');
       projectsFacade.isCreatedBomDefinitionFailure$ = isCreatedBomDefinitionFailureSubject.asObservable();
       projectsFacade.isCreatedBomDefinitionSuccess$ = isCreatedBomDefinitionSuccessSubject.asObservable();
 
@@ -218,7 +218,7 @@ describe('CreateBomComponent', () => {
           projectId: '1234',
           costCode: 'Cost Code'
         }, undefined, JobContentsSource.Estimation);
-        expect(projectsFacade.pressBomImport).toHaveBeenCalledOnceWith(true);
+        expect(projectsFacade.startBomImport).toHaveBeenCalledOnceWith(true);
         expect(closeDialogSpy).toHaveBeenCalledTimes(1);
     });
 
