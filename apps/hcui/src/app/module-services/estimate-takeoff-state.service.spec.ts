@@ -143,7 +143,6 @@ describe('EstimateTakeoffStateService', () => {
       get updateScaleInformation$() {
         return EMPTY;
       },
-      selectAnnotationForAuditTrailItem() {},
     };
 
     const projectsFacadeStub = <any>{

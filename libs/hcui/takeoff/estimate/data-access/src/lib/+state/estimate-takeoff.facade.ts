@@ -59,7 +59,7 @@ export class EstimateTakeoffFacade {
   updateLineItemQuantity(itemId: string, quantity: number) {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
   }
-  
+
   updateLineItemQuantities(itemId: string, count: number, length: number) {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantities({ itemId, count, length }));
   }
@@ -88,9 +88,9 @@ export class EstimateTakeoffFacade {
     );
   }
 
-  selectAnnotationForAuditTrailItem(selectedLineItemId: string) {
+  selectAnnotationByEstimateLineItemId(selectedLineItemId: string) {
     this.store.dispatch(
-      EstimateTakeoffActions.selectAnnotationForAuditTrailItem({
+      EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({
         selectedLineItemId,
       })
     );

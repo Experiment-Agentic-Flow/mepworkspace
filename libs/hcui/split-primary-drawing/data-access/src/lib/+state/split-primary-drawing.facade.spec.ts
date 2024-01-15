@@ -121,11 +121,11 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotation and selectedAuditTrailItem$ should return the action', () => {
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotation and selectedEstimateLineItemId$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
 
-    facade.selectedAuditTrailItem$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
+    facade.selectedEstimateLineItemId$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
 
     const mockPayload = {
       selectedLineItemId: '1',
