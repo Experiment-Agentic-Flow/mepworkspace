@@ -464,6 +464,19 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('Bom Import Pressed', () => {
+    it('Should set the bomImportPressed flag when the action was triggered', () => {
+      const initialState = {
+        bomImportPressed: false
+      };
+
+      const action = SxuiProjectsActions.bomImportPressed({ bomImportPressed: true });
+      const result = reducer(initialState as any, action);
+
+      expect(result.bomImportPressed).toEqual(true);
+  });
+});
+
   describe('delete bom', () => {
     const bomId = '1'
 

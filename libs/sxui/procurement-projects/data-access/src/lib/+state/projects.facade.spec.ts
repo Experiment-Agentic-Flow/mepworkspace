@@ -549,6 +549,18 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('isCreatedBomDefinitionSuccess$', () => {
+    it('should capture BOM definition created success action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isCreatedBomDefinitionSuccess$.subscribe((bomDefinitionId) => emits.push(bomDefinitionId));
+
+      actions$.next(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'id' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'id' }));
+    })
+  });
+
   describe('isLoadBomLinesSuccess$', () => {
     it('should capture BOM load success action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
@@ -684,6 +696,35 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         SxuiProjectsActions.searchOpenedFromBomPage({ searchOpenedFromBomPage: true })
       );
+    });
+  });
+
+  describe('bomImportPressed$', () => {
+    it('should capture a state when bom import button was pressed', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === projectsQuery.getBomImportPressed) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+      const facade = TestBed.inject(SxuiProjectsFacade);
+      let expectedBomImportPressed = false;
+
+      facade.bomImportPressed$.subscribe((bomImportPressed) => (expectedBomImportPressed = bomImportPressed));
+
+      expect(expectedBomImportPressed).toEqual(true);
+    });
+  });
+
+  describe('bomImportPressed', () => {
+    it('should dispatch an action that bom import button was pressed', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.pressBomImport(true);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.bomImportPressed({ bomImportPressed: true }));
     });
   });
 
