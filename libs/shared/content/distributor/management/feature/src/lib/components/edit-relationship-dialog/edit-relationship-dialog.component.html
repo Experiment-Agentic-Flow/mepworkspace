@@ -25,7 +25,7 @@
                 <div *ngIf="isErpVendorVisible" [formGroup]="editRelationshipForm">
                   <div class="form-group custom-theme-form">
                   <label class="theme-input-label">
-                    {{ t('supplierNameLabel') }}
+                    {{ t('supplierName') }}
                   </label>
                     <input
                       #supplierName
@@ -33,14 +33,14 @@
                       class="theme-input custom-theme-input"
                       name="supplierName"
                       formControlName="supplierName"
-                      [placeholder]="t('supplierNamePlaceholder')"
+                      [placeholder]="t('supplierName')"
                       maxlength="255"
                     />
                   </div>
 
                   <div class="form-group custom-theme-form">
                     <label class="theme-input-label">
-                      {{ t('addressLabel') }}
+                      {{ t('address') }}
                     </label>
                       <input
                         #address
@@ -48,20 +48,20 @@
                         class="theme-input custom-theme-input"
                         name="address"
                         formControlName="address"
-                        [placeholder]="t('addressPlaceholder')"
+                        [placeholder]="t('address')"
                         maxlength="255"
                       />
                   </div>
 
                   <div class="form-group custom-theme-form">
                       <label class="theme-input-label">
-                        {{ t('emailLabel') }}
+                        {{ t('email') }}
                       </label>
                         <mep-contact-select
                           class="contact-select"
                           [allowMultipleSelection]="true"
                           [contacts$]="contacts$"
-                          [placeholder]="t('emailPlaceholder')"
+                          [placeholder]="t('email')"
                           (selectedContactsChange)="onSelectedContactsChange($event)"
                           [hideDropdown]="true"
                         ></mep-contact-select>
