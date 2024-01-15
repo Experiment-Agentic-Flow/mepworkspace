@@ -81,7 +81,8 @@ export const projectRoutes: Route[] = [
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
-    }
+    },
+    resolve: { data: BomsResolverService }
   },
   {
     path: 'myboms',
