@@ -4,22 +4,24 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import {
-  EstimateAssembliesGridComponent,
-  EstimateAssembliesTakeoffContainerComponent,
-} from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffAuditTrailComponent } from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { StateService } from '../../application-services/state.service';
+
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import {
+  EstimateAssembliesGridComponent,
+  EstimateAssembliesTakeoffContainerComponent,
+} from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 
-describe('GraphicalPanelBottomComponent', () => {
+describe('TakeoffBottomPanelComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
@@ -29,7 +31,7 @@ describe('GraphicalPanelBottomComponent', () => {
       selectedDrawing$: of(),
     });
 
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -77,7 +79,7 @@ describe('GraphicalPanelBottomComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of('drawing-id');
+        stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
 
         stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
@@ -99,7 +101,7 @@ describe('GraphicalPanelBottomComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of('drawing-id');
+        stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
         stateService.featureAutomaticFittings$ = of(true);
 
@@ -120,7 +122,7 @@ describe('GraphicalPanelBottomComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(testCase.drawingId);
+        stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
         stateService.featureAutomaticFittings$ = of(true);
 
@@ -183,7 +185,7 @@ describe('GraphicalPanelBottomComponent', () => {
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
 
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(testCase.drawingId);
+        stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
         stateService.selectedEstimateId$ = of(testCase.estimateId);
 
         stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
