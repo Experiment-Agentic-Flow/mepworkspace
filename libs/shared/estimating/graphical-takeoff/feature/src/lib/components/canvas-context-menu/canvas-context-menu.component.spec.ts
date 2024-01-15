@@ -30,7 +30,6 @@ describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
   let fixture: ComponentFixture<CanvasContextMenuComponent>;
 
-  const BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
 
   let activeCanvasService: ActiveCanvasService;
@@ -479,7 +478,7 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         describe('selectedObject', () => {
-          let selectedObject;
+          let selectedObject: ContextInfo['selectedObject'];
           beforeEach(() => {
             selectedObject = { id: 'test-selected-object-id' };
             contextInfo.selectedObject = selectedObject;
@@ -539,29 +538,34 @@ describe('CanvasContextMenuComponent', () => {
             });
           });
 
-          [true, false].forEach((locked) => {
-            [true, false].forEach((selectable) => {
-              it(`should show ${locked ? 'Lock' : 'Unlock'} if the annotation is ${
-                selectable ? '' : 'not'
-              } selectable, ${locked ? 'locked' : 'unlocked'} and can toggle lock`, () => {
-                selectedObject.selectable = selectable;
-                selectedObject.locked = locked;
+          [true, false].forEach((locked) =>
+            it(`should show ${locked ? 'Lock' : 'Unlock'} if the annotation is ${
+              locked ? 'locked' : 'unlocked'
+            } and can toggle lock`, () => {
+              selectedObject.locked = locked;
 
-                (contextProcessor.canToggleLock as any).and.returnValue(true);
+              const groups = [
+                [{ groupId: 'test-group-id1' }],
+                [{ groupId: 'test-group-id2' }],
+              ] as ContextInfo['groups'];
+              contextInfo.groups = groups;
 
-                createComponent().onShowing(e);
+              (contextProcessor.canToggleLock as any).and.returnValue(true);
 
-                const item = component.items.find((x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock'));
-                expect(item).toBeDefined();
-                expect(item.text).toBe('canvas.contextMenu.' + (locked ? 'unlock' : 'lock'));
-                expect(item.cssStyle).toEqual(BORDER_TOP_STYLE);
+              createComponent().onShowing(e);
 
-                item.callback();
+              const itemIndex = component.items.findIndex(
+                (x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock')
+              );
+              const item = component.items[itemIndex];
+              expect(item).toBeDefined();
+              expect(item.text).toBe('canvas.contextMenu.' + (locked ? 'unlock' : 'lock'));
 
-                expect(canvasManager.toggleLockAndSaveGroup).toHaveBeenCalledWith(selectedObject);
-              });
-            });
-          });
+              item.callback();
+
+              expect(canvasManager.updateLockAndSaveGroups).toHaveBeenCalledWith(groups, !locked);
+            })
+          );
 
           describe('Add to Run', () => {
             it('should show the old "Add to Run" item if the selected object support add to run, but does not support branching', () => {
@@ -853,7 +857,7 @@ describe('CanvasContextMenuComponent', () => {
               const copyItem = component.items.find((x) => x.id === 'copyMenuItem');
               expect(copyItem).toBeDefined();
               expect(copyItem.disabled).toBeTruthy();
-              expect(copyItem.cssStyle).toEqual('');
+              expect(copyItem.cssStyle).toBeFalsy();
               expect(copyItem.text).toBe('canvas.contextMenu.copy');
 
               expect(annotationClipboard.canCopy).toHaveBeenCalled();

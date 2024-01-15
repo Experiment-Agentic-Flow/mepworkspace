@@ -373,6 +373,17 @@ describe('ManageProjectComponent', () => {
     });
   });
 
+  describe('onStartDateChanged', () => {
+    it('should call updateValueAndValidity for endDate when startDate is changed', () => {
+      createComponent();
+      const spy = spyOn(component.projectForm.controls['endDate'], 'updateValueAndValidity');
+
+      component.onStartDateChanged();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
   describe('Project name validation', () => {
     [
       { invalid: true, formSubmitted: true, expected: true },

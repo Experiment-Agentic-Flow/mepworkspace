@@ -805,6 +805,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
@@ -827,6 +828,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       };
 
       actions$ = hot('a', {

@@ -19,10 +19,6 @@ describe('OverlaySettingsComponent', () => {
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
 
-    stateServiceMock = MockService(StateService, {
-      featureOverlaySettings$: of(false),
-    });
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -161,40 +157,6 @@ describe('OverlaySettingsComponent', () => {
         expect(component.overlayImageToggle.option).toHaveBeenCalledWith('value', false);
         expect(component.activeImageToggle.option).toHaveBeenCalledWith('value', false);
       });
-    });
-  });
-
-  describe('featureOverlaySettings$', () => {
-    it('should set the value showColorAndTransparency to the value emitted', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureOverlaySettings$ = of(true);
-
-      const fixture = TestBed.createComponent(OverlaySettingsComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.showColorAndTransparency).toBe(true);
-    });
-
-    it('should show the colour and transparency controls if featureOverlaySettings is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureOverlaySettings$ = of(true);
-
-      const fixture = TestBed.createComponent(OverlaySettingsComponent);
-      fixture.detectChanges();
-      const colorAndTransparencyContainer = fixture.debugElement.query(By.css('#colorAndTransparencyContainer'));
-
-      expect(colorAndTransparencyContainer).toBeTruthy();
-    });
-
-    it('should hide the colour and transparency controls if featureOverlaySettings is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureOverlaySettings$ = of(false);
-
-      const fixture = TestBed.createComponent(OverlaySettingsComponent);
-      fixture.detectChanges();
-      const colorAndTransparencyContainer = fixture.debugElement.query(By.css('#colorAndTransparencyContainer'));
-
-      expect(colorAndTransparencyContainer).toBeFalsy();
     });
   });
 

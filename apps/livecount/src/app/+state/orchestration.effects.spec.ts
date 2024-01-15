@@ -31,12 +31,16 @@ import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
+import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
   let estimatesFacade: EstimatesFacade;
   let licenseFacade: LicenseFacade;
   let orchestrationFacade: OrchestrationFacade;
+  let livecountJobsFacade: LivecountJobsFacade;
 
   beforeEach(() => {
     actions$ = undefined;
@@ -51,6 +55,11 @@ describe('OrchestrationEffects', () => {
     orchestrationFacade = MockService(OrchestrationFacade, {
       actionsWithFeatureFlag$: EMPTY,
     });
+
+    livecountJobsFacade = MockService(LivecountJobsFacade, {
+      pendingJob$: EMPTY,
+    });
+
 
     TestBed.configureTestingModule({
       imports: [
@@ -67,6 +76,7 @@ describe('OrchestrationEffects', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: OrchestrationFacade, useValue: orchestrationFacade },
+        { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
         provideMockActions(() => actions$),
       ],
     });
@@ -406,6 +416,60 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.updateCustomerForDrawingsOfEstimateSuccess$).toBeObservable(hot('-'));
+    });
+  });
+
+  describe('createProjectFromJobCreation$', () => {
+    it('should dispatch a createProjectFromJobCreation action when manageJobWithNewProject is dispatched', () => {
+      actions$ = hot('a', {
+        a: JobActions.manageJobWithNewProject({
+          pendingJob: <any>{ name: 'test' },
+        }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createProjectFromJobCreation$).toBeObservable(
+        hot('a', {
+          a: LivecountProjectsActions.createProjectFromJobCreation('test'),
+        })
+      );
+    });
+  });
+
+  describe('failedCreateProjectFromJobCreation$', () => {
+    it('should dispatch a failedCreateProjectFromJobCreation action when createProjectError is dispatched', () => {
+      actions$ = hot('a', {
+        a: ProjectsActions.createProjectError(),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.failedCreateProjectFromJobCreation$).toBeObservable(
+        hot('a', {
+          a: JobActions.failedProjectCreationFromManageJob(),
+        })
+      );
+    });
+  });
+
+  describe('createJobWhenNewProjectWasCreated$', () => {
+    it('should dispatch actions to selectProject and createEstimate when createJobWhenNewProjectWasCreated is dispatched', () => {
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+      livecountJobsFacade.pendingJob$ = of(<any>{ projectId: 'test' });
+
+      actions$ = hot('a', {
+        a: LivecountProjectsActions.createProjectFromJobCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createJobWhenNewProjectWasCreated$).toBeObservable(
+        hot('(ab)', {
+          a: ProjectsActions.selectProject('test'),
+          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+        })
+      );
     });
   });
 });

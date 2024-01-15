@@ -25,6 +25,7 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { AlternatesGroupingTemplateComponent } from './components/pricing-results/templates/alternates-grouping-template.component';
 import { ItemDescriptionCellTemplateComponent } from './templates/item-description-cell-template.component';
 import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
+import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -65,6 +66,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedLegacyUiModule,
     DxTooltipModule,
     SharedContentDistributorSharedLegacyUiModule,
+    SharedContentDistributorPricingDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
     SharedLegacyUtilsCommonModule,
     SharedContentDistributorPricingStatusModule,
