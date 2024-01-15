@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
 
 @Component({
   selector: 'sysque-system-options',
@@ -10,7 +11,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
   styleUrls: ['./sysque-system-options.component.scss'],
 })
 
-export class SysqueSystemOptionsComponent {
+export class SysqueSystemOptionsComponent implements OnInit {
   @Input() visible: boolean;
   @Input() button: string;
   @Input() width: number;
@@ -31,7 +32,12 @@ export class SysqueSystemOptionsComponent {
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
-  constructor(public messageHandler: DotNetRequestMessageService) { }
+  constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade,
+  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
+ 
+  ngOnInit(): void {
+    this.toolbeltFacade.showWindow();
+  }
 
   onUserInputChanged() {
     this.validateCreateButton();
@@ -113,8 +119,8 @@ export class SysqueSystemOptionsComponent {
 
   requestSystemOptions() {
     return this.data.buttonLabel == 'Create'
-      ? this.messageHandler.sendRequest('OnCreateSystemDialogClick', [this.systemName, this.selectedCategory])
-      : this.messageHandler.sendRequest('OnRenameSystemDialogClick', [this.systemName, this.oldSystemName, this.selectedCategory]);
+      ? this.systemOptionsFacade.requestSystemOptions('OnCreateSystemDialogClick', this.systemName, this.selectedCategory)
+      : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);
   }
 
   closeWindow() {

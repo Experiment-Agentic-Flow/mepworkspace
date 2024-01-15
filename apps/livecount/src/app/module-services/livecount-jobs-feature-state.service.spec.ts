@@ -8,12 +8,14 @@ import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './livecount-jobs-feature-state.service';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 describe('LivecountJobsFeatureStateService', () => {
   let estimatesFacade: EstimatesFacade;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let licenseFacade: LicenseFacade;
   let projectsFacade: ProjectsFacade;
+  let applicationSettingsFacade: ApplicationSettingsFacade;
 
   beforeEach(() => {
     estimatesFacade = MockService(EstimatesFacade, {
@@ -35,6 +37,10 @@ describe('LivecountJobsFeatureStateService', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
+    applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
+      applicationSettings$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -50,6 +56,7 @@ describe('LivecountJobsFeatureStateService', () => {
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade}
       ],
     });
   });
@@ -78,5 +85,18 @@ describe('LivecountJobsFeatureStateService', () => {
         expect(subject.featureCreateJobs$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should create Estimate', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOn(estimatesFacade, 'createEstimate');
+    
+    const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
+
+    service.createEstimate({id: '123', projectId: '1234'} as any);
+
+    expect(estimatesFacade.createEstimate).toHaveBeenCalled();
+    expect(projectsFacade.selectProject).toHaveBeenCalledOnceWith('1234');
+
   });
 });

@@ -726,6 +726,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
+      annotationSourceName: this.selectedAnnotationGroup.sourceName
     });
   }
 

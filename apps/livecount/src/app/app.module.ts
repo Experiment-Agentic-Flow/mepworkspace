@@ -21,6 +21,7 @@ import {
   StateService as ModelsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
+import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import {
   QuantityTakeoffDataAccessModule,
   StateService as QuantityTakeoffDataAccessStateServiceInterface,
@@ -246,6 +247,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     LivecountProjectsFeatureModule,
+    LivecountProjectsDataAccessModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
