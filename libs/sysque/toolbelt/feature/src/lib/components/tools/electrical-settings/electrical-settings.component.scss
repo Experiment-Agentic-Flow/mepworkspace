@@ -1,240 +1,242 @@
 @import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .sysque-popup {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    border-radius: 7px;
-    background: #F6F6F6;
-    background-blend-mode: overlay;
-    box-shadow: 0px 21px 21px 0px rgba(0, 0, 0, 0.15), 0px 32px 64px 0px rgba(0, 0, 0, 0.19);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 7px;
+  background: #F6F6F6;
+  background-blend-mode: overlay;
+  box-shadow: 0px 21px 21px 0px rgba(0, 0, 0, 0.15), 0px 32px 64px 0px rgba(0, 0, 0, 0.19);
 }
 
 ::ng-deep .dx-popup-content {
+  padding: 0px;
+  overflow: hidden !important;
+  height: 100%;
+}
+
+::ng-deep #sysque-popup {
+  .component-title {
+    font-size: 20px;
+    line-height: 28px;
     padding: 0px;
-    overflow: hidden !important;
-    height: 100%;
+    margin-top: 10px;
+    margin-left: 30px;
   }
-  
-  ::ng-deep #sysque-popup {
-   .component-title {
-      font-size: 20px;
-      line-height: 28px;
-      padding: 0px;
-      margin-top: 10px;
-      margin-left: 30px;
-    }
-  }
+}
 
-  .content-container {
+.content-container {
+  display: flex;
+  padding: 0px 30px 0px 30px;
+  height: 666px;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 28px;
+  background: #F6F6F6;
+}
+
+::ng-deep #longtabs {
+  margin-top: 20px;
+}
+
+.tabs-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  align-self: stretch;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  margin-top: 20px;
+  margin-left: 40px;
+  background: #FCFCFCD9;
+}
+
+.keyboard-shortcuts {
+  width: 664px;
+  max-height: 424px;
+  align-items: center;
+  margin-left: 28px;
+  margin-right: 28px;
+  overflow-y: auto;
+  border-radius: 7px 7px 0px 0px;
+  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
+}
+
+.keyboard-shortcuts-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.feature-shortcut {
+  display: flex;
+  width: 602px;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  font-feature-settings: 'init' on, 'fina' on;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.preferences-container {
+  display: flex;
+  padding: 18px 28px;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+  align-self: stretch;
+}
+
+.preferences {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 27px;
+}
+
+.switch-container {
+  width: 40px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 18px;
+  gap: 18px;
+  border-radius: 7px 7px 0px 0px;
+  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
+  position: relative;
+  display: inline-block;
+}
+
+.switch-elements {
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  font-feature-settings: 'rclt' off;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  width: 371px;
+  padding: 0px 4px 0px 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.description-container {
+  padding: 18px;
+  gap: 18px;
+  border-radius: 7px 7px 0px 0px;
+  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
+}
+
+.description-element {
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  font-feature-settings: 'rclt' off;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  display: flex;
+  padding: 1px;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 4px;
+}
+
+.selection-container {
+  display: flex;
+  padding: 18px;
+  gap: 18px;
+  align-self: stretch;
+  border-radius: 7px 7px 0px 0px;
+  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
+}
+
+.selection-element-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  font-feature-settings: 'rclt' off;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  border-radius: 4px;
+}
+
+.restore-button {
+  display: flex;
+  padding: 0px 40px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  align-self: stretch;
+  margin-top: 30px;
+}
+
+.restore-button-content {
+  display: flex;
+  height: 32px;
+  padding: 10px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  text-align: center;
+  font-feature-settings: 'rclt' off;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.bottom-container {
+  display: flex;
+  height: 80px;
+  padding: 24px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  align-self: stretch;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: #F6F6F6;
+  border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+  position: fixed;
+  z-index: 0;
+
+  .apply-container {
     display: flex;
-    padding: 0px 30px 0px 30px;
-    height: 666px;
+    max-width: 300px;
+    padding: 5px 12px 7px 12px;
     flex-direction: column;
-    align-items: flex-start;
-    align-self: stretch;
-    gap: 28px;
-    background: #F6F6F6;
-  }
-
-  ::ng-deep #longtabs {
-    margin-top: 20px;
-  }
-
-  .tabs-container {
-    display: flex;
     justify-content: center;
-    align-items: flex-start;
-    align-self: stretch;
-    font-family:$primary-font;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px;
-    margin-top: 20px;
-    margin-left: 40px;
-    background: #FCFCFCD9;
-  }
-
-  .keyboard-shortcuts{
-    width: 664px;
-    max-height: 424px;
     align-items: center;
-    margin-left: 28px;
-    margin-right: 28px;
-    overflow-y: auto;
-    border-radius: 7px 7px 0px 0px;
-    background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
-  }
-
-  .keyboard-shortcuts-content{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 18px;
-  }
-
-  .feature-shortcut{
-    display: flex;
-    width: 602px;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-    font-feature-settings: 'init' on, 'fina' on;
-    font-family:$primary-font;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px;
-  }
-
-  .preferences-container{
-    display: flex;
-    padding: 18px 28px;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 28px;
-    align-self: stretch;
-  }
-
-  .preferences{
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 27px;
-  }
-
-  .switch-container{
-    width: 40px;
-    height: 20px;
-    flex-shrink: 0;
-    padding: 18px;
-    gap: 18px;
-    border-radius: 7px 7px 0px 0px;
-    background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
-  }
-
-  .switch-elements{
-    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-    font-feature-settings: 'rclt' off;
-    font-family: $primary-font;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px; 
-    width: 371px;
-    padding: 0px 4px 0px 10px;
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-
-  .description-container{
-    padding: 18px;
-    gap: 18px;
-    border-radius: 7px 7px 0px 0px;
-    background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
-  }
-
-  .description-element{
-    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-    font-feature-settings: 'rclt' off;
-    font-family: $primary-font;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px; 
-    display: flex;
-    padding: 1px;
-    flex-direction: column;
-    align-items: flex-start;
+    flex: 1 0 0;
+    margin-right: 20px;
     border-radius: 4px;
+    border: 1px solid var(--light-elevation-accent-control-border, rgba(255, 255, 255, 0.08));
+    background: #005FB8;
   }
 
-  .selection-container{
-    display: flex;
-    padding: 18px;
-    gap: 18px;
-    align-self: stretch;
-    border-radius: 7px 7px 0px 0px;
-    background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
-  }
-
-  .selection-element-container{
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-    font-feature-settings: 'rclt' off;
-    font-family: $primary-font;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px; 
-    border-radius: 4px;
-  }
-
-  .restore-button{
-    display: flex;
-    padding: 0px 40px;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
-    align-self: stretch;
-    margin-top: 30px;
-  }
-
-  .restore-button-content{
-    display: flex;
-    height: 32px;
-    padding: 10px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    border-radius: 4px;
-    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
-    text-align: center;
-    font-feature-settings: 'rclt' off;
-    font-family: $primary-font;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px; 
-  }
-
-  .bottom-container {    
-    display: flex;
-    height: 80px;
-    padding: 24px;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    align-self: stretch;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    background: #F6F6F6;
-    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06)); 
-    position: fixed;
-    z-index: 0;
-
-    .apply-container {
-      display: flex;
-      max-width: 300px;
-      padding: 5px 12px 7px 12px;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      flex: 1 0 0;
-      margin-right: 20px;
-      border-radius: 4px;
-      border: 1px solid var(--light-elevation-accent-control-border, rgba(255, 255, 255, 0.08));
-      background: #005FB8;
-    }
-    
   .apply-container ::content {
     color: var(--light-fill-color-text-on-accent-primary, #FFF);
     text-align: center;
@@ -247,42 +249,44 @@
   }
 }
 
-.switch-container {
-  position: relative;
-  display: inline-block;
-}
-
 .switch-input {
   display: none;
 }
 
 .switch-label {
   display: block;
-  width: 40px; /* Adjust the width as needed */
-  height: 20px; /* Adjust the height as needed */
+  width: 40px;
+  /* Adjust the width as needed */
+  height: 20px;
+  /* Adjust the height as needed */
   background-color: #ddd;
-  border-radius: 10px; /* Half of the height for a pill shape */
+  border-radius: 10px;
+  /* Half of the height for a pill shape */
   position: absolute;
   cursor: pointer;
 }
 
-.switch-input:checked + .switch-label {
-  background-color: #4caf50; /* Change color when switched on */
+.switch-input:checked+.switch-label {
+  background-color: #4caf50;
+  /* Change color when switched on */
 }
 
 .switch-label:before {
   content: '';
-  width: 18px; /* Adjust the size of the switch handle */
+  width: 18px;
+  /* Adjust the size of the switch handle */
   height: 18px;
   background-color: white;
   border-radius: 50%;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  left: 2px; /* Adjust the left position of the switch handle */
+  left: 2px;
+  /* Adjust the left position of the switch handle */
   transition: 0.3s;
 }
 
-.switch-input:checked + .switch-label:before {
-  left: calc(100% - 20px); /* Move the handle to the right when switched on */
+.switch-input:checked+.switch-label:before {
+  left: calc(100% - 20px);
+  /* Move the handle to the right when switched on */
 }

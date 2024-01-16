@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
-enum DistributorStatusColors {
+enum RelationshipStatusColors {
   Approved = '#1e8a44',
   Submitted = '#fbad26',
   Rejected = '#da212c',
@@ -26,7 +26,7 @@ enum TextColor {
     >
       <mep-chip
         *transloco="let t; read: 'distributorManagement.status'"
-        id="distributor-status-{{ cell.rowIndex }}"
+        id="relationship-status-{{ cell.rowIndex }}"
         text="{{ t(getTranslation(cell.data.status)) }}"
         [backgroundColor]="getBackgroundColor(cell.data.status)"
         [color]="getColor(cell.data.status)"
@@ -36,21 +36,21 @@ enum TextColor {
     </div>
   `,
 })
-export class DistributorStatusCellTemplateComponent {
+export class RelationshipStatusCellTemplateComponent {
   public getTranslation = (cellValue: string) => {
     switch (cellValue.toLocaleLowerCase()) {
-      case DistributorStatus.Approved.toLocaleLowerCase():
+      case RelationshipStatus.Approved.toLocaleLowerCase():
         return 'approved';
 
-      case DistributorStatus.Rejected.toLocaleLowerCase():
+      case RelationshipStatus.Rejected.toLocaleLowerCase():
         return 'rejected';
 
-      case DistributorStatus.Submitted.toLocaleLowerCase():
+      case RelationshipStatus.Submitted.toLocaleLowerCase():
         return 'submitted';
 
-      case DistributorStatus.Available.toLocaleLowerCase():
+      case RelationshipStatus.Available.toLocaleLowerCase():
         return 'available';
-      case DistributorStatus.Failed.toLocaleLowerCase():
+      case RelationshipStatus.Failed.toLocaleLowerCase():
         return 'failed';
       default:
         return 'unknown';
@@ -58,7 +58,7 @@ export class DistributorStatusCellTemplateComponent {
   };
 
   public getBackgroundColor = (cellValue: string) => {
-    return this.getEnumValue(DistributorStatusColors, cellValue);
+    return this.getEnumValue(RelationshipStatusColors, cellValue);
   };
 
   public getColor = (cellValue: string) => {

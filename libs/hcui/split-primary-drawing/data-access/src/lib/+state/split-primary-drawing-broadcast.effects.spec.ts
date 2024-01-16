@@ -155,4 +155,58 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
+  describe('broadcastDeleteLineItemsByAnnotationsFailed$', () => {
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed action', () => {
+      const message = 'Failed to update the Audit Trail';
+      const args = 'splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.failed';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed(),
+      });
+
+      effects.broadcastDeleteLineItemsByAnnotationsFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('broadcastDeleteLineItemsByAnnotationsSuccess$', () => {
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess action', () => {
+      const message = 'Update successful';
+      const args = 'splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.success';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess(),
+      });
+
+      effects.broadcastDeleteLineItemsByAnnotationsSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+
+  describe('broadcastDeleteLineItemsByAnnotations$', () => {
+    it('should publish broadcastDeleteLineItemsByAnnotations action when deleteLineItemsByAnnotations action has been dispatched', () => {
+      const action = SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({
+        itemIds: [],
+        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 }
+      });
+      actions$ = hot('-a', { a: action });
+      
+      effects.broadcastDeleteLineItemsByAnnotations$.subscribe();
+      getTestScheduler().flush();
+     
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 }
+        })
+      );
+    });
+  });
 });
