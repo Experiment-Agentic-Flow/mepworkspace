@@ -8,11 +8,6 @@
   }
 }
 
-#info-icon {
-  width: 12px;
-  margin-bottom: 2px;
-}
-
 .erp-vendor-code {
   white-space: nowrap;
   overflow: hidden;
@@ -32,12 +27,15 @@
   border-bottom: 1px solid #6a6e79 !important;
 }
 
-.custom-theme-info{
+.custom-theme-info-label{
+  img {
+    width: 12px;
+    margin-bottom: 2px;
+  }
   margin-top: 5px;
 }
 
-
-.custom-theme-form {
+.custom-theme-form-group {
   margin-top: 20px;
 }
 
