@@ -417,6 +417,19 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('Bom Import Started', () => {
+    it('Should set the bomImportStarted flag when the action was triggered', () => {
+      const initialState = {
+        bomImportStarted: false
+      };
+
+      const action = SxuiProjectsActions.bomImportStarted({ bomImportStarted: true });
+      const result = reducer(initialState as any, action);
+
+      expect(result.bomImportStarted).toEqual(true);
+  });
+});
+
   describe('delete bom', () => {
     const bomId = '1'
 
