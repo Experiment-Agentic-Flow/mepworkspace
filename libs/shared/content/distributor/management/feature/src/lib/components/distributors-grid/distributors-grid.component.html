@@ -10,6 +10,7 @@
     [displayEditDialog]="displayEditDialog"
     [isErpVendorVisible]="isErpVendorVisible"
     [erpVendors]="erpVendors"
-    (close)="onCloseEditDialog()">
+    (close)="onCloseEditDialog()"
+    (editCompleted)="onEditCompleted()">
   </mep-edit-relationship-dialog>
 </div>
