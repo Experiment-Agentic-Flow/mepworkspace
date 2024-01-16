@@ -96,7 +96,7 @@
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,
-        "sourceMap": false,
+        "sourceMap": true,
         "optimization": false,
         "namedChunks": true
       },
@@ -138,7 +138,7 @@
             "fonts": false
           },
           "outputHashing": "all",
-          "sourceMap": false,
+          "sourceMap": true,
           "namedChunks": false,
           "aot": true,
           "extractLicenses": true,
