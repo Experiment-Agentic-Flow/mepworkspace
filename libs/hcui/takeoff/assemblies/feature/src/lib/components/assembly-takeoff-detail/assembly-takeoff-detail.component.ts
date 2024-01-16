@@ -5,7 +5,7 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
@@ -20,6 +20,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private estimateId: string = null;
   private catalog: string;
+  private originalItemId: string = null;
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -77,6 +78,12 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         this.takeoffForm.controls.description.setValue(description, { emitEvent: false });
       });
 
+    this.coreTakeoffFacade.activeTakeoff$
+    .pipe(take(1))
+    .subscribe((takeoff) => {
+      this.originalItemId = takeoff?.id;
+    });
+
     this.updateTakeoffOnFormEdit();
   }
 
@@ -107,7 +114,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     if (control.dirty || this.catalog === ContentCatalog.Custom) {
       const description = control.value;
       return this.assemblyTakeoffService
-        .assemblyItemExists(this.estimateId, description)
+        .assemblyItemExists(this.estimateId, description, this.originalItemId)
         .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
     }
 
