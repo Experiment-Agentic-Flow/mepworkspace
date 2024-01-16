@@ -230,7 +230,7 @@
     "Quantity": "10.00",
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalLabor": "115.390",
     "TotalPrice": "7,813.04",
     "WorkBreakdown": "WBS"
@@ -279,7 +279,7 @@
     "Quantity": "10.00",
     "SearchString": "Steel Strut 4 x Beam Clamp Bolt Washer",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalLabor": "36.100",
     "TotalPrice": "1,665.01",
     "WorkBreakdown": "WBS"
@@ -302,7 +302,7 @@
     "Quantity": "10.00",
     "TotalLabor": "23.340",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "1,384.11",
     "WorkBreakdown": "WBS"
   },
@@ -348,7 +348,7 @@
     "Quantity": "10.00",
     "TotalLabor": "100.830",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "1,328.61",
     "WorkBreakdown": "WBS"
   },
@@ -394,7 +394,7 @@
     "Count": "10.00",
     "TotalLabor": "104.537",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "357.25",
     "WorkBreakdown": "WBS"
   },
@@ -418,7 +418,7 @@
     "Count": "10.00",
     "TotalLabor": "27.047",
     "Size": "",
-    "Source": "Custom Assembly",
+    "Source": "Estimate Assemblies",
     "TotalPrice": "412.75",
     "WorkBreakdown": "WBS"
   },

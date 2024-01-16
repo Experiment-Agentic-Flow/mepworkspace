@@ -1,10 +1,10 @@
 import { Observable } from 'rxjs';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateOrdersRequest, OrderSummaryResponse, ProcurementPage, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Paginated } from '@hcworkspace/sxui/procurement-projects/model';
+import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 export abstract class StateService {
   abstract applicationName: string;
@@ -12,7 +12,7 @@ export abstract class StateService {
   abstract license$: Observable<any>;
   abstract userId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
-  abstract myDistributors$: Observable<Paginated<MyDistributor>>;
+  abstract relationships$: Observable<Paginated<RelationshipResponse>>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
   abstract isCreateOrdersSuccess$: Observable<any>;
@@ -24,7 +24,8 @@ export abstract class StateService {
   abstract projectInfo$: Observable<ProjectInfo>;
   abstract address$: Observable<AddressResponse>;
 
-  abstract loadMyDistributors();
+  abstract loadRelationships(pageNumber: number, pageSize: number, status: string);
+  abstract deleteRelationship(relationshipId:string);
   abstract loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   abstract createOrders(createOrdersRequest: CreateOrdersRequest);
