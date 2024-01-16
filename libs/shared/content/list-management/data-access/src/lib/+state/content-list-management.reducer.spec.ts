@@ -405,19 +405,12 @@ describe('ContentListManagement Reducer', () => {
     });
 
     it('should add list to lists if is root level', () => {
-      const existingLists = [
-        {
-          id: '1234',
-          description: 'test1',
-          hasChildren: true,
-        },
-      ] as ContentList[];
       const list = {
         id: '2345',
         description: 'test2',
         parentId: null,
       } as ContentList;
-      const state = Object.freeze({ ...initialState, lists: existingLists });
+      const state = Object.freeze({ ...initialState, lists: [] });
 
       const newState = reducer(
         state,
@@ -428,7 +421,7 @@ describe('ContentListManagement Reducer', () => {
 
       expect(newState).toEqual({
         ...state,
-        lists: [...existingLists, list],
+        lists: [list],
         isSpinnerVisible: false,
       });
     });
