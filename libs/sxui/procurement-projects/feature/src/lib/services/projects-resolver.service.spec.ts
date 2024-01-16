@@ -25,7 +25,7 @@ describe('ProjectsResolverService', () => {
 
   const stateServiceStub = {
     license$: of({ accountId: 'ACC_123456', productSku: 'TEST-SKU' }),
-    loadMyDistributors() {},
+    loadRelationships() {},
   };
 
   beforeEach(() => {

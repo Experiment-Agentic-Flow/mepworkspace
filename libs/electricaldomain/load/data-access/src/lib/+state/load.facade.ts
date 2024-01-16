@@ -23,6 +23,8 @@ export class LoadFacade {
   fetchedPhaseOptions$ = this.store.pipe(select(LoadSelectors.fetchedPhaseOptions));
   is30mARcdRequired$ = this.store.pipe(select(LoadSelectors.is30mARcdRequired));
   isAfddRequired$ = this.store.pipe(select(LoadSelectors.isAfddRequired));
+  earthFaultDisconnectionTimeOptions$ = this.store.pipe(select(LoadSelectors.earthFaultDisconnectionTimeOptions));
+
   phase$ = this.store.pipe(select(LoadSelectors.phase));
 
   updatePhase(phase: Phase) : void {
