@@ -48,7 +48,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       payload: {
         selectedLineItemId: string;
         itemDescription: string;
-        lineItemType: AnnotationGroupType
+        lineItemType: AnnotationGroupType;
       };
     }>();
     splitPrimaryDrawingFacade.activeTakeoff$ = new Subject<{
@@ -58,7 +58,9 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-    splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{ payload:{selectedLineItemId: string }}>();
+    splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
+      payload: { selectedLineItemId: string };
+    }>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -382,11 +384,12 @@ describe('SplitPrimaryDrawingComponent', () => {
     it('should set selectedEstimateLineItemId$ with the new selected estimate line item id value from the broadcastedSelectAnnotationByEstimateLineItemId action', () => {
       initComponent();
       const selectedLineItemId = 'selected_line_item_id';
-      fixture.detectChanges();
 
-    (splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ as Subject<{ payload:{selectedLineItemId: string }}>).next(
-        { payload:{selectedLineItemId: selectedLineItemId }}
-      );
+      (
+        splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ as Subject<{
+          payload: { selectedLineItemId: string };
+        }>
+      ).next({ payload: { selectedLineItemId: selectedLineItemId } });
 
       const results = [];
       component.selectedEstimateLineItemId$.subscribe((result) => {
@@ -422,9 +425,8 @@ describe('SplitPrimaryDrawingComponent', () => {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
-        sourceName: "recepticle"
+        sourceName: 'recepticle',
       } as AnnotationGroup;
-
 
       selectedLineItemToBeLinked = {
         payload: {
@@ -469,7 +471,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
-        annotationSourceName: annotationGroup.sourceName
+        annotationSourceName: annotationGroup.sourceName,
       });
     });
   });
