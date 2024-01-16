@@ -240,4 +240,19 @@ describe('PrimaryDrawingFacade', () => {
       type: '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
     });
   });
+
+
+  it('should dispatch deleteLineItemsByAnnotations action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.deleteLineItemsByAnnotations(['1'], { annotationGroup: null, countedCount: 10, countedLength: 0});
+    
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({
+        itemIds: ['1'],
+        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0},
+      })
+    );
+  });
 });

@@ -116,7 +116,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: 'en.source.EstimateAssemblies',
+        translation: 'en.source.EstimateAssembly',
       },
       {
         key: Catalog.AssemblyLibrary,

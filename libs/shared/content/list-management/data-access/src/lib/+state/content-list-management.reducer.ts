@@ -108,7 +108,7 @@ const contentListManagementReducer = createReducer(
   })),
   on(ContentListManagementActions.listAddedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.lists) as ContentList[];
-    if (state.expandedListIds.includes(action.list.parentId)) {
+    if (state.expandedListIds.includes(action.list.parentId) || action.list.parentId === null) {
       updatedLists.push(action.list);
     }
 

@@ -19,18 +19,18 @@
       <div *dxTemplate="let data of 'title'">
         <div class="toolbelt-list-header">
           <div style="float: right">
-            <img src="assets/img/{{ data.keyIcon }}" style="width: 20px; margin-right: 12px" />
+            <img src="assets/img/{{ data.keyIcon }}" style="width: 15px; margin-right: 12px" />
           </div>
-          <div class="tilte-label" style="font-weight: 500;margin-left: 10px ;margin-top: 4px;">{{ data.key }}</div>
+          <div class="tilte-label" style="font-weight: 500;margin-left: 10px ;">{{ data.key }}</div>
         </div>
-        <hr style="width: 75%; margin-left: 40px;">
+        <hr style="width: 80%; margin-left: 40px; margin-top: 5px;">
       </div>
       <div *dxTemplate="let data of 'item'">
         <dx-menu [dataSource]="data.items" displayExpr="itemName" orientation="vertical" [submenuDirection]="'auto'"
           [hideSubmenuOnMouseLeave]="true" [closeOnOutsideClick]="true" [closeOnItemClick]="true"
           (onItemClick)="showSysquePopup($event)">
           <div *dxTemplate="let item of 'item'">
-            <div class="toolbelt-menu-item" style="display: flex !important; padding: 3px 5px 7px;">
+            <div class="toolbelt-menu-item" style="display: flex !important; padding: 3px 3px 3px;">
               <div style="margin-right: 5px">
                 <img src="assets/img/{{ item.itemIcon }}" style="object-fit: fill; width: 25px" />
               </div>

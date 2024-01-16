@@ -1,19 +1,18 @@
 import { Injectable } from '@angular/core';
-import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationsConstants
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AnnotationObjectStyler,
   CanvasManager,
+  Connection,
   CursorEventsProcessor,
   ObjectFactory,
   ObjectUtils,
-  WorkspaceUtil
+  WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { fabric } from 'fabric';
+import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
 import { ClipboardRulesService } from './clipboard.rules.service';
 
@@ -22,11 +21,14 @@ import { ClipboardRulesService } from './clipboard.rules.service';
 })
 export class AnnotationClipboard {
   private _clipboard: any;
+  private _groupIdCache: Map<string, string> = new Map();
+  private _idsCache: Map<string, string> = new Map();
 
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationObjectInfo: AnnotationObjectInfo,
     private canvasManager: CanvasManager,
+    private connection: Connection,
     private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
     private translocoService: TranslocoService,
@@ -118,11 +120,6 @@ export class AnnotationClipboard {
         top: coords.y,
       });
 
-      const commonProperties = Object.assign(ObjectFactory.getActiveProperties(), {
-        groupId: ObjectUtils.generateGuid(),
-        takeoffId: null,
-      });
-
       const objectWithConnections = clonedObjects.filter((item) => item.connectionIds);
       const connectionIds: ObjectConnectionIds[] = objectWithConnections.reduce(
         (acc, item) => [...acc, ...item.connectionIds],
@@ -130,31 +127,24 @@ export class AnnotationClipboard {
       );
 
       clonedObjects.forEach((obj: any) => {
-        const previousId = obj.id;
-        const currentId = ObjectUtils.generateGuid();
-        const properties = Object.assign({}, commonProperties, {
-          id: currentId,
+        const properties = Object.assign({}, this.getCommonProperties(), {
+          id: this.getNewId(obj.id),
+          groupId: this.getNewGroupId(obj.groupId),
         });
+
         obj.set(properties);
-
-        //update ids in connections
-        connectionIds.forEach((connectionId) => {
-          if (connectionId.lineId === previousId) {
-            connectionId.lineId = currentId;
-          }
-          if (connectionId.mirrorObjId === previousId) {
-            connectionId.mirrorObjId = currentId;
-          }
-        });
-
         this.setAnnotationCoords(obj, coords);
-
         canvas.add(obj);
-
         this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: true });
-
         obj.setCoords();
       });
+
+      //update ids in connections
+      connectionIds.forEach((connectionId) => {
+        connectionId.lineId = this.getNewId(connectionId.lineId);
+        connectionId.mirrorObjId = this.getNewId(connectionId.mirrorObjId);
+      });
+      this.connection.bindConnectedObjects(clonedObjects);
 
       if (clonedObj.type === 'activeSelection') {
         clonedObj.canvas = canvas;
@@ -187,6 +177,10 @@ export class AnnotationClipboard {
 
       canvas.requestRenderAll();
 
+      // clear caches
+      this._groupIdCache.clear();
+      this._idsCache.clear();
+
       this.canvasManager.saveObjects(clonedObjects, { isNew: true });
     });
   }
@@ -195,63 +189,101 @@ export class AnnotationClipboard {
     return this._clipboard;
   }
 
+  private getCommonProperties() {
+    return Object.assign(ObjectFactory.getActiveProperties(), {
+      takeoffId: null,
+    });
+  }
+
+  private getNewGroupId(groupId: string): string {
+    if (this._groupIdCache.has(groupId)) {
+      return this._groupIdCache.get(groupId);
+    }
+
+    const newGroupId = ObjectUtils.generateGuid();
+
+    this._groupIdCache.set(groupId, newGroupId);
+
+    return newGroupId;
+  }
+
+  private getNewId(id: string): string {
+    if (this._idsCache.has(id)) {
+      return this._idsCache.get(id);
+    }
+
+    const newId = ObjectUtils.generateGuid();
+
+    this._idsCache.set(id, newId);
+
+    return newId;
+  }
+
   private ensureObjects(activeObject: any) {
     if (!activeObject) {
       return activeObject;
     }
-    let objects = ObjectUtils.getObjectsOfObject(activeObject);
-    objects = sortBy(objects, 'ordinal');
+    const objects = ObjectUtils.getObjectsOfObject(activeObject);
 
-    let groupObject = activeObject;
-    const firstObject = objects[0];
-    const lastObject = objects[objects.length - 1];
+    const clonedObjects = [];
+    const objectsByGroupId = groupBy(objects, 'groupId');
 
-    // assuming that all objects has the same group
-    switch (firstObject.groupType) {
-      case AnnotationsConstants.GROUP_TYPE.polygonCircle:
-      case AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle: {
-        groupObject = firstObject.polygon;
-        break;
+    Object.keys(objectsByGroupId).forEach((groupId) => {
+      const objectsByOrdinal = sortBy(objectsByGroupId[groupId], 'ordinal');
+
+      const firstObject = objectsByOrdinal[0];
+      const lastObject = objectsByOrdinal[objectsByOrdinal.length - 1];
+
+      let temp = this._cloneObjects(objectsByOrdinal);
+
+      switch (firstObject.groupType) {
+        case MiscFabricGroupType.polygonCircle:
+        case MiscFabricGroupType.polygonWorkspaceCircle: {
+          temp = [firstObject.polygon];
+          break;
+        }
+        case AnnotationGroupType.arrow:
+        case AnnotationGroupType.dimension: {
+          const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
+          const clonedObjs = this._cloneObjects(entireGroup);
+          temp = clonedObjs;
+          break;
+        }
+        case AnnotationGroupType.lengthTakeoff:
+        case AnnotationGroupType.lineHighlighter: {
+          const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
+          const filteredObjects = entireGroup.filter((a) => {
+            const ordinal = 'ordinal' in a ? a.ordinal : undefined;
+            return firstObject.ordinal <= ordinal && ordinal <= lastObject.ordinal;
+          });
+          const clonedObjs = this._cloneObjects(filteredObjects);
+          temp = clonedObjs;
+          break;
+        }
       }
-      case AnnotationsConstants.GROUP_TYPE.arrow:
-      case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
-        const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
-        const clonedObjs = this._cloneObjects(entireGroup);
 
-        groupObject = new fabric.Group(clonedObjs);
-        break;
-      }
-      case AnnotationsConstants.GROUP_TYPE.connectedLine:
-      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
-        const filteredObjects = entireGroup.filter((a) => {
-          const ordinal = 'ordinal' in a ? a.ordinal : undefined;
-          return firstObject.ordinal <= ordinal && ordinal <= lastObject.ordinal;
-        });
+      clonedObjects.push(...temp);
+    });
 
-        const clonedObjs = this._cloneObjects(filteredObjects);
-
-        groupObject = new fabric.Group(clonedObjs);
-
-        break;
-      }
+    if (clonedObjects.length > 1) {
+      return new fabric.Group(clonedObjects);
+    } else {
+      return clonedObjects[0];
     }
-
-    return groupObject;
   }
 
   private updateValuesOnClonedObjects(clonedObjects: Array<any>) {
     switch (clonedObjects[0].groupType) {
-      case AnnotationsConstants.GROUP_TYPE.arrow:
-      case AnnotationsConstants.GROUP_TYPE.highlighterLine:
-      case AnnotationsConstants.GROUP_TYPE.connectedLine:
-      case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
+      case AnnotationGroupType.arrow:
+      case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.dimension: {
         this.canvasManager.bindConnectedObjects(clonedObjects);
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);
         break;
       }
-      case AnnotationsConstants.GROUP_TYPE.polygonWorkspace:
-      case AnnotationsConstants.GROUP_TYPE.rectangleWorkspace: {
+      case AnnotationGroupType.polygonWorkspace:
+      case AnnotationGroupType.rectangularWorkspace: {
         const workspace = clonedObjects[0];
         let label = this.translocoService.translate(`canvas.${workspace.groupType}Label`);
         label = ObjectFactory.getWorkspaceIndexedLabel(label, workspace.groupType, workspace.id);
@@ -264,8 +296,8 @@ export class AnnotationClipboard {
 
           changedObjects = changedObjects.filter(
             (a) =>
-              a.groupType !== AnnotationsConstants.GROUP_TYPE.polygonWorkspace &&
-              a.groupType !== AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+              a.groupType !== AnnotationGroupType.polygonWorkspace &&
+              a.groupType !== AnnotationGroupType.rectangularWorkspace
           );
 
           clonedObjects.push(...changedObjects);
@@ -273,15 +305,15 @@ export class AnnotationClipboard {
 
         break;
       }
-      case AnnotationsConstants.GROUP_TYPE.searchResults: {
+      case AnnotationGroupType.autoCountTakeoff: {
         clonedObjects.forEach((obj) => {
-          obj.groupType = AnnotationsConstants.GROUP_TYPE.pointGroup;
+          obj.groupType = AnnotationGroupType.manualCountTakeoff;
           obj.searchId = null;
         });
 
         break;
       }
-      case AnnotationsConstants.GROUP_TYPE.circle: {
+      case AnnotationGroupType.circle: {
         //update detail scale
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);
       }
@@ -303,7 +335,7 @@ export class AnnotationClipboard {
     }
   }
 
-  private _cloneObjects(objects) {
+  private _cloneObjects(objects: Array<any>) {
     const clonedObjs = [];
 
     objects.forEach((annotation) => {

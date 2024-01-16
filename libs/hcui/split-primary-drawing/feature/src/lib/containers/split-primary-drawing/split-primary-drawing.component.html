@@ -6,6 +6,7 @@
   (scaleChanged)="onScaleChanged($event)"
   (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
   [takeoffIdToSelect]="selectedEstimateLineItemId$"
+  (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
   >
     </mep-main-graphical-takeoff>
   <mep-snackbar
