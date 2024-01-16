@@ -178,6 +178,7 @@ export class DistributorsGridComponent implements OnInit {
               };
 
               relationships.push(newItem);
+              this.unsubscribe.next();
             }
 
             resolve({data: relationships, totalCount: response.totalItems})
@@ -221,6 +222,10 @@ export class DistributorsGridComponent implements OnInit {
         this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
       );
     });
+  }
+
+  onEditCompleted() {
+    this.mepGrid.dxGrid.instance.getDataSource().reload();
   }
 
   onCloseEditDialog() {
