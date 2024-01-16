@@ -1,31 +1,29 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from '../../../../../data-access/src/lib/common.models';
 
 @Component({
-  selector: "mep-earth-fault-disconnection-limit",
+  selector: 'mep-earth-fault-disconnection-limit',
   standalone: true,
   imports: [
     CommonModule,
     FormsModule,
-    MatIconModule,
-    MatTooltipModule,
     MatChipsModule,
-    MatSelectModule,
+    MatIconModule,
     MatInputModule,
+    MatSelectModule,
+    MatTooltipModule,
   ],
   templateUrl: './earth-fault-disconnection-limit.component.html',
   styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
-  // This is needed in order to use the "custom-tooltip" from './cable-earth-fault-disconnection-limit.component.scss'
-  encapsulation: ViewEncapsulation.None,
 })
-export class EarthFaultDisconnectionLimitComponent  implements OnInit, OnChanges {
+export class EarthFaultDisconnectionLimitComponent implements OnInit {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   @Input() earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
   @Input() showEarthFaultTable: boolean | undefined;
@@ -38,10 +36,6 @@ export class EarthFaultDisconnectionLimitComponent  implements OnInit, OnChanges
   constructor() { }
 
   ngOnInit(): void { }
-
-  ngOnChanges(): void {
-    this.initialiseMaxDisconnectionTimeMode();
-  }
 
   //
   // "Show" region
@@ -64,27 +58,9 @@ export class EarthFaultDisconnectionLimitComponent  implements OnInit, OnChanges
   // "MaxDisconnectionTimeMode" region
   //
 
-  chipAuto = { selected: false, name: 'Auto' };
-  chipFixed = { selected: false, name: 'Fixed' }
-
-  initialiseMaxDisconnectionTimeMode(): void {
-    // This if clause is entered only once when the component is initialised
-    // (at initialization of the component both "this.chipAuto.selected" and "this.chipFixed.selected" are false).
-    if (this.earthFaultDisconnectionTime !== undefined && !this.chipAuto.selected && !this.chipFixed.selected) {
-      this.chipAuto.selected = this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto;
-      //console.log("this.chipAuto.selected: " + this.chipAuto.selected);
-
-      this.chipFixed.selected = this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Fixed;
-      //console.log("this.chipFixed.selected: " + this.chipFixed.selected);
-    }
-  }
-
   onClickAuto(): void {
     console.log("Auto chip clicked");
     this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode = MaxDisconnectionTimeMode.Auto;
-
-    this.chipAuto.selected = true;
-    this.chipFixed.selected = false;
 
     this.updateMaxDisconnectionTimeMode.emit();
   }
@@ -93,14 +69,15 @@ export class EarthFaultDisconnectionLimitComponent  implements OnInit, OnChanges
     console.log("Fixed chip clicked");
     this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode = MaxDisconnectionTimeMode.Fixed;
 
-    this.chipFixed.selected = true;
-    this.chipAuto.selected = false;
-
     this.updateMaxDisconnectionTimeMode.emit();
   }
 
   isAuto(): boolean {
     return this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto;
+  }
+
+  isFixed(): boolean {
+    return this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Fixed;
   }
 
   //
