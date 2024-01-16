@@ -30,9 +30,9 @@ describe('PriceListProcessingListGridColumnDefinition', () => {
   describe('configure price file processing list grid columns', () => {
     const cases = [
       {
-        propertyName: 'processedOn',
+        propertyName: 'dateProcessed',
         expected: {
-          dataField: 'processedOn',
+          dataField: 'dateProcessed',
           dataType: 'date',
           name: 'processedOn',
           allowHeaderFiltering: true,
@@ -158,7 +158,7 @@ describe('PriceListProcessingListGridColumnDefinition', () => {
       {
         propertyName: 'action',
         expected: {
-          dataField: 'action',
+          dataField: 'hasPriceAlerts',
           name: 'action',
           filterType: 'exclude',
           minWidth: 100,

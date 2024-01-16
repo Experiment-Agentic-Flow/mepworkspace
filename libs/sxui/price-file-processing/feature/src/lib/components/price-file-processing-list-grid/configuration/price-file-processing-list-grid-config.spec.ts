@@ -6,8 +6,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 describe('PriceFileProcessingListGridConfig', () => {
   beforeEach(() => {
     const priceFileProcessingListGridColumnDefinition = MockService(PriceFileProcessingListGridColumnDefinition, {
-      processedOn: {
-        dataField: 'processedOn',
+      dateProcessed: {
+        dataField: 'dateProcessed',
       },
       distributorBranch: {
         dataField: 'distributorBranch',
@@ -28,7 +28,7 @@ describe('PriceFileProcessingListGridConfig', () => {
         dataField: 'status',
       },
       action: {
-        dataField: 'action',
+        dataField: 'hasPriceAlerts',
       },
     });
 
@@ -54,14 +54,14 @@ describe('PriceFileProcessingListGridConfig', () => {
 
   it('should provide right columns to the price file processing list grid and right setup for pagination', () => {
     const dataFields = [
-      'processedOn',
+      'dateProcessed',
       'distributorBranch',
       'fileName',
       'source',
       'totalItems',
       'processedItems',
       'status',
-      'action',
+      'hasPriceAlerts',
     ];
     const allowedPageSizes: number[] = [25, 50, 100];
 

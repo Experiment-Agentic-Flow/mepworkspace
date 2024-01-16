@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/templates/distributor-status-cell-template.component';
 import { AddDistributorGridColumnDefinition } from './add-distributor-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { DistributorDistanceCellTemplateComponent } from '../templates/distributor-distance-cell-template.component';
+import { RelationshipStatusCellTemplateComponent } from '../../distributors-grid/templates/relationship-status-cell-template.component';
 
 describe('AddDistributorGridColumnDefinition', () => {
   beforeEach(() => {
@@ -60,7 +60,7 @@ describe('AddDistributorGridColumnDefinition', () => {
           dataField: 'status',
           customCellTemplate: {
             templateName: 'statusTemplate',
-            component: DistributorStatusCellTemplateComponent,
+            component: RelationshipStatusCellTemplateComponent,
           },
         },
       },

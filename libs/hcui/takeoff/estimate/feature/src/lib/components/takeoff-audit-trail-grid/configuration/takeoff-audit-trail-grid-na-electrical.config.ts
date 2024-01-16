@@ -79,7 +79,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
         key: Catalog.CustomAssembly,
         translation: !this.isEditAssemblyAfterTOEnabled 
           ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`) 
-          : this.translocoService.translate(`source.EstimateAssemblies`),       
+          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),       
       },
       {
         key: Catalog.AssemblyLibrary,

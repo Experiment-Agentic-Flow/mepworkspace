@@ -25,7 +25,7 @@ describe('DistributorsSelectGridColumnDefinition', () => {
       {
         propertyName: 'name',
         expected: {
-          dataField: 'name',
+          dataField: 'distributor.name',
           sortIndex: 0,
           sortOrder: 'asc',
         },

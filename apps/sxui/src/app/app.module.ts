@@ -97,7 +97,6 @@ import { contractorIntegrationConfig } from './module-configs/contractor-integra
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { distributorConfig } from './module-configs/distributor.config';
 import { contractorConfig } from './module-configs/contractor.config';
-import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
@@ -292,7 +291,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(
-      distributorManagementConfig,
       distributorConfig,
       relationshipManagerConfig,
       contractorIntegrationConfig

@@ -23,7 +23,7 @@ describe('ProjectDistributorsGridConfig', () => {
   });
 
   it('should provide the right columns to Project Distributors grid', () => {
-    const dataFields = ['name', 'distributorId'];
+    const dataFields = ['distributor.name', 'distributor.id'];
     const config = TestBed.inject(ProjectDistributorsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

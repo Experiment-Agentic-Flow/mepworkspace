@@ -1,45 +1,72 @@
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DistributorManagementConfig, DistributorManagementFacade, DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { DistributorResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorsSelectComponent', () => {
   let component: DistributorsSelectComponent;
   let fixture: ComponentFixture<DistributorsSelectComponent>;
-  const config: DistributorManagementConfig = <any>{};
-  const mockApprovedDistributor = [
+
+  const mockDistributor = {
+    id: '1',
+    name: 'Distributor test',
+    branchName: 'Branch name',
+    phone: '123456789',
+    address: {
+      address1: 'address1',
+      address2: 'address2',
+      city: 'city',
+      stateProvince: 'state',
+      postalCode: 'postalCode',
+      country: 'country'
+    }
+  } as DistributorResponse;
+
+  const mockApprovedRelationships = [
     {
-      distributorId: '1',
-      name: 'example1',
-      status: DistributorStatus.Approved
+      id: '1',
+      distributor: {
+        id: 'distributor-1',
+        name: 'example1',
+        status: RelationshipStatus.Approved
+      }
     },
     {
-      distributorId: '2',
-      name: 'example2',
-      status: DistributorStatus.Approved
+      id: '2',
+      distributor: {
+        id: 'distributor-2',
+        name: 'example2',
+        status: RelationshipStatus.Approved
+      }
     },
     {
-      distributorId: '3',
-      name: 'example3',
-      status: DistributorStatus.Approved
+      id: '3',
+      distributor: {
+        id: 'distributor-3',
+        name: 'example3',
+        status: RelationshipStatus.Approved
+      }
     },
     {
-      distributorId: '4',
-      name: 'example4',
-      status: DistributorStatus.Approved
+      id: '4',
+      distributor: {
+        id: 'distributor-4',
+        name: 'example4',
+        status: RelationshipStatus.Approved
+      }
     },
-  ] as MyDistributor[];
+  ];
 
   const mockResponse = {
-    items : mockApprovedDistributor,
+    items : mockApprovedRelationships,
     itemCount: 4,
     totalPages: 1,
     totalItems: 4,
@@ -61,9 +88,8 @@ describe('DistributorsSelectComponent', () => {
       });
 
       const distributorManagementFacade = MockService(DistributorManagementFacade, {
-        loadMyDistributors: () => EMPTY,
-        myDistributors$: EMPTY,
-        approvedDistributors$: EMPTY,
+        loadRelationships: () => EMPTY,
+        relationships$: EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -82,7 +108,6 @@ describe('DistributorsSelectComponent', () => {
           MockDirective(SpinnerDirective),
         ],
         providers: [
-            { provide: DistributorManagementConfig, useFactory: () => config },
           { provide: DistributorsSelectGridConfig, useFactory: () => gridConfigStub },
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade }
         ],
@@ -102,12 +127,12 @@ describe('DistributorsSelectComponent', () => {
   describe('distributorsGrid', () => {
     it('grid selection should emit selected distributors', () => {
       const emitSpy = spyOn(component.selectionChanged, 'emit');
-      const distributorsMock = <any>[{ distributorId: 'id', name: 'example' }];
+      const distributorsMock = <any>[{ distributor: { id: 'id', name: 'example' }}];
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: distributorsMock });
 
-      expect(emitSpy).toHaveBeenCalledWith(distributorsMock);
+      expect(emitSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
     });
 
     it('should show the spinner initially', () => {
@@ -120,29 +145,30 @@ describe('DistributorsSelectComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeTruthy();
     });
 
-    it('should load approved distributor connections', fakeAsync(() => {
+    it('should load approved relationship connections', fakeAsync(() => {
       const fixture = TestBed.createComponent(DistributorsSelectComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorManagementFacade, 'loadMyDistributors').withArgs(1).and.returnValue();
-      distributorManagementFacade.myDistributors$ = of(mockResponse);
+      spyOn(distributorManagementFacade, 'loadRelationships').withArgs(1, 100, RelationshipStatus.Approved).and.returnValue();
+      distributorManagementFacade.relationships$ = of(mockResponse);
 
-      const approvedDistributors = <any>[
-        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
-        { distributorId: '2', name: 'example2', status: DistributorStatus.Approved },
-        { distributorId: '3', name: 'example3', status: DistributorStatus.Approved },
-        { distributorId: '4', name: 'example4', status: DistributorStatus.Approved },
+      spyOn(distributorManagementFacade, 'loadDistributor');
+      distributorManagementFacade.distributor$ = of(mockDistributor);
+
+      const response = <any>[
+        { id: '1', distributor: { id: 'distributor-1', name: 'example1', status: RelationshipStatus.Approved, address: mockDistributor.address }},
+        { id: '2', distributor: { id: 'distributor-2', name: 'example2', status: RelationshipStatus.Approved, address: mockDistributor.address }},
+        { id: '3', distributor: { id: 'distributor-3', name: 'example3', status: RelationshipStatus.Approved, address: mockDistributor.address }},
+        { id: '4', distributor: { id: 'distributor-4', name: 'example4', status: RelationshipStatus.Approved, address: mockDistributor.address }},
       ];
 
-      distributorManagementFacade.approvedDistributors$ = of(approvedDistributors);
-
-      component.loadApprovedDistributors();
+      component.loadApprovedRelationships();
 
       tick(100);
 
-      expect(component.gridOptions.dataSource).toEqual(approvedDistributors);
+      expect(component.gridOptions.dataSource).toEqual(response);
     }));
 
     it('should empty list and set total count to 0 on error', () => {
@@ -151,10 +177,10 @@ describe('DistributorsSelectComponent', () => {
       fixture.detectChanges();
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorManagementFacade, 'loadMyDistributors').and.returnValue();
-      distributorManagementFacade.myDistributors$ = of(null);
+      spyOn(distributorManagementFacade, 'loadRelationships').and.returnValue();
+      distributorManagementFacade.relationships$ = of(null);
 
-      component.loadApprovedDistributors();
+      component.loadApprovedRelationships();
 
       expect(component.gridOptions.dataSource).toEqual([]);
     });
