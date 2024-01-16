@@ -6,7 +6,7 @@ import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
 import { distributorManagementQuery } from './distributor-management.selectors';
-import { CreateRelationshipRequest, ErpVendorResponse, MyDistributor, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { CreateRelationshipRequest, DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('DistributorManagementFacade', () => {
@@ -31,6 +31,21 @@ describe('DistributorManagementFacade', () => {
     totalPages: 1
   } as Paginated<ErpVendorResponse>;
 
+  const mockDistributor = {
+    id: '1',
+    name: 'Distributor test',
+    branchName: 'Branch name',
+    phone: '123456789',
+    address: {
+      address1: 'address1',
+      address2: 'address2',
+      city: 'city',
+      stateProvince: 'state',
+      postalCode: 'postalCode',
+      country: 'country'
+    }
+  } as DistributorResponse;
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
@@ -41,55 +56,94 @@ describe('DistributorManagementFacade', () => {
     store = TestBed.inject(Store) as MockStore<DistributorManagementPartialState>;
   });
 
-  describe('myDistributors$', () => {
-    it('should return list of my distributors', () => {
-      const dummyDistributors: Paginated<MyDistributor> = <any>{
+  describe('relationships$', () => {
+    it('should return list of relationships', () => {
+      const dummyRelationships: Paginated<RelationshipResponse> = <any>{
         items: [
           {
-            distributorId: '1',
-            distributorName: 'Distributor one',
+            id: '1',
+            distributor: {
+              id: 'distributor-id-1',
+              name: 'Distributor one',
+              url: 'url-test'
+            },
           },
           {
-            distributorId: '2',
-            distributorName: 'Distributor two',
+            id: '2',
+            distributor: {
+              id: 'distributor-id-2',
+              name: 'Distributor two',
+              url: 'url-test'
+            }
           },
         ],
       }
 
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === distributorManagementQuery.getMyDistributors) {
-          return of(dummyDistributors);
+        if (selector === distributorManagementQuery.getRelationships) {
+          return of(dummyRelationships);
         }
         return EMPTY;
       });
 
       const facade = new DistributorManagementFacade(store, actions$);
-      let myDistributors = [];
-      facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors.items));
+      let result = [];
+      facade.relationships$.subscribe((relationships) => (result = relationships.items));
 
-      expect(myDistributors).toEqual(dummyDistributors.items);
+      expect(result).toEqual(dummyRelationships.items);
     });
   });
 
-  describe('loadMyDistributors', () => {
-    [{}, {pageNumber: 2, pageSize: 20}].forEach((pagination) => {
-      it('should dispatch an action to load my distributors', () => {
+  describe('loadRelationships', () => {
+    [{}, {pageNumber: 2, pageSize: 20, status: RelationshipStatus.Approved}].forEach((request) => {
+      it('should dispatch an action to load relationships', () => {
         const storeMock = TestBed.inject(Store);
         storeMock.dispatch = jasmine.createSpy('dispatch');
         const subject = TestBed.inject(DistributorManagementFacade);
 
-        if(pagination.pageNumber && pagination.pageSize) {
-          subject.loadMyDistributors(pagination.pageNumber, pagination.pageSize);
+        if(request.pageNumber && request.pageSize && request.status) {
+          subject.loadRelationships(request.pageNumber, request.pageSize, request.status);
 
           expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
-            .loadMyDistributors({pageNumber: pagination.pageNumber, pageSize: pagination.pageSize}));
+            .loadRelationships({pageNumber: request.pageNumber, pageSize: request.pageSize, status: request.status}));
         } else {
-          subject.loadMyDistributors();
+          subject.loadRelationships();
 
           expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
-            .loadMyDistributors({pageNumber: 1, pageSize: 100}));
+            .loadRelationships({pageNumber: 1, pageSize: 100, status: ''}));
         }
       });
+    });
+  });
+
+  describe('loadDistributor', () => {
+    it('should dispatch an action to load distributor', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.loadDistributor('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.loadDistributor({ distributorId: '1' })
+      );
+    });
+  });
+
+  describe('distributor$', () => {
+    it('should return distributorResponse', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === distributorManagementQuery.getDistributor) {
+          return of(mockDistributor);
+        }
+        return EMPTY;
+      });
+      const facade = TestBed.inject(DistributorManagementFacade);
+      let expectedDistributor: DistributorResponse = undefined;
+
+      facade.distributor$.subscribe((distributor) => (expectedDistributor = distributor));
+
+      expect(expectedDistributor).toEqual(mockDistributor);
     });
   });
 
