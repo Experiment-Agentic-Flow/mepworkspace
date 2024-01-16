@@ -92,6 +92,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
+  isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
