@@ -484,4 +484,17 @@ describe('ManageContractors Reducer', () => {
       expect(result.distributorContacts).toEqual(null);
     });
   });
+
+  describe('clear price column', () => {
+    it('should reset price columns data', () => {
+      const action = ManageContractorsActions.clearEditRelationshipPriceColumnData();
+
+      const result = manageContractorsReducer(
+        { priceColumns: null, } as ManageContractorsState,
+        action
+      );
+
+      expect(result.priceColumns).toEqual(null);
+    });
+  });
 });
