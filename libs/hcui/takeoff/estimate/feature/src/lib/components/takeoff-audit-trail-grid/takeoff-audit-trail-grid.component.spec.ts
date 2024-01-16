@@ -393,15 +393,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: true },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false  },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true  },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false  },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true  },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true  },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true  },
     ].forEach((testCase) => {
-      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated}`, () => {
+      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const stateService = TestBed.inject(StateService);
         stateService.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
         stateService.isAnnotationGroupUpdated$ = of(testCase.isAnnotationGroupUpdated);
+        stateService.isAnnotationGroupDeleted$ = of(testCase.isAnnotationGroupDeleted);
 
         const component = fixture.componentInstance;
         component.refreshGrid = jasmine.createSpy('refreshGrid');
@@ -436,19 +441,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.refreshGrid).not.toHaveBeenCalled();
-    });
-
-    it('should refresh grid when annotation group was deleted', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      stateService.isAnnotationGroupDeleted$ = of(true);
-
-      const component = fixture.componentInstance;
-      component.refreshGrid = jasmine.createSpy('refreshGrid');
-
-      component.ngOnInit();
-
-      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
     });
 
     it('should not refresh grid when annotations were not deleted successfully', () => {
