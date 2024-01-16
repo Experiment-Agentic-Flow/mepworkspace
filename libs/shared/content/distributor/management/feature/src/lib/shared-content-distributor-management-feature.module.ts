@@ -14,7 +14,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
-import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
+import { RelationshipStatusCellTemplateComponent } from './components/distributors-grid/templates/relationship-status-cell-template.component';
 import { DistributorDistanceCellTemplateComponent } from './components/add-distributor/templates/distributor-distance-cell-template.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
 import { SharedContentDistributorSharedLegacyUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
@@ -84,7 +84,7 @@ export const distributorsFeatureRoutes: Route[] = [
     DistributorManagementComponent,
     DistributorsGridComponent,
     DistributorsSelectComponent,
-    DistributorStatusCellTemplateComponent,
+    RelationshipStatusCellTemplateComponent,
     DistributorActionsCellTemplateComponent,
     DistributorDistanceCellTemplateComponent,
     AddDistributorComponent,

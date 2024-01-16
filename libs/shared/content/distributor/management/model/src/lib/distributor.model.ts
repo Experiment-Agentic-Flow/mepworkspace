@@ -1,9 +1,9 @@
-import { DistributorAddress } from './distributor-address.model';
-import { DistributorStatus } from './distributor-status.model';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { RelationshipStatus } from './relationship-status.model';
 
 export interface Distributor {
   distributorId: string;
   name: string;
-  address: DistributorAddress;
-  status: DistributorStatus;
+  address: CivicAddress;
+  status: RelationshipStatus;
 }

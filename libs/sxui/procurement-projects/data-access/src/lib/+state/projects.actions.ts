@@ -1,3 +1,4 @@
+import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   AddNewBomModel,
   BomLineResponse,
@@ -11,20 +12,7 @@ import {
   BatchResponse,
   GetBomLinesRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
-
-export const loadProjectDistributors = createAction(
-  '[Procurement Projects] Load Distributors',
-  (distributors: MyDistributor[]) => ({ distributors })
-);
-
-export const deleteProjectDistributor = createAction(
-  '[Procurement Projects] Delete Distributor',
-  (relationshipId: string) => ({
-    relationshipId,
-  })
-);
 
 export const selectedBomLines = createAction('[Procurement Projects] Get Selected Bom Lines', props<{ selectedBomLines: string[] }>());
 
