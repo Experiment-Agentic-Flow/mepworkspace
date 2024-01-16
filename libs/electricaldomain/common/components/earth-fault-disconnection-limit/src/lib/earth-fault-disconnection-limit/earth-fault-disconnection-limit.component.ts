@@ -9,7 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from '../../../../../data-access/src/lib/common.models';
 
 @Component({
-  selector: 'mep-earth-fault-disconnection-limit',
+  selector: "mep-earth-fault-disconnection-limit",
   standalone: true,
   imports: [
     CommonModule,
@@ -25,7 +25,7 @@ import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDis
   // This is needed in order to use the "custom-tooltip" from './cable-earth-fault-disconnection-limit.component.scss'
   encapsulation: ViewEncapsulation.None,
 })
-export class EarthFaultDisconnectionLimitComponent implements OnInit, OnChanges {
+export class EarthFaultDisconnectionLimitComponent  implements OnInit, OnChanges {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   @Input() earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
   @Input() showEarthFaultTable: boolean | undefined;

@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
-import { EarthFaultDisconnectionLimitComponent } from "../../../../../../common/feature/src/lib/components/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component";
 import { setDisconnectionTime, setMaxDisconnectionTimeMode } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 
 @Component({
