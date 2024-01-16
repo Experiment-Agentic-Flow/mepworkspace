@@ -7,6 +7,7 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class SplitWindowTakeoffPublishOrchestrationEffects {
@@ -227,6 +228,40 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
               annotationGroupId: action.deleteErrorInformation.annotationGroupId,
             })
           );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteLineItemsByAnnotationsFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.estimateTakeoffError),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteLineItemsByAnnotationsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess());
         })
       ),
     { dispatch: false }
