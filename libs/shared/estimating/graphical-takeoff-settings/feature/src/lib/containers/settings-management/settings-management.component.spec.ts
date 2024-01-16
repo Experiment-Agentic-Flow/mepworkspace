@@ -309,7 +309,7 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('Custom Symbol Points feature', () => {
-    it(`should enable custom symbol points features tab when enableCustomSymbolPointsFeature$ is true`, () => {
+    it('should add custom symbol points tab when enableCustomSymbolPointsFeature$ is true', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(true));
 
@@ -327,7 +327,7 @@ describe('SettingsManagementComponent', () => {
       expect(customSymbolPointSetting).toBeDefined();
     });
 
-    it(`should disable custom symbol points features tab when enableCustomSymbolPointsFeature$ is false`, () => {
+    it('should not add custom symbol points tab when enableCustomSymbolPointsFeature$ is false', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(false));
 
