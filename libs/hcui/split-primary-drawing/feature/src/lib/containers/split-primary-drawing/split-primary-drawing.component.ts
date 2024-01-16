@@ -76,12 +76,12 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
-    this.primaryDrawingFacade.selectedEstimateLineItemId$
+    this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
       .pipe(
         takeUntilDestroyed(),
       )
-      .subscribe((selectedLineItem) => {
-        this.selectedEstimateLineItemId$.next(selectedLineItem.payload.selectedLineItemId);
+      .subscribe((action) => {
+        this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
       });
 
     this.stateService.selectedEstimateId$

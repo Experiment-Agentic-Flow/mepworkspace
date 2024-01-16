@@ -121,21 +121,21 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotation and selectedEstimateLineItemId$ should return the action', () => {
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId and broadcastedSelectAnnotationByEstimateLineItemId$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
 
-    facade.selectedEstimateLineItemId$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
+    facade.broadcastedSelectAnnotationByEstimateLineItemId$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
 
     const mockPayload = {
       selectedLineItemId: '1',
     };
     actions$.next(
-      SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotation(mockPayload)
+      SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId(mockPayload)
     );
 
     expect(emits[0]).toEqual({
-      type: '[Split Primary Drawing Broadcast] Select Annotation',
+      type: '[Split Primary Drawing Broadcast] Select Annotation By Estimate Line Item Id',
       payload: mockPayload,
     });
   });

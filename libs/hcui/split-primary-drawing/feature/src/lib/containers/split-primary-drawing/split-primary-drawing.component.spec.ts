@@ -58,7 +58,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-    splitPrimaryDrawingFacade.selectedEstimateLineItemId$ = new Subject<{ payload:{selectedLineItemId: string }}>();
+    splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{ payload:{selectedLineItemId: string }}>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -379,12 +379,12 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(component.isSpinnerVisible).toEqual(false);
     });
 
-    it('should set selectedEstimateLineItemId$ with the new selected estimate line item id value', () => {
+    it('should set selectedEstimateLineItemId$ with the new selected estimate line item id value from the broadcastedSelectAnnotationByEstimateLineItemId action', () => {
       initComponent();
       const selectedLineItemId = 'selected_line_item_id';
       fixture.detectChanges();
 
-    (splitPrimaryDrawingFacade.selectedEstimateLineItemId$ as Subject<{ payload:{selectedLineItemId: string }}>).next(
+    (splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ as Subject<{ payload:{selectedLineItemId: string }}>).next(
         { payload:{selectedLineItemId: selectedLineItemId }}
       );
 
