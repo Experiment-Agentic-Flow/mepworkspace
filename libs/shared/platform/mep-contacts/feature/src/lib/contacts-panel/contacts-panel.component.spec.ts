@@ -95,7 +95,17 @@ describe('ContactsPanelComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ContactsPanelComponent, SliderPanelStub],
-      imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule,
+        RouterTestingModule
+      ],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },

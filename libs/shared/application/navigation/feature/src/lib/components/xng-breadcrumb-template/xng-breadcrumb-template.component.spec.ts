@@ -7,7 +7,15 @@ import { XngBreadcrumbTemplateComponent } from './xng-breadcrumb-template.compon
 describe('XngBreadcrumbTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [XngBreadcrumbTemplateComponent],
     }).compileComponents();
   });

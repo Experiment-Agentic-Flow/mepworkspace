@@ -37,7 +37,18 @@ describe('AdditionalProjectFieldsComponent', () => {
   beforeEach(async () => {
     const formBuilder: FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule, AdditionalProjectFieldsComponent],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule,
+        FormsModule,
+        AdditionalProjectFieldsComponent
+      ],
       providers: [
         {
           provide: AdditionalProjectFieldsService,

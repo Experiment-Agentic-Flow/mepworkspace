@@ -43,7 +43,16 @@ describe('DimensionsGridColumnDefinition', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, SharedUserInterfaceMepGridModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        SharedUserInterfaceMepGridModule
+      ],
       providers: [
         DimensionsGridColumnDefinition,
         PropertiesConfigurationService,
