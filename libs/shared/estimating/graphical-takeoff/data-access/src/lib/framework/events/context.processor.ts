@@ -249,12 +249,11 @@ export class ContextProcessor {
   }
 
   canCopy(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject } = contextInfo;
 
     return (
       !activeRun &&
       !isLinkToEstimatingStep &&
-      groups.length === 1 &&
       Boolean(selectedObject) &&
       selectedObject.groupType !== GROUP_TYPE.linkedView
     );

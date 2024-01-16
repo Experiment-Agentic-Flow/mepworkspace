@@ -117,7 +117,6 @@ const reducer = createReducer(
     ...state,
     priceColumns: action.priceColumns
   })),
-
   on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined })),
   on(ManageContractorsActions.loadContractorDetailsSuccess, (state, action) => ({
     ...state,

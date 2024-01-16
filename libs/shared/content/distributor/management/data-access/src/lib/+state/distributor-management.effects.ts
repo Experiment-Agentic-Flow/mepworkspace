@@ -1,41 +1,61 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorManagementService } from '../services/distributor-management.service';
-import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
+import { DistributorService } from '../services/distributor.service';
 
 @Injectable()
 export class DistributorManagementEffects {
   constructor(
     private actions$: Actions,
-    private distributorManagementService: DistributorManagementService,
     private contractorIntegrationService: ContractorIntegrationService,
-    private relationshipManagerService: RelationshipManagerService
+    private relationshipManagerService: RelationshipManagerService,
+    private distributorService: DistributorService
     ) {}
 
-  loadMyDistributors$ = createEffect(() =>
+  loadRelationships$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DistributorManagementActions.loadMyDistributors),
+      ofType(DistributorManagementActions.loadRelationships),
       switchMap((action) =>
-        this.distributorManagementService.getMyDistributors(action.pageNumber, action.pageSize).pipe(
-          map((myDistributors: Paginated<MyDistributor>) => {
-            myDistributors.items = myDistributors.items.map((myDistributor) =>
-              <MyDistributor>{ ...myDistributor, status: this.mapStatus(myDistributor.status.replace(/\s/g, '')) });
+        this.relationshipManagerService.getRelationships(action.pageNumber, action.pageSize, action.status).pipe(
+          map((relationships: Paginated<RelationshipResponse>) => {
+            relationships.items = relationships.items.map((response: any) =>
+              <RelationshipResponse>{
+                ...response.relationship,
+                erpVendorCode: response.erpVendorCode,
+                status: this.mapStatus(response.relationship.status.replace(/\s/g, ''))
+              });
 
-            return DistributorManagementActions.loadMyDistributorsSuccess({ payload: myDistributors });
+            return DistributorManagementActions.loadRelationshipsSuccess({ relationships: relationships });
           }),
-          catchError(() => {
-            return of(DistributorManagementActions.loadMyDistributorsFailure());
+          catchError((error) => {
+            return of(DistributorManagementActions.loadRelationshipsFailure({ errorMessage: error }));
           }
         )
       )
     )
   ));
+
+  loadDistributor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.loadDistributor),
+      concatMap((action) => {
+        return this.distributorService.getDistributor(action.distributorId).pipe(
+          map((distributor) => {
+            return DistributorManagementActions.loadDistributorSuccess({ distributor: distributor });
+          }),
+          catchError((error) => {
+            return of(DistributorManagementActions.loadDistributorFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
 
   loadErpVendors$ = createEffect(() =>
     this.actions$.pipe(
@@ -110,10 +130,10 @@ export class DistributorManagementEffects {
   );
 
   mapStatus(status: string): string {
-    if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() ||
-      status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()||
-      status.toLocaleLowerCase() === DistributorStatus.SubmittedToDistributor.toLocaleLowerCase()) {
-      return DistributorStatus.Submitted;
+    if (status.toLocaleLowerCase() === RelationshipStatus.AuthorizedForApproval.toLocaleLowerCase() ||
+      status.toLocaleLowerCase() === RelationshipStatus.ContractorRequested.toLocaleLowerCase()||
+      status.toLocaleLowerCase() === RelationshipStatus.SubmittedToDistributor.toLocaleLowerCase()) {
+      return RelationshipStatus.Submitted;
     }
     return status;
   }
