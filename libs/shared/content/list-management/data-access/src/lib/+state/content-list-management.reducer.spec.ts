@@ -144,7 +144,9 @@ describe('ContentListManagement Reducer', () => {
         listsLoaded: true,
         lists: [{ id: '3456', description: 'test3' }] as ContentList[],
         categories: ['Favorites', 'Electrical'],
-        contentListTreeStatesByCategory: { 'Favorites,Electrical': { selectedListId: '3456', expandedListIds: ['3456'] } },
+        contentListTreeStatesByCategory: {
+          'Favorites,Electrical': { selectedListId: '3456', expandedListIds: ['3456'] },
+        },
       });
 
       const newState = reducer(
@@ -398,6 +400,28 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         lists: [...existingLists, list],
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should add list to lists if is root level', () => {
+      const list = {
+        id: '2345',
+        description: 'test2',
+        parentId: null,
+      } as ContentList;
+      const state = Object.freeze({ ...initialState, lists: [] });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.listAddedSuccess({
+          list: list,
+        })
+      );
+
+      expect(newState).toEqual({
+        ...state,
+        lists: [list],
         isSpinnerVisible: false,
       });
     });
