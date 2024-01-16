@@ -2003,6 +2003,7 @@ export class CanvasManager {
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
         const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
+        newShape.sourceName = results.sourceName;
         this.utilities.setObjectSpecialStyle(newShape);
 
         ActiveCanvas.canvas.add(newShape);

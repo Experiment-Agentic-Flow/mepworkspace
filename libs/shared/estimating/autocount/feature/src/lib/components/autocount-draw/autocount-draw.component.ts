@@ -130,6 +130,7 @@ export class AutocountDrawComponent implements OnDestroy {
             matches: selectedMatches,
             style: style,
             layerId: this.selectedAutoCountLayerId,
+            sourceName: this.searchResult.name
           };
           this.autocountFacade.drawResults(resultsToDraw);
 
