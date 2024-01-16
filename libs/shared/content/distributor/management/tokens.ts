@@ -29,6 +29,7 @@ export const PROCUREMENT_MANAGER_HOST_OVERRIDE_URI = new InjectionToken<string>(
 export const PROCUREMENT_MANAGER_SIGNALR_BASE_URI = new InjectionToken<string>('PROCUREMENT_MANAGER_SIGNALR_BASE_URI', {
   providedIn: 'root',
   factory: () => {
+    const serviceHostOverrideURI = inject(PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI);
     const envType = inject(ENVIRONMENT_TYPE);
     const region = inject(ENVIRONMENT_REGION);
     let uriFactory;
@@ -38,6 +39,14 @@ export const PROCUREMENT_MANAGER_SIGNALR_BASE_URI = new InjectionToken<string>('
       default:
         uriFactory = inject(MEP_DEVELOPMENT_URI_FACTORY);
     }
-    return `${uriFactory(envType, region)}/contentprocurementmanager`;
+    return `${serviceHostOverrideURI ||uriFactory(envType, region)}/contentprocurementmanager`;
   },
 });
+
+export const PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI = new InjectionToken<string>(
+  'PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);

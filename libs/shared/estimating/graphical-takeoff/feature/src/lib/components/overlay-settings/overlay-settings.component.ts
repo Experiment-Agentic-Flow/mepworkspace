@@ -30,7 +30,6 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   activeImageToggle;
   overlayImageToggle;
   resetInProgress = false;
-  showColorAndTransparency = false;
 
   entries: { transparency: number, color: string, isDisabled: boolean }[] = [
     { transparency: this.activeTransparencyDefault, color: this.activeColorDefault, isDisabled: false },
@@ -63,12 +62,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   unsubscribe$ = new Subject<void>();
 
   constructor(
-    private canvasManager: CanvasManager,
-    private stateService: StateService) {
-      this.stateService.featureOverlaySettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((showColorAndTransparency: boolean) => {
-        this.showColorAndTransparency = (showColorAndTransparency === true);
-      });      
-  }
+    private canvasManager: CanvasManager) {}
   
   ngOnChanges(changes: SimpleChanges) {
     this.loadEntries();
