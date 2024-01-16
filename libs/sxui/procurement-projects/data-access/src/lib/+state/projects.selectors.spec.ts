@@ -182,4 +182,11 @@ describe('SxuiProjects Selectors', () => {
 
     expect(result).toEqual(['id-1', 'id-2']);
   });
+
+  it('bombImportStarted() should return the bomImportStarted', () => {
+    storeState.projects.bomImportStarted = true;
+    const result = projectsQuery.getBomImportStarted(storeState);
+
+    expect(result).toEqual(true);
+  });
 });

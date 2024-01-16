@@ -167,6 +167,10 @@ describe('Projects Actions', () => {
     expect(fromProjects.refreshBoms.type).toBe('[Procurement Projects] Refresh Boms');
   });
 
+  it('should return bomImportStarted action', () => {
+    expect(fromProjects.bomImportStarted.type).toBe('[Procurement Projects] Bom Import Started');
+  })
+
   it('should return assignProject action', () => {
     expect(fromProjects.assignProject('bomId', 'projectId').type).toBe('[Projects] Assign Project');
   });
