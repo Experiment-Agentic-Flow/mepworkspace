@@ -38,6 +38,10 @@
         <mep-scales-settings></mep-scales-settings>
       </div>
 
+      <div id="scale-settings" *ngIf="selectedSettingLink === 'canvasSettings.customSymbolPoints'">
+        Custom Symbol Points work
+      </div>
+
       <div id="styles-settings" *ngIf="selectedSettingLink === 'canvasSettings.stylesSettings'">
         <mep-styles-overview></mep-styles-overview>
       </div>
