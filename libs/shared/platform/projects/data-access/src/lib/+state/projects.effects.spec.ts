@@ -993,4 +993,39 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(ProjectsActions.deleteAddressFailure({ errorMessage: 'error' }));
     });
   });
+
+  describe('clearSelectedProjectOnCreateSuccess$', () => {
+    it('should dispatch clearSelectedProjectUsers action when create was successfully', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      let result;
+      effects.clearSelectedProjectOnCreateSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.createProjectSuccess(<any>projectCreated));
+
+      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+    });
+  });
+
+  describe('clearSelectedProjectOnEditSuccess$', () => {
+    it('should dispatch clearSelectedProjectUsers action when create was successfully', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      let result;
+      effects.clearSelectedProjectOnEditSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.editProjectSuccess(<any>projectCreated));
+
+      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+    });
+  });
+
+  describe('clearSelectedProjectOnDeleteSuccess$', () => {
+    it('should dispatch clearSelectedProjectUsers action when create was successfully', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      let result;
+      effects.clearSelectedProjectOnDeleteSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.deleteProjectSuccess('123456'));
+
+      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+    });
+  });
 });

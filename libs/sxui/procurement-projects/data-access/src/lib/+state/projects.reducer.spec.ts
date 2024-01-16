@@ -126,45 +126,6 @@ describe('Projects Reducer', () => {
 
   const emptyBoms = {...mockBoms, items: []}
 
-  describe('loadProjectMyDistributors ', () => {
-    it('Should set myDistributors', () => {
-      const initialState = {
-        myDistributors: undefined,
-      };
-      const distributors = [
-        { name: 'First Distributor', relationshipId: '1' },
-        { name: 'Second Distributor', relationshipId: '2' },
-      ] as any[];
-
-      // Act
-      const action = SxuiProjectsActions.loadProjectDistributors(distributors);
-      const newState = reducer(initialState as any, action);
-
-      // Assert
-      expect(newState.myDistributors.length).toEqual(2);
-      expect(newState.myDistributors[0]).toEqual({ name: 'First Distributor', relationshipId: '1' } as any);
-    });
-  });
-
-  describe('projectDistributorDeleted ', () => {
-    it('Should delete distribuitor from state', () => {
-      const distributors = [
-        { name: 'First Distributor', relationshipId:'1' },
-        { name: 'Second Distributor', relationshipId:'2'},
-      ] as any[];
-      const initialState = {
-        myDistributors: distributors,
-      };
-      // Act
-      const action = SxuiProjectsActions.deleteProjectDistributor('1');
-      const newState = reducer(initialState as any, action);
-
-      // Assert
-      expect(newState.myDistributors.length).toEqual(1);
-      expect(newState.myDistributors[0]).toEqual({ name: 'Second Distributor', relationshipId:'2' } as any);
-    });
-  });
-
   describe('load boms ', () => {
     it('Should set bomList on loadBomsSuccess action', () => {
       const initialState = {
@@ -285,15 +246,10 @@ describe('Projects Reducer', () => {
     it('should set state on loaderpRegistrationsSuccess', () => {
       const bomsResponse = mockBoms;
       const selectedBom = mockBom1;
-      const distributorsResponse = [
-        { name: 'First Distributor', relationshipId: '1' },
-        { name: 'Second Distributor', relationshipId: '2' },
-      ] as any[];
 
       const initialState = {
         boms: bomsResponse,
-        selectedBom: selectedBom,
-        myDistributors: distributorsResponse
+        selectedBom: selectedBom
       };
 
       const action = SxuiProjectsActions.loadErpRegistrationsSuccess();
@@ -303,9 +259,6 @@ describe('Projects Reducer', () => {
       expect(result.boms.items[0].name).toEqual(bomsResponse.items[0].name);
 
       expect(result.selectedBom).toEqual(selectedBom);
-
-      expect(result.myDistributors.length).toEqual(distributorsResponse.length);
-      expect(result.myDistributors[1]).toEqual({ name: distributorsResponse[1].name, relationshipId:distributorsResponse[1].relationshipId } as any);
     });
   });
 
@@ -463,6 +416,19 @@ describe('Projects Reducer', () => {
       expect(result.searchOpenedFromBomPage).toEqual(true);
     });
   });
+
+  describe('Bom Import Started', () => {
+    it('Should set the bomImportStarted flag when the action was triggered', () => {
+      const initialState = {
+        bomImportStarted: false
+      };
+
+      const action = SxuiProjectsActions.bomImportStarted({ bomImportStarted: true });
+      const result = reducer(initialState as any, action);
+
+      expect(result.bomImportStarted).toEqual(true);
+  });
+});
 
   describe('delete bom', () => {
     const bomId = '1'
