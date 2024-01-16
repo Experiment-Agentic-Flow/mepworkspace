@@ -33,7 +33,7 @@ export class DistributorsGridColumnDefinition {
 
   get vendorCode(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'vendorCode',
+      dataField: 'erpVendorCode',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode')
     });
   }

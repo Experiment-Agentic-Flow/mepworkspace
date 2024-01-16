@@ -25,7 +25,11 @@ export class DistributorManagementEffects {
         this.relationshipManagerService.getRelationships(action.pageNumber, action.pageSize, action.status).pipe(
           map((relationships: Paginated<RelationshipResponse>) => {
             relationships.items = relationships.items.map((response: any) =>
-              <RelationshipResponse>{ ...response.relationship, status: this.mapStatus(response.relationship.status.replace(/\s/g, '')) });
+              <RelationshipResponse>{
+                ...response.relationship,
+                erpVendorCode: response.erpVendorCode,
+                status: this.mapStatus(response.relationship.status.replace(/\s/g, ''))
+              });
 
             return DistributorManagementActions.loadRelationshipsSuccess({ relationships: relationships });
           }),
