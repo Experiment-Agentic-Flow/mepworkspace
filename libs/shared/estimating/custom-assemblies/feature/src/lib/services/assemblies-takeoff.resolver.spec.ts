@@ -19,11 +19,9 @@ describe('AssembliesTakeoffResolver', () => {
     actions$ = new Subject();
 
     assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
     assembliesFacade.isRootFoldersLoaded$ = EMPTY;
 
     state = MockService(StateService);
-    spyOnAllFunctions(state);
     state.isAssembliesTakeoffEnabled$ = EMPTY;
 
     TestBed.configureTestingModule({
@@ -65,6 +63,7 @@ describe('AssembliesTakeoffResolver', () => {
   it('should call get root folders when have access to takeoff assemblies and root folders are not loaded', () => {
     state.isAssembliesTakeoffEnabled$ = of(true);
     assembliesFacade.isRootFoldersLoaded$ = of(false);
+    jest.spyOn(assembliesFacade, 'getRootFolders');
 
     resolver.resolve();
 

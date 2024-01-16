@@ -94,8 +94,8 @@ describe('AssemblyContentSearchComponent', () => {
     it('should use default values when an assembly search result is added and the values are undefined', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
-      const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
+      const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItemIn3D');
+      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
@@ -137,8 +137,8 @@ describe('AssemblyContentSearchComponent', () => {
     it('should use the provided values when an topaz search result with values is added', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
-      const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
+      const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItemIn3D');
+      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
@@ -180,8 +180,8 @@ describe('AssemblyContentSearchComponent', () => {
     it('should use the laborQuantity value when an topaz search result with no priceQuantity value is added', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
-      const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
+      const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItemIn3D');
+      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
@@ -223,8 +223,8 @@ describe('AssemblyContentSearchComponent', () => {
     it('should use the priceQuantity value when an topaz search result with no laborQuantity value is added', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
-      const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
+      const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItemIn3D');
+      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {

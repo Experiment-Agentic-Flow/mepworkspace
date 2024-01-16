@@ -38,7 +38,6 @@ describe('AssembliesComponent', () => {
     };
   
     assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.selectedRootFolderId$ = new Subject<string>();
@@ -111,7 +110,7 @@ describe('AssembliesComponent', () => {
         ] as DiscriminatorIndustry[];
         
         const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-        spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
           availableIndustries);
   
         // flush the observable
@@ -141,7 +140,7 @@ describe('AssembliesComponent', () => {
         ] as DiscriminatorIndustry[];
         
         const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-        spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+        jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
           availableIndustries);
   
         // flush the observable
@@ -171,7 +170,7 @@ describe('AssembliesComponent', () => {
       ] as DiscriminatorIndustry[];
       
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
         availableIndustries);
 
       // flush the observable
@@ -201,7 +200,7 @@ describe('AssembliesComponent', () => {
       ] as DiscriminatorIndustry[];
       
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
         availableIndustries);
 
       // flush the observable
@@ -231,7 +230,7 @@ describe('AssembliesComponent', () => {
       ] as DiscriminatorIndustry[];
       
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
         availableIndustries);
 
       // flush the observable
@@ -252,6 +251,7 @@ describe('AssembliesComponent', () => {
 
       assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
       assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+      jest.spyOn(assembliesFacade, 'setRootFolderId');
 
       initComponent();
 
@@ -261,7 +261,7 @@ describe('AssembliesComponent', () => {
       ] as DiscriminatorIndustry[];
       
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
         availableIndustries);
 
       // flush the observable
@@ -283,6 +283,7 @@ describe('AssembliesComponent', () => {
 
       assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
       assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+      jest.spyOn(assembliesFacade, 'setRootFolderId');
 
       initComponent();
 
@@ -292,7 +293,7 @@ describe('AssembliesComponent', () => {
       ] as DiscriminatorIndustry[];
       
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
         availableIndustries);
 
       // flush the observable
@@ -328,6 +329,7 @@ describe('AssembliesComponent', () => {
           },
         ],
       };
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
 
       initComponent();
       component.onDragEnd(e);
