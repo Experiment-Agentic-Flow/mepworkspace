@@ -18,6 +18,8 @@ export class DistributorManagementFacade {
   isCreatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipFailure));
   isUpdatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipSuccess));
   isUpdatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipFailure));
+  isDeletedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteRelationshipSuccess));
+  isDeletedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteRelationshipFailure));
 
   constructor(private store: Store<DistributorManagementPartialState>, protected actions$: Actions) {}
 
@@ -41,7 +43,7 @@ export class DistributorManagementFacade {
     this.store.dispatch(DistributorManagementActions.selectedRelationshipId({ selectedRelationshipId }));
   }
 
-  distributorDeleted(relationshipId: string) {
-    this.store.dispatch(DistributorManagementActions.distributorDeleted({ relationshipId: relationshipId }));
+  deleteRelationship(relationshipId: string) {
+    this.store.dispatch(DistributorManagementActions.deleteRelationship({ relationshipId: relationshipId }));
   }
 }

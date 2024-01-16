@@ -25,10 +25,6 @@ describe('Distributor Management Actions', () => {
     expect(DistributorManagementActions.loadErpVendorsFailure.type).toEqual('[Contractor Integration] Load Erp Vendors Failure');
   });
 
-  it('should return delete distributor action', () => {
-    expect(DistributorManagementActions.distributorDeleted.type).toEqual('[DistributorManagement] Distributor Deleted');
-  });
-
   it('should return update relationship action', () => {
     expect(DistributorManagementActions.updateRelationship.type).toEqual('[Relationship Manager] Update Relationship');
   });
@@ -55,5 +51,17 @@ describe('Distributor Management Actions', () => {
 
   it('should return create relationship failure action', () => {
     expect(DistributorManagementActions.createRelationshipFailure.type).toEqual('[Relationship Manager] Create Relationship Failure');
+  });
+
+  it('should return delete relationship action', () => {
+    expect(DistributorManagementActions.deleteRelationship.type).toEqual('[Relationship Manager] Delete Relationship');
+  });
+
+  it('should return delete relationship success action', () => {
+    expect(DistributorManagementActions.deleteRelationshipSuccess.type).toEqual('[Relationship Manager] Delete Relationship Success');
+  });
+
+  it('should return create relationship failure action', () => {
+    expect(DistributorManagementActions.deleteRelationshipFailure.type).toEqual('[Relationship Manager] Delete Relationship Failure');
   });
 });

@@ -27,6 +27,7 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private isDeleteButtonDisabled$ = new BehaviorSubject<boolean>(true);
+  private isReadonlyContentList$ = new BehaviorSubject<boolean>(false);
   private selectedItemId: string;
 
   hasNoLists = false;
@@ -55,6 +56,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
       this.selectedListId = list?.id;
+      this.isReadonlyContentList$.next(list?.isSeeded);
       this.mepGrid?.dxGrid.instance.refresh();
     });
   }
@@ -72,13 +74,19 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         id: 'deleteContentListItem',
         disableItem$: this.isDeleteButtonDisabled$,
         tooltipText$: this.isDeleteButtonDisabled$.pipe(
-          map((isDisabled) =>
-            isDisabled
-              ? this.translocoService.translate(
-                  `${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltipDisabled`
+          map((isDisabled) => {
+            if(isDisabled) {
+              if(this.isReadonlyContentList$.value == true) {
+                return this.translocoService.translate(
+                  `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`
                 )
-              : this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltip`)
-          )
+              }
+              return this.translocoService.translate(
+                `${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltipDisabled`
+              )
+            }
+             return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltip`)
+          })
         ),
         itemClicked: (e) => {
           this.deleteListItem();
@@ -87,6 +95,17 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
+        disableItem$: this.isReadonlyContentList$,
+        tooltipText$: this.isReadonlyContentList$.pipe(
+          map((isReadonly) => {
+            if(isReadonly) {
+              return this.translocoService.translate(
+                `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`
+              )
+            }
+            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`)
+          })
+        ),
         id: 'addContentListItem',
         itemClicked: (e) => {
           this.addItemClicked.emit(true);
@@ -106,6 +125,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private onRowClick(e: { data: ContentListItem }) {
     this.selectedItemId = e.data.id;
+
+    if(this.isReadonlyContentList$.value === true) return;
+
     this.isDeleteButtonDisabled$.next(false);
   }
 

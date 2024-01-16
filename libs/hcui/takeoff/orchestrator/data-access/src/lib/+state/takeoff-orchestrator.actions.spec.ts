@@ -134,7 +134,7 @@ describe('TakeoffOrchestrator Actions', () => {
             estimateLineItemId: 'estimateLineItemId',
             length: 0,
             itemDescription: 'itemDescription',
-            annotationSourceName: 'recepticle'
+            annotationSourceName: 'recepticle',
           },
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
@@ -185,7 +185,7 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return auditTrailRefreshed action', () => {
-    expect(TakeoffOrchestratorActions.auditTrailRefreshed().type).toBe('[TakeoffOrchestrator] Audit Trail Refreshed');
+  it('should return updateScaleCompleted action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
   });
 });
