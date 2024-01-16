@@ -611,4 +611,28 @@ describe('DistributorsGridComponent', () => {
       expect(spinnerStates).toEqual([true, false]);
     });
   });
+
+  describe('onEditCompleted', () => {
+    it('should reload the dataSource on onEditCompleted', () => {
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getDataSource: jasmine.createSpy("getDataSource").and.returnValue({
+              reload: mockReload
+            })
+          }
+        },
+      };
+
+      component.onEditCompleted();
+
+      expect(component.mepGrid.dxGrid.instance.getDataSource).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.getDataSource().reload).toHaveBeenCalled();
+    });
+  });
 });
