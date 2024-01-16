@@ -105,7 +105,10 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         key: Catalog.BuildingData,
         translation: translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { key: Catalog.Custom, translation: translocoService.translate(`source.EstimateItems`) },
+      { 
+        key: Catalog.Custom, 
+        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
       {
         key: Catalog.ItemLibrary,
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
@@ -120,7 +123,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.EstimateAssemblies`),       
+        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },         
     ];
 

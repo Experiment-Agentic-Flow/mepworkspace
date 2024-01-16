@@ -6,7 +6,6 @@ import {
   ContractorResponse,
   DistributorContactModel,
   DistributorResponse,
-  Price,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -17,7 +16,6 @@ import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/mode
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-
 
 let mockDistributorSummary: DistributorSummary;
 let mockContractorSummary: ContractorSummary;

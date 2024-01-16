@@ -30,13 +30,14 @@
    float: right;
    margin-right: 0px;
  }
- .warning-icon {
-   margin-left: 16px;
-   cursor: pointer;
- }
- .notification-icon {
-   cursor: pointer;
- }
+  .icon-wrapper {
+    a {
+      cursor: pointer;
+      &:nth-child(2) {
+        margin-left: 16px;
+      }
+    }
+  }
 
  .dx-datagrid-header-panel{
    border-left: 1px solid $col_gray_11;

@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -37,7 +37,7 @@ export const createLineItemsAnnotations = createAction(
 
 export const unlinkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Unlink Line Item Annotation',
-  props<{ unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string } }>()
+  props<{ unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string } }>()
 );
 
 export const unlinkLineItemAnnotationSuccess = createAction(
@@ -45,10 +45,15 @@ export const unlinkLineItemAnnotationSuccess = createAction(
   props<{ unlinkInformation: { success: boolean; estimateLineItemId: string } }>()
 );
 
-export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed', props<{
-  unlinkErrorInformation: { errorMessage?: string };
-}>());
-export const unlinkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Line Item Annotation Completed');
+export const unlinkAnnotationFailed = createAction(
+  '[TakeoffOrchestrator] Unlink Annotation Failed',
+  props<{
+    unlinkErrorInformation: { errorMessage?: string };
+  }>()
+);
+export const unlinkLineItemAnnotationCompleted = createAction(
+  '[TakeoffOrchestrator] Unlink Line Item Annotation Completed'
+);
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
@@ -62,34 +67,45 @@ export const deleteTakeoff = createAction(
 
 export const deleteTakeoffSuccess = createAction(
   '[TakeoffOrchestrator] Delete Takeoff Success',
-  props<{ deleteInformation: { success: boolean, annotationGroupId: string }; }>()
+  props<{ deleteInformation: { success: boolean; annotationGroupId: string } }>()
 );
 
 export const deleteTakeoffFailed = createAction(
   '[TakeoffOrchestrator] Delete Takeoff Failed',
-  props<{ deleteErrorInformation: { errorMessage?: string, annotationGroupId?: string } }>()
+  props<{ deleteErrorInformation: { errorMessage?: string; annotationGroupId?: string } }>()
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
+export const showLinkLineItemSnackbar = createAction(
+  '[TakeoffOrchestrator] Show Link Line Item Snackbar',
+  props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
+);
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
-  props<{ 
+  props<{
     linkItem: {
-      annotationGroupId: string,
-      count: number,
-      estimateId: string,
-      estimateLineItemId: string,
-      length: number,
-      itemDescription: string,
-      annotationSourceName: string
-    } 
+      annotationGroupId: string;
+      count: number;
+      estimateId: string;
+      estimateLineItemId: string;
+      length: number;
+      itemDescription: string;
+      annotationSourceName: string;
+    };
   }>()
 );
 
 export const linkLineItemAnnotationSuccess = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation Success',
-  props<{ linkInformation: { success: boolean;  estimateLineItemId: string; annotationGroupId: string; itemDescription: string }; }>()
+  props<{
+    linkInformation: {
+      success: boolean;
+      estimateLineItemId: string;
+      annotationGroupId: string;
+      itemDescription: string;
+    };
+  }>()
 );
 
 export const linkLineItemAnnotationFailed = createAction(
@@ -99,6 +115,23 @@ export const linkLineItemAnnotationFailed = createAction(
   }>()
 );
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
+
+export const updateScale = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale',
+  props<{ drawingId: string; scaleMultiplierRatio: number }>()
+);
+
+export const updateScaleSuccess = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale Success',
+  props<{ drawingId: string }>()
+);
+
+export const updateScaleFailure = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure',
+  props<{ message: any }>()
+);
+
+export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
@@ -114,7 +147,11 @@ const takeoffOrchestratorActions = union({
   deleteTakeoff,
   deleteTakeoffSuccess,
   deleteTakeoffFailed,
-  deleteTakeoffCompleted
+  deleteTakeoffCompleted,
+  updateScale,
+  updateScaleSuccess,
+  updateScaleFailure,
+  updateScaleCompleted,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
