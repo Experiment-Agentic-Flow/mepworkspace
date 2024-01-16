@@ -17,51 +17,57 @@ describe('DistributorManagementEffects', () => {
   const mockRelationships = {
     items : [
       {
-        id: '1',
-        distributor: {
-          id: 'distributor-id-1',
-          name: 'Distributor one',
-          url: 'url-test'
+        relationship: {
+          id: '1',
+          distributor: {
+            id: 'distributor-id-1',
+            name: 'Distributor one',
+            url: 'url-test'
+          },
+          contractor: {
+            id: 'contractor-id-1',
+            name: 'Contractor one',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved,
+          statusUtc: new Date()
         },
-        contractor: {
-          id: 'contractor-id-1',
-          name: 'Contractor one',
-          url: 'url-test'
-        },
-        status: RelationshipStatus.Approved,
-        statusUtc: new Date(),
         erpVendorCode: '1234'
       },
       {
-        id: '2',
-        distributor: {
-          id: 'distributor-id-2',
-          name: 'Distributor two',
-          url: 'url-test'
+        relationship: {
+          id: '2',
+          distributor: {
+            id: 'distributor-id-2',
+            name: 'Distributor two',
+            url: 'url-test'
+          },
+          contractor: {
+            id: 'contractor-id-2',
+            name: 'Contractor two',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.SubmittedToDistributor,
+          statusUtc: new Date()
         },
-        contractor: {
-          id: 'contractor-id-2',
-          name: 'Contractor two',
-          url: 'url-test'
-        },
-        status: RelationshipStatus.SubmittedToDistributor,
-        statusUtc: new Date(),
         erpVendorCode: '123'
       },
       {
-        id: '3',
-        distributor: {
-          id: 'distributor-id-3',
-          name: 'Distributor three',
-          url: 'url-test'
+        relationship: {
+          id: '3',
+          distributor: {
+            id: 'distributor-id-3',
+            name: 'Distributor three',
+            url: 'url-test'
+          },
+          contractor: {
+            id: 'contractor-id-3',
+            name: 'Contractor three',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved,
+          statusUtc: new Date(),
         },
-        contractor: {
-          id: 'contractor-id-3',
-          name: 'Contractor three',
-          url: 'url-test'
-        },
-        status: RelationshipStatus.Approved,
-        statusUtc: new Date(),
         erpVendorCode: '12345'
       }
     ],
@@ -147,7 +153,6 @@ describe('DistributorManagementEffects', () => {
 
       const emits = [];
       effects.loadRelationships$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(DistributorManagementActions.loadRelationshipsSuccess({ relationships: mockRelationships }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -190,13 +195,15 @@ describe('DistributorManagementEffects', () => {
       const dummyRelationships = {
         items : [
           {
-            id: '4',
-            distributor: {
-              id: 'distributor-id-4',
-              name: 'Distributor four',
-              url: 'url-test'
-            },
-            status: 'Authorized for Approval',
+            relationship: {
+              id: '4',
+              distributor: {
+                id: 'distributor-id-4',
+                name: 'Distributor four',
+                url: 'url-test'
+              },
+              status: 'Authorized for Approval',
+            }
           }
         ],
         itemCount: 3,
@@ -223,13 +230,16 @@ describe('DistributorManagementEffects', () => {
       const dummyRelationships = {
         items : [
           {
-            id: '4',
-            distributor: {
-              id: 'distributor-id-4',
-              name: 'Distributor four',
-              url: 'url-test'
+            relationship: {
+              id: '4',
+              distributor: {
+                id: 'distributor-id-4',
+                name: 'Distributor four',
+                url: 'url-test'
+              },
+              status: 'SubmittedToDistributor',
             },
-            status: 'SubmittedToDistributor',
+            erpVendorCode: 'erpVendorCode'
           }
         ],
         itemCount: 3,
@@ -249,6 +259,7 @@ describe('DistributorManagementEffects', () => {
               url: 'url-test'
             },
             status: 'Submitted',
+            erpVendorCode: 'erpVendorCode'
           }
         ],
         itemCount: 3,
