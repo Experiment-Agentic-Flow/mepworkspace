@@ -67,6 +67,11 @@ export const selectProject = createAction('[Projects] Select Project', (projectI
 
 export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
 
+export const selectProjectOnDuplicate = createAction(
+  '[Projects] Select Project On Duplicate',
+  (project: { id: string; name: string; }) => ({ project })
+);
+
 export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders');
 
 export const getFilesAndFoldersSuccess = createAction(

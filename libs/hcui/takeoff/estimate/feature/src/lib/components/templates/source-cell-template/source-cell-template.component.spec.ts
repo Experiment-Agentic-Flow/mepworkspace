@@ -34,6 +34,21 @@ describe('SourceCellTemplateComponent', () => {
       expect(catalog).toEqual(Catalog.CustomAssembly);
     });
 
+    it("should return catalog as Estimate assembly if line item's catalog is custom and line item is assembly and feature edit assembly is enabled", () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      });
+
+      expect(catalog).toEqual(Catalog.EstimateAssembly);
+    });
+
+
     it("should return catalog as same as line item's catalog if line item is not assembly", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);

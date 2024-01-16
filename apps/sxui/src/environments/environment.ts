@@ -15,8 +15,6 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
-
-  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',

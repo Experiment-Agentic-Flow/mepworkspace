@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -18,9 +18,8 @@ import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projec
 import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -36,7 +35,7 @@ describe('OrderDetailsComponent', () => {
   let mockOrder: OrderResponse;
   let mockCustomOrder: OrderResponse;
   let mockSelectedProject: ProcurementProjectResponse;
-  let mockDistributors: MyDistributor[];
+  let mockRelaionships: Paginated<RelationshipResponse>;
 
   const currentDate = new Date();
   const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
@@ -139,18 +138,33 @@ describe('OrderDetailsComponent', () => {
       }
     } as ProcurementProjectResponse
 
-    mockDistributors = [
-      {
-        distributorId: 'id-1',
-        name: 'Distributor 1',
-        relationshipId: '1'
-      },
-      {
-        distributorId: 'id-2',
-        name: 'Distributor 2',
-        relationshipId: '2'
-      }
-    ] as MyDistributor[]
+    mockRelaionships = {
+      items: [
+        {
+          id: '1',
+          distributor: {
+            id: 'distributor-id-1',
+            name: 'Distributor one',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved
+        },
+        {
+          id: '2',
+          distributor: {
+            id: 'distributor-id-2',
+            name: 'Distributor two',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved
+        }
+      ],
+      totalItems: 2,
+      totalPages: 1,
+      itemCount: 2,
+      pageNumber: 1,
+      pageSize: 25
+    } as Paginated<RelationshipResponse>
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
       isTranslationLoaded$: of(true),
@@ -161,41 +175,6 @@ describe('OrderDetailsComponent', () => {
       isSaveOrderSuccess$: EMPTY,
       isSendOrderSuccess$: EMPTY,
     });
-
-    const projectsFacadeStub = MockService(SxuiProjectsFacade, {
-      approvedDistributors$: of([
-        {
-          distributorId: "1",
-          name: "Distributor 1",
-          address: {
-            address1: "123 blue street",
-            address2: "456 red ave",
-            city: "knoxville",
-            stateProvince: "TN",
-            country: "United States",
-            postalCode: "12345"
-          },
-          status: DistributorStatus.Approved,
-          relationshipId: "23456",
-          statusUtc: "34567"
-        },
-        {
-          distributorId: "2",
-          name: "Distributor 2",
-          address: {
-            address1: "987 blue street",
-            address2: "654 red ave",
-            city: "knoxville",
-            stateProvince: "TN",
-            country: "United States",
-            postalCode: "12345"
-          },
-          status: DistributorStatus.Approved,
-          relationshipId: "34567",
-          statusUtc: "67890"
-        }
-      ])
-    })
 
     const orderStatusServiceStub = MockService(OrderStatusService, {
       getOrderStatuses() {
@@ -213,10 +192,10 @@ describe('OrderDetailsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       isSendToERPEnabled$: EMPTY,
       selectedProject$: EMPTY,
-      approvedDistributors$: EMPTY,
+      relationships$: EMPTY,
       getProject: () => mockSelectedProject,
       selectProject: () => { },
-      loadMyDistributors:() => {}
+      loadRelationships:() => {}
     });
 
     TestBed.configureTestingModule({
@@ -245,7 +224,6 @@ describe('OrderDetailsComponent', () => {
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderStatusService, useFactory: () => orderStatusServiceStub },
-        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         provideMockStore({})
       ],
     }).compileComponents();
@@ -1751,22 +1729,37 @@ describe('OrderDetailsComponent', () => {
 
         describe('Emit Status >', () => {
           describe('Draft Order >', () => {
-            it('should populate a dropdown list with all approved distributors', () => {
+            it('should get relationships from server(multiple pages)', fakeAsync(() => {
+              const fixture = TestBed.createComponent(OrderDetailsComponent);
+              const stateService = TestBed.inject(StateService);
+              const component = fixture.componentInstance;
+
+              spyOn(stateService, 'loadRelationships');
+              mockRelaionships.totalItems = mockRelaionships.totalPages = 2;
+              stateService.relationships$ = of(mockRelaionships);
+
+              component.loadApprovedRelationships();
+              tick(100);
+
+              expect(component.relationships).not.toBeNull();
+            }));
+
+            it('should populate a dropdown list with all approved relationships', fakeAsync(() => {
               const fixture = TestBed.createComponent(OrderDetailsComponent);
               const component = fixture.componentInstance;
               const stateService = TestBed.inject(StateService);
 
-              spyOn(stateService, 'loadMyDistributors');
-              stateService.approvedDistributors$ = of(mockDistributors);
+              spyOn(stateService, 'loadRelationships');
+              stateService.relationships$ = of(mockRelaionships);
 
-              fixture.detectChanges();
+              component.loadApprovedRelationships();
+              tick(100);
 
-              const supplierList = component.suppliers;
+              const supplierList = component.relationships;
               expect(supplierList.length).toBe(2);
-              expect(supplierList[0].name).toBe("Distributor 1");
-              expect(supplierList[1].name).toBe("Distributor 2");
-
-            });
+              expect(supplierList[0].distributor.name).toBe("Distributor one");
+              expect(supplierList[1].distributor.name).toBe("Distributor two");
+            }));
 
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
               component.order.status.value = OrderStatusEnum.Draft;

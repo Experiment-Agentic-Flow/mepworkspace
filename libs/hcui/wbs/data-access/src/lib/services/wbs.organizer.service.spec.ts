@@ -1,7 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { OrganizerClient } from './organizer.client';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { WbsConfig } from '../config/wbsConfig';
 import * as TC from 'trimble-connect-sdk';
 import { WbsOrganizerService } from './wbs.organizer.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
@@ -24,13 +23,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { CONNECT_ECOM_URI, ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 describe('WbsOrganizerService', () => {
-  const wbsConfig: WbsConfig = <any>{
-    organizerURI: 'https://org-test.uri.com/v1/',
-    environmentType: 'test',
-  };
-
   const orgClientStub: OrganizerClient = <any>{
     config: {},
     createTree() {},
@@ -58,7 +54,9 @@ describe('WbsOrganizerService', () => {
       ],
       providers: [
         WbsOrganizerService,
-        { provide: WbsConfig, useFactory: () => wbsConfig },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
+        { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com/v1' },
+        { provide: CONNECT_ECOM_URI, useFactory: () => 'https://ecom.connect.test.com' },
         { provide: OrganizerClient, useFactory: () => orgClientStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
       ],
@@ -76,10 +74,12 @@ describe('WbsOrganizerService', () => {
     const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
     orgClient.config.credentials = { token: '12345' };
 
+    const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+
     const WBS_FOREST = 'testWbsForest_987';
     const resultResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
       data: {
-        forestId: `${WBS_FOREST}_${wbsConfig.environmentType}`,
+        forestId: `${WBS_FOREST}_${environmentType}`,
       },
       response: {},
     };
@@ -532,26 +532,24 @@ describe('WbsOrganizerService', () => {
   });
 
   it('refreshClaimsCache should make a GET request to refresh claims cache', () => {
-    const wbsConfig: WbsConfig = TestBed.inject(WbsConfig);
-    wbsConfig.organizerURI = 'https://organizer.connect.test.com/';
-
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
     service.refreshClaimsCache().subscribe();
 
+    const organizerURI = TestBed.inject(ORGANIZER_URI);
+
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const requestCache = httpTestingController.expectOne(`${wbsConfig.organizerURI}me?refresh=true`);
+    const requestCache = httpTestingController.expectOne(`${organizerURI}/me?refresh=true`);
     expect(requestCache.request.method).toEqual('GET');
   });
 
   it('refreshConnectActivations should make a GET request to get user activations', () => {
-    const wbsConfig: WbsConfig = TestBed.inject(WbsConfig);
-    wbsConfig.connectEcomURI = 'https://ecom.connect.test.com/';
-
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
     service.refreshConnectActivations().subscribe();
 
+    const connectEcomURI = TestBed.inject(CONNECT_ECOM_URI);
+
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const requestActivations = httpTestingController.expectOne(`${wbsConfig.connectEcomURI}activations?refresh=true`);
+    const requestActivations = httpTestingController.expectOne(`${connectEcomURI}/activations?refresh=true`);
     expect(requestActivations.request.method).toEqual('GET');
   });
 

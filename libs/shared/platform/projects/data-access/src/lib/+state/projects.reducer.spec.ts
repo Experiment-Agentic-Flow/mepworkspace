@@ -402,4 +402,22 @@ describe('Projects Reducer', () => {
       expect(newState.address).toEqual(undefined);
     });
   });
+
+  describe('selectProjectOnDuplicate', () => {
+    it('should set the selectedProject in state and add in projects', () => {
+      initialState.selectedProjectId = undefined;
+      initialState.projects = [<any>{ name: 'test', id: 'test' }];
+
+      // Act
+      const action = ProjectsActions.selectProjectOnDuplicate(
+        { id: 'testId', name: 'test' }
+      );
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual('testId');
+      expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: 'testId' });
+      expect(newState.projects).toEqual([<any>{ name: 'test', id: 'test' }, < any > { name: 'test', id: 'testId' }]);
+    });
+  });
 });

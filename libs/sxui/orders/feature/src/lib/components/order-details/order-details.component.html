@@ -120,9 +120,9 @@
               <dx-select-box
                 id="supplierDropdown"
                 [inputAttr]="{id: 'inputSupplier'}"
-                [dataSource] = "suppliers"
-                [valueExpr]="'name'"
-                [displayExpr]="'name'"
+                [dataSource] = "relationships"
+                [valueExpr]="'distributor.name'"
+                [displayExpr]="'distributor.name'"
                 [title] = "tooltipText"
                 [disabled]="!isDraft"
                 [searchEnabled]="true"
@@ -131,7 +131,7 @@
               >
 
                 <div *dxTemplate="let data of 'item'">
-                  <div class="supplier-item" title="{{data.name}}">{{data.name}}</div>
+                  <div class="supplier-item" title="{{data.distributor.name}}">{{data.distributor.name}}</div>
                 </div>
               </dx-select-box>
 
