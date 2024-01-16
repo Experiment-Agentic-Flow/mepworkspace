@@ -1,6 +1,4 @@
-import { cloneDeep } from 'lodash/cloneDeep';
-import { BatchResponse, BomLineResponse, BomModel, ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomLineResponse, BomModel, ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import {
   initialState as sharedProjectsInitialState,
   ProjectsState,
@@ -9,11 +7,11 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
 import * as ProjectsActionTypes from './projects.actions';
+import { RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface SxuiProjectsState extends ProjectsState {
-  myDistributors: MyDistributor[];
   boms: Paginated<BomModel>;
   bom: BomModel;
   bomLines: Paginated<BomLineResponse>;
@@ -21,6 +19,7 @@ export interface SxuiProjectsState extends ProjectsState {
   erpProjects: Paginated<ErpProjectResponse>;
   searchOpenedFromBomPage: boolean;
   selectedBomLines: string[];
+  bomImportStarted: boolean;
 }
 
 export interface ProjectsPartialState {
@@ -29,28 +28,18 @@ export interface ProjectsPartialState {
 
 export const initialState: SxuiProjectsState = {
   ...sharedProjectsInitialState,
-  myDistributors: [],
   boms: undefined,
   bomLines: undefined,
   bom: undefined,
   selectedBom: undefined,
   erpProjects: undefined,
   searchOpenedFromBomPage: false,
-  selectedBomLines: []
+  selectedBomLines: [],
+  bomImportStarted: false
 };
 
 const projectsReducer = createReducer(
   initialState,
-  on(ProjectsActionTypes.loadProjectDistributors, (state, action) => ({
-    ...state,
-    myDistributors: action.distributors,
-  })),
-
-  on(ProjectsActionTypes.deleteProjectDistributor, (state, action) => ({
-    ...state,
-    myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
-  })),
-
   on(SxuiProjectsActions.loadBomSuccess, (state, action) => ({
     ...state,
     bom: action.bom,
@@ -131,20 +120,24 @@ const projectsReducer = createReducer(
     ...state,
     boms: {...state.boms, items: state.boms.items.filter((bom) => bom.id !== action.bomId)}
   })),
+  on(SxuiProjectsActions.bomImportStarted, (state, action) => ({
+    ...state,
+    bomImportStarted: action.bomImportStarted,
+  }))
 );
 
 export const reducer = (state: SxuiProjectsState | undefined, action: Action) => {
   const baseProjectsState = sharedProjectsReducer(state, action);
   const sxuiProjectState = {
     ...baseProjectsState,
-    myDistributors: state.myDistributors,
     boms: state.boms,
     bom: state.bom,
     bomLines: state.bomLines,
     selectedBom: state.selectedBom,
     erpProjects: state.erpProjects,
     searchOpenedFromBomPage: state.searchOpenedFromBomPage,
-    selectedBomLines: state.selectedBomLines
+    selectedBomLines: state.selectedBomLines,
+    bomImportStarted: state.bomImportStarted
   };
   return projectsReducer(sxuiProjectState, action);
 };

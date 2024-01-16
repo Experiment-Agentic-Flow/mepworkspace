@@ -17,8 +17,8 @@ namespace MEP.automation.pricing.Pages
     private By _byGetPricesButton = By.Id("btnGetPrices");
     private By _byPageHeader = By.Id("priceSettingsTitle");
     private By _bySupplierAddressColumnHeader = By.CssSelector("[data-test-header='distributorAddress']");
-    private By _bySupplierName = By.CssSelector("[data-test-field='name']");
-    private By _bySupplierNameColumnHeader = By.CssSelector("[data-test-header='name']");
+    private By _bySupplierName = By.CssSelector("[data-test-field='distributor.name']");
+    private By _bySupplierNameColumnHeader = By.CssSelector("[data-test-header='distributor.name']");
 
     #endregion By Locators
 
