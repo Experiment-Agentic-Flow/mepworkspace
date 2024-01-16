@@ -62,4 +62,9 @@ export const  broadcastSetCurrentAnnotationGroup = createAction(
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
+export const broadcastCountCleared = createAction('[Broadcast Takeoff Measure] Count Cleared');
+
+export const broadcastLengthCleared = createAction('[Broadcast Takeoff Measure] Length Cleared');
+
+
 

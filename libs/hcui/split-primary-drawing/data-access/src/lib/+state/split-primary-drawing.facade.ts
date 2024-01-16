@@ -1,13 +1,13 @@
-import { Actions, ofType } from '@ngrx/effects';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Injectable } from '@angular/core';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
-import { Store } from '@ngrx/store';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
-import { Observable } from 'rxjs';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -19,6 +19,7 @@ export class SplitPrimaryDrawingFacade {
   linkLineItemAnnotationFailed$: Observable<void>;
   deleteTakeoffFailed$: Observable<{ annotationGroupId: string }>;
   deleteTakeoffCompleted$: Observable<void>;
+  takeoffQuantityCleared$: Observable<void>;
 
   selectedLineItemToBeLinked$: Observable<{
     payload: {
@@ -46,6 +47,13 @@ export class SplitPrimaryDrawingFacade {
 
     this.deleteTakeoffFailed$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteTakeoffFailed)
+    );
+
+    this.takeoffQuantityCleared$ = this.actions$.pipe(
+      ofType(
+        SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared,
+        SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared
+      )
     );
 
     this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingActions.deleteTakeoffCompleted));
@@ -85,8 +93,6 @@ export class SplitPrimaryDrawingFacade {
   }
 
   setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
-    this.store.dispatch(
-      SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation })
-    );
+    this.store.dispatch(SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation }));
   }
 }

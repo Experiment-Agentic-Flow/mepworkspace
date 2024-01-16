@@ -8,6 +8,7 @@ import { Observable, map } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,7 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   currentAnnotation$: Observable<AnnotationGroup>;
+  currentAnnotationLinkedQty$: Observable<Quantities>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -37,5 +39,6 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   }
 }
