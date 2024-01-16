@@ -31,4 +31,10 @@ Scenario: Perform a Drawing Compare with Linked Length and verify annotations
     Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@SavedOverlay @AutoAlignment
+Scenario: Perform a Drawing Compare  with auto alignment and verify saved overlay
+  Given the estimator for LcSelenium has logged in
+  When estimator views the side panel after completing a drawing compare with auto alignment
+  Then the estimator validates the saved overlay is created
