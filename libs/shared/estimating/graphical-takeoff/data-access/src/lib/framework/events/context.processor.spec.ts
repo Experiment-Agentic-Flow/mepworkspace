@@ -926,13 +926,13 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return false if multiple groups are selected', () => {
+    it('should return true if multiple groups are selected', () => {
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canCopy({
         groups: [[selectedObject], [{}]],
         selectedObject,
       } as ContextInfo);
-      expect(result).toBe(false);
+      expect(result).toBe(true);
     });
 
     it('should return true if selected object can be copied', () => {
