@@ -393,7 +393,7 @@ describe('SplitPrimaryDrawingComponent', () => {
 
   describe('onAnnotationLinkBtnClicked', () => {
     let groupQuantities: Quantities;
-    let annotationGroup: AnnotationGroup;    
+    let annotationGroup: AnnotationGroup;
     let selectedLineItemToBeLinked;
 
     beforeEach(() => {
@@ -542,8 +542,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         countedLength: 0,
       };
 
-      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).toHaveBeenCalledTimes(1);
-      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
+      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).toHaveBeenCalledOnceWith(
         [expectedItemId],
         annotationDetails
       );
@@ -559,7 +558,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         countedLength: 0,
         idsToDelete: [],
       });
-      
+
       expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).not.toHaveBeenCalledTimes(1);
 
     });
