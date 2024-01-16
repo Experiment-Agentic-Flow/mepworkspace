@@ -137,6 +137,18 @@ export const updateDistributorContactsFailure = createAction('[DistributorContac
   errorMessage: string
 }>());
 
+export const updateDistributorContact = createAction(
+  '[DistributorContacts/API] Update Distributor Contact',
+  props<{ contact: DistributorContactModel }>()
+);
+
+export const updateDistributorContactSuccess = createAction('[DistributorContacts/API] Update Distributor Contact Success');
+
+export const updateDistributorContactFailure = createAction('[DistributorContacts/API] Update Distributor Contact Failure', props<{
+  errorMessage: string
+}>());
+
 export const resetDistributorContactsData = createAction('[DistributorContacts/API] Reset Distributor Contacts');
+export const clearEditRelationshipPriceColumnData = createAction('[DistributorContacts/API] Clear Relationship Price Column Data');
 
 

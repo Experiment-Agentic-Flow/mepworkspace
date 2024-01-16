@@ -82,4 +82,14 @@ export class RelationshipManagerService {
       contactPayload
     );
   }
+
+  updateDistributorContact(distributorContactId: string, operations: UpdateRelationshipDetailsRequest[]) {
+    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
+
+    return this.httpClient.patch(url,
+      operations,
+      { observe: 'response' }
+    );
+  }
+
 }

@@ -1,15 +1,16 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import {
   AssignPopupRequest,
   Contractor,
-  ContractorStatusEnum,
-  DistributorContactModel
+  DistributorContactModel,
+  RelationshipStatusEnum
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -17,25 +18,42 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   styleUrls: ['./assign-point-of-contact.component.scss']
 })
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
-  statusList = ContractorStatusEnum;
+  statusList = RelationshipStatusEnum;
   assignPopupData: Contractor;
   users: DistributorContactModel[] = [];
+  //list is used to store copy of the assigned contacts
   assignedContactsCopy: DistributorContactModel[] = [];
+  //list is used to store and operate with users array in the dx-tagbox component
   selectedUsers: DistributorContactModel[] = [];
+  //list is used to store and operate with selected users ids in the dx-tagbox component
   selectedUsersIds: number[] = [];
+  //list is used to store and operate with selected users ids in the point of contact list component
+  pointOfContactList: DistributorContactModel[] = [];
   showSpinner = false;
   defaultPageSize = 100;
   paginationConfig = {
     page: 1,
     pageSize: this.defaultPageSize
   };
-  @Output() assignPointsOfContact = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject<void>();
+  deletedContacts: DistributorContactModel[] = [];
 
-  get isNewlyAddedContacts(): DistributorContactModel[] {
-    return this.selectedUsers.filter((user) => {
+  get newlyAddedContacts(): DistributorContactModel[] {
+    return this.pointOfContactList.filter((user) => {
       return !this.assignedContactsCopy.some((assignedUser) => assignedUser.id === user.id);
+    });
+  }
+
+  get changedContacts(): DistributorContactModel[] {
+    if (!this.assignedContactsCopy.length) {
+      return this.pointOfContactList.filter((user) => user.notificationFlag || user.attachmentFlag);
+    }
+
+    return this.pointOfContactList.filter((user) => {
+      const assignedUser = this.assignedContactsCopy.find((assignedUser) => assignedUser.id === user.id);
+
+      return assignedUser && (assignedUser.notificationFlag !== user.notificationFlag || assignedUser.attachmentFlag !== user.attachmentFlag);
     });
   }
 
@@ -57,7 +75,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     combineLatest([this.manageContractorsFacade.getDistributorUsers$, this.manageContractorsFacade.getDistributorContacts$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([distributorUsers, distributorContacts]) => {
-        if (distributorContacts === null) return;
+        if (distributorUsers === null) return;
 
         if (this.paginationConfig.pageSize < distributorUsers?.totalItems) {
           this.paginationConfig.pageSize = distributorUsers.totalItems;
@@ -66,7 +84,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.users = distributorUsers?.items || [];
+        this.users = distributorUsers?.items;
 
         if (distributorContacts?.items.length > 0 && distributorUsers?.items.length > 0) {
           this.selectedUsersIds = distributorContacts?.items.map((contact: DistributorContactModel) => {
@@ -82,14 +100,18 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         this.showSpinner = false;
       });
 
-    this.manageContractorsFacade.isLoadDistributorUsersFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
+    this.manageContractorsFacade.isLoadDistributorUsersFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
-      this.toastService.error(error.errorMessage, null,
-        1200);
+    });
+
+    this.manageContractorsFacade.isLoadDistributorContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
+      this.onAssignPopUpClose();
+
       this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.assignPointOfContactsSuccess'
         ),
         null,
@@ -104,9 +126,47 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     });
   }
 
-  updatedUserList(selectedUsers: DistributorContactModel[]) {
-    this.selectedUsersIds = selectedUsers.map((data) => data.id);
-    this.selectedUsers = [...selectedUsers];
+  onUserDelete(id: number) {
+    const deletedUser = this.pointOfContactList.find((item: DistributorContactModel) => item.id === id);
+
+    this.pointOfContactList = this.pointOfContactList.filter(
+      (item: DistributorContactModel) => item.id !== id
+    );
+
+    this.selectedUsers = this.pointOfContactList.filter((user: DistributorContactModel) => user.id != id);
+    this.selectedUsersIds = this.selectedUsers.map((data: DistributorContactModel) => data.id);
+
+    const existingDeletedContactIndex = this.deletedContacts.findIndex((user) => user.id === id);
+
+    if (this.assignedContactsCopy.length && existingDeletedContactIndex === -1 && deletedUser) {
+      this.deletedContacts.push(deletedUser);
+    }
+  }
+
+  onUserSettingChange(user: DistributorContactModel) {
+    this.pointOfContactList = this.pointOfContactList.map((item: DistributorContactModel) =>
+      item.id === user.id ? { ...item, ...user } : item
+    );
+  }
+
+  onSelectionChange(event: SelectionChangedEvent): void {
+    if (event.addedItems.length) {
+      const newItems = event.addedItems.filter((item: DistributorContactModel) =>
+        !this.pointOfContactList.some(existingItem => existingItem.id === item.id)
+      );
+
+      this.pointOfContactList = [...this.pointOfContactList, ...newItems];
+
+      const addedContactsIds = event.addedItems.map((item: DistributorContactModel) => item.id);
+
+      this.deletedContacts = this.deletedContacts.filter((deleteContact: DistributorContactModel) =>
+        !addedContactsIds.includes(deleteContact.id)
+      );
+    }
+
+    if (event.removedItems.length) {
+      //TODO: add a case when all items were deleted
+    }
   }
 
   ngOnDestroy(): void {
@@ -119,18 +179,15 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     this.manageContractorsFacade.resetDistributorContactsData();
   }
 
-  getStatusClass(status: string) {
+  getStatus(status: string) {
     switch (status) {
-      case ContractorStatusEnum.Approved:
+      case RelationshipStatusEnum.Approved:
         return 'approved';
 
-      case ContractorStatusEnum.Pending:
+      case RelationshipStatusEnum.Pending:
         return 'pending';
 
-      case ContractorStatusEnum.NeedPriceFile:
-        return 'pricefile';
-
-      case ContractorStatusEnum.Rejected:
+      case RelationshipStatusEnum.Rejected:
         return 'rejected';
     }
   }
@@ -145,10 +202,10 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    const addedUsers = this.isNewlyAddedContacts;
+    const addedUsers = this.newlyAddedContacts;
 
     this.showSpinner = true;
-    
+
     if (addedUsers.length) {
       addedUsers.forEach((value, index) => {
           this.manageContractorsFacade.updateDistributorContacts(addedUsers[index], this.assignPopupData.relationshipId);
