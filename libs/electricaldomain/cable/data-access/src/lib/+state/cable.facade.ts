@@ -4,6 +4,7 @@ import { select, Store } from '@ngrx/store';
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class CableFacade {
@@ -51,6 +52,7 @@ export class CableFacade {
   cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
 
   thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
+  phase$ = this.store.pipe(select(CableSelectors.phase));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -102,6 +104,10 @@ export class CableFacade {
 
   updateShouldOverrideCa(shouldOverrideCa: boolean): void {
     this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
+  }
+
+  updatePhase(phase: Phase) : void {
+    this.store.dispatch(CableActions.setPhase({phase}));
   }
 
 }
