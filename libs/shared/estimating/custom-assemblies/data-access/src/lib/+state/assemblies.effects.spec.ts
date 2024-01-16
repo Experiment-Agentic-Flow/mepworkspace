@@ -648,7 +648,7 @@ describe('AssembliesEffects', () => {
         expect(effect.deleteAssemblyItem$).toBeObservable(
           hot('-a-|', { a: AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: 'idToDelete' }) })
         );
-        expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.successDeleteItem');
+        expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.successDeleteItem');
       });
     });
 
@@ -661,10 +661,13 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
-      expect(effect.deleteAssemblyItem$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
-      );
-      expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.failureDeleteItem');
+      
+      expect(effect.deleteAssemblyItem$).toSatisfyOnFlush(() => {
+        expect(effect.deleteAssemblyItem$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
+        );
+        expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.failureDeleteItem');
+      });
     });
   });
 
