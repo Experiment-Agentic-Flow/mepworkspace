@@ -27,7 +27,15 @@ describe('MepDialogService', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         MepDialogService,
         { provide: DialogService, useFactory: () => dialogServiceStub },

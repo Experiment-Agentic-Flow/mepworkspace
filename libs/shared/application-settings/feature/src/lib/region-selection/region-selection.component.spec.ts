@@ -66,7 +66,19 @@ describe('RegionSelectionComponent', () => {
     spyOnAllFunctions(location);
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, FormsModule, CommonModule, NgSelectModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        FormsModule, 
+        CommonModule,
+        NgSelectModule
+      ],
       declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
