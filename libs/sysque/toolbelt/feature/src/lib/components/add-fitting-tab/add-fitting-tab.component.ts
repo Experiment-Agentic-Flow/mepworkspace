@@ -42,5 +42,7 @@ export class AddFittingTabComponent implements OnInit {
 
   titleClick(e: any) {
     this.addFittingTabFacade.notifySelectorChange.next(e.itemData.name);
+    this.addFittingTabFacade.getLocalStorageUpdate().next(e.itemData.name);
+    
   }
 }
