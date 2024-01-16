@@ -1,4 +1,4 @@
-export enum DistributorStatus {
+export enum RelationshipStatus {
   Approved = 'Approved',
   Submitted = 'Submitted',
   Rejected = 'Rejected',

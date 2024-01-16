@@ -15,7 +15,7 @@ namespace MEP.automation.suppliers.Pages
     private By _byStatusChangeDateHeader = By.CssSelector("[data-test-header='statusUtc']");
     private By _byStatusHeader = By.CssSelector("[data-test-header='status']");
     private By _bySupplierAddressHeader = By.CssSelector("[data-test-header='distributorAddress']");
-    private By _bySupplierNameHeader = By.CssSelector("[data-test-header='name']");
+    private By _bySupplierNameHeader = By.CssSelector("[data-test-header='distributor.name']");
 
     #endregion By Locators
 

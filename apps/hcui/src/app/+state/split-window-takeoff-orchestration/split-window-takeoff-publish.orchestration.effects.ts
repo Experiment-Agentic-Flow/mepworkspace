@@ -184,4 +184,38 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
       ),
     { dispatch: false }
   );
+
+  deleteLineItemsByAnnotationsFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.estimateTakeoffError),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteLineItemsByAnnotationsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess());
+        })
+      ),
+    { dispatch: false }
+  );
 }

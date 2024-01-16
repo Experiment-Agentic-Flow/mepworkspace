@@ -58,12 +58,18 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     return newState;
   }),
   on(TakeoffMeasureAction.measureTypeSelected, (state, action) => {
-    return {
-      ...state,
-      measureType: action.measureType,
-      count: null,
-      length: null,
-    };
+    if (state.measureType !== action.measureType){
+      return {
+        ...state,
+        measureType: action.measureType,
+        count: null,
+        length: null,
+      };
+    }
+    else{
+      return {...state};
+    }
+   
   }),
   on(CoreTakeoffAction.updateTakeoffCount, CoreTakeoffAction.updateTakeoffLength, (state) => ({
     ...state,
