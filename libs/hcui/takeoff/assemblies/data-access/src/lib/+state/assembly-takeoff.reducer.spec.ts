@@ -361,7 +361,7 @@ describe('AssemblyTakeoffReducer', () => {
       ]);
     });
 
-    it('should change catalog from Assemblies to Custom when how many (count) grid column is changed', () => {
+    it('should change catalog from Assemblies to EstimateAssembly when how many (count) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         contentCatalog: Catalog.Assemblies,
@@ -386,7 +386,7 @@ describe('AssemblyTakeoffReducer', () => {
           quantityManuallyChanged: true,
         },
       ]);
-      expect(result.contentCatalog).toEqual(Catalog.Custom);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
 
@@ -495,7 +495,7 @@ describe('AssemblyTakeoffReducer', () => {
       ]);
     });
 
-    it('should change catalog from Assemblies to Custom when how often (frequency) grid column is changed', () => {
+    it('should change catalog from Assemblies to EstimateAssembly when how often (frequency) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         contentCatalog: Catalog.Assemblies,
@@ -521,7 +521,7 @@ describe('AssemblyTakeoffReducer', () => {
           frequencyManuallyChanged: true,
         },
       ]);
-      expect(result.contentCatalog).toEqual(Catalog.Custom);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
 
@@ -787,7 +787,7 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
 
-    it('should change catalog from Assemblies to Custom when the measure type is changed', () => {
+    it('should change catalog from Assemblies to EstimateAssembly when the measure type is changed', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         contentCatalog: Catalog.Assemblies,
@@ -813,7 +813,7 @@ describe('AssemblyTakeoffReducer', () => {
           totalQuantity: 5,
         },
       ]);
-      expect(result.contentCatalog).toEqual(Catalog.Custom);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
 
@@ -858,7 +858,7 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.assemblyType).toEqual(AssemblyType.Length);
     });
 
-    it('should change catalog from Assemblies to Custom when item is deleted from the assemblyItems list', () => {
+    it('should change catalog from Assemblies to EstimateAssembly when item is deleted from the assemblyItems list', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         contentCatalog: Catalog.Assemblies,
@@ -878,7 +878,7 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ assemblyItemId: 'id131415', measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
-      expect(result.contentCatalog).toEqual(Catalog.Custom);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
 
@@ -953,7 +953,7 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
-      expect(result.contentCatalog).toEqual(Catalog.Custom);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
     it('should add custom item and update the assemblyType if added item changes the assembly list type and update the totalQuantity if a length item', () => {
@@ -1069,7 +1069,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
         ]);
         expect(result.assemblyType).toEqual(test.assemblyType);
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
       });
     });
 
@@ -1132,7 +1132,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
         ]);
         expect(result.assemblyType).toEqual(test.assemblyType);
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
       });
     });
 
@@ -1197,7 +1197,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
         ]);
         expect(result.assemblyType).toEqual(test.expectedAssemblyType);
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
       });
     });
   });
@@ -1254,7 +1254,7 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
-      expect(result.contentCatalog).toEqual(Catalog.Custom);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
     it('should add an assembly item and update the assemblyType if added item changes the assembly list type and update the totalQuantity if a length item', () => {
@@ -1369,7 +1369,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
         ]);
         expect(result.assemblyType).toEqual(test.assemblyType);
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
       });
     });
 
@@ -1432,7 +1432,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
         ]);
         expect(result.assemblyType).toEqual(test.assemblyType);
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
       });
     });
 
@@ -1497,7 +1497,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
         ]);
         expect(result.assemblyType).toEqual(test.expectedAssemblyType);
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
       });
     });
 
@@ -1556,7 +1556,7 @@ describe('AssemblyTakeoffReducer', () => {
   });
 
   describe('CoreTakeoffAction.descriptionUpdated', () => {
-    it('should change catalog from Assemblies to Custom when description is modified', () => {
+    it('should change catalog from Assemblies to EstimateAssembly when description is modified', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         contentCatalog: Catalog.Assemblies,
@@ -1574,7 +1574,7 @@ describe('AssemblyTakeoffReducer', () => {
         CoreTakeoffAction.descriptionUpdated({ description: 'test' })
       );
 
-      expect(result.contentCatalog).toEqual(Catalog.Custom);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
 });

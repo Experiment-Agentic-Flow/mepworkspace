@@ -79,7 +79,7 @@ describe('AssetManagerService', () => {
     it('should add count type  item', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'createCountTypeItem').and.returnValue(Promise.resolve());
+      const spy = jest.spyOn(assetManagerConfig, 'createCountTypeItem').mockReturnValue(Promise.resolve());
 
       const topazItem: TopazItem = {
         id: '121',
@@ -108,7 +108,7 @@ describe('AssetManagerService', () => {
     it('should add length type item', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'createLengthTypeItem').and.returnValue(Promise.resolve());
+      const spy = jest.spyOn(assetManagerConfig, 'createLengthTypeItem').mockReturnValue(Promise.resolve());
 
       const topazItem: TopazItem = {
         id: '121',
@@ -138,8 +138,8 @@ describe('AssetManagerService', () => {
   it('should call create the assembly and subscribe to assemblyItemsUpdated when createAssembly is called', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const createAssemblySpy = spyOn(assetManagerConfig, 'createAssembly').and.returnValue(Promise.resolve());
-    const assemblyItemsUpdatedSpy = spyOn(assetManagerConfig, 'assemblyItemsUpdated');
+    const createAssemblySpy = jest.spyOn(assetManagerConfig, 'createAssembly').mockReturnValue(Promise.resolve());
+    const assemblyItemsUpdatedSpy = jest.spyOn(assetManagerConfig, 'assemblyItemsUpdated');
 
     assembliesService.createAssembly();
 
@@ -150,7 +150,7 @@ describe('AssetManagerService', () => {
   it('should delete item in the assembly when deleteItem is called', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const deleteItemSpy = spyOn(assetManagerConfig, 'deleteItem').and.returnValue(Promise.resolve());
+    const deleteItemSpy = jest.spyOn(assetManagerConfig, 'deleteItem').mockReturnValue(Promise.resolve());
 
     assembliesService.deleteItem('id');
     expect(deleteItemSpy).toHaveBeenCalledWith('id');
@@ -160,7 +160,7 @@ describe('AssetManagerService', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
 
-    const saveAssemblySpy = spyOn(assetManagerConfig, 'saveAssembly').and.returnValue(
+    const saveAssemblySpy = jest.spyOn(assetManagerConfig, 'saveAssembly').mockReturnValue(
       Promise.resolve({ id: '1' } as any)
     );
 
@@ -177,8 +177,8 @@ describe('AssetManagerService', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
 
-    const openAssemblySpy = spyOn(assetManagerConfig, 'openAssembly').and.returnValue(Promise.resolve());
-    const assemblyItemsUpdatedSpy = spyOn(assetManagerConfig, 'assemblyItemsUpdated');
+    const openAssemblySpy = jest.spyOn(assetManagerConfig, 'openAssembly').mockReturnValue(Promise.resolve());
+    const assemblyItemsUpdatedSpy = jest.spyOn(assetManagerConfig, 'assemblyItemsUpdated');
 
     assembliesService.openAssembly('id', 'accessToken');
 
@@ -190,7 +190,7 @@ describe('AssetManagerService', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
     let web3DViewer: any = {};
-    spyOn(assetManagerConfig, 'initWeb3d').and.returnValue(web3DViewer as any);
+    jest.spyOn(assetManagerConfig, 'initWeb3d').mockReturnValue(web3DViewer as any);
 
     const result = assembliesService.getViewer();
     expect(result).toEqual(web3DViewer);
@@ -200,7 +200,7 @@ describe('AssetManagerService', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
 
-    const fitGridToViewSpy = spyOn(assetManagerConfig, 'fitGridToView').and.returnValue(Promise.resolve());
+    const fitGridToViewSpy = jest.spyOn(assetManagerConfig, 'fitGridToView').mockReturnValue(Promise.resolve());
 
     assembliesService.fitGridToView();
     expect(fitGridToViewSpy).toHaveBeenCalled();
@@ -210,7 +210,7 @@ describe('AssetManagerService', () => {
     it('should call assetManager to clear in memory database', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'clearInMemoryDatabase');
+      const spy = jest.spyOn(assetManagerConfig, 'clearInMemoryDatabase');
 
       assembliesService.clearInMemoryDatabase();
 
@@ -222,8 +222,8 @@ describe('AssetManagerService', () => {
     it('should call updateItemCount when measure type is Count', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
-      const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
+      const spyUpdateItemCount = jest.spyOn(assetManagerConfig, 'updateItemCount');
+      const spyUpdateItemLength = jest.spyOn(assetManagerConfig, 'updateItemLength');
 
       assembliesService.updateItem('1', MeasureType.Count, 10);
 
@@ -234,8 +234,8 @@ describe('AssetManagerService', () => {
     it('should call spyUpdateItemLength when measure type is Length', () => {
       const assetManagerService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
-      const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
+      const spyUpdateItemCount = jest.spyOn(assetManagerConfig, 'updateItemCount');
+      const spyUpdateItemLength = jest.spyOn(assetManagerConfig, 'updateItemLength');
 
       assetManagerService.updateItem('1', MeasureType.Length, 10);
 

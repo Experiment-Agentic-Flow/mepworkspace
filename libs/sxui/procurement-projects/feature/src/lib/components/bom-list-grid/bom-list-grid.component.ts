@@ -8,7 +8,7 @@ import {
   MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, ComponentRef, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -41,11 +41,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
   deleteTooltipText$ = new BehaviorSubject('');
   isLoading: boolean;
+  isBomImportLoading: boolean;
   selectedBom: BomModel;
   readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   selectedProjectId: string;
   private unsubscribe$: Subject<void>;
   totalBoms: number = 0;
+  spinnerText: string;
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -56,7 +58,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
-    private router: Router
+    private router: Router,
+    private signalRService: CreateBomSignalRReceiverService
   ) {}
 
   ngOnInit(): void {
@@ -90,6 +93,14 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     if (this.router.url.includes('projects')) {
       this.tableBuffering = true;
     }
+
+    this.projectsFacade.bomImportStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((isBomImportStarted) => {
+      if(isBomImportStarted){
+        this.projectsFacade.startBomImport(false);
+        this.handleCreateBomSignalREvents();
+      }
+
+    })
   }
 
   setupGridOptions(): void {
@@ -172,6 +183,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         visible: !this.defaultConfiguration,
         url: '/bomlist',
         itemClicked: () => {
+          //no need to listen to other obeservables because we are leaving this page
+          this.unsubscribe$.next();
+
           let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
           let previousRoute = { route: route };
 
@@ -274,6 +288,52 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     );
     this.selectedBom = bom[0];
   }
+
+  private handleCreateBomSignalREvents(): void {
+
+    this.isBomImportLoading = true;
+
+    this.spinnerText = this.translocoService.translate(`${this.bomListGridTranslationKey}.preparingBomTable`,{count: 0})
+
+      this.signalRService.createBomProgressUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((progress) => {
+        if (progress) {
+          this.spinnerText = this.translocoService.translate(`${this.bomListGridTranslationKey}.preparingBomTable`,{count: progress})
+        }
+      })
+
+    this.signalRService.createBomSuccess$
+     .pipe(takeUntil(this.unsubscribe$)).subscribe((bomId) => {
+      if (bomId) {
+        this.signalRService.createBomRequest.next(undefined);
+        this.signalRService.createBomSuccessSubject.next(undefined);
+
+        this.isBomImportLoading = false;
+
+        this.toastService.success(
+          `${this.translocoService.translate('procurementProjects.createBomDialog.uploadComplete')}`
+        );
+        this.navigateToBOM(bomId);
+      }
+    });
+
+    this.signalRService.createBomFailed$
+      .pipe(takeUntil(this.unsubscribe$)).subscribe((reason) => {
+       if (reason) {
+        this.signalRService.createBomRequest.next(undefined);
+        this.signalRService.createBomFailedSubject.next(undefined);
+
+        this.isBomImportLoading = false;
+        this.toastService.error(
+          `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
+        );
+        }
+    });
+  }
+
+  private navigateToBOM(id: string) {
+    this.router.navigate([`/bom/${id}`]);
+  }
+
 
   ngOnDestroy(): void {
     this.dialog.closeAll()

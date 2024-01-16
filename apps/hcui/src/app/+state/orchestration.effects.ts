@@ -5,7 +5,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -51,7 +51,7 @@ export class OrchestrationEffects {
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -276,13 +276,28 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimateSuccess),
       withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
-      filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
-      mergeMap(() => {
+      filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
+      mergeMap(([action]) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        const projectId = action.duplicateEstimateInformation.estimate.projectId;
+
+        if (action.isNewProject) {
+          return [
+            LayersActions.initializeEstimateTree(),
+            AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+            ItemManagerActions.clearSelectedFavorite(),
+            ProjectsActions.selectProjectOnDuplicate({
+              id: projectId,
+              name: action.duplicateEstimateInformation.estimate.name,
+            }),
+          ];
+        }
+
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite()
+          ItemManagerActions.clearSelectedFavorite(),
+          ProjectsActions.selectProject( projectId ),
         ];
       })
     )

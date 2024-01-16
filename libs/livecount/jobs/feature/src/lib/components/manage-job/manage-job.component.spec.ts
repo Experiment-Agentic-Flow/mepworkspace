@@ -71,6 +71,7 @@ describe('ManageJobComponent', () => {
       { id: 'test', name: 'test' },
       { id: 'test1', name: 'test1' },
     ] as any);
+    stateService.hasProjectsFeatureOnLC$ = of(true);
 
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
@@ -155,6 +156,7 @@ describe('ManageJobComponent', () => {
     it('should set default values and selected project as create new project on no project id', () => {
       const component = createComponent();
       component.projectId = NO_PROJECT;
+      component.isNoProjectSelected = true;
       component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
 
       const _localStorage = Object.getPrototypeOf(localStorage);
@@ -185,10 +187,12 @@ describe('ManageJobComponent', () => {
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.isNoProjectSelected = true;
 
       component.onSubmit();
 
       expect(stateService.createEstimate).toHaveBeenCalled();
+      expect(component.isNoProjectSelected).toBeFalsy();
     });
 
     it('should emit close event', () => {

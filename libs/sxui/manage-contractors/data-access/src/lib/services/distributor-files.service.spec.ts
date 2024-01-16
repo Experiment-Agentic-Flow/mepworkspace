@@ -6,7 +6,6 @@ import { HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from './distributor-files.service';
 import { DistributorFilesConfig } from '../config/distributor-files.config';
 
-
 describe('DistributorFilesTsService', () => {
   let service: DistributorFilesService;
   let httpTestingController: HttpTestingController;
