@@ -14,7 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -235,6 +235,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   configureDeleteTooltipText() {
     this.deleteTooltipText$ = this.selectedRow$.pipe(
       takeUntil(this.unsubscribe$),
+      distinctUntilChanged(),
       map((row) => {
         const allItems = this.getAllAssemblyItems();
         const key = this.getItemDeleteTooltipKey(row, allItems);
@@ -263,6 +264,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   configureDeleteIsDisabled() {
     this.deleteIsDisabled$ = this.selectedRow$.pipe(
       takeUntil(this.unsubscribe$),
+      distinctUntilChanged(),
       map((row) => {
         const allItems = this.getAllAssemblyItems();
         return this.getItemDeleteIsDisabled(row, allItems);
@@ -336,12 +338,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         'cssClass',
         addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
       );
-    }
-
-    if (this.gridOptions?.toolbarOptions?.items) {
-      this.gridOptions.toolbarOptions.items.forEach((toolbarItem) => {
-        toolbarItem.disabled = readonly;
-      });
     }
   }
 
