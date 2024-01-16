@@ -15,17 +15,23 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/custom-assemblies/feature/src/test.ts",
-        "tsConfig": "libs/shared/estimating/custom-assemblies/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/custom-assemblies/feature/karma.conf.js",
+        "jestConfig": "libs/shared/estimating/custom-assemblies/feature/jest.config.ts",
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-feature"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/shared-estimating-custom-assemblies-feature"
+      ]
     }
   },
   "generators": {

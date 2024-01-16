@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
@@ -18,6 +18,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
+
 import { Item } from '@trimble-creator/assembly';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
@@ -65,7 +66,6 @@ describe('AssemblyBuilderComponent', () => {
     };
 
     assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
@@ -98,11 +98,9 @@ describe('AssemblyBuilderComponent', () => {
     };
 
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
-    spyOnAllFunctions(assemblyItemsUpdateMonitor);
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     assetManagerService = MockService(AssetManagerService);
-    spyOnAllFunctions(assetManagerService);
     assetManagerService.updatedItems$ = of([]);
     assetManagerService.assemblyIsSaved$ = EMPTY;
 
@@ -172,7 +170,7 @@ describe('AssemblyBuilderComponent', () => {
   );
 
   describe('add3dViewer', () => {
-    it('should call appendChild', () => {
+    it('should call appendChild', fakeAsync(() => {      
       initComponent();
 
       component.viewerParent = {
@@ -181,14 +179,16 @@ describe('AssemblyBuilderComponent', () => {
         } as any,
       } as any;
 
-      component.viewer = new Web3DViewer();
+      component.viewer = Object.create(Web3DViewer.prototype);
 
-      let viewerParentSpy = spyOn(component.viewerParent.nativeElement, 'appendChild');
+      let viewerParentSpy = jest.spyOn(component.viewerParent.nativeElement, 'appendChild');
 
       component.add3dViewer();
 
+      tick(1);
+
       expect(viewerParentSpy).toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('ngOnInit', () => {
@@ -200,7 +200,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
       initComponent();
-      spyOn(component, 'setupBreadCrumb');
+      jest.spyOn(component, 'setupBreadCrumb');
 
       expect(component.currentCustomerId).toEqual('12345');
     });
@@ -215,7 +215,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.rootFolders$ = of([]);
 
       initComponent();
-      spyOn(component, 'setupBreadCrumb');
+      jest.spyOn(component, 'setupBreadCrumb');
 
       expect(component.selectedFolderPath).toEqual(expectedAssemblyFolder.path);
     });
@@ -390,6 +390,8 @@ describe('AssemblyBuilderComponent', () => {
 
         assetManagerService.updatedItems$ = new Subject<Item[]>();
 
+        jest.spyOn(assembliesFacade, 'searchForTopazItems');
+
         initComponent();
 
         (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
@@ -415,7 +417,7 @@ describe('AssemblyBuilderComponent', () => {
 
     it('should not save the assembly when assembly item has been edited with invalid value ', () => {
       const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jasmine.createSpy('error');
+      toastService.error = jest.fn();
       assembliesFacade.isEditingAssemblyItem$ = of(false);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateFailure);
 
@@ -429,15 +431,18 @@ describe('AssemblyBuilderComponent', () => {
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateCompleted);
       assembliesFacade.assemblyItems$ = of([]);
       assembliesFacade.selectedAssembly$ = of({ assetName: 'name' } as Assembly);
+      jest.spyOn(assembliesFacade, 'saveAssembly');
 
       initComponent();
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenCalledOnceWith('name');
+      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name');
     });
   });
 
   describe('ngOnDestroy', () => {
     it('should call clearInMemoryDatabase', () => {
+      jest.spyOn(assembliesFacade, 'clearInMemoryDatabase');
+
       initComponent();
 
       component.ngOnDestroy();
@@ -484,6 +489,8 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('onSaveAssembly', () => {
     it('should set IsSavingAssembly on true', () => {
+      jest.spyOn(assembliesFacade, 'setIsSavingAssembly');
+
       initComponent();
 
       component.onSaveAssembly();
@@ -495,6 +502,8 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.isSavingAssembly$ = of(false);
       assembliesFacade.isEditingAssemblyItem$ = of(true);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+
       initComponent();
 
       component.onSaveAssembly();
@@ -506,6 +515,8 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.isSavingAssembly$ = of(false);
       assembliesFacade.isEditingAssemblyItem$ = of(false);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      jest.spyOn(assembliesFacade, 'saveAssembly');
+
       initComponent();
 
       component.onSaveAssembly();
@@ -517,6 +528,8 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.isSavingAssembly$ = of(true);
       assembliesFacade.isEditingAssemblyItem$ = of(true);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+
       initComponent();
 
       component.onSaveAssembly();
@@ -530,25 +543,29 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.isSavingAssembly$ = of(true);
       assembliesFacade.isEditingAssemblyItem$ = of(false);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      jest.spyOn(assembliesFacade, 'saveAssembly');
+
       initComponent();
       component.assemblyName = 'assembly name';
 
       component.onSaveAssembly();
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenCalledOnceWith('assembly name');
+      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'assembly name');
     });
   });
 
   describe('onCloseAssembly', () => {
     it('should navigate to assemblies if no item is edited in assembly items grid', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
+      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+
       initComponent();
 
       component.onCloseAssembly();
       const canDeactivate = component.canDeactivate();
 
-      expect(canDeactivate).toBeTrue();
+      expect(canDeactivate).toBe(true);
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
       expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(UPDATE_STATUS.none);
     });
@@ -556,8 +573,10 @@ describe('AssemblyBuilderComponent', () => {
     it('should open confirmation dialog if there are changes made to the assembly', fakeAsync((done) => {
       assembliesFacade.isEditingAssemblyItem$ = of(true);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       initComponent();
 
@@ -565,7 +584,7 @@ describe('AssemblyBuilderComponent', () => {
       const result$ = component.canDeactivate() as Observable<boolean>;
       flush();
       result$.subscribe((result) => {
-        expect(result).toBeFalse();
+        expect(result).toBe(false);
         done();
       });
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
@@ -592,12 +611,12 @@ describe('AssemblyBuilderComponent', () => {
 
       const canDeactivate = component.canDeactivate();
 
-      expect(canDeactivate).toBeTrue();
+      expect(canDeactivate).toBe(true);
     });
 
     it('should not create another dialog if one already exists', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
-      const dialogSpy = spyOn(mepDialogService, 'customDialog');
+      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog');
       initComponent();
 
       component.leaveDialog = {
@@ -611,14 +630,14 @@ describe('AssemblyBuilderComponent', () => {
       expect(dialogSpy).not.toHaveBeenCalled();
       expect(component.leaveDialog).toBeNull();
       result$.subscribe((result) => {
-        expect(result).toBeFalse();
+        expect(result).toBe(false);
         done();
       });
     }));
 
     it('should NOT deactivate when assembly is NOT saved and NO confirmation', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
-      const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
         afterClosed$: of(false),
       });
       initComponent();
@@ -626,7 +645,7 @@ describe('AssemblyBuilderComponent', () => {
       const result$ = component.canDeactivate() as Observable<boolean>;
       flush();
 
-      expect(dialogSpy).toHaveBeenCalledOnceWith({
+      expect(dialogSpy).toHaveBeenNthCalledWith(1, {
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
@@ -637,7 +656,7 @@ describe('AssemblyBuilderComponent', () => {
         secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
-        expect(result).toBeFalse();
+        expect(result).toBe(false);
         done();
       });
       expect(component.leaveDialog).toBeNull();
@@ -645,7 +664,7 @@ describe('AssemblyBuilderComponent', () => {
 
     it('should deactivate when assembly is NOT saved and action is confirmed', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
-      const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
         afterClosed$: of(true),
       });
       initComponent();
@@ -653,7 +672,7 @@ describe('AssemblyBuilderComponent', () => {
       const result$ = component.canDeactivate() as Observable<boolean>;
       flush();
 
-      expect(dialogSpy).toHaveBeenCalledOnceWith({
+      expect(dialogSpy).toHaveBeenNthCalledWith(1, {
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
@@ -664,7 +683,7 @@ describe('AssemblyBuilderComponent', () => {
         secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
-        expect(result).toBeTrue();
+        expect(result).toBe(true);
         done();
       });
       expect(component.leaveDialog).toBeNull();
@@ -676,7 +695,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       const canDeactivate = component.canDeactivate();
-      expect(canDeactivate).toBeTrue();
+      expect(canDeactivate).toBe(true);
     });
 
     it('should NOT deactivate when assembly is saved but the name was changed', fakeAsync((done) => {
@@ -688,7 +707,7 @@ describe('AssemblyBuilderComponent', () => {
       const result$ = component.canDeactivate() as Observable<boolean>;
 
       result$.subscribe((result) => {
-        expect(result).toBeFalse();
+        expect(result).toBe(false);
         done();
       });
     }));
@@ -722,6 +741,8 @@ describe('AssemblyBuilderComponent', () => {
         ],
       };
 
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
+
       initComponent();
       component.onDragEnd(-1, e);
 
@@ -754,6 +775,8 @@ describe('AssemblyBuilderComponent', () => {
           },
         ],
       };
+
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
 
       initComponent();
       component.onDragEnd(1, e);

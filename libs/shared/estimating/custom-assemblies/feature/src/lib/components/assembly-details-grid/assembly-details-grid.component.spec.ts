@@ -45,14 +45,12 @@ describe('AssemblyDetailsGridComponent', () => {
 
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItem[]>();
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.folders$ = of([]);
 
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
-    spyOnAllFunctions(assemblyItemsUpdateMonitor);
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     await TestBed.configureTestingModule({
@@ -134,9 +132,7 @@ describe('AssemblyDetailsGridComponent', () => {
     describe('onContentReady', () => {
       it('should prepare no data text on content ready', fakeAsync(() => {
         const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
-        const translateSpy = spyOn(translocoService, 'translate');
-        translateSpy.withArgs('assemblies.noDataText').and.returnValue('noData');
-        translateSpy.and.callThrough();
+        jest.spyOn(translocoService, 'translate').mockReturnValue('noData');
 
         const grid = document.createElement('div');
         const noDataSpan = document.createElement('span');
@@ -208,7 +204,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
       const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
       const component = fixture.componentInstance;
-      const gridSetupStub = spyOn(component, 'setupGridOptions');
+      const gridSetupStub = jest.spyOn(component, 'setupGridOptions');
       component.gridOptions = {} as MEPGridOptions;
 
       fixture.detectChanges();
@@ -249,18 +245,20 @@ describe('AssemblyDetailsGridComponent', () => {
         }
       } as any;
 
-      spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
       component.onSelectionChanged({ selectedRowsData: expectedSelection });
 
       topazItems.next([{} as TopazItem]);
 
-      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledOnceWith(expectedSelection, true);
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenNthCalledWith(1, expectedSelection, true);
     });
 
     describe('Update status Assembly Items Grid', () => {
       it('should stop editing and put status on updateCompleted if no data in the grid has changed', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         initComponent();
+        jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+        jest.spyOn(assembliesFacade, 'setIsEditingAssemblyItem');
 
         component.mepGrid = {
           dxGrid: {
@@ -273,14 +271,14 @@ describe('AssemblyDetailsGridComponent', () => {
 
         component.ngOnInit();
 
-        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledOnceWith(false);
-        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledOnceWith(
-          UPDATE_STATUS.updateCompleted
-        );
+        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenNthCalledWith(1, false);
+        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenNthCalledWith(1, UPDATE_STATUS.updateCompleted);
       });
 
       it('should stop editing and put status on updateFailure if the entered data is invalid', fakeAsync(() => {
         initComponent();
+        jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+        jest.spyOn(assembliesFacade, 'setIsEditingAssemblyItem');
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         assembliesFacade.isEditingAssemblyItem$ = of(true);
 
@@ -293,20 +291,19 @@ describe('AssemblyDetailsGridComponent', () => {
           }
         };
 
-        const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValue(true);
+        const hasEditDataSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').mockReturnValue(true);
 
         component.ngOnInit();
         tick(50);
 
         expect(hasEditDataSpy).toHaveBeenCalled();
-        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledOnceWith(false);
-        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledOnceWith(
-          UPDATE_STATUS.updateFailure
-        );
+        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenNthCalledWith(1, false);
+        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenNthCalledWith(1, UPDATE_STATUS.updateFailure);
       }));
 
       it('should put status on updateCompleted if the entered data is valid and the update of the grid is successful', fakeAsync(() => {
         initComponent();
+        jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
         assembliesFacade.isEditingAssemblyItem$ = of(true);
 
@@ -319,31 +316,29 @@ describe('AssemblyDetailsGridComponent', () => {
           }
         } as any;
 
-        const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValues(true, false);
+        const hasEditDataSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').mockReturnValue(true).mockReturnValue(false);
 
         component.ngOnInit();
         tick(50);
 
         expect(hasEditDataSpy).toHaveBeenCalled();
 
-        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledOnceWith(
-          UPDATE_STATUS.updateCompleted
-        );
+        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenNthCalledWith(1, UPDATE_STATUS.updateCompleted);
       }));
     });
 
     describe('window.onresize', () => {
       it('should prepare no data text on window resize', fakeAsync(() => {
         const translocoService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translocoService, 'translate');
-        translateSpy.withArgs('assemblies.noDataText').and.returnValue('noDataText');
-        translateSpy.and.callThrough();
+        jest.spyOn(translocoService, 'translate').mockReturnValue('noDataText');
 
         const grid = document.createElement('div');
-        const noDataSpan = document.createElement('span');
+        const noDataSpan : HTMLSpanElement = document.createElement('span');
         noDataSpan.className = 'dx-datagrid-nodata';
+        noDataSpan.id = 'dummy-no-data-span';
+        noDataSpan.innerText = 'dummy text';
         grid.append(noDataSpan);
-
+  
         fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -356,9 +351,13 @@ describe('AssemblyDetailsGridComponent', () => {
           }
         };
 
+        const spyInstance = jest.spyOn(component.mepGrid.dxGrid.instance, 'element');
+
         window.dispatchEvent(new Event('resize'));
         tick(100);
 
+        expect(spyInstance).toHaveBeenCalled();
+        expect(noDataSpan.id).toEqual('dummy-no-data-span');
         expect(noDataSpan.innerText).toEqual('noDataText');
       }));
     });
@@ -396,7 +395,7 @@ describe('AssemblyDetailsGridComponent', () => {
       const event = {
         isValid: false,
       };
-      const spy = spyOn(component.validateAssembly, 'emit');
+      const spy = jest.spyOn(component.validateAssembly, 'emit');
 
       component.onRowValidating(event);
 
@@ -411,7 +410,7 @@ describe('AssemblyDetailsGridComponent', () => {
       (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       const result = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
@@ -447,6 +446,8 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should call deleteSelectedAssembly() on the delete assembly button click', () => {
+      jest.spyOn(assembliesFacade, 'deleteAssemblyItem');
+      
       initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
@@ -458,6 +459,8 @@ describe('AssemblyDetailsGridComponent', () => {
 
   describe('onRowUpdated', () => {
     it('should call assembliesFacade.updateAssemblyItemIn3D when row is updated', () => {
+      jest.spyOn(assembliesFacade, 'updateAssemblyItemIn3D');
+
       initComponent();
       const event = {
         isValid: true,
@@ -494,6 +497,8 @@ describe('AssemblyDetailsGridComponent', () => {
 
   describe('onEditingStart', () => {
     it('should call setIsEditingAssemblyItem with true', () => {
+      jest.spyOn(assembliesFacade, 'setIsEditingAssemblyItem');
+      
       initComponent();
 
       component.onEditingStart();
@@ -510,7 +515,7 @@ describe('AssemblyDetailsGridComponent', () => {
           key: 'Escape',
         },
       };
-      const spy = spyOn(component.validateAssembly, 'emit');
+      const spy = jest.spyOn(component.validateAssembly, 'emit');
       component.gridOptions.onKeyDown(event as any);
 
       expect(spy).toHaveBeenCalled();

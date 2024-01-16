@@ -71,7 +71,7 @@ describe('AssembliesGuard  Guard', () => {
       ];
 
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').mockReturnValue(
         testCase.expected
       );
 
@@ -106,7 +106,7 @@ describe('AssembliesGuard  Guard', () => {
         { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
       ];
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').mockReturnValue(
         testCase.expected
       );
 
@@ -122,7 +122,7 @@ describe('AssembliesGuard  Guard', () => {
 
       subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+      jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
       expect(subject.canActivate(next)).toBeObservable(expected$);
       expect(subject.buildTree).toHaveBeenCalledWith('');

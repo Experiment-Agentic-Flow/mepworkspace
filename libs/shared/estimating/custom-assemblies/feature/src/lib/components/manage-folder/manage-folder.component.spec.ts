@@ -5,8 +5,7 @@ import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating
 import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
-import { using } from 'jasmine-test-cases';
-import { MockDirective, MockModule } from 'ng-mocks';
+import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageFolderComponent } from './manage-folder.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -67,7 +66,7 @@ describe('ManageFolderComponent', () => {
     it('should call closeEstimatePopUp', () => {
       initializeComponent();
 
-      spyOn(component.closeManageFolderPopUp, 'emit');
+      jest.spyOn(component.closeManageFolderPopUp, 'emit');
 
       component.closePopUp();
 
@@ -94,9 +93,8 @@ describe('ManageFolderComponent', () => {
   });
 
   describe('get() showWarningForInvalidFolderName', () => {
-    using
-      .cases([''], [' '], [null], [undefined])
-      .it(
+    test.each([[''],[' '], [null], [undefined]]) 
+      (
         'folderName should show warning when folder name is empty, empty with space, null or undefined and create button/enter is pressed',
         (folderName) => {
           initializeComponent();
@@ -109,9 +107,8 @@ describe('ManageFolderComponent', () => {
           expect(component.showWarningForInvalidFolderName).toBe(true);
         }
       );
-    using
-      .cases([''], [' '], [null], [undefined])
-      .it(
+    test.each([[''],[' '], [null], [undefined]]) 
+      (
         'folderName should not show warning when folder name is empty, empty with space, null or undefined and create button/enter is not pressed',
         (folderName) => {
           initializeComponent();
@@ -130,7 +127,7 @@ describe('ManageFolderComponent', () => {
       initializeComponent();
 
       component.manageFolderForm.get('folderName').setValue('foldername');
-      spyOnProperty(component.manageFolderForm, 'invalid').and.returnValue(true);
+      jest.spyOn(component.manageFolderForm, 'invalid', 'get').mockReturnValue(true);
 
       component.isOnSubmit = false;
       component.onSubmit();
@@ -142,8 +139,8 @@ describe('ManageFolderComponent', () => {
       initializeComponent();
 
       component.manageFolderForm.get('folderName').setValue('foldername');
-      spyOnProperty(component.manageFolderForm, 'invalid').and.returnValue(true);
-      spyOn(component.closeManageFolderPopUp, 'emit');
+      jest.spyOn(component.manageFolderForm, 'invalid', 'get').mockReturnValue(true);
+      jest.spyOn(component.closeManageFolderPopUp, 'emit');
 
       component.onSubmit();
 
@@ -159,7 +156,7 @@ describe('ManageFolderComponent', () => {
 
       component.manageFolderForm.get('folderName').setValue('foldername');
       component.manageFolderForm.get('addTopLevelFolder').setValue(true);
-      spyOn(component.folderAdded, 'emit');
+      jest.spyOn(component.folderAdded, 'emit');
       component.onSubmit();
 
       expect(component.folderAdded.emit).toHaveBeenCalledWith(mockFolderData);
@@ -168,9 +165,9 @@ describe('ManageFolderComponent', () => {
     it('should call editFolder if a folder is being edited ', () => {
       initializeComponent();
       component.isEditFolder = true;
-      const spy = spyOn(component, 'editFolder');
+      const spy = jest.spyOn(component, 'editFolder');
       component.manageFolderForm.get('folderName').setValue('foldername');
-      spyOnProperty(component.manageFolderForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.manageFolderForm, 'invalid', 'get').mockReturnValue(false);
 
       component.onSubmit();
 
@@ -180,9 +177,9 @@ describe('ManageFolderComponent', () => {
     it('should call addNewFolder if a new folder is added ', () => {
       initializeComponent();
       component.isEditFolder = false;
-      const spy = spyOn(component, 'addNewFolder');
+      const spy = jest.spyOn(component, 'addNewFolder');
       component.manageFolderForm.get('folderName').setValue('foldername');
-      spyOnProperty(component.manageFolderForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.manageFolderForm, 'invalid', 'get').mockReturnValue(false);
 
       component.onSubmit();
 
@@ -200,7 +197,7 @@ describe('ManageFolderComponent', () => {
 
       component.manageFolderForm.get('folderName').setValue('foldername    ');
       component.manageFolderForm.get('addTopLevelFolder').setValue(true);
-      spyOn(component.folderAdded, 'emit');
+      jest.spyOn(component.folderAdded, 'emit');
 
       component.addNewFolder();
 
@@ -223,7 +220,7 @@ describe('ManageFolderComponent', () => {
       };
       component.manageFolderForm.get('folderName').setValue('foldername   ');
       component.manageFolderForm.get('addTopLevelFolder').setValue(false);
-      spyOn(component.folderAdded, 'emit');
+      jest.spyOn(component.folderAdded, 'emit');
 
       component.addNewFolder();
 
@@ -235,8 +232,8 @@ describe('ManageFolderComponent', () => {
     it('onPopupHiding should reset error and close popup', () => {
       initializeComponent();
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const spyResetError = spyOn(assembliesFacade, 'resetError');
-      spyOn(component.closeManageFolderPopUp, 'emit');
+      const spyResetError = jest.spyOn(assembliesFacade, 'resetError');
+      jest.spyOn(component.closeManageFolderPopUp, 'emit');
 
       component.onPopupHiding();
 
@@ -250,7 +247,7 @@ describe('ManageFolderComponent', () => {
     it('onFolderNameKeyPress should reset error and set errorKey to null', () => {
       initializeComponent();
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const spyResetError = spyOn(assembliesFacade, 'resetError');
+      const spyResetError = jest.spyOn(assembliesFacade, 'resetError');
 
       component.onFolderNameKeyPress();
 
@@ -263,7 +260,7 @@ describe('ManageFolderComponent', () => {
     initializeComponent();
     const assembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.saveFolderStatus$ = of(FolderStatusMode.None);
-    spyOn(component.closeManageFolderPopUp, 'emit');
+    jest.spyOn(component.closeManageFolderPopUp, 'emit');
 
     component.ngOnInit();
     expect(component.closeManageFolderPopUp.emit).not.toHaveBeenCalledWith(false);
@@ -273,7 +270,7 @@ describe('ManageFolderComponent', () => {
     initializeComponent();
     const assembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.saveFolderStatus$ = of(FolderStatusMode.Done);
-    spyOn(component.closeManageFolderPopUp, 'emit');
+    jest.spyOn(component.closeManageFolderPopUp, 'emit');
 
     component.ngOnInit();
     expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
@@ -312,7 +309,7 @@ describe('ManageFolderComponent', () => {
     it('onResetError should reset error and set errorKey to null', () => {
       initializeComponent();
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const spyResetError = spyOn(assembliesFacade, 'resetError');
+      const spyResetError = jest.spyOn(assembliesFacade, 'resetError');
 
       component.onResetError();
 
@@ -328,7 +325,7 @@ describe('ManageFolderComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.manageFolderForm.get('folderName').setValue('new   ');
-      spyOn(component.folderEdited, 'emit');
+      jest.spyOn(component.folderEdited, 'emit');
 
       component.editFolder();
 
@@ -376,11 +373,11 @@ describe('ManageFolderComponent', () => {
     fixture.detectChanges();
     component.ngOnChanges();
     let folderNameControl = component.manageFolderForm.get('folderName');
-    expect(component.isDisabledSaveButton).toBeTrue();
+    expect(component.isDisabledSaveButton).toBe(true);
 
     folderNameControl.setValue('folderNameTest1');
     fixture.detectChanges();
     tick(500);
-    expect(component.isDisabledSaveButton).toBeFalse();
+    expect(component.isDisabledSaveButton).toBe(false);
   }));
 });

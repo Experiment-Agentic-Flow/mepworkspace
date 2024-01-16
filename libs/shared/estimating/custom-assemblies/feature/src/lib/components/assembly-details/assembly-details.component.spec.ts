@@ -58,7 +58,7 @@ describe('AssemblyDetailsComponent', () => {
 
   describe('onValidateAssembly', () => {
     it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
-      const spy = spyOn(component.validateAssembly, 'emit');
+      const spy = jest.spyOn(component.validateAssembly, 'emit');
 
       component.onValidateAssembly(true);
 
@@ -68,7 +68,7 @@ describe('AssemblyDetailsComponent', () => {
 
   describe('onChangeAssemblyName', () => {
     it('should emit changeAssemblyName', () => {
-      const spy = spyOn(component.changeAssemblyName, 'emit');
+      const spy = jest.spyOn(component.changeAssemblyName, 'emit');
 
       component.onChangeAssemblyName('test');
 
