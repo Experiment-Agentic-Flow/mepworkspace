@@ -2,6 +2,7 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingCompare.Helper;
+using MEP.automation.drawingCompare.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using TechTalk.SpecFlow;
@@ -11,28 +12,25 @@ namespace liveCount_e2e.Steps.DrawingCompare
   [Binding]
   internal class ManualAlignmentFeatureSteps
   {
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DrawingCompareHelper _drawingCompareHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private DrawingComparePage _drawingComparePage;
     private WaitHelper _waitHelper;
 
     public ManualAlignmentFeatureSteps
   (
-    CanvasAnnotationHelper canvasAnnotationHelper,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     CanvasSetupHelper canvasSetupHelper,
     DrawingCompareHelper drawingCompareHelper,
-    LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+    DrawingComparePage drawingComparePage,
     WaitHelper waitHelper
   )
     {
-      _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _drawingCompareHelper = drawingCompareHelper;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _drawingComparePage = drawingComparePage;
       _waitHelper = waitHelper;
     }
 
@@ -46,6 +44,16 @@ namespace liveCount_e2e.Steps.DrawingCompare
     public void ThenTheEstimatorSwitchesToTheFirstDrawingUsedInManualCompare()
     {
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+    }
+
+    [When(@"estimator views the side panel after completing a drawing compare with manual alignment")]
+    public void WhenEstimatorViewsTheSidePanelAfterCompletingADrawingCompareWithManualAlignment()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("manualAlignment");
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      _drawingComparePage.ClickViewSavedOverlayButton();
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator performs a drawing compare with manual alignment")]

@@ -55,9 +55,8 @@ export class FavoriteListsFeatureStateService extends StateService {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
-      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
     ]).pipe(
-      switchMap(([isUKLicense, isCHLicense, isTopazUKEnabled, isTopazDiscoveryNAMechEnabled]) => {
+      switchMap(([isUKLicense, isCHLicense, isTopazUKEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (isTopazUKEnabled) {
@@ -72,7 +71,7 @@ export class FavoriteListsFeatureStateService extends StateService {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
           } else {
-            if (isTopazDiscoveryNAMechEnabled) {
+            if (industry === DiscriminatorIndustry.Mechanical) {
               configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
             }
           }

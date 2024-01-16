@@ -19,7 +19,7 @@ describe('ProjectDistributorsGridColumnDefinition', () => {
         propertyName: 'distributorName',
         expected: {
           allowResizing: false,
-          dataField: 'name',
+          dataField: 'distributor.name',
           sortOrder: 'asc',
         },
       },
@@ -27,7 +27,7 @@ describe('ProjectDistributorsGridColumnDefinition', () => {
         propertyName: 'accountId',
         expected: {
           allowResizing: false,
-          dataField: 'distributorId',
+          dataField: 'distributor.id',
         },
       },
     ];

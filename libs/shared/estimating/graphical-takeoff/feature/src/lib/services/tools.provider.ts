@@ -615,6 +615,21 @@ export class ToolsProvider {
     };
   }
 
+  get addImage(): CanvasCommand {
+    return {
+      id: 'canvasAddImage',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.addImage,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.addImage'),
+      svgIcon: this.assetPath('add-image.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
   get downloadActiveDrawing(): CanvasCommand {
     return {
       id: 'canvasDownloadActiveDrawing',

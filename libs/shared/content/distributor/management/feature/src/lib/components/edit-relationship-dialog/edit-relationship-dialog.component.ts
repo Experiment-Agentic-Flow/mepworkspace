@@ -17,6 +17,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() isErpVendorVisible: boolean;
   @Input() displayEditDialog: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() editCompleted: EventEmitter<boolean> = new EventEmitter();
 
   private unsubscribe$ = new Subject<void>();
   editRelationshipForm: FormGroup;
@@ -63,13 +64,14 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       this.distributorFacade.updateRelationship(selectedRelationshipId, [operation]);
     });
 
-    this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
       this.showSpinner = false;
       this.closePopUp();
+      this.editCompleted.emit();
       this.toastService.success(this.translocoService.translateObject('distributorManagement.updateRelationshipSuccess'));
     });
 
-    this.distributorFacade.isUpdatedRelationshipFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.distributorFacade.isUpdatedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
       this.showSpinner = false;
       this.toastService.error(this.translocoService.translateObject('distributorManagement.updateRelationshipFailure'));
     });
