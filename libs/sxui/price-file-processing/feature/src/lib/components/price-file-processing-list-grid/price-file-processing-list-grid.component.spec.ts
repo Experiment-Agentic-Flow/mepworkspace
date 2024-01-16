@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PriceFileProcessingListGridComponent } from './price-file-processing-list-grid.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
@@ -6,6 +6,9 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
+import { of } from "rxjs";
+import { Paginated } from "@hcworkspace/sxui/orders/model";
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 describe('PriceFileProcessingListGridComponent', () => {
   let component: PriceFileProcessingListGridComponent;
@@ -143,15 +146,76 @@ describe('PriceFileProcessingListGridComponent', () => {
           };
         },
       };
-  
+
       component.mepGrid = {
         dxGrid: {
           instance: dxGridSpy
         }
       } as any;
-  
+
       component.ngAfterViewInit();
       expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
     });
+
+  });
+
+  describe('Grid loadPriceFileProcessingList', () => {
+    let mockMetrics;
+    let priceFileProcessingFacade;
+
+    beforeEach(() => {
+      mockMetrics = {
+        "items": [{
+          "fileName": "fileName",
+          "priceFileId": "priceFileId",
+          "priceColumnName": "priceColumnName",
+          "distributorId": "distributorId",
+          "dateProcessed": "2025-01-04T02:11:02Z",
+          "status": "Completed",
+          "totalErrors": 68,
+          "totalItems": 100,
+          "percentageErrors": 169,
+          "hasPriceAlerts": false,
+          "id": "id"
+        }],
+        "itemCount": 1,
+        "totalPages": 1,
+        "totalItems": 1,
+        "pageNumber": 1,
+        "pageSize": 100
+      } as Paginated<MetricsResponseModel>;
+      priceFileProcessingFacade = TestBed.inject(PriceFileProcessingFacade);
+      priceFileProcessingFacade.getMetricsList$ = of(mockMetrics);
+    })
+
+    it('should call loadPriceFileProcessingListByPageNumber on loadPriceFileProcessingList call only ones', fakeAsync(() => {
+      spyOn(component, 'loadPriceFileProcessingListByPageNumber').and.returnValue(Promise.resolve({totalPages: 1, metrics: mockMetrics.items}));
+
+      component.loadPriceFileProcessingList();
+      tick(100)
+
+      expect(component.loadPriceFileProcessingListByPageNumber).toHaveBeenCalled();
+    }));
+
+    it('should call loadPriceFileProcessingList and loadPriceFileProcessingListByPageNumber call multiple times based on totalPages value', fakeAsync(() => {
+      spyOn(component, 'loadPriceFileProcessingListByPageNumber').and.returnValue(Promise.resolve({totalPages: 2, metrics: mockMetrics.items}));
+
+      component.loadPriceFileProcessingList();
+      tick(100)
+
+      expect(component.loadPriceFileProcessingListByPageNumber).toHaveBeenCalledTimes(2);
+    }));
+
+    it('should call loadPriceFileProcessingList and empty array', fakeAsync(() => {
+      priceFileProcessingFacade.getMetricsList$ = of(null);
+      const loadMetricsSpy = spyOn(priceFileProcessingFacade, 'getMetrics')
+
+      spyOn(component, 'loadPriceFileProcessingList').and.returnValue(Promise.resolve([]));
+
+      component.loadPriceFileProcessingListByPageNumber();
+      tick()
+
+      expect(loadMetricsSpy).toHaveBeenCalled()
+    }));
   });
 });
