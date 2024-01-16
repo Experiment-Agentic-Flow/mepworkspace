@@ -8,7 +8,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 
@@ -32,8 +32,8 @@ describe('Service: OrdersFeatureStateService', () => {
     };
 
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-      approvedDistributors$: EMPTY,
-      loadMyDistributors: () => {}
+      relationships$: EMPTY,
+      loadRelationships: () => {}
     });
 
     const sxuiProjectsFacade = MockService(SxuiProjectsFacade, {
@@ -154,53 +154,61 @@ describe('Service: OrdersFeatureStateService', () => {
     })
   });
 
-  describe('approvedDistributors$', () => {
-    it('should provide the approvedDistributors$', () => {
+  describe('relationships$', () => {
+    it('should provide the relationships$', () => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      const distributors = [
-        {
-          distributorId: '1',
-          name: 'distributor-1',
-          relationshipId: '1'
-        },
-        {
-          distributorId: '2',
-          name: 'distributor-2',
-          relationshipId: '2'
-        }
-      ] as MyDistributor[]
+      const relationships = {
+        items: [
+          {
+            id: '1',
+            distributor: {
+              id: 'distributor-1',
+              name: 'distributor-1',
+              relationshipId: '1'
+            }
+          },
+          {
+            id: '2',
+            distributor: {
+              id: 'distributor-2',
+              name: 'distributor-2',
+              relationshipId: '2'
+            }
+          }
+        ]
+     } as any;
 
-      distributorManagementFacade.approvedDistributors$ = of(distributors);
+      distributorManagementFacade.relationships$ = of(relationships);
 
       const emits = [];
       const subject = TestBed.inject(OrdersFeatureStateService);
 
-      subject.approvedDistributors$.subscribe((e) => emits.push(e));
+      subject.relationships$.subscribe((e) => emits.push(e));
 
-      expect(emits[0]).toEqual(distributors);
+      expect(emits[0]).toEqual(relationships);
     });
 
-    it('should provide undefined approvedDistributors$ when is undefined', () => {
+    it('should provide undefined relationships$ when is undefined', () => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.approvedDistributors$ = of(null);
+      distributorManagementFacade.relationships$ = of(null);
 
       const emits = [];
       const subject = TestBed.inject(OrdersFeatureStateService);
 
-      subject.approvedDistributors$.subscribe((e) => emits.push(e));
+      subject.relationships$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
     });
   });
 
-  describe('loadMyDistributors', () => {
-    it('should get my distributors', () => {
+  describe('loadRelationships', () => {
+    it('should get relationships', () => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorManagementFacade, 'loadMyDistributors');
+      spyOn(distributorManagementFacade, 'loadRelationships');
 
       const subject = TestBed.inject(OrdersFeatureStateService);
-      subject.loadMyDistributors();
+      subject.loadRelationships(1, 25, RelationshipStatus.Approved);
 
-       expect(distributorManagementFacade.loadMyDistributors).toHaveBeenCalled();
+       expect(distributorManagementFacade.loadRelationships).toHaveBeenCalled();
     })
   });
 

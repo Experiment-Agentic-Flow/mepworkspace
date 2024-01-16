@@ -189,13 +189,32 @@ describe('TakeoffMeasureReducer', () => {
   });
 
   describe('measureTypeSelected', () => {
-    it('should update the measure type', () => {
+    it('should update the measure type and set count and length to null only if the measure type has changed', () => {
+      state.measureType = ItemMeasureType.Count;
+      state.count = 10
+      state.length = 5
       const result = takeoffMeasureReducer(
         state,
         TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Length })
       );
 
       expect(result.measureType).toEqual(ItemMeasureType.Length);
+      expect(result.count).toBeNull();
+      expect(result.length).toBeNull();
+    });
+
+    it('should not update the measure type and set count and length to null if the measure type has not changed', () => {
+      state.measureType = ItemMeasureType.Length;
+      state.count = 10
+      state.length = 5
+      const result = takeoffMeasureReducer(
+        state,
+        TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Length })
+      );
+
+      expect(result.measureType).toEqual(ItemMeasureType.Length);
+      expect(result.count).toEqual(10)
+      expect(result.length).toEqual(5);
     });
   });
 
