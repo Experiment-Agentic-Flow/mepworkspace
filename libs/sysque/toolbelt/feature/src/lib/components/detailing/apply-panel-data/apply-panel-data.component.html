@@ -12,7 +12,7 @@
       class="chevrondownmed1"
       [dataSource]="projectList"
       displayExpr="projectName"
-      [value]="projectList[projectIndex]"
+      [value]="projectList[projectIndex]??''"
       (onValueChanged)="onProjectValueChanged($event)"
       placeholder="Project Name"
     >
@@ -24,7 +24,7 @@
       class="chevrondownmed1"
       [dataSource]="panelList"
       displayExpr="panelName"
-      [value]="panelList[panelIndex]"
+      [value]="panelList[panelIndex]??''"
       (onValueChanged)="onPanelValueChanged($event)"
       placeholder="Panel Name"
     >

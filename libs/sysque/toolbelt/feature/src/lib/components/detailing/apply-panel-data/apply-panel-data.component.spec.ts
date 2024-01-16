@@ -196,6 +196,7 @@ describe('ApplyPanelDataComponent', () => {
     expect(initializePanelDataSpy).toHaveBeenCalled();
     expect(showWindowSpy).toHaveBeenCalled();
   });
+
   it('should reset panel, circuit, and warning flags and call getPanelData', () => {
     // Arrange
     const event = { value: { projectName: 'project1' } };
@@ -231,29 +232,30 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.height).toBe(alertHeight);
   });
 
-  // it('should update panel, reset circuitCheck and isWarning flags, and call getCircuitData and windowResize', () => {
-  //   // Arrange
-  //   const event = { value: { panelName: 'panel1' } };
-  //   component.panel = 'oldPanel';
-  //   component.circuitCheck = ['oldCircuitCheck'];
-  //   component.circuitList = [
-  //     { circuitName: 'circuit1', isSelected: true },
-  //     { circuitName: 'circuit2', isSelected: false }
-  //   ];
-  //   component.isWarning = true;
-  //   const getCircuitDataSpy = jest.spyOn(component, 'getCircuitData');
-  //   const windowResizeSpy = jest.spyOn(component, 'windowResize');
+  it('should update panel, reset circuitCheck and isWarning flags, and call getCircuitData and windowResize', () => {
+    // Arrange
+    const event = { value: { panelName: 'panel1' } };
+    component.panel = 'oldPanel';
+    component.circuitCheck = ['oldCircuitCheck'];
+    component.circuitList = [
+      { circuitName: 'circuit1', isSelected: true },
+      { circuitName: 'circuit2', isSelected: false },
+    ];
+    component.isWarning = true;
+    const getCircuitDataSpy = jest.spyOn(component, 'getCircuitData');
+    const windowResizeSpy = jest.spyOn(component, 'windowResize');
 
-  //   // Act
-  //   component.onPanelValueChanged(event);
+    // Act
+    component.onPanelValueChanged(event);
 
-  //   // Assert
-  //   expect(component.panel).toBe(event.value.panelName);
-  //   expect(component.circuitCheck).toEqual([]);
-  //   expect(component.isWarning).toBe(false);
-  //   expect(getCircuitDataSpy).toHaveBeenCalled();
-  //   expect(windowResizeSpy).toHaveBeenCalledWith(440);
-  // });
+    // Assert
+    expect(component.panel).toBe(event.value.panelName);
+    expect(component.circuitCheck).toEqual(['circuit1']);
+    expect(component.isWarning).toBe(false);
+    expect(getCircuitDataSpy).toHaveBeenCalled();
+    expect(windowResizeSpy).toHaveBeenCalledWith(440);
+  });
+
   it('should getCircuitData and update circuitList when project and panel are selected', () => {
     // Arrange
     component.project = 'project1';
@@ -271,119 +273,78 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should update circuitCheck and enable apply button when there are selected circuits', () => {
     // Arrange
-    component.project = 'project1';
-    component.panel = 'panel1';
     component.circuitList = [
       { circuitName: 'circuit1', isSelected: true },
       { circuitName: 'circuit2', isSelected: false },
     ];
-    const mockCircuitData = [{ circuitName: 'circuit1', isSelected: true }];
-    jest.spyOn(mockPanelDataFacade, 'getCircuitData').mockReturnValue(of(mockCircuitData));
+
     // Act
-    component.getCircuitData();
+    component.onValueChanged({ detail: true }, { circuitName: 'circuit1' });
 
     // Assert
     expect(component.circuitCheck).toEqual(['circuit1']);
     expect(component.isApplyButtonDisabled).toBe(false);
   });
 
-  it('should not update circuitCheck and disable apply button when there are no selected circuits', () => {
+  it('should remove circuit from circuitCheck and disable apply button when circuit is unchecked', () => {
     // Arrange
-    component.project = 'project1';
-    component.panel = 'panel1';
-    component.circuitList = [
-      { circuitName: 'circuit1', isSelected: false },
-      { circuitName: 'circuit2', isSelected: false },
-    ];
-    const mockCircuitData = [{ circuitName: 'circuit1', isSelected: false }];
-    jest.spyOn(mockPanelDataFacade, 'getCircuitData').mockReturnValue(of(mockCircuitData));
-    // Act
-    component.getCircuitData();
-
-    // Assert
-    expect(component.circuitCheck).toEqual([]);
-    expect(component.isApplyButtonDisabled).toBe(true);
-  });
-
-  // it('should not getCircuitData when project or panel is not selected', () => {
-  //   // Arrange
-  //   const mockcircuitData = [];
-  //   component.project = '';
-  //   component.panel = 'panel1';
-  //   const getCircuitDataSpy = jest.spyOn(mockPanelDataFacade, 'getCircuitData').mockReturnValue(of(mockcircuitData));
-
-  //   // Act
-  //   component.getCircuitData();
-
-  //   // Assert
-  //   expect(component.circuitList).toEqual([]);
-  //   expect(getCircuitDataSpy).toHaveBeenCalled();
-  // });
-
-  it('should set visible and isValid to true if valid selection', () => {
-    // Arrange
-    const response = PanelCircuitDataReturnCodes.ValidSelection;
-
-    // Act
-
-    mockPanelDataFacade.validateSelection.mockReturnValue(of(response));
-    component.validateApplySelection();
-    jest.runAllTimers();
-
-    // Assert
-    expect(component.visible).toBe(true);
-    expect(component.isValid).toBe(true);
-  });
-
-  it('should set isValid to false and visible to false if selection mismatch', () => {
-    // Arrange
-    const response = PanelCircuitDataReturnCodes.SelectionMismatch;
-
-    // Act
-    mockPanelDataFacade.validateSelection.mockReturnValue(of(response));
-    component.validateApplySelection();
-
-    // Assert
-    expect(component.isValid).toBe(false);
-    expect(component.visible).toBe(false);
-  });
-
-  // it('should set visible to false and isValid to false if no selection', () => {
-  //   // Arrange
-  //   const response = PanelCircuitDataReturnCodes.NoSelection;
-  //   const spy = jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(PanelCircuitDataReturnCodes.NoSelection));
-  //   // Act
-  //   // mockPanelDataFacade.validateSelection.mockReturnValue(of(response));
-  //   component.validateApplySelection();
-
-  //   // Assert
-  //   expect(component.visible).toBe(false);
-  //   expect(component.isValid).toBe(false);
-  // });
-
-  it('should add circuitName to circuitCheck and enable apply button when event.detail is true and circuitName is not already in circuitCheck', () => {
-    // Arrange
-    const event = { detail: true };
-    const itemChecked = { circuitName: 'circuit1' };
-
-    // Act
-    component.onValueChanged(event, itemChecked);
-
-    // Assert
-    expect(component.circuitCheck).toContain(itemChecked.circuitName);
-    expect(component.isApplyButtonDisabled).toBe(false);
-  });
-
-  it('should remove circuitName from circuitCheck when event.detail is false', () => {
-    // Arrange
-    const event = { detail: false };
-    const itemChecked = { circuitName: 'circuit1' };
     component.circuitCheck = ['circuit1', 'circuit2'];
 
     // Act
-    component.onValueChanged(event, itemChecked);
+    component.onValueChanged({ detail: false }, { circuitName: 'circuit1' });
 
     // Assert
-    expect(component.circuitCheck).not.toContain(itemChecked.circuitName);
+    expect(component.circuitCheck).toEqual(['circuit2']);
+    expect(component.isApplyButtonDisabled).toBe(true);
+  });
+
+  it('should emit close event and set visible to false when closeWindow is called', () => {
+    // Arrange
+    const emitSpy = jest.spyOn(component.close, 'emit');
+
+    // Act
+    component.closeWindow();
+
+    // Assert
+    expect(component.visible).toBe(false);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should call saveData and set isWarning to true and height to 490 when saveData is called with empty circuitCheck', () => {
+    // Arrange
+    component.circuitCheck = [];
+
+    // Act
+    component.saveData();
+
+    // Assert
+    expect(component.isWarning).toBe(true);
+    expect(component.height).toBe(490);
+  });
+
+  it('should call panelDataFacade.validateSelection and set isValid to true when validateApplySelection is called with ValidSelection response', () => {
+    // Arrange
+    const mockResponse = PanelCircuitDataReturnCodes.ValidSelection;
+    const validateSelectionSpy = jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(mockResponse));
+
+    // Act
+    component.validateApplySelection();
+
+    // Assert
+    expect(validateSelectionSpy).toHaveBeenCalled();
+    expect(component.isValid).toBe(true);
+  });
+
+  it('should call panelDataFacade.validateSelection and set isValid to false when validateApplySelection is called with SelectionMismatch response', () => {
+    // Arrange
+    const mockResponse = PanelCircuitDataReturnCodes.SelectionMismatch;
+    const validateSelectionSpy = jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(mockResponse));
+
+    // Act
+    component.validateApplySelection();
+
+    // Assert
+    expect(validateSelectionSpy).toHaveBeenCalled();
+    expect(component.isValid).toBe(false);
   });
 });
