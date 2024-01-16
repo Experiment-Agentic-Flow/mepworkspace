@@ -1,11 +1,5 @@
-<div *ngIf="phaseOptions !== undefined &&
-phase !== undefined">
-  <label class="common-content-area-section-header-text">Phase</label>
-  <mat-chip-list class="phase-chip-section">
-    <mat-chip class="common-chip" *ngFor="let phaseOpt of phaseOptions?.availableOptions" [editable]="false"
-      disableRipple="true" [disabled]="phaseOpt.available === false" [highlighted]="phaseOpt.value === phase"
-      (click)="onClickPhase(phaseOpt?.value)">
-      {{phaseOpt.displayValue}}
-    </mat-chip>
-  </mat-chip-list>
+<div *ngIf="{val: phase$ | async, opts:phaseOptions$ | async } as phase">
+  <mep-electricaldomain-phase *ngIf="phase.val !== undefined && phase.opts !== undefined" [phase]="phase.val"
+      [phaseOptions]="phase.opts.availableOptions" (outPhase)="onClickPhase($event)">
+  </mep-electricaldomain-phase>
 </div>
