@@ -18,10 +18,6 @@ import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-interface TestSchema {
-  manageContractors: ManageContractorsState;
-}
-
 describe('ManageContractorsFacade', () => {
   let actions$: ReplaySubject<any>;
   let mockDistributorContact: DistributorContactModel;
@@ -351,13 +347,34 @@ describe('ManageContractorsFacade', () => {
 
   describe('updateDistributorContacts', () => {
     it('should dispatch an action to reset distributor contacts data in the store', () => {
-      const props = { pageNumber: 1, pageSize: 100, relationshipId: 'testId' };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.resetDistributorContactsData();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.resetDistributorContactsData());
+    });
+  });
+
+  describe('clearEditRelationshipPriceColumnData', () => {
+    it('should dispatch an action to clear price column data', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.clearEditRelationshipPriceColumnData();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.clearEditRelationshipPriceColumnData());
+    });
+  });
+
+  describe('updateDistributorContact', () => {
+    it('should dispatch an action to update distributor contact', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.updateDistributorContact(mockDistributorContact);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContact({contact: mockDistributorContact}));
     });
   });
 });
