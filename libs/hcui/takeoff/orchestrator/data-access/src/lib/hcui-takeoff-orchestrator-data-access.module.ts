@@ -6,9 +6,9 @@ import { SignalREffects } from 'ngrx-signalr-core';
 import { GenerateLineItemOrchestratorEffects } from './+state/generate-lineitem/generate-lineitem-orchestrator.effect';
 import { TakeoffOrchestratorEffects } from './+state/takeoff-orchestrator.effects';
 import { takeoffOrchestratorReducer, TAKEOFFORCHESTRATOR_KEY } from './+state/takeoff-orchestrator.reducer';
-import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config';
 import { EditLineItemOrchestratorEffects } from './+state/edit-lineitem/edit-lineitem-orchestrator.effect';
 import { TakeoffOrchestratorBroadcastEffects } from './+state/takeoff-orchestrator-broadcast.effects';
+import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 @NgModule({
   imports: [
@@ -24,10 +24,10 @@ import { TakeoffOrchestratorBroadcastEffects } from './+state/takeoff-orchestrat
   ],
 })
 export class HcuiTakeoffOrchestratorDataAccessModule {
-  static forRoot(config: TakeoffOrchestratorConfig): ModuleWithProviders<HcuiTakeoffOrchestratorDataAccessModule> {
+  static forRoot(config: typeof TAKEOFF_SAGA_HUB_CONFIG_BASE): ModuleWithProviders<HcuiTakeoffOrchestratorDataAccessModule> {
     return {
       ngModule: HcuiTakeoffOrchestratorDataAccessModule,
-      providers: [{ provide: TakeoffOrchestratorConfig, useValue: config }],
+      providers: [{ provide: TAKEOFF_SAGA_HUB_CONFIG_BASE, useValue: config }],
     };
   }
 }

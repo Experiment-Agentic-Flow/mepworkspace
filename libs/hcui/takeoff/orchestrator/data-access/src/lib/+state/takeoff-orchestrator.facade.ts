@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
+import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -26,14 +26,14 @@ export class TakeoffOrchestratorFacade {
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
 
   constructor(
-    @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
+    @Inject(TAKEOFF_SAGA_HUB_CONFIG_BASE) private takeoffSagaHub,
     private store: Store<TakeoffOrchestratorPartialState>
   ) {}
 
   createTakeoffHubConnection(estimateId: string, userId: string) {
     const hub = {
-      url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
-      hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
+      url: `${this.takeoffSagaHub.url}?estimateId=${estimateId}&userId=${userId}`,
+      hubName: this.takeoffSagaHub.hubName,
       automaticReconnect: true,
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
@@ -41,8 +41,8 @@ export class TakeoffOrchestratorFacade {
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     const hub = {
-      url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
-      hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
+      url: `${this.takeoffSagaHub.url}?estimateId=${estimateId}&userId=${userId}`,
+      hubName: this.takeoffSagaHub.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }

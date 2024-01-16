@@ -101,10 +101,6 @@ export const environment: IEnvironment = {
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',

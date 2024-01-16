@@ -15,7 +15,7 @@ import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.ser
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
+import { TAKEOFF_ORCHESTRATOR_BASE_URI } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -50,7 +50,7 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub },
+        { provide: TAKEOFF_ORCHESTRATOR_BASE_URI, useFactory: () => configStub },
       ],
     });
   });
@@ -503,11 +503,7 @@ describe('TakeoffOrchestratorEffects', () => {
       a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
     });
 
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      hubName: 'TakeoffHub',
-      url: 'http://takeoffOrchestrator.service',
-    };
+    const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_ORCHESTRATOR_BASE_URI);
 
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
