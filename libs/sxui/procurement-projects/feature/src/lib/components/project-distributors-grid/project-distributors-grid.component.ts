@@ -8,7 +8,7 @@ import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectDistributorsGridColumnDefinition } from './configuration/project-distributors-grid-column-definition';
 import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
-import { RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import { RelationshipResponse, SummaryView } from '@hcworkspace/shared/content/distributor/management/model';
 
 interface DialogType {
   alert: Function;
@@ -27,7 +27,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  selectedDistributor: RelationshipResponse;
+  selectedDistributor: SummaryView;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
@@ -47,7 +47,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
   }
 
-  deleteDistributor(relationship: RelationshipResponse) {
+  deleteRelationship(relationship: RelationshipResponse) {
     if (this.selectedDistributor) {
       const result = this.showDeleteConfirmationDialog();
       if (result) {
@@ -89,9 +89,9 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDistributorSelected(relationships: RelationshipResponse[]) {
+  onRelationshipSelected(relationships: RelationshipResponse[]) {
     if (relationships?.length > 0) {
-      this.selectedDistributor = relationships[0];
+      this.selectedDistributor = relationships[0].distributor;
       this.toolbarItemDisabled$.next(false);
     }
   }
