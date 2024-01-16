@@ -24,10 +24,5 @@ import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestr
   ],
 })
 export class HcuiTakeoffOrchestratorDataAccessModule {
-  static forRoot(config: typeof TAKEOFF_SAGA_HUB_CONFIG_BASE): ModuleWithProviders<HcuiTakeoffOrchestratorDataAccessModule> {
-    return {
-      ngModule: HcuiTakeoffOrchestratorDataAccessModule,
-      providers: [{ provide: TAKEOFF_SAGA_HUB_CONFIG_BASE, useValue: config }],
-    };
-  }
+  
 }
