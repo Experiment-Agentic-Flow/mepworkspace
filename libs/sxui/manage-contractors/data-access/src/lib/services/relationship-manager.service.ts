@@ -91,5 +91,4 @@ export class RelationshipManagerService {
       { observe: 'response' }
     );
   }
-
 }

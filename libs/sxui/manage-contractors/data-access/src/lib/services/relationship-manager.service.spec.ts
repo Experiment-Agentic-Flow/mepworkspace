@@ -251,4 +251,31 @@ describe('DistributorService', () => {
       expect(request.request.body).toEqual(mockUserPayload);
     });
   });
+
+  describe('updateDistributorContact', () => {
+    it('should update distributor contact', () => {
+      const config = TestBed.inject(RelationshipManagerConfig);
+      const testDistributorContactId = 'test1';
+      const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
+        op: '/add',
+        path: '/status',
+        value: RelationshipStatusEnum.Approved
+      };
+      config.relationshipManagerURI = 'http://relationshipManagerServiceUrl';
+      let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributorcontacts/${testDistributorContactId}`;
+
+      const results = [];
+
+      service.updateDistributorContact(testDistributorContactId, [mockUpdateRelationshipOperation]).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.url).toEqual(expectedUrl);
+      expect(request.request.body).toEqual([mockUpdateRelationshipOperation]);
+    });
+  });
 });
