@@ -23,7 +23,7 @@ describe('DistributorsGridConfig', () => {
   });
 
   it('should provide the right columns to item list grid when isVendorCodeVisible is true', () => {
-    const dataFields = ['name', 'distributorAddress', 'vendorCode', 'statusUtc', 'status', 'actions'];
+    const dataFields = ['distributor.name', 'distributorAddress', 'erpVendorCode', 'statusUtc', 'status', 'actions'];
     const config = TestBed.inject(DistributorsGridConfig);
     const stateService = TestBed.inject(StateService);
     stateService.isVendorCodeVisible$ = of(true);

@@ -7,14 +7,17 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
   let annotationFacade: AnnotationsFacade;
   let estimateFacade: EstimatesFacade;
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
+  let drawingsFacade: DrawingsFacade;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY,
     });
@@ -32,12 +35,17 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
       deleteErrorInformation$: EMPTY,
     });
 
-    TestBed.configureTestingModule({
+    drawingsFacade = MockService(DrawingsFacade, {
+      selectedDrawing$: EMPTY,
+    });
+
+    await TestBed.configureTestingModule({
       providers: [
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: AnnotationsFacade, useValue: annotationFacade },
         { provide: EstimatesFacade, useValue: estimateFacade },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
       ],
     });
   });
@@ -50,8 +58,7 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   describe('isPrimaryDrawingDetachable$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on environment feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureSplitPrimaryDrawing$ = of(value);
+        licenseFacade.featureSplitPrimaryDrawing$ = of(value);
         const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
 
         let result: boolean;
@@ -63,26 +70,35 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   });
 
   it(`should subscribe to selectedAnnotationGroups from annotationsFacade and return the selected annotationGroup if any`, () => {
-    const annotationFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     const selectedAnnotationGroup = [{ id: 'test_id' }] as AnnotationGroup[];
-    annotationFacadeStub.selectedAnnotationGroups$ = of(selectedAnnotationGroup);
+    annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroup);
     const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
 
     const emits = [];
-    service.selectedAnnotationGroup$.subscribe((seletedAnnotationGroup) => emits.push(seletedAnnotationGroup));
+    service.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => emits.push(selectedAnnotationGroup));
 
     expect(emits[0]).toEqual(selectedAnnotationGroup[0]);
   });
 
   it(`should subscribe to selectedAnnotationGroups from annotationsFacade and return undefined if no annotationGroup is selected`, () => {
-    const annotationFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     const selectedAnnotationGroup = [];
-    annotationFacadeStub.selectedAnnotationGroups$ = of(selectedAnnotationGroup);
+    annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroup);
     const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
 
     const emits = [];
-    service.selectedAnnotationGroup$.subscribe((seletedAnnotationGroup) => emits.push(seletedAnnotationGroup));
+    service.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => emits.push(selectedAnnotationGroup));
 
     expect(emits[0]).toEqual(undefined);
+  });
+
+  it(`should subscribe to selectedDrawing from drawingsFacade`, () => {
+    const selectedDrawing = { id: 'test_id' } as Drawing;
+    drawingsFacade.selectedDrawing$ = of(selectedDrawing);
+    const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
+
+    const emits = [];
+    service.selectedDrawing$.subscribe((selectedDrawing) => emits.push(selectedDrawing));
+
+    expect(emits[0]).toEqual(selectedDrawing);
   });
 });
