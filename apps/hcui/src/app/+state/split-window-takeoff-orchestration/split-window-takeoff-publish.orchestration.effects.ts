@@ -36,13 +36,13 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     { dispatch: false }
   );
 
-  selectAnnotation$ = createEffect(
+  selectAnnotationByEstimateLineItemId$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.selectAnnotationByEstimateLineItemId),
         map((action) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotation({
+            SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({
               selectedLineItemId: action.selectedLineItemId,
             })
           );

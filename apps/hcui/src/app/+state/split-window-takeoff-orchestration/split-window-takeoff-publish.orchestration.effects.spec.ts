@@ -93,18 +93,18 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     });
   });
 
-  describe('selectAnnotation$', () => {
-    it('should publish broadcastSelectAnnotation via broadcastService', () => {
+  describe('selectAnnotationByEstimateLineItemId$', () => {
+    it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
       const selectedLineItemId = 'line_item_id';
       actions$ = hot('a', {
         a: EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
       });
 
-      effects.selectAnnotation$.subscribe();
+      effects.selectAnnotationByEstimateLineItemId$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotation({ selectedLineItemId })
+        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
       );
     });
   });
