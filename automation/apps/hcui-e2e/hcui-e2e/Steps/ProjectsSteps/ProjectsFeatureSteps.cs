@@ -23,14 +23,13 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public string EditProjectName1 = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string EditProjectName2 = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string _addDateTimeToProject = "_" + DateTime.Now.ToString("yyyyMMddHH");
     private EstimatesPage _estimatesPage;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private int NoOfProjectsBeforeDeletion, NoOfProjectsAfterDeletion;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
-    private ProjectFields _EditEstimateProjectName = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[1];
+    private List<ProjectFields> _projectFieldsDateList = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"));
 
     public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage, Spinners spinner)
     {
@@ -110,8 +109,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.NavigateToProjects();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
-      _projectsPage.IsProjectDisplayedInGrid(_EditEstimateProjectName.Name);
-      Assert.Equal(_EditEstimateProjectName.Name + _addDateTimeToProject,_projectsPage.IsProjectNameDisplayedAsEstimateName());
+      Assert.Equal(_projectFieldsDateList[1].Name + "_" + DateTime.Now.ToString("yyyyMMddHH"), _projectsPage.IsProjectNameDisplayedAsEstimateName());
       _projectHelper.DeleteAllProjects();
     }
 
