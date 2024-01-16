@@ -22,6 +22,7 @@ describe('AddFittingTabComponent', () => {
   let facade= <AddFittingTabFacade> { };
   facade.getTreeViewRootDirectory = jest.fn();
   facade.initializeRootPath = jest.fn();
+  facade.getLocalStorageUpdate = jest.fn().mockReturnValue(new BehaviorSubject<string>(''));
   facade.notifySelectorChange = new BehaviorSubject("");
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -92,8 +93,10 @@ it('should call getTreeViewRootDirectory on init', () => {
 it('should call notifySelectorChange with correct argument on title click', () => {
   const testEvent = { itemData: { name: 'testName' } };
   const spy = jest.spyOn(component.addFittingTabFacade.notifySelectorChange, 'next');
+  const spy2 = jest.spyOn(component.addFittingTabFacade,'getLocalStorageUpdate');
   component.titleClick(testEvent);
   expect(spy).toHaveBeenCalledWith(testEvent.itemData.name);
+  expect(spy2).toHaveBeenCalled();
 });
 
 

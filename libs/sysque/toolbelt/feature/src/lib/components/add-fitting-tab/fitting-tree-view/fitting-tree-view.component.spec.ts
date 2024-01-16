@@ -19,6 +19,7 @@ describe('CurateSearchComponent', () => {
   facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
   facade.GetResultInformationFromTreeViewFolder = jest.fn().mockReturnValue(of([]));
   facade.updateTreeViewNodeOnExpansionChanged = jest.fn().mockReturnValue(of([]));
+  facade.getLocalStorageUpdate = jest.fn().mockReturnValue(of([]));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -41,6 +42,12 @@ describe('CurateSearchComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call getLocalStorageUpdate on init', () => {
+    const spy = jest.spyOn(facade, 'getLocalStorageUpdate');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should initialize with default values', () => {
