@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -10,7 +10,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { distinctUntilChanged, filter, skip } from 'rxjs';
+import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -19,13 +19,15 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent {
+
+  private readonly destroy: DestroyRef = inject(DestroyRef);
+
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
   isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
-  private currentAnnotation: AnnotationGroup;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -34,7 +36,7 @@ export class SplitPrimaryDrawingComponent {
     private stateService: PrimaryDrawingStateService,
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -49,6 +51,7 @@ export class SplitPrimaryDrawingComponent {
 
     this.prepareAnnotationLink();
     this.setTakeoffTool();
+    this.resetRunOnTakeoffQuantityCleared();
 
     this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
@@ -76,13 +79,11 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
-    this.stateService.currentAnnotation$.pipe(
-      takeUntilDestroyed(),
-      distinctUntilChanged(),
-      skip(1)) //
+    this.stateService.currentAnnotation$
+      .pipe(takeUntilDestroyed(), distinctUntilChanged())
       .subscribe((currentAnnotation) => {
-      this.primaryDrawingFacade.setCurrentAnnotationGroup(currentAnnotation);
-    });
+        this.primaryDrawingFacade.setCurrentAnnotationGroup(currentAnnotation);
+      });
 
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
@@ -171,9 +172,16 @@ export class SplitPrimaryDrawingComponent {
     this.isSpinnerVisible = true;
   }
 
-  // onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
-  //   if (e.name === CANVAS_CALLBACK_NAME.getCurrentRunCallBack) {
-  //     this.primaryDrawingFacade.setCurrentAnnotationGroup(this.currentAnnotation);
-  //   }
-  // }
+  private resetRunOnTakeoffQuantityCleared() {
+    // Reset the current run when takeoff quantity is cleared
+    this.primaryDrawingFacade.takeoffQuantityCleared$.pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$)).subscribe(([_, takeoff]) => {
+      const takeoffTool =
+      takeoff.measureType === ItemMeasureType.Length
+        ? this.toolsProvider.lengthTakeoffAnnotation
+        : this.toolsProvider.manualCountTakeoffAnnotation;
+    takeoffTool.tool.itemDescription = takeoff.itemDescription;
+
+    this.canvasManager.setTakeoffTool(takeoffTool, takeoff.estimateLineItemId);
+    });
+  }
 }

@@ -8,6 +8,7 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable()
 export class SplitWindowTakeoffPublishOrchestrationEffects {
@@ -218,6 +219,44 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
               annotationGroupId: action.deleteErrorInformation.annotationGroupId,
             })
           );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  lengthCleared$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared),
+        withLatestFrom(
+          this.licenseFacade.featureSplitPrimaryDrawing$,
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetachable && isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastLengthCleared());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  countCleared$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffMeasureActions.MeasureTakeoffAction.countCleared),
+        withLatestFrom(
+          this.licenseFacade.featureSplitPrimaryDrawing$,
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
+        ),
+        filter(
+          ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
+            isPrimaryDrawingDetachable && isPrimaryDrawingDetached
+        ),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCountCleared());
         })
       ),
     { dispatch: false }

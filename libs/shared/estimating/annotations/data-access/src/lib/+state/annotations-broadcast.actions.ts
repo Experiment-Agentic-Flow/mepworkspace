@@ -23,7 +23,7 @@ export const broadcastUnlinkAnnotationSuccess = createAction(
 const allAnnotationBroadcastActions = union({
   broadcastDeleteTakeoffSuccess,
   broadcastLinkAnnotationSuccess,
-  broadcastUnlinkAnnotationSuccess,
+  broadcastUnlinkAnnotationSuccess
 });
 
 export type AnnotationBroadcastActionsUnion = typeof allAnnotationBroadcastActions;
