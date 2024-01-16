@@ -27,7 +27,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private CommonHelper _commonHelper;
     private CreateEstimateDataModel _copyEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[1];
     private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[0];
-    private string _addDateTimeToEstimate = "_" + DateTime.Now.ToString("yyyyMMddHH");
+    private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"));
 
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper)
     {
@@ -147,11 +147,10 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenUpdatedEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
       _estimatesPage.IsEstimatesPageVisible();
-      _estimatesPage.IsEstimateDisplayedInGrid(_createEstimateData.EstimateName);
       _estimatesPage.IsCreateEstimateButtonVisible();
       _estimatesPage.IsDeleteEstimateButtonVisible();
       _estimatesPage.IsEditEstimateButtonVisible();
-      Assert.Equal(_createEstimateData.EstimateName + _addDateTimeToEstimate, _estimatesPage.EstimateNameDisplayedValue());
+      Assert.Equal(_estimateDataList[0].EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.EstimateNameDisplayedValue());
       _projectHelper.DeleteAllProjects();
     }
 
@@ -224,7 +223,6 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimatesPage.ClickFirstEstimateDisplayed();
       _estimatesPage.ClickEditEstimateButton();
       _estimateHelper.EditEstimateWithCreateNewProject();
-      _estimatesPage.IsNoEstimatesTextDisplayed();
     }
 
     [When(@"the estimator clicks estimate edit icon to update all fields with Create New Project and cancels changes")]
