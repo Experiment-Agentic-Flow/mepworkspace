@@ -58,6 +58,7 @@
                         {{ t('email') }}
                       </label>
                         <mep-contact-select
+                          id="email"
                           class="contact-select"
                           [allowMultipleSelection]="true"
                           [contacts$]="contacts$"
@@ -66,8 +67,8 @@
                           [hideDropdown]="true"
                         ></mep-contact-select>
                         <div class="custom-theme-info-label">
-                          <img src="assets/shared/images/info-outline-blue.svg" id="info-icon">
-                          <span id="info-label">
+                          <img src="assets/shared/images/info-outline-blue.svg" id="infoIcon">
+                          <span id="infoLabel">
                             {{ t('infoLabel') }}
                           </span>
                         </div>
