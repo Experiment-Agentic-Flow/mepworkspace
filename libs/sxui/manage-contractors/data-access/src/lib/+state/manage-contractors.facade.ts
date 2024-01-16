@@ -34,8 +34,10 @@ export class ManageContractorsFacade {
   isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
   isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsFailure));
   isLoadDistributorUsersFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorUsersFailure));
+  isLoadDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorContactsFailure));
   isUpdateDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsSuccess));
   isUpdateDistributorContactsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsFailure));
+  isUpdateDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactFailure));
 
   constructor(private readonly store: Store, protected actions$: Actions) {
   }
@@ -85,6 +87,14 @@ export class ManageContractorsFacade {
 
   updateDistributorContacts(contact: DistributorContactModel, relationshipId: string) {
     this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ contact, relationshipId }));
+  }
+
+  clearEditRelationshipPriceColumnData() {
+    this.store.dispatch(ManageContractorsActions.clearEditRelationshipPriceColumnData());
+  }
+
+  updateDistributorContact(contact: DistributorContactModel) {
+    this.store.dispatch(ManageContractorsActions.updateDistributorContact({ contact }));
   }
 
   resetDistributorContactsData(): void {
