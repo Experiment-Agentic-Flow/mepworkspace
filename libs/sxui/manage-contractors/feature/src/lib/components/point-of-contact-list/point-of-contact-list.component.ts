@@ -1,40 +1,35 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DistributorContactModel } from '@hcworkspace/sxui/manage-contractors/model';
-import isEqual from 'lodash/isEqual';
 
 @Component({
   selector: 'mep-sxui-point-of-contact-list',
   templateUrl: './point-of-contact-list.component.html',
   styleUrls: ['./point-of-contact-list.component.scss']
 })
-export class PointOfContactListComponent implements OnChanges {
+export class PointOfContactListComponent {
   basePath: string = '/assets/images/';
-  @Input() userList: DistributorContactModel[] = [];
+  @Input() userList: DistributorContactModel[];
   @Input() showDeleteIcon: boolean = false;
-  @Output() updatedUserList = new EventEmitter();
+  @Output() onUserDelete: EventEmitter<number> = new EventEmitter();
+  @Output() onUserSettingsChange: EventEmitter<DistributorContactModel> = new EventEmitter();
 
   constructor() {
   };
 
-  ngOnChanges(changes: SimpleChanges) {
-    const { userList } = changes;
-
-    if (!isEqual(userList.previousValue, userList.currentValue)) {
-      this.updatedUserList.emit(this.userList);
-    }
-  }
-
   deleteUser(id: number) {
-    this.userList = this.userList.filter(data => data.id != id);
-    this.updatedUserList.emit(this.userList);
+    this.onUserDelete.emit(id);
   }
 
   onClickNotification(selectedUser: DistributorContactModel) {
-    selectedUser.notificationFlag = !selectedUser.notificationFlag;
+    const modifiedUser = { ...selectedUser };
 
-    if (!selectedUser.notificationFlag) {
-      selectedUser.attachmentFlag = false;
+    modifiedUser.notificationFlag = !modifiedUser.notificationFlag;
+
+    if (!modifiedUser.notificationFlag) {
+      modifiedUser.attachmentFlag = false;
     }
+
+    this.onUserSettingsChange.emit(modifiedUser);
   }
 
   onClickAttachment(selectedUser: DistributorContactModel) {
