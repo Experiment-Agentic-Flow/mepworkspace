@@ -295,7 +295,6 @@ import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -374,6 +373,8 @@ import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStat
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
@@ -666,7 +667,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
+    HcuiTakeoffOrchestratorDataAccessModule.forRoot(TAKEOFF_SAGA_HUB_CONFIG_BASE),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     AssembliesComponent,
     AssemblyBuilderComponent,

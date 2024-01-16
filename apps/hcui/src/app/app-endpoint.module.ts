@@ -9,6 +9,7 @@ import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/l
 import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TAKEOFF_ORCHESTRATOR_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_SAGA_HUB_CONFIG_OVERRIDE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 @NgModule({
   providers: [
@@ -23,6 +24,7 @@ import { TAKEOFF_ORCHESTRATOR_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/takeof
     //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
     //{ provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE , useValue: 'http://localhost:49791' },
     //{ provide: TAKEOFF_ORCHESTRATOR_HOST_OVERRIDE_URI, useValue: 'https://localhost:57947' }
+    //{ provide: TAKEOFF_SAGA_HUB_CONFIG_OVERRIDE, useValue: { hubName: 'TakeoffHub', url: 'https://localhost:57947' } }
   ],
 })
 export class AppEndpointModule {}
