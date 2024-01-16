@@ -23,8 +23,8 @@ import { TAKEOFF_SAGA_HUB_CONFIG_OVERRIDE } from '@hcworkspace/hcui/takeoff/orch
     //{ provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
     //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
     //{ provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE , useValue: 'http://localhost:49791' },
-    //{ provide: TAKEOFF_ORCHESTRATOR_HOST_OVERRIDE_URI, useValue: 'https://localhost:57947' }
-    //{ provide: TAKEOFF_SAGA_HUB_CONFIG_OVERRIDE, useValue: { hubName: 'TakeoffHub', url: 'https://localhost:57947' } }
+    //{ provide: TAKEOFF_ORCHESTRATOR_HOST_OVERRIDE_URI, useValue: 'https://localhost:57947' },
+    //{ provide: TAKEOFF_SAGA_HUB_CONFIG_OVERRIDE, useValue: { hubName: 'TakeoffHub', url: 'https://localhost:57947' } },
   ],
 })
 export class AppEndpointModule {}
