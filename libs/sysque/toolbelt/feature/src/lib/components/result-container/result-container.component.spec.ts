@@ -11,6 +11,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ResultContainerFacade } from '../../+state/result-container/result-container-facade';
 import { RESULT_CONTAINER_FACADE_TOKEN } from '../../../../../../../../libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/result-container-facade-interface';
 import { ResultInformation } from '../../models/result-information';
+import { GlobalConstants } from '../../constants/global-constants';
 const initialState = {
   curateSearchResult:[],
   lastCurateSearchResult:{},
@@ -131,6 +132,20 @@ describe('ResultContainerComponent', () => {
     const spy = jest.spyOn(component.resultContainerFacade, 'getNext');
     component.getNext();
     expect(spy).toBeCalled();
+  });
+
+  it('should update resultInformation when notifySelectorChange$ emits SELECTED_TAB_CURATE_SEARCH', () => {
+    const testResultInformation = [new ResultInformation()];
+    facade.selectCurateSearchResult = jest.fn().mockReturnValue(of(testResultInformation));
+    facade.notifySelectorChange$.next(GlobalConstants.SELECTED_TAB_CURATE_SEARCH);
+    component.ngOnInit();
+    expect(component.resultInformation).toEqual(testResultInformation);
+  });
+  
+  it('should clear resultInformation when notifySelectorChange$ emits SELECTED_TAB_TREE_VIEW', () => {
+    facade.notifySelectorChange$.next(GlobalConstants.SELECTED_TAB_TREE_VIEW);
+    component.ngOnInit();
+    expect(component.resultInformation).toEqual([]);
   });
 
 });

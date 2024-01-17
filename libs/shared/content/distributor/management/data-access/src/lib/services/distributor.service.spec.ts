@@ -2,12 +2,27 @@ import { TestBed, getTestBed } from "@angular/core/testing";
 import { DistributorConfig } from "../config/distributor.config";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
 import { DistributorService } from "./distributor.service";
-import { Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
+import { DistributorResponse, Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('DistributorService', () => {
   let injector: TestBed;
   const config: DistributorConfig = <any>{};
   const uri = 'http://distributorUri';
+
+  const mockDistributor = {
+    id: '1',
+    name: 'Distributor test',
+    branchName: 'Branch name',
+    phone: '123456789',
+    address: {
+      address1: 'address1',
+      address2: 'address2',
+      city: 'city',
+      stateProvince: 'state',
+      postalCode: 'postalCode',
+      country: 'country'
+    }
+  } as DistributorResponse;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -92,6 +107,40 @@ describe('DistributorService', () => {
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
+
+  describe('Get Distributor', () => {
+    it('should GET distributor by id', () => {
+      const distributorId = '1';
+      let distributorResponse: DistributorResponse;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const service = TestBed.inject(DistributorService);
+
+      service.getDistributor(distributorId).subscribe((result) => distributorResponse = result);
+      const request = httpTestingController.expectOne(`${uri}/v1/distributors/${distributorId}`);
+
+      request.flush(mockDistributor);
+
+      expect(distributorResponse).toEqual(mockDistributor);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(`${uri}/v1/distributors/${distributorId}`);
+    });
+
+    it('should provide an empty object when the response is 204 and has no response payload', () => {
+      const service = TestBed.inject(DistributorService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      service.getDistributor('1').subscribe((data) => {
+        emits = [];
+      });
+
+      const req = httpTestingController.expectOne(`${uri}/v1/distributors/1`);
+      req.flush(null);
+      expect(emits).toEqual([]);
       httpTestingController.verify();
     });
   });

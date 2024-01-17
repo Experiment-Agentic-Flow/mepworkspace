@@ -6,6 +6,7 @@ import {
   IResultContainerFacade,
   RESULT_CONTAINER_FACADE_TOKEN,
 } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/result-container-facade-interface';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'hcworkspace-result-container',
@@ -17,6 +18,7 @@ export class ResultContainerComponent implements OnInit {
   resultInformationSub$: Subscription;
   treeViewResultInformationSub$: Subscription;
   lastCurateSearchQuery: CurateSearchVm;
+  selectedTab:string;
   value = '0';
   visibility = false;
 
@@ -28,6 +30,18 @@ export class ResultContainerComponent implements OnInit {
     this.subscribeToLocalStorageUpdates();
     this.subscribeToLastCurateSearchQuery();
     this.subscribeToSelectorChanges();
+    this.resultContainerFacade.notifySelectorChange$.subscribe((data) => {
+    this.selectedTab = data
+      if(data === GlobalConstants.SELECTED_TAB_CURATE_SEARCH){
+        
+        this.resultContainerFacade.selectCurateSearchResult().subscribe((data)=>{this.resultInformation = data ?? []});
+      }
+      if(data === GlobalConstants.SELECTED_TAB_TREE_VIEW){
+        
+        this.resultInformation = [];
+      }
+    });
+
   }
   
    subscribeToLocalStorageUpdates() {
@@ -74,5 +88,9 @@ export class ResultContainerComponent implements OnInit {
 
   itemClick(e: any) {
     console.log(e.itemData.text);
+  }
+
+  showMoreBtn(){
+    return this.selectedTab === GlobalConstants.SELECTED_TAB_CURATE_SEARCH;
   }
 }
