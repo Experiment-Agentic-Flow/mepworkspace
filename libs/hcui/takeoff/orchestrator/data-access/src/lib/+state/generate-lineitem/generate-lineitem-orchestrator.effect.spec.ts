@@ -214,7 +214,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
               estimateId: 'est_1234',
-              annotationSourceName: 'recepticle'
+              annotationProperties: {
+                annotationSourceName: 'recepticle'
+              }
             }),
           ],
           annotationGroup: <any>{
@@ -753,7 +755,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               quantity: undefined,
               unitPrice: 4.7,
               children: null,
-              annotationSourceName: 'recepticle'
+              annotationProperties: {
+                annotationSourceName: 'recepticle'
+              }
             },
             <any>{
               isAutomaticFitting: fittingSolution1.isAutomaticFitting,
