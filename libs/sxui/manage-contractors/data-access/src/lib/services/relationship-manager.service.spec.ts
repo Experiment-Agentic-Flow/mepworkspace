@@ -4,7 +4,10 @@ import { DistributorService } from './distributor.service';
 import { RelationshipManagerService } from './relationship-manager.service';
 import { TestBed } from '@angular/core/testing';
 import {
-  DistributorContactModel,
+  DistributorContactOperationsModel,
+  DistributorSettings,
+  DistributorUserModel,
+  DistributorUserResponseModel,
   Relationship,
   RelationshipResponse,
   RelationshipStatusEnum,
@@ -14,7 +17,6 @@ import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 import { HttpResponse } from '@angular/common/http';
 
 
@@ -27,9 +29,9 @@ describe('DistributorService', () => {
   let mockRelationship: Relationship;
   let mockRelationships: Paginated<Relationship>;
   let mockDistributorUser: DistributorUserResponseModel;
-  let mockDistributorContact: DistributorContactModel;
+  let mockDistributorContact: DistributorUserModel;
   let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
-  let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
+  let mockDistributorContactsResponse: Paginated<DistributorUserModel>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -255,18 +257,18 @@ describe('DistributorService', () => {
   describe('updateDistributorContact', () => {
     it('should update distributor contact', () => {
       const config = TestBed.inject(RelationshipManagerConfig);
-      const testDistributorContactId = 'test1';
-      const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
-        op: '/add',
-        path: '/status',
-        value: RelationshipStatusEnum.Approved
+      const testDistributorContactId = 12;
+      const mockUpdateRelationshipOperation: DistributorContactOperationsModel = {
+        op: 'replace',
+        path: DistributorSettings.NotifyOfRequests,
+        value: 'True'
       };
       config.relationshipManagerURI = 'http://relationshipManagerServiceUrl';
       let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributorcontacts/${testDistributorContactId}`;
 
       const results = [];
 
-      service.updateDistributorContact(testDistributorContactId, [mockUpdateRelationshipOperation]).subscribe((result) => results.push(result));
+      service.updateDistributorContact(testDistributorContactId, mockUpdateRelationshipOperation).subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(expectedUrl);
       request.flush(true);

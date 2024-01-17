@@ -3,9 +3,9 @@ import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/da
 import {
   AssignPopupRequest,
   Contractor,
-  DistributorContactModel,
   DistributorContactOperationsModel,
   DistributorSettings,
+  DistributorUserModel,
   RelationshipStatusEnum
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Subject } from 'rxjs';
@@ -22,16 +22,17 @@ import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   statusList = RelationshipStatusEnum;
   assignPopupData: Contractor;
-  users: DistributorContactModel[] = [];
-  //list is used to store copy of the assigned contacts
-  assignedContactsCopy: DistributorContactModel[] = [];
+  users: DistributorUserModel[] = [];
+  distributorContacts: DistributorUserModel[] = []
+  //list is used to store copy of the assigned users
+  assignedUsersCopy: DistributorUserModel[] = [];
   //list is used to store and operate with users array in the dx-tagbox component
-  selectedUsers: DistributorContactModel[] = [];
+  selectedUsers: DistributorUserModel[] = [];
   //list is used to store and operate with selected users ids in the dx-tagbox component
   selectedUsersIds: number[] = [];
   //list is used to store and operate with selected users ids in the point of contact list component
-  pointOfContactList: DistributorContactModel[] = [];
-  deletedContacts: DistributorContactModel[] = [];
+  pointOfContactList: DistributorUserModel[] = [];
+  deletedContacts: DistributorUserModel[] = [];
   showSpinner = false;
   defaultPageSize = 100;
   paginationConfig = {
@@ -41,19 +42,19 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  get newlyAddedContacts(): DistributorContactModel[] {
+  get newlyAddedContacts(): DistributorUserModel[] {
     return this.pointOfContactList.filter((user) => {
-      return !this.assignedContactsCopy.some((assignedUser) => assignedUser.id === user.id);
+      return !this.assignedUsersCopy.some((assignedUser) => assignedUser.id === user.id);
     });
   }
 
-  get changedContacts(): DistributorContactModel[] {
-    if (!this.assignedContactsCopy.length) {
+  get changedContacts(): DistributorUserModel[] {
+    if (!this.assignedUsersCopy.length) {
       return this.pointOfContactList.filter((user) => user.notificationFlag || user.attachmentFlag);
     }
 
     return this.pointOfContactList.filter((user) => {
-      const assignedUser = this.assignedContactsCopy.find((assignedUser) => assignedUser.id === user.id);
+      const assignedUser = this.assignedUsersCopy.find((assignedUser) => assignedUser.id === user.id);
 
       return assignedUser && (assignedUser.notificationFlag !== user.notificationFlag || assignedUser.attachmentFlag !== user.attachmentFlag);
     });
@@ -89,13 +90,15 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         this.users = distributorUsers?.items;
 
         if (distributorContacts?.items.length > 0 && distributorUsers?.items.length > 0) {
-          this.selectedUsersIds = distributorContacts?.items.map((contact: DistributorContactModel) => {
+          this.selectedUsersIds = distributorContacts?.items.map((contact: DistributorUserModel) => {
             return contact?.distributorUser?.id;
           });
 
-          this.selectedUsers = this.users?.filter((user: DistributorContactModel) => this.selectedUsersIds?.includes(user?.id));
+          this.selectedUsers = this.users?.filter((user: DistributorUserModel) => this.selectedUsersIds?.includes(user?.id));
 
-          this.assignedContactsCopy = [...this.selectedUsers];
+          this.assignedUsersCopy = [...this.selectedUsers];
+
+          console.log(distributorContacts.items);
         }
 
         this.paginationConfig.pageSize = this.defaultPageSize;
@@ -129,39 +132,39 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   }
 
   onUserDelete(id: number) {
-    const deletedUser = this.pointOfContactList.find((item: DistributorContactModel) => item.id === id);
+    const deletedUser = this.pointOfContactList.find((item: DistributorUserModel) => item.id === id);
 
     this.pointOfContactList = this.pointOfContactList.filter(
-      (item: DistributorContactModel) => item.id !== id
+      (item: DistributorUserModel) => item.id !== id
     );
 
-    this.selectedUsers = this.pointOfContactList.filter((user: DistributorContactModel) => user.id != id);
-    this.selectedUsersIds = this.selectedUsers.map((data: DistributorContactModel) => data.id);
+    this.selectedUsers = this.pointOfContactList.filter((user: DistributorUserModel) => user.id != id);
+    this.selectedUsersIds = this.selectedUsers.map((data: DistributorUserModel) => data.id);
 
     const existingDeletedContactIndex = this.deletedContacts.findIndex((user) => user.id === id);
 
-    if (this.assignedContactsCopy.length && existingDeletedContactIndex === -1 && deletedUser) {
+    if (this.assignedUsersCopy.length && existingDeletedContactIndex === -1 && deletedUser) {
       this.deletedContacts.push(deletedUser);
     }
   }
 
-  onUserSettingChange(user: DistributorContactModel) {
-    this.pointOfContactList = this.pointOfContactList.map((item: DistributorContactModel) =>
+  onUserSettingChange(user: DistributorUserModel) {
+    this.pointOfContactList = this.pointOfContactList.map((item: DistributorUserModel) =>
       item.id === user.id ? { ...item, ...user } : item
     );
   }
 
   onSelectionChange(event: SelectionChangedEvent): void {
     if (event.addedItems.length) {
-      const newItems = event.addedItems.filter((item: DistributorContactModel) =>
+      const newItems = event.addedItems.filter((item: DistributorUserModel) =>
         !this.pointOfContactList.some(existingItem => existingItem.id === item.id)
       );
 
       this.pointOfContactList = [...this.pointOfContactList, ...newItems];
 
-      const addedContactsIds = event.addedItems.map((item: DistributorContactModel) => item.id);
+      const addedContactsIds = event.addedItems.map((item: DistributorUserModel) => item.id);
 
-      this.deletedContacts = this.deletedContacts.filter((deleteContact: DistributorContactModel) =>
+      this.deletedContacts = this.deletedContacts.filter((deleteContact: DistributorUserModel) =>
         !addedContactsIds.includes(deleteContact.id)
       );
     }
@@ -214,8 +217,8 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     }
 
     if (this.changedContacts.length) {
-      this.changedContacts.forEach((contact: DistributorContactModel) => {
-        const changedExistingContact = this.assignedContactsCopy.find((assignedContact: DistributorContactModel) => assignedContact.id === contact.id);
+      this.changedContacts.forEach((contact: DistributorUserModel) => {
+        const changedExistingContact = this.assignedUsersCopy.find((assignedContact: DistributorUserModel) => assignedContact.id === contact.id);
         console.log(changedExistingContact, 'changedExistingContact');
         // if (changedExistingContact && contact.attachmentFlag !== changedExistingContact.attachmentFlag) {
         //   console.log('should update attachmentFlag');
