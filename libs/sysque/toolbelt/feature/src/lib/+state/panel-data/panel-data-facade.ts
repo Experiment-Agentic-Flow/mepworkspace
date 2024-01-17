@@ -27,12 +27,12 @@ export class PanelDataFacade implements IPanelDataFacade {
         return this.panelStore.select(selectProjectList);
     }
 
-    getPanelData(projectName: any,initialize:boolean) {
+    getPanelData(projectName: string,initialize:boolean) {
         this.panelStore.dispatch(InitializePanelData({ projectName: projectName ,initialize:initialize}));
         return this.panelStore.select(selectPanelList());
     }
 
-    getCircuitData(projectName: any, panelName: any) {
+    getCircuitData(projectName: string, panelName: string) {
         this.panelStore.dispatch(InitializeCircuitData({ projectName: projectName, panelName: panelName }));
         return this.panelStore.select(selectCircuitList(projectName, panelName));
     }

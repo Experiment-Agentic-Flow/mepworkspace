@@ -82,8 +82,7 @@ describe('ApplyPanelDataEffects', () => {
     });
 
     it('should dispatch ValidateSelectionSuccess action on successful ValidateSelection action', () => {
-        const mockData = [{ response: PanelCircuitDataReturnCodes.ValidSelection }];
-        panelDataService.validatePanelCircuitData = jest.fn(() => of(mockData));
+        panelDataService.validatePanelCircuitData = jest.fn(() => of( PanelCircuitDataReturnCodes.ValidSelection ));
         actions$ = of(ValidatePanelCircuitData());
         effects.validatePanelData$.subscribe((res) => {
             expect(res).toEqual(ValidatePanelCircuitDataSuccess({ response: PanelCircuitDataReturnCodes.ValidSelection }));

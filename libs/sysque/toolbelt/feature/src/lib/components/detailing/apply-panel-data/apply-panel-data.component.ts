@@ -3,8 +3,14 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
-import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import {
+  IPanelDataFacade,
+  PANEL_DATA_FACADE_TOKEN,
+} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import {
+  IToolbeltFacade,
+  TOOLBELT_FACADE_TOKEN,
+} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
@@ -27,14 +33,14 @@ export class ApplyPanelDataComponent implements OnInit {
   projectList: ProjectList[];
   panelList: PanelList[];
   circuitList: CircuitList[];
-  project: string="";
+  project: string = '';
   panel: string;
   isSuccess: boolean = false;
   isWarning: boolean = false;
   isError: boolean = false;
-  project$: Observable<any>;
-  panel$: Observable<any>;
-  circuit$: Observable<any>;
+  project$: Observable<ProjectList[]>;
+  panel$: Observable<PanelList[]>;
+  circuit$: Observable<CircuitList[]>;
   validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
   projectSubscription: Subscription;
@@ -45,37 +51,35 @@ export class ApplyPanelDataComponent implements OnInit {
   circuitCheck: string[] = [];
   projectIndex: number = 0;
   panelIndex: number = -1;
-  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
- 
-  
- 
+  constructor(
+    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
+    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade
+  ) {}
 
   ngOnInit(): void {
-   
-     
+    debugger;
     this.validateApplySelection();
     if (this.isValid) {
       this.project$ = this.panelDataFacade.initializeProjectData();
-     this.projectSubscription= this.project$.subscribe((response) => {
+      this.projectSubscription = this.project$.subscribe((response) => {
         this.projectList = response;
       });
       if (
         this.projectList.length > 0 &&
         this.projectList[0].projectName != '' &&
-        this.projectList[0].projectName != '--Select--'
-      ) {
+        this.projectList[0].projectName != '--Select--' &&
+        this.projectList[0].projectName != undefined &&
+        this.projectList[0].projectName != null
+      )
         this.project = this.projectList[0].projectName;
-      }
 
-      if (this.project != undefined && this.project != null) {
-        this.projectList.splice(
-          this.projectList.findIndex((project) => project.projectName === this.project.toString()),
-          1
-        );
-        this.projectIndex = this.projectList.findIndex((project) => project.projectName === this.project.toString());
-      }
+      this.projectList.splice(
+        this.projectList.findIndex((project) => project.projectName === this.project.toString()),
+        1
+      );
+      this.projectIndex = this.projectList.findIndex((project) => project.projectName === this.project.toString());
       this.getPanelData(true);
+
       this.toolbeltFacade.showWindow();
     }
   }
@@ -84,24 +88,23 @@ export class ApplyPanelDataComponent implements OnInit {
     if (this.validSelectionSubscription) {
       this.validSelectionSubscription.unsubscribe();
     }
-    if(this.projectSubscription) {
+    if (this.projectSubscription) {
       this.projectSubscription.unsubscribe();
     }
     if (this.panelSubscription) {
       this.panelSubscription.unsubscribe();
     }
-    if(this.circuitSubscription) {
+    if (this.circuitSubscription) {
       this.circuitSubscription.unsubscribe();
     }
   }
-  
 
-  onValueChanged(event: any, itemChecked: any) {
-    if (event.detail && !this.circuitCheck.includes(itemChecked.circuitName)) {
-      this.circuitCheck.push(itemChecked.circuitName);
+  onValueChanged(event: any, circuitItemChecked: any) {
+    if (event.detail && !this.circuitCheck.includes(circuitItemChecked.circuitName)) {
+      this.circuitCheck.push(circuitItemChecked.circuitName);
       this.isApplyButtonDisabled = false;
     } else if (!event.detail) {
-      this.circuitCheck.splice(this.circuitCheck.indexOf(itemChecked.circuitName), 1);
+      this.circuitCheck.splice(this.circuitCheck.indexOf(circuitItemChecked.circuitName), 1);
     }
   }
 
@@ -111,14 +114,14 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   windowResize(alertHeight: number) {
-     this.panelDataFacade.windowResize(alertHeight);
-     this.height = alertHeight;
+    this.panelDataFacade.windowResize(alertHeight);
+    this.height = alertHeight;
   }
 
   onProjectValueChanged(event: any) {
     this.project = event.value.projectName;
     this.panel = '';
-    
+
     this.circuitCheck = [];
     this.isWarning = false;
     this.getPanelData(false);
@@ -134,9 +137,9 @@ export class ApplyPanelDataComponent implements OnInit {
 
   getPanelData(initialize: boolean) {
     this.panel = '';
-   
+
     this.panel$ = this.panelDataFacade.getPanelData(this.project, initialize);
-   this.panelSubscription= this.panel$.subscribe((response) => {
+    this.panelSubscription = this.panel$.subscribe((response) => {
       this.panelList = response;
     });
 
@@ -144,16 +147,17 @@ export class ApplyPanelDataComponent implements OnInit {
       this.panelList.length > 0 &&
       this.panelList[0].panelName != '' &&
       this.panelList[0].panelName != '--Select--' &&
+      this.panelList[0].panelName != undefined &&
+      this.panelList[0].panelName != null &&
       initialize
     ) {
       this.panel = this.panelList[0].panelName;
-      if (this.panel != undefined && this.panel != null) {
-        this.panelList.splice(
-          this.panelList.findIndex((panel) => panel.panelName === this.panel.toString()),
-          1
-        );
-        this.panelIndex = this.panelList.findIndex((panel) => panel.panelName === this.panel.toString());
-      }
+      this.panelList.splice(
+        this.panelList.findIndex((panel) => panel.panelName === this.panel.toString()),
+        1
+      );
+      this.panelIndex = this.panelList.findIndex((panel) => panel.panelName === this.panel.toString());
+
       console.log(this.panelIndex);
       console.log(this.panelList);
       this.getCircuitData();
@@ -161,22 +165,21 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   getCircuitData() {
-    
     this.isWarning = false;
     if (this.project != '' && this.panel != '' && this.project != '--Select--' && this.panel != '--Select--') {
       this.circuit$ = this.panelDataFacade.getCircuitData(this.project, this.panel);
-     this.circuitSubscription= this.circuit$.subscribe((response) => {
+      this.circuitSubscription = this.circuit$.subscribe((response) => {
         this.circuitList = response;
       });
     }
-    if(this.circuitList.filter((x) => x.isSelected).length > 0) {
-    this.circuitCheck.push(...this.circuitList.filter((x) => x.isSelected).map((y) => y.circuitName.toString()));
-    this.isApplyButtonDisabled = false;
+    if (this.circuitList.filter((x) => x.isSelected).length > 0) {
+      this.circuitCheck.push(...this.circuitList.filter((x) => x.isSelected).map((y) => y.circuitName.toString()));
+      this.isApplyButtonDisabled = false;
     }
   }
 
   saveData() {
-    if(this.circuitCheck.length == 0) {
+    if (this.circuitCheck.length == 0) {
       this.isWarning = true;
       this.windowResize(490);
     }
