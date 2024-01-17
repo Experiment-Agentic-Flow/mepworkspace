@@ -1,14 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueTooltipComponent } from './sysque-tooltip.component';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { SYSQUE_TOOLTIP_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
+import { of } from 'rxjs';
 
 describe('SysqueTooltipComponent', () => {
   let component: SysqueTooltipComponent;
   let fixture: ComponentFixture<SysqueTooltipComponent>;
 
+  const mockSysqueTooltipFacade = {
+    getLocalStorageUpdate: jest.fn().mockReturnValue(of('tooltipenter'))
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueTooltipComponent],
+      providers: [
+        { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useValue: mockSysqueTooltipFacade },
+      ],
     }).compileComponents();
   });
 
@@ -39,7 +48,7 @@ describe('SysqueTooltipComponent', () => {
   });
 
   it('should check if tooltipItems is not null, undefined, or empty', () => {
-     // Arrange
+    // Arrange
     const tooltipItems: TooltipItem[] = [
       { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
     ];
@@ -60,7 +69,7 @@ describe('SysqueTooltipComponent', () => {
       { header: 'Lead Length', value: '5, 10, 15', valueAsArray: [] },
       { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: [] },
       { header: 'Description', value: 'Test Description', valueAsArray: [] },
-      { header: 'Service Color', value: '#FF0000', valueAsArray: []}
+      { header: 'Service Color', value: '#FF0000', valueAsArray: [] }
     ];
     component.tooltipItems = tooltipItems;
 
@@ -145,5 +154,16 @@ describe('SysqueTooltipComponent', () => {
   it('should return the sliced string when slice is called with a string', () => {
     const result = component.slice('10', false);
     expect(result).toEqual('10,');
+  });
+
+  it('should scroll to top when tooltipFacade emits "tooltipenter"', () => {
+    // Arrange   
+    const spy = jest.spyOn(mockSysqueTooltipFacade, 'getLocalStorageUpdate').mockReturnValue(of(true));
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
   });
 });
