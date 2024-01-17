@@ -152,6 +152,7 @@ export class DistributorsGridComponent implements OnInit {
   loadRelationships = (loadOptions): Promise<{ data: RelationshipResponse[], totalCount: number }> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
+    this.showBusy = true;
 
     this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
 
@@ -181,11 +182,13 @@ export class DistributorsGridComponent implements OnInit {
               this.unsubscribe.next();
             }
 
+            this.showBusy = false;
             resolve({data: relationships, totalCount: response.totalItems})
           }
         }
       ),
       (error) => {
+        this.showBusy = false;
         reject({data: [], totalCount: 0})
       }
     });
