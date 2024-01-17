@@ -5,7 +5,7 @@ import { ConnectedObject } from '@hcworkspace/shared/estimating/graphical-takeof
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { IObjectOptions } from 'fabric/fabric-impl';
-import { StateService } from '../../application-services/state.service';
+import { MultipleSelectionService } from '../../application-services/multiple-selection.service';
 import Connection from '../core/connection';
 
 @Injectable({
@@ -21,13 +21,15 @@ export class FabricExtensionsActiveSelection {
 
   constructor(
     private connection: Connection,
+    private multipleSelectionService: MultipleSelectionService,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    stateService: StateService
+    private translocoService: TranslocoService
   ) {
-    stateService.canSelectMultipleAnnotationGroups$.pipe(takeUntilDestroyed()).subscribe((canSelectMultipleGroups) => {
-      this.canSelectMultipleGroups = canSelectMultipleGroups;
-    });
+    this.multipleSelectionService.canSelectMultipleAnnotationGroups$
+      .pipe(takeUntilDestroyed())
+      .subscribe((canSelectMultipleGroups) => {
+        this.canSelectMultipleGroups = canSelectMultipleGroups;
+      });
   }
 
   initializeExtension() {

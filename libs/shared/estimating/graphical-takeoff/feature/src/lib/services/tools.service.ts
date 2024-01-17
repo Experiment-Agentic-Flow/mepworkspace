@@ -10,8 +10,8 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableAutoCountTool = false;
-  private enableAutomateTakeoff = false;
   private enableAreaTool = false;
+  private enableAddImageTool = false;
   private enableDebugTool = false;
   private enableAddersAndElevations = false;
   alive = true;
@@ -20,11 +20,11 @@ export class ToolsService implements OnDestroy {
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
     });
-    stateService.enableAutomateTakeoffTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutomateTakeoff) => {
-      this.enableAutomateTakeoff = enableAutomateTakeoff;
-    });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
+    });
+    stateService.enableAddImageTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAddImageTool) => {
+      this.enableAddImageTool = enableAddImageTool;
     });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
@@ -185,6 +185,9 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.renameCurrentDrawing);
     tools.push(this.toolsProvider.manualRenameCurrentDrawing);
     tools.push(this.toolsProvider.measurementSummary);
+    if(this.enableAddImageTool){
+      tools.push(this.toolsProvider.addImage);
+    }
     tools.push(this.toolsProvider.downloadActiveDrawing);
 
     return tools;

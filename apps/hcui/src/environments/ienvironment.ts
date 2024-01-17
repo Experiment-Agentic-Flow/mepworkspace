@@ -35,14 +35,11 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly contentPricingSignalrURI: string;
   readonly copyJobOrchestratorURI: string;
   readonly copyJobSagaHubConfig: { hubName: string; url: string };
-  readonly distributorManagementURI: string;
   readonly distributorURI: string;
   readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
-  readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
@@ -86,7 +83,6 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
-  readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -150,14 +146,11 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  contentPricingSignalrURI = null;
   copyJobOrchestratorURI = null;
   copyJobSagaHubConfig = null;
-  distributorManagementURI = null;
   distributorURI = null;
   relationshipManagerURI = null;
   contractorIntegrationURI = null;
-  distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
@@ -196,7 +189,6 @@ export class IEnvironmentTest implements IEnvironment {
   topazURI = null;
   trimbleEcom = null;
   viewsURI = null;
-  wbsReferenceDataURI = null;
   logRocketKey = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;

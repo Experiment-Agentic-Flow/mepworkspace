@@ -1,3 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
-
+::ng-deep .sub-job-hidden-overflow {
+  .dx-popup-content-scrollable {
+    overflow: unset;
+  }
+}

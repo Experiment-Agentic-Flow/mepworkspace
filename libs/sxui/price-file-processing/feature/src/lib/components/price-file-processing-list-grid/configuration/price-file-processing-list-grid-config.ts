@@ -21,7 +21,7 @@ export class PriceFileProcessingListGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.processedOn,
+      this.columnDefinitions.dateProcessed,
       this.columnDefinitions.distributorBranch,
       this.columnDefinitions.fileName,
       this.columnDefinitions.source,

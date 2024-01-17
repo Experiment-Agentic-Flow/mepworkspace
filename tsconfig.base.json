@@ -85,6 +85,12 @@
       "@hcworkspace/electricaldomain/cable/data-access": ["libs/electricaldomain/cable/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/feature": ["libs/electricaldomain/cable/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/model": ["libs/electricaldomain/cable/model/src/index.ts"],
+      "@hcworkspace/electricaldomain/common/components/earth-fault-disconnection-limit": [
+        "libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/common/components/override-buttons": [
+        "libs/electricaldomain/common/components/override-buttons/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/controlpanel/data-access": [
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
@@ -188,6 +194,7 @@
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
+      "@hcworkspace/hcui/wbs/tokens":["libs/hcui/wbs/tokens.ts"],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/livecount/connect-viewer/feature": ["libs/livecount/connect-viewer/feature/src/index.ts"],
@@ -201,6 +208,7 @@
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/models/model": ["libs/livecount/models/model/src/index.ts"],
       "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
+      "@hcworkspace/livecount/projects/data-access": ["libs/livecount/projects/data-access/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/data-access": [
         "libs/livecount/quantity-takeoff/data-access/src/index.ts"
       ],
@@ -258,6 +266,9 @@
       ],
       "@hcworkspace/shared/content/distributor/pricing/model": [
         "libs/shared/content/distributor/pricing/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/distributor/pricing/tokens": [
+        "libs/shared/content/distributor/pricing/tokens.ts"
       ],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
       "@hcworkspace/shared/content/list-management/data-access": [

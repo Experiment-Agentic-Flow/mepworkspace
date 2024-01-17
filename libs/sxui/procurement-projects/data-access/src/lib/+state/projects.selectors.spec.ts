@@ -1,4 +1,3 @@
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { projectsQuery } from './projects.selectors';
 import {
   BomLineResponse,
@@ -101,37 +100,6 @@ describe('SxuiProjects Selectors', () => {
       },
     };
   });
-  describe('DistributorManagement Selectors', () => {
-    it('getApprovedDistributors() should return the approved distributors', () => {
-      const distributors = [
-        {
-          distributorId: '1',
-          name: 'Distributor one',
-          status: DistributorStatus.Available,
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-          status: DistributorStatus.Rejected,
-        },
-        {
-          distributorId: '3',
-          distributorName: 'Distributor three',
-          status: DistributorStatus.Approved,
-        },
-      ] as MyDistributor[];
-
-      const result = projectsQuery.getApprovedDistributors({
-        ...storeState,
-        projects: {
-          ...storeState.projects,
-          myDistributors: [...distributors],
-        },
-      });
-
-      expect(result).toEqual([distributors[2]]);
-    });
-  });
 
   it('getBoms() should return the BOMs', () => {
     const dummyBoms = [
@@ -213,5 +181,12 @@ describe('SxuiProjects Selectors', () => {
     const result = projectsQuery.getSelectedBomLines(storeState);
 
     expect(result).toEqual(['id-1', 'id-2']);
+  });
+
+  it('bombImportStarted() should return the bomImportStarted', () => {
+    storeState.projects.bomImportStarted = true;
+    const result = projectsQuery.getBomImportStarted(storeState);
+
+    expect(result).toEqual(true);
   });
 });

@@ -9,8 +9,8 @@ import { CreateRelationshipRequest, UpdateRelationshipRequest } from '@hcworkspa
 
 @Injectable()
 export class DistributorManagementFacade {
-  myDistributors$ = this.store.select(distributorManagementQuery.getMyDistributors);
-  approvedDistributors$ = this.store.select(distributorManagementQuery.getApprovedDistributors);
+  relationships$ = this.store.select(distributorManagementQuery.getRelationships);
+  distributor$ = this.store.select(distributorManagementQuery.getDistributor);
   erpVendors$ = this.store.select(distributorManagementQuery.getErpVendors);
   selectedRelationshipId$ = this.store.select(distributorManagementQuery.getSelectedRelationshipId);
 
@@ -18,11 +18,17 @@ export class DistributorManagementFacade {
   isCreatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipFailure));
   isUpdatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipSuccess));
   isUpdatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipFailure));
+  isDeletedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteRelationshipSuccess));
+  isDeletedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteRelationshipFailure));
 
   constructor(private store: Store<DistributorManagementPartialState>, protected actions$: Actions) {}
 
-  loadMyDistributors(pageNumber = 1, pageSize= 100) {
-    this.store.dispatch(DistributorManagementActions.loadMyDistributors({ pageNumber, pageSize }));
+  loadRelationships(pageNumber = 1, pageSize= 100, status = '',) {
+    this.store.dispatch(DistributorManagementActions.loadRelationships({ pageNumber, pageSize, status }));
+  }
+
+  loadDistributor(distributorId: string) {
+    this.store.dispatch(DistributorManagementActions.loadDistributor({ distributorId }));
   }
 
   loadErpVendors(pageNumber = 1, pageSize = 100) {
@@ -41,7 +47,7 @@ export class DistributorManagementFacade {
     this.store.dispatch(DistributorManagementActions.selectedRelationshipId({ selectedRelationshipId }));
   }
 
-  distributorDeleted(relationshipId: string) {
-    this.store.dispatch(DistributorManagementActions.distributorDeleted({ relationshipId: relationshipId }));
+  deleteRelationship(relationshipId: string) {
+    this.store.dispatch(DistributorManagementActions.deleteRelationship({ relationshipId: relationshipId }));
   }
 }
