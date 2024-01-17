@@ -7,15 +7,15 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { hot } from 'jasmine-marbles/es6';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { EMPTY, of, take } from 'rxjs';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
+  let takeoffOrchestratorFacade : TakeoffOrchestratorFacade ;
 
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
@@ -45,6 +45,10 @@ describe('SharedDrawingsStateService', () => {
     exportService = MockService(ExportService);
     spyOnAllFunctions(exportService);
 
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade);
+    spyOnAllFunctions(takeoffOrchestratorFacade);
+
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
@@ -56,6 +60,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: ExportService, useValue: exportService },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade}
       ],
     });
   });
@@ -116,15 +121,11 @@ describe('SharedDrawingsStateService', () => {
     });
 
     it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
-      const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-      graphicalTakeoffFacadeStub.updateScale = () => {};
-
-      const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
       const subject = TestBed.inject(SharedDrawingsStateService);
       const scaleMultiplierRatio = 2.3333;
       subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
 
-      expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
+      expect(takeoffOrchestratorFacade.updateScale).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
     });
 
     it('should clear auth session when we call clearSession()', () => {
@@ -161,31 +162,15 @@ describe('SharedDrawingsStateService', () => {
       expect(emits[0]).toEqual('Estimate Id 1');
     });
 
-    describe('enableOrganizeDrawings$', () => {
-      [true, false].forEach((featureFlagValue) =>
-        it(`should provide (${featureFlagValue}) based on feature flag`, () => {
-          const licenseFacade = TestBed.inject(LicenseFacade);
-          licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
-          environment.features.organizeDrawings = false;
-
-          const subject = TestBed.inject(SharedDrawingsStateService);
-
-          expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
-        })
-      );
-    });
-
     describe('enableTrimbleConnectProjects$', () => {
-      [true, false].forEach((featureFlagValue) =>
-        it(`should provide (${featureFlagValue}) based on feature flag`, () => {
-          const licenseFacade = TestBed.inject(LicenseFacade);
-          licenseFacade.featureFlagData$ = hot('a', { a: { LC_TrimbleConnectProjects: featureFlagValue } });
+      it(`should return true`, (done) => {
+        const subject = TestBed.inject(SharedDrawingsStateService);
 
-          const subject = TestBed.inject(SharedDrawingsStateService);
-
-          expect(subject.enableTrimbleConnectProjects$).toBeObservable(hot('a', { a: featureFlagValue }));
-        })
-      );
+        subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+          expect(enableTrimbleConnectProjects).toEqual(true);
+          done();
+        });
+      });
     });
 
     describe('getProject()', () => {

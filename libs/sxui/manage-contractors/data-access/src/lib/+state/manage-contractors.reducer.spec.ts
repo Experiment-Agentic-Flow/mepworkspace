@@ -4,6 +4,7 @@ import {
   ContactResponseItem,
   Contractor,
   ContractorResponse,
+  DistributorContactModel,
   DistributorResponse,
   Relationship,
   RelationshipResponse
@@ -14,6 +15,7 @@ import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
+import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 let mockDistributorSummary: DistributorSummary;
 let mockContractorSummary: ContractorSummary;
@@ -27,6 +29,11 @@ let mockContactResponse: ContactResponse;
 let mockContractorResponse: ContractorResponse;
 let mockContactResponseItem: ContactResponseItem;
 let mockContractorDetails: BatchResponse<ContactResponseItem>;
+let mockPriceColumns: Paginated<string>;
+let mockDistributorUser: DistributorUserResponseModel;
+let mockDistributorContact: DistributorContactModel;
+let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
+let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
 
 beforeEach(() => {
   mockDistributorSummary = {
@@ -66,6 +73,15 @@ beforeEach(() => {
     pageNumber: 1,
     pageSize: 100
   } as Paginated<Relationship>;
+
+  mockPriceColumns = {
+    items: ['100', '200'],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  } as Paginated<string>;
 
   mockAddressResponse = {
     address1: 'address-1-test',
@@ -119,6 +135,34 @@ beforeEach(() => {
     itemCount: 1,
     items: [mockContactResponseItem]
   } as BatchResponse<ContactResponseItem>;
+
+  mockDistributorUser = { id: 1, name: 'User Name 1' };
+
+  mockDistributorContact = {
+    attachmentFlag: false,
+    id: 1,
+    imageSrc: '/assets/images/profile.svg',
+    notificationFlag: false,
+    userName: 'User Name 1'
+  };
+
+  mockDistributorUsersResponse = {
+    items: [mockDistributorUser],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  };
+
+  mockDistributorContactsResponse = {
+    items: [mockDistributorContact],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  };
 });
 
 describe('ManageContractors Reducer', () => {
@@ -261,7 +305,11 @@ describe('ManageContractors Reducer', () => {
 
   describe('load all relationships', () => {
     it('should get all relationships', () => {
-      const action = ManageContractorsActions.loadAllRelationships({ pageNumber: 1, pageSize: 100, distributorIds: [] });
+      const action = ManageContractorsActions.loadAllRelationships({
+        pageNumber: 1,
+        pageSize: 100,
+        distributorIds: []
+      });
 
       const result = manageContractorsReducer(
         { relationships: null } as ManageContractorsState,
@@ -334,6 +382,106 @@ describe('ManageContractors Reducer', () => {
       );
 
       expect(result.contractorDetails).toEqual(mockContractorDetails);
+    });
+  });
+
+  describe('load price columns', () => {
+    it('should get price columns', () => {
+      const action = ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 });
+
+      const result = manageContractorsReducer(
+        { priceColumns: null } as ManageContractorsState,
+        action
+      );
+
+      expect(result.priceColumns).toEqual(null);
+    });
+  });
+
+  describe('load price columns', () => {
+    it('should get price columns with success', () => {
+      const action = ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
+
+      const result = manageContractorsReducer(
+        { priceColumns: mockPriceColumns } as ManageContractorsState,
+        action
+      );
+
+      expect(result.priceColumns).toEqual(mockPriceColumns);
+    });
+  });
+
+  describe('load distributor users', () => {
+    it('should load distributor users', () => {
+      const action = ManageContractorsActions.loadDistributorUsers({ pageNumber: 1, pageSize: 100 });
+
+      const result = manageContractorsReducer(
+        { distributorUsers: null } as ManageContractorsState,
+        action
+      );
+
+      expect(result.distributorUsers).toEqual(null);
+    });
+
+    it('should load distributor users with success', () => {
+      const action = ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: mockDistributorUsersResponse }),
+        result = manageContractorsReducer(
+          { distributorUsers: mockDistributorContactsResponse } as ManageContractorsState,
+          action
+        );
+      expect(result.distributorUsers).toEqual(jasmine.objectContaining({
+        items: [jasmine.objectContaining({
+          attachmentFlag: false,
+          id: 1,
+          imageSrc: '/assets/images/profile.svg',
+          notificationFlag: false,
+          userName: 'User Name 1'
+        })],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 100
+      }));
+    });
+  });
+
+  describe('load distributor contacts', () => {
+    const mockRelationshipId = '1';
+
+    it('should get distributor contacts', () => {
+      const action = ManageContractorsActions.loadDistributorContacts({ pageNumber: 1, pageSize: 100, relationshipId: mockRelationshipId });
+
+      const result = manageContractorsReducer(
+        { distributorContacts: null } as ManageContractorsState,
+        action
+      );
+
+      expect(result.distributorContacts).toEqual(null);
+    });
+
+    it('should load distributor contacts with success', () => {
+      const action = ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }),
+        result = manageContractorsReducer(
+          { distributorContacts: mockDistributorContactsResponse } as ManageContractorsState,
+          action
+        );
+
+      expect(result.distributorContacts).toEqual(mockDistributorContactsResponse);
+    });
+  });
+
+  describe('reset distributor contacts', () => {
+    it('should reset distributor contacts data', () => {
+      const action = ManageContractorsActions.resetDistributorContactsData();
+
+      const result = manageContractorsReducer(
+        { distributorContacts: null, distributorUsers: null } as ManageContractorsState,
+        action
+      );
+
+      expect(result.distributorUsers).toEqual(null);
+      expect(result.distributorContacts).toEqual(null);
     });
   });
 });

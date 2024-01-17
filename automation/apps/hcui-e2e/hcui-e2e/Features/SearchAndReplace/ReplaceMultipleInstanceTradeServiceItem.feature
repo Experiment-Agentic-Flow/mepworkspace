@@ -80,7 +80,7 @@ Scenario: Replace Multiple Instance Length based Trade Service item with Count b
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff multiple instance length based trade service item
   When the estimator choose to replace multiple instance Trade service item with length based Trade Service item
-  Then the multiple instance length based Trade service item should replace with the length based Trade service item in the Audit Trail 
+  Then the item should replace with the length based Trade service item in the Audit Trail
 
   Examples:
   | regionIndustry |

@@ -3,9 +3,10 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  envType: 'stg',
   applicationHome: 'assemblies',
   applicationId: 'livecount-next',
+  region: 'NA',
+  type: 'stg',
   production: false,
   productId: '255791cc-b7d4-46d2-acf1-e57e6b8925e4',
   tpaasUrl:
@@ -18,7 +19,6 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
-  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
 
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
@@ -32,7 +32,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  measurementReportURI: 'https://stg-services.trimbleplatform.ninja/measurementreports',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   notificationsSettings: {
@@ -74,7 +73,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextstg',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
-  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',

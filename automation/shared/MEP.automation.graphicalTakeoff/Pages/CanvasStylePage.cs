@@ -23,7 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region Methods
 
-    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown, index: 4);
+    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown, index: 6);
 
     public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
 

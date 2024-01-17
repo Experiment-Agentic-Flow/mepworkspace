@@ -28,13 +28,10 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableAreaTool$: Observable<boolean>;
   abstract enableAutoCountTool$: Observable<boolean>;
-  abstract enableAutomateTakeoffTool$: Observable<boolean>;
+  abstract enableAddImageTool$: Observable<boolean>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
-  abstract enableOrganizeDrawings$: Observable<boolean>;
-  abstract featureOverlaySettings$: Observable<boolean>;
-  abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;

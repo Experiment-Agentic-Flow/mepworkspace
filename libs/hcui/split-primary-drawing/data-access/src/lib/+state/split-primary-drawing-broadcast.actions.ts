@@ -1,0 +1,80 @@
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction } from '@ngrx/store';
+
+export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
+
+export const broadcastShowSnackbarToLinkAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
+  (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
+);
+
+export const broadcastLinkLineItemAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Link LineItem Annotation',
+  (payload: {
+    linkItem: {
+      annotationGroupId: string;
+      count: number;
+      estimateId: string;
+      estimateLineItemId: string;
+      length: number;
+      itemDescription: string;
+      annotationSourceName: string;
+    };
+  }) => ({ payload })
+);
+
+export const broadcastLinkLineItemAnnotationFailed = createAction(
+  '[Split Primary Drawing Broadcast] Link LineItem Annotation Failed'
+);
+
+export const broadcastUnlinkAnnotationFailed = createAction(
+  '[Split Primary Drawing Broadcast] Unlink Annotation Failed'
+);
+
+export const broadcastUpdateScale = createAction(
+  '[Split Primary Drawing Broadcast] Update Scale',
+  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
+);
+
+export const broadcastSetActiveTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Set Active Takeoff',
+  (payload: { estimateLineItemId: string; measureType: ItemMeasureType; itemDescription: string }) => ({ payload })
+);
+
+export const broadcastChangeMeasureType = createAction(
+  '[Split Primary Drawing Broadcast] Change Measure Type',
+  (payload: { measureType: ItemMeasureType }) => ({ payload })
+);
+
+export const broadcastStartDeleteTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Start DeleteTakeoff',
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
+);
+
+export const broadcastDeleteTakeoffFailed = createAction(
+  '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
+  (payload: { annotationGroupId: string }) => ({ payload })
+);
+
+export const broadcastSelectAnnotationByEstimateLineItemId = createAction(
+  '[Split Primary Drawing Broadcast] Select Annotation By Estimate Line Item Id',
+  (payload: { selectedLineItemId: string }) => ({ payload })
+);
+
+export const broadcastDeleteLineItemsByAnnotations = createAction(
+  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations',
+  (payload: {
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) => ({ payload })
+);
+
+export const broadcastDeleteLineItemsByAnnotationsFailed = createAction(
+  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Failed'
+);
+
+export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Success'
+);

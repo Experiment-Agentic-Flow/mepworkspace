@@ -29,8 +29,13 @@ export const fetchedParallelCablesSettingsOptions = createSelector(getCableState
 
 export const cableTypeId = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableType?.id);
 export const cableEuroClass = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.euroClassification);
+export const neutralSizeSetting = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableNeutralSetting);
 export const groupedCablesSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings);
 export const groupedCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings);
+export const instMethod = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.installationMethod);
+export const cableConfig = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.configuration);
+export const thermalSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableThermalSettings);
+export const phase = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.phase);
 
 export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);

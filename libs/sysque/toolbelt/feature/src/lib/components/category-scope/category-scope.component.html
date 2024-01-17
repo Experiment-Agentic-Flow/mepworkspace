@@ -1,19 +1,21 @@
 <div [ngClass]="{ 'category-container': true, 'category-container-manage-mode': manageMode ? true : false }">
   <div *ngIf="!addFittingMode" class="category-opt">
-    <dx-select-box
-      width="185px"
-      [items]="categoryList$ | async"
-      [readOnly]="false"
-      [disabled]="false"
-      placeholder="Category"
-      displayExpr="tabName"
-      valueExpr="tabName"
-      (onValueChanged)="onCategoryChanged($event)"
-    >
-      <div *dxTemplate="let data of 'dropDownButton'">
-        <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
-      </div>
-    </dx-select-box>
+    <div class="select-box-container" #selectBoxContainer>
+      <dx-select-box
+        width="185px"
+        [items]="categoryList$ | async"
+        [readOnly]="false"
+        [disabled]="false"
+        [value]="defaultCategory"
+        displayExpr="tabName"
+        valueExpr="tabName"
+        (onValueChanged)="onCategoryChanged($event)"
+      >
+        <div *dxTemplate="let data of 'dropDownButton'">
+          <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+        </div>
+      </dx-select-box>
+    </div>
   </div>
   <div class="category-img-container">
     <div class="mds-btn-img">
@@ -22,13 +24,43 @@
       >
         <div
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
-          *ngFor="let item of fittingsList$ | async"
+          *ngFor="let item of fittingsList; let i = index"
         >
-          <modus-button button-style="borderless">
-            <img [src]="'data:image/png;base64,' + item.image" class="img-borderless" alt="logo" />
+          <modus-button button-style="borderless" id="modus-button-{{ i }}">
+            <img
+              id="s_{{ item.displayPosition }}"
+              [src]="'data:image/png;base64,' + item.image"
+              class="img-borderless"
+              alt="logo"
+              (mouseenter)="tooltipMouseEnter(i)"
+              (mouseleave)="tooltipMouseLeave($event, i)"
+            />
           </modus-button>
-          <div class="image-label">{{item.description}}</div>
-   
+          <div class="image-label">{{ item.description }}</div>
+          <sysque-tooltip
+            target="#s_{{ item.displayPosition }}"
+            [tooltipItems]="item.tooltipItems"
+            [fittingName]="item.description"
+            [hide]="item.tooltipVisible"
+          >
+          </sysque-tooltip>
+
+          <dx-context-menu
+            class="context-menu"
+            [dataSource]="defaultItems"
+            target="#modus-button-{{ i }}"
+            (onShowing)="onContextMenuShowing($event)"
+          >
+            <div *dxTemplate="let e of 'item'">
+              <div class="item-container" style="display: flex; align-items: center">
+                <div></div>
+                <div>
+                  {{ e.text }}
+                </div>
+                <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto"></span>
+              </div>
+            </div>
+          </dx-context-menu>
         </div>
       </div>
     </div>

@@ -21,24 +21,21 @@ import {
   InitializeHangerSpecificationsSuccess,
   InitializeToolbeltAccordionGroups,
   InitializeToolbeltAccordionGroupsSuccess,
-  getCurateSearchOptionsAction,
-  getCurateSearchOptionsActionSuccess,
-  searchForCurateSearchAction,
-  searchForCurateSearchActionSuccess,
   sendClosePopupAction,
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
-  GetFolderPath,
-  GetFolderPathSuccess,
   UpdateSystemInfo,
   InitializeRootPath,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
-import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { FittingTreeView } from '../models/fitting-tree-view-vm';
+import { FileOrFolder } from "libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder";
+import { ResultInformation } from '../models/result-information';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -115,8 +112,6 @@ describe('ToolbeltEffects', () => {
     ])
   );
 
-  dataInitializerService.GetFolderPath = jest.fn(() => of(['test', ConfigurationLocationReturnCodes.Success]));
-
   dataInitializerService.InitializeHangerSpecificationFromJson = jest.fn(() =>
     of([
       {
@@ -145,6 +140,10 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.InitializeFittingsList = jest.fn(() =>
     of([
       {
+        name: 'test',
+        fittingType: 'test',
+        category: 'test',
+        unit: 'test',
         description: 'test',
         id: 'test',
         isDefault: false,
@@ -161,8 +160,9 @@ describe('ToolbeltEffects', () => {
         bendRadius: 'test',
         leadLength: 'test',
         angle: 'test',
+        tooltipItems: [],
       },
-    ])
+    ] as Item[])
   );
 
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
@@ -180,6 +180,52 @@ describe('ToolbeltEffects', () => {
   curateSearchService.getFittingDataByQuery = jest.fn(async () => []);
 
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
+
+  backendService.getTreeViewRootDirectory = jest.fn(() => of([{
+    id: '1',
+    text: 'label1',
+    expanded: false,
+    isFolder: true,
+    scheduleID: null,
+    fittingEntryID: 1,
+    manufacturerName: 'manufacturer1',
+    items: [
+      {
+        id: '1_1',
+        text: 'label1_1',
+        expanded: false,
+        isFolder: false,
+        scheduleID: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        items: [],
+      },
+    ],
+  }] as FittingTreeView[]));
+
+  backendService.updateTreeViewNodeOnExpansionChanged = jest.fn(() => of({
+    id: '1',
+    text: 'label1',
+    expanded: false,
+    isFolder: true,
+    scheduleID: null,
+    fittingEntryID: 1,
+    manufacturerName: 'manufacturer1',
+    items: [
+      {
+        id: '1_1',
+        text: 'label1_1',
+        expanded: false,
+        isFolder: false,
+        scheduleID: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        items: [],
+      },
+    ],
+  } as FittingTreeView));
+
+  curateSearchService.getResultInformationFromTreeViewFolderItems = jest.fn(async () => []);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -231,15 +277,6 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should get the folder path', () => {
-    actions$ = of(GetFolderPath);
-    const spy = jest.spyOn(dataInitializerService, 'GetFolderPath');
-    effects.GetFolderPath$.subscribe((result) => {
-      expect(result).toEqual(GetFolderPathSuccess({ folderPath: result.folderPath, statusCode: result.statusCode }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   it('should populate Hanger Specifications', () => {
     actions$ = of(InitializeHangerSpecifications);
     const spy = jest.spyOn(dataInitializerService, 'InitializeHangerSpecificationFromJson');
@@ -285,30 +322,6 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should get CurateSearchOption', () => {
-    actions$ = of(getCurateSearchOptionsAction);
-    const spy = jest.spyOn(curateSearchService, 'getCurateSearchOption');
-    effects.getCurateSearchOptionsAction$.subscribe((res) => {
-      expect(res).toEqual(getCurateSearchOptionsActionSuccess({ response: res.response }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should get CurateSearchOption', () => {
-    actions$ = of(searchForCurateSearchAction);
-    const spy = jest.spyOn(curateSearchService, 'getFittingDataByQuery');
-    effects.searchForCurateSearchAction$.subscribe((res) => {
-      expect(res).toEqual(
-        searchForCurateSearchActionSuccess({
-          response: res.response,
-          lastCurateSearchQuery: res.lastCurateSearchQuery,
-          resetIndex: res.resetIndex,
-        })
-      );
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   it('should send routing', () => {
     actions$ = of(InitializeRootPath);
     const spy = jest.spyOn(dataInitializerService, 'InitializeRootPath');
@@ -317,4 +330,6 @@ describe('ToolbeltEffects', () => {
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
+
 });
+

@@ -1,5 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { SharedContentDistributorManagementDataAccessModule } from './shared-content-distributor-management-data-access.module';
+import {
+  SharedContentDistributorManagementDataAccessModule
+} from './shared-content-distributor-management-data-access.module';
 
 describe('SharedContentDistributorManagementDataAccessModule', () => {
   beforeEach(

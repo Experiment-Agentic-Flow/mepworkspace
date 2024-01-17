@@ -120,13 +120,15 @@ describe('MepGridViewsEffects', () => {
       const id = '1';
       const groupKey = 'testGroupKey';
       const groupInfo = ['testGroupInfo'];
+      const hiddenColumnsInfo = ['origin'];
+
       const data: ApplicationSettingsGroup = {
         id: '1',
         settingName: 'test',
-        value: { gridConfig: {}, groupInfo, isDefaultView: false },
+        value: { gridConfig: {}, groupInfo, isDefaultView: false, hiddenColumnsInfo },
       };
       const completion = MepGridViewsActions.getMepGridViewByIdSuccess({
-        view: { id: '1', name: 'test', gridConfig: {}, groupInfo, isDefaultView: false },
+        view: { id: '1', name: 'test', gridConfig: {}, groupInfo, isDefaultView: false, hiddenColumnsInfo },
       });
       spyOn(applicationSettingsGroupServiceStub, 'getApplicationSettingById').and.returnValue(of(data));
       actions$ = hot('-a-|', { a: MepGridViewsActions.getMepGridViewById({ id, groupKey }) });
@@ -160,13 +162,14 @@ describe('MepGridViewsEffects', () => {
 
     it('should return updateMepGridViewSuccess action when updateApplicationSettingById succeeds', () => {
       const groupInfo = ['testGroupInfo'];
+      const hiddenColumnsInfo = ['origin'];
 
       const data: ApplicationSettingsGroup = {
         id: '1',
         settingName: 'test',
-        value: { gridConfig: {}, groupInfo, isDefaultView: false},
+        value: { gridConfig: {}, groupInfo, isDefaultView: false, hiddenColumnsInfo},
       };
-      const view: View = { id: '1', name: 'test', gridConfig: {}, groupInfo, isDefaultView: false };
+      const view: View = { id: '1', name: 'test', gridConfig: {}, groupInfo, isDefaultView: false, hiddenColumnsInfo };
       const action = MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value });
       const completion = MepGridViewsActions.updateMepGridViewSuccess({ view });
       spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').and.returnValue(of(data));

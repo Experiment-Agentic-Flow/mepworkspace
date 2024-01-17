@@ -35,6 +35,7 @@ export class AnnotationSerializer {
     'totalIsoLength',
     'description',
     'customDescription',
+    'sourceName',
   ];
 
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
@@ -164,6 +165,7 @@ export class AnnotationSerializer {
         totalIsoLength: group.totalIsoLength,
         workspaceId: group.workspaceId,
         userName: group.user?.name,
+        sourceName: group.sourceName,
         ...annotation,
       } as UngroupedAnnotation<TAnnotation>;
 

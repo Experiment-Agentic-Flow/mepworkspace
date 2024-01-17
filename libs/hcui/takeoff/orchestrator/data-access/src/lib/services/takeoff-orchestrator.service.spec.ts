@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
+import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -7,11 +7,9 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 
 describe('TakeoffOrchestratorService', () => {
   beforeEach(() => {
-    const configStub = {};
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TakeoffOrchestratorService, { provide: TakeoffOrchestratorConfig, useFactory: () => configStub }],
+      providers: [TakeoffOrchestratorService, { provide: TAKEOFF_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://takeoffOrchestrator.service' }],
     });
   });
 
@@ -38,15 +36,14 @@ describe('TakeoffOrchestratorService', () => {
       annotations: [],
     } as AnnotationGroup;
 
-    const config = TestBed.inject(TakeoffOrchestratorConfig);
-    config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+    const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
     subject.createLineItemsAnotations(lineItems, annotation).subscribe();
 
-    const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI);
+    const requestResult = httpTestingController.expectOne(config);
     expect(requestResult.request.method).toEqual('POST');
 
     expect(requestResult.request.body.correlationId).toBeDefined();
@@ -61,15 +58,14 @@ describe('TakeoffOrchestratorService', () => {
         estimateId: 'estId1',
       };
 
-      const config = TestBed.inject(TakeoffOrchestratorConfig);
-      config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
       subject.unlinkLineItemAnnotation(item).subscribe();
 
-      const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/unlink');
+      const requestResult = httpTestingController.expectOne(config + '/unlink');
       expect(requestResult.request.method).toEqual('POST');
 
       expect(requestResult.request.body.correlationId).toBeDefined();
@@ -86,15 +82,14 @@ describe('TakeoffOrchestratorService', () => {
         estimateId: 'estId1',
       };
 
-      const config = TestBed.inject(TakeoffOrchestratorConfig);
-      config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
       subject.deleteTakeoff(item).subscribe();
 
-      const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/delete');
+      const requestResult = httpTestingController.expectOne(config + '/delete');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateLineItemIdList).toEqual(item.estimateLineItemIdList);
@@ -111,18 +106,18 @@ describe('TakeoffOrchestratorService', () => {
         estimateId: 'estId1',
         count: 3,
         length: 0,
-        itemDescription: 'itemDescription'
+        itemDescription: 'itemDescription',
+        annotationSourceName: 'recepticle'
       };
 
-      const config = TestBed.inject(TakeoffOrchestratorConfig);
-      config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
       subject.linkLineItemAnnotation(item).subscribe();
 
-      const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/link');
+      const requestResult = httpTestingController.expectOne(config + '/link');
       expect(requestResult.request.method).toEqual('POST');
 
       expect(requestResult.request.body.estimateLineItemId).toEqual(item.estimateLineItemId);

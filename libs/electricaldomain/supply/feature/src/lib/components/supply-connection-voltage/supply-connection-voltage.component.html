@@ -1,58 +1,32 @@
 <div class="connvltg-content-area">
-
-  <div class="phase-section">
-    <label class="section-header-text">Phase</label>
-    <mat-chip-list class="chips-section" *ngIf="phaseOptions !== null">
-      <mat-chip class="phase-chip" *ngFor="let phaseOpt of phaseOptions.availableOptions" [editable]="false" disableRipple="true"
-        [highlighted]="phaseOpt.value === phase" (click)="onClickPhase(phaseOpt?.value)">
-        {{phaseOpt.displayValue}}
-      </mat-chip>
-    </mat-chip-list>
-  </div>
-
+  <mep-supply-phase-ui></mep-supply-phase-ui>
   <div class="frequency-section">
-    <label class="section-header-text">Supply Frequency (Hz)</label>
+    <label class="common-content-area-section-header-text">Supply Frequency (Hz)</label>
     <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null">
-      <mat-chip class="frequency-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true" [editable]="false"
+      <mat-chip id="frequency" class="frequency-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true" [editable]="false"
         [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
         {{freqOpt.displayValue}}
       </mat-chip>
     </mat-chip-listbox>
-    <!-- <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null" multiple="false">
-            <mat-chip color="primary" *ngFor="let freqOpt of frequencyOptions.availableOptions"
-                        #lbl="matChip"
-                          [selected]="freqOpt.value === frequency"
-                          (click)="selectChip(lbl)"
-                          >
-              {{freqOpt.displayValue}}
-            </mat-chip>
-          </mat-chip-listbox> -->
-
-
-
   </div>
   <div class="frequency-section">
-    <label class="section-header-text">Supply Voltage</label>
+    <label class="common-content-area-section-header-text">Supply Voltage (V)</label>
     <mep-supply-voltage-modus></mep-supply-voltage-modus>
   </div>
 
   <div class="frequency-section">
-    <label class="section-header-text">Phase conductor auto sizing</label>
+    <label class="common-content-area-section-header-text">Phase conductor auto sizing</label>
     <mep-supply-phase-conductor-sizing-sd></mep-supply-phase-conductor-sizing-sd>
   </div>
 
   <div class="frequency-section">
-    <label class="section-header-text">Voltage Drop Settings</label>
+    <label class="common-content-area-section-header-text">Voltage Drop Settings</label>
 
     <mep-supply-voltagedrop-setting></mep-supply-voltagedrop-setting>
   </div>
 
   <div class="frequency-section">
-    <label class="section-header-text">Parallel Supplies</label>
+    <label class="common-content-area-section-header-text">Parallel Supplies</label>
       <mep-supply-parallel-supplies-modus></mep-supply-parallel-supplies-modus>
   </div>
 </div>
-
-<!-- <div id="loading" style="position: relative" class="container-fluid">
-    <mat-spinner mode="indeterminate" style="margin:auto;" ></mat-spinner>
-  </div> -->

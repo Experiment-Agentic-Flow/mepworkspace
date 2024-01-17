@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, LinkedView } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DrawingsFacade,
   GetDrawingsWithAnnotations,
@@ -13,19 +16,19 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { from, NEVER, Observable, of } from 'rxjs';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { NEVER, Observable, from, of } from 'rxjs';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
+import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { EffectsModule } from '@ngrx/effects';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
@@ -33,16 +36,22 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   const translocoService = { translate() {} };
   let annotationsFacade: AnnotationsFacade;
+  let autoCountFacade: AutocountFacade;
   let drawingsFacade: DrawingsFacade;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let toastService: MepToastService;
+  let activeCanvasService: ActiveCanvasService;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationsSaved$: NEVER,
       annotationsDeleted$: NEVER,
       annotationGroups$: NEVER,
+    });
+
+    autoCountFacade = MockService(AutocountFacade, {
+      resultsToReviewOnDrawing$: NEVER,
     });
 
     drawingsFacade = MockService(DrawingsFacade, {
@@ -57,16 +66,21 @@ describe('SharedGraphicalTakeoffEffects', () => {
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
+    activeCanvasService = MockService(ActiveCanvasService);
+    spyOnAllFunctions(activeCanvasService);
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         SharedGraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AutocountFacade, useValue: autoCountFacade },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: MepToastService, useValue: toastService },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -216,6 +230,50 @@ describe('SharedGraphicalTakeoffEffects', () => {
     beforeEach(() => {
       store = TestBed.inject(Store);
       spyOn(store, 'dispatch');
+    });
+
+    describe('drawResultsToReviewOnDrawing', () => {
+      it('should do nothing if canvas manager is not initialized', () => {
+        autoCountFacade.resultsToReviewOnDrawing$ = of({
+          searchId: 'search-id',
+          matches: [],
+        });
+        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(false);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(canvasManager.removeReviewAnnotations).not.toHaveBeenCalled();
+        expect(canvasManager.drawReviewResults).not.toHaveBeenCalled();
+      });
+
+      it('should draw review results and remove review annotations', () => {
+        autoCountFacade.resultsToReviewOnDrawing$ = of({
+          searchId: 'search-id',
+          matches: [],
+        });
+        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(canvasManager.removeReviewAnnotations).toHaveBeenCalled();
+        expect(canvasManager.drawReviewResults).toHaveBeenCalledWith({
+          searchId: 'search-id',
+          matches: [],
+        });
+      });
+
+      it('should remove review annotations', () => {
+        autoCountFacade.resultsToReviewOnDrawing$ = of(null);
+        spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(canvasManager.removeReviewAnnotations).toHaveBeenCalled();
+        expect(canvasManager.drawReviewResults).not.toHaveBeenCalled();
+      });
     });
 
     describe('updateDrawingHasAnnotationsOnAnnotationsSaved', () => {
@@ -456,6 +514,255 @@ describe('SharedGraphicalTakeoffEffects', () => {
           a: AnnotationActions.annotationJobStyleChanged(selectedStyleId),
         })
       );
+    });
+  });
+
+  describe('annotationNoteTextChanged$', () => {
+    it('should update note text on selected annotations groups', () => {
+      const selectedAnnotationGroups: AnnotationGroup[] = [
+        { id: 'group-id-1' } as AnnotationGroup,
+        { id: 'group-id-2' } as AnnotationGroup,
+      ];
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
+
+      const text = 'test';
+      actions = hot('a', { a: AnnotationActions.annotationNoteTextChanged(text) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+      effects.annotationNoteTextChanged$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.updateObjectsNoteText).toHaveBeenCalledWith(
+        selectedAnnotationGroups.map((group) => {
+          return {
+            groupId: group.id,
+            text,
+          };
+        })
+      );
+    });
+
+    it('should not update note text on selected annotations groups when selectedAnnotationGroups is null', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroups$ = of(null);
+
+      const text = 'test';
+      actions = hot('a', { a: AnnotationActions.annotationNoteTextChanged(text) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+      effects.annotationNoteTextChanged$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.updateObjectsNoteText).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateAnnotationProperties$', () => {
+    it('should update properties on selected annotations groups', () => {
+      const properties = {
+        groupId: 'test-group-id',
+        radius: 7,
+      };
+
+      actions = hot('a', { a: AnnotationActions.updateAnnotationProperties(properties) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+      effects.updateAnnotationProperties$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.updateAnnotationProperties).toHaveBeenCalledWith(properties);
+    });
+  });
+
+  describe('annotationWorkspaceLabelChanged$', () => {
+    it('should update label on selected annotations groups', () => {
+      const selectedAnnotationGroups: AnnotationGroup[] = [
+        { id: 'group-id-1' } as AnnotationGroup,
+        { id: 'group-id-2' } as AnnotationGroup,
+      ];
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
+
+      const label = 'workspace test';
+      actions = hot('a', { a: AnnotationActions.annotationWorkspaceLabelChanged(label) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+      effects.annotationWorkspaceLabelChanged$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.updateObjectLabel).toHaveBeenCalledWith({
+        groupId: 'group-id-1',
+        label,
+      });
+    });
+  });
+
+  describe('annotationWorkspaceDetailScaleChanged$', () => {
+    it('should update detail scale on selected annotations groups', () => {
+      const selectedAnnotationGroups: AnnotationGroup[] = [
+        { id: 'group-id-1' } as AnnotationGroup,
+        { id: 'group-id-2' } as AnnotationGroup,
+      ];
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
+
+      const detailScale = { id: '1', name: '1: 100' } as Scale;
+      actions = hot('a', { a: AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+      effects.annotationWorkspaceDetailScaleChanged$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.updateObjectDetailScale).toHaveBeenCalledWith({
+        groupId: 'group-id-1',
+        detailScale,
+      });
+    });
+  });
+
+  describe('includeInCountChanged$', () => {
+    [true, false].forEach((counted) => {
+      it(`should update the counted=${counted} property on selected ManualCount annotation`, () => {
+        const selectedAnnotationGroups: AnnotationGroup[] = [
+          { id: 'group-id-1' } as AnnotationGroup,
+          { id: 'group-id-2' } as AnnotationGroup,
+        ];
+        const annotationFacade = TestBed.inject(AnnotationsFacade);
+        annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
+        annotationFacade.selectedAnnotationId$ = of('annotation-id-1');
+
+        actions = hot('a', { a: AnnotationActions.includeInCount(counted) });
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.includeInCountChanged$.subscribe();
+
+        getTestScheduler().flush();
+
+        expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
+          groupId: 'group-id-1',
+          id: 'annotation-id-1',
+          counted,
+        });
+      });
+    });
+  });
+
+  describe('includeInLengthChanged$', () => {
+    [true, false].forEach((counted) => {
+      it(`should update the counted=${counted} property on selected Length annotation`, () => {
+        const selectedAnnotationGroups: AnnotationGroup[] = [
+          { id: 'group-id-1' } as AnnotationGroup,
+          { id: 'group-id-2' } as AnnotationGroup,
+        ];
+        const annotationFacade = TestBed.inject(AnnotationsFacade);
+        annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
+        annotationFacade.selectedAnnotationId$ = of('annotation-id-1');
+
+        actions = hot('a', { a: AnnotationActions.includeInLength(counted) });
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.includeInLengthChanged$.subscribe();
+
+        getTestScheduler().flush();
+
+        expect(canvasManager.updateObjectLengthById).toHaveBeenCalledWith({
+          groupId: 'group-id-1',
+          id: 'annotation-id-1',
+          counted,
+        });
+      });
+    });
+  });
+
+  describe('annotationLayerChanged$', () => {
+    it('should update layerId on selected annotation group', () => {
+      const linkedView: LinkedView = {
+        linkedViewPartnerDrawingId: 'drawing-id',
+        linkedViewPartnerGroupId: 'group-id',
+        viewport: {
+          a: 1,
+          b: 2,
+          c: 3,
+          d: 4,
+          tx: 5,
+          ty: 6,
+        },
+      };
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroups$ = of([
+        { id: 'group-id', annotations: [{ linkedView: linkedView }] } as AnnotationGroup,
+      ]);
+
+      actions = hot('a', { a: AnnotationActions.annotationLayerChanged('new_layer_id') });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+      effects.annotationLayerChanged$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
+        groupId: 'group-id',
+        layerId: 'new_layer_id',
+        linkedView,
+      });
+    });
+
+    it('should set linkedView to undefined if annotations is empty', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroups$ = of([{ id: 'group-id', annotations: [] } as AnnotationGroup]);
+
+      actions = hot('a', { a: AnnotationActions.annotationLayerChanged('new_layer_id') });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+      effects.annotationLayerChanged$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.updateObjectLayer).toHaveBeenCalledWith({
+        groupId: 'group-id',
+        layerId: 'new_layer_id',
+        linkedView: undefined,
+      });
+    });
+  });
+
+  describe('annotationAdderElevationValueChanged$', () => {
+    [
+      { value: 12, adderOrElevation: 'adder' },
+      { value: 15, adderOrElevation: 'elevation' },
+    ].forEach((change) => {
+      it(`should set ${change.adderOrElevation} on selected annotations`, () => {
+        const selectedAnnotationGroups: AnnotationGroup[] = [
+          { id: 'group-id-1' } as AnnotationGroup,
+          { id: 'group-id-2' } as AnnotationGroup,
+        ];
+        const annotationFacade = TestBed.inject(AnnotationsFacade);
+        annotationFacade.selectedAnnotationGroups$ = of(selectedAnnotationGroups);
+        const selectedAnnotationIds = ['annotation-id-1', 'annotation-id-2'];
+        annotationFacade.selectedAnnotationIds$ = of(selectedAnnotationIds);
+
+        actions = hot('a', {
+          a: AnnotationActions.annotationAdderElevationValueChanged(change.value, change.adderOrElevation),
+        });
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.annotationAdderElevationValueChanged$.subscribe();
+
+        getTestScheduler().flush();
+
+        expect(canvasManager.updateObjectAdderElevationValue).toHaveBeenCalledWith({
+          groupId: 'group-id-1',
+          selectedAnnotationIds,
+          adderElevationValue: change.value,
+          adderOrElevation: change.adderOrElevation,
+        });
+      });
     });
   });
 });

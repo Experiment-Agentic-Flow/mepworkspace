@@ -21,9 +21,8 @@ namespace hcui_e2e.Pages.CustomAssembly
     private By _byContentSources = By.CssSelector(".aseembly-item-search-grid #content-sources");
     private By _byCustomItemLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffCustomItem");
     private By _byEstimateTakeoffSearch = By.Id("estimateTakeoffSearch");
-    private By _byFavoritesFirstItem = By.XPath("//div[contains(text(),'TestFirstListName')]");
+    private By _byFavoritesFirstItem = By.CssSelector(".assembly-item-search-panel #categoryTreeList [aria-level = '1'] [aria-colindex = '1']");
     private By _byFavoritesLink = By.CssSelector(".aseembly-item-search-toolbar #favoritesTakeoff");
-    private By _byFirstItemListName = By.XPath("//div[contains(text(),'TestItemListName')]");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
     private By _byItemDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
     private By _byLibraryLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffSearch");
@@ -51,8 +50,6 @@ namespace hcui_e2e.Pages.CustomAssembly
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_bySelectFirstRow);
-
-    public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 

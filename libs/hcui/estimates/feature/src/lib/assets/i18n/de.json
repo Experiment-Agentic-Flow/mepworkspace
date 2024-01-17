@@ -86,7 +86,8 @@
       "electrical": "Elektro",
       "hvac": "HLK",
       "search": "Suchen",
-      "lastUpdatedDate": "Last Updated"
+      "lastUpdatedDate": "Last Updated",
+      "projectName": "[Project]"
     },
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden",

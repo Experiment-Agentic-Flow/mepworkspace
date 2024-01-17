@@ -4,17 +4,17 @@
       <div class="rp-3">Root Path</div>
     </div>
   </div>
-
   <div [ngClass]="{ 'rp-txt-1': true, 'rp-txt-1-manage-mode': manageMode ? true : false }">
     <div [ngClass]="{ 'rp-txt-2': true, 'rp-txt-2-manage-mode': manageMode ? true : false }">
-      <textarea
-        [disabled]="true"
+      <div
+        id="rootapth"
+        disabled="true"
         class="root-path-text"
         label=""
-        value="{{ rootPath$ | async }}"
-        placeholder="C:\ProgramData\Building Data\Support"
-      >
-      </textarea>
+        placeholder="C:\ProgramData\Building Data\Support">
+        {{ rootPath$ | async }}
+        <span class="tooltiptext">{{ rootPath$ | async }}</span>
+      </div>
     </div>
     <div class="group-btn-container">
       <modus-button button-style="borderless" (click)="getRootPath()">

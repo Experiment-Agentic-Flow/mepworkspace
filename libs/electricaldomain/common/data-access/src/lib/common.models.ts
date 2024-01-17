@@ -280,9 +280,38 @@ export enum RegulatoryAuthority{
     UKAMD2
 }
 
+export enum Regulation {
+    Uk,
+    UkAmendment2,
+    Dewa,
+    Addc,
+    Nen,
+    Nen2020,
+    Iec,
+    Vde
+}
+
 export interface ButtonStatus{
     isApplyEnabled: boolean;
     isApplying: boolean;
+}
+
+export enum MaxDisconnectionTimeMode {
+    Auto = 1,
+    Fixed
+}
+
+export interface EarthFaultDisconnectionTime {
+    maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
+    disconnectionTime: number;
+}
+
+export interface EarthFaultDisconnectionTimeOptions {
+    maxDisconnectionTimeMode: SelectionOptions<MaxDisconnectionTimeMode>;
+    disconnectionTime: SelectionOptions<number>;
+    autoDisconnectionTime: number | null;
+    autoDisconnectionTimeString: string;
+    earthFaultDisconnectionLimitInfo: string | null;
 }
 
 export const accessTokenConstant = 'accessToken';

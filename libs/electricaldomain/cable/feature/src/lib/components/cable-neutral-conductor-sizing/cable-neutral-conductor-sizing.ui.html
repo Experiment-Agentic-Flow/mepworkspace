@@ -1,0 +1,58 @@
+<div *ngIf="{setting: neutralSizeConductor$ | async, opts: neutralSizeConductorOpts$ | async} as nsc">
+
+    <div class="neutral-size-container" *ngIf="nsc.opts.showReducedNeutralSizeSettings">
+        <div class="details-section-header-container">
+            <div class="details-section-header-label-icon-sub-container">
+                <div class="details-section-header-label-icon-container">
+                    <label class="details-section-header-label-text">Neutral Conductor Sizing</label>
+
+                    <mat-icon id="neutralConductorSizingInfo" class="modus-icons details-section-help-icon" matTooltip="This is a tooltip"
+                        matTooltipClass="large-tooltip">help
+                    </mat-icon>
+
+                </div>
+
+            </div>
+        </div>
+        <div class="neutral-size-dropdown-set-container">
+            <div class="details-section-dropdown-container" style="flex-direction: column;"
+                *ngIf="nsc.opts?.reducedNeutral !== undefined && nsc.setting?.reducedNeutral !== undefined && nsc.opts.reducedNeutral.available">
+                <div class="details-section-dropdown-header-container">
+                    <label class="details-section-dropdown-header-label-text">Method</label>
+                </div>
+                <div class="details-section-dropdown-container">
+                    <div class="details-section-dropdown-input-container">
+                        <mat-select id="reducedNeutral" class="details-section-dropdown-input-text dropdown-icon-16"
+                            [(ngModel)]="nsc.setting.reducedNeutral" (selectionChange)="onUpdateReducedNeutral($event)">
+                            <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
+                                *ngFor="let item of nsc.opts.reducedNeutral.availableOptions"
+                                [value]="item.value">{{item.displayValue}}</mat-option>
+                        </mat-select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-section-dropdown-container" style="flex-direction: column;"
+                *ngIf="nsc.opts?.reducedNeutralSizeId !== undefined && nsc.setting?.reducedNeutralSizeId !== undefined">
+                <div class="details-section-dropdown-header-container">
+                    <label class="details-section-dropdown-header-label-text">Size mm²</label>
+                </div>
+                <div class="details-section-dropdown-container">
+                    <div class="details-section-dropdown-input-container"
+                        [ngClass]="{'disabled' : nsc.opts.reducedNeutralSizeId.available === false}">
+                        <mat-select id="reducedNeutralSizeId" class="details-section-dropdown-input-text dropdown-icon-16"
+                            [ngClass]="{'disabled' : nsc.opts.reducedNeutralSizeId.available === false}"
+                            [(ngModel)]="nsc.setting.reducedNeutralSizeId"
+                            (selectionChange)="onUpdateReducedNeutralSize($event)"
+                            [disabled]="nsc.opts.reducedNeutralSizeId.available === false">
+                            <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
+                                *ngFor="let item of nsc.opts.reducedNeutralSizeId.availableOptions"
+                                [value]="item.value">{{item.displayValue}}</mat-option>
+                        </mat-select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

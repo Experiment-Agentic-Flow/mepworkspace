@@ -1,3 +1,4 @@
+@import '../../../../../../common/styles/common.styles.scss';
 .connvltg-content-area {
     display: flex;
     padding: 16px 20px;
@@ -6,39 +7,6 @@
     gap: 40px;
     align-self: stretch;
 
-}
-
-.phase-section {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    align-self: stretch;
-}
-
-.section-header-text {
-    color: var(--neutral-gray-8, #464B52);
-
-    /* Mobile/H3 */
-    font-family: Open Sans;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 24px;
-    /* 150% */
-    letter-spacing: 0.024px;
-}
-
-.chips-section {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.phase-chip {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
 }
 
 .frequency-section {
@@ -54,7 +22,6 @@
     color: #fff;
 }
 
-.phase-chip,
 .frequency-chip {
     display: flex;
     padding: 7px 12px !important;
@@ -65,14 +32,12 @@
     border: 1px solid var(--neutral-gray-4, #90939F);
 }
 
-.phase-chip:hover,
 .frequency-chip:hover {
     border-radius: 9999px;
     border: 1px solid var(--blue-blue-light, #217CBB) !important;
     background: var(--blue-blue-pale, #DCEDF9) !important;
 }
 
-.phase-chip:active,
 .frequency-chip:active {
     background: transparent !important;
 }

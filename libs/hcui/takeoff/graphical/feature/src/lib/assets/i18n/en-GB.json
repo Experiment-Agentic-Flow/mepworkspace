@@ -8,8 +8,7 @@
   },
   "loading": "Loading",
   "takeoff": {
-    "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
-    "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+    "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",    
     "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
     "saveAnnotationsFailed": "Failed to save the annotations",
     "updateAnnotationsFailed": "Failed to update annotations",

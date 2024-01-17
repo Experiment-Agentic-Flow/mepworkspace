@@ -8,10 +8,9 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -30,8 +29,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   shouldResolveProject = false;
-  enableOrganizeDrawings$: Observable<boolean>;
-  enableTrimbleConnectProjects$: Observable<boolean>;
+  enableTrimbleConnectProjects$ = of(true);
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = '/attachments';
@@ -40,7 +38,7 @@ export class SharedDrawingsStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
     private projectsFacade: ProjectsFacade
@@ -59,12 +57,6 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
-    );
-    this.enableTrimbleConnectProjects$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.LC_TrimbleConnectProjects)
-    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -77,7 +69,7 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+    this.takeoffOrchestratorFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 
   clearSession() {
