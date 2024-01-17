@@ -7,18 +7,15 @@
   "projectType": "library",
   "targets": {
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "jestConfig": "libs/electricaldomain/common/components/phase/jest.config.ts",
-        "passWithNoTests": true
+        "main": "libs/electricaldomain/common/components/phase/src/test.ts",
+        "tsConfig": "libs/electricaldomain/common/components/phase/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/common/components/phase/karma.conf.js"
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      }
+      "outputs": [
+        "{workspaceRoot}/testreports/electricaldomain-common-components-phase"
+      ]
     },
     "lint": {
       "executor": "@nx/linter:eslint",
