@@ -6,7 +6,7 @@ import { ManageContractorsState } from './manage-contractors.reducer';
 import {
   AssignPopupRequest,
   Contractor,
-  DistributorContactModel,
+  DistributorUserModel,
   EditPopupRequest,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest,
@@ -20,7 +20,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ManageContractorsFacade', () => {
   let actions$: ReplaySubject<any>;
-  let mockDistributorContact: DistributorContactModel;
+  let mockDistributorContact: DistributorUserModel;
 
   const contractorsMockData = {
     branch: 'TSC',

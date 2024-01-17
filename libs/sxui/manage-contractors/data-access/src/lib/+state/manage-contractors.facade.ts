@@ -5,8 +5,8 @@ import * as ManageContractorsActions from './manage-contractors.actions';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import {
   AssignPopupRequest,
-  DistributorContactModel,
   DistributorContactOperationsModel,
+  DistributorUserModel,
   EditPopupRequest,
   UpdateRelationshipDetailsRequest,
   UploadPopupRequest
@@ -86,7 +86,7 @@ export class ManageContractorsFacade {
     }));
   }
 
-  updateDistributorContacts(contact: DistributorContactModel, relationshipId: string) {
+  updateDistributorContacts(contact: DistributorUserModel, relationshipId: string) {
     this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ contact, relationshipId }));
   }
 
@@ -98,7 +98,7 @@ export class ManageContractorsFacade {
     this.store.dispatch(ManageContractorsActions.clearEditRelationshipPriceColumnData());
   }
 
-  updateDistributorContact(contact: DistributorContactModel) {
+  updateDistributorContact(contact: DistributorUserModel) {
     this.store.dispatch(ManageContractorsActions.updateDistributorContact({ contact }));
   }
 

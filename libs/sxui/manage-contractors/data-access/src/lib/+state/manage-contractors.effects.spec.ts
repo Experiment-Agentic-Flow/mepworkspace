@@ -5,8 +5,9 @@ import {
   ContactResponse,
   ContactResponseItem,
   ContractorResponse,
-  DistributorContactModel,
   DistributorResponse,
+  DistributorUserModel,
+  DistributorUserResponseModel,
   EditPopupRequest,
   Relationship,
   RelationshipResponse,
@@ -26,7 +27,6 @@ import { ManageContractorsEffects } from './manage-contractors.effects';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from '../services/distributor-files.service';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 describe('ManageContractorsEffects', () => {
 
@@ -40,9 +40,9 @@ describe('ManageContractorsEffects', () => {
   let mockDistributors: Paginated<DistributorResponse>;
   let mockDistributorResponse: DistributorResponse;
   let mockDistributorUser: DistributorUserResponseModel;
-  let mockDistributorContact: DistributorContactModel;
+  let mockDistributorContact: DistributorUserModel;
   let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
-  let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
+  let mockDistributorContactsResponse: Paginated<DistributorUserModel>;
   let mockAddressResponse: AddressResponse;
   let mockContactResponse: ContactResponse;
   let mockContractorResponse: ContractorResponse;
@@ -555,7 +555,7 @@ describe('ManageContractorsEffects', () => {
       const response = {
         status: 200,
         body: mockDistributorContactsResponse
-      } as HttpResponse<Paginated<DistributorContactModel>>;
+      } as HttpResponse<Paginated<DistributorUserModel>>;
 
       spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
 
@@ -575,7 +575,7 @@ describe('ManageContractorsEffects', () => {
       const response = {
         status: 204,
         body: mockDistributorContactsResponse
-      } as HttpResponse<Paginated<DistributorContactModel>>;
+      } as HttpResponse<Paginated<DistributorUserModel>>;
 
       spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
 
