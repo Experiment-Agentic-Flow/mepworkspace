@@ -88,9 +88,8 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     updateScaleInformation: { success: true },
   })),
-  on(TakeoffOrchestratorActions.auditTrailRefreshed, (state) => ({
+  on(TakeoffOrchestratorActions.updateScaleCompleted, (state) => ({
     ...state,
     updateScaleInformation: undefined,
   }))
-
 );

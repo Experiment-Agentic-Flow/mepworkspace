@@ -5,12 +5,12 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
+import { distinctUntilChanged, filter, withLatestFrom, take } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -28,6 +28,7 @@ export class SplitPrimaryDrawingComponent {
   isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
+  isAutomaticFittings: boolean;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -88,6 +89,10 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
+    });
   }
 
   private prepareAnnotationLink() {
@@ -100,9 +105,14 @@ export class SplitPrimaryDrawingComponent {
         this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
         this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
+        const takeoffTool =
+          selectedLineItemToBeLinked.payload.lineItemType === AnnotationGroupType.lengthTakeoff
+            ? this.toolsProvider.lengthTakeoffAnnotation
+            : this.toolsProvider.manualCountTakeoffAnnotation;
+
         this.activeCanvasService.setNextTakeoff({
           takeoffId: this.selectedLineItemId,
-          command: selectedLineItemToBeLinked.payload.takeoffTool,
+          command: takeoffTool,
           isLinkToEstimatingStep: true,
           canDraw: false,
         });
@@ -153,6 +163,7 @@ export class SplitPrimaryDrawingComponent {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
+      annotationSourceName: this.selectedAnnotationGroup.sourceName
     });
   }
 
@@ -172,6 +183,19 @@ export class SplitPrimaryDrawingComponent {
     this.isSpinnerVisible = true;
   }
 
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
+    if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: countedCount,
+        countedLength: countedLength,
+      };
+      
+      this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
+    }
+    
+  }
+  
   private resetRunOnTakeoffQuantityCleared() {
     // Reset the current run when takeoff quantity is cleared
     this.primaryDrawingFacade.takeoffQuantityCleared$.pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$)).subscribe(([_, takeoff]) => {

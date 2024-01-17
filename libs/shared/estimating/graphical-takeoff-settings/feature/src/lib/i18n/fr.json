@@ -18,6 +18,7 @@
     "saveUserAppSettingsSuccess": "Enregistré avec succès",
     "saveUserAppSettingsError": "Erreur lors de l'enregistrement des paramètres d’application de l'utilisateur",
     "updateUserAppSettingsError": "[Failed to update user app settings]",
+    "customSymbolPoints": "Symboles",
     "stylesSettings": "Styles",
     "layerTemplatesSettings": "Modèles de calque",
     "symbolPointsSettings": "Symboles",

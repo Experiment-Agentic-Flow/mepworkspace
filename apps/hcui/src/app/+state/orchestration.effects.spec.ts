@@ -16,7 +16,6 @@ import {
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -631,18 +630,6 @@ describe('Orchestration effects', () => {
     expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
   });
 
-  describe('clearNodesFromNodeSolver$', () => {
-    it('should dispatch [AutomaticFittings] Clear Nodes action on [Drawings] Clear Drawings action', () => {
-      actions$ = hot('a', {
-        a: new DrawingsActions.ClearDrawings(),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.clearNodesFromNodeSolver$).toBeObservable(hot('a', { a: AutomaticFittingsActions.clearNodes() }));
-    });
-  });
-
   describe('getRootFoldersFailure$', () => {
     [AssembliesActions.getRootFoldersFailure({ error: 'error' }), AssembliesActions.getRootFoldersEmpty()].forEach(
       (action) => {
@@ -672,34 +659,72 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree}
         and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
-    actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
+        and ${ProjectsActions.selectProject}
+        actions on ${HcuiEstimateActions.duplicateEstimateSuccess} without create new project`, () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
 
-      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
-      const subject = TestBed.inject(OrchestrationEffects);
+    actions$ = hot('a', {
+      a: HcuiEstimateActions.duplicateEstimateSuccess({
+        isNewProject: false,
+        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: 'test' } },
+      }),
+    });
+    const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.duplicateEstimateSuccess$).toBeObservable(
-        cold('(abc)', {
-          a: LayersActions.initializeEstimateTree(),
-          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          c: ItemManagerActions.clearSelectedFavorite(),
-        })
-      );
+    expect(subject.duplicateEstimateSuccess$).toBeObservable(
+      cold('(abcd)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        c: ItemManagerActions.clearSelectedFavorite(),
+        d: ProjectsActions.selectProject('test'),
+      })
+    );
+  });
+
+  it(`should dispatch ${LayersActions.initializeEstimateTree}
+      and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
+      and ${ItemManagerActions.clearSelectedFavorite}
+      and ${ProjectsActions.selectProjectOnDuplicate}
+      actions on ${HcuiEstimateActions.duplicateEstimateSuccess} when create new project`, () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: HcuiEstimateActions.duplicateEstimateSuccess({
+        isNewProject: true,
+        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: 'testId', name: 'test' } },
+      }),
+    });
+    const subject = TestBed.inject(OrchestrationEffects);
+
+    expect(subject.duplicateEstimateSuccess$).toBeObservable(
+      cold('(abcd)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        c: ItemManagerActions.clearSelectedFavorite(),
+        d: ProjectsActions.selectProjectOnDuplicate(<any>{ id: 'testId', name: 'test' }),
+      })
+    );
+  });
+
+  it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+
+    actions$ = hot('--a', {
+      a: HcuiEstimateActions.duplicateEstimateSuccess({
+        isNewProject: false,
+        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: 'test' } },
+      }),
     });
 
-    it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+    const subject = TestBed.inject(OrchestrationEffects);
+    subject.duplicateEstimateSuccess$.subscribe();
+    getTestScheduler().flush();
 
-      actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.duplicateEstimateSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
-    });
+    expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+  });
 });

@@ -119,7 +119,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.EstimateAssemblies`),
+        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
       {
         key: Catalog.EstimateAssembly,

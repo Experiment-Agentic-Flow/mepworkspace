@@ -13,7 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -27,7 +27,6 @@ import { MockService } from 'ng-mocks';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 describe('EstimateTakeoffStateService', () => {
@@ -966,16 +965,11 @@ describe('EstimateTakeoffStateService', () => {
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
       spyOn(takeoffOrchestratorFacade, 'showLinkLineItemSnackbar');
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      const takeoffTool = {
-        tool: {
-          name: 'test',
-        },
-      } as CanvasCommand;
-      service.showLinkLineItemSnackbar('selectedLineItemId', 'selectedLineItemDescription', takeoffTool);
+      service.showLinkLineItemSnackbar('selectedLineItemId', 'selectedLineItemDescription', AnnotationGroupType.manualCountTakeoff);
       expect(takeoffOrchestratorFacade.showLinkLineItemSnackbar).toHaveBeenCalledWith(
         'selectedLineItemId',
         'selectedLineItemDescription',
-        takeoffTool
+        AnnotationGroupType.manualCountTakeoff
       );
     });
   });

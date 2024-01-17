@@ -108,7 +108,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
     };
   }),
@@ -137,7 +137,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
     };
   }),
@@ -167,7 +167,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items),
     };
@@ -214,7 +214,7 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items),
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
     };
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
@@ -252,7 +252,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items),
     };
@@ -262,13 +262,13 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: [...assemblyItems],
       assemblyType: AssemblyCalc.recalculateAssemblyType(assemblyItems),
     };
   }),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
     ...state,
-    contentCatalog: Catalog.Custom,
+    contentCatalog: Catalog.EstimateAssembly,
   }))
 );

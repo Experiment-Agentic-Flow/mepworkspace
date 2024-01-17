@@ -14,7 +14,7 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
         id="editButton"
         type="button"
         class="theme-input-icon ticons ticons-edit action-icon"
-        (click)="onClick(cell.data.relationshipId)"
+        (click)="onClick(cell.data.id)"
       ></button>
     </div>
   `,

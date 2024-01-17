@@ -1,6 +1,6 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -23,74 +23,101 @@ describe('DistributorManagement Reducer', () => {
     totalPages: 1
   } as Paginated<ErpVendorResponse>;
 
+  const mockDistributor = {
+    id: '1',
+    name: 'Distributor test',
+    branchName: 'Branch name',
+    phone: '123456789',
+    address: {
+      address1: 'address1',
+      address2: 'address2',
+      city: 'city',
+      stateProvince: 'state',
+      postalCode: 'postalCode',
+      country: 'country'
+    }
+  } as DistributorResponse;
+
   beforeEach(() => {
     initialState = {
-      distributors: [],
-      myDistributors: undefined,
+      relationships: undefined,
+      distributor: undefined,
       erpVendors: undefined,
       selectedRelationshipId: undefined
     };
   });
 
-  describe('loadMyDistributor', () => {
-    it('should reset to initial state when starting to load my distributors', () => {
-      const myDistributors: Paginated<MyDistributor> = <any>{
+  describe('loadRelationships', () => {
+    it('should reset to initial state when starting to load relationships', () => {
+      const relationships: Paginated<RelationshipResponse> = <any>{
         items: [
-          { distributorId: '1' }
+          { id: '1', distributor: { id: 'distributor-id', name: 'distributor one' } }
         ],
       }
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          myDistributors: myDistributors
+          relationships: relationships
         },
-        DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1})
+        DistributorManagementActions.loadRelationships({pageNumber: 1, pageSize: 1, status: ''})
       );
 
       expect(newState).toEqual(initialState);
     });
   });
 
-  describe('loadMyDistributorsSuccess', () => {
-    it('should load MyDistributors successfully', () => {
-      const dummyDistributors: Paginated<MyDistributor> = <any>{
+  describe('loadRelationshipsSuccess', () => {
+    it('should load relationships successfully', () => {
+      const dummyRelationships: Paginated<RelationshipResponse> = <any>{
         items: [
           {
-            distributorId: '1',
-            name: 'Distributor one',
+            id: '1',
+            distributor: {
+              id: 'distributor-id-1',
+              name: 'Distributor one'
+            }
           },
           {
-            distributorId: '2',
-            name: 'Distributor two',
+            id: '2',
+            distributor: {
+              id: 'distributor-id-2',
+              name: 'Distributor two'
+            }
           },
         ],
         pageNumber: 1,
         pageSize: 1,
-        itemCount: 3,
+        itemCount: 2,
         totalPages: 1,
-        totalItems: 3
+        totalItems: 2
       };
 
       const newState = distributorManagementReducer(
         initialState,
-        DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors })
+        DistributorManagementActions.loadRelationshipsSuccess({ relationships: dummyRelationships })
       );
 
-      expect(newState.myDistributors).toEqual(dummyDistributors);
+      expect(newState.relationships).toEqual(dummyRelationships);
     });
   });
 
-  describe('distributorDeleted', () => {
-    it('should remove distributor', () => {
-      const myDistributors: Paginated<MyDistributor> = <any>{
+  describe('relationshipDeleted', () => {
+    it('should remove relationship', () => {
+      const relationships: Paginated<RelationshipResponse> = <any>{
         items: [
           {
-            relationshipId: '1',
-            name: 'Distributor one',
+            id: '1',
+            distributor: {
+              id: 'distributor-id-1',
+              name: 'Distributor one'
+            }
           },
           {
-            relationshipId: '2',
-            name: 'Distributor two',
+            id: '2',
+            distributor: {
+              id: 'distributor-id-2',
+              name: 'Distributor two'
+            }
           },
         ],
       }
@@ -98,17 +125,51 @@ describe('DistributorManagement Reducer', () => {
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          myDistributors: myDistributors,
+          relationships: relationships,
         },
-        DistributorManagementActions.distributorDeleted({ relationshipId: '1' })
+        DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' })
       );
 
-      expect(newState.distributors).toEqual(<MyDistributor[]>[
+      expect(newState.relationships).toEqual(
         {
-          relationshipId: '2',
-          name: 'Distributor two',
+          items: [
+            {
+              id: '2',
+              distributor: {
+                id: 'distributor-id-2',
+                name: 'Distributor two'
+              }
+            }
+          ]
+        } as Paginated<RelationshipResponse>
+      );
+    });
+  });
+
+  describe('loadDistributor', () => {
+    it('should clear the distributor object on loadDistributor action', () => {
+      const action = DistributorManagementActions.loadDistributor({ distributorId: '1' });
+
+      const result = distributorManagementReducer(
+        {
+          ...initialState,
+          distributor: mockDistributor,
         },
-      ]);
+        action
+      );
+
+      expect(result.distributor).toEqual(undefined);
+    });
+
+    it('Should set distributor object on loadDistributorSuccess acction', () => {
+      const initialState = {
+        distributor: undefined,
+      };
+
+      const action = DistributorManagementActions.loadDistributorSuccess({ distributor: mockDistributor });
+      const result = distributorManagementReducer(initialState as any, action);
+
+      expect(result.distributor).toEqual(mockDistributor);
     });
   });
 

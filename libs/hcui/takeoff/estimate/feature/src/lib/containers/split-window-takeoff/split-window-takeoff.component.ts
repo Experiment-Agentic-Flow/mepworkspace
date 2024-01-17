@@ -5,8 +5,8 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Router } from '@angular/router';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -130,7 +130,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
-    takeoffTool: CanvasCommand;
+    lineItemType: AnnotationGroupType;
   }) {
     if (!linkSnackBarDetails.isOpen) {
       return;
@@ -138,7 +138,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
     this.stateService.showLinkLineItemSnackbar(
       linkSnackBarDetails.lineItem.id,
       linkSnackBarDetails.lineItem.itemDescription,
-      linkSnackBarDetails.takeoffTool
+      linkSnackBarDetails.lineItemType
     );
   }
 

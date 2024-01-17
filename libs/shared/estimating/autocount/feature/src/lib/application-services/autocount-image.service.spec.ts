@@ -67,6 +67,19 @@ describe('AutocountImageService', () => {
       const patternDataURL = await service.generatePatternDataUrl(searchResult);
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+        [{ width: 10, height: 11, x: 3, y: 4 }],
+        searchResult.url,
+        0,
+        0
+      );
+      expect(patternDataURL).toEqual(dataUrl);
+    });
+
+    it('should generate pattern data url for automated search', async () => {
+      searchResult.isAutomated = true;
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+
+      expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
         [{ width: 30, height: 40, x: 3, y: 4 }],
         searchResult.url,
         0,
@@ -91,8 +104,8 @@ describe('AutocountImageService', () => {
         {
           searchId: 'subSearchId:2',
           url: 'test-Url-subsearch2',
-          width: 20,
-          height: 31,
+          width: 30,
+          height: 41,
           matches: [
             { centerX: 1, centerY: 2, confidence: 1, width: 10, height: 20 },
             { centerX: 3, centerY: 4, confidence: 2, width: 30, height: 40 },
@@ -104,7 +117,7 @@ describe('AutocountImageService', () => {
       const patternDataURL = await service.generatePatternDataUrl(searchResult, 'subSearchId:2');
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
-        [{ width: 30, height: 40, x: 3, y: 4 }],
+        [{ width: 30, height: 41, x: 3, y: 4 }],
         searchResult.subSearches[1].url,
         0,
         0

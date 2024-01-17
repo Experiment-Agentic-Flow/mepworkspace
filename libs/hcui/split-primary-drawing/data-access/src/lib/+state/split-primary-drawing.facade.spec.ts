@@ -10,6 +10,7 @@ import { SplitPrimaryDrawingFacade } from './split-primary-drawing.facade';
 import { PrimaryDrawingPartialState, initialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('PrimaryDrawingFacade', () => {
   let facade: SplitPrimaryDrawingFacade;
@@ -101,15 +102,12 @@ describe('PrimaryDrawingFacade', () => {
     const emits = [];
     const selectedLineItemId = '1';
     const itemDescription = 'item';
-    const takeoffTool: CanvasCommand = {
-      tool: {
-        name: 'test',
-      },
-    } as CanvasCommand;
+    const lineItemType = AnnotationGroupType.manualCountTakeoff;
+   
     const mockPayload = {
       selectedLineItemId,
       itemDescription,
-      takeoffTool,
+      lineItemType
     };
     facade.selectedLineItemToBeLinked$.subscribe((selectedLineItemToBeLinked) =>
       emits.push(selectedLineItemToBeLinked)
@@ -160,6 +158,7 @@ describe('PrimaryDrawingFacade', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
+      annotationSourceName: "Recepticle"
     };
 
     facade.linkLineItemAnnotation(linkItem);
@@ -222,5 +221,20 @@ describe('PrimaryDrawingFacade', () => {
       payload: mockPayload,
       type: '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
     });
+  });
+
+
+  it('should dispatch deleteLineItemsByAnnotations action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.deleteLineItemsByAnnotations(['1'], { annotationGroup: null, countedCount: 10, countedLength: 0});
+    
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({
+        itemIds: ['1'],
+        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0},
+      })
+    );
   });
 });

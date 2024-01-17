@@ -21,7 +21,7 @@ import cloneDeep from 'lodash/cloneDeep';
 export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() items: WbsNode[]; //used to display a specific list of items
   @Input() isSimpleMode = false;
-  @Input() selectedItems: WbsNode[];
+  @Input() selectedKeys: string[];
   @Input() form: FormGroup = null;
   @Input('managePanelWidth') managePanelWidth: string = '382';
 
@@ -60,9 +60,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     });
 
     this.wbsFacade.selectedNodesExtended$.pipe(take(1)).subscribe((items) => {
-      //if the selectedItems input is not defined,the selectedNodesExtended from state will be used
-      if (this.selectedItems == null && !this.isSimpleMode) {
-        this.selectedItems = items;
+      //if the selectedKeys input is not defined,the selectedNodesExtended from state will be used
+      if (this.selectedKeys == null && !this.isSimpleMode) {
+        this.selectedKeys = items.map((item) => item.id);
       }
     });
 
@@ -249,16 +249,16 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   //set selected nodes from active nodes list
   private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
-    // set isSelected = true for the selectedItems input
-    if (this.selectedItems?.length > 0) {
+    // set isSelected = true for the selectedKeys input
+    if (this.selectedKeys?.length > 0) {
       nodesExtended.forEach((node) => {
-        const isSelectedTag = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
+        const isSelectedTag = this.selectedKeys.some((key) => key === node.id);
         if (isSelectedTag) {
           node.isSelected = true;
         }
       });
-      // reset list because we have to mark the selectedItems as selected just the first time this method is called
-      this.selectedItems = [];
+      // reset list because we have to mark the selectedKeys as selected just the first time this method is called
+      this.selectedKeys = [];
     }
 
     this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);

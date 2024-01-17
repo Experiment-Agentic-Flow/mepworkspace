@@ -1,18 +1,6 @@
 import * as DistributorManagementActions from './distributor-management.actions';
 
 describe('Distributor Management Actions', () => {
-  it('should return load my distributors action', () => {
-    expect(DistributorManagementActions.loadMyDistributors.type).toEqual('[DistributorManagement] Load MyDistributors');
-  });
-
-  it('should return load my distributors success action', () => {
-    expect(DistributorManagementActions.loadMyDistributorsSuccess.type).toEqual('[DistributorManagement] Load MyDistributors Success');
-  });
-
-  it('should return load my distributors failure action', () => {
-    expect(DistributorManagementActions.loadMyDistributorsFailure.type).toEqual('[DistributorManagement] Load MyDistributors Failure');
-  });
-
   it('should return load erp vendors action', () => {
     expect(DistributorManagementActions.loadErpVendors.type).toEqual('[Contractor Integration] Load Erp Vendors');
   });
@@ -23,10 +11,6 @@ describe('Distributor Management Actions', () => {
 
   it('should return load erp vendors failure action', () => {
     expect(DistributorManagementActions.loadErpVendorsFailure.type).toEqual('[Contractor Integration] Load Erp Vendors Failure');
-  });
-
-  it('should return delete distributor action', () => {
-    expect(DistributorManagementActions.distributorDeleted.type).toEqual('[DistributorManagement] Distributor Deleted');
   });
 
   it('should return update relationship action', () => {
@@ -43,5 +27,53 @@ describe('Distributor Management Actions', () => {
 
   it('should return selected relationshipId action', () => {
     expect(DistributorManagementActions.selectedRelationshipId.type).toEqual('[Relationship Manager] Selected RelationshipId');
+  });
+
+  it('should return create relationship action', () => {
+    expect(DistributorManagementActions.createRelationship.type).toEqual('[Relationship Manager] Create Relationship');
+  });
+
+  it('should return create relationship success action', () => {
+    expect(DistributorManagementActions.createRelationshipSuccess.type).toEqual('[Relationship Manager] Create Relationship Success');
+  });
+
+  it('should return create relationship failure action', () => {
+    expect(DistributorManagementActions.createRelationshipFailure.type).toEqual('[Relationship Manager] Create Relationship Failure');
+  });
+
+  it('should return delete relationship action', () => {
+    expect(DistributorManagementActions.deleteRelationship.type).toEqual('[Relationship Manager] Delete Relationship');
+  });
+
+  it('should return delete relationship success action', () => {
+    expect(DistributorManagementActions.deleteRelationshipSuccess.type).toEqual('[Relationship Manager] Delete Relationship Success');
+  });
+
+  it('should return delete relationship failure action', () => {
+    expect(DistributorManagementActions.deleteRelationshipFailure.type).toEqual('[Relationship Manager] Delete Relationship Failure');
+  });
+
+  it('should return load relationship action', () => {
+    expect(DistributorManagementActions.loadRelationships.type).toEqual('[Relationship Manager] Load Relationships');
+  });
+
+  it('should return load relationship success action', () => {
+    expect(DistributorManagementActions.loadRelationshipsSuccess.type).toEqual('[Relationship Manager] Load Relationships Success');
+  });
+
+  it('should return load relationship failure action', () => {
+    expect(DistributorManagementActions.loadRelationshipsFailure.type).toEqual('[Relationship Manager] Load Relationships Failure');
+  });
+
+  it('should return load distributor action', () => {
+    expect(DistributorManagementActions.loadDistributor.type).toEqual('[Distributor] Load Distributor');
+  });
+
+  it('should return load distributor success action', () => {
+    expect(DistributorManagementActions.loadDistributorSuccess.type).toEqual('[Distributor] Load Distributor Success');
+  });
+
+  it('should return load distributor failure action', () => {
+    expect(DistributorManagementActions.loadDistributorFailure.type).toEqual('[Distributor] Load Distributor Failure');
   });
 });

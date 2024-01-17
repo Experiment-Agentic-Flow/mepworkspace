@@ -5,9 +5,8 @@ import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -59,12 +58,12 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
 
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, takeoffTool: CanvasCommand) {
+  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.store.dispatch(
       TakeoffOrchestratorActions.showLinkLineItemSnackbar({
         selectedLineItemId,
         itemDescription,
-        takeoffTool,
+        lineItemType,
       })
     );
   }
@@ -76,6 +75,7 @@ export class TakeoffOrchestratorFacade {
     length: number;
     estimateId: string;
     itemDescription: string;
+    annotationSourceName: string;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }

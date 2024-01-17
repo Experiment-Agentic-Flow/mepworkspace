@@ -1,5 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -77,10 +76,9 @@ export const deleteTakeoffFailed = createAction(
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
-
 export const showLinkLineItemSnackbar = createAction(
   '[TakeoffOrchestrator] Show Link Line Item Snackbar',
-  props<{ selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }>()
+  props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
 );
 
 export const linkLineItemAnnotation = createAction(
@@ -93,6 +91,7 @@ export const linkLineItemAnnotation = createAction(
       estimateLineItemId: string;
       length: number;
       itemDescription: string;
+      annotationSourceName: string;
     };
   }>()
 );
@@ -132,7 +131,7 @@ export const updateScaleFailure = createAction(
   props<{ message: any }>()
 );
 
-export const auditTrailRefreshed = createAction('[TakeoffOrchestrator] Audit Trail Refreshed');
+export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
@@ -152,7 +151,7 @@ const takeoffOrchestratorActions = union({
   updateScale,
   updateScaleSuccess,
   updateScaleFailure,
-  auditTrailRefreshed,
+  updateScaleCompleted,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
+import { CableConfig, CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
 
 @Injectable()
 export class CableFacade {
@@ -48,6 +48,9 @@ export class CableFacade {
   neutralSizeSetting$ = this.store.pipe(select(CableSelectors.neutralSizeSetting));
 
   installMethod$ = this.store.pipe(select(CableSelectors.instMethod));
+  cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
+
+  thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -79,5 +82,26 @@ export class CableFacade {
     this.store.dispatch(CableActions.setInstallationMethod({installationMethod}));
   }
  
+  configUpdated(config: CableConfig): void {
+    this.store.dispatch(CableActions.setConfiguration({configuration: config}));
+  }
+
+  tempUpdated(temperature: number) : void {
+    console.log("Setting temperature to:", temperature);
+    this.store.dispatch(CableActions.setTemperature({ temperature }));
+  }
+
+  overrideCaUpdated(overrideCa: number): void {
+    console.log("Setting override to:", overrideCa);
+    this.store.dispatch(CableActions.setOverrideCa({ overrideCa }));
+  }
+
+  updateApplyEnable(isApplyEnabled: boolean): void {
+    this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled}))
+  }
+
+  updateShouldOverrideCa(shouldOverrideCa: boolean): void {
+    this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
+  }
 
 }
