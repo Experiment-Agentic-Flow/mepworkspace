@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 
 import * as JobAnalysisActions from './job-analysis.actions';
 import * as JobAnalysisSelectors from './job-analysis.selectors';
@@ -15,6 +15,7 @@ export class JobAnalysisFacade {
   crossReferencePopUpData$ = this.store.select(JobAnalysisSelectors.getCrossReferenceData);
   isImportCrossReferencePopUpVisible$ = this.store.select(JobAnalysisSelectors.isImportCrossReferencePopUpVisible);
   importcrossReferencePopUpData$ = this.store.select(JobAnalysisSelectors.getImportCrossReferenceData);
+  jobsByPriceRequestId$ = this.store.select(JobAnalysisSelectors.jobsByPriceRequestId);
 
   constructor(private readonly store: Store) { };
 
@@ -22,5 +23,9 @@ export class JobAnalysisFacade {
   closeCrossReferencePopUp = (crossReferencePopUp: CrossReferencePopUp) => this.store.dispatch(JobAnalysisActions.closeCrossReferencePopUp({ crossReferencePopUp }));
   openImportCrossReferenceFilePopUp=(importCrossReferencePopUp:ImportCrossReferencePopup) => this.store.dispatch(JobAnalysisActions.openImportCrossReferencePopUp({importCrossReferencePopUp}));
   closeImportCrossReferenceFilePopUp=(importCrossReferencePopUp:ImportCrossReferencePopup) =>this.store.dispatch(JobAnalysisActions.closeImportCrossReferencePopUp({importCrossReferencePopUp}))
+
+  getJobsByPriceRequestId(priceRequestId: string): void {
+    this.store.dispatch(JobAnalysisActions.getJobsByPriceRequestId({ priceRequestId }));
+  }
 
 }

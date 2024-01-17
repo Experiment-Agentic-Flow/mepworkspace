@@ -46,6 +46,12 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
 
   ngOnInit(): void {
     this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
+    this.getJobs();
+  }
+
+  getJobs(): void {
+    this.jobAnalysisFacade.getJobsByPriceRequestId('91024cad-5cdd-444e-a8b8-b834cf85ebec');
+    this.jobAnalysisFacade.jobsByPriceRequestId$.subscribe(next => console.log(next))
   }
 
   getTranslation(count: number) {
