@@ -44,7 +44,7 @@ const reducer = createReducer(
     ...state,
     metrics: {
       ...action.metrics,
-      items: action.metrics.items.map(metric => {
+      items: action.metrics?.items.map(metric => {
         const totalItems = Number(metric.totalItems);
         const totalErrors = Number(metric.totalErrors);
         const processedItems = totalItems - totalErrors;
