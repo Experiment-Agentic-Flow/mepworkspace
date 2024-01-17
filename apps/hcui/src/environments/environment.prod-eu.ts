@@ -61,7 +61,6 @@ export const environment: IEnvironment = {
     hubName: 'DuplicateHub',
     url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub',
   },
-  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
@@ -99,11 +98,6 @@ export const environment: IEnvironment = {
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
-  takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
@@ -111,7 +105,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
-  wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
   workbenchRegionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],

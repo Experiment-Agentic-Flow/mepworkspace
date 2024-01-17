@@ -19,7 +19,7 @@
     "TotalPrice": "8.88",
     "TotalLabor": "19.998",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "C"
   },
   //Length based custom item updates in Audit Trail for graphical
@@ -42,7 +42,7 @@
     "TotalPrice": "301.30",
     "TotalLabor": "67.860",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "L"
   },
   //Count based trade service item updates in Audit Trail for graphical

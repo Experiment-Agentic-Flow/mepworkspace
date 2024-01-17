@@ -7,6 +7,7 @@ import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import { Observable } from 'rxjs';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -18,6 +19,11 @@ export class SplitPrimaryDrawingFacade {
   linkLineItemAnnotationFailed$: Observable<void>;
   deleteTakeoffFailed$: Observable<{ annotationGroupId: string }>;
   deleteTakeoffCompleted$: Observable<void>;
+  broadcastedSelectAnnotationByEstimateLineItemId$: Observable<{
+    payload: {
+      selectedLineItemId: string;
+    };
+  }>;
 
   selectedLineItemToBeLinked$: Observable<{
     payload: {
@@ -48,6 +54,10 @@ export class SplitPrimaryDrawingFacade {
     );
 
     this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingActions.deleteTakeoffCompleted));
+
+    this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
+    );
   }
 
   splitPrimaryDrawing() {
@@ -82,5 +92,13 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(
       SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId, annotationGroupId, estimateId })
     );
+  }
+
+  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: {
+    annotationGroup: AnnotationGroup;
+    countedCount: number;
+    countedLength: number;
+  }) {
+    this.store.dispatch(SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
 }

@@ -307,6 +307,7 @@ describe('HcuiEstimatesEffects', () => {
     expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
       hot('(ab|)', {
         a: HcuiEstimateActions.duplicateEstimateSuccess({
+          isNewProject: undefined,
           duplicateEstimateInformation: { success: true, estimate: duplicateResult.estimate },
         }),
         b: { type: 'fake-startSignalRHub', hub },

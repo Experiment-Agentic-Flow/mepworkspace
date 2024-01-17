@@ -1005,4 +1005,5 @@ describe('EstimateTakeoffStateService', () => {
       });
     });
   });
+
 });

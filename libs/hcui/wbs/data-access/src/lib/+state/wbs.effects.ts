@@ -9,7 +9,6 @@ import { Observable, of, zip } from 'rxjs';
 import { catchError, exhaustMap, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
 import { WbsStateService } from '../application-services/wbs-state.service';
-import { WbsConfig } from '../config/wbsConfig';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { WbsService } from '../services/wbs.service';
@@ -17,6 +16,7 @@ import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @Injectable()
 export class WbsEffects {
@@ -32,7 +32,7 @@ export class WbsEffects {
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
     private toastService: ToastService,
-    @Inject(WbsConfig) private wbsConfig: WbsConfig
+    @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {}
 
   checkForCustomerWbsForest$ = createEffect(() =>
@@ -59,7 +59,7 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.checkAndCreateCustomerWbsForest),
       switchMap((action) => {
-        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.wbsConfig.environmentType}`;
+        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
         return this.organizerService.listTrees(customerForestId).pipe(
           map((result) => {
             if (result.data.items.length > 0) {
