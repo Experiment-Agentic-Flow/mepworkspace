@@ -26,7 +26,6 @@ namespace sxui_e2e.Steps.ProjectSteps
 
     public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
                                 ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner)
-
     {
       _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;
@@ -61,12 +60,13 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the Project List page is Valid")]
+    [Then(@"the Project List page is valid")]
     public void ThenTheProjectListPageIsValid()
     {
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _projectsPage.ReturnFirstProjectNameDisplayed());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _projectsPage.ReturnGridName());
+      Assert.Equal(_projectFields.StartDate, _projectsPage.ReturnStartDateProjectGrid());
+      Assert.Equal(_projectFields.EndDate, _projectsPage.ReturnEndDateProjectGrid());
       _projectHelper.DeleteAllProjects();
-      Assert.Equal(_message.NoProjectMessage, _projectsPage.ReturnNoItemsMessage());
     }
 
     [When(@"the user creates a project")]
