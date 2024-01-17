@@ -10,9 +10,9 @@
   <div class="content">
     <dx-select-box
       class="chevrondownmed1"
-      [items]="project$ | async"
-      displayExpr="project"
-      valueExpr="project"
+      [dataSource]="projectList"
+      displayExpr="projectName"
+      [value]="projectList[projectIndex]??''"
       (onValueChanged)="onProjectValueChanged($event)"
       placeholder="Project Name"
     >
@@ -22,9 +22,9 @@
     </dx-select-box>
     <dx-select-box
       class="chevrondownmed1"
-      [items]="panel$ | async"
-      displayExpr="panel"
-      valueExpr="panel"
+      [dataSource]="panelList"
+      displayExpr="panelName"
+      [value]="panelList[panelIndex]??''"
       (onValueChanged)="onPanelValueChanged($event)"
       placeholder="Panel Name"
     >
@@ -42,19 +42,11 @@
             <dx-scroll-view style="height: 147px ; ">
                <div class="items-parent">
 
-                  <div class="items" *ngFor="let item of circuit$ |async">
-
+                  <div class="items" *ngFor="let item of circuitList">                    
                      <div class="checkbox-checkbox">
-
-                        <input type="checkbox" [checked]="item.isChecked" class="checkbox-icon" alt="checkbox icon"
-                           src="assets/img/checkbox.png" alt="checkbox icon">
-
-                        <div class="text-wrapper2">
-                           <div class="text">{{item.circuitName}}</div>
-                           <div class="minwidth">
-                           </div>
-                        </div>
-                     </div>
+                     <modus-checkbox style="padding-top: 3px;"(checkboxClick)="onValueChanged($event,item)" [checked]="item.isSelected"
+            [label]="item.circuitName"></modus-checkbox>
+         </div>
 
                   </div>
 
@@ -74,6 +66,6 @@
    </div>
 
   <span class="btnbutton-grid" style="background: rgba(243, 243, 243, 0.5)">
-    <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply" (onClick)="saveData()"></dx-button>
+    <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply" (onClick)="saveData()" [disabled]="isApplyButtonDisabled"></dx-button>
   </span>
 </sysque-popup>

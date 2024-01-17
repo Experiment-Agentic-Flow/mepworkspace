@@ -8,7 +8,7 @@ import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estima
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { filter } from 'rxjs';
+import { BehaviorSubject, filter, take } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -19,12 +19,14 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent {
+  selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
   isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
+  isAutomaticFittings: boolean;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -75,9 +77,21 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
+    this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
+      .pipe(
+        takeUntilDestroyed(),
+      )
+      .subscribe((action) => {
+        this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
+      });
+
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
+    });
   }
 
   private prepareAnnotationLink() {
@@ -166,5 +180,18 @@ export class SplitPrimaryDrawingComponent {
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
     this.primaryDrawingFacade.startDeleteTakeoff(itemId, annotationGroupIdToDelete, this.selectedEstimateId);
     this.isSpinnerVisible = true;
+  }
+
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
+    if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: countedCount,
+        countedLength: countedLength,
+      };
+
+      this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
+    }
+
   }
 }

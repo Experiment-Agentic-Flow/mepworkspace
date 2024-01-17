@@ -16,7 +16,7 @@ import { RequestConnectionDialogComponent } from '../request-connection-dialog/r
 import {
   DistributorDistance,
   DistributorIndustry,
-  DistributorStatus,
+  RelationshipStatus,
   Paginated,
   SearchedDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
@@ -165,7 +165,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         id: 'addConnection',
         tooltipText$: this.selectedRows$.pipe(
           map((rows) =>
-            rows.length > 0 && rows[0].status === DistributorStatus.Available
+            rows.length > 0 && rows[0].status === RelationshipStatus.Available
               ? this.translocoService.translateObject('distributorManagement.addDistributors.addConnection')
               : this.translocoService.translateObject(
                   'distributorManagement.addDistributors.addConnectionDisabledTooltip'
@@ -175,7 +175,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         ),
         disableItem$: this.selectedRows$.pipe(
           map((rows) => {
-            return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
+            return rows.length === 0 || rows[0].status !== RelationshipStatus.Available;
           }),
           takeUntil(this.unsubscribe$)
         ),

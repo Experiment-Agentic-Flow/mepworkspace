@@ -18,6 +18,7 @@
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings",
     "updateUserAppSettingsError": "Failed to update user app settings",
+    "customSymbolPoints": "Symbol Points",
     "stylesSettings": "Styles",
     "layerTemplatesSettings": "Layer Templates",
     "symbolPointsSettings": "Symbol Points",

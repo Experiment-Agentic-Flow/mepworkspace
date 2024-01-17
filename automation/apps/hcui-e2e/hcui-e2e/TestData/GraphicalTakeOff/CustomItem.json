@@ -19,7 +19,7 @@
     "TotalPrice": "8.88",
     "TotalLabor": "19.998",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "C"
   },
   //length based custom item in the Audit Trail grid after graphical take off
@@ -42,7 +42,7 @@
     "TotalPrice": "301.40",
     "TotalLabor": "67.882",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "L"
   },
   //count based custom item in the Audit Trail grid after undo and commit graphical take off
@@ -65,7 +65,7 @@
     "TotalPrice": "13.32",
     "TotalLabor": "29.997",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "C"
   },
   //length based custom item in the Audit Trail grid after undo and commit graphical take off
@@ -88,7 +88,7 @@
     "TotalPrice": "150.65",
     "TotalLabor": "33.930",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "L"
   }
 ]

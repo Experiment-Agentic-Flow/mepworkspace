@@ -1,20 +1,16 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { WbsConfig } from '../config/wbsConfig';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WbsService } from './wbs.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 describe('WbsService', () => {
-  const wbsConfig: WbsConfig = <any>{
-    wbsURI: 'https://wbs-test.uri.com/v1/',
-    environmentType: 'test'
-  };
-
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [WbsService, { provide: WbsConfig, useFactory: () => wbsConfig }]
+      providers: [WbsService,
+        { provide: WBS_REFERENCE_DATA_BASE_URI, useFactory: () => 'http://wbsConfig.service' } ]
     })
   );
 
@@ -24,9 +20,7 @@ describe('WbsService', () => {
   });
 
   it('should emit the wbs reference data when successfully fetched from API endpoint', fakeAsync(() => {
-    const config: WbsConfig = TestBed.inject(WbsConfig);
-    config.dataReferenceURI = 'http://wbsConfig.service';
-
+    const wbsDataReferenceURI = 'http://wbsConfig.service';
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: WbsService = TestBed.inject(WbsService);
 
@@ -44,7 +38,7 @@ describe('WbsService', () => {
     let wbsResponse = [];
     subject.loadReferenceData().subscribe(response => wbsResponse.push(response));
 
-    const req = httpTestingController.expectOne('http://wbsConfig.service/referencedata');
+    const req = httpTestingController.expectOne(wbsDataReferenceURI + '/referencedata');
     req.flush(wbsReferenceDataResponse);
 
     expect(wbsResponse[0]).toBeDefined();

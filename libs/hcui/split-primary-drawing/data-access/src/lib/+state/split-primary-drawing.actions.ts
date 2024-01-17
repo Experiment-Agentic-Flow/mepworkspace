@@ -1,3 +1,4 @@
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction } from '@ngrx/store';
 
 export const splitPrimaryDrawing = createAction('[Split Primary Drawing] Split Primary Drawing');
@@ -32,10 +33,18 @@ export const updateScale = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[Split Primary Drawing] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId: string }) => ({ payload })
 );
 
 export const deleteTakeoffCompleted = createAction(
   '[Split Primary Drawing] Delete Takeoff Completed'
+);
+
+export const deleteLineItemsByAnnotations = createAction(
+  '[Split Primary Drawing] Delete LineItems By Annotations',
+  (payload: {
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) => ({ payload })
 );
 
