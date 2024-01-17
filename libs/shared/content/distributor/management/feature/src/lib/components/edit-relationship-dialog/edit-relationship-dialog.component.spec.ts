@@ -135,6 +135,7 @@ describe('EditRelationshipDialog', () => {
       component.erpVendorCodeControl.setValue('erp-vendo-code-value');
 
       spyOn(component.close, 'emit');
+      spyOn(component.editCompleted, 'emit');
     });
 
     [ null, undefined, 'new-value' ].forEach((value) => {
@@ -165,6 +166,7 @@ describe('EditRelationshipDialog', () => {
         expect(component.showSpinner).toEqual(false);
         expect(distributorFacade.updateRelationship).toHaveBeenCalledWith('relationshipId', [expectedOperation]);
         expect(component.close.emit).toHaveBeenCalled();
+        expect(component.editCompleted.emit).toHaveBeenCalled();
         expect(component.erpVendorCodeControl.value).toEqual(null);
         expect(toastService.success).toHaveBeenCalledWith('The relationship was successfully updated');
       });
