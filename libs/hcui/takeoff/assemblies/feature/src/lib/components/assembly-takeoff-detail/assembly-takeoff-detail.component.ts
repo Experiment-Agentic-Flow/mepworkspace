@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
@@ -104,7 +104,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private customAssemblyDescriptionUnique(control: AbstractControl) {
-    if (control.dirty || this.catalog === ContentCatalog.Custom) {
+    if (control.dirty || this.catalog === ContentCatalog.Custom || this.catalog === Catalog.EstimateAssembly) {
       const description = control.value;
       return this.assemblyTakeoffService
         .assemblyItemExists(this.estimateId, description)

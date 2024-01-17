@@ -21,6 +21,12 @@ export class SplitPrimaryDrawingFacade {
   deleteTakeoffCompleted$: Observable<void>;
   cancelTakeoffBySplitWindow$: Observable<void>;
   
+  broadcastedSelectAnnotationByEstimateLineItemId$: Observable<{
+    payload: {
+      selectedLineItemId: string;
+    };
+  }>;
+
   selectedLineItemToBeLinked$: Observable<{
     payload: {
       selectedLineItemId: string;
@@ -52,6 +58,10 @@ export class SplitPrimaryDrawingFacade {
     this.cancelTakeoffBySplitWindow$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffBySplitWindow));
 
     this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingActions.deleteTakeoffCompleted));
+
+    this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
+    );
   }
 
   splitPrimaryDrawing() {

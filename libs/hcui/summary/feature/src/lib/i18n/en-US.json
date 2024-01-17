@@ -14,5 +14,10 @@
       "manufacturer": "Manufacturer"
     },
     "alternateItemTooltip": "This is an alternative item"
-  }
+  },
+  "EstimateLineItemsRetrieved": "Estimate Line Items Retrieved",
+  "NewPricesRetrieved": "New Prices Retrieved",
+  "ComputedNewPricesForEstimateLineItems": "Computed New Prices For Estimate Line Items",
+  "ComputedNewPricesAssemblyLineItems": "Computed New Prices For Assembly Line Items",
+  "PricingUpdateCompleted": "Pricing Update Completed"
 }

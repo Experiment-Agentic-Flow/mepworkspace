@@ -49,7 +49,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       payload: {
         selectedLineItemId: string;
         itemDescription: string;
-        lineItemType: AnnotationGroupType
+        lineItemType: AnnotationGroupType;
       };
     }>();
     splitPrimaryDrawingFacade.activeTakeoff$ = new Subject<{
@@ -61,6 +61,9 @@ describe('SplitPrimaryDrawingComponent', () => {
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
     splitPrimaryDrawingFacade.cancelTakeoffBySplitWindow$ = new Subject<void>();
     
+    splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
+      payload: { selectedLineItemId: string };
+    }>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -390,6 +393,55 @@ describe('SplitPrimaryDrawingComponent', () => {
 
       expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
     });
+
+    it('should close the spinner when link LineItem to Annotation failed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should close the spinner when delete takeoff failed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.deleteTakeoffFailed$ as Subject<{ annotationGroupId: string }>).next({
+        annotationGroupId: '1',
+      });
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should close the spinner when delete takeoff completed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.deleteTakeoffCompleted$ as Subject<void>).next(null);
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should set selectedEstimateLineItemId$ with the new selected estimate line item id value from the broadcastedSelectAnnotationByEstimateLineItemId action', () => {
+      initComponent();
+      const selectedLineItemId = 'selected_line_item_id';
+
+      (
+        splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ as Subject<{
+          payload: { selectedLineItemId: string };
+        }>
+      ).next({ payload: { selectedLineItemId: selectedLineItemId } });
+
+      const results = [];
+      component.selectedEstimateLineItemId$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(selectedLineItemId);
+    });
   });
 
   describe('beforeUnloadHandler', () => {
@@ -418,9 +470,8 @@ describe('SplitPrimaryDrawingComponent', () => {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
-        sourceName: "recepticle"
+        sourceName: 'recepticle',
       } as AnnotationGroup;
-
 
       selectedLineItemToBeLinked = {
         payload: {
@@ -465,7 +516,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
-        annotationSourceName: annotationGroup.sourceName
+        annotationSourceName: annotationGroup.sourceName,
       });
     });
   });
