@@ -12,7 +12,6 @@ import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/d
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 import { SplitWindowTakeoffPublishOrchestrationEffects } from './split-window-takeoff-publish.orchestration.effects';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
