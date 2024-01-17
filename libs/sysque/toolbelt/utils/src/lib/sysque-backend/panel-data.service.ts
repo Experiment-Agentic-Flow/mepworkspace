@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { CircuitList, PanelList, ProjectList } from '../../../../feature/src/lib/models/paneldata-info';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/panelcircuitdata-return-codes';
 
 @Injectable({
   providedIn: 'root'
@@ -24,15 +25,15 @@ export class PanelDataService {
 
 constructor(private messageHandler: DotNetRequestMessageService) { }
  
-validatePanelCircuitData(): Observable<any> {
+validatePanelCircuitData(): Observable<PanelCircuitDataReturnCodes> {
 
   const result = this.messageHandler.sendRequest('ValidateSelection');
-    return of(result as any);
+    return of(result as PanelCircuitDataReturnCodes);
 }
 
  result:ProjectList[]=[];
   getProjectData(): Observable<ProjectList[]> {
-
+debugger;
   this.result = this.messageHandler.sendRequest('InitializePanelCircuitData',[true]);
   this.result.forEach(i => {
     this.projectList.push({"projectName":i.projectName,"id":i.id });
@@ -58,7 +59,7 @@ validatePanelCircuitData(): Observable<any> {
     let circuitResult :CircuitList[]=[];
     let circuitList:CircuitList[]=[];
     circuitResult= this.messageHandler.sendRequest('GetCircuitData',[projectName,panelName]);
-    if(circuitResult!=null && circuitResult!=undefined && circuitResult.length > 0) {
+    if(Array.isArray(circuitResult) && circuitResult!=null && circuitResult!=undefined && circuitResult.length > 0) {
     circuitResult.forEach(i => {
       circuitList.push({"circuitName":i.circuitName,"isSelected":i.isSelected });
     });
