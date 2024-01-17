@@ -9,9 +9,9 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 import { SplitWindowTakeoffPublishOrchestrationEffects } from './split-window-takeoff-publish.orchestration.effects';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -77,7 +77,6 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
-     
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.showLinkLineItemSnackbar({
@@ -91,6 +90,22 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('selectAnnotationByEstimateLineItemId$', () => {
+    it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
+      const selectedLineItemId = 'line_item_id';
+      actions$ = hot('a', {
+        a: EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
+      });
+
+      effects.selectAnnotationByEstimateLineItemId$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
+      );
     });
   });
 
@@ -361,7 +376,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
       expect(broadcastService.publish).not.toHaveBeenCalled();
     });
 
-    it(`should publish broadcastChangeMeasureType via broadcastService when CoreTakeoffAction.measureTypeChanged 
+    it(`should publish broadcastChangeMeasureType via broadcastService when CoreTakeoffAction.measureTypeChanged
         and have isPrimaryDrawingDetached`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
@@ -422,7 +437,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
       { isPrimaryDrawingDetached: true, deletedAnnotationGroupId: null },
       { isPrimaryDrawingDetached: true, deletedAnnotationGroupId: undefined },
     ].forEach((testCase) => {
-      it(`should NOT publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when 
+      it(`should NOT publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when
         and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}
         and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
         (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(

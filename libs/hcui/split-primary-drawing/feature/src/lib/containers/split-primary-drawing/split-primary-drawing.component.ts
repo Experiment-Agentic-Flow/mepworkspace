@@ -8,7 +8,7 @@ import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estima
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { filter, take } from 'rxjs';
+import { BehaviorSubject, filter, take } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -20,6 +20,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent {
+  selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
@@ -80,6 +81,13 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.cancelTakeoffBySplitWindow$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.canvasManager.cancelRun(true);
     });
+    this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
+      .pipe(
+        takeUntilDestroyed(),
+      )
+      .subscribe((action) => {
+        this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
+      });
 
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
@@ -202,9 +210,9 @@ export class SplitPrimaryDrawingComponent {
         countedCount: countedCount,
         countedLength: countedLength,
       };
-      
+
       this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
     }
-    
+
   }
 }
