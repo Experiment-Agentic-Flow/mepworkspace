@@ -96,7 +96,7 @@ namespace sxui_e2e.Steps
           AssertBom(_bOMResultsAccubidClassic);
           break;
 
-        case "Five Hundred BOM":
+        case "Accubid Classic BOM 500 Items":
           AssertBom(_bOMResults500Items);
           break;
 
@@ -123,6 +123,13 @@ namespace sxui_e2e.Steps
       _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
+    [Then(@"the BOM is created")]
+    public void ThenTheBOMIsCreated()
+    {
+      AssertBom(_bOMResultsAccubidClassic, false);
+      _tearDownHelper.DeleteBomDeleteAllProjects();
+    }
+
     [Then(@"the BOM is deleted")]
     public void ThenTheBOMIsDeleted()
     {
@@ -140,6 +147,19 @@ namespace sxui_e2e.Steps
       _pricingHelper.PickSuppliers();
     }
 
+    [When(@"the user creates a BOM from the BOM List page")]
+    public void WhenTheUserCreatesABOMFromTheBOMListPage()
+    {
+      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
+      _bOMHelper.ClickMyBOMsLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic, true);
+      _bOMDetailPage.WaitUntilCheckBoxClickable();
+      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.WaitUntilCheckboxChecked();
+      _bOMDetailPage.WaitUntilGetPricesButtonClickable();
+    }
+
     [When(@"the user creates an (.*) BOM")]
     public void WhenTheUserCreatesANewBom(string bomName)
     {
@@ -153,7 +173,7 @@ namespace sxui_e2e.Steps
           SetupBOM(_bOMFieldsAccubidClassic);
           break;
 
-        case "Five Hundred BOM":
+        case "Accubid Classic BOM 500 Items":
           SetupBOM(_bOMFieldsAccubidClassic500);
           break;
 
@@ -193,11 +213,11 @@ namespace sxui_e2e.Steps
       _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     }
 
-    private void AssertBom(BOMResults bomResults)
+    private void AssertBom(BOMResults bomResults, bool checkProjectName = true)
     {
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnBOMName());
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
+      if (checkProjectName) Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bOMDetailPage.ReturnProjectName());
       Assert.Equal(bomResults.ExpectedManufacturer, _bOMDetailPage.ReturnManufacturerName(0));
       Assert.Equal(bomResults.ExpectedCatalogNumber, _bOMDetailPage.ReturnCatalogNumber(0));
       Assert.Equal(bomResults.ExpectedDescription, _bOMDetailPage.ReturnItemDescription());
