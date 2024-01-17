@@ -1,0 +1,23 @@
+<div *ngIf="{ val: cableConfig$ | async, opts: cableConfigOpts$ | async } as cfg">
+    <div class="cable-configuration-container" *ngIf="cfg.opts !== undefined && cfg.val !== undefined && cfg.opts.available">
+        <div class="cable-configuration-sub-container">
+            <div class="cable-configuration-content-container">
+                <div class="details-section-dropdown-container" style="flex-direction: column;">
+                    <div class="details-section-dropdown-header-container">
+                        <label class="details-section-dropdown-header-label-text">Configuration</label>
+                    </div>
+                    <div class="details-section-dropdown-container">
+                        <div class="details-section-dropdown-input-container" style="width: 240px;">
+                            <mat-select id="cableConfig" class="details-section-dropdown-input-text dropdown-icon-16"
+                                [(ngModel)]="cfg.val" (selectionChange)="onUpdateConfig($event)">
+                                <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
+                                    *ngFor="let item of cfg.opts.availableOptions"
+                                    [value]="item.value">{{item.displayValue}}</mat-option>
+                            </mat-select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -9,6 +9,7 @@ import { SxuiProjectsFacade } from './+state/projects.facade';
 import * as fromProjects from './+state/projects.reducer';
 import { initialState, reducer } from './+state/projects.reducer';
 import { JobContentsConfig } from './config/job-contents.config';
+import { HubConnectionBuilder } from '@microsoft/signalr';
 
 @NgModule({
   imports: [
@@ -18,7 +19,7 @@ import { JobContentsConfig } from './config/job-contents.config';
     StoreModule.forFeature(fromProjects.PROJECTS_FEATURE_KEY, reducer, { initialState }),
     EffectsModule.forFeature([SxuiProjectsEffects]),
   ],
-  providers: [SxuiProjectsFacade],
+  providers: [SxuiProjectsFacade, HubConnectionBuilder],
   exports: [SharedPlatformProjectsModelModule, SharedPlatformProjectsDataAccessModule],
 })
 export class SxuiProcurementProjectsDataAccessModule {

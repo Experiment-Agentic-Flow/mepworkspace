@@ -1,10 +1,6 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import {
-  PRIMARY_APPLICATION_WINDOW_NAME,
-  SplitPrimaryDrawingFacade,
-} from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
@@ -15,29 +11,24 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
   let component: SplitPrimaryDrawingButtonComponent;
   let fixture: ComponentFixture<SplitPrimaryDrawingButtonComponent>;
   let primaryDrawingStateService: PrimaryDrawingStateService;
-  let primaryDrawingFacade: SplitPrimaryDrawingFacade;
-  let router: Router;
+  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
   beforeEach(() => {
     primaryDrawingStateService = MockService(PrimaryDrawingStateService, {
       isPrimaryDrawingDetachable$: new Subject<boolean>(),
     });
 
-    primaryDrawingFacade = MockService(SplitPrimaryDrawingFacade, {
+    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade, {
       isPrimaryDrawingDetached$: new Subject<boolean>(),
     });
-    spyOnAllFunctions(primaryDrawingFacade);
-
-    router = MockService(Router);
-    spyOnAllFunctions(router);
+    spyOnAllFunctions(splitPrimaryDrawingFacade);
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       declarations: [SplitPrimaryDrawingButtonComponent],
       providers: [
         { provide: PrimaryDrawingStateService, useFactory: () => primaryDrawingStateService },
-        { provide: SplitPrimaryDrawingFacade, useFactory: () => primaryDrawingFacade },
-        { provide: Router, useValue: router },
+        { provide: SplitPrimaryDrawingFacade, useFactory: () => splitPrimaryDrawingFacade },
       ],
     }).compileComponents();
     TestBed.runInInjectionContext(takeUntilDestroyed);
@@ -56,7 +47,7 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
   describe('constructor', () => {
     it('should subscribe to primaryDrawingFacade isPrimaryDrawingDetachable$', () => {
-      primaryDrawingFacade.isPrimaryDrawingDetached$ = of(true);
+      splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(true);
 
       initComponent();
 
@@ -68,27 +59,19 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
     it('should exit function when primary drawing window is already detached', () => {
       initComponent();
       component.isPrimaryDrawingDetached = true;
-      const windowOpenSpy = spyOn(window, 'open');
 
       component.splitPrimaryDrawingWindow();
 
-      expect(windowOpenSpy).not.toHaveBeenCalled();
+      expect(splitPrimaryDrawingFacade.splitPrimaryDrawing).not.toHaveBeenCalled();
     });
 
-    it('should split primary drawing window', () => {
+    it('should emit primaryDrawingFacade.splitPrimaryDrawing when primary drawing window is not detached', () => {
       initComponent();
       component.isPrimaryDrawingDetached = false;
-      const primaryDrawingWindow = {} as Window;
-      const windowOpenSpy = spyOn(window, 'open').and.returnValue(primaryDrawingWindow);
 
       component.splitPrimaryDrawingWindow();
 
-      expect(windowOpenSpy).toHaveBeenCalledTimes(1);
-      expect(primaryDrawingWindow['stateOptions']).toEqual({
-        isPrimaryDrawingDetached: true,
-      });
-      expect(primaryDrawingFacade.splitPrimaryDrawing).toHaveBeenCalledTimes(1);
-      expect(window.name).toEqual(PRIMARY_APPLICATION_WINDOW_NAME);
+      expect(splitPrimaryDrawingFacade.splitPrimaryDrawing).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -99,16 +82,16 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
       component.combinePrimaryDrawingWindow();
 
-      expect(primaryDrawingFacade.combinePrimaryDrawing).not.toHaveBeenCalled();
+      expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).not.toHaveBeenCalled();
     });
 
-    it('should emit primaryDrawingFacade.primaryDrawingCombined', () => {
+    it('should emit primaryDrawingFacade.primaryDrawingCombined when primary drawing window is detached', () => {
       initComponent();
       component.isPrimaryDrawingDetached = true;
 
       component.combinePrimaryDrawingWindow();
 
-      expect(primaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
+      expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
     });
   });
 });

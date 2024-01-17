@@ -3,7 +3,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -18,6 +17,7 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 export const ngrxSignalr = {
@@ -30,7 +30,7 @@ export class TakeoffOrchestratorEffects {
   constructor(
     private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
     private actionsHub$: Actions<HubAction>,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private translocoService: TranslocoService,
     private takeoffOrchestratorService: TakeoffOrchestratorService,
     private annotationsFacade: AnnotationsFacade,

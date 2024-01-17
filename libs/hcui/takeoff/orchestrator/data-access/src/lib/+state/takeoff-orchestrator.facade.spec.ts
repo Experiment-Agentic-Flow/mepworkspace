@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { ISignalRHub } from 'ngrx-signalr-core';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
@@ -215,5 +215,54 @@ describe('Service: TakeoffOrchestrator', () => {
     const emits = [];
     subject.deleteErrorInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
+  });
+
+  it('showLinkLineItemSnackbar() should dispatch an showLinkLineItemSnackbar() action with the selected line item id, item description and takeoff tool', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const selectedLineItemId = 'estimateLineItemId1';
+    const itemDescription = 'itemDescription';
+
+    subject.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, AnnotationGroupType.manualCountTakeoff);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        selectedLineItemId,
+        itemDescription,
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      })
+    );
+  });
+
+  it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const drawingId = 'id';
+    const scaleMultiplierRatio = 1;
+
+    subject.updateScale(drawingId, scaleMultiplierRatio);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.updateScale({ drawingId, scaleMultiplierRatio })
+    );
+  });
+
+  it('updateScaleInformation$ should return the update scale success value from state', () => {
+    const storeMock = TestBed.inject(Store);
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === TakeoffOrchestratorSelectors.getUpdateScaleInformation) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    const emits = [];
+    subject.updateScaleInformation$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(true);
   });
 });
