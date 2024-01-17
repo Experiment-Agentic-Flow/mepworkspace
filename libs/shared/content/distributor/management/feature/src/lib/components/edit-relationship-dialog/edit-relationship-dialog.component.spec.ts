@@ -68,13 +68,30 @@ describe('EditRelationshipDialog', () => {
   });
 
   describe('EditRelationshipForm', () => {
-    it('should create the editRelationship form with erpVendorCode field', () => {
+    it('should create the editRelationship form all fields', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
       expect(component.erpVendorCodeControl).toBeTruthy();
+      expect(component.supplierNameControl).toBeTruthy();
+      expect(component.addressControl).toBeTruthy();
+      expect(component.emailControl).toBeTruthy();
+    });
+  });
+
+  describe('OnSelectedContactsChange', () => {
+    it('onSelectedContactsChange() should update form with emails', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const contacts = [{ email: 'test@mail.com'}, {email: 'test1@mail.com'}];
+
+      component.onSelectedContactsChange(contacts);
+      
+      expect(component.emailControl.value).toEqual(contacts.map(val => val.email));
     });
   });
 

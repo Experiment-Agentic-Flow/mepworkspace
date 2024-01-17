@@ -6,8 +6,10 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { PanelDataFacade } from './panel-data-facade';
 import { ApplyPanelDataState } from './panel-data-reducer';
 import { TestBed } from '@angular/core/testing';
-import { InitializeCircuitData, InitializePanelData, InitializeProjectData } from './panel-data-actions';
-import { selectCircuitList, selectPanelList, selectProjectList } from './panel-data-selector';
+import { ChangeApplyPanelDialogSize, InitializeCircuitData, InitializePanelData, InitializeProjectData, ValidatePanelCircuitData } from './panel-data-actions';
+import { selectApplyPanelDataState, selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection } from './panel-data-selector';
+import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+
 
 describe('PanelDataFacade', () => {
     let facade: PanelDataFacade;
@@ -17,6 +19,7 @@ describe('PanelDataFacade', () => {
         projectList: [],
         panelList: [],
         circuitList: [],
+        validSelection: PanelCircuitDataReturnCodes.ValidSelection,
     }
 
     beforeEach(() => {
@@ -34,6 +37,7 @@ describe('PanelDataFacade', () => {
             projectList: [],
             panelList: [],
             circuitList: [],
+            validSelection: PanelCircuitDataReturnCodes.ValidSelection,
         };
         store.setState(state);
     });
@@ -49,11 +53,12 @@ describe('PanelDataFacade', () => {
 
     it('should get panel data', () => {
         const projectName = 'test';
+        const isPanelData=true;
         const dispatch = jest.spyOn(store, 'dispatch');
         const selectSpy = jest.spyOn(store, 'select');
-        store.select(selectPanelList(projectName));
-        facade.getPanelData(projectName);
-        expect(dispatch).toHaveBeenCalledWith(InitializePanelData());
+        store.select(selectPanelList());
+        facade.getPanelData(projectName,true);
+        expect(dispatch).toHaveBeenCalledWith(InitializePanelData({projectName: projectName, initialize: isPanelData}));
         expect(selectSpy).toHaveBeenCalled();
     });
 
@@ -64,7 +69,25 @@ describe('PanelDataFacade', () => {
         const selectSpy = jest.spyOn(store, 'select');
         store.select(selectCircuitList(projectName, panelName));
         facade.getCircuitData(projectName, panelName);
-        expect(dispatch).toHaveBeenCalledWith(InitializeCircuitData());
+        expect(dispatch).toHaveBeenCalledWith(InitializeCircuitData({projectName: projectName, panelName: panelName}));
         expect(selectSpy).toHaveBeenCalled();
+    });
+
+       it('should validate the selection', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const selectSpy = jest.spyOn(store, 'select');
+        selectApplyPanelDataState.projector(state);
+        facade.validateSelection().subscribe(result => {
+            expect(result).toBe(PanelCircuitDataReturnCodes.ValidSelection);
+        });
+        expect(dispatchSpy).toHaveBeenCalled();
+        expect(selectSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch ChangeApplyPanelDialogSize action on windowResize', () => {
+        const height = 500;
+        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        facade.windowResize(height);
+        expect(dispatchSpy).toHaveBeenCalledWith(ChangeApplyPanelDialogSize({ height: height }));
     });
 });
