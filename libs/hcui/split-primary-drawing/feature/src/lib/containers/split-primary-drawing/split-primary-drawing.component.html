@@ -4,6 +4,7 @@
   mepSpinnerPosition="centre">
   <mep-main-graphical-takeoff
   (scaleChanged)="onScaleChanged($event)"
+  (canvasCallback)="onCanvasCallback($event)"
   (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
   (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
   >

@@ -209,4 +209,18 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       );
     });
   });
+  
+  describe('broadcastCancelTakeoff$', () => {
+    it('should publish broadcastCancelTakeoffByDrawingWindow action when cancelTakeoff action has been dispatched', () => {
+      const action = SplitPrimaryDrawingActions.cancelTakeoff();
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastCancelTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffByDrawingWindow()
+      );
+    });
+  });
 });
