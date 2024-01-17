@@ -1,8 +1,10 @@
 import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } from './panel-data-reducer';
 import {
+  ChangeApplyPanelDialogSize,
   InitializeCircuitDataSuccess,
   InitializePanelDataSuccess,
   InitializeProjectDataSuccess,
+  ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
 import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
@@ -99,5 +101,19 @@ describe('ApplyPanelDataState', () => {
     expect(state.validSelection).toBeDefined();
   });
 
+  it('should handle ValidatePanelCircuitDataSuccess', () => {
+    const response: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.ValidSelection;
+    const action = ValidatePanelCircuitDataSuccess({ response });
+    const result = ApplyPanelDataReducer(state, action);
+    expect(result.validSelection).toEqual(response);
+  });
 
+  it('should handle ChangeApplyPanelDialogSize', () => {
+    const height = 100;
+    const action = ChangeApplyPanelDialogSize({ height });
+    const result = ApplyPanelDataReducer(state, action);
+    expect(result.validSelection).toEqual(height);
+  });
 });
+
+  
