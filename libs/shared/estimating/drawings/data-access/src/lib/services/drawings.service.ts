@@ -1,5 +1,6 @@
 import { HttpClient, HttpEvent, HttpHeaders, HttpRequest } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
+import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DocumentToConvert,
@@ -20,7 +21,11 @@ import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config'
   providedIn: 'root',
 })
 export class DrawingsService {
-  constructor(private drawingsConfig: DrawingsDataAccessConfig, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(ANNOTATIONS_BASE_URI) private annotationsBaseUri,
+    private drawingsConfig: DrawingsDataAccessConfig,
+    private httpClient: HttpClient
+  ) {}
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
@@ -72,7 +77,7 @@ export class DrawingsService {
   }
 
   getDrawingsWithAnnotations(estimateId: string) {
-    return this.httpClient.get(this.drawingsConfig.annotationsURI + '/annotations/drawinghasannotations/' + estimateId);
+    return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
   }
 
   updateDrawingOrder(drawingId: string, newOrder: number) {

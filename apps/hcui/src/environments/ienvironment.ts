@@ -23,7 +23,6 @@ export interface IEnvironment {
 
   readonly ampURI: string;
   readonly patternURI: string;
-  readonly annotationsURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
@@ -135,7 +134,6 @@ export class IEnvironmentTest implements IEnvironment {
 
   ampURI = null;
   patternURI = null;
-  annotationsURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
