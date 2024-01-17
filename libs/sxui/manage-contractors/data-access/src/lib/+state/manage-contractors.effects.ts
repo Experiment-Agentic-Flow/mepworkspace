@@ -166,6 +166,19 @@ export class ManageContractorsEffects {
     )
   );
 
+  updateDistributorContactSetting$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.updateDistributorContactSetting),
+      mergeMap(
+        (action) =>
+          this.relationshipMangerService.updateDistributorContact(action.contactId, action.operation).pipe(
+            map(() => ManageContractorsActions.updateDistributorContactSettingSuccess()),
+            catchError(() => of(ManageContractorsActions.updateDistributorContactSettingFailure({ errorMessage: 'Failed to update distributor contact setting' })))
+          )
+      )
+    )
+  );
+
   constructor(private actions$: Actions, private relationshipMangerService: RelationshipManagerService,
               private distributorService: DistributorService,
               private distributorFilesService: DistributorFilesService,
