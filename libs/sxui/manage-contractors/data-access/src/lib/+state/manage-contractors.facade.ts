@@ -6,14 +6,12 @@ import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import {
   AssignPopupRequest,
   DistributorContactModel,
+  DistributorContactOperationsModel,
   EditPopupRequest,
   UpdateRelationshipDetailsRequest,
   UploadPopupRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Actions, ofType } from '@ngrx/effects';
-import {
-  DistributorContactOperationsModel
-} from '../../../../model/src/lib/models/distributor-contact-operations.model';
 
 @Injectable()
 export class ManageContractorsFacade {
