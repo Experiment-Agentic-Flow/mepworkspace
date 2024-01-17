@@ -149,6 +149,7 @@
     "drawingCompare": "Drawing Compare",
     "renameDrawing": "Rename Drawing",
     "measurementSummary": "Measurement Summary",
+    "addImage": "Add Image",
     "downloadActiveDrawing": "Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",

@@ -98,6 +98,8 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
+    public void WaitUntilGetPricesButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byButtonGetPricesButton);
+
     public void WaitUntilGetPricesButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonGetPricesButton);
 
     public void WaitUntilManufacturerVisible() => WaitHelper.WaitUntilElementIsVisible(_byGridFieldManufacturerName);

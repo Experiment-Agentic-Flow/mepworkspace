@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.Summary
@@ -133,7 +134,7 @@ namespace hcui_e2e.Pages.Summary
 
     public void IsIconTrashEnabled() => ActionsHelper.IsElementEnabled(_byIconTrash);
 
-    public bool IsScrollBarDisplayed() => ActionsHelper.IsElementDisplayed(_byScrollbar);
+    public bool IsScrollBarDisplayed() => ActionsHelper.IsElementDisplayed(_byScrollbar, Times.FIVE_SECONDS);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
@@ -181,7 +182,17 @@ namespace hcui_e2e.Pages.Summary
 
     public bool IsItemTypeFilterInvisible() => ActionsHelper.IsElementInvisible(_byItemTypeGroupHeader);
 
-    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
+    public string ReturnTextForItemDescription(int index)
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byItemDescription, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        return ActionsHelper.ReturnText(_byItemDescription, index: index);
+      }
+    }
 
     public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);
 
