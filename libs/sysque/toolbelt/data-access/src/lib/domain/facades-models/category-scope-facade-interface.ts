@@ -3,10 +3,10 @@
  */
 
 import { InjectionToken } from "@angular/core";
-import { Observable } from "rxjs";
+import { BehaviorSubject } from "rxjs";
 
 export interface ICategoryScopeFacade {
-    getLocalStorageUpdate(): Observable<string>;
+    getLocalStorageUpdate(): BehaviorSubject<string>;
 }
 
-export const CATEGoRY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGoRY_SCOPE_FACADE_TOKEN');
+export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

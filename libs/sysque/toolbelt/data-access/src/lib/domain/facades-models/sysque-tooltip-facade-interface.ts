@@ -3,10 +3,10 @@
  */
 
 import { InjectionToken } from "@angular/core";
-import { Observable } from "rxjs";
+import { BehaviorSubject } from "rxjs";
 
 export interface ISysqueTooltipFacade {
-    getLocalStorageUpdate(): Observable<string>;
+    getLocalStorageUpdate(): BehaviorSubject<string>;
 }
 
 export const SYSQUE_TOOLTIP_FACADE_TOKEN = new InjectionToken<ISysqueTooltipFacade>('SYSQUE_TOOLTIP_FACADE_TOKEN');
