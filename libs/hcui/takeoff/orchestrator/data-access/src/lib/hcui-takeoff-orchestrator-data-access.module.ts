@@ -10,7 +10,6 @@ import { GenerateLineItemOrchestratorEffects } from './+state/generate-lineitem/
 import { ScaleChangeOrchestratorEffects } from './+state/scale-change/scale-change-orchestrator.effects';
 import { TakeoffOrchestratorEffects } from './+state/takeoff-orchestrator.effects';
 import { TAKEOFFORCHESTRATOR_KEY, takeoffOrchestratorReducer } from './+state/takeoff-orchestrator.reducer';
-import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -35,10 +34,5 @@ import { featureScopeFactory } from './transloco.scope';
   ],
 })
 export class HcuiTakeoffOrchestratorDataAccessModule {
-  static forRoot(config: TakeoffOrchestratorConfig): ModuleWithProviders<HcuiTakeoffOrchestratorDataAccessModule> {
-    return {
-      ngModule: HcuiTakeoffOrchestratorDataAccessModule,
-      providers: [{ provide: TakeoffOrchestratorConfig, useValue: config }],
-    };
-  }
+
 }
