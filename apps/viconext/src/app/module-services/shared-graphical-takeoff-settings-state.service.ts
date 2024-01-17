@@ -17,6 +17,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   selectedSymbolPointIds$;
   enableAddersElevationFeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
+  enableCustomSymbolPointsFeature$ = of(true);
   isEUContent$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;

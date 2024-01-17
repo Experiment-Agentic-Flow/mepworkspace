@@ -92,7 +92,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
-  updateScaleInformation$: Observable<{success: boolean}>;
+  updateScaleInformation$: Observable<{ success: boolean }>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -228,7 +228,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
-   
+
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
@@ -257,10 +257,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) { 
+  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, lineItemType);
   }
-  
+
   initializeGraphicalTakeoffStateForSaga() {
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }

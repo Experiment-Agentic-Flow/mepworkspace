@@ -12,6 +12,7 @@ import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/d
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -174,6 +175,21 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
 
       expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
+    });
+  });
+  describe('broadcastDeleteLineItemsByAnnotations$', () => {
+    it('should call GraphicalTakeoffActions.deleteLineItemsByAnnotations on broadcastDeleteLineItemsByAnnotations action ', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
+          itemIds:[],
+          annotationDetails: {annotationGroup :null, countedCount: 0, countedLength: 0}}),
+      });
+
+      const expected = hot('a', {
+        a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds:[], annotationDetails: {annotationGroup :null, countedCount: 0, countedLength: 0}}),
+      });
+
+      expect(effects.broadcastDeleteLineItemsByAnnotations$).toBeObservable(expected);
     });
   });
 });

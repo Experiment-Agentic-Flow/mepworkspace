@@ -1,16 +1,16 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { DistributorStatusCellTemplateComponent } from './distributor-status-cell-template.component';
-import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatusCellTemplateComponent } from './relationship-status-cell-template.component';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
-describe('DistributorStatusCellTemplateComponent', () => {
+describe('RelationshipStatusCellTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
   };
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [DistributorStatusCellTemplateComponent],
+        declarations: [RelationshipStatusCellTemplateComponent],
         providers: [
           {
             provide: TranslocoLocaleService,
@@ -24,19 +24,19 @@ describe('DistributorStatusCellTemplateComponent', () => {
   describe('getTranslation', () => {
     const cases = [
       {
-        status: DistributorStatus.Approved,
+        status: RelationshipStatus.Approved,
         expectedTranslation: 'approved',
       },
       {
-        status: DistributorStatus.Rejected,
+        status: RelationshipStatus.Rejected,
         expectedTranslation: 'rejected',
       },
       {
-        status: DistributorStatus.Submitted,
+        status: RelationshipStatus.Submitted,
         expectedTranslation: 'submitted',
       },
       {
-        status: DistributorStatus.Available,
+        status: RelationshipStatus.Available,
         expectedTranslation: 'available',
       },
       {
@@ -47,7 +47,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
 
     cases.forEach((testData) => {
       it(`should display the correct translation key for status ${testData.status}`, () => {
-        const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+        const fixture = TestBed.createComponent(RelationshipStatusCellTemplateComponent);
         const component = fixture.componentInstance;
 
         const result = component.getTranslation(testData.status);
@@ -60,30 +60,30 @@ describe('DistributorStatusCellTemplateComponent', () => {
   describe('getBackgroundColor', () => {
     const cases = [
       {
-        status: DistributorStatus.Approved,
+        status: RelationshipStatus.Approved,
         expectedBackgroundColor: '#1e8a44',
       },
       {
-        status: DistributorStatus.Rejected,
+        status: RelationshipStatus.Rejected,
         expectedBackgroundColor: '#da212c',
       },
       {
-        status: DistributorStatus.Submitted,
+        status: RelationshipStatus.Submitted,
         expectedBackgroundColor: '#fbad26',
       },
       {
-        status: DistributorStatus.Available,
+        status: RelationshipStatus.Available,
         expectedBackgroundColor: '#cbcdd6',
       },
       {
-        status: DistributorStatus.Failed,
+        status: RelationshipStatus.Failed,
         expectedBackgroundColor: '#da212c',
       },
     ];
 
     cases.forEach((testData) => {
       it(`should display the correct background color for status ${testData.status}`, () => {
-        const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+        const fixture = TestBed.createComponent(RelationshipStatusCellTemplateComponent);
         const component = fixture.componentInstance;
 
         const result = component.getBackgroundColor(testData.status);
@@ -96,30 +96,30 @@ describe('DistributorStatusCellTemplateComponent', () => {
   describe('getColor', () => {
     const cases = [
       {
-        status: DistributorStatus.Approved,
+        status: RelationshipStatus.Approved,
         expectedColor: '#ffffff',
       },
       {
-        status: DistributorStatus.Rejected,
+        status: RelationshipStatus.Rejected,
         expectedColor: '#ffffff',
       },
       {
-        status: DistributorStatus.Submitted,
+        status: RelationshipStatus.Submitted,
         expectedColor: '#252a2e',
       },
       {
-        status: DistributorStatus.Available,
+        status: RelationshipStatus.Available,
         expectedColor: '#252a2e',
       },
       {
-        status: DistributorStatus.Failed,
+        status: RelationshipStatus.Failed,
         expectedColor: '#ffffff',
       }
     ];
 
     cases.forEach((testData) => {
       it(`should display the correct color for status ${testData.status}`, () => {
-        const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+        const fixture = TestBed.createComponent(RelationshipStatusCellTemplateComponent);
         const component = fixture.componentInstance;
 
         const result = component.getColor(testData.status);
@@ -130,7 +130,7 @@ describe('DistributorStatusCellTemplateComponent', () => {
   });
 
   it('invalid status should display as Unknown', () => {
-    const fixture = TestBed.createComponent(DistributorStatusCellTemplateComponent);
+    const fixture = TestBed.createComponent(RelationshipStatusCellTemplateComponent);
     const component = fixture.componentInstance;
 
     const result = component.getTranslation('None');
