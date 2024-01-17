@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TAKEOFF_ORCHESTRATOR_BASE_URI } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -9,7 +9,7 @@ describe('TakeoffOrchestratorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TakeoffOrchestratorService, { provide: TAKEOFF_ORCHESTRATOR_BASE_URI, useFactory: () => 'http://takeoffOrchestrator.service' }],
+      providers: [TakeoffOrchestratorService, { provide: TAKEOFF_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://takeoffOrchestrator.service' }],
     });
   });
 
@@ -36,7 +36,7 @@ describe('TakeoffOrchestratorService', () => {
       annotations: [],
     } as AnnotationGroup;
 
-    const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_BASE_URI);
+    const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -58,7 +58,7 @@ describe('TakeoffOrchestratorService', () => {
         estimateId: 'estId1',
       };
 
-      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_BASE_URI);
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -82,7 +82,7 @@ describe('TakeoffOrchestratorService', () => {
         estimateId: 'estId1',
       };
 
-      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_BASE_URI);
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -110,7 +110,7 @@ describe('TakeoffOrchestratorService', () => {
         annotationSourceName: 'recepticle'
       };
 
-      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_BASE_URI);
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);

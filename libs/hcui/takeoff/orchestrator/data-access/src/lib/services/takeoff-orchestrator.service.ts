@@ -3,14 +3,14 @@ import { Inject, Injectable } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
-import { TAKEOFF_ORCHESTRATOR_BASE_URI } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TakeoffOrchestratorService {
   constructor(
-    @Inject(TAKEOFF_ORCHESTRATOR_BASE_URI) private takeoffOrchestratorURI,
+    @Inject(TAKEOFF_ORCHESTRATOR_URI_BASE) private takeoffOrchestratorURI,
     private httpClient: HttpClient
   ) {}
 

@@ -1,4 +1,4 @@
-import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
@@ -20,7 +20,7 @@ describe('Service: TakeoffOrchestrator', () => {
       providers: [
         TakeoffOrchestratorFacade,
         provideMockStore(),
-        { provide: TAKEOFF_SAGA_HUB_CONFIG_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
+        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
@@ -44,7 +44,7 @@ describe('Service: TakeoffOrchestrator', () => {
   });
 
   it('disconnectTakeoffHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_CONFIG_BASE);
+    const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
 
     const hub: ISignalRHub = <any>{
