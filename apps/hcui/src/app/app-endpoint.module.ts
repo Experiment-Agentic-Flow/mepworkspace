@@ -10,6 +10,8 @@ import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/l
 import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/summary/tokens';
+import { TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 @NgModule({
   providers: [
@@ -23,9 +25,11 @@ import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/summ
     //{ provide: WBS_REFERENCE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50291' },
     //{ provide: LIST_MANAGEMENT_HOST_OVERRIDE_URI, useValue: 'https://localhost:57296' },
     //{ provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
-    //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
+    //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'},
     //{ provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE , useValue: 'http://localhost:49791' },
-    //{ provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' }
+    //{ provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' },
+    //{ provide: TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
+    //{ provide: TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
   ],
 })
 export class AppEndpointModule {}

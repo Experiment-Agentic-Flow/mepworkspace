@@ -1,3 +1,5 @@
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -5,32 +7,25 @@ import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ISignalRHub } from 'ngrx-signalr-core';
 import { EMPTY, of } from 'rxjs';
-import { TakeoffOrchestratorConfig } from './../config/takeoff-orchestrator.config';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
 
 describe('Service: TakeoffOrchestrator', () => {
-  const configStub = {
-    takeoffSagaHubConfig: { hubName: '', url: '' },
-  } as TakeoffOrchestratorConfig;
+  const takeoffOrchestratorHubConfigStub = {
+    takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorFacade,
         provideMockStore(),
-        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub },
+        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
 
   it('createTakeoffHubConnection() should dispatch a createSignalRHub() action', () => {
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
     spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -41,19 +36,15 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.createTakeoffHubConnection(estimateId, userId);
 
     const expectedHubConnection = {
-      hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
-      url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+      hubName: takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.hubName,
+      url: `${takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       automaticReconnect: true,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
 
   it('disconnectTakeoffHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
+    const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
 
     const hub: ISignalRHub = <any>{
@@ -72,8 +63,8 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.disconnectTakeoffHub(estimateId, userId);
 
     const expectedHubConnection = {
-      hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
-      url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+      hubName: takeoffOrchestratorConfig.hubName,
+      url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
