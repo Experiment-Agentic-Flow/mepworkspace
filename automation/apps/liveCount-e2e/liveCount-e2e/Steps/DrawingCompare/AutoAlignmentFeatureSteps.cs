@@ -1,8 +1,8 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.DrawingCompare.Common;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingCompare.Helper;
+using MEP.automation.drawingCompare.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -17,27 +17,27 @@ namespace liveCount_e2e.Steps.DrawingCompare
   [Binding]
   internal class AutoAlignmentFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
-
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
-
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private DrawingCompareHelper _drawingCompareHelper;
-
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
+    private DrawingComparePage _drawingComparePage;
     private WaitHelper _waitHelper;
 
-    //Annotation Properties Data - Common
-    private DrawingCompareCommon drawingCompareCommon = JsonConvert.DeserializeObject<List<DrawingCompareCommon>>(File.ReadAllText(@"TestData/DrawingCompare/Common/Common.json"))[0];
+    #endregion Private Variables
 
-    //Coordinate Data
+    #region Data
+
+    private DrawingCompareCommon drawingCompareCommon = JsonConvert.DeserializeObject<List<DrawingCompareCommon>>(File.ReadAllText(@"TestData/DrawingCompare/Common/Common.json"))[0];
     private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public AutoAlignmentFeatureSteps
     (
@@ -47,7 +47,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     CanvasSetupHelper canvasSetupHelper,
     DrawingCompareHelper drawingCompareHelper,
-    LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+    DrawingComparePage drawingComparePage,
     WaitHelper waitHelper
     )
     {
@@ -55,11 +55,14 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasDrawingDropdownHelper = canvasDrawingDropdownHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _drawingCompareHelper = drawingCompareHelper;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _drawingComparePage = drawingComparePage;
       _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator selects the annotation on old drawing revision")]
     public void ThenTheEstimatorSelectsTheAnnotationOnOldDrawingRevision()
@@ -82,6 +85,25 @@ namespace liveCount_e2e.Steps.DrawingCompare
     {
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
       Assert.Equal(drawingCompareCommon.oldDrawingName, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
+    }
+
+    [Then(@"the estimator validates the saved overlay is created")]
+    public void ThenTheEstimatorValidatesTheSavedOverlayIsCreated()
+    {
+      Assert.Equal("Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay", _drawingComparePage.ReturnTextSavedOverlayWarningText());
+      Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
+      Assert.Equal("MultiPageDrawing2", _drawingComparePage.ReturnTextOverlayDrawingName(0));
+      Assert.Equal("MultiPageDrawing1_OLD", _drawingComparePage.ReturnTextOverlayDrawingName(1));
+    }
+
+    [When(@"estimator views the side panel after completing a drawing compare with auto alignment")]
+    public void WhenEstimatorViewsTheSidePanelAfterCompletingADrawingCompareWithAutoAlignment()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      _drawingComparePage.ClickViewSavedOverlayButton();
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator performs a drawing compare with auto alignment")]

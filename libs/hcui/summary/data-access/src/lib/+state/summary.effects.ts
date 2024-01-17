@@ -1,8 +1,10 @@
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import {
+  ManufacturerPricingUpdateDisconnected,
+  PricingUpdateCompleted,
   SummaryActionTypes,
   SummaryNotificationLoaded,
   SummaryNotificationError,
@@ -13,25 +15,152 @@ import {
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
+  EstimateLineItemsRetrieved,
+  NewPricesRetrieved,
+  ComputedNewPricesForEstimateLineItems,
+  ComputedNewPricesAssemblyLineItems,
+  PricingUpdateFailed,
 } from './summary.actions';
-import { map, take, mergeMap, switchMap, catchError, withLatestFrom, delay } from 'rxjs/operators';
-import { combineLatest, of } from 'rxjs';
+import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter } from 'rxjs/operators';
+import { combineLatest, merge, of } from 'rxjs';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
 import { summaryQuery } from './summary.selectors';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
+import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/summary/tokens';
+import {
+  HubAction,
+  switchMapHubToAction,
+  signalrDisconnected,
+  signalrHubUnstarted,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+} from 'ngrx-signalr-core';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+};
 
 @Injectable()
 export class SummaryEffects {
   constructor(
     private actions$: Actions,
+    private actionsHub$: Actions<HubAction>,
     private estimatesFacade: HcuiEstimatesFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private summaryFacade: SummaryFacade,
-    private store: Store<SummaryPartialState>
+    private store: Store<SummaryPartialState>,
+    @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any
   ) {}
+
+  summaryLoaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.SummaryLoaded),
+      switchMap((action: any) => {
+        const hub = {
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          hubName: this.pricingUpdateSignalrBaseConfig.hubName,
+          automaticReconnect: true,
+        };
+        return of(ngrxSignalr.createSignalRHub(hub));
+      })
+    )
+  );
+
+  summaryUnloaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.SummaryUnloaded),
+      switchMap((action: any) => {
+        const hub = {
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          hubName: this.pricingUpdateSignalrBaseConfig.hubName,
+          automaticReconnect: true,
+        };
+        return of(ngrxSignalr.stopSignalRHub(hub));
+      })
+    )
+  );
+
+  listenToPricingUpdateEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onEstimateLineItemsRetrieved$ = hub.on(EstimateLineItemsRetrieved.name).pipe(
+          map(() => {
+            return new EstimateLineItemsRetrieved();
+          })
+        );
+
+        const onNewPricesRetrieved$ = hub.on(NewPricesRetrieved.name).pipe(
+          map(() => {
+            return new NewPricesRetrieved();
+          })
+        );
+
+        const onComputedNewPricesForEstimateLineItems$ = hub.on(ComputedNewPricesForEstimateLineItems.name).pipe(
+          map(() => {
+            return new ComputedNewPricesForEstimateLineItems();
+          })
+        );
+
+        const onComputedNewPricesAssemblyLineItems$ = hub.on(ComputedNewPricesAssemblyLineItems.name).pipe(
+          map(() => {
+            return new ComputedNewPricesAssemblyLineItems();
+          })
+        );
+
+        const onPricingUpdateCompleted$ = hub.on(PricingUpdateCompleted.name).pipe(
+          map(() => {
+            return new PricingUpdateCompleted();
+          })
+        );
+
+        const onPricingUpdateFailed$ = hub.on(PricingUpdateFailed.name).pipe(
+          map(() => {
+            return new PricingUpdateFailed();
+          })
+        );
+
+        return merge(
+          onEstimateLineItemsRetrieved$,
+          onNewPricesRetrieved$,
+          onComputedNewPricesForEstimateLineItems$,
+          onComputedNewPricesAssemblyLineItems$,
+          onPricingUpdateCompleted$,
+          onPricingUpdateFailed$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
+      })
+    )
+  );
+
+  hubDisconnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrDisconnected),
+      filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
+      map(() => {
+        return new ManufacturerPricingUpdateDisconnected();
+      })
+    )
+  );
+
+  manufacturerPricingUpdate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.ManufacturerPricingUpdate),
+      switchMap((action: any) => {
+        return this.lineItemSummaryService
+          .manufacturerPricingUpdate(action.groupId, action.estimateId)
+          .pipe(map(() => ({ type: 'NO_ACTION' })));
+      })
+    )
+  );
 
   loadSummaryNotifications$ = createEffect(() =>
     this.actions$.pipe(

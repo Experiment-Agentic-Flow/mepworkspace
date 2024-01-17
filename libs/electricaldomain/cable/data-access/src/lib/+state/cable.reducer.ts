@@ -432,29 +432,37 @@ on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state
     }
   })),
   
-on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => ({...state, 
-  cableEntity: 
-    {...state.cableEntity,
-      currentState: 
-      {...state.cableEntity?.currentState, 
-        earthFaultDisconnectionTime: 
-        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => {
+  //console.log("CableActions.setMaxDisconnectionTimeMode -> inside cable.reducer.ts");
+  return ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        earthFaultDisconnectionTime: {
+          ...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
         }
       }
     }
-  })),
+  });
+}),
 
-on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state, 
-  cableEntity: 
-    {...state.cableEntity,
-      currentState: 
-      {...state.cableEntity?.currentState, 
-        earthFaultDisconnectionTime: 
-        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => {
+  //console.log("CableActions.setDisconnectionTime -> inside cable.reducer.ts");
+  return ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        earthFaultDisconnectionTime: {
+          ...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
         }
       }
     }
-  })),
+  });
+}),
 
 on(CableActions.setNoInParallel, (state, {noInParallel}) => ({...state, 
   cableEntity: 

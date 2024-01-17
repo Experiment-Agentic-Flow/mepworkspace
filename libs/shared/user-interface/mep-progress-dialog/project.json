@@ -1,0 +1,33 @@
+{
+  "name": "shared-user-interface-mep-progress-dialog",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/user-interface/mep-progress-dialog/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-progress-dialog/**/*.ts",
+          "libs/shared/user-interface/mep-progress-dialog/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-progress-dialog/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-progress-dialog/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-progress-dialog/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-progress-dialog"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  }
+}
