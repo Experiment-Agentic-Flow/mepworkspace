@@ -4,47 +4,61 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
-  BomConfig,
-  SxuiProcurementProjectsDataAccessModule,
-  ProcurementProjectsService,
   DistributorIntegrationConfig,
-  ContractorIntegrationConfig,
-  JobContentsConfig
+  JobContentsConfig,
+  ProcurementProjectsService,
+  SxuiProcurementProjectsDataAccessModule,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
-  SxuiProcurementProjectsFeatureModule,
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
+  SxuiProcurementProjectsFeatureModule,
 } from '@hcworkspace/sxui/procurement-projects/feature';
 import {
-  SxuiManageContractorsFeatureModule,
   StateService as ManageContractorsFeatureStateServiceInterface,
+  SxuiManageContractorsFeatureModule,
 } from '@hcworkspace/sxui/manage-contractors/feature';
 
 import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature';
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
 import { SearchStateService as SearchFeatureStateServiceInterface } from '@hcworkspace/sxui/search/feature';
 import { SearchFeatureStateService } from './module-services/search-feature-state.service';
-import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
+import {
+  StateService as OrdersDataAccessStateServiceInterface,
+  SxuiOrdersDataAccessModule,
+} from '@hcworkspace/sxui/orders/data-access';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  SharedApplicationSettingsDataAccessModule,
+  StateService as AppSettingsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
-import { RelationshipManagerConfig, SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import {
+  ContractorIntegrationConfig,
+  DistributorConfig,
+  RelationshipManagerConfig,
+  SharedContentDistributorManagementDataAccessModule,
+} from '@hcworkspace/shared/content/distributor/management/data-access';
+import {
+  SharedContentDistributorManagementFeatureModule,
+  StateService as SharedContentDistributorManagementStateServiceInterface,
+} from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   HttpInterceptService,
-  SharedMepAuthenticateDataAccessModule,
   MepAuthenticateEffects,
+  SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
@@ -53,7 +67,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { ProjectsConfig, ProjectsService, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProfilesConfig, ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
   StateService as ProjectSharedFeatureStateServiceInterface,
@@ -76,21 +90,19 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { bomConfig } from './module-configs/bom.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
-import { distributorManagementConfig } from './module-configs/distributor-management.config';
+import { distributorConfig } from './module-configs/distributor.config';
+import { contractorConfig } from './module-configs/contractor.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { profilesConfig } from './module-configs/profiles.config';
-import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
@@ -101,36 +113,49 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
-import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
-import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
-import { ContractorsManagerDataAccessConfig, SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
+import {
+  ContractorConfig,
+  SxuiManageContractorsDataAccessModule,
+} from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
-import { contractorsManagerDataAccessConfig } from './module-configs/contractors-manager-data-access.config';
 import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
-import {
-  SharedContentProviderTopazDiscoveryDataAccessModule
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { distributorFilesConfig } from './module-configs/distributor-files.config';
+import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access/src/lib/config/distributor-files.config';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [AppComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    {
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -152,16 +177,8 @@ import {
     },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
-    },
-    {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProcurementProjectsStateService,
-    },
-    {
-      provide: ContractorsManagerDataAccessConfig,
-      useValue: contractorsManagerDataAccessConfig,
     },
     {
       provide: ProjectFeatureStateServiceInterface,
@@ -184,12 +201,8 @@ import {
       useExisting: ManageProcurementProjectService,
     },
     {
-      provide: BomConfig,
-      useValue: bomConfig,
-    },
-    {
       provide: JobContentsConfig,
-      useValue: jobContentsConfig
+      useValue: jobContentsConfig,
     },
     {
       provide: DistributorIntegrationConfig,
@@ -198,6 +211,18 @@ import {
     {
       provide: RelationshipManagerConfig,
       useValue: relationshipManagerConfig,
+    },
+    {
+      provide: ContractorConfig,
+      useValue: contractorConfig,
+    },
+    {
+      provide: DistributorConfig,
+      useValue: distributorConfig,
+    },
+    {
+      provide: DistributorFilesConfig,
+      useValue: distributorFilesConfig,
     },
     {
       provide: ContractorIntegrationConfig,
@@ -226,6 +251,7 @@ import {
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,
@@ -247,7 +273,7 @@ import {
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
@@ -257,17 +283,20 @@ import {
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedContentDistributorManagementFeatureModule,
-    SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig, jobContentsConfig),
-    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig, relationshipManagerConfig, contractorIntegrationConfig),
+    SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
+    SharedContentDistributorManagementDataAccessModule.forRoot(
+      distributorConfig,
+      relationshipManagerConfig,
+      contractorIntegrationConfig
+    ),
     SxuiProcurementProjectsFeatureModule,
-    SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     SxuiManageContractorsFeatureModule,
-    SxuiManageContractorsDataAccessModule.forRoot(contractorsManagerDataAccessConfig),
+    SxuiManageContractorsDataAccessModule.forRoot(contractorConfig),
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
     MatTabsModule,

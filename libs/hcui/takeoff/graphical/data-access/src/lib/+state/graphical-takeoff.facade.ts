@@ -1,10 +1,11 @@
-import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+
 import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -14,13 +15,6 @@ export class GraphicalTakeoffFacade {
 
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
-  updateScaleSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getUpdateScaleSuccess);
-
-  updateScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
-    );
-  }
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
     this.store.dispatch(
@@ -39,12 +33,7 @@ export class GraphicalTakeoffFacade {
   }
 
   deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.deleteTakeoff({
-        estimateLineItemId: estimateLineItemId,
-        itemDescription: itemDescription,
-      })
-    );
+    this.store.dispatch(GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId, itemDescription }));
   }
 
   deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
@@ -62,4 +51,5 @@ export class GraphicalTakeoffFacade {
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
+
 }

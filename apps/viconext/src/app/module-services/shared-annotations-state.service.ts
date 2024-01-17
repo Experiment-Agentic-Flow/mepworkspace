@@ -34,7 +34,6 @@ export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
   currentDrawingScale$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
-  featureSaveOverlays$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   selectedSearchId$: Observable<string>;
   isMetric$: Observable<boolean>;
@@ -44,6 +43,8 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$: Observable<boolean>;
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$: Observable<string>;
+  featureRecommendedProducts$ = of(false);
+
 
   selectDrawing(drawingId: any) {
     return;
@@ -88,10 +89,9 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedEstimate$ = of(this.mockService.loadEstimate());
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = of(<Scale>{});
-    this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
+    this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;    
 
     this.enableAddersElevation$ = of(false);
-    this.featureSaveOverlays$ = of(false);
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );

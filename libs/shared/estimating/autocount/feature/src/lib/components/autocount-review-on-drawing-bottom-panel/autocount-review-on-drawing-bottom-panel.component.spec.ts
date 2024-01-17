@@ -1,0 +1,106 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { SearchResultService } from '../../application-services/search-result.service';
+import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutocountReviewOnDrawingBottomPanelComponent } from './autocount-review-on-drawing-bottom-panel.component';
+
+describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
+  let component: AutocountReviewOnDrawingBottomPanelComponent;
+  let fixture: ComponentFixture<AutocountReviewOnDrawingBottomPanelComponent>;
+  let searchResultService: SearchResultService;
+  let autocountFacade: AutocountFacade;
+
+  beforeEach(async () => {
+    autocountFacade = MockService(AutocountFacade, {
+      selectedSearch$: EMPTY,
+      remainingSelectionCount$: EMPTY,
+    });
+    spyOnAllFunctions(autocountFacade);
+
+    searchResultService = MockService(SearchResultService);
+    spyOnAllFunctions(searchResultService);
+
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [AutocountReviewOnDrawingBottomPanelComponent, MockComponent(AutocountDrawComponent)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: AutocountFacade,
+          useValue: autocountFacade,
+        },
+        {
+          provide: SearchResultService,
+          useValue: searchResultService,
+        },
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    // making sure we don't reuse values from a previous test
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(AutocountReviewOnDrawingBottomPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    return component;
+  }
+
+  it('should create the component', () => {
+    expect(createComponent()).toBeTruthy();
+  });
+
+  describe('init', () => {
+    it('should init', () => {
+      createComponent();
+      autocountFacade.selectedSearch$ = of({ searchId: 'expectedSearchId' } as SearchResult);
+      autocountFacade.remainingSelectionCount$ = of(150);
+      spyOn(component.autoDrawComponent, 'init');
+
+      component.init('searchId', 'subSearchId', 90);
+
+      expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', 'subSearchId', 90);
+      expect(component.selectedSearch).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
+      expect(component.remainingSelectionCount).toEqual(150);
+    });
+  });
+
+  describe('onClose', () => {
+    it('should emit close event', () => {
+      createComponent();
+      spyOn(component.close, 'emit');
+
+      component.onClose();
+
+      expect(component.close.emit).toHaveBeenCalled();
+      expect(autocountFacade.closeBottomPanel).toHaveBeenCalled();
+    });
+  });
+  describe('onReviewSymbolsInGrid', () => {
+    it('should call reviewSymbolsInGrid from autocountFacade', () => {
+      createComponent();
+
+      component.onReviewSymbolsInGrid();
+      
+      expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
+    });
+  });
+
+  describe('getSearchTitle', () => {
+    it('should get title of search result', () => {
+      createComponent();
+
+      component.getSearchTitle({ name: 'expectedTitle' } as SearchResult);
+
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({ name: 'expectedTitle' } as SearchResult);
+    });
+  });
+});

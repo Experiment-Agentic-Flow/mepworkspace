@@ -61,24 +61,26 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     companySettingsSection.links.push({ template: 'scalesList', name: 'scales' });
 
+    this.stateService.enableCustomSymbolPointsFeature$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableCustomSymbolPointsFeature) => {
+        if (enableCustomSymbolPointsFeature) {
+          companySettingsSection.links.push({ template: 'customSymbolPoints', name: 'canvasSettings.customSymbolPoints' });
+        }
+      });
+
     companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings' });
+
+    companySettingsSection.links.push({
+      template: 'layerTemplates',
+      name: 'canvasSettings.layerTemplatesSettings',
+    });
 
     this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe((enableSymbolPointsFeature) => {
       if (enableSymbolPointsFeature) {
         userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
       }
     });
-
-    this.stateService.enableLayerTemplatesFeature$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableLayerTemplatesFeature) => {
-        if (enableLayerTemplatesFeature) {
-          companySettingsSection.links.push({
-            template: 'layerTemplates',
-            name: 'canvasSettings.layerTemplatesSettings',
-          });
-        }
-      });
 
     userSettingsSection.links.push({
       template: 'keyboardShortcuts',

@@ -917,7 +917,7 @@ describe('Assemblies Reducer', () => {
       const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
-      expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.isSpinnerVisible).toBe(false);
     });
 
     it('should set selectedAssembly to null,', () => {
@@ -1249,7 +1249,7 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(state, moveFolderSuccessAction);
-      expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.isSpinnerVisible).toBe(false);
       expect(newState.selectedFolders).toEqual(expectedSelectedFolders);
     });
   });
@@ -1267,7 +1267,7 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(initialState, moveFolderAction);
-      expect(newState.isSpinnerVisible).toBeTrue();
+      expect(newState.isSpinnerVisible).toBe(true);
     });
   });
 
@@ -1278,7 +1278,7 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, moveFolderFailureAction);
 
-      expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.isSpinnerVisible).toBe(false);
     });
   });
 
@@ -1488,9 +1488,7 @@ describe('Assemblies Reducer', () => {
         const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
         expect(newState).toEqual({
           ...state,
-          selectedRootFolderId: '123456',
-          assemblies: [],
-          selectedAssembly: null,
+          selectedRootFolderId: '123456'
         });
       });
     });

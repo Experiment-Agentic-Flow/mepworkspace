@@ -10,16 +10,18 @@ import {
   SetDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
-import { Action, Store } from '@ngrx/store';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
-import { Observable, of, Subject, zip } from 'rxjs';
+import { Action, Store } from '@ngrx/store';
+import { Observable, Subject, of, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
+import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -138,15 +140,151 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(StylesActions.createJobStyleSuccess),
       map((action) => {
-        return AnnotationsActions.annotationJobStyleChanged(action.style.id)
+        return AnnotationsActions.annotationJobStyleChanged(action.style.id);
       })
     )
+  );
+
+  annotationNoteTextChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationNoteTextChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          if (!selectedAnnotationGroups?.length) {
+            return;
+          }
+          const changes = selectedAnnotationGroups.map((selectedAnnotationGroup) => ({
+            groupId: selectedAnnotationGroup?.id,
+            text: action.text,
+          }));
+          this.canvasManager.updateObjectsNoteText(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  updateAnnotationProperties$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.updateAnnotationProperties),
+        map((action) => {
+          this.canvasManager.updateAnnotationProperties(action.payload);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationWorkspaceLabelChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationWorkspaceLabelChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            label: action.label,
+          };
+          this.canvasManager.updateObjectLabel(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationWorkspaceDetailScaleChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationWorkspaceDetailScaleChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            detailScale: action.detailScale,
+          };
+          this.canvasManager.updateObjectDetailScale(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  includeInCountChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.includeInCount),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$, this.annotationsFacade.selectedAnnotationId$),
+        map(([action, selectedAnnotationGroups, selectedAnnotationId]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            id: selectedAnnotationId,
+            counted: action.counted,
+          };
+          this.canvasManager.updateObjectCountById(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  includeInLengthChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.includeInLength),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$, this.annotationsFacade.selectedAnnotationId$),
+        map(([action, selectedAnnotationGroups, selectedAnnotationId]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            id: selectedAnnotationId,
+            counted: action.counted,
+          };
+          this.canvasManager.updateObjectLengthById(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationLayerChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationLayerChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$),
+        map(([action, selectedAnnotationGroups]) => {
+          const annotation = selectedAnnotationGroups[0].annotations[0];
+          const linkedView = annotation && 'linkedView' in annotation ? annotation.linkedView : undefined;
+
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            layerId: action.selectedLayerId,
+            linkedView,
+          };
+          this.canvasManager.updateObjectLayer(changes);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  annotationAdderElevationValueChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.annotationAdderElevationValueChanged),
+        withLatestFrom(this.annotationsFacade.selectedAnnotationGroups$, this.annotationsFacade.selectedAnnotationIds$),
+        map(([action, selectedAnnotationGroups, selectedAnnotationIds]) => {
+          const changes = {
+            groupId: selectedAnnotationGroups[0].id,
+            selectedAnnotationIds,
+            adderOrElevation: action.adderOrElevation,
+            adderElevationValue: action.value,
+          };
+          this.canvasManager.updateObjectAdderElevationValue(changes);
+        })
+      ),
+    { dispatch: false }
   );
 
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
+    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsFacade: AnnotationsFacade,
+    private readonly autocountFacade: AutocountFacade,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
@@ -155,10 +293,28 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   ) {}
 
   ngrxOnInitEffects(): Action {
+    this.drawResultsToReviewOnDrawing();
     this.updateDrawingHasAnnotationsOnAnnotationsSaved();
     this.updateDrawingHasAnnotationsOnAnnotationsDeleted();
 
     return SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff();
+  }
+
+  private drawResultsToReviewOnDrawing() {
+    this.autocountFacade.resultsToReviewOnDrawing$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((resultsToReviewOnDrawing) => {
+        if (!this.activeCanvasService.isInitializedCanvasManager) {
+          return;
+        }
+
+        if (resultsToReviewOnDrawing) {
+          this.canvasManager.removeReviewAnnotations();
+          this.canvasManager.drawReviewResults(resultsToReviewOnDrawing);
+        } else {
+          this.canvasManager.removeReviewAnnotations();
+        }
+      });
   }
 
   private updateDrawingHasAnnotationsOnAnnotationsSaved() {

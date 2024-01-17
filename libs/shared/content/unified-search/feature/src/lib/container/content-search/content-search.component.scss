@@ -18,6 +18,7 @@
     flex: 0 0 285px;
     position: relative;
     z-index: 1000;
+    height: 100%;
   }
 
   .side-panel {
@@ -52,7 +53,6 @@
     }
 
     .applied-result-filter-panel {
-      max-height: 250px;
       border-top: 1px solid $col_gray_2;
       padding: 10px;
     }

@@ -16,7 +16,6 @@ export class ResultFilterFactory {
     switch (provider) {
       case TopazComponentProvider.ElectricalUK:
       case TopazComponentProvider.MechanicalUK:
-        return this.getResultFilterCategories(['manufacturerName', 'productType']);
       case TopazComponentProvider.ElectricalNA:
       case TopazComponentProvider.MechanicalNA:
         return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName']);

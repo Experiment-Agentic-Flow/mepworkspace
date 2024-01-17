@@ -9,16 +9,16 @@ import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks'
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
-import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -46,7 +46,7 @@ describe('AddDistributorComponent', () => {
       },
     });
 
-    const distributorManagementServiceStub = MockService(DistributorManagementService, <any>{
+    const distributorServiceStub = MockService(DistributorService, <any>{
       searchDistributors: () => EMPTY,
     });
 
@@ -67,7 +67,7 @@ describe('AddDistributorComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
         { provide: DialogService, useFactory: () => dialogServiceStub },
-        { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+        { provide: DistributorService, useFactory: () => distributorServiceStub },
         { provide: Router, useFactory: () => MockService(Router) },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -173,7 +173,7 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Submitted }] });
       mepGrid.gridOptions.toolbarOptions.items
         .find((i) => i.id === 'addConnection')
         .disableItem$.subscribe((disabled) => (emit = disabled));
@@ -192,7 +192,7 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Available }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Available }] });
       mepGrid.gridOptions.toolbarOptions.items
         .find((i) => i.id === 'addConnection')
         .tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
@@ -355,8 +355,8 @@ describe('AddDistributorComponent', () => {
       component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
       fixture.detectChanges();
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      const searchDistributorsSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+      const distributorService = TestBed.inject(DistributorService);
+      const searchDistributorsSpy = spyOn(distributorService, 'searchDistributors').and.returnValue(
         of({} as any)
       );
 
@@ -379,8 +379,8 @@ describe('AddDistributorComponent', () => {
       component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
       fixture.detectChanges();
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+      const distributorService = TestBed.inject(DistributorService);
+      spyOn(distributorService, 'searchDistributors').and.returnValue(
         of({
           items: [
             {
@@ -433,8 +433,8 @@ describe('AddDistributorComponent', () => {
       component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
       fixture.detectChanges();
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      const searchDistributorsSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+      const distributorService = TestBed.inject(DistributorService);
+      const searchDistributorsSpy = spyOn(distributorService, 'searchDistributors').and.returnValue(
         of({} as any)
       );
 
@@ -457,8 +457,8 @@ describe('AddDistributorComponent', () => {
       component.industryControl.setValue({ industryKey: 'E', industryValue: 'Electrical' });
       fixture.detectChanges();
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+      const distributorService = TestBed.inject(DistributorService);
+      spyOn(distributorService, 'searchDistributors').and.returnValue(
         throwError(new HttpErrorResponse({ status: 401 }))
       );
 

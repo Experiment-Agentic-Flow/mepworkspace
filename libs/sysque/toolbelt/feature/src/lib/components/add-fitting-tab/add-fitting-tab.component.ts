@@ -1,9 +1,16 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, Type } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { InitializeRootPath } from '../../+state/toolbelt.actions';
+import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.component';
+import { SysqueTabModel } from 'libs/sysque/shared/ui/src/lib/models/sysque-tab-model';
+import {
+  ADD_FITTING_TAB_FACADE_TOKEN,
+  IAddFittingTabFacade,
+} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+
+import { CurateSearchComponent } from './curate-search/curate-search.component';
 
 @Component({
   selector: 'hcworkspace-add-fitting-tab',
@@ -11,25 +18,31 @@ import { InitializeRootPath } from '../../+state/toolbelt.actions';
   styleUrls: ['./add-fitting-tab.component.scss'],
 })
 export class AddFittingTabComponent implements OnInit {
-  constructor(private store: Store) {}
-  ngOnInit(): void {
-    this.store.dispatch(InitializeRootPath());
-  }
-  activeTab = 'Curate Search';
-  tabs = [
+  content: SysqueTabModel[] = [
     {
-      id: 'Curate Search',
-      active: true,
-      label: 'Curate Search',
+      component: CurateSearchComponent,
+      name: 'Curate Search',
+      inputs: null,
     },
     {
-      id: 'Tree View',
-      label: 'Tree View',
-      active: false,
+      component: FittingTreeViewComponent,
+      inputs: null,
+      name: 'Tree View',
     },
   ];
 
-  onTabChange(e: any) {
-    this.activeTab = e.detail;
+  constructor(@Inject(ADD_FITTING_TAB_FACADE_TOKEN) public addFittingTabFacade: IAddFittingTabFacade) {
+
+  }
+  ngOnInit(): void {
+    this.titleClick = this.titleClick.bind(this);
+    this.addFittingTabFacade.initializeRootPath();
+    this.addFittingTabFacade.getTreeViewRootDirectory();
+  }
+
+  titleClick(e: any) {
+    this.addFittingTabFacade.notifySelectorChange.next(e.itemData.name);
+    this.addFittingTabFacade.getLocalStorageUpdate().next(e.itemData.name);
+    
   }
 }

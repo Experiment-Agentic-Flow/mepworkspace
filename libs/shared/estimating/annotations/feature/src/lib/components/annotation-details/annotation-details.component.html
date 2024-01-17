@@ -46,6 +46,19 @@
           />
         </div>
       </div>
+      <div class="row" *ngIf="canApplySourceName$ | async">
+        <div class="annotation-details col">
+          <label class="theme-input-label">{{ t('sourceName') }}</label>
+          <input
+            id="source-name-input"
+            type="text"
+            class="theme-input"
+            [value]="sourceName"
+            (keyup)="onChangeSourceNameText($event.target.value)"
+            placeholder="{{ t('enterSourceName') }}"
+          />
+        </div>
+      </div>
       <div class="annotation-details">
         <label>{{ t('user') }}: </label>
         <span class="annotation-detail-value"> {{ annotationGroupDetails?.user?.name || t('unknown') }} </span>

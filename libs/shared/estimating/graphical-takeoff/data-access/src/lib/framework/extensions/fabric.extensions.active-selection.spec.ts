@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { StateService } from '../../application-services/state.service';
+import { MultipleSelectionService } from '../../application-services/multiple-selection.service';
 import Connection from '../core/connection';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 
@@ -14,9 +14,9 @@ describe('FabricExtensionsActiveSelection', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
   let toastService: ToastService;
   let connection: Connection;
-  let stateService: StateService;
+  let multipleSelectionService: MultipleSelectionService;
 
-  let canSelectMultipleAnnotationGroups$: BehaviorSubject<boolean>;
+  let canSelectMultipleAnnotationGroupsSubject$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
     toastService = MockService(ToastService);
@@ -25,18 +25,17 @@ describe('FabricExtensionsActiveSelection', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    canSelectMultipleAnnotationGroups$ = new BehaviorSubject(false);
-    stateService = MockService(StateService, {
-      canSelectMultipleAnnotationGroups$,
+    canSelectMultipleAnnotationGroupsSubject$ = new BehaviorSubject(false);
+    multipleSelectionService = MockService(MultipleSelectionService, {
+      canSelectMultipleAnnotationGroups$: canSelectMultipleAnnotationGroupsSubject$,
     });
-    spyOnAllFunctions(stateService);
 
     fabricExtensionsActiveSelection = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Connection, useValue: connection },
-        { provide: StateService, useValue: stateService },
+        { provide: MultipleSelectionService, useValue: multipleSelectionService },
         { provide: ToastService, useValue: toastService },
       ],
     }).inject(FabricExtensionsActiveSelection);
@@ -107,7 +106,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should only select front most group, if cannot select multiple groups', () => {
-      canSelectMultipleAnnotationGroups$.next(false);
+      canSelectMultipleAnnotationGroupsSubject$.next(false);
 
       const annotations = AnnotationsHelper.generateAnnotationObjects
         .connectedLine(3, 'group-id-back')
@@ -121,7 +120,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should select all given groups, if can select multiple groups', () => {
-      canSelectMultipleAnnotationGroups$.next(true);
+      canSelectMultipleAnnotationGroupsSubject$.next(true);
 
       const annotations = AnnotationsHelper.generateAnnotationObjects
         .connectedLine(3, 'group-id-back')
@@ -236,7 +235,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should not add from the different group, if it cannot do so', () => {
-      canSelectMultipleAnnotationGroups$.next(false);
+      canSelectMultipleAnnotationGroupsSubject$.next(false);
 
       const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
@@ -249,7 +248,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should add from the different group, if it can do so', () => {
-      canSelectMultipleAnnotationGroups$.next(true);
+      canSelectMultipleAnnotationGroupsSubject$.next(true);
 
       const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });

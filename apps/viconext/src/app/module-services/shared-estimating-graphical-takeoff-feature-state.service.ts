@@ -42,12 +42,11 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   drawingsListFilterText$ = of('');
   enableAddersElevation$ = of(true);
   enableAreaTool$ = of(true);
+  enableAddImageTool$ = of(true);
   enableAutoCountTool$ = of(true);
-  enableAutomateTakeoffTool$ = of(false);
   enableDebugTool$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
-  enableOrganizeDrawings$ = of(true);
   showSegmentLength$ = combineLatest([
     this.canvasSettings$.pipe(pluck('showSegmentLength')),
     this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
@@ -57,8 +56,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureSaveOverlays$ = of(true);
-  featureOverlaySettings$ = of(true);
   isCountedUpdated$ = of(false);
   isDrawingsLoaded$ = of(true);
   isDownloadDrawingOverlayInProgress$ = of(false);

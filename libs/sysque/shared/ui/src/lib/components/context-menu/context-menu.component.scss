@@ -1,0 +1,64 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+:host {
+  .context-menu {
+    border-radius: 8px; 
+    border: 2px solid rgba(128, 128, 128, 0.3);
+    
+    overflow: hidden;
+  }
+
+  dx-context-menu {
+    dx-context-menu-item:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.context-menu {
+    position: absolute;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    list-style: none;
+    padding: 0;
+  }
+  
+  dx-context-menu-item {
+    display: block;
+    padding: 8px 16px;
+    cursor: pointer;
+    list-style: none;
+    margin-left: 0;
+    color: rgba(0, 0, 0, 0.90) !important;
+    font-family: $primary-font !important;
+    font-weight: 400;
+    line-height: 20px;
+    font-size: 14px;
+    height: 40px;
+    align-self: stretch;
+  }
+  
+  dx-context-menu-item:hover {
+    background-color: #f0f0f0;
+  }
+
+  button {
+    border: none;
+    background: none;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    width: 100%;
+    text-align: left;
+    padding-left: 10px;
+  }
+
+  .context-menu dx-context-menu {
+    padding: 0;
+    list-style: none;
+  }
+
+  ::ng-deep dx-context-menu-item:hover {
+    border-radius: 3px !important;
+  }

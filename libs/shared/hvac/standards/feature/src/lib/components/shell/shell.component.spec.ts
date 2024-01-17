@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { ShellComponent } from './shell.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -25,7 +25,23 @@ describe('ShellComponent', () => {
   let fixture: ComponentFixture<ShellComponent>;
   let mockStateService: StateService;
   let mockHvacStandardsFacade: HvacStandardsFacade;
-
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
 
   beforeEach(waitForAsync(() => {
     mockStateService = MockService(StateService, {
@@ -36,12 +52,11 @@ describe('ShellComponent', () => {
     });
 
     mockHvacStandardsFacade = MockService(HvacStandardsFacade);
-    spyOnAllFunctions(mockHvacStandardsFacade);
     mockHvacStandardsFacade.selectedShopId$ = of('DummyShopIdInit'),
 
       TestBed.configureTestingModule({
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
           { provide: StateService, useFactory: () => mockStateService },
         ],
@@ -63,6 +78,7 @@ describe('ShellComponent', () => {
 
   describe('constructor', () => {
     it('should get the region from applicationSettings$ subscription', () => {
+      jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation ();
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: "CA"
       }),
@@ -75,6 +91,7 @@ describe('ShellComponent', () => {
   describe('ngOnInit', () => {
     const shopName = "My First Shop"
     it('for US region should have USD currency  ', () => {
+      jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation ();
       const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'USD' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'US'
@@ -85,6 +102,7 @@ describe('ShellComponent', () => {
     });
 
     it('for UK region should have GBP currency  ', () => {
+      jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation ();
       const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'GBP' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'UK'
@@ -95,6 +113,7 @@ describe('ShellComponent', () => {
     });
 
     it('for CA region should have CAD currency  ', () => {
+      jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation ();
       const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'CAD' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'CA'
@@ -105,6 +124,7 @@ describe('ShellComponent', () => {
     });
 
     it('for CH region should have CHF currency  ', () => {
+      jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation ();
       const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'CHF' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'CH'

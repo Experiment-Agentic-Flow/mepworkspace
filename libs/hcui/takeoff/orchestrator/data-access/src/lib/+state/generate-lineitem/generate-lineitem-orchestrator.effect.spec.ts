@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as AutomaticFittingsAction from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -14,7 +13,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { of, ReplaySubject } from 'rxjs';
+import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchestrator.effect';
 
 describe('GenerateLineItemOrchestratorEffects', () => {
@@ -26,9 +25,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
 
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
-      featureDevAutomaticFittingsPreview$: of(false),
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
+      featureAutomaticFittings$: of(true),
+      annotationGroups$: of([]),
       currentAnnotation$: of(<any>{
         id: '',
         annotations: [],
@@ -92,71 +92,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   });
 
   describe('generateEstimateLineItem$', () => {
-    it('should check for and create auto fittings if auto fittings are enabled and has a length based annotation drawn on the canvas', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        annotations: [{ id: '5678' }],
-      });
-      stateService.selectedDrawing$ = of(<any>{
-        id: 'draw_123456',
-        name: 'test drawing',
-      });
-      stateService.selectedEstimateId$ = of('est_1234');
-
-      coreTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: '123456',
-        catalogNumber: 'catalog-number-1',
-        description: 'description',
-        itemId: 'item-id',
-        itemType: 'item-type',
-        manufacturer: 'manufacturer',
-        pricing: {
-          price: 3.89,
-          priceQuantity: 2.5,
-          priceTotal: 7.54,
-        },
-        labor: {
-          labor: 3,
-          laborUnit: 5.4,
-          laborTotal: 22.5,
-        },
-        measureType: 'length',
-      });
-
-      autoFittings.isFittingGenerationEnabled$ = of(true);
-
-      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-      const emits = [];
-      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
-
-      const line: Partial<EstimateLineItem> = {
-        material: 'copper',
-        sizeString: '1/4',
-        sizes: ['1/4', '1/2'],
-      };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
-
-      expect(emits[0]).toEqual(
-        AutomaticFittingsAction.getConnectorPoints(<any>{
-          estimateLineItem: jasmine.objectContaining(<any>{
-            id: '123456',
-            material: 'copper',
-            sizeString: '1/4',
-            sizes: ['1/4', '1/2'],
-            catalogNumber: 'catalog-number-1',
-            itemDescription: 'description',
-            annotationGroupId: 'ann_12345',
-            drawingId: 'draw_123456',
-            estimateId: 'est_1234',
-          }),
-        })
-      );
-    });
-
     it('should dispatch the createLineItem action if auto fitting are enabled line item is length based but the length was entered manually and not drawn on the canvas', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
@@ -226,6 +161,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
         annotations: [{ id: '5678' }],
+        sourceName: 'recepticle',
       });
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
@@ -278,12 +214,17 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
-              estimateId: 'est_1234',
+              estimateId: 'est_1234',              
+              annotationProperties: {
+                annotationSourceName: 'recepticle'
+              }
             }),
           ],
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description',
+            sourceName: 'recepticle',
           },
         })
       );
@@ -355,6 +296,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description',
           },
         })
       );
@@ -455,9 +397,127 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
+            description: 'description',
           },
         })
       );
+    });
+
+    it('should only emit once when the action emits regardless of how many times the observables emit', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+
+      const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
+      coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
+
+      const currentAnnotationBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.currentAnnotation$ = currentAnnotationBehaviorSubject.asObservable();
+
+      const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();
+
+      const selectedEstimateIdBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
+
+      const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.selectedNodesExtended$ = selectedNodesExtendedBehaviorSubject.asObservable();
+
+      const isFittingGenerationEnabledBehaviorSubject = new BehaviorSubject(undefined);
+      autoFittings.isFittingGenerationEnabled$ = isFittingGenerationEnabledBehaviorSubject.asObservable();
+
+      const featureDevAutomaticFittingsPreviewBehaviorSubject = new BehaviorSubject(undefined);
+
+      const fittingsSolutionsBehaviorSubject = new BehaviorSubject(undefined);
+      autoFittings.fittingsSolutions$ = fittingsSolutionsBehaviorSubject.asObservable();
+
+      const activeTakeoff = <any>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'length',
+      };
+
+      const currentAnnotation = <any>{
+        id: 'ann_12345',
+        annotations: [{ id: '5678' }],
+      };
+
+      const selectedDrawing = <any>{
+        id: 'draw_123456',
+        name: 'test drawing',
+      };
+
+      const selectedEstimateId = 'est_1234';
+
+      activeTakeoffBehaviorSubject.next(activeTakeoff);
+      currentAnnotationBehaviorSubject.next(currentAnnotation);
+      selectedDrawingBehaviorSubject.next(selectedDrawing);
+      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
+      selectedNodesExtendedBehaviorSubject.next([]);
+      isFittingGenerationEnabledBehaviorSubject.next(false);
+      featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
+      fittingsSolutionsBehaviorSubject.next([]);
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            jasmine.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: 'ann_12345',
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          ],
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+            description: 'description',
+          },
+        })
+      );
+
+      expect(emits.length).toEqual(1);
+
+      activeTakeoffBehaviorSubject.next(activeTakeoff);
+      currentAnnotationBehaviorSubject.next(currentAnnotation);
+      selectedDrawingBehaviorSubject.next(selectedDrawing);
+      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
+      selectedNodesExtendedBehaviorSubject.next([]);
+      isFittingGenerationEnabledBehaviorSubject.next(false);
+      featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
+      fittingsSolutionsBehaviorSubject.next([]);
+
+      expect(emits.length).toEqual(1);
     });
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createLineItem action if a non assembly item', () => {
@@ -588,9 +648,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const estimateId = 'est_456';
       const annotationGroupId = 'ann_789';
       const lineItemPipeId = 'pipe_444';
+      const sourceName = 'recepticle';
 
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-      stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.selectedEstimateId$ = of(estimateId);
 
       const drawnAnnotations = [
@@ -602,6 +662,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       stateService.currentAnnotation$ = of(<any>{
         id: annotationGroupId,
         annotations: drawnAnnotations,
+        sourceName: sourceName,
       });
 
       stateService.selectedDrawing$ = of(<any>{
@@ -694,7 +755,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               priceTotal: 7.77,
               quantity: undefined,
               unitPrice: 4.7,
-              children: null,
+              children: null,              
+              annotationProperties: {
+                annotationSourceName: 'recepticle'
+              }
             },
             <any>{
               isAutomaticFitting: fittingSolution1.isAutomaticFitting,
@@ -729,74 +793,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           ],
           annotationGroup: <any>{
             id: annotationGroupId,
+            sourceName: 'recepticle',
             annotations: [
               { id: '111', takeoffId: lineItemPipeId, type: 'line' }, //pipe
               { id: '222', takeoffId: fittingSolution1.id, type: 'circle' }, //bend 45
               { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
               { id: '444', takeoffId: fittingSolution2.id, type: 'circle' }, //bend 90
             ],
-          },
-        })
-      );
-    });
-  });
-
-  describe('createLineItemsWithAutoFittings$', () => {
-    it('should dispatch the createLineItemsAnnotations action', () => {
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        annotations: [{ id: '5678' }],
-      });
-
-      const estimateLineItem = <any>{
-        id: '123456',
-        material: 'copper',
-        sizeString: '1/4',
-        sizes: ['1/4', '1/2'],
-        catalogNumber: 'catalog-number-1',
-        itemDescription: 'description',
-        annotationGroupId: 'ann_12345',
-        drawingId: 'draw_123456',
-        estimateId: 'est_1234',
-      };
-
-      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-      const emits = [];
-      effect.createLineItemsWithAutoFittings$.subscribe((action) => emits.push(action));
-
-      const line: Partial<EstimateLineItem> = {
-        material: 'copper',
-        sizeString: '1/4',
-        sizes: ['1/4', '1/2'],
-      };
-      actions$.next(
-        AutomaticFittingsAction.generateLineItemFittingsSuccess({
-          estimateLineItem: estimateLineItem,
-          automaticFittings: [<any>{ id: '12345' }],
-        })
-      );
-
-      expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
-          lineItems: [
-            <any>{
-              id: '123456',
-              material: 'copper',
-              sizeString: '1/4',
-              sizes: ['1/4', '1/2'],
-              catalogNumber: 'catalog-number-1',
-              itemDescription: 'description',
-              annotationGroupId: 'ann_12345',
-              drawingId: 'draw_123456',
-              estimateId: 'est_1234',
-            },
-            { id: '12345' },
-          ],
-          annotationGroup: <any>{
-            id: 'ann_12345',
-            annotations: [{ id: '5678' }],
+            description: pipeDescription,
           },
         })
       );

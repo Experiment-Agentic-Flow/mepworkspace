@@ -3,6 +3,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from './takeoff-measure.actions';
 import { TakeoffMeasureState, initialMeasureState, takeoffMeasureReducer } from './takeoff-measure.reducer';
+import test from 'node:test';
 
 describe('TakeoffMeasureReducer', () => {
   let state: TakeoffMeasureState;
@@ -49,6 +50,39 @@ describe('TakeoffMeasureReducer', () => {
       state.length = 0;
       state.count = 100;
       state.isTakeoffMeasureReadOnly = true;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.countUpdated({ count: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeFalse();
+    });
+
+    it('should leave the isTakeoffMeasureReadOnly flag as true when the the the overall takeoff quantity becomes 0 but in edit mmode and is linked', () => {
+      state.length = 0;
+      state.count = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = true;
+      state.isInEditMode = true;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.countUpdated({ count: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeTrue();
+    });
+
+    it('should clear the isTakeoffMeasureReadOnly flag when the the the overall takeoff quantity becomes 0,in edit mode but not linked', () => {
+      state.length = 0;
+      state.count = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = false;
+      state.isInEditMode = true;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.countUpdated({ count: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeFalse();
+    });
+
+    it('should clear the isTakeoffMeasureReadOnly flag when the the the overall takeoff quantity becomes 0, but not in edit mode and is linked', () => {
+      state.length = 0;
+      state.count = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = true;
+      state.isInEditMode = false;
       const result = takeoffMeasureReducer(state, TakeoffMeasureAction.countUpdated({ count: 0 }));
 
       expect(result.isTakeoffMeasureReadOnly).toBeFalse();
@@ -104,6 +138,39 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.isTakeoffMeasureReadOnly).toBeFalse();
     });
 
+    it('should leave the isTakeoffMeasureReadOnly flag as true when the the the overall takeoff quantity becomes 0 but in edit mmode and is linked', () => {
+      state.count = 0;
+      state.length = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = true;
+      state.isInEditMode = true;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.lengthUpdated({ length: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeTrue();
+    });
+
+    it('should clear the isTakeoffMeasureReadOnly flag when the the the overall takeoff quantity becomes 0,in edit mode but not linked', () => {
+      state.count = 0;
+      state.length = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = false;
+      state.isInEditMode = true;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.lengthUpdated({ length: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeFalse();
+    });
+
+    it('should clear the isTakeoffMeasureReadOnly flag when the the the overall takeoff quantity becomes 0, but not in edit mode and is linked', () => {
+      state.count = 0;
+      state.length = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = true;
+      state.isInEditMode = false;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.lengthUpdated({ length: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeFalse();
+    });
+
     [
       { count: 0, length: 1 },
       { count: 1, length: 0 },
@@ -122,13 +189,32 @@ describe('TakeoffMeasureReducer', () => {
   });
 
   describe('measureTypeSelected', () => {
-    it('should update the measure type', () => {
+    it('should update the measure type and set count and length to null only if the measure type has changed', () => {
+      state.measureType = ItemMeasureType.Count;
+      state.count = 10
+      state.length = 5
       const result = takeoffMeasureReducer(
         state,
         TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Length })
       );
 
       expect(result.measureType).toEqual(ItemMeasureType.Length);
+      expect(result.count).toBeNull();
+      expect(result.length).toBeNull();
+    });
+
+    it('should not update the measure type and set count and length to null if the measure type has not changed', () => {
+      state.measureType = ItemMeasureType.Length;
+      state.count = 10
+      state.length = 5
+      const result = takeoffMeasureReducer(
+        state,
+        TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Length })
+      );
+
+      expect(result.measureType).toEqual(ItemMeasureType.Length);
+      expect(result.count).toEqual(10)
+      expect(result.length).toEqual(5);
     });
   });
 
@@ -172,9 +258,10 @@ describe('TakeoffMeasureReducer', () => {
 
   describe('takeoffContentLoadingForEdit', () => {
     it('should set edit mode', () => {
+      const selectedContent = { id: 'test-id' };
       const result = takeoffMeasureReducer(
         state,
-        CoreTakeoffAction.contentLoadingForEdit()
+        CoreTakeoffAction.contentLoadingForEdit(selectedContent)
       );
 
       let expectedResult = { ...initialMeasureState, isInEditMode: true };
@@ -204,6 +291,21 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.length).toBe(20);
       expect(result.count).toBe(5);
       expect(result.measureType).toEqual(ItemMeasureType.Length);
+    });
+
+    [
+      true,
+      false
+    ].forEach((testCase) => {
+      it('should set isTakeoffMeasureReadOnly to the value of isLinked and set isLinked on state to the same value', () => {
+        const result = takeoffMeasureReducer(
+          state,
+          CoreTakeoffAction.detailsLoaded({ length: 20, count: 5, details: { measureType: ItemMeasureType.Length }, isLinked: testCase } as any)
+        );
+       
+        expect(result.isLinked).toEqual(testCase);
+        expect(result.isTakeoffMeasureReadOnly).toEqual(testCase);
+      });
     });
   });
 });

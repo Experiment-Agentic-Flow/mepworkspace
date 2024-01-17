@@ -10,3 +10,5 @@ export const isPriceFileUploadPopupVisible = createSelector(
   getPriceFileProcessingState,
   (state) => state.priceFileUploadPopupVisible
 );
+
+export const getMetricsList = createSelector(getPriceFileProcessingState, (state) => state.metrics);

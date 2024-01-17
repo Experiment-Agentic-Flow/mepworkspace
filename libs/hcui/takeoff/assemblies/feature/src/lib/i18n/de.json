@@ -9,6 +9,7 @@
     "header": "Details",
     "noItems": "Keine Baugruppenelemente gefunden",
     "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+    "deleteButtonTooltip": "Löschen",
     "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
     "addAssemblyItem": "Baugruppenelement hinzufügen",
     "gridColumnCaptions": {
@@ -28,7 +29,8 @@
     "length": "Länge",
     "assemblyItemFrequencyValidationRangeMessage": "Der Wert muss eine Zahl grösser als 0 sein",
     "assemblyItemCountValidationRangeMessage": "Der Wert muss eine Zahl grösser oder gleich 0 sein",
-    "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
+    "assemblyMustContainCountAndLengthItems": "[Assembly must contain both length and count based items]",
+    "assemblyItemListCannotBeEmpty": "[Assembly item list cannot be empty]"
   },
   "assemblyItemSearch": {
     "title": "Element zur Baugruppe hinzufügen",

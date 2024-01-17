@@ -22,7 +22,7 @@
             (change)="onStatusChanged($event)"
           >
             <ng-template ng-label-tmp let-item="item">
-              <span id="selectedStatus">{{ item.key }}</span>
+              <span id="selectedStatus">{{ item.translation }}</span>
             </ng-template>
           </ng-select>
           <ng-template #showStatusAsLabel>
@@ -120,9 +120,9 @@
               <dx-select-box
                 id="supplierDropdown"
                 [inputAttr]="{id: 'inputSupplier'}"
-                [dataSource] = "suppliers"
-                [valueExpr]="'name'"
-                [displayExpr]="'name'"
+                [dataSource] = "relationships"
+                [valueExpr]="'distributor.name'"
+                [displayExpr]="'distributor.name'"
                 [title] = "tooltipText"
                 [disabled]="!isDraft"
                 [searchEnabled]="true"
@@ -131,7 +131,7 @@
               >
 
                 <div *dxTemplate="let data of 'item'">
-                  <div class="supplier-item" title="{{data.name}}">{{data.name}}</div>
+                  <div class="supplier-item" title="{{data.distributor.name}}">{{data.distributor.name}}</div>
                 </div>
               </dx-select-box>
 
@@ -330,11 +330,11 @@
                     [isReadonly]="isOrderReadonly"
                     [isRequired]="true"
                     [isQuote]="isQuote"
-                    [loadEvent]="loadBillingAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [syncEvent]="syncOrderEvent"
                     [sendEvent]="sendOrderEvent"
                     [saveEvent]="saveBillingAddressEvent"
+                    [loadedAddress]="order.billing"
                     (civicAddressChanged)="onCivicAddressChanged($event, billing)">
                   </mep-civic-address>
                 </mat-expansion-panel>
@@ -370,12 +370,12 @@
                     [isReadonly]="isOrderReadonly"
                     [isRequired]="false"
                     [isQuote]="isQuote"
-                    [loadEvent]="loadDeliveryAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [syncEvent]="syncOrderEvent"
                     [sameAddressEvent]="sameAddressEvent"
                     [sendEvent]="sendOrderEvent"
                     [saveEvent]="saveDeliveryAddressEvent"
+                    [loadedAddress]="order.delivery"
                     (civicAddressChanged)="onCivicAddressChanged($event, shipping)">
                   </mep-civic-address>
 

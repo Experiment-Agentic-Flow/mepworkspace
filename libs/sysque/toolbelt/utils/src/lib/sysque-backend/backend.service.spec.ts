@@ -1,7 +1,13 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
+import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -29,6 +35,12 @@ describe('BackendService', () => {
   it('should not set the popupRoutingValue', () => {
     service.sendPopupRouting('unknown-Key', 10, 10);
     expect(service.popupRoutingValue).toEqual('');
+  });
+
+  it('should call sendRequest with "ShowWindow" when onShowWindow is called', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.onShowWindow();
+    expect(spy).toHaveBeenCalledWith('ShowWindow');
   });
 
   it('should send close popup notification', () => {
@@ -120,5 +132,63 @@ describe('BackendService', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.importScheduleClick('name');
     expect(spy).toHaveBeenCalledWith('OnImportClick', ['name']);
+  });
+
+  it('should send GetTreeViewRootDirectory notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getTreeViewRootDirectory();
+    expect(spy).toHaveBeenCalledWith('GetTreeViewRootDirectory');
+  });
+
+  it('should send UpdateNodeOnExpansionChanged notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(
+      {
+        fullPath: '1',
+        label: 'label1',
+        isFolder: true,
+        scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        fileOrDirectory: [
+          {
+            fullPath: '1_1',
+            label: 'label1_1',
+            isFolder: false,
+            scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
+            fittingEntryID: 1,
+            manufacturerName: 'manufacturer1',
+            fileOrDirectory: [],
+          },
+        ],
+      } as FileOrFolder);
+    const fileFolderItem = {
+      fullPath: '1',
+      label: 'label1',
+      isFolder: true,
+      scheduleID: '123',
+      image: 'image1',
+      fittingIDNumber: '123',
+      fittingEntryID: 1,
+      manufacturerName: 'manufacturer1',
+      fileOrDirectory: [
+        {
+          fullPath: '1_1',
+          label: 'label1_1',
+          isFolder: false,
+          scheduleID: '123',
+          image: 'image1',
+          fittingIDNumber: '123',
+          fittingEntryID: 1,
+          manufacturerName: 'manufacturer1',
+          fileOrDirectory: [],
+        },
+      ],
+    } as FileOrFolder;
+    service.updateTreeViewNodeOnExpansionChanged(convertFileOrFolderItemToTreeView(fileFolderItem));
+    expect(spy).toHaveBeenCalledWith('UpdateNodeOnExpansionChanged', [fileFolderItem]);
   });
 });

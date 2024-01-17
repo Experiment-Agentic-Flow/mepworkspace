@@ -10,13 +10,13 @@ import {
   PolarSettings,
   SegmentLengths,
   VerticalLengths,
-  verticalLength,
+  verticalLength
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
 import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/maximum-zoom-level.component';
@@ -70,11 +70,11 @@ describe('SettingsManagementComponent', () => {
     get enableSymbolPointsFeature$() {
       return of(true);
     },
+    get enableCustomSymbolPointsFeature$() {
+      return EMPTY;
+    },
     get userSettings$() {
       return of(settingsData);
-    },
-    get enableLayerTemplatesFeature$() {
-      return of(true);
     },
     saveUserSettings(any) {},
     updateUserSettings(propertyKey: string, propertyData: any) {},
@@ -308,23 +308,46 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
-  describe('Layer Templates feature', () => {
-    it('should not enable layer templates feature tab when enableLayerTemplatesFeature$ is false', () => {
+  describe('Custom Symbol Points feature', () => {
+    it('should add custom symbol points tab when enableCustomSymbolPointsFeature$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableLayerTemplatesFeature$').and.returnValue(of(false));
+      spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(true));
+
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.settingsToolbarSections = [];
 
-      expect(component.settingsToolbarSections.length).toEqual(0);
+      const customSymbolPointSetting = component.settingsToolbarSections.find(
+        (settingsToolbarSection) =>
+          settingsToolbarSection.name === 'canvasSettings.companySettings' &&
+          settingsToolbarSection.links.find(
+            (link) => link.template === 'customSymbolPoints' && link.name === 'canvasSettings.customSymbolPoints'
+          )
+      );
+      expect(customSymbolPointSetting).toBeDefined();
     });
 
-    it('should enable layer templates features tab when enableLayerTemplatesFeature$', () => {
+    it('should not add custom symbol points tab when enableCustomSymbolPointsFeature$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableLayerTemplatesFeature$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(false));
 
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
+
+      const customSymbolPointSetting = component.settingsToolbarSections.find(
+        (settingsToolbarSection) =>
+          settingsToolbarSection.name === 'canvasSettings.companySettings' &&
+          settingsToolbarSection.links.find(
+            (link) => link.template === 'customSymbolPoints' && link.name === 'canvasSettings.customSymbolPoints'
+          )
+      );
+      expect(customSymbolPointSetting).toBeUndefined();
+    });
+  });
+
+  describe('Layer Templates feature', () => {
+    it('should add layer templates features tab', () => {
       const symbolPointsElement = fixture.debugElement.query(By.css('#layer-templates-settings'));
 
       expect(symbolPointsElement).toBeDefined();

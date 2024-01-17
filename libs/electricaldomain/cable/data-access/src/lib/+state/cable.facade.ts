@@ -3,7 +3,8 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableEuroClassification } from './cable.models';
+import { CableConfig, CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class CableFacade {
@@ -45,6 +46,13 @@ export class CableFacade {
   applying$= this.store.pipe(select(CableSelectors.isApplying));
 
   cableEuroClass$ = this.store.pipe(select(CableSelectors.cableEuroClass));
+  neutralSizeSetting$ = this.store.pipe(select(CableSelectors.neutralSizeSetting));
+
+  installMethod$ = this.store.pipe(select(CableSelectors.instMethod));
+  cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
+
+  thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
+  phase$ = this.store.pipe(select(CableSelectors.phase));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -63,6 +71,43 @@ export class CableFacade {
     }
 
   }
+
+  reducedNeutralMethodUpdated(reducedNeutral:ReducedNeutral) : void {
+    this.store.dispatch(CableActions.setReducedNeutral({reducedNeutral}));
+  }
+
+  reducedNeutralSizeUpdated(reducedNeutralSizeId:number) : void {
+    this.store.dispatch(CableActions.setReducedNeutralSizeId({reducedNeutralSizeId}));
+  }
+
+  instMethodUpdated(installationMethod: InstallationMethod) : void {
+    this.store.dispatch(CableActions.setInstallationMethod({installationMethod}));
+  }
  
+  configUpdated(config: CableConfig): void {
+    this.store.dispatch(CableActions.setConfiguration({configuration: config}));
+  }
+
+  tempUpdated(temperature: number) : void {
+    console.log("Setting temperature to:", temperature);
+    this.store.dispatch(CableActions.setTemperature({ temperature }));
+  }
+
+  overrideCaUpdated(overrideCa: number): void {
+    console.log("Setting override to:", overrideCa);
+    this.store.dispatch(CableActions.setOverrideCa({ overrideCa }));
+  }
+
+  updateApplyEnable(isApplyEnabled: boolean): void {
+    this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled}))
+  }
+
+  updateShouldOverrideCa(shouldOverrideCa: boolean): void {
+    this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
+  }
+
+  updatePhase(phase: Phase) : void {
+    this.store.dispatch(CableActions.setPhase({phase}));
+  }
 
 }

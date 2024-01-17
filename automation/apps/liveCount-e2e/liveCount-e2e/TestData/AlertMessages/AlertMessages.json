@@ -1,0 +1,8 @@
+[
+  {
+    "canvasDisabled": "Editing your linked takeoffs has been disabled. Return to the Takeoff area in your estimating application to enable editing again.",
+    "estimatingFiltersActive": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off.",
+    "noDrawings": "There are no drawings to display!",
+    "drawingDeleteRestricted": "You cannot delete the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please delete all annotations from the drawing in order to delete the drawing"
+  }
+]

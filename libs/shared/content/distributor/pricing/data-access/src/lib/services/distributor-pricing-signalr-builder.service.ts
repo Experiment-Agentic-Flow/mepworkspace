@@ -1,21 +1,20 @@
 import { Inject, Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { PRICING_MANAGER_SIGNALR_BASE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 
-import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
-
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class DistributorPricingSignalrBuilderService {
   private readonly keepAliveIntervalInMilliseconds = 1200000;
   private readonly serverTimeoutInMilliseconds = 1200000;
 
   constructor(
-    @Inject(DistributorPricingDataAccessConfig) private env: DistributorPricingDataAccessConfig,
+    @Inject(PRICING_MANAGER_SIGNALR_BASE_URI) private pricingManagerSignalrBaseURI: string,
     private hubConnectionBuilder: HubConnectionBuilder
   ) {}
 
   createHubConnection(groupId: string): HubConnection {
     const hubConnection = this.hubConnectionBuilder
-      .withUrl(`${this.env.contentPricingSignalrURI}?groupId=${groupId}`)
+      .withUrl(`${this.pricingManagerSignalrBaseURI}?groupId=${groupId}`)
       .configureLogging(LogLevel.Information)
       .build();
     hubConnection.serverTimeoutInMilliseconds = this.serverTimeoutInMilliseconds;

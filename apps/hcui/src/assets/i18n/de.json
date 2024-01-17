@@ -271,7 +271,7 @@
       "sendToProcurementDisabled": "Zum Senden an Supplier Xchange müssen keine Artikel ausgewählt werden, da alle Artikel gesendet werden"
     },
     "pricing": {
-      "getPrice": "Preise erhalten",
+      "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
       "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
       "getPriceTrialUserTooltip": "Die Funktion \"Preise ermitteln\" ist für Testnutzer nicht verfügbar"
@@ -795,6 +795,7 @@
     "drawingCompare": "Zeichnung vergleichen",
     "renameDrawing": "Zeichnung umbenennen",
     "measurementSummary": "Zusammenfassung der Messung",
+    "addImage": "Add Image",
     "downloadActiveDrawing": "Aktive Zeichnung herunterladen",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",

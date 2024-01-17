@@ -63,7 +63,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
-  enableOrganizeDrawings: boolean;
   enableTrimbleConnectProjects: boolean;
   isAddDrawingsModalVisible = false;
 
@@ -81,10 +80,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.stateService.enableOrganizeDrawings$.pipe(take(1)).subscribe((enableState) => {
-      this.enableOrganizeDrawings = enableState;
-    });
-
     this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
       this.enableTrimbleConnectProjects = enableState;
     });
@@ -253,14 +248,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
-    if (this.enableOrganizeDrawings) {
-      this.gridOptions.toolbarOptions.items.push({
-        ...defaultCustomHtmlToolbarItem,
-        location: 'before',
-        id: this.connectDropdownToolbarItemId,
-        htmlTemplateRef: this.connectFoldersDropdown,
-      });
-    }
+    this.gridOptions.toolbarOptions.items.push({
+      ...defaultCustomHtmlToolbarItem,
+      location: 'before',
+      id: this.connectDropdownToolbarItemId,
+      htmlTemplateRef: this.connectFoldersDropdown,
+    });
 
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -595,7 +588,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {
-    return this.enableTrimbleConnectProjects && this.enableOrganizeDrawings
+    return this.enableTrimbleConnectProjects
       ? {
           ...defaultCreateToolbarItem,
           id: 'add-drawings-button',

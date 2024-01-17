@@ -2,14 +2,18 @@ import { Match, MatchExtended, MatchSelection, SearchResult } from '@hcworkspace
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import {
+  closeBottomPanel,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
+  drawResults,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  reviewOnDrawing,
+  reviewSymbolsInGrid,
   setSelectedSearchId,
   setTranslationLoaded,
   updateCountsSuccess,
@@ -31,6 +35,7 @@ export interface AutocountState {
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
+  inReviewOnDrawing: boolean;
 }
 
 export interface AutocountPartialState {
@@ -48,6 +53,7 @@ export const initialState: AutocountState = {
 
   isTranslationLoaded: false,
   isCountedUpdated: false,
+  inReviewOnDrawing: false,
 };
 
 const reducer = createReducer(
@@ -116,6 +122,28 @@ const reducer = createReducer(
 
     return state;
   }),
+  on(drawResults, (state, action) => {
+    // optimistically mark the drawn matches as counted so that they are removed from UI
+
+    const activeDrawingSearches = [...state.activeDrawingSearches];
+    const { searchIndex, subSearch, subSearchIndex } = findSearch(activeDrawingSearches, state.selectedSearchId);
+    const selectedSearch: SearchResult = cloneDeep(activeDrawingSearches[searchIndex]);
+    const matches = subSearch ? selectedSearch.subSearches[subSearchIndex].matches : selectedSearch.matches;
+
+    matches.forEach((match) => {
+      const isBeingDrawn = action.resultsToDraw.matches.some((m) => m.className === match.className);
+      if (isBeingDrawn) {
+        match.counted = true;
+      }
+    });
+
+    activeDrawingSearches[searchIndex] = selectedSearch;
+
+    return {
+      ...state,
+      activeDrawingSearches,
+    };
+  }),
   on(deletePatternSubSearch, (state, action) => {
     const deletedSubSearchIdsSet = new Set(state.deletedSubSearchIds);
     deletedSubSearchIdsSet.add(action.subSearchId);
@@ -149,8 +177,8 @@ const reducer = createReducer(
   }),
   on(setSelectedSearchId, (state, action) => {
     const selectedSearchId = action.searchId;
-    const selectedSearch = state.activeDrawingSearches.find((search) => search.searchId === selectedSearchId);
-    const selectedMatches = getNewSelectedMatches(state.selectedMatches, selectedSearch);
+    const { search, subSearch } = findSearch(state.activeDrawingSearches, action.searchId);
+    const selectedMatches = getNewSelectedMatches(state.selectedMatches, subSearch || search);
 
     return {
       ...state,
@@ -180,6 +208,18 @@ const reducer = createReducer(
       selectedMatches: selectedMatches,
     };
 
+    return state;
+  }),
+  on(reviewOnDrawing, (state, action) => {
+    state = { ...state, inReviewOnDrawing: true };
+    return state;
+  }),
+  on(closeBottomPanel, (state, action) => {
+    state = { ...state, inReviewOnDrawing: false };
+    return state;
+  }),
+  on(reviewSymbolsInGrid, (state, action) => {
+    state = { ...state, inReviewOnDrawing: false };
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {
@@ -325,4 +365,30 @@ function removeSubSearchesFromSearch(search: SearchResult, subSearchIdsToRemove:
 
 export function autocountReducer(state: AutocountState | undefined, action: Action) {
   return reducer(state, action);
+}
+
+export function findSearch(primarySearches: SearchResult[], id: string) {
+  if (!primarySearches) {
+    return {};
+  }
+
+  const searchIndex = primarySearches.findIndex((search) => search.searchId === id);
+  if (searchIndex >= 0) {
+    return { search: primarySearches[searchIndex], searchIndex };
+  }
+
+  for (let i = 0; i < primarySearches.length; i++) {
+    const search = primarySearches[i];
+    const subSearchIndex = search.subSearches.findIndex((subSearch) => subSearch.searchId === id);
+    if (subSearchIndex >= 0) {
+      return {
+        search: search,
+        searchIndex: i,
+        subSearch: search.subSearches[subSearchIndex],
+        subSearchIndex,
+      };
+    }
+  }
+
+  return {};
 }

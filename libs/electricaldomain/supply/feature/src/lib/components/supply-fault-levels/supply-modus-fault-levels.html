@@ -1,6 +1,6 @@
 <div class="faultlevels-container">
     <div class="system-network-container">
-        <label class="system-network-header">Supply System Network</label>
+        <label class="common-content-area-section-header-text">Supply System Network</label>
         <!-- <div class="system-network-type">
             <modus-chip class="system-network-type-chip" chip-style="outline" value="TN" [selected]="true" has-error="true"></modus-chip>
             <modus-chip class="system-network-type-chip" chip-style="outline" value="TT"></modus-chip>
@@ -16,9 +16,9 @@
               </mat-chip-list> -->
 
             <mat-chip-listbox class="system-network-type" [selectable]="true">
-                <mat-chip class="system-network-type-chip" disableRipple [highlighted]="chipTn.selected"
+                <mat-chip id="tnSystemNetwork" class="system-network-type-chip" disableRipple [highlighted]="chipTn.selected"
                     (click)="onClickTN()">TN</mat-chip>
-                <mat-chip class="system-network-type-chip" disableRipple [highlighted]="chipTt.selected"
+                <mat-chip id="ttSystemNetwork" class="system-network-type-chip" disableRipple [highlighted]="chipTt.selected"
                     (click)="onClickTT()">TT</mat-chip>
                 <!-- <mat-chip-option>Two fish</mat-chip-option>
                 <mat-chip-option color="accent" selected>Accent fish</mat-chip-option>
@@ -30,7 +30,7 @@
 
         </div>
 
-        <modus-checkbox class="compliance-checkbox" checked="ttEarthingSettings.protectiveEquipotentialBonding"
+        <modus-checkbox id="protectiveEquipotentialBonding" class="compliance-checkbox" checked="ttEarthingSettings.protectiveEquipotentialBonding"
             [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"
             (checkboxClick)="onUpdateProtectiveEquipotentialBonding()"
             label="Comply Protective Equipotential Bonding connections with 411.3.1.2">
@@ -40,7 +40,7 @@
         <div class="faultlevelcalculator-content">
             <div class="faultlevelheadersection">
                 <label class="faultlevelheader">Fault Level Calculator</label>
-                <modus-button class="showdetailedcalc-button" button-Style="borderless" color="primary" size="medium"
+                <modus-button id="showDetailedCalculator" class="showdetailedcalc-button" button-Style="borderless" color="primary" size="medium"
                     show-caret="true">
                     Show detailed calculator
                 </modus-button>
@@ -63,10 +63,10 @@
                             'gap': '16px',
                             'align-self': 'stretch'}">
 
-                                <modus-text-input label="Resistance" placeholder="Placeholder" inputmode="numeric"
+                                <modus-text-input id="bondingConductorCalculatorResistance" label="Resistance" placeholder="Placeholder" inputmode="numeric"
                                     class="bondingconductor-calc-inputsection" max-length="10"
                                     value="0.145"></modus-text-input>
-                                <modus-text-input label="Reactance" placeholder="Placeholder" inputmode="numeric"
+                                <modus-text-input id="bondingConductorCalculatorReactance" label="Reactance" placeholder="Placeholder" inputmode="numeric"
                                     class="bondingconductor-calc-inputsection" max-length="10"
                                     value="0.0134"></modus-text-input>
                             </div>
@@ -82,13 +82,13 @@
                             'gap': '16px',
                             'align-self': 'stretch'}">
 
-                                <modus-text-input label="Resistance" placeholder="Placeholder" inputmode="numeric"
+                                <modus-text-input id="electrodeCalculatorResistance" label="Resistance" placeholder="Placeholder" inputmode="numeric"
                                     class="bondingconductor-calc-inputsection" max-length="10"
                                     value="{{earthFaultLevelRe}}">
 
                                 </modus-text-input>
 
-                                <modus-text-input label="Reactance" placeholder="Placeholder" inputmode="numeric"
+                                <modus-text-input id="electrodeCalculatorReactance" label="Reactance" placeholder="Placeholder" inputmode="numeric"
                                     class="bondingconductor-calc-inputsection" max-length="10"
                                     value="0.0134"></modus-text-input>
                             </div>
@@ -101,7 +101,7 @@
                 <div style="display: flex; flex-direction: column; align-items: flex-start; border-radius: 4px;">
                     <div style="width: 622px; height: 1px; border: 1px dashed var(--neutral-gray-light, #F1F1F6);">
                         <div class="faultlevelssection">
-                            <label class="faultlevelssection-text">Fault Levels</label>
+                            <label class="common-content-area-section-header-text">Fault Levels</label>
                             <div style="display: flex;
                             padding: 16px 0px;
                             align-items: flex-start;
@@ -112,19 +112,14 @@
                                 <!--Line Fault-->
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Line fault</label>
+                                        <label>Line fault (kA)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input id="lineFault" inputmode="numeric" maxlength="10" type="number"
                                         name="linefault"
                                             [(ngModel)]="phaseFaultLevelFaultCurrent"
                                             (change)="onUpdatePhaseFaultLevelFaultCurrent()" />
-                                        <div class="unit-container2">
-                                            <!-- <span class="unit-text" matsuffix>Ω</span> -->
-                                            <span class="unit-text" matsuffix>kA</span>
-
-                                        </div>
                                     </div>
                                     <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">Line Fault current must be a number with a maximum of 3 decimal places, such that 0.01 kA &le; Line Fault &ge; 200 kA.</label>
                                 </div>
@@ -132,16 +127,13 @@
                                 <!--Ze-->
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Ze</label>
+                                        <label>Ze (Ω)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelZe === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input id="zeLineFault" inputmode="numeric" maxlength="10" type="number"
                                         name="zelinefault"
                                             [(ngModel)]="phaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" />
-                                        <div class="unit-container">
-                                            <span class="unit-text" matsuffix>Ω</span>
-                                        </div>
                                     </div>
                                     <label *ngIf="!isValidPhaseFaultLevelZe" class="sub-text error">Line Fault Ze must be a number with a maximum of {{phaseFaultLevelsOptions!.ze.decimalPlaces}} decimal places, such that {{phaseFaultLevelsOptions!.ze.minValue | number: '1.0-4'}} Ω &le;; Line Fault Ze &ge; {{phaseFaultLevelsOptions!.ze.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
@@ -153,7 +145,7 @@
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelPowerFactor === false }">
-                                        <input inputmode="numeric" maxlength="5" type="number" name="pflinefault"
+                                        <input id="pfLineFault" inputmode="numeric" maxlength="5" type="number" name="pflinefault"
                                             [(ngModel)]="phaseFaultLevelPowerFactor"
                                             (change)="onUpdatePhaseFaultLevelPowerFactor()" />
                                     </div>
@@ -164,16 +156,13 @@
                                 <!--Xe-->
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Xe</label>
+                                        <label>Xe (Ω)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelXe === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input id="xeLineFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
                                         name="xelinefault"
                                             [(ngModel)]="phaseFaultLevelXe" (change)="onUpdatePhaseFaultLevelXe()" />
-                                        <div class="unit-container">
-                                            <span class="unit-text" matsuffix>Ω</span>
-                                        </div>
                                     </div>
                                         <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">Line Fault Xe must be a number with a maximum of {{phaseFaultLevelsOptions!.xe.decimalPlaces}} decimal places, such that {{phaseFaultLevelsOptions!.xe.minValue | number: '1.0-4'}} Ω &le;; Line Fault Xe &ge; {{phaseFaultLevelsOptions!.xe.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
@@ -181,16 +170,13 @@
                                 <!--Re-->
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Re</label>
+                                        <label>Re (Ω)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelRe === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input id="reLineFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
                                         name="relinefault"
                                             [(ngModel)]="phaseFaultLevelRe" (change)="onUpdatePhaseFaultLevelRe()" />
-                                        <div class="unit-container">
-                                            <span class="unit-text" matsuffix>Ω</span>
-                                        </div>
                                     </div>
                                     <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">Line Fault Re must be a number with a maximum of {{phaseFaultLevelsOptions!.re.decimalPlaces}} decimal places, such that {{phaseFaultLevelsOptions!.re.minValue | number: '1.0-4'}} Ω &le;; Line Fault Re &ge; {{phaseFaultLevelsOptions!.re.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
@@ -206,18 +192,13 @@
                             align-self: stretch;">
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Earth fault</label>
+                                        <label>Earth fault (kA)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelFaultCurrent === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="earthfault"
+                                        <input id="earthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="earthfault"
                                             [(ngModel)]="earthFaultLevelFaultCurrent"
                                             (change)="onUpdateEarthFaultLevelFaultCurrent()" />
-                                        <div class="unit-container2">
-                                            <!-- <span class="unit-text" matsuffix>Ω</span> -->
-                                            <span class="unit-text" matsuffix>kA</span>
-
-                                        </div>
                                     </div>
                                     <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">Earth Fault current must be a number with a maximum of 3 decimal places, such that 0.01 kA &le;; Earth Fault current &ge; 200 kA.</label>    
                                 </div>
@@ -225,16 +206,13 @@
                                 <!--Ze-->
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Ze</label>
+                                        <label>Ze (Ω)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelZe === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input id="zeEarthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
                                         name="zeearthfault"
                                             [(ngModel)]="earthFaultLevelZe" (change)="onUpdateEarthFaultLevelZe()" />
-                                        <div class="unit-container">
-                                            <span class="unit-text" matsuffix>Ω</span>
-                                        </div>
                                     </div>
                                     <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">Earth Fault Ze must be a number with a maximum of {{earthFaultLevelsOptions!.ze.decimalPlaces}} decimal places, such that {{earthFaultLevelsOptions!.ze.minValue | number: '1.0-4'}} Ω &le;; Earth Fault Ze &ge; {{earthFaultLevelsOptions!.ze.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
@@ -246,7 +224,7 @@
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelPowerFactor === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" name="pfearthfault"
+                                        <input id="pfEarthFault" inputmode="numeric" maxlength="10" type="number" name="pfearthfault"
                                             [(ngModel)]="earthFaultLevelPowerFactor"
                                             (change)="onUpdateEarthFaultLevelPowerFactor()" />
                                     </div>
@@ -256,15 +234,12 @@
                                 <!--Xe-->
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Xe</label>
+                                        <label>Xe (Ω)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelXe === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="xeearthfault"
+                                        <input id="xeEarthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="xeearthfault"
                                             [(ngModel)]="earthFaultLevelXe" (change)="onUpdateEarthFaultLevelXe()" />
-                                        <div class="unit-container">
-                                            <span class="unit-text" matsuffix>Ω</span>
-                                        </div>
                                     </div>
                                     <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">Earth Fault Xe must be a number with a maximum of {{earthFaultLevelsOptions!.xe.decimalPlaces}} decimal places, such that {{earthFaultLevelsOptions!.xe.minValue | number: '1.0-4'}} Ω &le;; Earth Fault Xe &ge; {{earthFaultLevelsOptions!.xe.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
@@ -272,16 +247,13 @@
                                 <!--Re-->
                                 <div class="modus-text-input" style="width: 106px">
                                     <div class="label-container">
-                                        <label>Re</label>
+                                        <label>Re (Ω)</label>
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelRe === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input id="reEarthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
                                         name="reearthfault"
                                             [(ngModel)]="earthFaultLevelRe" (change)="onUpdateEarthFaultLevelRe()" />
-                                        <div class="unit-container">
-                                            <span class="unit-text" matsuffix>Ω</span>
-                                        </div>
                                     </div>
                                     <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">Earth Fault Re must be a number with a maximum of {{earthFaultLevelsOptions!.re.decimalPlaces}} decimal places, such that {{earthFaultLevelsOptions!.re.minValue | number: '1.0-4'}} Ω &le;; Earth Fault Re &ge; {{earthFaultLevelsOptions!.re.maxValue| number: '1.0-4'}} Ω.</label>
                                 </div>
