@@ -98,11 +98,6 @@ export const environment: IEnvironment = {
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
-  takeoffOrchestratorURI: 'https://services.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://services.trimbleplatform.com/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',

@@ -2,7 +2,7 @@ import { InjectionToken, inject } from '@angular/core';
 import {
   ENVIRONMENT_TYPE,
   ENVIRONMENT_REGION,
-  MEP_DEVELOPMENT_URI_FACTORY,
+  PLATFORM_SERVICES_AZURE_URI_FACTORY,
   PLATFORM_SERVICES_URI_FACTORY,
 } from '@hcworkspace/shared/platform/tokens';
 
@@ -17,7 +17,7 @@ export const PRICING_UPDATE_SIGNALR_BASE_CONFIG = new InjectionToken<string>('PR
       case 'prod':
         uriFactory = inject(PLATFORM_SERVICES_URI_FACTORY);
       default:
-        uriFactory = inject(MEP_DEVELOPMENT_URI_FACTORY);
+        uriFactory = inject(PLATFORM_SERVICES_AZURE_URI_FACTORY);
     }
     return {
       hubName: 'PricingUpdateSignalRHub',

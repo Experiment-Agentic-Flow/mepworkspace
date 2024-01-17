@@ -1,6 +1,10 @@
 import { NgModule } from '@angular/core';
 // KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
 import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/summary/tokens';
+import {
+  TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
+  TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE,
+} from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
@@ -32,10 +36,12 @@ import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform
     // { provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
     // { provide: WBS_REFERENCE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50291' },
     // { provide: LIST_MANAGEMENT_HOST_OVERRIDE_URI, useValue: 'https://localhost:57296' },
-    // { provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'},
-    // { provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
-    // { provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE , useValue: 'http://localhost:49791' },
-    // { provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' }
+    // { provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
+    // { provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015' },
+    // { provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
+    // { provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' },
+    // { provide: TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
+    // { provide: TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
   ],
 })
 export class AppEndpointModule {}

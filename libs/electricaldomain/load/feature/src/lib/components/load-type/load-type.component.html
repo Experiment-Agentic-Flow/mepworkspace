@@ -10,7 +10,7 @@
         <div class="col" style="padding-left:60px;">
             <!-- Id of the load type -->
             <mat-form-field style="width:700px;">
-                <mat-select id="loadTypeId" class="mat-select-type" [(ngModel)]="loadType!.id"
+                <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType!.id"
                     (selectionChange)="onUpdateLoadTypeId()">
                     <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions!.id.availableOptions"
                         [value]="item.value" [disabled]="!item.available">
@@ -29,7 +29,7 @@
         <div class="col" style="padding-left:60px;">
             <!-- IsDomesticLighting -->
             <div *ngIf="showIsDomesticLighting()" style="padding-bottom:10px;">
-                <modus-checkbox #isDomesticLighting id="isDomesticLighting" [checked]="loadType!.isDomesticLighting"
+                <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType!.isDomesticLighting"
                     (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
                     label={{getStringIsDomesticLighting()}}>
                 </modus-checkbox>
@@ -38,7 +38,7 @@
             <!-- SocketUsedByInstructedOrSkilledPerson -->
             <!-- Sometimes this property is named "SocketSupervised" -->
             <div *ngIf="showSocketUsedByInstructedOrSkilledPerson()" style="padding-bottom:10px;">
-                <modus-checkbox #socketUsedByInstructedOrSkilledPerson id="socketUsedByInstructedOrSkilledPerson"
+                <modus-checkbox id="socketUsedByInstructedOrSkilledPerson" #socketUsedByInstructedOrSkilledPerson
                     [checked]="loadType!.socketUsedByInstructedOrSkilledPerson"
                     (checkboxClick)="onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)"
                     label={{getStringSocketUsedByInstructedOrSkilledPerson()}}>
@@ -48,7 +48,7 @@
             <!-- SocketNotInDwelling -->
             <!-- Sometimes this property is named "SocketSupervised" -->
             <div *ngIf="showSocketNotInDwelling()" style="padding-bottom:10px;">
-                <modus-checkbox #socketNotInDwelling id="socketNotInDwelling" [checked]="loadType!.socketNotInDwelling"
+                <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType!.socketNotInDwelling"
                     (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
                     label={{getStringSocketNotInDwelling()}}>
                 </modus-checkbox>
@@ -57,7 +57,7 @@
             <!-- SocketUsedUnderSupervision -->
             <!-- Sometimes this property is named "SocketInstructed" -->
             <div *ngIf="showSocketUsedUnderSupervision()" style="padding-bottom:10px;">
-                <modus-checkbox #socketUsedUnderSupervision id="socketUsedUnderSupervision"
+                <modus-checkbox id="socketUsedUnderSupervision" #socketUsedUnderSupervision
                     [checked]="loadType!.socketUsedUnderSupervision"
                     (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
                     label={{getStringSocketUsedUnderSupervision()}}>
@@ -67,7 +67,7 @@
             <!-- SocketIsForSpecificEquipment -->
             <!-- Sometimes this property is named "SocketIdentified" -->
             <div *ngIf="showSocketIsForSpecificEquipment()" style="padding-bottom:10px;">
-                <modus-checkbox #socketIsForSpecificEquipment id="socketIsForSpecificEquipment"
+                <modus-checkbox id="socketIsForSpecificEquipment" #socketIsForSpecificEquipment
                     [checked]="loadType!.socketIsForSpecificEquipment"
                     (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
                     label={{getStringSocketIsForSpecificEquipment()}}>
@@ -88,7 +88,7 @@
                 <div class="row">
                     <!-- 1st column -->
                     <div class="col verticalAlignTop">
-                        <modus-checkbox #installedInLocationWhichDoesNotRequireAfdd id="installedInLocationWhichDoesNotRequireAfdd"
+                        <modus-checkbox id="installedInLocationWhichDoesNotRequireAfdd" #installedInLocationWhichDoesNotRequireAfdd
                             [checked]="!loadType!.installedInLocationWhichRequiresAfdd"
                             (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)">
                         </modus-checkbox>
