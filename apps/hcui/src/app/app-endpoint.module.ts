@@ -9,6 +9,7 @@ import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/toke
 import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
+import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/summary/tokens';
 
 @NgModule({
   providers: [
@@ -24,6 +25,7 @@ import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/
     //{ provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
     //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
     //{ provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE , useValue: 'http://localhost:49791' },
+    //{ provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' }
   ],
 })
 export class AppEndpointModule {}

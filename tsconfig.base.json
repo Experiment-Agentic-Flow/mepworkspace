@@ -160,6 +160,7 @@
       "@hcworkspace/hcui/split-primary-drawing/feature": ["libs/hcui/split-primary-drawing/feature/src/index.ts"],
       "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
+      "@hcworkspace/hcui/summary/tokens": ["libs/hcui/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
@@ -504,6 +505,9 @@
       "@hcworkspace/shared/user-interface/mep-item-info": ["libs/shared/user-interface/mep-item-info/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
+      ],
+      "@hcworkspace/shared/user-interface/mep-progress-dialog": [
+        "libs/shared/user-interface/mep-progress-dialog/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-slider-panel": [
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
