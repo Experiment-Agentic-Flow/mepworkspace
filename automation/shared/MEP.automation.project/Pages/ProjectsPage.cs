@@ -202,6 +202,8 @@ namespace MEP.automation.project.Pages
       WaitHelper.WaitUntilUrlContains("projects");
     }
 
+    public string IsProjectNameDisplayedAsEstimateName() => ActionsHelper.ReturnText(_byProjectName);
+
     public void OpenProject(string projectName) => ActionsHelper.DoubleClick(By.CssSelector("div[title='" + projectName + "']"));
 
     public string ReturnAccountId(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byAccountId, attributeValue);

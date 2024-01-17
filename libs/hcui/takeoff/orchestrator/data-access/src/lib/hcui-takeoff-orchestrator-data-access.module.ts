@@ -8,7 +8,9 @@ import { TakeoffOrchestratorEffects } from './+state/takeoff-orchestrator.effect
 import { takeoffOrchestratorReducer, TAKEOFFORCHESTRATOR_KEY } from './+state/takeoff-orchestrator.reducer';
 import { TakeoffOrchestratorConfig } from './config/takeoff-orchestrator.config';
 import { EditLineItemOrchestratorEffects } from './+state/edit-lineitem/edit-lineitem-orchestrator.effect';
-import { TakeoffOrchestratorBroadcastEffects } from './+state/takeoff-orchestrator-broadcast.effects';
+import { ScaleChangeOrchestratorEffects } from './+state/scale-change/scale-change-orchestrator.effects';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -16,11 +18,18 @@ import { TakeoffOrchestratorBroadcastEffects } from './+state/takeoff-orchestrat
     StoreModule.forFeature(TAKEOFFORCHESTRATOR_KEY, takeoffOrchestratorReducer),
     EffectsModule.forFeature([
       SignalREffects,
-      TakeoffOrchestratorEffects,
-      TakeoffOrchestratorBroadcastEffects,
+      TakeoffOrchestratorEffects,      
       GenerateLineItemOrchestratorEffects,
-      EditLineItemOrchestratorEffects,
+      EditLineItemOrchestratorEffects,      
+      ScaleChangeOrchestratorEffects
     ]),
+  ],
+  providers: [    
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
 })
 export class HcuiTakeoffOrchestratorDataAccessModule {

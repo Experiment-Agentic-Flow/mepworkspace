@@ -199,3 +199,16 @@ mat-chip, mat-chip:focus {
     --mdc-chip-label-text-size: 14px;
     --mdc-chip-label-text-weight: 400;
 }
+
+.basicFont {
+    color: #464b52;
+    font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-size: 0.75rem;
+}
+
+.help-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    font-size: 12px;
+}
