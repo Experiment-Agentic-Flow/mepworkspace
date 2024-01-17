@@ -7,6 +7,7 @@ import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 export interface TakeoffMeasureState extends TakeoffMeasure {
   isTakeoffMeasureReadOnly: boolean;
   isInEditMode: boolean;
+  isLinked: boolean;
 }
 
 export const initialMeasureState: TakeoffMeasureState = {
@@ -15,6 +16,7 @@ export const initialMeasureState: TakeoffMeasureState = {
   measureType: ItemMeasureType.Count,
   isTakeoffMeasureReadOnly: false,
   isInEditMode: false,
+  isLinked: false
 };
 
 export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
@@ -34,7 +36,10 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       ...state,
       count: action.count,
     };
-    if (!newState.count && !newState.length) {
+
+    const keepTakeoffMeasureReadOnly = newState.isInEditMode && newState.isLinked;
+    
+    if (!keepTakeoffMeasureReadOnly && !newState.count && !newState.length) {
       newState.isTakeoffMeasureReadOnly = false;
     }
     return newState;
@@ -44,18 +49,27 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       ...state,
       length: action.length,
     };
-    if (!newState.length && !newState.count) {
+
+    const keepTakeoffMeasureReadOnly = newState.isInEditMode && newState.isLinked;
+    
+    if (!keepTakeoffMeasureReadOnly && !newState.length && !newState.count) {
       newState.isTakeoffMeasureReadOnly = false;
     }
     return newState;
   }),
   on(TakeoffMeasureAction.measureTypeSelected, (state, action) => {
-    return {
-      ...state,
-      measureType: action.measureType,
-      count: null,
-      length: null,
-    };
+    if (state.measureType !== action.measureType){
+      return {
+        ...state,
+        measureType: action.measureType,
+        count: null,
+        length: null,
+      };
+    }
+    else{
+      return {...state};
+    }
+   
   }),
   on(CoreTakeoffAction.updateTakeoffCount, CoreTakeoffAction.updateTakeoffLength, (state) => ({
     ...state,
@@ -74,6 +88,7 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     length: action.length,
     count: action.count,
     isTakeoffMeasureReadOnly: action.isLinked,
+    isLinked: action.isLinked
   })),
   on(CoreTakeoffAction.measureTypeChanged, (state, action) => ({
     ...state,

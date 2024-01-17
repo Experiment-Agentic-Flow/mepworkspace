@@ -73,7 +73,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
-
+    
     if (!this.hasGraphicalTakeoff) {
       combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
         .pipe(take(1))
