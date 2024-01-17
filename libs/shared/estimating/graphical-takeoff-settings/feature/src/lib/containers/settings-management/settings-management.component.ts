@@ -61,6 +61,14 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     companySettingsSection.links.push({ template: 'scalesList', name: 'scales' });
 
+    this.stateService.enableCustomSymbolPointsFeature$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableCustomSymbolPointsFeature) => {
+        if (enableCustomSymbolPointsFeature) {
+          companySettingsSection.links.push({ template: 'customSymbolPoints', name: 'canvasSettings.customSymbolPoints' });
+        }
+      });
+
     companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings' });
 
     companySettingsSection.links.push({
