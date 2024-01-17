@@ -33,12 +33,10 @@ export const updateScale = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[Split Primary Drawing] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId: string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
 );
 
-export const deleteTakeoffCompleted = createAction(
-  '[Split Primary Drawing] Delete Takeoff Completed'
-);
+export const deleteTakeoffCompleted = createAction('[Split Primary Drawing] Delete Takeoff Completed');
 
 export const setCurrentAnnotationGroup = createAction(
   '[Split Primary Drawing] Set Current Annotation',

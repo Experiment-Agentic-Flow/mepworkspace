@@ -1,15 +1,15 @@
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
@@ -94,25 +94,19 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       map((action) => {
         const itemIds = action.payload.itemIds;
         const annotationDetails = action.payload.annotationDetails;
-        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds: itemIds, annotationDetails: annotationDetails })
+        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+          itemIds: itemIds,
+          annotationDetails: annotationDetails,
+        });
       })
     )
   );
-  
+
   broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
-      withLatestFrom(
-        this.licenseFacade.featureSplitPrimaryDrawing$,
-        this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-      ),
-      filter(
-        ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
-          isPrimaryDrawingDetachable && isPrimaryDrawingDetached
-      ),
-      map(([action, _]) => {
-        
-        return AnnotationAction.setCurrentAnnotationGroup( action.payload.currentAnnotation );
+      map((action) => {
+        return AnnotationAction.setCurrentAnnotationGroup(action.payload.currentAnnotation);
       })
     )
   );
