@@ -10,23 +10,23 @@
         <mat-sidenav-container class="common-side-nav">
             <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
                 <mat-nav-list>
-                    <mat-list-item routerLink="overview" class="common-nav-list-item"
+                    <mat-list-item id="cableOverviewTab" routerLink="overview" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         Overview
                     </mat-list-item>
-                    <mat-list-item routerLink="details" class="common-nav-list-item"
+                    <mat-list-item id="cableDetailsTab" routerLink="details" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         Details
                     </mat-list-item>
-                    <mat-list-item routerLink="connection" class="common-nav-list-item"
+                    <mat-list-item id="cableConnectionTab" routerLink="connection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         Connection
                     </mat-list-item>
-                    <mat-list-item routerLink="grouping" class="common-nav-list-item"
+                    <mat-list-item id="cableGroupingTab" routerLink="grouping" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         Grouping
                     </mat-list-item>
-                    <mat-list-item routerLink="protection" class="common-nav-list-item"
+                    <mat-list-item id="cableProtectionTab" routerLink="protection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         Protection
                     </mat-list-item>
@@ -42,7 +42,7 @@
 
     <div class="common-footer">
         <div class="common-footer-button-container">
-            <button class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId,cableId,cable)"
+            <button id="applyCableChanges" class="common-footer-button" style="width: 100%;" (click)="saveCable(projectId,cableId,cable)"
                 [disabled]="!(isApplyEnabled$ | async)">
                 <span *ngIf="(isApplying$ | async)">
                     <modus-spinner color="white" size=".5rem"></modus-spinner>

@@ -18,25 +18,46 @@ describe('PanelDataService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should have project data count', () => {
-    const result = service.getProjectData();
-    result.subscribe((data) => {
-      expect(data.length).toBe(3)
+ 
+  it('should return panel data', () => {
+    const projectName = 'Test Project';
+    const initialize = true;
+    const panelList = [
+      { panelName: 'Panel 1', id: 1 },
+      { panelName: 'Panel 2', id: 2 },
+      { panelName: 'Panel 3', id: 3 }
+    ];
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(panelList);
+
+    service.getPanelData(projectName, initialize).subscribe((data) => {
+      expect(data).toEqual(panelList);
+    });
+  });
+  it('should return circuit data', () => {
+    const projectName = 'Test Project';
+    const panelName = 'Panel 1';
+    const circuitList = [
+      { circuitName: 'Circuit 1', isSelected: true },
+      { circuitName: 'Circuit 2', isSelected: false },
+      { circuitName: 'Circuit 3', isSelected: true }
+    ];
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(circuitList);
+
+    service.getCircuitData(projectName, panelName).subscribe((data) => {
+      expect(data).toEqual(circuitList);
     });
   });
 
-  it('should have panel data count', () => {
-    const result = service.getPanelData();
-    result.subscribe((data) => {
-      expect(data.length).toBe(7)
-    });
-  });
+it('should return project data', () => {
+  const projectList = [
+    { projectName: 'Project 1', id: 1 },
+    { projectName: 'Project 2', id: 2 },
+    { projectName: 'Project 3', id: 3 }
+  ];
+  jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(projectList);
 
-  it('should have circuit data count', () => {
-    const result = service.getCircuitData();
-    result.subscribe((data) => {
-      expect(data.length).toBe(27)
-
-    });
+  service.getProjectData().subscribe((data) => {
+    expect(data).toEqual(projectList);
   });
+});
 });

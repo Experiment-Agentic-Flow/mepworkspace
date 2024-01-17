@@ -10,16 +10,16 @@
     <mat-sidenav-container class="common-side-nav">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
-          <mat-list-item routerLink="overview" class="common-nav-list-item" [routerLinkActive]="['is-active']">            
+          <mat-list-item id="supplyOverviewTab" routerLink="overview" class="common-nav-list-item" [routerLinkActive]="['is-active']">            
             Overview
           </mat-list-item>
-          <mat-list-item routerLink="connectionvoltage" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="supplyConnectionAndVoltageTab" routerLink="connectionvoltage" class="common-nav-list-item" [routerLinkActive]="['is-active']">
             Connection & Voltage          
           </mat-list-item>
-          <mat-list-item routerLink="faultconditions" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="supplyFaultConditionsTab" routerLink="faultconditions" class="common-nav-list-item" [routerLinkActive]="['is-active']">
             Fault Conditions
           </mat-list-item>
-          <mat-list-item routerLink="protection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="supplyProtectionTab" routerLink="protection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
             Protection
           </mat-list-item>
         </mat-nav-list>
@@ -37,7 +37,7 @@
 
   <div class="common-footer">
     <div class="common-apply-button-container">
-      <button class="apply-button" style="width: 100%;" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
+      <button id="applySupplyChanges" class="apply-button" style="width: 100%;" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>
           &nbsp;Applying...
