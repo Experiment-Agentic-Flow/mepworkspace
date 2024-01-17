@@ -69,7 +69,7 @@ describe('CreateBomSignalRReceiverService', () => {
 
     describe('Create Bom', () => {
 
-        ['BomDefinitionCompleted', 'BomDefinitionFailed' ].forEach((event) => {
+        ['BomDefinitionCompleted', 'BomDefinitionFailed', 'BomDefinitionProgressUpdated'].forEach((event) => {
           it(`should emit event data for ${event}`, fakeAsync(() => {
             const subject = TestBed.inject(CreateBomSignalRReceiverService);
             let emit: string;

@@ -103,7 +103,7 @@ describe('PrimaryDrawingFacade', () => {
     const selectedLineItemId = '1';
     const itemDescription = 'item';
     const lineItemType = AnnotationGroupType.manualCountTakeoff;
-   
+
     const mockPayload = {
       selectedLineItemId,
       itemDescription,
@@ -118,6 +118,25 @@ describe('PrimaryDrawingFacade', () => {
     expect(emits[0]).toEqual({
       payload: mockPayload,
       type: '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
+    });
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId and broadcastedSelectAnnotationByEstimateLineItemId$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.broadcastedSelectAnnotationByEstimateLineItemId$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
+
+    const mockPayload = {
+      selectedLineItemId: '1',
+    };
+    actions$.next(
+      SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId(mockPayload)
+    );
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing Broadcast] Select Annotation By Estimate Line Item Id',
+      payload: mockPayload,
     });
   });
 
@@ -165,7 +184,6 @@ describe('PrimaryDrawingFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   });
-
 
   it('should dispatch updateScale action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
@@ -221,5 +239,20 @@ describe('PrimaryDrawingFacade', () => {
       payload: mockPayload,
       type: '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
     });
+  });
+
+
+  it('should dispatch deleteLineItemsByAnnotations action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.deleteLineItemsByAnnotations(['1'], { annotationGroup: null, countedCount: 10, countedLength: 0});
+    
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({
+        itemIds: ['1'],
+        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0},
+      })
+    );
   });
 });
