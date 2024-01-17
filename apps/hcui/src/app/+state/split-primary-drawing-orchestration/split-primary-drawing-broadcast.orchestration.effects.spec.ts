@@ -13,6 +13,7 @@ import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphica
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import {CoreTakeoffAction} from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -177,6 +178,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
     });
   });
+  
   describe('broadcastDeleteLineItemsByAnnotations$', () => {
     it('should call GraphicalTakeoffActions.deleteLineItemsByAnnotations on broadcastDeleteLineItemsByAnnotations action ', () => {
       actions$ = hot('a', {
@@ -190,6 +192,20 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
 
       expect(effects.broadcastDeleteLineItemsByAnnotations$).toBeObservable(expected);
+    });
+  });
+  
+  describe('broadcastCancelTakeoff$', () => {
+    it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffByDrawingWindow action ', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffByDrawingWindow(),
+      });
+
+      const expected = hot('a', {
+        a: CoreTakeoffAction.cancelTakeoff(),
+      });
+
+      expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
     });
   });
 });

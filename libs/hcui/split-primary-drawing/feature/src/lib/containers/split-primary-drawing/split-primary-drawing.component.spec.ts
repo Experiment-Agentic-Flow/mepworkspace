@@ -16,6 +16,7 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimati
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  CANVAS_CALLBACK_NAME,
   COMMAND,
   CanvasCommand,
   TOOL_CATEGORY,
@@ -58,7 +59,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-    splitPrimaryDrawingFacade.cancelTakeoff$ = new Subject<void>();
+    splitPrimaryDrawingFacade.cancelTakeoffBySplitWindow$ = new Subject<void>();
     
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -294,7 +295,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       initComponent();
       fixture.detectChanges();
 
-      (splitPrimaryDrawingFacade.cancelTakeoff$ as Subject<void>).next(null);
+      (splitPrimaryDrawingFacade.cancelTakeoffBySplitWindow$ as Subject<void>).next(null);
 
       expect(canvasManagerService.cancelRun).toHaveBeenCalledOnceWith(true);
     });
@@ -571,6 +572,32 @@ describe('SplitPrimaryDrawingComponent', () => {
 
       expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).not.toHaveBeenCalledTimes(1);
 
+    });
+  });
+  
+  describe('onCanvasCallback', () => {
+    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is false', () => {
+      initComponent();
+      const data = { isExternal: false };
+      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+    });
+
+    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined', () => {
+      initComponent();
+      const data = { isExternal: undefined, groupId: '1' };
+      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+    });
+
+    it('should not call primaryDrawingFacade.cancelTakeoff when data isExternal is true', () => {
+      initComponent();
+      const data = { isExternal: true }
+      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
     });
   });
 });

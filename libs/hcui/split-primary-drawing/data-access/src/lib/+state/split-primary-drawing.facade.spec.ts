@@ -210,12 +210,12 @@ describe('PrimaryDrawingFacade', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
 
-    facade.cancelTakeoff$.subscribe((completed) => emits.push(completed));
+    facade.cancelTakeoffBySplitWindow$.subscribe((completed) => emits.push(completed));
 
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoff());
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffBySplitWindow());
 
     expect(emits[0]).toEqual({
-      type: '[Split Primary Drawing Broadcast] Cancel Takeoff',
+      type: '[Split Primary Drawing Broadcast] Cancel Takeoff By Split Window',
     });
   });
 
@@ -236,7 +236,6 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-
   it('should dispatch deleteLineItemsByAnnotations action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');
@@ -248,6 +247,17 @@ describe('PrimaryDrawingFacade', () => {
         itemIds: ['1'],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0},
       })
+    );
+  });
+
+  it('should dispatch cancelTakeoff action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.cancelTakeoff();
+    
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.cancelTakeoff()
     );
   });
 });
