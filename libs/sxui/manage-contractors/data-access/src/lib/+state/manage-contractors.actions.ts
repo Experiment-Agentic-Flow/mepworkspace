@@ -3,9 +3,9 @@ import {
   AssignPopupRequest,
   BatchResponse,
   ContactResponseItem,
-  DistributorContactModel,
   DistributorContactOperationsModel,
   DistributorResponse,
+  DistributorUserModel,
   DistributorUserResponseModel,
   EditPopupRequest,
   Relationship,
@@ -120,7 +120,7 @@ export const loadDistributorContacts = createAction(
 
 export const loadDistributorContactsSuccess = createAction(
   '[ManageContractors/API] Get Distributor Contacts Success',
-  props<{ distributorContacts: Paginated<DistributorContactModel> }>()
+  props<{ distributorContacts: Paginated<DistributorUserModel> }>()
 );
 
 export const loadDistributorContactsFailure = createAction('[ManageContractors/API] Get Distributor Contacts Failure', props<{
@@ -129,7 +129,7 @@ export const loadDistributorContactsFailure = createAction('[ManageContractors/A
 
 export const updateDistributorContacts = createAction(
   '[DistributorContacts/API] Update Distributor Contacts',
-  props<{ contact: DistributorContactModel, relationshipId: string }>()
+  props<{ contact: DistributorUserModel, relationshipId: string }>()
 );
 
 export const updateDistributorContactsSuccess = createAction('[DistributorContacts/API] Update Distributor Contacts Success');
@@ -140,7 +140,7 @@ export const updateDistributorContactsFailure = createAction('[DistributorContac
 
 export const updateDistributorContact = createAction(
   '[DistributorContacts/API] Update Distributor Contact',
-  props<{ contact: DistributorContactModel }>()
+  props<{ contact: DistributorUserModel }>()
 );
 
 export const updateDistributorContactSuccess = createAction('[DistributorContacts/API] Update Distributor Contact Success');

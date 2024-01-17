@@ -4,8 +4,9 @@ import {
   ContactResponseItem,
   Contractor,
   ContractorResponse,
-  DistributorContactModel,
   DistributorResponse,
+  DistributorUserModel,
+  DistributorUserResponseModel,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
@@ -15,7 +16,6 @@ import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 let mockDistributorSummary: DistributorSummary;
 let mockContractorSummary: ContractorSummary;
@@ -31,9 +31,9 @@ let mockContactResponseItem: ContactResponseItem;
 let mockContractorDetails: BatchResponse<ContactResponseItem>;
 let mockPriceColumns: Paginated<string>;
 let mockDistributorUser: DistributorUserResponseModel;
-let mockDistributorContact: DistributorContactModel;
+let mockDistributorContact: DistributorUserModel;
 let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
-let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
+let mockDistributorContactsResponse: Paginated<DistributorUserModel>;
 
 beforeEach(() => {
   mockDistributorSummary = {
