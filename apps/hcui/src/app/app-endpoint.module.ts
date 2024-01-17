@@ -9,8 +9,8 @@ import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/toke
 import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
-import { TAKEOFF_ORCHESTRATOR_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { TAKEOFF_SAGA_HUB_CONFIG_OVERRIDE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 @NgModule({
   providers: [

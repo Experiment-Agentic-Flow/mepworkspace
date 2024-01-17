@@ -6,7 +6,7 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
-import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -27,7 +27,7 @@ export class TakeoffOrchestratorFacade {
   updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
 
   constructor(
-    @Inject(TAKEOFF_SAGA_HUB_CONFIG_BASE) private takeoffSagaHub,
+    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
     private store: Store<TakeoffOrchestratorPartialState>
   ) {}
 

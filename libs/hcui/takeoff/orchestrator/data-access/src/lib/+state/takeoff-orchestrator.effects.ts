@@ -18,7 +18,7 @@ import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/op
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -35,7 +35,7 @@ export class TakeoffOrchestratorEffects {
     private takeoffOrchestratorService: TakeoffOrchestratorService,
     private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
-    @Inject(TAKEOFF_SAGA_HUB_CONFIG_BASE) private takeoffSagaHub
+    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub
   ) {}
 
   listenToTakeoffEvents$ = createEffect(() =>
