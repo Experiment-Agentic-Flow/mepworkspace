@@ -44,7 +44,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   selectedBom: BomModel;
   readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   selectedProjectId: string;
-  private unsubscribe$: Subject<void>;
+  unsubscribe$: Subject<void>  = new Subject<void>();
   totalBoms: number = 0;
 
   constructor(
@@ -57,10 +57,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
-    this.unsubscribe$ = new Subject<void>();
     this.setupGridOptions();
     this.setupDatasource();
     this.setupToolbarOptions();
@@ -108,6 +107,12 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.gridOptions.dataSource = response?.items;
       this.totalBoms = response?.totalItems ?? 0;
+
+      //unsubcribe if some data is loaded and we are not in default configuration (so we are in the project screen and we want to show a part of boms)
+      //this is needed to prevent the grid from re loading data when navigating to show all page or my boms
+      if (response?.items && !this.defaultConfiguration) {
+        this.unsubscribe$.next();
+      }
     });
   }
 
@@ -214,7 +219,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
             }
           });
       }
-    }).finally(() =>  this.isLoading = false)
+    }).finally(() => this.isLoading = false)
   }
 
   async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
@@ -243,7 +248,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
       this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
 
-        if(response === null) {
+        if (response === null) {
           resolve({ bomLines: [], totalPages: 0 });
         }
 
@@ -255,7 +260,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewBomClicked(): void {
-    this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any,any,ComponentRef<CreateBomComponent>>;
+    this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   }
 
   displayDialog(title: string, message: string, primaryButtonText: string, secondaryButtonText: string) {

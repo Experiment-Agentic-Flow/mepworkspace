@@ -199,6 +199,37 @@ describe('BomListGridComponent', () => {
       expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
     });
 
+    [
+      { defaultConfiguration: false, boms: mockBoms, unsubscribed: true },
+      { defaultConfiguration: false, boms: undefined, unsubscribed: false },
+      { defaultConfiguration: true, boms: mockBoms,  unsubscribed: false },
+      { defaultConfiguration: true, boms: undefined,  unsubscribed: false },
+    ].forEach((testCase) => {
+      fit('should set the grid dataSource and then unsubscribe based on boms$ and defaultConfiguration', fakeAsync(() => {
+        const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+        sxuiProjectsFacade.boms$ = of(testCase.boms);
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+        component.defaultConfiguration = testCase.defaultConfiguration;
+
+        let unsubscribed = false;
+        component.unsubscribe$.subscribe(() => {
+          if (!unsubscribed) {
+            unsubscribed = true;
+          }
+        });
+
+        fixture.detectChanges();
+
+        tick(1000);
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+        expect(mepGrid.gridOptions.dataSource).toEqual(testCase.boms?.items);
+        expect(unsubscribed).toEqual(testCase.unsubscribed);
+      }));
+    });
+
      it('should get count of boms from state', () => {
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       sxuiProjectsFacade.boms$ = of(mockBoms);
