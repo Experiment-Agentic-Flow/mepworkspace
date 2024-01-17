@@ -356,7 +356,7 @@ describe('AutocountDrawComponent', () => {
   describe('onDrawAndContinue', () => {
     it('should draw selected matches from primary search', () => {
       autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' } as SearchResult,
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: "Recepticle" } as SearchResult,
       ] as SearchResult[]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -370,6 +370,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
         searchId: 'search-id',
+        sourceName: 'Recepticle',
         matches: [
           { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
           { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
@@ -402,6 +403,7 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
+        sourceName: undefined
       });
       expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
         { op: 'replace', path: '/layerId', value: 'layer-id' },
@@ -437,6 +439,7 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
+        sourceName: undefined
       });
       expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
         searchId: 'search-id',
@@ -474,6 +477,7 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
+        sourceName: undefined,
       });
       expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
         searchId: 'search-id',
@@ -490,7 +494,7 @@ describe('AutocountDrawComponent', () => {
         {
           searchId: 'search-id',
           subSearches: [
-            { searchId: 'subSearch-id', styleId: 'style-id', layerId: 'layer-id' } as SearchResult,
+            { searchId: 'subSearch-id', styleId: 'style-id', layerId: 'layer-id', name: "recepticle" } as SearchResult,
           ] as SearchResult[],
         } as SearchResult,
       ] as SearchResult[]);
@@ -512,6 +516,7 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
+        sourceName: "recepticle"
       });
       expect(autocountFacade.updateSubSearch).not.toHaveBeenCalled();
       expect(component.selectAll).toHaveBeenCalledWith(false);
@@ -542,7 +547,7 @@ describe('AutocountDrawComponent', () => {
     it('should draw selected matches and emit close', () => {
       createComponent();
       autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' } as SearchResult,
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: "recepticle" } as SearchResult,
       ] as SearchResult[]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -563,6 +568,7 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
+        sourceName: "recepticle"
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
       expect(component.close.emit).toHaveBeenCalled();
@@ -570,7 +576,7 @@ describe('AutocountDrawComponent', () => {
 
     it('should draw selected matches and update style and layer if style and layer are different on primary search', () => {
       createComponent();
-      autocountFacade.activeDrawingSearches$ = of([{ searchId: 'search-id' } as SearchResult] as SearchResult[]);
+      autocountFacade.activeDrawingSearches$ = of([{ searchId: 'search-id'} as SearchResult] as SearchResult[]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
@@ -592,6 +598,7 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
+        sourceName: undefined
       });
       expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
         { op: 'replace', path: '/layerId', value: 'layer-id' },
