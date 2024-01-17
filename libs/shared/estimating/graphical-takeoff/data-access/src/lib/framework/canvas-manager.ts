@@ -1000,8 +1000,6 @@ export class CanvasManager {
       this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);
     }
 
-    this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
-
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(false);
     }
