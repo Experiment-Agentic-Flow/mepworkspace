@@ -17,7 +17,7 @@
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="graphicalTakeoffToolsDisabled$ | async"
-    [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
+    [isAutoCountResultsEnabled]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -131,20 +131,23 @@
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
-    [visible]="isAutoCountSearchPatternVisible$ | async"
+    [visible]="
+      (autocountContextType$ | async) === AutocountContextType.DefiningPrimarySearch ||
+      (autocountContextType$ | async) === AutocountContextType.DefiningSecondarySearch ||
+      (autocountContextType$ | async) === AutocountContextType.EditingSearch
+    "
     (onContentReady)="onContentReady($event)"
-    (onShown)="onShown()"
+    (onShown)="onAutocountSearchPopupShown()"
   >
     <mep-autocount-search-popup
-      [shouldSelectNameInput]="isAutoCountSearchPopupShown"
-      (editSearchArea)="activateAutoCountTool($event)"
-      (close)="onCloseAutoCountSearchPattern($event)"
+      (editSearchArea)="drawAutocountSearch($event)"
+      (close)="onCloseAutoCountSearchPattern()"
     >
     </mep-autocount-search-popup>
   </dx-popup>
   <dx-popup
     id="{{ autoCountSearchResultPopupId }}"
-    [visible]="isAutoCountReviewInGrid$ | async"
+    [visible]="(autocountContextType$ | async) === AutocountContextType.ReviewingInGrid"
     [width]="'calc(100% - 56px)'"
     [height]="'calc(100% - 128px)'"
     [showTitle]="false"
@@ -155,12 +158,12 @@
     <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
-      (defineSecondarySearchArea)="activateAutoCountTool($event)"
-      (editSearch)="onEditPrimarySearch()"
+      (defineSecondarySearchArea)="drawAutocountSearch($event)"
     >
     </mep-autocount-search-result>
   </dx-popup>
   <dx-popup
+    *ngIf="(autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch"
     id="{{ autoCountRepeatSearchPopupId }}"
     [height]="'auto'"
     [width]="'800px'"
@@ -169,13 +172,10 @@
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
-    [visible]="isAutoCountRepeatSearchVisible"
+    [visible]="true"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search
-      *ngIf="isAutoCountRepeatSearchVisible"
-      (close)="onCloseAutoCountRepeatSearch()"
-    ></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
@@ -269,8 +269,7 @@
 
   <mep-autocount-review-on-drawing-bottom-panel
     id="autocountReviewOnDrawingBottomPanel"
-    [hidden]="!(reviewOnDrawingPanelBottomVisibleSubject$ | async)"
-    (close)="onCloseReviewOnDrawing()"
+    [hidden]="(autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing"
   >
   </mep-autocount-review-on-drawing-bottom-panel>
 
@@ -344,10 +343,10 @@
 </mep-annotation-properties>
 
 <mep-autocount-side-panel
-  [isOpen]="isAutoCountPanelOpen"
+  [isOpen]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
-  (newSearchClicked)="activateAutoCountTool()"
+  (newSearchClicked)="drawAutocountSearch()"
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
@@ -364,13 +363,13 @@
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"
-  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  (snackbarCancel)="onPrimaryAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountDrawConfig"
 ></mep-snackbar>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawSecondaryConfig"
-  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  (snackbarCancel)="onSecondaryAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountDrawSecondaryConfig"
 ></mep-snackbar>
 

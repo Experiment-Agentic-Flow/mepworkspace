@@ -39,9 +39,9 @@ import {
   AutocountReviewOnDrawingBottomPanelComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
+  AutocountContextType,
   MatchSelection,
   PatternSearchArea,
-  ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -74,7 +74,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -278,18 +278,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
 
-  readonly isAutoCountReviewInGridSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  readonly isAutoCountReviewInGrid$ = this.isAutoCountReviewInGridSubject.asObservable();
-  readonly isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  readonly isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
-  readonly reviewOnDrawingPanelBottomVisibleSubject$ = new BehaviorSubject<boolean>(false);
+  readonly AutocountContextType = AutocountContextType;
+  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
-  isAutoCountPanelOpen = false;
-  isAutoCountSearchPopupShown: boolean;
-  isAutoCountRepeatSearchVisible = false;
-  isReviewOnDrawing = false;
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
 
@@ -461,7 +454,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         if (this.drawingChanged) {
           this.resetAnnotations(this.activeDrawing.id);
-          this.autocountFacade.closeBottomPanel();
         }
 
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -574,18 +566,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.handleAutoCountSearchInProgressChange();
-    this.handleAutoCountDrawingReviewInProgressChange();
-
-    combineLatest([
-      this.isAutoCountSearchPatternVisible$,
-      this.isAutoCountReviewInGrid$,
-      this.autocountFacade.inReviewOnDrawing$,
-    ])
-      .pipe(takeUntil(this.unsubscribe), skip(1))
-      .subscribe(([isAutoCountSearchPatternVisible, isAutoCountReviewInGrid, inReviewOnDrawing]) => {
-        this.isAutoCountPanelOpen = !(isAutoCountSearchPatternVisible || isAutoCountReviewInGrid || inReviewOnDrawing);
-      });
+    this.handleAutoCountContextChange();
+    this.handleAutoCountToolCancelled();
 
     this.stateService.selectedSearchId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchId) => {
       this.selectedSearchId = selectedSearchId;
@@ -672,17 +654,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
 
-    this.autocountFacade.reviewOnDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.isAutoCountReviewInGridSubject.next(false);
-    });
-
     this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
       this.canvasManager.drawSearchResults(action.resultsToDraw);
-    });
-
-    this.autocountFacade.reviewSymbolsInGrid$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
-      this.isAutoCountReviewInGridSubject.next(true);
     });
   }
 
@@ -707,48 +680,58 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return [...onlyInOld, ...onlyInNew];
   }
 
-  private handleAutoCountSearchInProgressChange() {
+  private handleAutoCountToolCancelled() {
     this.activeCanvasService.activeTool$
       .pipe(
         pairwise(),
         filter(
           ([previousCanvasTool, activeCanvasTool]) =>
-            previousCanvasTool?.source === this.toolsProvider.autoCountSearch.id ||
-            activeCanvasTool.source === this.toolsProvider.autoCountSearch.id
+            previousCanvasTool?.source === this.toolsProvider.autoCountSearch.id &&
+            activeCanvasTool?.source !== this.toolsProvider.autoCountSearch.id
         ),
-        map(([_, activeCanvasTool]) => activeCanvasTool.source === this.toolsProvider.autoCountSearch.id),
         takeUntil(this.unsubscribe)
       )
-      .subscribe((isAutoCountPatternSearchActive) => {
-        if (isAutoCountPatternSearchActive) {
-          this.isAutoCountPanelOpen = false;
-        }
-
-        if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
-          this.snackbarService.toggleAutoCountDrawSecondary(isAutoCountPatternSearchActive);
-        } else {
-          this.snackbarService.toggleAutoCountDraw(isAutoCountPatternSearchActive);
-        }
+      .subscribe(() => {
+        this.autocountFacade.activeContext$.pipe(take(1)).subscribe((context) => {
+          if (
+            context.type === AutocountContextType.DrawingPrimarySearch ||
+            context.type === AutocountContextType.DrawingSecondarySearch
+          ) {
+            this.autocountFacade.closeContext();
+          }
+        });
       });
   }
 
-  private handleAutoCountDrawingReviewInProgressChange() {
-    this.autocountFacade.inReviewOnDrawing$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isReviewOnDrawingInProgress) => {
-        this.isReviewOnDrawing = isReviewOnDrawingInProgress;
-        if (isReviewOnDrawingInProgress) {
-          this.reviewOnDrawingPanelBottomVisibleSubject$.next(true);
-        } else {
-          this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
-        }
-      });
-  }
+  private handleAutoCountContextChange() {
+    this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
+      this.snackbarService.toggleAutoCountDraw(false);
+      this.snackbarService.toggleAutoCountDrawSecondary(false);
+      this.canvasManager.cancelRun(false);
 
-  onCloseReviewOnDrawing() {
-    this.reviewOnDrawingPanelBottomVisibleSubject$.next(false);
-    this.isAutoCountReviewInGridSubject.next(false);
-    this.isAutoCountPanelOpen = true;
+      switch (context?.type) {
+        case AutocountContextType.DrawingPrimarySearch: {
+          this.activateAutoCountTool();
+          this.snackbarService.toggleAutoCountDraw(true);
+          break;
+        }
+        case AutocountContextType.DrawingSecondarySearch: {
+          this.activateAutoCountTool(context.secondarySearchArea);
+          this.snackbarService.toggleAutoCountDrawSecondary(true);
+          break;
+        }
+        case AutocountContextType.DefiningPrimarySearch:
+        case AutocountContextType.DefiningSecondarySearch: {
+          const url = this.activeDrawing?.pngPath;
+          this.autoCountSearchPopupComponent.init(url, context.area, this.activeDrawing?.rotation);
+          break;
+        }
+        case AutocountContextType.EditingSearch: {
+          this.initEditAutoCountSearchPopup();
+          break;
+        }
+      }
+    });
   }
 
   streamActiveScale() {
@@ -881,16 +864,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    //cancel merge and split if another annotation tool is selected
-    if (command.category === TOOL_CATEGORY.annotations) {
-      this.cancelMerge();
-      this.cancelSplit();
-    }
-
-    if (command.tool?.name === AnnotationGroupType.linkedView) {
-      this.linkedViewService.resetTemporaryLinkedViews();
-    }
-
     if (
       command.command === COMMAND.toggleAddersAndElevations &&
       this.activeCanvasToolName === 'connectedLine' &&
@@ -899,6 +872,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ) {
       this.handleAddersAndElevations();
       return;
+    }
+
+    if (command.id === this.toolsProvider.autoCountSearch.id) {
+      if (this.activeCanvasService.activeTool?.source === this.toolsProvider.autoCountSearch.id) {
+        this.autocountFacade.closeContext();
+      } else {
+        // If a new primary search was initiated with the keyboard shortcut we still go via the autocount facade to set
+        // the appropriate context. The actual tool will be activated as a result of the context change.
+        this.autocountFacade.drawPrimarySearch();
+      }
+      return;
+    }
+
+    if (command.category === TOOL_CATEGORY.annotations) {
+      this.cancelMerge();
+      this.cancelSplit();
+    }
+
+    if (command.tool?.name === AnnotationGroupType.linkedView) {
+      this.linkedViewService.resetTemporaryLinkedViews();
     }
 
     this.processCommand(command);
@@ -1185,7 +1178,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
-        this.toggleAutoCountPanel();
+        this.autocountFacade.toggleListingResults();
         break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
@@ -1194,15 +1187,20 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
+        const patternSearchArea = event.data as PatternSearchArea;
         switch (event.data.source) {
-          case this.toolsProvider.autoCountSearch.id:
-            const url = this.activeDrawing?.pngPath;
-            this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
-            this.isAutoCountSearchPatternVisibleSubject.next(true);
+          case this.toolsProvider.autoCountSearch.id: {
+            if (patternSearchArea.secondarySearchArea) {
+              this.autocountFacade.defineSecondarySearch(patternSearchArea);
+            } else {
+              this.autocountFacade.definePrimarySearch(patternSearchArea);
+            }
             break;
-          case this.toolsProvider.autoRenameDrawing.id:
-            this.autoRenameFacade.snapshotTaken(event.data);
+          }
+          case this.toolsProvider.autoRenameDrawing.id: {
+            this.autoRenameFacade.snapshotTaken(patternSearchArea);
             break;
+          }
         }
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
@@ -1449,7 +1447,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAutoCountPanelCancelled(): void {
-    this.isAutoCountPanelOpen = false;
+    this.autocountFacade.closeContext();
   }
 
   onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
@@ -1492,15 +1490,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoRenameFacade.autoRenameCancelled();
   }
 
-  private toggleAutoCountPanel() {
-    this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
-  }
-
   private toggleDebugToolsPanel() {
     this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen;
   }
 
-  activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
+  drawAutocountSearch(secondarySearchArea?: SecondarySearchArea) {
+    if (secondarySearchArea) {
+      this.autocountFacade.drawSecondarySearch(secondarySearchArea);
+    } else {
+      this.autocountFacade.drawPrimarySearch();
+    }
+  }
+
+  private activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
     const autoCountSearchTool = this.toolsProvider.autoCountSearch;
     if (secondarySearchArea) {
       autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
@@ -1528,15 +1530,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeCanvasService.clearMultiPageRunInfo();
   }
 
-  onAutoCountSnackbarCancelled(): void {
-    if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
-      this.snackbarService.autoCountDrawSecondaryConfig = null;
-      this.showAutoCountSearchResultPopup(this.selectedSearchId);
-    } else {
-      this.snackbarService.autoCountDrawConfig = null;
-      this.isAutoCountPanelOpen = true;
-      this.resetActiveTool();
-    }
+  onSecondaryAutoCountSnackbarCancelled(): void {
+    this.snackbarService.autoCountDrawSecondaryConfig = null;
+    this.showAutoCountSearchResultPopup(this.selectedSearchId);
+  }
+
+  onPrimaryAutoCountSnackbarCancelled(): void {
+    this.snackbarService.autoCountDrawConfig = null;
+    this.autocountFacade.closeContext();
+    this.resetActiveTool();
   }
 
   private resetActiveTool() {
@@ -1678,28 +1680,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (selectedSearch.isAutomated) {
         this.autocountFacade.reviewOnDrawing();
       } else {
-        this.isAutoCountReviewInGridSubject.next(true);
+        this.autocountFacade.reviewSymbolsInGrid();
       }
     });
   }
 
   onCloseAutoCountSearchResult(): void {
-    this.isAutoCountReviewInGridSubject.next(false);
+    this.autocountFacade.closeContext();
   }
 
-  onCloseAutoCountSearchPattern(searchId: string): void {
-    this.isAutoCountSearchPopupShown = false;
-    this.isAutoCountSearchPatternVisibleSubject.next(false);
-
-    if (searchId) {
-      this.showAutoCountSearchResultPopup(searchId);
-    }
+  onCloseAutoCountSearchPattern(): void {
+    this.autocountFacade.closeContext();
   }
 
-  onEditPrimarySearch(): void {
-    this.isAutoCountReviewInGridSubject.next(false);
-    const searchIdex = this.activeDrawingSearches.findIndex((item) => item.searchId === this.selectedSearchId);
-    const searchResult = this.activeDrawingSearches[searchIdex];
+  private initEditAutoCountSearchPopup() {
+    const searchResult = this.activeDrawingSearches.find((item) => item.searchId === this.selectedSearchId);
     const matches = searchResult.matches.map((match) => ({ ...match }));
     const match = matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0))[0];
     const area: PatternSearchArea = {
@@ -1714,7 +1709,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.activeDrawing?.rotation,
       searchResult
     );
-    this.isAutoCountSearchPatternVisibleSubject.next(true);
   }
 
   private setDefaultAddersValue(): void {
@@ -1785,16 +1779,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onShowRepeatSearch(): void {
     this.resetActiveTool();
-    this.setVisibilityForRepeatSearch(true);
+    this.autocountFacade.defineRepeatSearch();
   }
 
   onCloseAutoCountRepeatSearch(): void {
-    this.setVisibilityForRepeatSearch(false);
-  }
-
-  private setVisibilityForRepeatSearch(isAutoCountRepeatSearchVisible: boolean) {
-    this.isAutoCountRepeatSearchVisible = isAutoCountRepeatSearchVisible;
-    this.isAutoCountPanelOpen = !isAutoCountRepeatSearchVisible;
+    this.autocountFacade.closeContext();
   }
 
   private toggleHoverPanel(event) {
@@ -1876,7 +1865,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return measurementReportRequestObject;
   }
 
-  onShown() {
-    this.isAutoCountSearchPopupShown = true;
+  onAutocountSearchPopupShown() {
+    this.autoCountSearchPopupComponent.selectNameInput();
   }
 }

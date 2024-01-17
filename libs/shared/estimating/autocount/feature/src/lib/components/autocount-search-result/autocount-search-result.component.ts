@@ -23,7 +23,6 @@ import { SearchResultService } from '../../application-services/search-result.se
 export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() close = new EventEmitter();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
-  @Output() editSearch = new EventEmitter();
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
   dateTimeFormat: string;
   selectedSearchId: string;
@@ -108,7 +107,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   onEditSearch(): void {
-    this.editSearch.emit();
+    this.autocountFacade.editSearch();
   }
 
   getSearchTitle(searchResult: SearchResult) {

@@ -1,21 +1,37 @@
-import { Match, MatchExtended, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutocountContext,
+  AutocountContextType,
+  Match,
+  MatchExtended,
+  MatchSelection,
+  SearchResult,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import {
-  closeBottomPanel,
+  closeContext,
+  createPatternSearch,
+  definePrimarySearch,
+  defineRepeatSearch,
+  defineSecondarySearch,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
+  drawPrimarySearch,
   drawResults,
+  drawSecondarySearch,
+  editSearch,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  rerunSearch,
   reviewOnDrawing,
   reviewSymbolsInGrid,
   setSelectedSearchId,
   setTranslationLoaded,
+  toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
   updateSubSearchSuccess,
@@ -24,6 +40,7 @@ import {
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
 export interface AutocountState {
+  activeContext: AutocountContext;
   activeDrawingUrl: string;
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
@@ -35,7 +52,6 @@ export interface AutocountState {
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
-  inReviewOnDrawing: boolean;
 }
 
 export interface AutocountPartialState {
@@ -43,6 +59,7 @@ export interface AutocountPartialState {
 }
 
 export const initialState: AutocountState = {
+  activeContext: { type: AutocountContextType.None },
   activeDrawingUrl: null,
   activeDrawingSearches: null,
   deletedSearchIds: [],
@@ -53,11 +70,89 @@ export const initialState: AutocountState = {
 
   isTranslationLoaded: false,
   isCountedUpdated: false,
-  inReviewOnDrawing: false,
 };
 
 const reducer = createReducer(
   initialState,
+  on(toggleListingResults, (state) => {
+    state = {
+      ...state,
+      activeContext:
+        state.activeContext.type === AutocountContextType.ListingResults
+          ? { type: AutocountContextType.None }
+          : { type: AutocountContextType.ListingResults },
+    };
+    return state;
+  }),
+  on(closeContext, (state) => {
+    switch (state.activeContext.type) {
+      case AutocountContextType.ReviewingInGrid:
+      case AutocountContextType.ReviewingOnDrawing:
+      case AutocountContextType.DrawingPrimarySearch:
+      case AutocountContextType.DefiningPrimarySearch:
+      case AutocountContextType.DefiningRepeatSearch: {
+        state = { ...state, activeContext: { type: AutocountContextType.ListingResults } };
+        break;
+      }
+      case AutocountContextType.DrawingSecondarySearch:
+      case AutocountContextType.DefiningSecondarySearch:
+      case AutocountContextType.EditingSearch: {
+        state = { ...state, activeContext: { type: AutocountContextType.ReviewingInGrid } };
+        break;
+      }
+      default: {
+        state = { ...state, activeContext: { type: AutocountContextType.None } };
+        break;
+      }
+    }
+    return state;
+  }),
+  on(drawPrimarySearch, (state) => {
+    state = { ...state, activeContext: { type: AutocountContextType.DrawingPrimarySearch } };
+    return state;
+  }),
+  on(definePrimarySearch, (state, action) => {
+    state = { ...state, activeContext: { type: AutocountContextType.DefiningPrimarySearch, area: action.area } };
+    return state;
+  }),
+  on(drawSecondarySearch, (state, action) => {
+    state = {
+      ...state,
+      activeContext: {
+        type: AutocountContextType.DrawingSecondarySearch,
+        secondarySearchArea: action.secondarySearchArea,
+      },
+    };
+    return state;
+  }),
+  on(defineSecondarySearch, (state, action) => {
+    state = { ...state, activeContext: { type: AutocountContextType.DefiningSecondarySearch, area: action.area } };
+    return state;
+  }),
+  on(createPatternSearch, (state) => {
+    switch (state.activeContext.type) {
+      case AutocountContextType.DefiningPrimarySearch:
+      case AutocountContextType.DefiningSecondarySearch: {
+        state = { ...state, activeContext: { type: AutocountContextType.ListingResults } };
+        break;
+      }
+    }
+    return state;
+  }),
+  on(defineRepeatSearch, (state) => {
+    state = { ...state, activeContext: { type: AutocountContextType.DefiningRepeatSearch } };
+    return state;
+  }),
+  on(editSearch, (state) => {
+    state = { ...state, activeContext: { type: AutocountContextType.EditingSearch } };
+    return state;
+  }),
+  on(rerunSearch, (state) => {
+    if (state.activeContext.type === AutocountContextType.EditingSearch) {
+      state = { ...state, activeContext: { type: AutocountContextType.ListingResults } };
+    }
+    return state;
+  }),
   on(loadSearches, (state, action) => {
     if (action.drawingUrl !== state.activeDrawingUrl) {
       state = {
@@ -67,6 +162,12 @@ const reducer = createReducer(
         selectedSearchId: null,
         selectedMatches: [],
       };
+
+      // if drawing changed, close review, search, etc.
+      // if results panel was open/closed, keep it open/closed
+      if (state.activeContext.type !== AutocountContextType.None && state.activeContext.type !== AutocountContextType.ListingResults) {
+        state.activeContext = { type: AutocountContextType.ListingResults };
+      }
     }
     return state;
   }),
@@ -210,16 +311,12 @@ const reducer = createReducer(
 
     return state;
   }),
-  on(reviewOnDrawing, (state, action) => {
-    state = { ...state, inReviewOnDrawing: true };
+  on(reviewOnDrawing, (state) => {
+    state = { ...state, activeContext: { type: AutocountContextType.ReviewingOnDrawing } };
     return state;
   }),
-  on(closeBottomPanel, (state, action) => {
-    state = { ...state, inReviewOnDrawing: false };
-    return state;
-  }),
-  on(reviewSymbolsInGrid, (state, action) => {
-    state = { ...state, inReviewOnDrawing: false };
+  on(reviewSymbolsInGrid, (state) => {
+    state = { ...state, activeContext: { type: AutocountContextType.ReviewingInGrid } };
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {
