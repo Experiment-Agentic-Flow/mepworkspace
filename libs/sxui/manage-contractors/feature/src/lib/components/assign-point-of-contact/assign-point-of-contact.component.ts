@@ -4,6 +4,8 @@ import {
   AssignPopupRequest,
   Contractor,
   DistributorContactModel,
+  DistributorContactOperationsModel,
+  DistributorSettings,
   RelationshipStatusEnum
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Subject } from 'rxjs';
@@ -11,10 +13,6 @@ import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
-import {
-  DistributorContactOperationsModel
-} from '../../../../../model/src/lib/models/distributor-contact-operations.model';
-import { DistributorSettings } from '../../../../../model/src/lib/models/distrobutor-settings.enum';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',

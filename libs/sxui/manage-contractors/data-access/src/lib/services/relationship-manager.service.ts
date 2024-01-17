@@ -7,13 +7,11 @@ import { Paginated } from 'libs/shared/content/distributor/management/model/src/
 import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   DistributorContactModel,
+  DistributorContactOperationsModel,
+  DistributorUserResponseModel,
   Relationship,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import {
-  DistributorContactOperationsModel
-} from '../../../../model/src/lib/models/distributor-contact-operations.model';
 
 const defaultVersion = 'v1';
 

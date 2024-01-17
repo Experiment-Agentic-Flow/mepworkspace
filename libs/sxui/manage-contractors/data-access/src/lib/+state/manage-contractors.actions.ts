@@ -4,17 +4,15 @@ import {
   BatchResponse,
   ContactResponseItem,
   DistributorContactModel,
+  DistributorContactOperationsModel,
   DistributorResponse,
+  DistributorUserResponseModel,
   EditPopupRequest,
   Relationship,
   UpdateRelationshipDetailsRequest,
   UploadPopupRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
-import {
-  DistributorContactOperationsModel
-} from '../../../../model/src/lib/models/distributor-contact-operations.model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',
