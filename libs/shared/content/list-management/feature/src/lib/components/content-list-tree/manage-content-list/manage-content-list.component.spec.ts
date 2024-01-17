@@ -92,22 +92,27 @@ describe('ManageContentListComponent', () => {
       expect(component.closePopup.emit).not.toHaveBeenCalled();
     });
 
-    it('should emit addList event with the list data if the form is valid and edit mode is disabled', () => {
-      const mockListData = {
-        description: 'listName',
-        parentId: undefined,
-      } as ContentList;
+    [
+      { addTopLevelListCheckboxValue: true, newAddedListParentId: null },
+      { addTopLevelListCheckboxValue: false, newAddedListParentId: undefined },
+    ].forEach((input) => {
+      it('should emit addList event with the list data if the form is valid and edit mode is disabled', () => {
+        const mockListData = {
+          description: 'listName',
+          parentId: input.newAddedListParentId,
+        } as ContentList;
 
-      initializeComponent();
+        initializeComponent();
 
-      component.manageListForm.get('listDescription').setValue('listName');
-      component.manageListForm.get('addTopLevelList').setValue(true);
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.addList, 'emit');
-      component.onSubmit();
+        component.manageListForm.get('listDescription').setValue('listName');
+        component.manageListForm.get('addTopLevelList').setValue(input.addTopLevelListCheckboxValue);
+        spyOn(component.closePopup, 'emit');
+        spyOn(component.addList, 'emit');
+        component.onSubmit();
 
-      expect(component.addList.emit).toHaveBeenCalledWith(mockListData);
-      expect(component.closePopup.emit).toHaveBeenCalled();
+        expect(component.addList.emit).toHaveBeenCalledWith(mockListData);
+        expect(component.closePopup.emit).toHaveBeenCalled();
+      });
     });
 
     it('should emit editList event with the list data if the form is valid and edit mode is enabled', () => {
