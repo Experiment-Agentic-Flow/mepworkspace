@@ -11,6 +11,9 @@ import {
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
+import {
+  DistributorContactOperationsModel
+} from '../../../../model/src/lib/models/distributor-contact-operations.model';
 
 const defaultVersion = 'v1';
 
@@ -83,11 +86,11 @@ export class RelationshipManagerService {
     );
   }
 
-  updateDistributorContact(distributorContactId: string, operations: UpdateRelationshipDetailsRequest[]) {
+  updateDistributorContact(distributorContactId: number, operation: DistributorContactOperationsModel) {
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
 
     return this.httpClient.patch(url,
-      operations,
+      [operation],
       { observe: 'response' }
     );
   }

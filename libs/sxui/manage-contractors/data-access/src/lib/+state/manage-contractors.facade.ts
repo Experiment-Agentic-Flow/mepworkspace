@@ -11,6 +11,9 @@ import {
   UploadPopupRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Actions, ofType } from '@ngrx/effects';
+import {
+  DistributorContactOperationsModel
+} from '../../../../model/src/lib/models/distributor-contact-operations.model';
 
 @Injectable()
 export class ManageContractorsFacade {
@@ -87,6 +90,10 @@ export class ManageContractorsFacade {
 
   updateDistributorContacts(contact: DistributorContactModel, relationshipId: string) {
     this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ contact, relationshipId }));
+  }
+
+  changeDistributorContactSetting(contactId: number, operation: DistributorContactOperationsModel) {
+    this.store.dispatch(ManageContractorsActions.updateDistributorContactSetting({ contactId, operation }));
   }
 
   clearEditRelationshipPriceColumnData() {

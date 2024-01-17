@@ -12,6 +12,9 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
+import {
+  DistributorContactOperationsModel
+} from '../../../../model/src/lib/models/distributor-contact-operations.model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',
@@ -151,4 +154,14 @@ export const updateDistributorContactFailure = createAction('[DistributorContact
 export const resetDistributorContactsData = createAction('[DistributorContacts/API] Reset Distributor Contacts');
 export const clearEditRelationshipPriceColumnData = createAction('[DistributorContacts/API] Clear Relationship Price Column Data');
 
+export const updateDistributorContactSetting = createAction(
+  '[DistributorContacts/API] Update Distributor Contact setting',
+  props<{ contactId: number, operation: DistributorContactOperationsModel }>()
+);
+
+export const updateDistributorContactSettingSuccess = createAction('[DistributorContacts/API] Update Distributor Contact Settings Success');
+
+export const updateDistributorContactSettingFailure = createAction('[DistributorContacts/API] Update Distributor Contact Settings Failure', props<{
+  errorMessage: string
+}>());
 
