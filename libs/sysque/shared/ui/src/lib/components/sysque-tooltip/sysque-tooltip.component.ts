@@ -1,5 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
+import { DxScrollViewComponent } from 'devextreme-angular';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 
 @Component({
   selector: 'sysque-tooltip',
@@ -8,12 +10,27 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 })
 
 export class SysqueTooltipComponent {
+  @ViewChild(DxScrollViewComponent, { static: false }) scrollView: DxScrollViewComponent;
   @Input() tooltipItems: TooltipItem[];
   @Input() fittingName: string;
   @Input() target: string;
   @Input() hide: boolean;
 
+  constructor(private localStorageService: LocalStorageService) { }
+
   ngOnInit(): void {
+     this.localStorageService.localStorageUpdate$.subscribe((data) => {
+       if (data === 'tooltipenter'){
+         this.scrollView.instance.scrollTo(0);
+       }
+     });
+
+    // this.facade.getLocalStorageUpdate().subscribe((data) => {
+    //   if (data === 'tooltipenter'){
+    //   this.scrollView.instance.scrollTo(0);
+    // }
+  //});
+
     const hasNonEmptyArray = this.tooltipItems !== null && this.tooltipItems !== undefined 
       && this.tooltipItems.length > 0;
     if (hasNonEmptyArray) {
