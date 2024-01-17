@@ -57,8 +57,7 @@ export class ApplyPanelDataComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    debugger;
-    this.validateApplySelection();
+     this.validateApplySelection();
     if (this.isValid) {
       this.project$ = this.panelDataFacade.initializeProjectData();
       this.projectSubscription = this.project$.subscribe((response) => {

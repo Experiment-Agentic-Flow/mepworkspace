@@ -13,7 +13,6 @@ import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/li
 })
 export class PanelDataService {
   changeDialogDimensions(height: number) {
-    debugger;
     this.messageHandler.sendRequest('ChangeDialogDimensions', [height]);
     return of('OK');
   }
@@ -33,7 +32,6 @@ validatePanelCircuitData(): Observable<PanelCircuitDataReturnCodes> {
 
  result:ProjectList[]=[];
   getProjectData(): Observable<ProjectList[]> {
-debugger;
   this.result = this.messageHandler.sendRequest('InitializePanelCircuitData',[true]);
   this.result.forEach(i => {
     this.projectList.push({"projectName":i.projectName,"id":i.id });
