@@ -1,7 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
@@ -51,7 +49,7 @@ export const broadcastChangeMeasureType = createAction(
 
 export const broadcastStartDeleteTakeoff = createAction(
   '[Split Primary Drawing Broadcast] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId: string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
 );
 
 export const broadcastDeleteTakeoffFailed = createAction(
@@ -59,7 +57,7 @@ export const broadcastDeleteTakeoffFailed = createAction(
   (payload: { annotationGroupId: string }) => ({ payload })
 );
 
-export const  broadcastSetCurrentAnnotationGroup = createAction(
+export const broadcastSetCurrentAnnotationGroup = createAction(
   '[Split Primary Drawing Broadcast] Set Current Annotation',
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
@@ -67,7 +65,6 @@ export const  broadcastSetCurrentAnnotationGroup = createAction(
 export const broadcastCountCleared = createAction('[Broadcast Takeoff Measure] Count Cleared');
 
 export const broadcastLengthCleared = createAction('[Broadcast Takeoff Measure] Length Cleared');
-
 
 export const broadcastDeleteLineItemsByAnnotations = createAction(
   '[Split Primary Drawing Broadcast] Delete LineItems By Annotations',

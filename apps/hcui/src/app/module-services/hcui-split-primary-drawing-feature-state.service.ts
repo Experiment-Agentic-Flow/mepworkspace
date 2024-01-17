@@ -2,13 +2,13 @@ import { Injectable } from '@angular/core';
 import { PrimaryDrawingStateService } from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, map } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Observable, map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

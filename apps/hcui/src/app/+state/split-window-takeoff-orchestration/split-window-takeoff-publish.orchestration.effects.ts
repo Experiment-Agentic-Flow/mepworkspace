@@ -1,14 +1,14 @@
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
 export class SplitWindowTakeoffPublishOrchestrationEffects {
@@ -22,13 +22,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.showLinkLineItemSnackbar),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastShowSnackbarToLinkAnnotation({
@@ -46,13 +41,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           const bcAction = AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
             action.linkInformation.estimateLineItemId,
@@ -69,13 +59,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.linkLineItemAnnotationFailed),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
           this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed());
         })
@@ -87,13 +72,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
             AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess([
@@ -109,13 +89,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.unlinkAnnotationFailed),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
           this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed());
         })
@@ -127,13 +102,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
@@ -154,13 +124,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
           TakeoffActions.MeasureTakeoffAction.measureTypeSelected,
           TakeoffActions.CoreTakeoffAction.measureTypeChanged
         ),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
@@ -176,12 +141,9 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
         filter(
-          ([action, isPrimaryDrawingDetached]) =>
-            action.deleteInformation.annotationGroupId && isPrimaryDrawingDetached
+          ([action, isPrimaryDrawingDetached]) => action.deleteInformation.annotationGroupId && isPrimaryDrawingDetached
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
@@ -196,13 +158,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
@@ -218,14 +175,12 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.estimateTakeoffError),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed());
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed()
+          );
         })
       ),
     { dispatch: false }
@@ -235,31 +190,23 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess());
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess()
+          );
         })
       ),
     { dispatch: false }
   );
-  
+
   lengthCleared$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared),
-        withLatestFrom(
-          this.licenseFacade.featureSplitPrimaryDrawing$,
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetachable && isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
           this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastLengthCleared());
         })
@@ -271,14 +218,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffMeasureActions.MeasureTakeoffAction.countCleared),
-        withLatestFrom(
-          this.licenseFacade.featureSplitPrimaryDrawing$,
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetachable, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetachable && isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
           this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCountCleared());
         })

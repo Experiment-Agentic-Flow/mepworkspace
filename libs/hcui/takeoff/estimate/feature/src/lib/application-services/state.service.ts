@@ -34,7 +34,7 @@ export abstract class StateService {
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
-  abstract updateScaleInformation$: Observable<{success: boolean}>;
+  abstract updateScaleInformation$: Observable<{ success: boolean }>;
 
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
@@ -63,7 +63,11 @@ export abstract class StateService {
     estimateId: string;
     annotationGroupId: string;
   });
-  abstract showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType);
+  abstract showLinkLineItemSnackbar(
+    selectedLineItemId: string,
+    itemDescription: string,
+    lineItemType: AnnotationGroupType
+  );
   abstract initializeGraphicalTakeoffStateForSaga();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;

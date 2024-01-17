@@ -11,6 +11,6 @@ export abstract class PrimaryDrawingStateService {
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract featureAutomaticFittings$: Observable<boolean>;
-  abstract currentAnnotation$: Observable<AnnotationGroup>;  
+  abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
 }

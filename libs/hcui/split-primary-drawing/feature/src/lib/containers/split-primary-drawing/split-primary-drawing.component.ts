@@ -10,7 +10,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { distinctUntilChanged, filter, withLatestFrom, take } from 'rxjs';
+import { distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -19,7 +19,6 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent {
-
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
   private selectedLineItemId: string;
@@ -37,7 +36,7 @@ export class SplitPrimaryDrawingComponent {
     private stateService: PrimaryDrawingStateService,
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
-    private toolsProvider: ToolsProvider,
+    private toolsProvider: ToolsProvider
   ) {
     this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
 
@@ -163,7 +162,7 @@ export class SplitPrimaryDrawingComponent {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
-      annotationSourceName: this.selectedAnnotationGroup.sourceName
+      annotationSourceName: this.selectedAnnotationGroup.sourceName,
     });
   }
 
@@ -190,22 +189,23 @@ export class SplitPrimaryDrawingComponent {
         countedCount: countedCount,
         countedLength: countedLength,
       };
-      
+
       this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
     }
-    
   }
-  
+
   private resetRunOnTakeoffQuantityCleared() {
     // Reset the current run when takeoff quantity is cleared
-    this.primaryDrawingFacade.takeoffQuantityCleared$.pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$)).subscribe(([_, takeoff]) => {
-      const takeoffTool =
-      takeoff.measureType === ItemMeasureType.Length
-        ? this.toolsProvider.lengthTakeoffAnnotation
-        : this.toolsProvider.manualCountTakeoffAnnotation;
-    takeoffTool.tool.itemDescription = takeoff.itemDescription;
+    this.primaryDrawingFacade.takeoffQuantityCleared$
+      .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
+      .subscribe(([_, takeoff]) => {
+        const takeoffTool =
+          takeoff.measureType === ItemMeasureType.Length
+            ? this.toolsProvider.lengthTakeoffAnnotation
+            : this.toolsProvider.manualCountTakeoffAnnotation;
+        takeoffTool.tool.itemDescription = takeoff.itemDescription;
 
-    this.canvasManager.setTakeoffTool(takeoffTool, takeoff.estimateLineItemId);
-    });
+        this.canvasManager.setTakeoffTool(takeoffTool, takeoff.estimateLineItemId);
+      });
   }
 }
