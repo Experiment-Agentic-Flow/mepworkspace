@@ -57,7 +57,7 @@ export function platformServicesNaTokenFactory() {
 }
 
 /**
-  URI factory for platform services
+  URI factory for platform services hosted within AWS
 **/
 export const PLATFORM_SERVICES_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('PLATFORM_SERVICES_URI_FACTORY', {
   providedIn: 'root',
@@ -69,6 +69,25 @@ export const PLATFORM_SERVICES_URI_FACTORY = new InjectionToken<EnvironmentRegio
         return 'https://stg-services.trimbleplatform.ninja';
       case 'prod':
         return region === 'EU' ? 'https://euservices.trimbleplatform.com' : 'https://services.trimbleplatform.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
+  URI factory for platform services hosted within Azure
+**/
+export const PLATFORM_SERVICES_AZURE_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('PLATFORM_SERVICES_AZURE_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+    switch (env) {
+      case 'dev':
+        return 'https://dev-services.mepdevelopment.net';
+      case 'stg':
+        return 'https://stg-services.mepdevelopment.net';
+      case 'prod':
+          return region === 'EU' ? 'https://euservices.trimbleplatform.net' : 'https://services.trimbleplatform.net';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }
@@ -88,23 +107,6 @@ export const TRIMBLE_CLOUD_API_URI_FACTORY = new InjectionToken<EnvironmentRegio
         return 'https://cloud.stage.api.trimblecloud.com';
       case 'prod':
         return region === 'EU' ? 'https://eu1.api.trimble.com' : 'https://cloud.api.trimble.com';
-      default:
-        throw new Error(`Unsupported environment type: ${env}`);
-    }
-  },
-});
-
-/**
-  URI factory for services hosted @ mepdevelopment.net
-**/
-export const MEP_DEVELOPMENT_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('MEP_DEVELOPMENT_URI_FACTORY', {
-  providedIn: 'root',
-  factory: () => (env: string) => {
-    switch (env) {
-      case 'dev':
-        return 'https://dev-services.mepdevelopment.net';
-      case 'stg':
-        return 'https://stg-services.mepdevelopment.net';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }
