@@ -11,6 +11,9 @@ import {
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
   ClearNotificationsFilter,
+  ManufacturerPricingUpdate,
+  SummaryLoaded,
+  SummaryUnloaded,
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
@@ -24,6 +27,39 @@ describe('SummaryFacade', () => {
       },
       dispatch(action: any) {},
     };
+  });
+
+  it('summaryLoaded should dispatch a summaryLoaded action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.summaryLoaded('userId');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new SummaryLoaded('userId'));
+  });
+
+  it('summaryUnloaded should dispatch a summaryUnloaded action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.summaryUnloaded('userId');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new SummaryUnloaded('userId'));
+  });
+
+  it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.manufacturerPricingUpdate('groupId', 'estimateId');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new ManufacturerPricingUpdate('groupId', 'estimateId'));
   });
 
   it('loadContacts should dispatch a summary LoadContacts action', () => {

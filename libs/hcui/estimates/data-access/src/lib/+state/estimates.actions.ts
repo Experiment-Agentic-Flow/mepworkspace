@@ -1,5 +1,5 @@
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
 export const checkEstimatesWithoutProject = createAction('[Estimates] Check Estimates Without Project Id');
@@ -45,7 +45,10 @@ export const duplicateEstimate = createAction(
 );
 export const duplicateEstimateSuccess = createAction(
   '[Estimates] Duplicate Estimate Success',
-  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
+  props<{
+    isNewProject: boolean;
+    duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string };
+  }>()
 );
 export const duplicateEstimateFailed = createAction(
   '[Estimates] Duplicate Estimate Failed',
@@ -53,3 +56,18 @@ export const duplicateEstimateFailed = createAction(
 );
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
+
+export const loadCustomerEstimates = createAction(
+  '[Estimates] Load Customer Estimates',
+  props<{ allUserProjects: string[] }>()
+);
+
+export const loadCustomerEstimatesSuccess = createAction(
+  '[Estimates] Load Customer Estimates Success',
+  props<{ allEstimates: EstimateInfo[] }>()
+);
+
+export const loadCustomerEstimatesFailed = createAction(
+  '[Estimates] Load Customer Estimates Failed',
+  props<{ errorMessage: string }>()
+);

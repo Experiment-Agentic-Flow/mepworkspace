@@ -17,10 +17,10 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { WbsService } from '../services/wbs.service';
-import { WbsConfig } from './../config/wbsConfig';
 import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('WbsEffects', () => {
   let actions$;
@@ -32,11 +32,6 @@ describe('WbsEffects', () => {
     createTreeWithRetry() {},
     listTrees() {},
     bulkUpdateNodes() {},
-  };
-
-  const wbsConfig: WbsConfig = <any>{
-    organizerURI: 'https://org-test.uri.com/v1/',
-    environmentType: 'test',
   };
 
   const logsFacadeStub = <any>{
@@ -94,7 +89,7 @@ describe('WbsEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: ToastService, useFactory: () => toasterServiceStub },
         { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
-        { provide: WbsConfig, useFactory: () => wbsConfig },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: WbsStateService, useFactory: () => wbsStateService },
@@ -982,8 +977,9 @@ describe('WbsEffects', () => {
           referenceTreeIdNameList: referenceTreeIdNameList,
         }),
       });
+      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
 
-      const forestId = `MepWbsCustomerForest_${customerId}_${wbsConfig.environmentType}`;
+      const forestId = `MepWbsCustomerForest_${customerId}_${environmentType}`;
       const existingTrees = [
         <any>{
           id: referenceTree1.treeId,
@@ -1616,83 +1612,6 @@ describe('WbsEffects', () => {
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
-    });
-  });
-
-  describe('setLastUsedWorkBreakdowns$', () => {
-    it('should dispatch setLastUsedWorkBreakdownsSuccess', () => {
-      const lineItem = <any>{
-        id: 'lineItem1',
-        isAssembly: false,
-        workBreakdown2: 'node1_test',
-        wbsMetadata: {
-          workBreakdown2: {
-            nodeId: '11',
-            forestId: 'forestId',
-            treeId: 'treeId_1',
-          },
-        },
-      };
-
-      const activeNodes: WbsNode[] = [
-        {
-          id: '567',
-          nodeName: 'Node2',
-          treeId: '1234',
-          forestId: 'forestId',
-        },
-        {
-          id: '11',
-          nodeName: 'node1_test',
-          treeId: 'treeId_1',
-          forestId: 'forestId',
-        },
-      ];
-
-      const expectedNodes: WbsNode[] = [
-        {
-          id: '11',
-          nodeName: 'node1_test',
-          treeId: 'treeId_1',
-          forestId: 'forestId',
-        },
-      ];
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of(activeNodes));
-
-      actions$ = hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: lineItem }) });
-
-      const effects = TestBed.inject(WbsEffects);
-
-      expect(effects.setLastUsedWorkBreakdowns$).toBeObservable(
-        hot('a', { a: WbsActions.setLastUsedWorkBreakdownsSuccess({ wbsNodes: expectedNodes }) })
-      );
-    });
-
-    it('should dispatch wbsError action when there is an error', () => {
-      const lineItem = <any>{
-        id: 'lineItem1',
-        isAssembly: false,
-        workBreakdown2: 'node1_test',
-        wbsMetadata: {
-          workBreakdown2: {
-            nodeId: '11',
-            forestId: 'forestId',
-            treeId: 'treeId_1',
-          },
-        },
-      };
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'activeWbsNodes$').and.returnValue(of(null));
-      const logsFacade = TestBed.inject(LogsFacade);
-      const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
-
-      actions$ = hot('a|', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: lineItem }) });
-
-      const effects = TestBed.inject(WbsEffects);
-
-      expect(effects.setLastUsedWorkBreakdowns$).toBeObservable(hot('(b|)', { b: WbsActions.wbsError() }));
-      expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

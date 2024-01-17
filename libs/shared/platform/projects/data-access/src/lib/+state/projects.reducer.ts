@@ -13,6 +13,7 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface ProjectsState {
   projects: ProjectResponse[];
+  loaded:boolean;
   projectStatus: ProjectStatus;
   selectedProjectId: string;
   selectedProject: ProjectResponse;
@@ -28,6 +29,7 @@ export interface ProjectsPartialState {
 
 export const initialState: ProjectsState = {
   projects: [],
+  loaded: false,
   projectStatus: ProjectStatus.Undefined,
   selectedProjectId: undefined,
   selectedProject: undefined,
@@ -55,6 +57,7 @@ export const reducer = createReducer(
   on(ProjectsActions.loadProjectsSuccess, (state, action) => ({
     ...state,
     projects: action.projects ?? [],
+    loaded: true,
   })),
   on(ProjectsActions.createProjectSuccess, (state, action) => ({
     ...state,
@@ -113,6 +116,11 @@ export const reducer = createReducer(
     selectedProject: { ...state.projects.find((p) => p.id === action.projectId) },
     filesAndFolders: [],
   })),
+  on(ProjectsActions.resetSelectedProject, (state) => ({
+    ...state,
+    selectedProjectId: undefined,
+    selectedProject: undefined,
+  })),
   on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => ({
     ...state,
     filesAndFolders: action.filesAndFolders,
@@ -139,6 +147,14 @@ export const reducer = createReducer(
   on(ProjectsActions.deleteAddressSuccess, (state) => ({
     ...state,
     address: undefined,
+  })),
+  on(ProjectsActions.selectProjectOnDuplicate, (state, action) => ({
+    ...state,
+    projects: [...(state.projects ?? []), action.project as ProjectResponse],
+    projectStatus: ProjectStatus.CreateProjectSuccess,
+    selectedProjectId: action.project.id,
+    selectedProject: action.project as ProjectResponse,
+    filesAndFolders: [],
   }))
 );
 

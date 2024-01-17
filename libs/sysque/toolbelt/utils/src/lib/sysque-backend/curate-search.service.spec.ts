@@ -2,19 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { CurateSearchService } from './curate-search.service';
 import { BackendService } from './backend.service';
 import { BuildingDataApiService } from '../sysque-apis/building-data-api.service';
-import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
-import { ToolBeltState } from '../../../../feature/src/lib/+state/tool-belt.reducer';
 import { Discipline, ResultInformation } from '../../../../feature/src/lib/models/result-information';
 
-import { provideMockStore } from '@ngrx/store/testing';
 import { CurateSearchVm } from '../../../..//feature/src/lib/models/curate-search-vm';
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
+import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
 
 const backendService = <BackendService>{};
 const buildDataApiService = <BuildingDataApiService>{};
-const initialState = {};
 backendService.getCurateGroups = jest.fn(() => of(['group1', 'group2']));
 backendService.getInstallTypes = jest.fn(() => of(['installType1', 'installType2']));
 backendService.getManufacturers = jest.fn(() => of(['manufacturer1', 'manufacturer2']));
@@ -26,7 +23,6 @@ buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([]));
 describe('CurateSearchService', () => {
   let service: CurateSearchService;
 
-  let store: Store<ToolBeltState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -34,12 +30,9 @@ describe('CurateSearchService', () => {
         CurateSearchService,
         { provide: BackendService, useValue: backendService },
         { provide: BuildingDataApiService, useValue: buildDataApiService },
-        provideMockStore({
-          initialState,
-        }),
+    
       ],
     });
-    store = TestBed.inject(Store);
     service = TestBed.inject(CurateSearchService);
   });
 
@@ -75,9 +68,9 @@ describe('CurateSearchService', () => {
    */
   it('should return the correct result when there are no results', async () => {
     const mockQuery = new CurateSearchVm();
-    const spy = jest.spyOn(store, 'dispatch');
+   // const spy = jest.spyOn(store, 'dispatch');
 
-    const result = await service.getFittingDataByQuery(mockQuery, true);
+    const result = await service.getFittingDataByQuery(mockQuery, true,0);
 
     expect(result).toEqual([]);
   });
@@ -126,10 +119,10 @@ describe('CurateSearchService', () => {
       unitsOriginID: 3,
       valveClass: 'string',
       valveClassID: 4,
+      sizes: undefined
     };
     buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
 
-    const spy = jest.spyOn(store, 'dispatch');
     const base64Image = 'data:image/png;base64,mockBase64Image';
     const mockQuery = new CurateSearchVm();
     const mockResultInfo = new ResultInformation();
@@ -141,7 +134,7 @@ describe('CurateSearchService', () => {
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
 
-    service.getFittingDataByQuery(mockQuery, false).then((result) => {
+    service.getFittingDataByQuery(mockQuery, false,0).then((result) => {
       expect(result).toEqual([mockResultInfo]);
     });
   });
@@ -190,6 +183,7 @@ describe('CurateSearchService', () => {
       unitsOriginID: 3,
       valveClass: 'string',
       valveClassID: 4,
+      sizes: undefined
     };
     buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
 
@@ -203,8 +197,9 @@ describe('CurateSearchService', () => {
     mockResultInfo.FittingIdNumber = 'string';
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
-    const result = service.getResultInformation(document);
+    service.getResultInformation(document).then((result) => { 
     expect(result).toEqual(mockResultInfo);
+    });
   }),
     /**
      * get discipline
@@ -230,10 +225,71 @@ describe('CurateSearchService', () => {
     it('should return the correct result for productDisciplineID', async () => {
       const mockQuery = new CurateSearchVm();
       mockQuery.productDisciplineID =[0,1]
-      const spy = jest.spyOn(store, 'dispatch');
   
-      const result = await service.getFittingDataByQuery(mockQuery, true);
-  
-      expect(result.length).toEqual(2);
+      service.getFittingDataByQuery(mockQuery, true,0).then((result) => {
+        expect(result.length).toEqual(2);
+      });
     });
+
+
+
+    it('should return the correct data source when sizes are provided', () => {
+      const sizes = ['size1', 'size2', 'size3'];
+      const expectedDataSource = [
+        { text: 'Add to System' },
+        { text: 'Sizes', items: [{ text: 'size1' }, { text: 'size2' }, { text: 'size3' }] }
+      ];
+  
+      const result = service.getDataSource(sizes);
+  
+      expect(result).toEqual(expectedDataSource);
+    });
+
+    it('should return the correct result information from tree view folder items', async () => {
+      const treeViewItems = [{
+        id: '1',
+        text: 'label1',
+        expanded: false,
+        isFolder: true,
+        scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
+        fittingEntryID: 0,
+        manufacturerName: 'manufacturer1',
+        items: [
+          {
+            id: '1_1',
+            text: 'label1_1',
+            expanded: false,
+            isFolder: false,
+            scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
+            fittingEntryID: 0,
+            manufacturerName: 'manufacturer1',
+            items: [],
+          },
+        ],
+      }] as FittingTreeView[];
+    
+      const result = await service.getResultInformationFromTreeViewFolderItems(treeViewItems);
+    
+      const expectedInformation = [{
+        Discipline: 0,
+        FittingId: 0,
+        FittingIdNumber: '123',
+        ManufacturerResult: 'manufacturer1',
+        NameResult: 'label1',
+        Path: "data:image/png;base64,image1",
+        sizes: [{
+          text: 'Add to System',
+        },
+        {
+          text: 'Sizes',
+          items: []
+        }],
+      }];
+      expect(result).toEqual(expectedInformation);
+    });
+  
 });

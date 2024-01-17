@@ -3,14 +3,14 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-directlabor',
   templateUrl: './directlabor.component.html',
-  styleUrls: ['./directlabor.component.scss']
+  styleUrls: ['./directlabor.component.scss'],
 })
 export class DirectlaborComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
@@ -20,14 +20,18 @@ export class DirectlaborComponent implements OnInit {
   currentRateType: number;
   laborModel: LaborPayloadModel;
   typeOptions: any[] = [
-    {name: this.translocoService.translate("closeout.laborTab.averageCrewRate"), value: 1},
-    {name: this.translocoService.translate("closeout.laborTab.calculatedCrewRate"), value: 0}
+    { name: this.translocoService.translate('closeout.laborTab.averageCrewRate'), value: 1 },
+    { name: this.translocoService.translate('closeout.laborTab.calculatedCrewRate'), value: 0 },
   ];
 
-  constructor(private closeoutFacade: CloseoutFacade, private aptrinsicService: AptrinsicService, private translocoService: TranslocoService) { }
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private aptrinsicService: AptrinsicService,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
-    this.closeoutFacade.labor$.subscribe(data => {
+    this.closeoutFacade.labor$.subscribe((data) => {
       this.laborModel = cloneDeep(data);
     });
   }
@@ -49,7 +53,7 @@ export class DirectlaborComponent implements OnInit {
   onGetValidValue(newValue): number {
     // handle bad input values https://jira.trimble.tools/browse/HON-3628
     let validValue = newValue;
-    if ( !newValue || typeof(newValue) !== 'number' || newValue < 0 ) {
+    if (!newValue || typeof newValue !== 'number' || newValue < 0) {
       validValue = 0;
     }
     return validValue;
@@ -58,50 +62,50 @@ export class DirectlaborComponent implements OnInit {
   //  ** begin aptrinsic
 
   aptrinsicSwitchLabor(e) {
-    let newType = "Calculated";
+    let newType = 'Calculated';
     if (e.value === 1) {
-      newType = "Average";
+      newType = 'Average';
     }
 
     let oldFilledIn = false;
     let newFilledIn = false;
 
     // if the new type is Calculated then the old type is average and vice-versa
-    if (newType === "Calculated") {
+    if (newType === 'Calculated') {
       oldFilledIn = this.isBlendedFilledIn();
       newFilledIn = this.isCalculatedFilledIn();
-    }
-    else {
+    } else {
       newFilledIn = this.isBlendedFilledIn();
       oldFilledIn = this.isCalculatedFilledIn();
     }
 
-    this.aptrinsicService.aptrinsicTrack(aptrinsicEvents.CL_ChangeDirectLaborType,
-      {
-         [aptrinsicEvents.NewType] : newType,
-         [aptrinsicEvents.WasOldFilledIn]: oldFilledIn,
-         [aptrinsicEvents.IsNewFilledIn]: newFilledIn
-      } );
+    this.aptrinsicService.aptrinsicTrack(aptrinsicEvents.CL_ChangeDirectLaborType, {
+      [aptrinsicEvents.NewType]: newType,
+      [aptrinsicEvents.WasOldFilledIn]: oldFilledIn,
+      [aptrinsicEvents.IsNewFilledIn]: newFilledIn,
+    });
   }
 
   isBlendedFilledIn(): boolean {
-    if (this.laborModel.blended.burden === 0 && this.laborModel.blended.cost === 0 && this.laborModel.blended.fringe === 0 ) {
+    if (
+      this.laborModel.blended.burden === 0 &&
+      this.laborModel.blended.cost === 0 &&
+      this.laborModel.blended.fringe === 0
+    ) {
       return false;
-    }
-    else {
+    } else {
       return true;
     }
   }
 
-  isCalculatedFilledIn() : boolean {
+  isCalculatedFilledIn(): boolean {
     let filledIn = false;
-    this.laborModel.crewItemList.forEach(x => {
-      if (x.burden !== 0 || x.cost !== 0 || x.fringe !== 0 || x.quantity !== 0 ) {
+    this.laborModel.crewItemList.forEach((x) => {
+      if (x.burden !== 0 || x.cost !== 0 || x.fringe !== 0 || x.quantity !== 0) {
         filledIn = true;
       }
     });
     return filledIn;
   }
   //  ** end aptrinsic
-
 }

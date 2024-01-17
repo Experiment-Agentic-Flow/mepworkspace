@@ -270,7 +270,7 @@
       "sendToProcurementDisabled": "To send to Supplier Xchange, no items must be selected"
     },
     "pricing": {
-      "getPrice": "Get Prices",
+      "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing",
       "getPriceTrialUserTooltip": "\"Get Prices\" is not available to trial users"
@@ -570,6 +570,15 @@
     "failedToSaveAnnotations": "Failed to save the annotations",
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    },
+    "deleteTakeoff": {
+      "successDelete": "Successfully deleted"
+    },
+    "linkAnnotation": {
+      "successLink": "Successfully linked item to annotation"
+    },
+    "unlinkAnnotation": {
+      "successUnlink": "Successfully unlinked item from annotation"
     }
   },
   "graphicalTakeoff": {
@@ -611,15 +620,15 @@
     "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
+    "EstimateItems": "Estimate Items",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
-    "EstimateAssemblies": "Estimate Assemblies",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
-    "EstimateAssembly": "Estimate Assembly"
+    "EstimateAssembly": "Estimate Assemblies"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -798,6 +807,7 @@
     "drawingCompare": "Drawing Compare",
     "renameDrawing": "Rename Drawing",
     "measurementSummary": "Measurement Summary",
+    "addImage": "Add Image",
     "downloadActiveDrawing": "Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",

@@ -25,8 +25,8 @@ Basic CRUD for BOMs
   @BOM
   Scenario: Create Accubid Classic BOM 500 Items
     Given the <user> has logged in
-    When the user creates an Accubid Classic BOM 500 Items
-    Then the Five Hundred BOM is created
+    When the user creates an Accubid Classic BOM 500 Items BOM
+    Then the Accubid Classic BOM 500 Items BOM is created
 
   Examples:
     | user         |
@@ -63,10 +63,31 @@ Basic CRUD for BOMs
     | ProjectOwner |
 
   @BOM
+  Scenario: Create Excel Model Template BOM
+    Given the <user> has logged in
+    When the user creates an Excel Model Template BOM
+    Then the Excel Model Template BOM is created
+
+  Examples:
+    | user         |
+    | ProjectOwner |
+
+  @BOM
   Scenario: Create Sysque Fabrication BOM
     Given the <user> has logged in
     When the user creates an Sysque/Fabrication BOM
     Then the Sysque/Fabrication BOM is created
+
+  Examples:
+    | user         |
+    | ProjectOwner |
+
+
+  @BOM
+  Scenario: Create new BOM from BOM List Page
+    Given the <user> has logged in
+    When the user creates a BOM from the BOM List page
+    Then the BOM is created
 
   Examples:
     | user         |

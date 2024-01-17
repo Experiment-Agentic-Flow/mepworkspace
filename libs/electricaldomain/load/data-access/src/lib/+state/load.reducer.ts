@@ -2,7 +2,7 @@ import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as LoadActions from './load.actions';
-import { LoadEntity } from './load.models';
+import { CalculatedValues, LoadEntity } from './load.models';
 
 export const LOAD_FEATURE_KEY = 'load';
 
@@ -11,7 +11,8 @@ export interface LoadState extends LoadEntity, ButtonStatus {
   loaded: boolean; // has the Load list been loaded
   error?: string | null; // last known error (if any)
   projectId?: string | undefined;
-  loadEntity?: LoadEntity
+  loadEntity?: LoadEntity;
+  calculatedValues?: CalculatedValues;
 }
 
 export interface LoadPartialState {
@@ -36,6 +37,12 @@ const reducer = createReducer(
     loadId: loadId,
     loaded: true,
     loadEntity: load,
+    calculatedValues:
+    {
+      ...state.calculatedValues,
+      is30mARcdRequired: load.options?.loadType?.is30mARcdRequired,
+      isAfddRequired: load.options?.loadType?.isAfddRequired,
+    }
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -44,11 +51,16 @@ const reducer = createReducer(
       ...state, loaded: false, error: null
     });
   }),
-
   on(LoadActions.updateLoadOptionsSuccess, (state, { load }) => ({
     ...state,
     loaded: true,
     loadEntity: load,
+    calculatedValues:
+    {
+      ...state.calculatedValues,
+      is30mARcdRequired: load.options?.loadType?.is30mARcdRequired,
+      isAfddRequired: load.options?.loadType?.isAfddRequired,
+    }
   })),
   on(LoadActions.updateLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -63,19 +75,7 @@ const reducer = createReducer(
 
   /* Region Load Type*/
   
-  on(LoadActions.setLoadType, (state, { loadType }) => ({
-    ...state,
-    loadEntity:
-    {
-      ...state.loadEntity,
-      currentState:
-      {
-        ...state.loadEntity?.currentState, loadType: loadType
-      }
-    }
-  })),
-
-  on(LoadActions.setLoadTypeId, (state, { Id }) => ({
+  on(LoadActions.setLoadTypeId, (state, { id }) => ({
     ...state,
     loadEntity:
     {
@@ -85,7 +85,7 @@ const reducer = createReducer(
         ...state.loadEntity?.currentState,
         loadType:
         {
-          ...state.loadEntity?.currentState?.loadType!, id: Id
+          ...state.loadEntity?.currentState?.loadType!, id: id
         }
       }
     }
@@ -106,6 +106,103 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setLoadTypeLengthToFirstFitting, (state, { lengthToFirstFitting }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, lengthToFirstFitting: lengthToFirstFitting
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeInstalledInLocationWhichRequiresAfdd, (state, { installedInLocationWhichRequiresAfdd }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, installedInLocationWhichRequiresAfdd: installedInLocationWhichRequiresAfdd
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketIsForSpecificEquipment, (state, { socketIsForSpecificEquipment }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketIsForSpecificEquipment: socketIsForSpecificEquipment
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketUsedByInstructedOrSkilledPerson, (state, { socketUsedByInstructedOrSkilledPerson }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketUsedByInstructedOrSkilledPerson: socketUsedByInstructedOrSkilledPerson
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketUsedUnderSupervision, (state, { socketUsedUnderSupervision }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketUsedUnderSupervision: socketUsedUnderSupervision
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLoadTypeSocketNotInDwelling, (state, { socketNotInDwelling }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loadType:
+        {
+          ...state.loadEntity?.currentState?.loadType!, socketNotInDwelling: socketNotInDwelling
+        }
+      }
+    }
+  })),
+
   /* End of Region Load Type*/
 
   on(LoadActions.setLoading, (state, { loading }) => ({
@@ -141,6 +238,60 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.getIs30mARcdRequired, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.getIs30mARcdRequiredSuccess, (state, { is30mARcdRequired }) => ({
+    ...state,
+    loaded: true,
+    calculatedValues:
+    {
+      ...state.calculatedValues, is30mARcdRequired: is30mARcdRequired
+    }
+  })),
+  on(LoadActions.getIs30mARcdRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.getIsAfddRequired, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.getIsAfddRequiredSuccess, (state, { isAfddRequired }) => ({
+    ...state,
+    loaded: true,
+    calculatedValues:
+    {
+      ...state.calculatedValues, isAfddRequired: isAfddRequired
+    }
+  })),
+  on(LoadActions.getIsAfddRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.setMaxDisconnectionTimeMode, (state, { maxDisconnectionTimeMode }) => {
+    //console.log("LoadActions.setMaxDisconnectionTimeMode -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+          }
+        }
+      }
+    });
+  }),
+
+  on(LoadActions.setDisconnectionTime, (state, { disconnectionTime }) => {
+    //console.log("LoadActions.setDisconnectionTime -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, disconnectionTime: disconnectionTime
+          }
+        }
+      }
+    });
+  }),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

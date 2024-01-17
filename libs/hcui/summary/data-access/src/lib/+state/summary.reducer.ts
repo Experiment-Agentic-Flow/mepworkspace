@@ -1,4 +1,12 @@
-import { SummaryAction, SummaryActionTypes } from './summary.actions';
+import {
+  ComputedNewPricesAssemblyLineItems,
+  ComputedNewPricesForEstimateLineItems,
+  EstimateLineItemsRetrieved,
+  NewPricesRetrieved,
+  PricingUpdateCompleted,
+  SummaryAction,
+  SummaryActionTypes,
+} from './summary.actions';
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
@@ -19,6 +27,7 @@ export interface SummaryState {
   filterMissingLaborItems: boolean;
   replacedItemDetails: ReplacedItemDetail[];
   selectedReplacedItemDetail: ReplacedItemDetail;
+  pricingUpdateStatus: { progress: number; progressText: string };
 }
 
 export interface SummaryPartialState {
@@ -38,6 +47,7 @@ export const initialState: SummaryState = {
   filterMissingLaborItems: false,
   replacedItemDetails: [],
   selectedReplacedItemDetail: null,
+  pricingUpdateStatus: undefined,
 };
 
 export function summaryReducer(
@@ -45,6 +55,66 @@ export function summaryReducer(
   action: SummaryAction | RouterNavigatedAction
 ): SummaryState {
   switch (action.type) {
+    case SummaryActionTypes.ManufacturerPricingUpdate: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 0, progressText: '' },
+      };
+      break;
+    }
+
+    case SummaryActionTypes.EstimateLineItemsRetrieved: {
+      state = {
+        ...state,
+        pricingUpdateStatus: {
+          progress: 20,
+          progressText: EstimateLineItemsRetrieved.name,
+        },
+      };
+      break;
+    }
+
+    case SummaryActionTypes.NewPricesRetrieved: {
+      state = {
+        ...state,
+        pricingUpdateStatus: { progress: 40, progressText: NewPricesRetrieved.name },
+      };
+      break;
+    }
+
+    case SummaryActionTypes.ComputedNewPricesForEstimateLineItems: {
+      state = {
+        ...state,
+        pricingUpdateStatus: {
+          progress: 60,
+          progressText: ComputedNewPricesForEstimateLineItems.name,
+        },
+      };
+      break;
+    }
+
+    case SummaryActionTypes.ComputedNewPricesAssemblyLineItems: {
+      state = {
+        ...state,
+        pricingUpdateStatus: {
+          progress: 80,
+          progressText: ComputedNewPricesAssemblyLineItems.name,
+        },
+      };
+      break;
+    }
+
+    case SummaryActionTypes.PricingUpdateCompleted: {
+      state = {
+        ...state,
+        pricingUpdateStatus: {
+          progress: 100,
+          progressText: PricingUpdateCompleted.name,
+        },
+      };
+      break;
+    }
+
     case SummaryActionTypes.SummaryGridLoadSuccess: {
       state = {
         ...state,

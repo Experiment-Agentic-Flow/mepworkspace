@@ -16,14 +16,14 @@ import { RequestConnectionDialogComponent } from '../request-connection-dialog/r
 import {
   DistributorDistance,
   DistributorIndustry,
-  DistributorStatus,
+  RelationshipStatus,
   Paginated,
   SearchedDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
 import CustomStore from 'devextreme/data/custom_store';
-import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
+import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -77,7 +77,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     private gridConfig: AddDistributorGridConfig,
     private translocoService: TranslocoService,
     private dialog: DialogService,
-    private distributorManagementService: DistributorManagementService,
+    private distributorService: DistributorService,
     private router: Router,
     private stateService: StateService
   ) {}
@@ -106,7 +106,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   loadDistributors = (loadOptions): Promise<any> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
-    return this.distributorManagementService
+    return this.distributorService
       .searchDistributors(
         this.countryCode,
         this.zipCodeControl.value,
@@ -165,7 +165,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         id: 'addConnection',
         tooltipText$: this.selectedRows$.pipe(
           map((rows) =>
-            rows.length > 0 && rows[0].status === DistributorStatus.Available
+            rows.length > 0 && rows[0].status === RelationshipStatus.Available
               ? this.translocoService.translateObject('distributorManagement.addDistributors.addConnection')
               : this.translocoService.translateObject(
                   'distributorManagement.addDistributors.addConnectionDisabledTooltip'
@@ -175,7 +175,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         ),
         disableItem$: this.selectedRows$.pipe(
           map((rows) => {
-            return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
+            return rows.length === 0 || rows[0].status !== RelationshipStatus.Available;
           }),
           takeUntil(this.unsubscribe$)
         ),

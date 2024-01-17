@@ -14,9 +14,9 @@ import {
   DxTemplateModule,
   DxScrollViewModule,
   DxTreeViewModule,
-  DxTreeListModule,
+  DxTooltipModule,
   DxContextMenuModule,
-
+  DxTextBoxModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -49,12 +49,15 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
 import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fitting-popup.component';
 import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
 import { ResultContainerComponent } from './components/result-container/result-container.component';
 import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
 import { MatTabsModule } from '@angular/material/tabs';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { CircuitParameterContainerComponent } from './components/circuit-parameter-container/circuit-parameter-container.component';
+import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
+import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
+import {RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
 
 @NgModule({
   imports: [
@@ -74,13 +77,14 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     DxScrollViewModule,
     SysQueSharedUiModule,
     DxDropDownBoxModule,
-    DxSelectBoxModule,
     DxMenuModule,
     DxTreeViewModule,
     MatTabsModule,
-    DxSwitchModule,
     DxContextMenuModule,
-
+    DxSwitchModule,
+    DxTooltipModule,
+    DxTextBoxModule,
+    DxTooltipModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -111,10 +115,13 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     AddFittingPopupComponent,
     ManageBtnComponent,
     SelectCategoryComponent,
-    ContextMenuComponent,
     NoAccessComponent,
     ElectricalSettingsComponent,
-    ResultContainerComponent
+    ResultContainerComponent,
+    CircuitParameterContainerComponent,
+    SysqueSelectColorComponent,
+    CircuitFilterComponent,
+    RangeNumberBoxComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -144,7 +151,11 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     SelectCategoryComponent,
     NoAccessComponent,
     ResultContainerComponent,
-    ElectricalSettingsComponent
+    ElectricalSettingsComponent,
+    CircuitParameterContainerComponent,
+    SysqueSelectColorComponent,
+    CircuitFilterComponent,
+    RangeNumberBoxComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

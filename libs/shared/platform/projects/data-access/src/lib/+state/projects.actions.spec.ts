@@ -86,6 +86,16 @@ describe('Projects Actions', () => {
     expect(fromProjects.selectProject(payload).type).toBe('[Projects] Select Project');
   });
 
+  it('should return selectProjectOnDuplicate action', () => {
+    expect(fromProjects.selectProjectOnDuplicate({ id: 'uuid', name: 'name' }).type).toEqual(
+      '[Projects] Select Project On Duplicate'
+    );
+  });
+
+  it('should return resetSelectedProject action', () => {
+    expect(fromProjects.resetSelectedProject().type).toBe('[Projects] Reset Selected Project');
+  });
+
   it('should return loadUsersForProject action', () => {
     expect(fromProjects.loadUsersForProject({ projectId: 'asdf' }).type).toBe('[Projects] Load Users For Project');
   });

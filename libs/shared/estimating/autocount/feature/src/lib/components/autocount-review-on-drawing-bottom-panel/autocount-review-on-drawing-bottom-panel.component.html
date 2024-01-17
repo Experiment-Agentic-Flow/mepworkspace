@@ -1,0 +1,25 @@
+<div id="reviewOnDrawingBottomPanel" *transloco="let t; read: 'autoCount.searchResult'">
+  <div id="reviewOnDrawingBottomPanelUpperSide">
+    <div id="reviewOnDrawingSearchResultAndSelectionCount">
+      <div id="autoCountSearchResultName">
+        <span class="automated-search-icon">
+          <i class="modus-icons" aria-hidden="true" *ngIf="selectedSearch?.isAutomated">stars</i>
+        </span>
+        {{ getSearchTitle(selectedSearch) }}
+      </div>
+      <div id="remainingSelectionCount">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</div>
+    </div>
+
+    <button
+      *ngIf="!selectedSearch?.isAutomated"
+      id="autoCountReviewSymbolsInGridButton"
+      class="theme-button-outline-compact"
+      (click)="onReviewSymbolsInGrid()"
+    >
+      <i class="modus-icons" aria-hidden="true">view_grid</i>
+      <div>{{ t('reviewInGrid') }}</div>
+    </button>
+  </div>
+
+  <mep-autocount-draw (close)="onClose()"></mep-autocount-draw>
+</div>

@@ -3,12 +3,33 @@
   "boms": "BOMs",
   "bom": "BOM",
   "projectDetails": {
+    "projectIdTitle": "Project ID",
+    "projectDescription": "Description",
     "startDate": "Start Date",
     "completionDate": "Completion Date",
-    "creationDate": "Creation Date",
+    "dateDisplayFormat": "MM/dd/yyyy",
+    "datePlaceholder": "mm/dd/yyyy",
+    "cancel": "Cancel",
+    "createdOn": "Created On",
     "createdBy": "Created By",
+    "modifiedBy": "Modified by",
     "address": "Address",
-    "suppliers": "Suppliers",
+    "suppliers": "My Suppliers",
+    "accountingId": "Accounting ID",
+    "lastModified": "Last Modified",
+    "costCenter": "Cost Center",
+    "erpJobCode": "ERP Job Code",
+    "manageAddresses": "Manage addresses",
+    "editProjectAddressTooltip": "Edit address",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "project": "Project",
+    "editProjectPopup": {
+      "title": "Edit Address",
+      "cancel": "Cancel",
+      "save": "Save Changes",
+      "addressType": "Address Type"
+    },
     "distributorsGrid": {
       "name": "Supplier",
       "accountId": "Account ID",
@@ -29,6 +50,7 @@
       "lastUpdatedDate": "Date Last Updated",
       "noData": "No data",
       "dateFormat": "dd/MM/yyyy",
+      "createNewBom": "Create New BOM",
       "deleteBom": "Delete BOM?",
       "deleteBomTooltipText": "Delete BOM",
       "cannotDeleteBOM": "BOM Cannot Be Deleted",
@@ -41,7 +63,8 @@
       "yesDelete": "Yes, Delete",
       "close": "Close",
       "showAll": "Show all",
-      "projectName": "Project Name"
+      "projectName": "Project Name",
+      "preparingBomTable": "Preparing BOM table...   {{count}}%"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",

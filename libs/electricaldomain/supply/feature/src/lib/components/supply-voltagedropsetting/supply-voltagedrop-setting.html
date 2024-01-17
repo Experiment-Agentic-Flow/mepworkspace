@@ -1,42 +1,35 @@
 <div *ngIf="{sup: supply$ | async, voltDropSettingsOpts : voltageDropSettingsOptions$ | async } as voltageDropSettings">
     <div style="display: flex;align-items: flex-start;gap: 8px; flex-direction: column;">
         <mat-chip-listbox class="chips-section">
-            <mat-chip class="voltage-drop-chip" *ngFor="let chip of voltageDropChips" [highlighted]="chip.selected"
+            <mat-chip id="voltageDropSetting" class="voltage-drop-chip" *ngFor="let chip of voltageDropChips" [highlighted]="chip.selected"
                 (click)="onVoltageDropChipClick(chip,voltageDropSettings.sup!.voltageDropSettings!, voltageDropSettings.voltDropSettingsOpts!)">
                 {{chip.name}}
             </mat-chip>
         </mat-chip-listbox>
         <div class="voltage-drop-limits-container">
             <div class="voltage-drop-limits-table">
-                <mat-table
+                <table id="limitPercentTable" mat-table
                     *ngIf="voltageDropSettings.sup!.voltageDropSettings!.voltageDropMode == VoltageDropMode.Standard"
                     name="LimitPercentTable"
-                    [dataSource]="updateLimitsPercentDataSource(voltageDropSettings.sup!.nominalSinglePhaseVoltage!,voltageDropSettings.voltDropSettingsOpts!.supplyType.availableOptions )"
-                    style="border-collapse: collapse; border-spacing: 20px 0;">
-                    <div style="align-items: flex-start;" matColumnDef="limit">
-                        <mat-header-cell *matHeaderCellDef> Limits </mat-header-cell>
-                        <mat-cell class="table-cell" style="align-items: center;"
-                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </mat-cell>
+                    [dataSource]="updateLimitsPercentDataSource(voltageDropSettings.sup!.nominalSinglePhaseVoltage!,voltageDropSettings.voltDropSettingsOpts!.supplyType.availableOptions )" >
+                    <div matColumnDef="limit">
+                        <th mat-header-cell *matHeaderCellDef> Limits </th>
+                        <td id="limits" mat-cell class="table-cell" 
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </td>
                     </div>
-                    <div style="align-items: flex-start;" matColumnDef="percentage">
-                        <mat-header-cell *matHeaderCellDef> Percentage </mat-header-cell>
-                        <mat-cell class="table-cell" style="align-items: center;"
-                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} %
-                        </mat-cell>
-
+                    <div matColumnDef="percentage">
+                        <th mat-header-cell *matHeaderCellDef>Percentage (%)</th>
+                        <td id="percentage" mat-cell class="table-cell" 
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} </td>
                     </div>
                     <div matColumnDef="voltage">
-                        <mat-header-cell *matHeaderCellDef> Voltage </mat-header-cell>
-                        <mat-cell class="table-cell" style="align-items: center;"
-                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} V </mat-cell>
+                        <th mat-header-cell *matHeaderCellDef> Voltage (V) </th>
+                        <td id="voltage" mat-cell class="table-cell"
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} </td>
                     </div>
-                    <mat-header-row style="border: 0px"
-                        *matHeaderRowDef="['limit','percentage', 'voltage']"></mat-header-row>
-                    <mat-row style="border: 0px"
-                        *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage']"></mat-row>
-                </mat-table>
-
-
+                    <tr mat-header-row *matHeaderRowDef="['limit','percentage', 'voltage']"></tr>
+                    <tr mat-row *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage'];"></tr>
+                </table>
             </div>
 
             <div class="user-defined-limits-container"
@@ -50,7 +43,7 @@
                             <div class="input-container medium"
                                 [ngClass]="{'error' : showLimitPercentValidationError(voltageDropSettings.sup!.voltageDropSettings!.limitsPercent,voltageDropSettings.voltDropSettingsOpts!.limitsPercent) === true }">
 
-                                <input type="number" inputmode="numeric"
+                                <input id="limitPercent" type="number" inputmode="numeric"
                                     [(ngModel)]="voltageDropSettings.sup!.voltageDropSettings!.limitsPercent"
                                     name="LimitPercent"
                                     (change)="onUpdateLimitPercent(voltageDropSettings.sup!.voltageDropSettings!,voltageDropSettings.voltDropSettingsOpts!)"
@@ -58,10 +51,6 @@
                                     (min)="voltageDropSettings.voltDropSettingsOpts!.limitsPercent.minValue"
                                     (max)="voltageDropSettings.voltDropSettingsOpts!.limitsPercent.maxValue"
                                     (decimals)="voltageDropSettings.voltDropSettingsOpts!.limitsPercent.decimalPlaces" />
-                                <div class="unit-container2">
-                                    <span class="unit-text" matsuffix>%</span>
-                                </div>
-
                             </div>
                             <label
                                 *ngIf="showLimitPercentValidationError(voltageDropSettings.sup!.voltageDropSettings!.limitsPercent,voltageDropSettings.voltDropSettingsOpts!.limitsPercent)"
@@ -74,7 +63,7 @@
                         <div class="modus-text-input" style="width: 106px">
                             <div class="input-container medium"
                                 [ngClass]="{'error' : showLimitVoltageValidationError(false) === true }">
-                                <input type="number" [(ngModel)]="limitVoltage" name="VoltDropLimit"
+                                <input id="voltDropLimit" type="number" [(ngModel)]="limitVoltage" name="VoltDropLimit"
                                     (change)="onUpdateLimitVoltage(false)"
                                     [disabled]="!voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.available"
                                     (min)="voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.minValue"
@@ -97,7 +86,7 @@
                     <div class="modus-text-input" style="width: 106px">
                         <div class="input-container medium"
                             [ngClass]="{'error' : showLimitVoltageValidationError(true) === true }">
-                            <input type="number" [(ngModel)]="minimumVoltage" name="MinVoltDropLimit"
+                            <input id="minVoltDropLimit" type="number" [(ngModel)]="minimumVoltage" name="MinVoltDropLimit"
                                 (change)="onUpdateLimitVoltage(true)"
                                 [disabled]="!voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.available"
                                 (min)="voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.minValue"
@@ -115,7 +104,7 @@
                 </div>
             </div>
 
-            <modus-switch #alw *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
+            <modus-switch id="addAdditionalWiringSystems" #alw *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
                       voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions !== null 
                       && voltageDropSettings.sup!.voltageDropSettings!.voltageDropMode == VoltageDropMode.Standard"
                       [(ngModel)]="voltageDropSettings.sup!.voltageDropSettings!.addAdditionalDropAllowance"

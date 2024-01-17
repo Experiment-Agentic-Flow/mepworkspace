@@ -1,7 +1,7 @@
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createReducer, on } from '@ngrx/store';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 
@@ -10,10 +10,11 @@ export interface TakeoffOrchestratorState {
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
   unlinkInformation: { success: boolean };
   unlinkErrorInformation: { errorMessage?: string };
-  linkInformation: { success: boolean };
+  linkInformation: { success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string };
   linkErrorInformation: { errorMessage?: string };
   deleteTakeoffInformation: { success: boolean; annotationGroupId?: string };
   deleteErrorInformation: { errorMessage?: string };
+  updateScaleInformation: { success: boolean };
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -28,7 +29,8 @@ export const initialState: TakeoffOrchestratorState = {
   linkInformation: undefined,
   linkErrorInformation: undefined,
   deleteTakeoffInformation: undefined,
-  deleteErrorInformation: undefined
+  deleteErrorInformation: undefined,
+  updateScaleInformation: undefined,
 };
 
 export const takeoffOrchestratorReducer = createReducer(
@@ -44,21 +46,21 @@ export const takeoffOrchestratorReducer = createReducer(
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     unlinkInformation: action.unlinkInformation,
-    unlinkErrorInformation: undefined
+    unlinkErrorInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted, (state, _) => ({
     ...state,
     unlinkInformation: undefined,
-    unlinkErrorInformation: undefined
+    unlinkErrorInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.unlinkAnnotationFailed, (state, action) => ({
     ...state,
-    unlinkErrorInformation: action.unlinkErrorInformation
+    unlinkErrorInformation: action.unlinkErrorInformation,
   })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     linkInformation: action.linkInformation,
-    linkErrorInformation: undefined
+    linkErrorInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationFailed, (state, action) => ({
     ...state,
@@ -80,6 +82,14 @@ export const takeoffOrchestratorReducer = createReducer(
   on(TakeoffOrchestratorActions.deleteTakeoffCompleted, (state, _) => ({
     ...state,
     deleteTakeoffInformation: undefined,
-    deleteErrorInformation: undefined
+    deleteErrorInformation: undefined,
+  })),
+  on(TakeoffOrchestratorActions.updateScaleSuccess, (state) => ({
+    ...state,
+    updateScaleInformation: { success: true },
+  })),
+  on(TakeoffOrchestratorActions.updateScaleCompleted, (state) => ({
+    ...state,
+    updateScaleInformation: undefined,
   }))
 );

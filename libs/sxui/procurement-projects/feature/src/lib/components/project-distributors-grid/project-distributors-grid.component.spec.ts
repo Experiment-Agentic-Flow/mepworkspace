@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -9,6 +7,8 @@ import { EMPTY, of } from 'rxjs';
 import { StateService as ProjectFeatureStateServiceInterface } from '../../application-services/state.service';
 import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
 import { ProjectDistributorsGridComponent } from './project-distributors-grid.component';
+import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { State } from '@ngrx/store';
 
 describe('ProjectDistributorsGridComponent', () => {
   let component: ProjectDistributorsGridComponent;
@@ -25,14 +25,9 @@ describe('ProjectDistributorsGridComponent', () => {
       },
     });
     const stateService = MockService(ProjectFeatureStateServiceInterface, {
-      loadMyDistributors() {},
-      myDistributors$: EMPTY,
-    });
-
-    const sxuiProjectsFacadeStub = MockService(SxuiProjectsFacade, {
-      loadProjectDistributors() {},
-      deleteProjectDistributor() {},
-      myDistributors$: EMPTY,
+      loadRelationships() {},
+      deleteRelationship() {},
+      relationships$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -41,8 +36,7 @@ describe('ProjectDistributorsGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectDistributorsGridConfig, useFactory: () => gridConfigStub },
-        { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService },
-        { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacadeStub },
+        { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService }
       ],
     }).compileComponents();
   });
@@ -59,27 +53,26 @@ describe('ProjectDistributorsGridComponent', () => {
 
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
-      const distributors = <any>[
-        { name: 'First Distributor', distributorId: '1' },
-        { name: 'Second Distributor', distributorId: '2' },
-      ];
+      const relationships = <any>{
+        items: [
+          { distributor: { name: 'First Distributor', id: '1' } },
+          { distributor: { name: 'Second Distributor', id: '2' } },
+        ]
+      };
 
       const stateService = TestBed.inject(ProjectFeatureStateServiceInterface);
-      stateService.myDistributors$ = of(distributors);
-
-      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-      sxuiProjectsFacade.myDistributors$ = of(distributors);
+      stateService.relationships$ = of(relationships);
 
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).toEqual(distributors);
+      expect(mepGrid.gridOptions.dataSource).toEqual(relationships.items);
     });
 
     it('should set the right columns for the grid and the editing mode to cell', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const dataFields = ['name', 'distributorId'];
+      const dataFields = ['distributor.name', 'distributor.id'];
 
       dataFields.forEach((dataField, index) => {
         expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);
@@ -88,46 +81,55 @@ describe('ProjectDistributorsGridComponent', () => {
     });
   });
 
-  describe('onDistributorSelected', () => {
+  describe('onRelationshipSelected', () => {
     it('should do nothing if distributor is null', () => {
       component.selectedDistributor = null;
-      component.onDistributorSelected(null);
+      component.onRelationshipSelected(null);
 
       expect(component.selectedDistributor).toBe(null);
     });
 
     it('should do nothing if distributor length is 0', () => {
       component.selectedDistributor = null;
-      const testDistributorArray = [] as MyDistributor[];
-      component.onDistributorSelected(testDistributorArray);
+      const testRelationshipArray = [] as RelationshipResponse[];
+      component.onRelationshipSelected(testRelationshipArray);
 
       expect(component.selectedDistributor).toBe(null);
     });
 
     it('should set selected distributor if distributor is not 0', () => {
       component.selectedDistributor = null;
-      const testDistributortArray = [
+      const testRelationshipArray = [
         {
-          relationshipId: 'testId',
-        },
-      ] as MyDistributor[];
-      component.onDistributorSelected(testDistributortArray);
+          distributor: {
+            id: 'testId',
+            name: 'name'
+          }
+        }
+      ] as RelationshipResponse[];
+      component.onRelationshipSelected(testRelationshipArray);
 
-      expect(component.selectedDistributor.relationshipId).toEqual('testId');
+      expect(component.selectedDistributor).toEqual(testRelationshipArray[0].distributor);
+      expect(component.selectedDistributor.id).toEqual('testId');
+      expect(component.selectedDistributor.name).toEqual('name');
     });
   });
 
-  describe('deleteDistributor', () => {
+  describe('deleteRelationship', () => {
     it('should display confirmation before deleting', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const sxuiProjectsFacadeStub = <SxuiProjectsFacade>TestBed.inject(SxuiProjectsFacade);
-      spyOn(sxuiProjectsFacadeStub, 'deleteProjectDistributor');
+      const stateServiceStub = <ProjectFeatureStateServiceInterface>TestBed.inject(ProjectFeatureStateServiceInterface);
+      spyOn(stateServiceStub, 'deleteRelationship');
       const component = fixture.componentInstance;
-      const testDistributor = [
+      const testRelationship = [
         {
-          relationshipId: 'testId',
+          id: 'testId',
+          distributor: {
+            id: '1',
+            name: 'distributor 1'
+          }
         },
-      ] as MyDistributor[];
+      ] as RelationshipResponse[];
 
       fixture.detectChanges();
       fixture.componentInstance.mepGrid =  <any>{
@@ -136,25 +138,29 @@ describe('ProjectDistributorsGridComponent', () => {
         },
       };
 
-      component.selectedDistributor = testDistributor[0];
+      component.selectedDistributor = testRelationship[0].distributor;
       const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
         return { show: () => Promise.resolve(true) };
       }));
 
-      component.deleteDistributor(testDistributor[0]);
+      component.deleteRelationship(testRelationship[0]);
       expect(confirmSpy).toHaveBeenCalled();
     });
 
     it('should not display confirmation if distributor  is not selected ', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const sxuiProjectsFacadeStub = <SxuiProjectsFacade>TestBed.inject(SxuiProjectsFacade);
-      spyOn(sxuiProjectsFacadeStub, 'deleteProjectDistributor');
+      const stateServiceStub = <ProjectFeatureStateServiceInterface>TestBed.inject(ProjectFeatureStateServiceInterface);
+      spyOn(stateServiceStub, 'deleteRelationship');
       const component = fixture.componentInstance;
-      const testDistributor = [
+      const testRelationship = [
         {
-          relationshipId: 'testId',
+          id: 'testId',
+          distributor: {
+            id: '1',
+            name: 'distributor 1'
+          }
         },
-      ] as MyDistributor[];
+      ] as RelationshipResponse[];
       component.mepGrid = <any>{
         dxGrid: {
           instance: { deselectAll() {} },
@@ -167,20 +173,24 @@ describe('ProjectDistributorsGridComponent', () => {
         return { show: () => Promise.resolve(true) };
       }));
 
-      component.deleteDistributor(testDistributor[0]);
+      component.deleteRelationship(testRelationship[0]);
       expect(confirmSpy).not.toHaveBeenCalled();
     });
 
     it('should not display confirmation when  click cancel ', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const sxuiProjectsFacadeStub = <SxuiProjectsFacade>TestBed.inject(SxuiProjectsFacade);
-      spyOn(sxuiProjectsFacadeStub, 'deleteProjectDistributor');
+      const stateServiceStub = <ProjectFeatureStateServiceInterface>TestBed.inject(ProjectFeatureStateServiceInterface);
+      spyOn(stateServiceStub, 'deleteRelationship');
       const component = fixture.componentInstance;
-      const testDistributor = [
+      const testRelationship = [
         {
-          relationshipId: 'testId',
+          id: 'testId',
+          distributor: {
+            id: '1',
+            name: 'distributor 1'
+          }
         },
-      ] as MyDistributor[];
+      ] as RelationshipResponse[];
       component.mepGrid = <any>{
         dxGrid: {
           instance: { deselectAll() {} },
@@ -188,25 +198,29 @@ describe('ProjectDistributorsGridComponent', () => {
       };
       fixture.detectChanges();
 
-      component.selectedDistributor = testDistributor[0];
+      component.selectedDistributor = testRelationship[0].distributor;
       const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
         return { show: () => Promise.resolve(false) };
       }));
 
-      component.deleteDistributor(testDistributor[0]);
+      component.deleteRelationship(testRelationship[0]);
       expect(confirmSpy).toHaveBeenCalled();
     });
 
     it('should not display confirmation if showDeleteConfirmationDialog  is null', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const sxuiProjectsFacadeStub = <SxuiProjectsFacade>TestBed.inject(SxuiProjectsFacade);
-      spyOn(sxuiProjectsFacadeStub, 'deleteProjectDistributor');
+      const stateServiceStub = <ProjectFeatureStateServiceInterface>TestBed.inject(ProjectFeatureStateServiceInterface);
+      spyOn(stateServiceStub, 'deleteRelationship');
       const component = fixture.componentInstance;
-      const testDistributor = [
+      const testRelationship = [
         {
-          relationshipId: 'testId',
+          id: 'testId',
+          distributor: {
+            id: '1',
+            name: 'distributor 1'
+          }
         },
-      ] as MyDistributor[];
+      ] as RelationshipResponse[];
       component.mepGrid = <any>{
         dxGrid: {
           instance: { deselectAll() {} },
@@ -214,44 +228,14 @@ describe('ProjectDistributorsGridComponent', () => {
       };
       fixture.detectChanges();
 
-      component.selectedDistributor = testDistributor[0];
+      component.selectedDistributor = testRelationship[0].distributor;
       const confirmSpy = (component.dialogType.custom = jasmine.createSpy('custom').and.callFake(() => {
         return { show: () => Promise.resolve(true) };
       }));
       spyOn(component, 'showDeleteConfirmationDialog').and.returnValue(null);
-      component.deleteDistributor(testDistributor[0]);
+      component.deleteRelationship(testRelationship[0]);
       expect(confirmSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('should call deleteDistributor when the delete icon is clicked', () => {
-    fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    const testDistributor = [
-      {
-        relationshipId: 'testId',
-      },
-    ] as MyDistributor[];
-    component.selectedDistributor = testDistributor[0];
-    spyOn(component, 'deleteDistributor');
-
-    component.gridOptions.toolbarOptions.items[0].itemClicked(null);
-
-    expect(component.deleteDistributor).toHaveBeenCalled();
-  });
-
-  it('should not enable delete button from toolbar if grid row not selected', () => {
-    const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-
-    let expected;
-    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-    component.onDistributorSelected([]);
-
-    expect(expected).toBeTruthy();
   });
 
   it('showDeleteConfirmationDialog sets the correct title, message and labels', () => {

@@ -4,7 +4,7 @@
   [title]="'assembliesTakeoffFeature.editAssemblyPanel.editAssembly' | transloco"
   [inEditMode]="true"
   (committed)="onTakeoffCommitted()"
-  [panelWidth]="574"
+  [panelWidth]="'574'"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
@@ -27,7 +27,7 @@
     <mep-wbs-extended-selection 
       [form]="form"
       #wbsSelectionPro
-      [selectedItems]="selectedWbsItems"
+      [selectedKeys]="selectedWbsKeys"
     ></mep-wbs-extended-selection>
     
     
@@ -46,4 +46,5 @@
 <mep-assembly-item-search
   *ngIf="isAssemblyItemSearchVisible"
   (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+  [inEditMode]="true"
 ></mep-assembly-item-search>

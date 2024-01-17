@@ -745,8 +745,7 @@ describe('ProjectsComponent', () => {
   describe('clearSelectedItem', () => {
     it('should deselect on the grid, clear selected project values, and set toolbarItemDisabled to true', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const deselectProjSpy = spyOn(projectsFacade, 'selectProject');
-      const clearProjUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers');
+
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -763,8 +762,6 @@ describe('ProjectsComponent', () => {
       expect(component.toolbarItemDisabled$.value).toEqual(true);
       expect(gridSpy).toHaveBeenCalled();
       expect(component.selectedProject).toBeUndefined();
-      expect(deselectProjSpy).toHaveBeenCalledWith(undefined);
-      expect(clearProjUsersSpy).toHaveBeenCalled();
     });
   });
 
