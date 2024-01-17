@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { DistributorContactModel } from '@hcworkspace/sxui/manage-contractors/model';
+import { DistributorUserModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-sxui-point-of-contact-list',
@@ -8,10 +8,10 @@ import { DistributorContactModel } from '@hcworkspace/sxui/manage-contractors/mo
 })
 export class PointOfContactListComponent {
   basePath: string = '/assets/images/';
-  @Input() userList: DistributorContactModel[];
+  @Input() userList: DistributorUserModel[];
   @Input() showDeleteIcon: boolean = false;
   @Output() onUserDelete: EventEmitter<number> = new EventEmitter();
-  @Output() onUserSettingsChange: EventEmitter<DistributorContactModel> = new EventEmitter();
+  @Output() onUserSettingsChange: EventEmitter<DistributorUserModel> = new EventEmitter();
 
   constructor() {
   };
@@ -20,7 +20,7 @@ export class PointOfContactListComponent {
     this.onUserDelete.emit(id);
   }
 
-  onClickNotification(selectedUser: DistributorContactModel) {
+  onClickNotification(selectedUser: DistributorUserModel) {
     const modifiedUser = { ...selectedUser };
 
     modifiedUser.notificationFlag = !modifiedUser.notificationFlag;
@@ -32,11 +32,11 @@ export class PointOfContactListComponent {
     this.onUserSettingsChange.emit(modifiedUser);
   }
 
-  onClickAttachment(selectedUser: DistributorContactModel) {
+  onClickAttachment(selectedUser: DistributorUserModel) {
     selectedUser.attachmentFlag = !selectedUser.attachmentFlag;
   }
 
-  getNotificationImageUrl(selectedUser: DistributorContactModel) {
+  getNotificationImageUrl(selectedUser: DistributorUserModel) {
     if (selectedUser?.notificationFlag) {
       return this.basePath + 'active-notification.svg';
     } else {
@@ -44,7 +44,7 @@ export class PointOfContactListComponent {
     }
   }
 
-  getAttachmentImageUrl(selectedUser: DistributorContactModel) {
+  getAttachmentImageUrl(selectedUser: DistributorUserModel) {
     if (selectedUser?.attachmentFlag) {
       return this.basePath + 'active-attachment.svg';
     } else {

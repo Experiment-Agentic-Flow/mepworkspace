@@ -2,15 +2,15 @@ import {
   BatchResponse,
   ContactResponseItem,
   Contractor,
-  DistributorContactModel,
   DistributorResponse,
+  DistributorUserModel,
+  DistributorUserResponseModel,
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 export const MANAGE_CONTRACTORS_FEATURE_KEY = 'manageContractors';
 
@@ -28,8 +28,8 @@ export interface ManageContractorsState {
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
   uploadPriceData: Contractor;
-  distributorUsers: Paginated<DistributorContactModel>;
-  distributorContacts: Paginated<DistributorContactModel>;
+  distributorUsers: Paginated<DistributorUserModel>;
+  distributorContacts: Paginated<DistributorUserModel>;
 }
 
 export interface ManageContractorsPartialState {
@@ -129,7 +129,13 @@ const reducer = createReducer(
     distributorUsers: {
       ...action.distributorUsers,
       items: action.distributorUsers?.items.map((contact: DistributorUserResponseModel) =>
-        ({ ...contact, userName: contact.name, imageSrc: '/assets/images/profile.svg', attachmentFlag: false, notificationFlag: false }))
+        ({
+          ...contact,
+          userName: contact.name,
+          imageSrc: '/assets/images/profile.svg',
+          attachmentFlag: false,
+          notificationFlag: false
+        }))
     }
   })),
 
@@ -148,7 +154,7 @@ const reducer = createReducer(
   on(ManageContractorsActions.clearEditRelationshipPriceColumnData, (state) => ({
     ...state,
     priceColumns: null
-  })),
+  }))
 );
 
 

@@ -1,10 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import {
-  Contractor,
-  DistributorContactModel,
-  RelationshipStatusEnum
-} from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, DistributorUserModel, RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
@@ -112,7 +108,7 @@ describe('AssignPointOfContactComponent', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 100
-  } as Paginated<DistributorContactModel>;
+  } as Paginated<DistributorUserModel>;
 
   const mockDistributorContactsWithAssignedUser = {
     items: [mockDistributorContactWithAssignedUser[0], mockDistributorContactWithAssignedUser[1]],
@@ -121,7 +117,7 @@ describe('AssignPointOfContactComponent', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 100
-  } as Paginated<DistributorContactModel>;
+  } as Paginated<DistributorUserModel>;
 
   const mockPaginatedDistributorUsers = {
     items: [mockAssignedContacts[0]],
@@ -130,7 +126,7 @@ describe('AssignPointOfContactComponent', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 100
-  } as Paginated<DistributorContactModel>;
+  } as Paginated<DistributorUserModel>;
 
   beforeEach(async () => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
@@ -210,7 +206,7 @@ describe('AssignPointOfContactComponent', () => {
 
   describe('isNewlyAddedContacts', () => {
     it('should return newly added contacts', () => {
-      component.assignedContactsCopy = mockAssignedContacts;
+      component.assignedUsersCopy = mockAssignedContacts;
 
       const selectedUserNotInAssignedContacts = {
         userName: 'User Name 3',
@@ -229,18 +225,18 @@ describe('AssignPointOfContactComponent', () => {
   });
 
   describe('changedContacts', () => {
-    it('should return all pointOfContactList if assignedContactsCopy is empty', () => {
-      component.assignedContactsCopy = [];
+    it('should return all pointOfContactList if assignedUsersCopy is empty', () => {
+      component.assignedUsersCopy = [];
 
       const result = component.changedContacts;
 
       expect(result).toEqual(component.pointOfContactList);
     });
 
-    it('should return only changed contacts when assignedContactsCopy is not empty', () => {
-      component.assignedContactsCopy = mockAssignedContacts;
+    it('should return only changed contacts when assignedUsersCopy is not empty', () => {
+      component.assignedUsersCopy = mockAssignedContacts;
 
-      const changedUser: DistributorContactModel = {
+      const changedUser: DistributorUserModel = {
         userName: 'User Name 1',
         notificationFlag: !mockAssignedContacts[0].notificationFlag,
         attachmentFlag: !mockAssignedContacts[0].attachmentFlag,
@@ -256,7 +252,7 @@ describe('AssignPointOfContactComponent', () => {
     });
 
     it('should return empty array when no changes are detected', () => {
-      component.assignedContactsCopy = mockAssignedContacts;
+      component.assignedUsersCopy = mockAssignedContacts;
 
       component.pointOfContactList = [...mockAssignedContacts];
 
@@ -265,10 +261,10 @@ describe('AssignPointOfContactComponent', () => {
       expect(result).toEqual([]);
     });
 
-    it('should return contacts with notificationFlag or attachmentFlag when assignedContactsCopy is empty', () => {
-      component.assignedContactsCopy = [];
+    it('should return contacts with notificationFlag or attachmentFlag when assignedUsersCopy is empty', () => {
+      component.assignedUsersCopy = [];
 
-      const userWithFlags: DistributorContactModel = {
+      const userWithFlags: DistributorUserModel = {
         userName: 'User Name 1',
         notificationFlag: false,
         attachmentFlag: true,
@@ -361,7 +357,7 @@ describe('AssignPointOfContactComponent', () => {
       expect(component.users).toEqual(mockPaginatedDistributorUsers.items);
       expect(component.selectedUsersIds).toEqual([mockDistributorContactWithAssignedUser[0].distributorUser.id, mockDistributorContactWithAssignedUser[1].distributorUser.id]);
       expect(component.selectedUsers).toEqual(mockPaginatedDistributorUsers.items);
-      expect(component.assignedContactsCopy).toEqual(mockPaginatedDistributorUsers.items);
+      expect(component.assignedUsersCopy).toEqual(mockPaginatedDistributorUsers.items);
     });
   });
 
@@ -448,7 +444,7 @@ describe('AssignPointOfContactComponent', () => {
     it('should call updateDistributorContacts if there are any selected users', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
-      component.assignedContactsCopy = mockAssignedContacts;
+      component.assignedUsersCopy = mockAssignedContacts;
 
       const selectedUserNotInAssignedContacts = {
         userName: 'User Name 3',
@@ -498,13 +494,13 @@ describe('AssignPointOfContactComponent', () => {
       expect(component.selectedUsersIds.includes(userIdToDelete)).toBeFalse();
     });
 
-    it('should add deleted user to deletedContacts if assignedContactsCopy is not empty', () => {
+    it('should add deleted user to deletedContacts if assignedUsersCopy is not empty', () => {
       const userIdToDelete = 1;
 
       component.pointOfContactList = [...mockAssignedContacts];
       component.selectedUsers = [...mockAssignedContacts];
       component.selectedUsersIds = mockAssignedContacts.map(user => user.id);
-      component.assignedContactsCopy = [...mockAssignedContacts];
+      component.assignedUsersCopy = [...mockAssignedContacts];
 
       component.onUserDelete(userIdToDelete);
 
@@ -512,13 +508,13 @@ describe('AssignPointOfContactComponent', () => {
       expect(component.deletedContacts.includes(deletedUser)).toBeTrue();
     });
 
-    it('should not add deleted user to deletedContacts if assignedContactsCopy is empty', () => {
+    it('should not add deleted user to deletedContacts if assignedUsersCopy is empty', () => {
       const userIdToDelete = 1;
 
       component.pointOfContactList = [...mockAssignedContacts];
       component.selectedUsers = [...mockAssignedContacts];
       component.selectedUsersIds = mockAssignedContacts.map(user => user.id);
-      component.assignedContactsCopy = [];
+      component.assignedUsersCopy = [];
 
       component.onUserDelete(userIdToDelete);
 
@@ -526,13 +522,13 @@ describe('AssignPointOfContactComponent', () => {
       expect(component.deletedContacts.includes(deletedUser)).toBeFalse();
     });
 
-    it('should not add deleted user to deletedContacts if assignedContactsCopy is not empty and user is already present', () => {
+    it('should not add deleted user to deletedContacts if assignedUsersCopy is not empty and user is already present', () => {
       const userIdToDelete = 1;
 
       component.pointOfContactList = [...mockAssignedContacts];
       component.selectedUsers = [...mockAssignedContacts];
       component.selectedUsersIds = mockAssignedContacts.map(user => user.id);
-      component.assignedContactsCopy = [...mockAssignedContacts];
+      component.assignedUsersCopy = [...mockAssignedContacts];
 
       const existingDeletedUser = {
         id: userIdToDelete,
@@ -560,7 +556,7 @@ describe('AssignPointOfContactComponent', () => {
     });
 
     it('should update user settings in pointOfContactList', () => {
-      const updatedUser: DistributorContactModel = mockAssignedContacts[0];
+      const updatedUser: DistributorUserModel = mockAssignedContacts[0];
 
       component.pointOfContactList = [...mockAssignedContacts];
 
@@ -571,7 +567,7 @@ describe('AssignPointOfContactComponent', () => {
     });
 
     it('should not update user settings for non-existent user in pointOfContactList', () => {
-      const nonExistentUser: DistributorContactModel = {
+      const nonExistentUser: DistributorUserModel = {
         id: 999,
         userName: 'Non-existent User',
         notificationFlag: true,
@@ -596,7 +592,7 @@ describe('AssignPointOfContactComponent', () => {
     });
 
     it('should add new items to pointOfContactList and update deletedContacts', () => {
-      const addedUser: DistributorContactModel = mockAssignedContacts[0];
+      const addedUser: DistributorUserModel = mockAssignedContacts[0];
 
       component.pointOfContactList = [...mockAssignedContacts];
       component.deletedContacts = [...mockDistributorContactWithAssignedUser];
@@ -612,7 +608,7 @@ describe('AssignPointOfContactComponent', () => {
     });
 
     it('should add new items to pointOfContactList and update deletedContacts', () => {
-      const addedUser: DistributorContactModel = {
+      const addedUser: DistributorUserModel = {
         id: 999,
         userName: 'New User',
         notificationFlag: true,

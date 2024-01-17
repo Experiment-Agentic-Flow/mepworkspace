@@ -16,5 +16,6 @@ export * from './lib/models/batch-response.model';
 export * from './lib/models/update-relationship-details-request';
 export * from './lib/models/relationship-status.enum';
 export * from './lib/models/distributor-contact-operations.model';
-export * from './lib/models/distrobutor-settings.enum';
+export * from './lib/models/distributor-settings.enum';
 export * from './lib/models/distributor-user-response.model';
+export * from './lib/models/distributor-user.model';
