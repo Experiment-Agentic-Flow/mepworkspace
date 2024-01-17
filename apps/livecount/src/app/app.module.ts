@@ -21,6 +21,7 @@ import {
   StateService as ModelsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
+import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import {
   QuantityTakeoffDataAccessModule,
   StateService as QuantityTakeoffDataAccessStateServiceInterface,
@@ -54,7 +55,6 @@ import {
   LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
@@ -76,8 +76,8 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import {
-  StateService as DrawingsDataAccessStateServiceInterface,
   SharedDrawingsDataAccessModule,
+  StateService as SharedEstimatingDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
@@ -94,7 +94,7 @@ import {
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
@@ -140,7 +140,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { gainsightConfig } from './module-configs/gainsight.config';
 import { jobsConfig } from './module-configs/jobs.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
@@ -154,9 +153,7 @@ import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { termsConfig } from './module-configs/terms.config';
 import { defaultsTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -165,7 +162,6 @@ import { ApplicationSettingsApiService } from './module-services/application-set
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
@@ -182,6 +178,7 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
@@ -196,17 +193,21 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
+    AppEndpointModule,
     CommonModule,
     NgSelectModule,
     HttpClientModule,
     StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: env.environment.envType === 'dev',
+        strictStateImmutability: env.environment.type === 'dev',
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
@@ -224,10 +225,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     LivecountJobsDataAccessModule.forRoot(jobsConfig),
     HotkeyModule.forRoot(),
-    SharedGainsightDataAccessModule,
+    SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,
     // intercept routes in store
@@ -237,7 +238,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
@@ -246,6 +246,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     LivecountProjectsFeatureModule,
+    LivecountProjectsDataAccessModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
@@ -277,6 +278,18 @@ import { SetJobComponent } from './set-job/set-job.component';
   ],
   providers: [
     JobsGuard,
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    {
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
+    },
     translocoLoader,
     { provide: Window, useFactory: () => window },
     {
@@ -289,7 +302,10 @@ import { SetJobComponent } from './set-job/set-job.component';
       multi: true,
     },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
-    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
+    {
+      provide: SharedEstimatingDrawingsDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingDrawingsDataAccessStateService,
+    },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
@@ -321,7 +337,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     { provide: EstimatesConfig, useValue: estimatesConfig },
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: ProfilesConfig, useValue: profilesConfig },
-    { provide: GainsightConfigService, useValue: gainsightConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,

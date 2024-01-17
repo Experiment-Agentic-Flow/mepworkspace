@@ -28,6 +28,9 @@
       >
         <div *dxTemplate="let searchResult of 'title'; let i = index">
           <div class="searchItemContainer">
+            <span class="automated-search-icon">
+              <i class="modus-icons" aria-hidden="true" *ngIf="searchResult.isAutomated">stars</i>
+            </span>
             <div
               id="searchItemNameContainer_{{ i }}"
               class="nameContainer"
@@ -44,10 +47,22 @@
               >
                 {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
               </div>
-              <i
+              <button
+                id="deletePrimarySearchButton{{ i }}"
                 class="ticons ticons-trash_outline searchItemDelete"
+                [disabled]="searchResult.isAutomated"
                 (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
-              ></i>
+              ></button>
+              <dx-tooltip
+                *ngIf="searchResult.isAutomated"
+                target="#deletePrimarySearchButton{{ i }}"
+                position="top"
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+                [hideOnOutsideClick]="false"
+              >
+                <div *dxTemplate="let searchResult of: 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
+              </dx-tooltip>
             </div>
           </div>
         </div>
@@ -101,18 +116,20 @@
     </ng-template>
 
     <ng-template #panelFooter>
-      <button
-        id="repeatSearchButton"
-        type="button"
-        class="theme-button-secondary"
-        [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0)"
-        (click)="onRepeatSearchClicked()"
-      >
-        {{ t('repeatSearch') }}
-      </button>
-      <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">
-        {{ t('newSearch') }}
-      </button>
+      <div class="footer-buttons-section">
+        <button
+          id="repeatSearchButton"
+          type="button"
+          class="theme-button-secondary"
+          [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0)"
+          (click)="onRepeatSearchClicked()"
+        >
+          {{ t('repeatSearch') }}
+        </button>
+        <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">
+          {{ t('newSearch') }}
+        </button>
+      </div>
     </ng-template>
   </mep-slider-panel>
 </div>

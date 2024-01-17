@@ -2,6 +2,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment = {
   env: 'stg',
+  region: 'NA',
   applicationId: 'EstimationConstruct',
   production: true,
   showToasts: false,
@@ -56,11 +57,9 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  measurementReportURI: 'https://stg-services.trimbleplatform.ninja/measurementreports',
   get estimateDataURI() {
     return 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate';
   },
-  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
@@ -78,7 +77,6 @@ export const environment = {
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US', CH: 'nl' },
-  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
     addersElevation: false,

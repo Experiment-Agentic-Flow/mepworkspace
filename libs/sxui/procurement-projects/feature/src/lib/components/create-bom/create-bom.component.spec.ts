@@ -26,18 +26,13 @@ describe('CreateBomComponent', () => {
     close() { }
   };
 
-  const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
-    createBomRequest$: EMPTY,
-    createBomSuccess$: EMPTY,
-    createBomFailed$: EMPTY
-  });
-
   const mockAuthServiceStub = <any>{
     userName$: of('First Last')
   };
 
   const mockProjectFacade = <any>{
     createBomDefinition: (bomDefinition: CreateBomDefinitionRequest, file: File) => { },
+    startBomImport: (bomImportStarted: boolean) => {},
 
     allUserProjects$: of([{ name: 'Company Inc.', id: '1234' }]),
     selectedProject$: of({ name: 'TestProject' }),
@@ -51,10 +46,6 @@ describe('CreateBomComponent', () => {
       providers: [
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: FormBuilder, useFactory: () => formBuilder },
-        {
-          provide: CreateBomSignalRReceiverService,
-          useFactory: () => signalRServiceStub,
-        },
         {
           provide: SxuiProjectsFacade,
           useFactory: () => mockProjectFacade,
@@ -179,9 +170,11 @@ describe('CreateBomComponent', () => {
     let toastService: MepToastService;
     let projectsFacade: SxuiProjectsFacade;
     let isCreatedBomDefinitionFailureSubject: Subject<any>;
+    let isCreatedBomDefinitionSuccessSubject: Subject<any>;
 
     beforeEach(() => {
       isCreatedBomDefinitionFailureSubject = new Subject();
+      isCreatedBomDefinitionSuccessSubject = new Subject();
 
       toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
@@ -192,7 +185,9 @@ describe('CreateBomComponent', () => {
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'createBomDefinition');
+      spyOn(projectsFacade, 'startBomImport');
       projectsFacade.isCreatedBomDefinitionFailure$ = isCreatedBomDefinitionFailureSubject.asObservable();
+      projectsFacade.isCreatedBomDefinitionSuccess$ = isCreatedBomDefinitionSuccessSubject.asObservable();
 
       component.createBomForm.patchValue({ bomName: 'name' });
       component.createBomForm.patchValue({ bomDescription: 'description' });
@@ -203,8 +198,10 @@ describe('CreateBomComponent', () => {
       component.submit();
     });
 
-    it('the bom should be succesfully created and set previous route', () => {
+    it('the bom definition should be succesfully created and dialog closed', () => {
+      const closeDialogSpy = spyOn<any>(component, 'closeDialog');
       component.showSpinner = true;
+      isCreatedBomDefinitionSuccessSubject.next(true);
 
       fixture.detectChanges();
 
@@ -221,10 +218,13 @@ describe('CreateBomComponent', () => {
           projectId: '1234',
           costCode: 'Cost Code'
         }, undefined, JobContentsSource.Estimation);
+        expect(projectsFacade.startBomImport).toHaveBeenCalledOnceWith(true);
+        expect(closeDialogSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('the bom should not be succesfully created and should be displayed an error message', () => {
+    it('the bom definition should not be succesfully created and should be displayed an error message without closing the dialog', () => {
       const translocoService = TestBed.inject(TranslocoService);
+      const closeDialogSpy = spyOn<any>(component, 'closeDialog');
 
       spyOn(translocoService, 'translateObject')
         .withArgs('procurementProjects.createBomFailure' as any, { bomName: 'name' } as any)
@@ -248,60 +248,7 @@ describe('CreateBomComponent', () => {
 
       expect(component.showSpinner).toEqual(false);
       expect(toastService.error).toHaveBeenCalledWith('The BOM name was not successfully created', null, 4000);
-    });
-  });
-
-  describe('SignalR events', () => {
-    let signalR: CreateBomSignalRReceiverService;
-    let translocoService: TranslocoService;
-    let toastService: MepToastService;
-
-    beforeEach(() => {
-      signalR = TestBed.inject(CreateBomSignalRReceiverService);
-      translocoService = TestBed.inject(TranslocoService);
-      toastService = TestBed.inject(MepToastService);
-
-      signalR.createBomRequest = new Subject<string>;
-    });
-
-    it('should react to BOM create success and displayed a success toast message', () => {
-      const bomId = '7f882a5c-dc14-4248-b85d-059a9dec1b7c';
-      const dialogRefSpy = spyOn(dialogRefStub, 'close');
-      spyOn(translocoService, 'translate').and.returnValue(<any>'BOM created.');
-      spyOn(toastService, 'success');
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true) as any);
-
-      signalR.createBomSuccessSubject = new Subject<string>();
-      signalR.createBomSuccess$ = signalR.createBomSuccessSubject.asObservable();
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      signalR.createBomSuccessSubject.next(bomId);
-
-      expect(component.showSpinner).toEqual(false);
-      expect(dialogRefSpy).toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith([`/bom/${bomId}`]);
-      expect(toastService.success).toHaveBeenCalledWith('BOM created.');
-    });
-
-    it('should react to BOM create failure and displayed an error toast message', () => {
-      const closeDialogSpy = spyOn<any>(component, 'closeDialog');
-      spyOn(translocoService, 'translate').and.returnValue(<any>'Error processing BOM file.');
-      spyOn(toastService, 'error');
-
-      signalR.createBomFailedSubject = new Subject<string>;
-      signalR.createBomFailed$ = signalR.createBomFailedSubject.asObservable();
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      signalR.createBomFailedSubject.next('testReason');
-      
-      expect(component.showSpinner).toEqual(false);
       expect(closeDialogSpy).toHaveBeenCalledTimes(0);
-      expect(toastService.error).toHaveBeenCalledWith('Error processing BOM file.');
     });
   });
 });

@@ -1,6 +1,6 @@
-import { Action, ActionReducer, INIT, createReducer, on, select } from '@ngrx/store';
+import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentList, ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListTreeState } from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
@@ -8,9 +8,11 @@ export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 export interface ContentListManagementState {
   lists: ContentList[];
   selectedList: ContentList;
+  expandedListIds: string[];
   listsLoaded?: boolean;
   categories: string[];
   isSpinnerVisible: boolean;
+  contentListTreeStatesByCategory: { [key: string]: ContentListTreeState };
 }
 
 export interface ContentListManagementPartialState {
@@ -20,35 +22,82 @@ export interface ContentListManagementPartialState {
 export const initialState: ContentListManagementState = {
   lists: [],
   selectedList: undefined,
+  expandedListIds: [],
   listsLoaded: false,
   categories: [],
   isSpinnerVisible: false,
+  contentListTreeStatesByCategory: {},
 };
 
 const contentListManagementReducer = createReducer(
   initialState,
-  on(ContentListManagementActions.categoriesUpdated, (state, action) => ({
-    ...state,
-    categories: [...action.categories],
-    lists: [],
-    listsLoaded: false,
-    selectedList: undefined,
-    isSpinnerVisible: true,
-  })),
+  on(ContentListManagementActions.categoriesUpdated, (state, action) => {
+    const contentListTreeState = {
+      selectedListId: state.selectedList?.id,
+      expandedListIds: state.expandedListIds,
+    };
+    let contentListTreeStatesByCategory = { ...state.contentListTreeStatesByCategory };
+    contentListTreeStatesByCategory[state.categories.join()] = contentListTreeState;
+
+    return {
+      ...state,
+      categories: [...action.categories],
+      lists: [],
+      listsLoaded: false,
+      selectedList: undefined,
+      expandedListIds: [],
+      isSpinnerVisible: true,
+      contentListTreeStatesByCategory: contentListTreeStatesByCategory,
+    };
+  }),
   on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
   })),
-  on(ContentListManagementActions.listsLoaded, (state) => ({
+  on(ContentListManagementActions.listCollapsed, (state, action) => {
+    const descendants = getDescendants(state.lists, action.listId);
+    const expandedListIds = state.expandedListIds.filter(
+      (id) => !descendants.find((descendant) => descendant.id === id) && id !== action.listId
+    );
+    return {
+      ...state,
+      lists: state.lists.filter((list) => !descendants.find((descendant) => descendant.id === list.id)),
+      expandedListIds: expandedListIds,
+      selectedList: descendants.find((list) => list.id === state.selectedList?.id)
+        ? state.lists.find((list) => list.id === action.listId)
+        : state.selectedList,
+    };
+  }),
+  on(ContentListManagementActions.listExpanded, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
+    expandedListIds: [...state.expandedListIds, action.listId],
   })),
-  on(ContentListManagementActions.listsLoadedSuccess, (state, action) => ({
-    ...state,
-    lists: [...state.lists, ...action.loadedLists],
-    listsLoaded: true,
-    isSpinnerVisible: false,
-  })),
+  on(ContentListManagementActions.expandedListsLoadedSuccess, (state, action) => {
+    const lists = [...state.lists, ...action.loadedLists];
+    const contentListTreeState = state.contentListTreeStatesByCategory[state.categories.join()];
+    const selectedList = contentListTreeState
+      ? lists.find((list) => list.id === contentListTreeState.selectedListId)
+      : state.selectedList;
+    const expandedListIds = contentListTreeState ? contentListTreeState.expandedListIds : state.expandedListIds;
+
+    return {
+      ...state,
+      lists: lists,
+      listsLoaded: true,
+      isSpinnerVisible: false,
+      selectedList: selectedList,
+      expandedListIds: expandedListIds,
+    };
+  }),
+  on(ContentListManagementActions.listsLoadedSuccess, (state, action) => {
+    return {
+      ...state,
+      lists: [...state.lists, ...action.loadedLists],
+      listsLoaded: true,
+      isSpinnerVisible: false,
+    };
+  }),
   on(ContentListManagementActions.listsLoadedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
@@ -59,7 +108,9 @@ const contentListManagementReducer = createReducer(
   })),
   on(ContentListManagementActions.listAddedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.lists) as ContentList[];
-    updatedLists.push(action.list);
+    if (state.expandedListIds.includes(action.list.parentId) || action.list.parentId === null) {
+      updatedLists.push(action.list);
+    }
 
     const parentIndex = updatedLists.findIndex((list) => list.id === action.list.parentId);
     if (parentIndex !== -1) {
@@ -131,6 +182,26 @@ const contentListManagementReducer = createReducer(
     isSpinnerVisible: false,
   }))
 );
+
+export function getDescendants(lists: ContentList[], listId: string) {
+  const descendants: ContentList[] = [];
+  const stack: string[] = [listId];
+
+  while (stack.length > 0) {
+    const currentId = stack.pop();
+    const currentList = lists.find((list) => list.id === currentId);
+
+    if (currentList) {
+      if (currentId !== listId) {
+        descendants.push(currentList);
+      }
+      const children = lists.filter((list) => list.parentId === currentId);
+      stack.push(...children.map((child) => child.id));
+    }
+  }
+
+  return descendants;
+}
 
 export function reducer(state: ContentListManagementState | undefined, action: Action) {
   return contentListManagementReducer(state, action);

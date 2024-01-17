@@ -8,11 +8,8 @@
       </span> 
     </div>
     <div class="input-container medium" [ngClass]="{'error' : isVoltageValid(supplyOptions.sup!.nominalThreePhaseVoltage!, supplyOptions.op3v!) === false }">
-      <input name="3pVoltage" inputmode="numeric" maxlength="10" type="number"
+      <input id="3pVoltage" name="3pVoltage" inputmode="numeric" maxlength="10" type="number"
         [(ngModel)]="supplyOptions.sup!.nominalThreePhaseVoltage" (change)="onUpdate3pVoltage(supplyOptions.sup!.nominalThreePhaseVoltage!, supplyOptions.op3v!)" />
-      <div class="unit-container2">
-        <span class="unit-text" matsuffix>V</span>
-      </div>
     </div>
     <label *ngIf="!isVoltageValid(supplyOptions.sup!.nominalThreePhaseVoltage!, supplyOptions.op3v!)" class="sub-text error">Enter a valid integer between
       {{supplyOptions.op3v!.minValue}}
@@ -27,11 +24,8 @@
       </span>
     </div>
     <div class="input-container medium" [ngClass]="{'error' : isVoltageValid(supplyOptions.sup!.nominalSinglePhaseVoltage!, supplyOptions.op1v!) === false }">
-      <input inputmode="numeric" maxlength="10" type="number" name="1pVoltage"
+      <input id="1pVoltage" inputmode="numeric" maxlength="10" type="number" name="1pVoltage"
         [(ngModel)]="supplyOptions.sup!.nominalSinglePhaseVoltage" (change)="onUpdate1pVoltage(supplyOptions.sup!.nominalSinglePhaseVoltage!,supplyOptions.op1v! )" />
-      <div class="unit-container2">
-        <span class="unit-text" matsuffix>V</span>
-      </div>
     </div>
     <label *ngIf="!isVoltageValid(supplyOptions.sup!.nominalSinglePhaseVoltage!, supplyOptions.op1v!)" class="sub-text error">Enter a valid integer between {{supplyOptions.op1v!.minValue}} V and {{supplyOptions.op1v!.maxValue}} V</label>
   </div>

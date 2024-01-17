@@ -31,11 +31,18 @@ import {
   ConnectableLine,
   ConnectedObject,
   DecorationSpecialTypes,
+  FABRIC_LEGEND_ID,
   FabricDecoration,
+  FabricFreehandHighlighterAnnotation,
+  FabricLegend,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  FabricManualCountTakeoffAnnotation,
+  FabricObject,
+  FabricObjectWith,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
+  MiscFabricGroupType,
   MultiPageRunInfo,
   ObjectConnection,
   ToolStyle,
@@ -103,6 +110,7 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -114,6 +122,7 @@ describe('CanvasManager', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
+  let autocountFacade: AutocountFacade;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
@@ -159,6 +168,9 @@ describe('CanvasManager', () => {
 
     annotationToolsHandler = MockService(AnnotationToolsHandler);
     spyOnAllFunctions(annotationToolsHandler);
+
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
@@ -318,6 +330,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: Connection, useValue: connection },
@@ -384,6 +397,7 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
+        autocountFacade,
         canvasBackgroundManager,
         canvasStyleMapper,
         connection,
@@ -1589,37 +1603,69 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('toggleAnnotationLock()', () => {
+  describe('updateLockAndSaveGroups()', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
     });
 
-    it('should lock a unlocked annotation and every other one in the group', () => {
-      const obj1 = { id: 'test-id-1', selectable: false, locked: false, hoverCursor: '' };
-      const obj2 = { id: 'test-id-2', selectable: false, locked: false, hoverCursor: '' };
-      (Selector.getGroupByObject as jasmine.Spy).and.returnValue([obj1, obj2]);
+    it('should save locked objects for groups that support it', () => {
+      const unsupportedGroup = [{ id: FABRIC_LEGEND_ID, groupType: MiscFabricGroupType.legend }] as FabricLegend[];
+      const supportedGroup1 = [
+        { id: 'test-id-1-1', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+        { id: 'test-id-1-2', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+      ] as FabricManualCountTakeoffAnnotation[];
+      const supportedGroup2 = [
+        { id: 'test-id-2-1', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+        { id: 'test-id-2-2', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+      ] as FabricFreehandHighlighterAnnotation[];
+      (annotationObjectInfo.supportsLock as jasmine.Spy).and.callFake(
+        (x) => x.groupType !== MiscFabricGroupType.legend
+      );
 
-      canvasManager.toggleLockAndSaveGroup(obj1);
+      canvasManager.updateLockAndSaveGroups([unsupportedGroup, supportedGroup1, supportedGroup2], true);
 
-      expect(obj1.locked).toEqual(true);
-      expect(obj2.locked).toEqual(true);
-      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledWith(obj1);
+      expect(supportedGroup1[0].locked).toEqual(true);
+      expect(supportedGroup1[1].locked).toEqual(true);
+      expect(supportedGroup2[0].locked).toEqual(true);
+      expect(supportedGroup2[1].locked).toEqual(true);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([obj1, obj2], {});
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        [
+          { group: supportedGroup1, crudOperation: CrudOperation.save },
+          { group: supportedGroup2, crudOperation: CrudOperation.save },
+        ],
+        {}
+      );
     });
 
-    it('should unlock a locked annotation and every other one in the group', () => {
-      const obj1 = { id: 'test-id-1', selectable: false, locked: true, hoverCursor: '' };
-      const obj2 = { id: 'test-id-2', selectable: false, locked: true, hoverCursor: '' };
-      (Selector.getGroupByObject as jasmine.Spy).and.returnValue([obj1, obj2]);
+    it('should save unlocked objects for groups that support it', () => {
+      const unsupportedGroup = [{ id: FABRIC_LEGEND_ID, groupType: MiscFabricGroupType.legend }] as FabricLegend[];
+      const supportedGroup1 = [
+        { id: 'test-id-1-1', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+        { id: 'test-id-1-2', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+      ] as FabricManualCountTakeoffAnnotation[];
+      const supportedGroup2 = [
+        { id: 'test-id-2-1', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+        { id: 'test-id-2-2', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+      ] as FabricFreehandHighlighterAnnotation[];
+      (annotationObjectInfo.supportsLock as jasmine.Spy).and.callFake(
+        (x) => x.groupType !== MiscFabricGroupType.legend
+      );
 
-      canvasManager.toggleLockAndSaveGroup(obj1);
+      canvasManager.updateLockAndSaveGroups([unsupportedGroup, supportedGroup1, supportedGroup2], false);
 
-      expect(obj1.locked).toEqual(false);
-      expect(obj2.locked).toEqual(false);
-      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledWith(obj1);
+      expect(supportedGroup1[0].locked).toEqual(false);
+      expect(supportedGroup1[1].locked).toEqual(false);
+      expect(supportedGroup2[0].locked).toEqual(false);
+      expect(supportedGroup2[1].locked).toEqual(false);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([obj1, obj2], {});
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        [
+          { group: supportedGroup1, crudOperation: CrudOperation.save },
+          { group: supportedGroup2, crudOperation: CrudOperation.save },
+        ],
+        {}
+      );
     });
   });
 
@@ -2014,7 +2060,7 @@ describe('CanvasManager', () => {
       canvasManager.activateMergeMode(contextInfo);
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateMergeModeCallback);
-      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' });
+      expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' } as FabricObject);
     });
   });
 
@@ -2058,7 +2104,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectNoteText', () => {
+  describe('updateObjectsNoteText', () => {
     it('should save objects with updated label value', () => {
       let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
       groupObj1 = {
@@ -2087,15 +2133,10 @@ describe('CanvasManager', () => {
         },
       ] as any[]);
 
-      canvasManager.updateObjectNoteText(properties);
+      canvasManager.updateObjectsNoteText([properties]);
       utilities.setObjectSpecialStyle(properties);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(Selector.getObjectGroup).toHaveBeenCalled();
-    });
-    it('should not update text when properties do not have groupId', () => {
-      const properties = { id: 'test1', text: 'text', groupId: undefined };
-      canvasManager.updateObjectNoteText(properties);
-      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
 
@@ -2132,16 +2173,6 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(canvasManager.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-    });
-
-    it('should not set object to save if object is undefined', () => {
-      spyResults.Selector.getObjectGroup = [undefined];
-      const properties = { groupId: GROUP_ID };
-      canvasManager.updateObjectLabel(properties);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 
@@ -3589,51 +3620,54 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('removeReviewAnnotations', () => {
-    [undefined, null, '', '  ', '_test_'].forEach((value) =>
-      it('should set review on drawing on false', () => {
-        canvasManager.removeReviewAnnotations(value);
+  describe('showAnnotations', () => {
+    it('should show annotations on canvas when review on drawing mode is not active', () => {
+      autocountFacade.inReviewOnDrawing$ = of(false);
 
-        expect(activeCanvasService.setReviewOnDrawingInProgress as jasmine.Spy).toHaveBeenCalledWith(false);
-      })
-    );
-
-    it('should call deleteTemporaryObjects for valid review group id', () => {
-      const reviewGroupId = '_reviewGroupId_';
-      const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
-
-      canvasManager.removeReviewAnnotations(reviewGroupId);
-
-      expect(spy).toHaveBeenCalledWith(reviewGroupId);
-    });
-
-    [undefined, null, '', '  '].forEach((value) =>
-      it(`should not call deleteTemporaryObjects for invalid reviewGroupId = "${value}"`, () => {
-        const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
-
-        canvasManager.removeReviewAnnotations(value);
-
-        expect(spy).not.toHaveBeenCalled();
-      })
-    );
-
-    it('should not show annotations on canvas if review groupId is not defined', () => {
-      canvasManager.removeReviewAnnotations(null);
-
-      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
-    });
-
-    it('should show annotations on canvas when ActiveCanvas.canvas is defined', () => {
-      canvasManager.removeReviewAnnotations('reviewGroupId');
+      canvasManager.showAnnotations();
 
       expect(Utilities.showAnnotations).toHaveBeenCalled();
     });
+
+    it('should not show annotations on canvas when review on drawing mode is active', () => {
+      autocountFacade.inReviewOnDrawing$ = of(true);
+
+      canvasManager.showAnnotations();
+
+      expect(Utilities.showAnnotations).not.toHaveBeenCalled();
+    });
   });
 
-  it('should set showSegmentLength to config', () => {
-    canvasManager.setShowSegmentLength(true);
+  describe('removeReviewAnnotations', () => {
+    it('should set review on drawing on false', () => {
+      canvasManager.removeReviewAnnotations();
+    });
 
-    expect(Config.showSegmentLength).toBeTruthy();
+    it('should destroy objects with drawReviewResult as groupType', () => {
+      const objects = [
+        { id: 'expectedToBeDeletedObjectId', groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult },
+        { id: 'objectId', groupType: AnnotationGroupType.lengthTakeoff },
+        { id: 'anotherObjectId' },
+      ];
+      const spy = (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+      spyOn(ObjectUtils, 'destroy');
+
+      canvasManager.removeReviewAnnotations();
+
+      expect(spy).toHaveBeenCalled();
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith({
+        id: 'expectedToBeDeletedObjectId',
+        groupType: AnnotationsConstants.GROUP_TYPE.drawReviewResult,
+      });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalledWith({
+        id: 'objectId',
+        groupType: AnnotationGroupType.lengthTakeoff,
+      });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalledWith({ id: 'anotherObjectId' });
+      expect(Utilities.showAnnotations).toHaveBeenCalled();
+      expect(utilities.enableAll).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('updateAnnotationReviewStyle', () => {

@@ -24,7 +24,7 @@ Scenario: Estimator Creates a Count only assembly to Custom Count only assembly 
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created a project, estimate and take off without drawing
   When the  estimator choose to Take off a Custom Length only assembly
-  Then the Custom Length only assembly by adding a Length based Trade Service item is displayed in the audit trail
+  Then the Audit trail is displayed with the custom length only Assembly
   
   Examples:
   | regionIndustry |

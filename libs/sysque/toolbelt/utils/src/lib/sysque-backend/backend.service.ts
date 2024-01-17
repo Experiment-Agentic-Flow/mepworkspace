@@ -1,7 +1,14 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { dialogMap } from '../../../../feature/src/lib/constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
+import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemToFileOrFolder } from '../file-folder.utils';
+import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
 
 @Injectable({
   providedIn: 'root',
@@ -9,8 +16,8 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 export class BackendService {
   popupRoutingValue = '';
 
-  constructor(private messageHandler: DotNetRequestMessageService) {}
-  
+  constructor(public messageHandler: DotNetRequestMessageService) {}
+
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
     const keys = Array.from(dialogMap.keys());
@@ -22,6 +29,11 @@ export class BackendService {
     }
     return of('OK');
   }
+
+  onShowWindow(){
+    this.messageHandler.sendRequest('ShowWindow');
+    return of(true);
+}
 
   sendClosePopupAction() {
     this.messageHandler.sendRequest('OnClosePopupAction');
@@ -63,6 +75,16 @@ export class BackendService {
     return of(result as boolean);
   }
 
+  getTreeViewRootDirectory(): Observable<FittingTreeView[]> {
+    const result = this.messageHandler.sendRequest('GetTreeViewRootDirectory');
+    return of(convertFileForlderItemsToTreeViewItems(result as FileOrFolder[]));
+  }
+
+  updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
+    const result = this.messageHandler.sendRequest('UpdateNodeOnExpansionChanged', [convertTreeViewItemToFileOrFolder(treeViewItem)]);
+    return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
+  }
+
   //#region Apply ID
 
   changeDialogDimensions(width: number, height: number) {
@@ -95,4 +117,5 @@ export class BackendService {
     this.messageHandler.sendRequest('OnImportClick', [scheduleName]);
     return of('OK');
   }
+
 }

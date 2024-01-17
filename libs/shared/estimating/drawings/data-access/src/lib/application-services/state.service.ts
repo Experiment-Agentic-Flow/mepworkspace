@@ -7,5 +7,6 @@ export abstract class StateService {
   abstract sessionToken$: Observable<SessionToken>;
   abstract isNoDrawingRequired$: Observable<boolean>;
   abstract validAuthentication$: Observable<boolean>;
+  abstract enableAutomateTakeoff$: Observable<boolean>;
   abstract loadAnnotationsForDrawing(drawingId: string): Observable<Object>;
 }

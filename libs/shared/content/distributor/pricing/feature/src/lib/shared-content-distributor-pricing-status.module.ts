@@ -5,9 +5,15 @@ import { PricingStatusService } from './services/pricing-status.service';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
+import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    SharedContentDistributorPricingDataAccessModule
+  ],
   declarations: [PricingStatusComponent],
   exports: [PricingStatusComponent],
   providers: [

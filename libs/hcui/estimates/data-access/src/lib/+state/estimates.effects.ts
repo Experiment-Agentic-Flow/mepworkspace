@@ -1,6 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
-import { EstimateDataService, EstimatesEffects, EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import {
+  EstimateDataService,
+  EstimatesEffects,
+  EstimateActions,
+} from '@hcworkspace/shared/estimating/estimates/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -8,13 +12,19 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
+import {
+  HubAction,
+  signalrDisconnected,
+  signalrHubUnstarted,
+  startSignalRHub,
+  switchMapHubToAction,
+} from 'ngrx-signalr-core';
 import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
-  startSignalRHub
+  startSignalRHub,
 };
 
 @Injectable()
@@ -61,7 +71,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return this.estimateDataService.checkEstimatesWithoutAProject().pipe(
           map((hasEstimatesWithoutProject) => {
             return HcuiEstimateActions.setHasEstimatesWithoutProject({
-              hasEstimatesWithoutProject: hasEstimatesWithoutProject
+              hasEstimatesWithoutProject: hasEstimatesWithoutProject,
             });
           }),
           catchError((error) => {
@@ -87,7 +97,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             catchError((error) => {
               return of(
                 HcuiEstimateActions.duplicateEstimateFailed({
-                  duplicateEstimateInformation: { success: false, errorMessage: error }
+                  duplicateEstimateInformation: { success: false, errorMessage: error },
                 })
               );
             })
@@ -102,10 +112,15 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       filter((action) => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
-          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('DuplicateEstimateCompleted')
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string; isNewProject: boolean }>(
+            'DuplicateEstimateCompleted'
+          )
           .pipe(
             map((duplicateResult) => {
-              return HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: duplicateResult });
+              return HcuiEstimateActions.duplicateEstimateSuccess({
+                isNewProject: duplicateResult.isNewProject,
+                duplicateEstimateInformation: duplicateResult,
+              });
             })
           );
         const onDuplicateEstimateError$ = hub
@@ -141,6 +156,23 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     { dispatch: false }
   );
 
+ loadCustomerEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.loadCustomerEstimates),
+      switchMap((action) => {
+        return this.estimateDataService.loadCustomerEstimates(action.allUserProjects).pipe(
+          map((estimatesList) => {
+            return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesList });
+          }),
+          catchError((error) => {
+            console.error('Estimates Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimates');
+            return of(HcuiEstimateActions.loadCustomerEstimatesFailed({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
   constructor(
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,

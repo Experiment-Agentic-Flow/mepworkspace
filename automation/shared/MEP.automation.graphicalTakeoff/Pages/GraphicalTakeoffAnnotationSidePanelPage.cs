@@ -52,7 +52,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byTransparency = By.CssSelector(".label-font");
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
-    private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
+    private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
+
+    // temporary code for investigate the problem of failed tests that use shortcut keys
+    private By _byAnnotationFlyout = By.Id("annotation-flyout");
     #endregion By Locators
 
     #region Methods
@@ -154,7 +157,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     /// e.g. if given a "totalLengthWithUom" such as "10.00 ft", waits until the text "Total Length: 10.00 ft" is
     /// present in the annotation side panel.
     /// </summary>
-    public void WaitForTotalLengthText(string totalLengthWithUom) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationContent, $"Total Length: {totalLengthWithUom}");
+    public void WaitForTotalLengthText(string totalLengthWithUom) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationContent, $"Total Length: {totalLengthWithUom}");
+
+    // temporary code for investigate the problem of failed tests that use shortcut keys    public void WaitForFlyoutText(string text)
+      => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
     #endregion Methods
   }
 }

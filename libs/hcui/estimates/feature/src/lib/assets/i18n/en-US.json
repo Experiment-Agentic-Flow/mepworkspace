@@ -86,7 +86,8 @@
       "electrical": "Electrical",
       "hvac": "HVAC",
       "search": "Search",
-      "lastUpdatedDate": "Last Updated"
+      "lastUpdatedDate": "Last Updated",
+      "projectName": "Project"
     },
     "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate",

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -16,18 +17,6 @@ describe('ItemManagerFacade', () => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [GraphicalTakeoffFacade, provideMockStore(), provideMockActions(() => actions$)],
-    });
-  });
-
-  describe('updateScale', () => {
-    it('should dispatch an action to update scale', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.updateScale('drawing-id', 0.75);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
-        GraphicalTakeoffActions.updateScale({ drawingId: 'drawing-id', scaleMultiplierRatio: 0.75 })
-      );
     });
   });
 

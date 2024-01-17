@@ -63,7 +63,11 @@ export class AssemblyTakeoffEffects {
           .getContentDetails(action.itemId)
           .pipe(
             map((itemContent) => {
-              return AssemblyItemAction.assemblyItemDetailsLoaded({ item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent) });
+              return AssemblyItemAction.assemblyItemDetailsLoaded(
+                { 
+                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent), 
+                  inEditMode: action.inEditMode 
+                });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));
@@ -85,7 +89,8 @@ export class AssemblyTakeoffEffects {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
             itemId: action.assembly.itemId,
-            measureType: action.assembly.measureType
+            measureType: action.assembly.measureType,
+            isAssembly: true
           },
         })
       )
@@ -112,7 +117,7 @@ export class AssemblyTakeoffEffects {
   assemblyLoadingForEdit$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
-      map((action) => CoreTakeoffAction.contentLoadingForEdit())
+      map((action) => CoreTakeoffAction.contentLoadingForEdit({ id: action.assembly.id }))
     )
   );
 
@@ -149,14 +154,13 @@ export class AssemblyTakeoffEffects {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
-          catalog: Catalog.Custom,
+          catalog: assemblyTakeoff.contentCatalog as Catalog || coreTakeoff.catalog as Catalog,
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true,
           annotationGroupId: assemblyTakeoff.annotationGroupId,
-          id: assemblyTakeoff.estimateLineItemId
+          id: coreTakeoff.id
         };
-        
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
       })
     )

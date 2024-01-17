@@ -105,7 +105,7 @@
 }
 
 .hcui-canvas-container {
-  height: calc(100vh - 170px);
+  height: calc(100vh - 210px);
   width: 100%;
   background-color: white;
   position: relative;
@@ -180,6 +180,12 @@
   }
 }
 
+#autocountReviewOnDrawingBottomPanel {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+
 :host ::ng-deep #physicalDrawingInfographic {
   position: relative;
   top: 23%;
@@ -190,7 +196,7 @@
 }
 
 :host.disabled:after {
-  content: " ";
+  content: ' ';
   pointer-events: none;
   z-index: 1000;
   display: block;

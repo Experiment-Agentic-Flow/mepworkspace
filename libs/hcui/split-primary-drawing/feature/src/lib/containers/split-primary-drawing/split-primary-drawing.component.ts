@@ -1,0 +1,197 @@
+import { Component, HostListener } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  PRIMARY_APPLICATION_WINDOW_NAME,
+  SplitPrimaryDrawingFacade,
+} from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { BehaviorSubject, filter, take } from 'rxjs';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+
+@Component({
+  selector: 'mep-split-primary-drawing',
+  templateUrl: './split-primary-drawing.component.html',
+  styleUrls: ['./split-primary-drawing.component.scss'],
+})
+export class SplitPrimaryDrawingComponent {
+  selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+  private selectedLineItemId: string;
+  private selectedLineItemDescription: string;
+  private selectedAnnotationGroup: AnnotationGroup;
+  isSpinnerVisible = false;
+  private activeDrawing: Drawing;
+  private selectedEstimateId: string;
+  isAutomaticFittings: boolean;
+
+  constructor(
+    private primaryDrawingFacade: SplitPrimaryDrawingFacade,
+    public drawingSnackbarService: DrawingCanvasSnackbarService,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private stateService: PrimaryDrawingStateService,
+    private activeCanvasService: ActiveCanvasService,
+    private canvasManager: CanvasManager,
+    private toolsProvider: ToolsProvider
+  ) {
+    this.primaryDrawingFacade.setIsPrimaryDrawingDetached();
+
+    this.primaryDrawingFacade.isPrimaryDrawingDetached$
+      .pipe(takeUntilDestroyed())
+      .subscribe((isPrimaryDrawingDetached) => {
+        if (!isPrimaryDrawingDetached) {
+          window.self.close();
+          this.focusMainApplicationWindow();
+        }
+      });
+
+    this.prepareAnnotationLink();
+    this.setTakeoffTool();
+
+    this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.activeCanvasService.clearNextTakeoff();
+      this.drawingSnackbarService.toggleAnnotationLink(false);
+      this.isSpinnerVisible = false;
+    });
+
+    this.primaryDrawingFacade.linkLineItemAnnotationFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isSpinnerVisible = false;
+    });
+
+    this.stateService.selectedAnnotationGroup$.pipe(takeUntilDestroyed()).subscribe((selectedAnnotationGroup) => {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    });
+
+    this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((selectedDrawing) => {
+      this.activeDrawing = selectedDrawing;
+    });
+
+    this.primaryDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isSpinnerVisible = false;
+    });
+
+    this.primaryDrawingFacade.deleteTakeoffCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isSpinnerVisible = false;
+    });
+
+    this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
+      .pipe(
+        takeUntilDestroyed(),
+      )
+      .subscribe((action) => {
+        this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
+      });
+
+    this.stateService.selectedEstimateId$
+      .pipe(takeUntilDestroyed())
+      .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
+    });
+  }
+
+  private prepareAnnotationLink() {
+    this.primaryDrawingFacade.selectedLineItemToBeLinked$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((selectedLineItemToBeLinked) => !!selectedLineItemToBeLinked)
+      )
+      .subscribe((selectedLineItemToBeLinked) => {
+        this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
+        this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
+
+        const takeoffTool =
+          selectedLineItemToBeLinked.payload.lineItemType === AnnotationGroupType.lengthTakeoff
+            ? this.toolsProvider.lengthTakeoffAnnotation
+            : this.toolsProvider.manualCountTakeoffAnnotation;
+
+        this.activeCanvasService.setNextTakeoff({
+          takeoffId: this.selectedLineItemId,
+          command: takeoffTool,
+          isLinkToEstimatingStep: true,
+          canDraw: false,
+        });
+
+        this.drawingSnackbarService.toggleAnnotationLink(true);
+      });
+  }
+
+  private setTakeoffTool() {
+    this.primaryDrawingFacade.activeTakeoff$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((activeTakeoff) => !!activeTakeoff)
+      )
+      .subscribe((activeTakeoff) => {
+        if (!this.activeDrawing.isDigitalDrawing) {
+          return;
+        }
+
+        const takeoffTool =
+          activeTakeoff.measureType === ItemMeasureType.Length
+            ? this.toolsProvider.lengthTakeoffAnnotation
+            : this.toolsProvider.manualCountTakeoffAnnotation;
+        takeoffTool.tool.itemDescription = activeTakeoff.itemDescription;
+
+        this.canvasManager.setTakeoffTool(takeoffTool, activeTakeoff.estimateLineItemId);
+      });
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnloadHandler() {
+    this.primaryDrawingFacade.combinePrimaryDrawing();
+    this.focusMainApplicationWindow();
+  }
+
+  private focusMainApplicationWindow() {
+    window.open('', PRIMARY_APPLICATION_WINDOW_NAME).focus();
+  }
+
+  onAnnotationLinkBtnClicked() {
+    this.isSpinnerVisible = true;
+
+    let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
+    this.primaryDrawingFacade.linkLineItemAnnotation({
+      estimateLineItemId: this.selectedLineItemId,
+      annotationGroupId: this.selectedAnnotationGroup.id,
+      estimateId: this.selectedAnnotationGroup.estimateId,
+      count: groupQuantities.countedCount,
+      length: groupQuantities.countedLength,
+      itemDescription: this.selectedLineItemDescription,
+      annotationSourceName: this.selectedAnnotationGroup.sourceName
+    });
+  }
+
+  onScaleChanged(scaleData) {
+    if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
+      this.primaryDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
+    }
+  }
+
+  onAnnotationLinkCancelled() {
+    this.activeCanvasService.clearNextTakeoff();
+    this.drawingSnackbarService.toggleAnnotationLink(false);
+  }
+
+  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
+    this.primaryDrawingFacade.startDeleteTakeoff(itemId, annotationGroupIdToDelete, this.selectedEstimateId);
+    this.isSpinnerVisible = true;
+  }
+
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
+    if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: countedCount,
+        countedLength: countedLength,
+      };
+
+      this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
+    }
+
+  }
+}

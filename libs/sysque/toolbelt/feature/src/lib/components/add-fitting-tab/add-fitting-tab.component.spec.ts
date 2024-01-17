@@ -7,7 +7,10 @@ import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
 import { toolGroupsData } from '../../../../../data-access/src/lib/domain/data/tool-items.data';
-import { InitializeRootPath } from '../../+state/toolbelt.actions';
+import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.component';
+import { AddFittingTabFacade } from '../../+state/add-fitting-tab/add-fitting-tab-facade';
+import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import { BehaviorSubject } from 'rxjs';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -16,7 +19,11 @@ describe('AddFittingTabComponent', () => {
   let component: AddFittingTabComponent;
   let fixture: ComponentFixture<AddFittingTabComponent>;
   let store: Store<ToolBeltState>;
-
+  let facade= <AddFittingTabFacade> { };
+  facade.getTreeViewRootDirectory = jest.fn();
+  facade.initializeRootPath = jest.fn();
+  facade.getLocalStorageUpdate = jest.fn().mockReturnValue(new BehaviorSubject<string>(''));
+  facade.notifySelectorChange = new BehaviorSubject("");
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingTabComponent, CurateSearchComponent],
@@ -26,6 +33,7 @@ describe('AddFittingTabComponent', () => {
         provideMockStore({
           initialState,
         }),
+        { provide: ADD_FITTING_TAB_FACADE_TOKEN, useValue: facade },
       ]
     }).compileComponents();
 
@@ -37,41 +45,59 @@ describe('AddFittingTabComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   
-  it('should start with Curate-Search tab', () => {
-    expect(component.activeTab).toBe('Curate Search');
-    
-  });
-
-  it('should change to Tree-View tab', () => {
-    component.onTabChange({detail: 'Tree View'});
-    expect(component.activeTab).toBe('Tree View');
-    
-  });
-
-
-  it('should containt curate search component', () => {
-    const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('hcworkspace-curate-search')).toBeTruthy();
-    
-  });
-
-  it('should not containt curate search component', () => {
-    component.onTabChange({detail: 'Tree View'});
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('hcworkspace-fitting-tree-view')).toBeTruthy();
-    
-  });
 
   it('should dispatch InitializeRootPath init', () => {
-    jest.spyOn(store, 'dispatch');
+    const spy1 = jest.spyOn(component.addFittingTabFacade, 'initializeRootPath');
+    const spy2 = jest.spyOn(component.addFittingTabFacade, 'getTreeViewRootDirectory');
     component.ngOnInit();
-    expect(store.dispatch).toHaveBeenCalledWith(InitializeRootPath());
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
   });
- 
+
+  it('should have two items by default', () => {
+    expect(component.content.length).toEqual(2);
+  });
+
+  it('should have CurateSearchComponent as the first item', () => {
+    expect(component.content[0].component).toEqual(CurateSearchComponent);
+    expect(component.content[0].name).toEqual('Curate Search');
+    expect(component.content[0].inputs).toBeNull();
+  });
+
+  it('should have FittingTreeViewComponent as the second item', () => {
+    expect(component.content[1].component).toEqual(FittingTreeViewComponent);
+    expect(component.content[1].name).toEqual('Tree View');
+    expect(component.content[1].inputs).toBeNull();
+  });
+  
+
+
+it('should call initializeRootPath on init', () => {
+  const spy = jest.spyOn(component.addFittingTabFacade, 'initializeRootPath');
+  component.ngOnInit();
+  expect(spy).toHaveBeenCalled();
+});
+
+it('should call getTreeViewRootDirectory on init', () => {
+  const spy = jest.spyOn(component.addFittingTabFacade, 'getTreeViewRootDirectory');
+  component.ngOnInit();
+  expect(spy).toHaveBeenCalled();
+});
+
+it('should call notifySelectorChange with correct argument on title click', () => {
+  const testEvent = { itemData: { name: 'testName' } };
+  const spy = jest.spyOn(component.addFittingTabFacade.notifySelectorChange, 'next');
+  const spy2 = jest.spyOn(component.addFittingTabFacade,'getLocalStorageUpdate');
+  component.titleClick(testEvent);
+  expect(spy).toHaveBeenCalledWith(testEvent.itemData.name);
+  expect(spy2).toHaveBeenCalled();
+});
+
+
 });

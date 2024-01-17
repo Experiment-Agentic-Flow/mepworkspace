@@ -32,7 +32,6 @@ export class RegionSelectionComponent implements OnInit {
 
   mousedownEvent = new Event('mousedown');
 
-  industryRegions = ['UK', 'US', 'CA', 'CH'];
   industries = [];
   isIndustrySelectionEnabled = true;
   preSelectedIndustries: DiscriminatorIndustry[] = [];
@@ -102,7 +101,7 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   initRegions() {
-    const regionKeys = ['UK', 'US', 'CA', 'CH'];
+    const regionKeys = ['UK', 'US', 'CA'];
 
     regionKeys.map((region) => {
       return this.translocoService.selectTranslate(`${region}`, {}, this.translationScope).pipe(

@@ -193,8 +193,8 @@ export class ContextProcessor {
   }
 
   canToggleLock(contextInfo: ContextInfo) {
-    const { selectedObject, groups } = contextInfo;
-    return groups.length === 1 && this.annotationObjectInfo.supportsLock(selectedObject);
+    const { selectedObject } = contextInfo;
+    return this.annotationObjectInfo.supportsLock(selectedObject);
   }
 
   canAddToRun(contextInfo: ContextInfo) {
@@ -249,12 +249,11 @@ export class ContextProcessor {
   }
 
   canCopy(contextInfo: ContextInfo) {
-    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+    const { activeRun, isLinkToEstimatingStep, selectedObject } = contextInfo;
 
     return (
       !activeRun &&
       !isLinkToEstimatingStep &&
-      groups.length === 1 &&
       Boolean(selectedObject) &&
       selectedObject.groupType !== GROUP_TYPE.linkedView
     );

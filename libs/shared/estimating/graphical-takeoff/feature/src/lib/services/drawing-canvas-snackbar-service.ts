@@ -13,7 +13,6 @@ export class DrawingCanvasSnackbarService {
   annotationSplitConfig: SnackbarConfig = null;
   autoCountDrawConfig: SnackbarConfig = null;
   autoCountDrawSecondaryConfig: SnackbarConfig = null;
-  autoCountReviewConfig: SnackbarConfig = null;
   linkExistingTakeoffConfig: SnackbarConfig = null;
   linkToEstimatingConfig: SnackbarConfig = null;
   multiPageRunSelectConfig: SnackbarConfig = null;
@@ -102,19 +101,6 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
-  toggleAutoCountReview(isShown) {
-    if (isShown) {
-      this.autoCountReviewConfig = {
-        id: SnackbarNames.AutoCountReview,
-        content: this.translocoService.translate('autoCount.toast.contentReviewOnDrawing'),
-        type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('autoCount.toast.cancelButtonReviewOnDrawing'),
-      };
-    } else {
-      this.autoCountReviewConfig = null;
-    }
-  }
-
   toggleLinkExistingTakeoff(isShown) {
     if (isShown) {
       this.linkExistingTakeoffConfig = {
@@ -185,7 +171,6 @@ export class DrawingCanvasSnackbarService {
     this.toggleAnnotationSplit(false);
     this.toggleAutoCountDraw(false);
     this.toggleAutoCountDrawSecondary(false);
-    this.toggleAutoCountReview(false);
     this.toggleLinkExistingTakeoff(false);
     this.toggleLinkToEstimating(false);
     this.toggleMultiPageRunSelect(false);

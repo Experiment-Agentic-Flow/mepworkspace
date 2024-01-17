@@ -1,9 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
-using Xunit.Sdk;
 
 namespace analyticsPortal_e2e.Pages.Reports
 {
@@ -32,7 +30,7 @@ namespace analyticsPortal_e2e.Pages.Reports
     private By _byChevronUp = By.CssSelector("[class='dropdown-chevron powervisuals-glyph chevron-up']");
     private By _bySummaryStatisticsTitle = By.CssSelector("transform h3.preTextWithEllipsis");
     private By _bySummaryStatisticFields = By.CssSelector("svg.card");
-    private By _byGridFirstColumn = By.CssSelector("div.mid-viewport > div > div > div > div > div:nth-child(2)");   // 
+    private By _byGridFirstColumn = By.CssSelector("div.mid-viewport > div > div > div > div > div:nth-child(2)"); 
     private By _byGridEntireRow = By.CssSelector("div.mid-viewport > div > div > div > div"); 
     private By _byFilterCheckbox = By.CssSelector("div.slicerCheckbox");
     private By _byFilterSelectAllText = By.CssSelector("div.slicerCheckbox.partiallySelected + span.slicerText[title= 'Select all']");

@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
@@ -255,7 +255,7 @@ export class AppComponent implements OnInit {
       .pipe(
         takeWhile(() => this.alive),
         filter((token) => token != null && token.accessToken != null && token.accessToken.trim() != ''),
-        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
       )
       .subscribe(([x, lr]) => {
         this.userName = x.name;
@@ -265,10 +265,10 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userId', x.uuid);
         localStorage.setItem('environment_env', environment.env);
         localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
-        localStorage.setItem('environment_dev', environment.env === "dev" ? true.toString() : false.toString());
+        localStorage.setItem('environment_dev', environment.env === 'dev' ? true.toString() : false.toString());
 
         if (lr) {
-          this.aptrinsicService.initializeGainsight();
+          this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
         }
       });
     this.logRocketService.initLogRocket();

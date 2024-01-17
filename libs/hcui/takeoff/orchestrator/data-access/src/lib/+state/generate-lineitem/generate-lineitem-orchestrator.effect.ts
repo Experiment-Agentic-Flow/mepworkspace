@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import * as AutomaticFittingsAction from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
@@ -7,7 +6,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
-import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, withLatestFrom, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
@@ -19,7 +18,7 @@ import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimati
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
-  
+
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -44,26 +43,27 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
-          this.stateService.featureDevAutomaticFittingsPreview$,
           this.automaticFittingsFacade.fittingsSolutions$,
-        ).pipe(
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, isFeatureDevAfPreviewEnabled, fittingsSolutions]) => {
+        ).pipe(take(1),
+          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, fittingsSolutions]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
+              annotationProperties: {
+                annotationSourceName: annotationGroup?.sourceName
+              }
             };
 
             //cant map assembly children wbs data until the child assembly items have been mapped.
             const estimateLineItem: EstimateLineItem = {
               ...this.mapWbs(partialEstimateLineItem, selectedNodesExtended),
             } as EstimateLineItem;
-            
+
             //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
             //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action
             if (
               isAutoFittingsEnabled &&
-              isFeatureDevAfPreviewEnabled &&
               estimateLineItem.annotationGroupId &&
               estimateLineItem.measureType === ItemMeasureType.Length
             ) {
@@ -72,6 +72,8 @@ export class GenerateLineItemOrchestratorEffects {
 
               const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
               const annotationGroupCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(annotationGroup);
+              annotationGroupCopy.description = estimateLineItem.itemDescription;
+
               this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupCopy, lineItemsFittings);
 
               return TakeoffOrchestratorAction.createLineItemsAnnotations({
@@ -80,22 +82,15 @@ export class GenerateLineItemOrchestratorEffects {
               });
             }
 
-            //When auto fittings generation has been ENABLED and has a length based annotation that was drawing on the canvas.
-            //Dispatch an action to request for automatic fittings to be generated
-            else if (
-              isAutoFittingsEnabled &&
-              estimateLineItem.annotationGroupId &&
-              estimateLineItem.measureType === ItemMeasureType.Length
-            ) {
-              return AutomaticFittingsAction.getConnectorPoints({ estimateLineItem: estimateLineItem });
-            }
-
             //When there are annotations associated with the line and auto fittings is DISABLED.
             //Dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action.
             else if (estimateLineItem.annotationGroupId) {
+              const annotationGroupCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(annotationGroup);
+              annotationGroupCopy.description = estimateLineItem.itemDescription;
+
               return TakeoffOrchestratorAction.createLineItemsAnnotations({
                 lineItems: [estimateLineItem],
-                annotationGroup: annotationGroup,
+                annotationGroup: annotationGroupCopy,
               });
             }
 
@@ -111,24 +106,6 @@ export class GenerateLineItemOrchestratorEffects {
           })
         );
       })
-    )
-  );
-
-  /**
-   * This effect receives the original line item and any auto fitting lines that were generated by the automatic fittings feature.
-   * The responsibility of the effect is to dispatch the action to listen for generated items and save the line using the existing "createLineItemsAnnotations" action.
-   **/
-  createLineItemsWithAutoFittings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AutomaticFittingsAction.generateLineItemFittingsSuccess),
-
-      withLatestFrom(this.stateService.currentAnnotation$),
-      map(([action, annotations]) =>
-        TakeoffOrchestratorAction.createLineItemsAnnotations({
-          lineItems: [action.estimateLineItem, ...action.automaticFittings],
-          annotationGroup: annotations,
-        })
-      )
     )
   );
 
@@ -160,8 +137,8 @@ export class GenerateLineItemOrchestratorEffects {
   ): Partial<EstimateLineItem> {
     this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
     return estimateLineItem;
-  } 
-   
+  }
+
   private updateLineItemFittingsSolutions(
     estimateLineItem: EstimateLineItem,
     lineItemsfittings: Partial<EstimateLineItem>[]

@@ -36,7 +36,9 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
 
   getSourceText(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
-      return this.isEditAssemblyAfterTOEnabled ? "EstimateAssemblies" : Catalog.CustomAssembly;
+      return this.isEditAssemblyAfterTOEnabled ? Catalog.EstimateAssembly : Catalog.CustomAssembly;
+    } else if ( ! lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
+      return this.isEditAssemblyAfterTOEnabled ? "EstimateItems" : Catalog.Custom;
     } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
     } else {

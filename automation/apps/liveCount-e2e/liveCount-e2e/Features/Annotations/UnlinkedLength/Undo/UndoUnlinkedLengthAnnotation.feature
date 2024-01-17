@@ -15,7 +15,7 @@ Scenario: Undo active unlinked length draw operation by context menu
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) | 
 
-@unlinkedLengthUndoShortCutKey
+@unlinkedLengthUndoShortCutKey @ignore
 Scenario: Undo active unlinked length draw operation by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

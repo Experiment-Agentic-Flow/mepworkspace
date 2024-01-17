@@ -1,22 +1,34 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MatchExtended, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  MatchExtended,
+  MatchSelection,
+  PatternSearchArea,
+  SearchResult,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
+import { SimpleChanges, SimpleChange } from '@angular/core';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 
 describe('AutocountResultMatchesComponent', () => {
   let component: AutocountResultMatchesComponent;
   let fixture: ComponentFixture<AutocountResultMatchesComponent>;
   let autocountFacade: AutocountFacade;
+  let autocountImageService: AutocountImageService;
   let mepDialogService: MepDialogService;
 
   beforeEach(async () => {
-    autocountFacade = MockService(AutocountFacade);
+    autocountFacade = MockService(AutocountFacade, {
+      selectedSearch$: EMPTY,
+    });
     spyOnAllFunctions(autocountFacade);
+    
+    autocountImageService = MockService(AutocountImageService);
 
     mepDialogService = MockService(MepDialogService);
 
@@ -30,6 +42,7 @@ describe('AutocountResultMatchesComponent', () => {
           useValue: autocountFacade,
         },
         { provide: MepDialogService, useValue: mepDialogService },
+        { provide: AutocountImageService, useValue: autocountImageService },
       ],
     }).compileComponents();
   });
@@ -42,6 +55,49 @@ describe('AutocountResultMatchesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnChanges', () => {
+    it('should add images to matches', fakeAsync(() => {
+      const changes: SimpleChanges = {
+        matches: new SimpleChange('old value', 'new value', false),
+      };      
+      component.drawingRotation = 180;
+      autocountFacade.selectedSearch$ = of({ url: 'expectedUrl' } as SearchResult);
+      component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
+      spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['new value']));
+
+      component.ngOnChanges(changes);
+
+      expect(autocountImageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+        [{ patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea],
+        'expectedUrl',
+        50,
+        180
+      );
+
+      tick();
+
+      expect(component.imgDataUrls).toEqual(['new value']);
+    }));
+
+    it('should not add images to matches if not selected search', fakeAsync(() => {
+      const changes: SimpleChanges = {
+        matches: new SimpleChange('old value', 'new value', false),
+      };      
+      component.drawingRotation = 180;
+      autocountFacade.selectedSearch$ = of(undefined);
+      component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
+      spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['new value']));
+
+      component.ngOnChanges(changes);
+
+      expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+
+      tick();
+
+      expect(component.imgDataUrls).toEqual([]);
+    }));
   });
 
   describe('toggleSelected', () => {

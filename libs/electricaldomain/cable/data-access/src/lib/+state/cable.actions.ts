@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
-import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig, ReducedNeutral, MaxDisconnectionTimeMode, GroupingArrangement } from './cable.models';
-import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
+import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, EuroClass, GroupingArrangement,
+    InstallationMethod, ReducedNeutral, ViewCable} from './cable.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
@@ -47,7 +47,7 @@ export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resisti
 export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
 export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{ shouldOverrideCs: boolean }>());
 export const setConfiguration = createAction('[Set Configuration]', props<{ configuration: CableConfig }>());
-export const setPhase = createAction('[Set Phase]', props<{ phase: Phase }>());
+export const setPhase = createAction('[Set Cable Phase]', props<{ phase: Phase }>());
 export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
 export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
 export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());
@@ -61,8 +61,8 @@ export const setReducedNeutralSizeId = createAction('[Set Reduced Neutral Size I
 export const setCompliesTo5226201Or5226204 = createAction('[Set CompliesTo5226201Or5226204]', props<{compliesTo5226201Or5226204: boolean}>());
 export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo5226202Or5226203]', props<{compliesTo5226202Or5226203: boolean}>());
 export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());
-export const setMaxDisconnectionTimeMode = createAction('[Set Max Disconnection Time Mode]', props<{maxDisconnectionTimeMode: MaxDisconnectionTimeMode}>());
-export const setDisconnectionTime = createAction('[Set Disconnection Time]', props<{disconnectionTime: number}>());
+export const setMaxDisconnectionTimeMode = createAction('[Set Cable Max Disconnection Time Mode]', props<{ maxDisconnectionTimeMode: MaxDisconnectionTimeMode }>());
+export const setDisconnectionTime = createAction('[Set Cable Disconnection Time]', props<{ disconnectionTime: number }>());
 export const setNoInParallel = createAction('[Set No In Parallel]', props<{noInParallel: number}>());
 export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two]', props<{isSpacedMoreThanTwo: boolean}>());
 

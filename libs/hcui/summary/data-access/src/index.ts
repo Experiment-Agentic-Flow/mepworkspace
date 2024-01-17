@@ -6,7 +6,6 @@ export * from './lib/+state/summary.actions';
 export * from './lib/models/send-quote.model';
 export * from './lib/models/vendor-info.model';
 export * from './lib/+state/summary.facade';
-export * from './lib/config/summary.config';
 export * from './lib/services/estimate-line-item-summary.service';
 export * from './lib/models/summary-notification-model';
 export * from './lib/models/quote-create-request.model';

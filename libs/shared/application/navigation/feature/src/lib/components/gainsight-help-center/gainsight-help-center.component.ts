@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -14,7 +14,6 @@ export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
 
   isGainsightBotPopoverVisible$ = this.navigationFacade.isGainsightBotPopoverVisible$;
 
-  isGainsightBotStarted = false;
   isGainsightBotPopoverVisible = false;
 
   constructor(private navigationFacade: NavigationFacade, private aptrinsicService: AptrinsicService) {}
@@ -26,7 +25,7 @@ export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
         this.isGainsightBotPopoverVisible = isGainsightBotPopoverVisible;
 
         if (!isGainsightBotPopoverVisible) {
-          this.aptrinsicService.aptrinsicBot('hide');
+          this.aptrinsicService.aptrinsicBot('close');
         }
       });
   }
@@ -36,45 +35,18 @@ export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
   }
 
   toggleGainsightBot() {
-    if (!this.isGainsightBotStarted) {
-      this.startGainsightBot();
-    } else if (!this.isGainsightBotPopoverVisible) {
-      this.getGainsightBot();
+    if (!this.isGainsightBotPopoverVisible) {
+      this.showGainsightBot();
     } else {
       // must be started and shown, so only remaining intention is to hide
       this.navigationFacade.setGainsightPopover(false);
     }
   }
 
-  startGainsightBot() {
-    this.navigationFacade.setUserSettingsPopover(false);
-
-    this.aptrinsicService.aptrinsicBot('start', {
-      id: this.aptrinsicService.ID_KnowledgeBot,
-      fetchDefault: true,
-      onDone: this.startGainsightBotDone(),
-      onError: console.error,
-    });
-  }
-
-  getGainsightBot() {
-    this.aptrinsicService.aptrinsicBot('get', {
-      fetchDefault: true,
-      id: this.aptrinsicService.ID_KnowledgeBot,
-      onDone: this.getGainsightBotDone(),
-      onError: console.error,
-    });
-  }
-
-  startGainsightBotDone() {
-    this.isGainsightBotStarted = true;
-    this.navigationFacade.setUserSettingsPopover(false);
-    this.navigationFacade.setGainsightPopover(true);
-  }
-
-  getGainsightBotDone() {
+  showGainsightBot() {
     this.navigationFacade.setUserSettingsPopover(false);
     this.navigationFacade.setGainsightPopover(true);
     this.aptrinsicService.aptrinsicBot('show');
+    this.aptrinsicService.aptrinsicBot('open');
   }
 }

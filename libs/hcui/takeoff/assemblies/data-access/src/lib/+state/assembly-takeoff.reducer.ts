@@ -16,7 +16,6 @@ export interface AssemblyTakeoffState {
   assemblyCount: number;
   assemblyLength: number;
   annotationGroupId: string;
-  estimateLineItemId: string;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -26,7 +25,6 @@ export const initialState: AssemblyTakeoffState = {
   assemblyCount: undefined,
   assemblyLength: undefined,
   annotationGroupId: undefined,
-  estimateLineItemId: undefined
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -45,7 +43,6 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyLength: action.assembly.length,
     assemblyType: action.assembly.assemblyType,
     annotationGroupId: action.assembly.annotationGroupId,
-    estimateLineItemId: action.assembly.estimateLineItemId,
     assemblyItems: action.assembly.items.map((item) => {
       return {
         ...item,
@@ -111,7 +108,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
     };
   }),
@@ -140,7 +137,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
     };
   }),
@@ -170,13 +167,20 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items),
     };
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
+    let measureType = action.item.measureType;
+
+    if (action.inEditMode && state.annotationGroupId){
+      measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
+      : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
+    }
+
     const assemblyItem: AssemblyItem = {
       ...action.item,
       totalQuantity: 0,
@@ -184,6 +188,7 @@ export const assemblyTakeoffReducer = createReducer(
       laborQuantity: action.item.laborQuantity ?? 1,
       frequency: 1,
       quantity: action.item.quantity ?? 1,
+      measureType: measureType
     };
 
     let totalQuantity = 0;
@@ -209,7 +214,7 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items),
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
     };
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
@@ -218,6 +223,15 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
 
+    let measureType = action.item.measureType;
+
+    if (action.inEditMode && state.annotationGroupId){
+      measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
+      : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
+    }
+
+    assemblyItem.measureType = measureType;
+
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
@@ -238,7 +252,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items),
     };
@@ -248,13 +262,13 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      contentCatalog: Catalog.Custom,
+      contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: [...assemblyItems],
       assemblyType: AssemblyCalc.recalculateAssemblyType(assemblyItems),
     };
   }),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
     ...state,
-    contentCatalog: Catalog.Custom,
+    contentCatalog: Catalog.EstimateAssembly,
   }))
 );

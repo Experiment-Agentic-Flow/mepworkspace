@@ -20,6 +20,7 @@ describe('Summary Selectors', () => {
         summaryGridLoaded: false,
         replacedItemDetails: [],
         selectedReplacedItemDetail: null,
+        pricingUpdateStatus: { progress: 0, progressText: '' },
       },
     };
   });
@@ -163,6 +164,19 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getSelectedReplacedItemDetail(state);
 
       expect(result).toEqual({ id: '1' } as ReplacedItemDetail);
+    });
+  });
+
+  describe('getPricingUpdateStatus ', () => {
+    it('should return pricing update status ', () => {
+      const state = {
+        summary: {
+          pricingUpdateStatus: { progress: 0, progressText: '' },
+        },
+      };
+      const result = summaryQuery.getPricingUpdateStatus(state);
+
+      expect(result).toEqual({ progress: 0, progressText: '' });
     });
   });
 });

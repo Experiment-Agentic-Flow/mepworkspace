@@ -59,35 +59,29 @@ namespace hcui_e2e.Helpers.CustomItemHelper
     {
       _customItemPage.ClickCreateButton();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.MeasureType);
-      _createAndTakeoffItemSliderPage.EnterQuantity(customItemData.Quantity);
       _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.ItemDescription);
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.CatalogNumber);
+      _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.MeasureType);
+      _createAndTakeoffItemSliderPage.IsQuantityTextBoxEnabled();
+      _createAndTakeoffItemSliderPage.EnterQuantity(customItemData.Quantity);
+
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
-        if(customItemData.SizeOne!="")
-        {
-          _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.SizeOne);
-        }
-        if (customItemData.SizeTwo != "")
-        {
-          _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.SizeTwo);
-        }
-        if (customItemData.SizeThree != "")
-        {
-          _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.SizeThree);
-        }
+        EnterSizeValues(customItemData);
         _createAndTakeoffItemSliderPage.EnterItemType(customItemData.ItemType);
       }
-      else { }
+
       _createAndTakeoffItemSliderPage.EnterManufacturer(customItemData.Manufacturer);
-      if (customItemData.WorkBreakdown != "")
+
+      if (!string.IsNullOrEmpty(customItemData.WorkBreakdown))
       {
         _wbsHelper.SetWBSTag(customItemData.WorkBreakdown);
       }
+
       _createAndTakeoffItemSliderPage.EnterPrice(customItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(customItemData.Labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
+
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(customItemData.ItemDescription);
@@ -164,6 +158,24 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _customItemPage.EnterDataInLaborUnitTextbox(editCustomItemData.LaborUnit);
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    private void EnterSizeValues(EstimateLineItemData customItemData)
+    {
+      if (!string.IsNullOrEmpty(customItemData.SizeOne))
+      {
+        _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.SizeOne);
+      }
+
+      if (!string.IsNullOrEmpty(customItemData.SizeTwo))
+      {
+        _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.SizeTwo);
+      }
+
+      if (!string.IsNullOrEmpty(customItemData.SizeThree))
+      {
+        _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.SizeThree);
+      }
     }
   }
 }

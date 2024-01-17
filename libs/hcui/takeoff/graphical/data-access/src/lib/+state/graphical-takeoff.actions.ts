@@ -1,27 +1,11 @@
-import { createAction, props } from '@ngrx/store';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
   '[GraphicalTakeoff] Save Annotations Failure',
   props<{ error: any }>()
 );
-
-export const updateScale = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale',
-  props<{ drawingId: string; scaleMultiplierRatio: number }>()
-);
-
-export const updateScaleSuccess = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale Success',
-  props<{ drawingId: string }>()
-);
-
-export const updateScaleFailure = createAction(
-  '[GraphicalTakeoff] Update Estimate Line Items Scale Failure',
-  props<{ message: any }>()
-);
-
-export const auditTrailRefreshed = createAction('[GraphicalTakeoff] Audit Trail Refreshed');
 
 export const updateAnnotationGroup = createAction(
   '[GraphicalTakeoff] Update Annotation Group',
@@ -72,4 +56,6 @@ export const deleteLineItemsByAnnotations = createAction(
 
 export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeoff Completed');
 
-export const initializeStateForCreateLineItemsAnnotation = createAction('[GraphicalTakeoff] Initialize State For Create Line Items Annotation');
+export const initializeStateForCreateLineItemsAnnotation = createAction(
+  '[GraphicalTakeoff] Initialize State For Create Line Items Annotation'
+);

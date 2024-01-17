@@ -21,6 +21,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -32,6 +33,7 @@ import {
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
+  FabricObjectWith,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
@@ -44,7 +46,7 @@ import { fabric } from 'fabric';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { distinctUntilChanged, map, take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -64,7 +66,7 @@ import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer from './core/data-serializer';
+import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { ObjectFactory } from './core/object-factory';
@@ -143,6 +145,7 @@ export class CanvasManager {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
+    private autocountFacade: AutocountFacade,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
     private connection: Connection,
@@ -1257,26 +1260,23 @@ export class CanvasManager {
   }
 
   updateObjectText(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
+    let objectsGroup = [];
+    const objectsToSave = [];
+
     if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
+      objectsGroup = Selector.getObjectGroup(properties.groupId);
     }
-    for (var obj in objectGroup) {
-      if (objectGroup.hasOwnProperty(obj)) {
-        objectGroup[obj as any].set({
-          fontSize: properties.fontSize,
-          fontFamily: properties.fontFamily,
-          text: properties.text,
-        });
 
-        this.utilities.setObjectSpecialStyle(objectGroup[obj as any]);
-
-        objectGroup[obj as any].dirty = true;
-
-        objectsToSave.push(objectGroup[obj as any]);
-      }
-    }
+    objectsGroup.forEach((obj: any) => {
+      obj.set({
+        fontSize: properties.fontSize,
+        fontFamily: properties.fontFamily,
+        text: properties.text,
+      });
+      this.utilities.setObjectSpecialStyle(obj);
+      obj.dirty = true;
+      objectsToSave.push(obj);
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
@@ -1284,22 +1284,18 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectNoteText(properties: any) {
-    let objectGroup;
+  updateObjectsNoteText(changes: { groupId: string; text: string }[]) {
+    let objectsGroup: any[];
     const objectsToSave = [];
-    if (!properties.groupId) {
-      return;
-    }
-    objectGroup = Selector.getObjectGroup(properties.groupId);
-    objectGroup.forEach((obj: any) => {
-      if (obj) {
-        obj.set({
-          text: properties.text,
-        });
+
+    changes.forEach((change) => {
+      objectsGroup = Selector.getObjectGroup(change.groupId);
+      objectsGroup.forEach((obj) => {
+        obj.set({ text: change.text });
         this.utilities.setObjectSpecialStyle(obj);
         obj.dirty = true;
         objectsToSave.push(obj);
-      }
+      });
     });
 
     ActiveCanvas.canvas.requestRenderAll();
@@ -1466,14 +1462,12 @@ export class CanvasManager {
 
     objectGroup = Selector.getObjectGroup(properties.groupId);
     objectGroup.forEach((obj: any) => {
-      if (obj) {
-        obj.set({
-          label: properties.label,
-        });
+      obj.set({
+        label: properties.label,
+      });
 
-        obj.dirty = true;
-        objectsToSave.push(obj);
-      }
+      obj.dirty = true;
+      objectsToSave.push(obj);
     });
 
     ActiveCanvas.canvas.requestRenderAll();
@@ -1641,9 +1635,11 @@ export class CanvasManager {
   }
 
   showAnnotations() {
-    if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
-      Utilities.showAnnotations();
-    }
+    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
+      if (!inReviewOnDrawing) {
+        Utilities.showAnnotations();
+      }
+    });
   }
 
   disableSelectionByGroupType(groupType: string) {
@@ -1831,16 +1827,14 @@ export class CanvasManager {
     this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
-  removeReviewAnnotations(reviewGroupId: string) {
-    this.activeCanvasService.setReviewOnDrawingInProgress(false);
+  removeReviewAnnotations() {
+    const allCanvasObjects = ActiveCanvas.canvas.getObjects();
+    allCanvasObjects.forEach((obj) => {
+      if ('groupType' in obj && obj.groupType === AnnotationsConstants.GROUP_TYPE.drawReviewResult) {
+        ObjectUtils.destroy(obj);
+      }
+    });
 
-    const isValid = reviewGroupId && reviewGroupId.trim() !== '';
-
-    if (!isValid) {
-      return;
-    }
-
-    DataSerializer.deleteTemporaryObjects(reviewGroupId);
     Utilities.showAnnotations();
     this.utilities.enableAll();
   }
@@ -2026,7 +2020,6 @@ export class CanvasManager {
   }
 
   drawReviewResults(results: ResultsToDraw) {
-    this.activeCanvasService.setReviewOnDrawingInProgress(true);
     const matches = results.matches;
     const searchId = results.searchId;
     const options: any = {};
@@ -2146,16 +2139,26 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, options);
   }
 
-  toggleLockAndSaveGroup(objToLock) {
-    const locked = !objToLock.locked;
+  updateLockAndSaveGroups(groupsToLock: FabricObjectWith<'groupId'>[][], locked: boolean) {
+    const saveObjects: AnnotationGroupSaveData[] = [];
 
-    const group = Selector.getGroupByObject(objToLock);
-    group.forEach((obj) => {
-      obj.locked = locked;
-      this.utilities.setObjectSelectionBehavior(obj);
+    groupsToLock.forEach((group) => {
+      if (!this.annotationObjectInfo.supportsLock(group[0])) {
+        return;
+      }
+
+      group.forEach((obj: FabricObjectWith<'locked'>) => {
+        obj.locked = locked;
+        this.utilities.setObjectSelectionBehavior(obj);
+      });
+
+      saveObjects.push({
+        group,
+        crudOperation: CrudOperation.save,
+      });
     });
 
-    this.saveObjects(group, {});
+    this.dataSerializer.saveAnnotationGroups(saveObjects, {});
   }
 
   connectObject(object: any, connections: ObjectConnection[]) {

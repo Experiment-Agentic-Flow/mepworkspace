@@ -21,6 +21,8 @@ export class GlobalConstants {
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
+    public static SELECTED_TAB_CURATE_SEARCH: string = "Curate Search";
+    public static SELECTED_TAB_TREE_VIEW: string = "Tree View";
 
 }
 

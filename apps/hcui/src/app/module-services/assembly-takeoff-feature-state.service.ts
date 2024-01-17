@@ -8,7 +8,6 @@ import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map, switchMap } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -21,8 +20,8 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   featureSaveEditedAssembly$: Observable<boolean>;
-  customerWbsNodes$: Observable<WbsNode[]>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
+  recommendedProductsEnabled$: Observable<boolean>;
 
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
@@ -59,8 +58,8 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
         return searchConfigs;
       })
     );
-    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
     this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
+    this.recommendedProductsEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_RecommendedProducts));
   }
 }
