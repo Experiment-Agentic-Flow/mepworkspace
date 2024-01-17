@@ -11,6 +11,10 @@ import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
+import {
+  DistributorContactOperationsModel
+} from '../../../../../model/src/lib/models/distributor-contact-operations.model';
+import { DistributorSettings } from '../../../../../model/src/lib/models/distrobutor-settings.enum';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -29,6 +33,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   selectedUsersIds: number[] = [];
   //list is used to store and operate with selected users ids in the point of contact list component
   pointOfContactList: DistributorContactModel[] = [];
+  deletedContacts: DistributorContactModel[] = [];
   showSpinner = false;
   defaultPageSize = 100;
   paginationConfig = {
@@ -37,7 +42,6 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   };
 
   private readonly unsubscribe$ = new Subject<void>();
-  deletedContacts: DistributorContactModel[] = [];
 
   get newlyAddedContacts(): DistributorContactModel[] {
     return this.pointOfContactList.filter((user) => {
@@ -202,15 +206,41 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    const addedUsers = this.newlyAddedContacts;
-
     this.showSpinner = true;
 
-    if (addedUsers.length) {
-      addedUsers.forEach((value, index) => {
-          this.manageContractorsFacade.updateDistributorContacts(addedUsers[index], this.assignPopupData.relationshipId);
+    if (this.newlyAddedContacts.length) {
+      this.newlyAddedContacts.forEach((value, index) => {
+          this.manageContractorsFacade.updateDistributorContacts(this.newlyAddedContacts[index], this.assignPopupData.relationshipId);
         }
       );
     }
+
+    if (this.changedContacts.length) {
+      this.changedContacts.forEach((contact: DistributorContactModel) => {
+        const changedExistingContact = this.assignedContactsCopy.find((assignedContact: DistributorContactModel) => assignedContact.id === contact.id);
+        console.log(changedExistingContact, 'changedExistingContact');
+        // if (changedExistingContact && contact.attachmentFlag !== changedExistingContact.attachmentFlag) {
+        //   console.log('should update attachmentFlag');
+        //   this.manageContractorsFacade.changeDistributorContactSetting(changedExistingContact.id, this.prepareOperationsObject(DistributorSettings.AttachAnalysisToNotification, contact.attachmentFlag));
+        // }
+        //
+        // if (changedExistingContact && contact.notificationFlag !== changedExistingContact.notificationFlag) {
+        //   console.log('should update notificationFlag');
+        //   this.manageContractorsFacade.changeDistributorContactSetting(changedExistingContact.id, this.prepareOperationsObject(DistributorSettings.NotifyOfRequests, contact.notificationFlag));
+        // }
+      });
+    }
+
+    if (this.deletedContacts) {
+      //todo
+    }
+  }
+
+  prepareOperationsObject(setting: DistributorSettings, value: boolean): DistributorContactOperationsModel {
+    return {
+      op: 'replace',
+      value: value ? 'True' : 'False',
+      path: `/details/${setting}`
+    };
   }
 }
