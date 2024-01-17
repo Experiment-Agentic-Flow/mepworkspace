@@ -7,6 +7,7 @@ import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/e
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { Router } from '@angular/router';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -26,7 +27,11 @@ export class SplitWindowTakeoffComponent implements OnInit {
   private selectedEstimateId: string;
   private userId: string;
 
-  constructor(private stateService: StateService, private router: Router) {
+  constructor(
+    private stateService: StateService,
+    private router: Router,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
@@ -137,6 +142,10 @@ export class SplitWindowTakeoffComponent implements OnInit {
       linkSnackBarDetails.lineItem.itemDescription,
       linkSnackBarDetails.lineItemType
     );
+  }
+
+  onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
+    this.estimateTakeoffFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
   }
 
   ngOnDestroy(): void {

@@ -179,7 +179,7 @@ export class OrderDetailsComponent implements OnInit {
             this.translocoService.translate('orders.pickup')
           ]
 
-        if(this.order.isDigital === false && this.order.phaseType === PhaseTypeEnum.Quote) {
+        if(this.order.phaseType === PhaseTypeEnum.Quote) {
           this.loadApprovedRelationships();
         }
       });
