@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.SearchAndReplace
@@ -85,7 +86,7 @@ namespace hcui_e2e.Pages.SearchAndReplace
       WaitForCatalogNumberHeaderToBeVisible();
     }
 
-    public bool IsSelectSizeDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropDown);
+    public bool IsSelectSizeDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropDown, Times.THREE_SECONDS);
 
     public void ClickSelectSize() => ActionsHelper.Click(_bySelectSizeDropDown);
 

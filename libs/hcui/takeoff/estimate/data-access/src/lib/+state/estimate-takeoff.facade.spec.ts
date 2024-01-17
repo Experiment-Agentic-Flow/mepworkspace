@@ -15,10 +15,7 @@ describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [
-        EstimateTakeoffFacade, provideMockStore(),
-        provideMockActions(() => actions$)
-      ],
+      providers: [EstimateTakeoffFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
   });
 
@@ -309,5 +306,18 @@ describe('EstimateTakeoffFacade', () => {
     subject.isLineItemReplaced$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('selectAnnotationByEstimateLineItemId should dispatch an action to select the annotations corresponding to the selected audit trail item id', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+    const selectedLineItemId = 'id';
+
+    subject.selectAnnotationByEstimateLineItemId(selectedLineItemId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId })
+    );
   });
 });

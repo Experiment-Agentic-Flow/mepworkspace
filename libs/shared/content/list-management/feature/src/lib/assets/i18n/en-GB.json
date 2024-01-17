@@ -7,7 +7,8 @@
       "deleteListTooltip": "Delete List",
       "deleteListTooltipDisabled": "Select a list to be deleted",
       "editListTooltip": "Rename List",
-      "editListTooltipDisabled": "Select a list to rename"
+      "editListTooltipDisabled": "Select a list to rename",
+      "seededListTooltipDisabled": "Trimble Recommendations lists cannot be modified"
     },
     "deleteListDialogTitle": "Delete List?",
     "deleteListDialogDescription": "This will permanently delete this list and any child lists.",
@@ -18,7 +19,9 @@
     "listMovedFailure": "Failed to move the list",
     "listMovedDuplicateNameFailure": "List was not moved. Two top level lists or child lists under the same parent are not allowed to have the same name.",
     "listRenamedSuccess": "The list was successfully renamed",
-    "listRenamedFailure": "Failed to rename the list"
+    "listRenamedFailure": "Failed to rename the list",
+    "seededListMoveError": "Trimble Recommendations lists cannot be moved",
+    "listToSeededListMoveError": "Lists cannot be moved into Trimble Recommendations"
   },
   "contentListsGrid": {
     "noItems": "Selected Folder has no items",
@@ -28,7 +31,8 @@
     "toolbar": {
       "addItem": "Add Item",
       "deleteItemTooltip": "Remove Item",
-      "deleteItemTooltipDisabled": "Select an item to be removed"
+      "deleteItemTooltipDisabled": "Select an item to be removed",
+      "itemReadonlyTooltip": "Trimble Recommendations lists cannot be modified"
     },
     "deleteItemDialogTitle": "Remove Item?",
     "deleteItemDialogDescription": "This will permanently remove this item from the list",
@@ -40,14 +44,14 @@
     "createNewList": "Create New list",
     "renameList": "Rename list",
     "closeTooltip": "Close",
-    "listDescriptionLabel": "List Name",
+    "listDescriptionLabel": "Name",
     "listDescriptionPlaceholder": "Enter name",
     "addTopLevelListLabel": "Add top level list",
     "cancelButton": "Cancel",
     "renameButton": "Save",
     "createButton": "Create",
-    "noValueValidationMessage": "List name is required",
-    "duplicateValueValidationMessage": "List name must be unique at the same level"
+    "noValueValidationMessage": "Name is required",
+    "duplicateValueValidationMessage": "Name must be unique at the same level"
   },
   "contentListItemManagement": {
     "addItemsToList": "Add Items to List",

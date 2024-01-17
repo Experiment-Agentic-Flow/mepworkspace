@@ -7,11 +7,10 @@ import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
 import { toolGroupsData } from '../../../../../data-access/src/lib/domain/data/tool-items.data';
-import { InitializeRootPath } from '../../+state/toolbelt.actions';
 import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.component';
 import { AddFittingTabFacade } from '../../+state/add-fitting-tab/add-fitting-tab-facade';
-import { of } from 'rxjs';
 import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import { BehaviorSubject } from 'rxjs';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -23,6 +22,8 @@ describe('AddFittingTabComponent', () => {
   let facade= <AddFittingTabFacade> { };
   facade.getTreeViewRootDirectory = jest.fn();
   facade.initializeRootPath = jest.fn();
+  facade.getLocalStorageUpdate = jest.fn().mockReturnValue(new BehaviorSubject<string>(''));
+  facade.notifySelectorChange = new BehaviorSubject("");
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingTabComponent, CurateSearchComponent],
@@ -44,6 +45,7 @@ describe('AddFittingTabComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -73,5 +75,29 @@ describe('AddFittingTabComponent', () => {
     expect(component.content[1].name).toEqual('Tree View');
     expect(component.content[1].inputs).toBeNull();
   });
- 
+  
+
+
+it('should call initializeRootPath on init', () => {
+  const spy = jest.spyOn(component.addFittingTabFacade, 'initializeRootPath');
+  component.ngOnInit();
+  expect(spy).toHaveBeenCalled();
+});
+
+it('should call getTreeViewRootDirectory on init', () => {
+  const spy = jest.spyOn(component.addFittingTabFacade, 'getTreeViewRootDirectory');
+  component.ngOnInit();
+  expect(spy).toHaveBeenCalled();
+});
+
+it('should call notifySelectorChange with correct argument on title click', () => {
+  const testEvent = { itemData: { name: 'testName' } };
+  const spy = jest.spyOn(component.addFittingTabFacade.notifySelectorChange, 'next');
+  const spy2 = jest.spyOn(component.addFittingTabFacade,'getLocalStorageUpdate');
+  component.titleClick(testEvent);
+  expect(spy).toHaveBeenCalledWith(testEvent.itemData.name);
+  expect(spy2).toHaveBeenCalled();
+});
+
+
 });

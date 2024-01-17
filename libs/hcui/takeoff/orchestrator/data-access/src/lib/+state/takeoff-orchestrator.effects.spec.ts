@@ -2,7 +2,6 @@ import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, EMPTY, throwError } from 'rxjs';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -15,8 +14,8 @@ import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.ser
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
-
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
 
@@ -33,11 +32,14 @@ describe('TakeoffOrchestratorEffects', () => {
       },
     });
 
+    const takeoffOrchestratorHubConfigStub ={
+      hubName: 'TakeoffHub',
+      url: 'http://takeoffOrchestrator.service',
+    };
+
     const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
       clearSolutionsFromState() {},
     });
-
-    const configStub = {};
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -46,11 +48,11 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
         provideMockStore({}),
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub },
+        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
@@ -64,7 +66,7 @@ describe('TakeoffOrchestratorEffects', () => {
       { id: '1' } as EstimateLineItem,
     ].forEach((lineItem) => {
       it('should start hub, handle "CreateLineItemsAnnotationCompleted" event and show a success toast message for line items', () => {
-        const toastService: ToastService = TestBed.inject(ToastService);
+        const toastService: MepToastService = TestBed.inject(MepToastService);
         toastService.success = jasmine.createSpy('success');
 
         const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
@@ -118,7 +120,7 @@ describe('TakeoffOrchestratorEffects', () => {
       { id: '1', annotationGroupId: '11345' } as EstimateLineItem,
     ].forEach((mainLineItem) => {
       it('should start hub, handle "CreateLineItemsAnnotationCompleted" event and show a success toast message for automatic fittings', () => {
-        const toastService: ToastService = TestBed.inject(ToastService);
+        const toastService: MepToastService = TestBed.inject(MepToastService);
         toastService.success = jasmine.createSpy('success');
 
         const fittingSolution = { id: '2', annotationId: '112', isAutomaticFitting: true } as EstimateLineItem;
@@ -221,7 +223,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should start hub, handle "UnlinkLineItemAnnotationCompleted" event and show a success toast message', () => {
       const message = 'Successfully unlinked item from annotation';
-      const toastService: ToastService = TestBed.inject(ToastService);
+      const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -307,7 +309,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should start hub, handle "DeleteTakeoffCompleted" event and show a success toast message', () => {
       const message = 'Successfully deleted';
-      const toastService: ToastService = TestBed.inject(ToastService);
+      const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -355,7 +357,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should start hub, handle "LinkLineItemAnnotationCompleted" event and show a success toast message', () => {
       const message = 'Successfully linked line item and annotation';
-      const toastService: ToastService = TestBed.inject(ToastService);
+      const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -503,12 +505,6 @@ describe('TakeoffOrchestratorEffects', () => {
       a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
     });
 
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      hubName: 'TakeoffHub',
-      url: 'http://takeoffOrchestrator.service',
-    };
-
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
     expect(takeoffOrchestratorEffect.hubDisconnected$).toBeObservable(
@@ -624,7 +620,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should show a failed toast message when unlinkAnnotationFailed action is dispatched', () => {
       const message = 'Failed to unlink item from annotation';
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -763,7 +759,7 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('deleteTakeoffFailed$', () => {
     it('should show a failed toast message', () => {
       const message = 'Failed to delete from Estimate';
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -850,7 +846,7 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('linkLineItemAnnotationFailed$', () => {
     it('should show a failed toast message', () => {
       const message = 'Failed to link item to annotation';
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -877,7 +873,7 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('takeoffError$', () => {
     it('should show a failed toast message', () => {
       const message = 'Failed to add to Audit Trail';
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
 
       const translocoService = TestBed.inject(TranslocoService);
