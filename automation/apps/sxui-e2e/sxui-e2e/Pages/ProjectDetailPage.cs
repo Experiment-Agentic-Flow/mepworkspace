@@ -15,7 +15,7 @@ namespace sxui_e2e.Pages
     private By _byBOMTotal = By.Id("bomTotal");
     private By _byButtonCreateNewBOM = By.Id("createNewBom");
     private By _byEditIcon = By.Id("editProjectDetailsButton");
-    private By _byProjectDetailsPanel = By.CssSelector("div#projectDetailsPanel");
+    private By _byProjectDetailsPanel = By.Id("projectDetailsPanel");
     private By _byShowAllBOMs = By.Id("showAllBoms");
     private By _byTotalBomsCount = By.Id("totalBoms");
 
