@@ -8,8 +8,7 @@
   },
   "loading": "Chargement",
   "takeoff": {
-    "failedTakeoff": "Erreur lors de la validation des annotations et de l'offre des articles à saisir",
-    "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update quantities after scale change",
+    "failedTakeoff": "Erreur lors de la validation des annotations et de l'offre des articles à saisir",    
     "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
     "saveAnnotationsFailed": "Failed to save the annotations",
     "updateAnnotationsFailed": "Failed to update annotations",

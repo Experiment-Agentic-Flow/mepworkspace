@@ -5,4 +5,6 @@ const getPrimaryDrawingState = createFeatureSelector<PrimaryDrawingState>(SPLIT_
 
 const getIsPrimaryDrawingDetached = createSelector(getPrimaryDrawingState, (state) => state.isPrimaryDrawingDetached);
 
-export const primaryDrawingQuery = { getIsPrimaryDrawingDetached };
+const getActiveTakeoff = createSelector(getPrimaryDrawingState, (state) => state.activeTakeoff);
+
+export const primaryDrawingQuery = { getIsPrimaryDrawingDetached, getActiveTakeoff };

@@ -1,15 +1,13 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import mockData from './../../assets/json/mockdata.json';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import { PriceFileProcessing, PriceFileUploadPopupRequest } from '@hcworkspace/sxui/price-file-processing/model';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { PriceFileProcessingListGridColumnDefinition } from './configuration/price-file-processing-list-grid-column-definition';
 import { PriceFileProcessingListGridConfig } from './configuration/price-file-processing-list-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { takeUntil } from "rxjs/operators";
+import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 @Component({
   selector: 'mep-price-file-processing-list-grid',
@@ -17,11 +15,9 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
   styleUrls: ['./price-file-processing-list-grid.component.scss'],
   providers: [PriceFileProcessingListGridConfig, PriceFileProcessingListGridColumnDefinition],
 })
-export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit {
+export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  priceFileProcessingListDataSource: DataSource;
-  priceFileProcessingList: PriceFileProcessing[] = mockData.priceFileProcessingMockData;
   isPriceFileUploadPopupVisible$: Observable<boolean>;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   private countPriceFile: MEPToolbarItem = {
@@ -29,23 +25,55 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
     location: 'before',
     cssClass: 'countPriceFile',
   };
+  private readonly unsubscribe$ = new Subject<void>();
+  isBusy = false;
 
   constructor(
     private priceFileProcessingFacade: PriceFileProcessingFacade,
     private gridConfig: PriceFileProcessingListGridConfig,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {}
 
   ngOnInit() {
     this.isPriceFileUploadPopupVisible$ = this.priceFileProcessingFacade.isPriceFileUploadPopupVisible$;
-    this.priceFileProcessingListDataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: this.priceFileProcessingList,
-      }),
-    });
     this.setupGridOptions();
-    this.gridOptions.dataSource = this.priceFileProcessingListDataSource;
+    this.loadPriceFileProcessingList().then((metrics) => {
+      this.gridOptions.dataSource = metrics;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  async loadPriceFileProcessingList(): Promise<MetricsResponseModel[]> {
+    this.isBusy = true;
+    let metrics: MetricsResponseModel[] = [];
+
+    const response = await this.loadPriceFileProcessingListByPageNumber();
+    metrics = [...response.metrics];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      this.isBusy = true;
+      const nextPageResponse = await this.loadPriceFileProcessingListByPageNumber(index);
+      metrics = metrics.concat(nextPageResponse.metrics);
+    }
+
+    return metrics;
+  }
+
+  async loadPriceFileProcessingListByPageNumber(
+      pageNumber = 1,
+      pageSize = 100
+  ): Promise<{ metrics: MetricsResponseModel[]; totalPages: number }> {
+    return new Promise((resolve) => {
+      this.priceFileProcessingFacade.getMetrics(pageNumber, pageSize);
+      this.priceFileProcessingFacade.getMetricsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if (response && response.items) {
+          resolve({ metrics: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   setupGridOptions(): void {

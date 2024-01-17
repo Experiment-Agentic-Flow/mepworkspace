@@ -7,7 +7,6 @@ export const GRAPHICAL_TAKEOFF_FEATURE_KEY = 'graphicalTakeoff';
 export interface GraphicalTakeoffState {
   saveAnnotationsSuccess: boolean;
   saveAnnotationsFailure: boolean;
-  updateScaleSuccess: boolean;
 }
 
 export interface GraphicalTakeoffPartialState {
@@ -18,7 +17,6 @@ export const initialState: GraphicalTakeoffState = {
   // set initial required properties
   saveAnnotationsSuccess: false,
   saveAnnotationsFailure: false,
-  updateScaleSuccess: false,
 };
 
 const graphicalTakeoffReducer = createReducer(
@@ -35,14 +33,6 @@ const graphicalTakeoffReducer = createReducer(
   on(GraphicalTakeoffActions.saveAnnotationsFailure, (state) => ({
     ...state,
     saveAnnotationsFailure: true,
-  })),
-  on(GraphicalTakeoffActions.updateScaleSuccess, (state) => ({
-    ...state,
-    updateScaleSuccess: true,
-  })),
-  on(GraphicalTakeoffActions.auditTrailRefreshed, (state) => ({
-    ...state,
-    updateScaleSuccess: false,
   }))
 );
 

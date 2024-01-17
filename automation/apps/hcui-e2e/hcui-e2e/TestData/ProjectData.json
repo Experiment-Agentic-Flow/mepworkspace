@@ -6,5 +6,12 @@
     "StartDate": "",
     "EndDate": "",
     "InviteEmail": "test@gmail.com"
+  },
+  // Create new project from edit estimate
+  {
+    "Name": "Estimate Name Edit",
+    "Description": "",
+    "StartDate": "",
+    "EndDate": ""
   }
 ]

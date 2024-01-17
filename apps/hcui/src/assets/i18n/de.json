@@ -795,6 +795,7 @@
     "drawingCompare": "Zeichnung vergleichen",
     "renameDrawing": "Zeichnung umbenennen",
     "measurementSummary": "Zusammenfassung der Messung",
+    "addImage": "Add Image",
     "downloadActiveDrawing": "Aktive Zeichnung herunterladen",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
