@@ -5,7 +5,7 @@
 import { Injectable } from "@angular/core";
 import { IPanelDataFacade } from "../../../../../data-access/src/lib/domain/facades-models/panel-data-facade";
 import { Store } from "@ngrx/store";
-import { ApplyPanelDataState, InitializeCircuitData, InitializePanelData, InitializeProjectData, selectCircuitList, selectPanelList, selectProjectList } from "../../..";
+import { ApplyPanelDataState,  ChangeApplyPanelDialogSize,  InitializeCircuitData, InitializePanelData, InitializeProjectData, ValidatePanelCircuitData, selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection } from "../../..";
 
 @Injectable({
     providedIn: 'root'
@@ -13,19 +13,27 @@ import { ApplyPanelDataState, InitializeCircuitData, InitializePanelData, Initia
 export class PanelDataFacade implements IPanelDataFacade {
     constructor(private panelStore: Store<ApplyPanelDataState>) {
     }
+    windowResize(height: number): void {
+        this.panelStore.dispatch(ChangeApplyPanelDialogSize({ height: height }));
+    }
+
+    validateSelection() {
+        this.panelStore.dispatch(ValidatePanelCircuitData());
+        return this.panelStore.select(selectValidElementSelection);
+    }
 
     initializeProjectData() {
         this.panelStore.dispatch(InitializeProjectData());
         return this.panelStore.select(selectProjectList);
     }
 
-    getPanelData(projectName: any) {
-        this.panelStore.dispatch(InitializePanelData());
-        return this.panelStore.select(selectPanelList(projectName));
+    getPanelData(projectName: string,initialize:boolean) {
+        this.panelStore.dispatch(InitializePanelData({ projectName: projectName ,initialize:initialize}));
+        return this.panelStore.select(selectPanelList());
     }
 
-    getCircuitData(projectName: any, panelName: any) {
-        this.panelStore.dispatch(InitializeCircuitData());
+    getCircuitData(projectName: string, panelName: string) {
+        this.panelStore.dispatch(InitializeCircuitData({ projectName: projectName, panelName: panelName }));
         return this.panelStore.select(selectCircuitList(projectName, panelName));
     }
 }

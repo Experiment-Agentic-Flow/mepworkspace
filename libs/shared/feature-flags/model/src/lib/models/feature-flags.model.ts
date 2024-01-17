@@ -46,7 +46,6 @@ export interface IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_OverlaySettings: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
@@ -61,6 +60,8 @@ export interface IFeatureToggle {
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
+  TruEst_LC_AddImageToDrawing: boolean;
+  TruEst_LC_CustomSymbolPoints: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -119,7 +120,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_OverlaySettings: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
@@ -136,6 +136,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
+  TruEst_LC_AddImageToDrawing: boolean;
+  TruEst_LC_CustomSymbolPoints: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -194,7 +196,6 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
-  TruEst_OverlaySettings: false,
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
   TruEst_DEV_FavouritesNewUX: false,
@@ -211,4 +212,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_EstimatesLandingPage: false,
   TruEst_DEV_TopazPriceUpdate: false,
   TruEst_DEV_RecommendedProducts: false,
+  TruEst_LC_AddImageToDrawing: false,
+  TruEst_LC_CustomSymbolPoints: false,
 };

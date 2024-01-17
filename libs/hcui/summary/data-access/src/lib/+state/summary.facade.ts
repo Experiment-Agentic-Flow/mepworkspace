@@ -12,6 +12,9 @@ import {
   ClearNotificationsFilter,
   CheckingPriceUpdateForEstimateLineItems,
   PriceUpdateEstimateLineItemsLoaded,
+  ManufacturerPricingUpdate,
+  SummaryLoaded,
+  SummaryUnloaded,
 } from './summary.actions';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
@@ -24,8 +27,12 @@ export class SummaryFacade {
 
   priceUpdateEstimateLineItems$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItems);
   priceUpdateEstimateLineItemsLoaded$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsLoaded);
-  isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsInProgress);
-  isPriceUpdateForEstimateLineItemsCompleted$ = this.store.select(summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted);
+  isPriceUpdateForEstimateLineItemsInProgress$ = this.store.select(
+    summaryQuery.getPriceUpdateEstimateLineItemsInProgress
+  );
+  isPriceUpdateForEstimateLineItemsCompleted$ = this.store.select(
+    summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted
+  );
 
   arePricingUpdateItemsFiltered$ = this.store.select(summaryQuery.getArePricingUpdateItemsFiltered);
   areMissingPriceItemsFiltered$ = this.store.select(summaryQuery.getAreMissingPriceItemsFiltered);
@@ -33,12 +40,26 @@ export class SummaryFacade {
 
   summaryGridLoaded$ = this.store.select(summaryQuery.getSummaryGridLoaded);
 
-  constructor(private store: Store<SummaryPartialState>) { }
+  pricingUpdateStatus$ = this.store.select(summaryQuery.getPricingUpdateStatus);
+
+  constructor(private store: Store<SummaryPartialState>) {}
+
+  summaryLoaded(userId: string) {
+    this.store.dispatch(new SummaryLoaded(userId));
+  }
+
+  summaryUnloaded(userId: string) {
+    this.store.dispatch(new SummaryUnloaded(userId));
+  }
+
+  manufacturerPricingUpdate(groupId: string, estimateId: string) {
+    this.store.dispatch(new ManufacturerPricingUpdate(groupId, estimateId));
+  }
 
   loadSummaryNotifications() {
     this.store.dispatch(new LoadSummaryNotification());
   }
-  
+
   loadContacts() {
     this.store.dispatch(new LoadContacts());
   }
@@ -67,7 +88,7 @@ export class SummaryFacade {
     this.store.dispatch(new FilterSummaryMissingLaborItems(filterActive));
   }
 
-  clearNotificationsFilter(){
+  clearNotificationsFilter() {
     this.store.dispatch(new ClearNotificationsFilter());
   }
 }

@@ -5,11 +5,13 @@ export const selectApplyPanelDataState = createFeatureSelector<ApplyPanelDataSta
 
 export const selectProjectList = createSelector(selectApplyPanelDataState, (state) => state.projectList);
 
-export const selectPanelList = (projectName: string) =>
-  createSelector(selectApplyPanelDataState, (state) => state.panelList.filter((p) => p.project === projectName));
+export const selectPanelList = () =>
+  createSelector(selectApplyPanelDataState, (state) => state.panelList);
 
 export const selectCircuitList = (projectName: string, panelName: string) =>
   createSelector(selectApplyPanelDataState, (state) =>
-    state.circuitList.filter((p) => p.project === projectName && p.panel === panelName)
-  );
+    state.circuitList);
+
+    export const selectValidElementSelection = createSelector(selectApplyPanelDataState, (state) => state.validSelection);
+ 
 

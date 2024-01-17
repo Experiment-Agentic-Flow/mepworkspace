@@ -112,10 +112,6 @@ export const environment: IEnvironment = {
     };
     //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
   },
-  get distributorManagementURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
-    //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
-  },
   get distributorURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
     //return 'https://localhost:10025/distributor';
@@ -233,17 +229,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
     //return 'http://localhost:49792/takeoffs/v2/summary';
   },
-  get takeoffOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    //return 'https://localhost:57947/takeofforchestrators/takeofforchestrator';
-  },
-  get takeoffSagaHubConfig() {
-    return {
-      hubName: 'TakeoffHub',
-      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
-    };
-    //return { hubName: 'TakeoffHub', url: 'https://localhost:57947/takeofforchestrators/takeoffhub' };
-  },
   get toolsURI() {
     return '';
   },
@@ -263,15 +248,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/drawings/view';
     //return 'http://localhost:29791/view';
   },
-  get wbsReferenceDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
-    //return "https://localhost:50291/wbsreferencedata";
-  },
   get mantaEmailServiceURI() {
     //return 'http://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';
   },
-
   get requestSupplierFromAddress() {
     return 'noreply@trimble.com';
   },

@@ -1,17 +1,18 @@
 import { Inject, Injectable } from '@angular/core';
 import { IFittingTreeViewFacade } from '../../../../../data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { GetResultInformationFromTreeViewFolder, UpdateTreeViewNodeOnExpansionChanged } from './fitting-tree-view-actions';
 import { selectTreeViewItems, selectUpdatedTreeViewItem } from './fitting-tree-view-selector';
 import {ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade  } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FittingTreeViewFacade implements IFittingTreeViewFacade {
-  constructor(private store: Store,  @Inject(ADD_FITTING_TAB_FACADE_TOKEN)  private addFittingTabFacade: IAddFittingTabFacade) {}
+  constructor(private store: Store,  @Inject(ADD_FITTING_TAB_FACADE_TOKEN)  private addFittingTabFacade: IAddFittingTabFacade, public localStorageService: LocalStorageService) {}
 
   GetResultInformationFromTreeViewFolder(validItems: FittingTreeView[]) {
 
@@ -32,5 +33,9 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
   updateSelectorForResult(){
     this.addFittingTabFacade.notifySelectorChange.next('treeView');
 
+  }
+
+  getLocalStorageUpdate():BehaviorSubject<string>{
+    return this.localStorageService.localStorageUpdate$
   }
 }

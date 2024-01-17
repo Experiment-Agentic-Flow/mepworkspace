@@ -260,6 +260,38 @@ const reducer = createReducer(
     }
   })),
   on(LoadActions.getIsAfddRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.setMaxDisconnectionTimeMode, (state, { maxDisconnectionTimeMode }) => {
+    //console.log("LoadActions.setMaxDisconnectionTimeMode -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+          }
+        }
+      }
+    });
+  }),
+
+  on(LoadActions.setDisconnectionTime, (state, { disconnectionTime }) => {
+    //console.log("LoadActions.setDisconnectionTime -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, disconnectionTime: disconnectionTime
+          }
+        }
+      }
+    });
+  }),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

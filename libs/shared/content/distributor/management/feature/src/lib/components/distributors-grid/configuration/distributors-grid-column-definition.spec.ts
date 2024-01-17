@@ -1,12 +1,12 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DistributorActionsCellTemplateComponent } from '../templates/distributor-actions-cell-template.component';
+import { RelationshipStatusCellTemplateComponent } from '../templates/relationship-status-cell-template.component';
 
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -28,7 +28,7 @@ describe('DistributorsGridColumnDefinition', () => {
       {
         propertyName: 'name',
         expected: {
-          dataField: 'name',
+          dataField: 'distributor.name',
           sortIndex: 0,
           sortOrder: 'asc',
         },
@@ -46,7 +46,7 @@ describe('DistributorsGridColumnDefinition', () => {
       {
         propertyName: 'vendorCode',
         expected: {
-          dataField: 'vendorCode',
+          dataField: 'erpVendorCode',
           visible: true
         },
       },
@@ -62,7 +62,7 @@ describe('DistributorsGridColumnDefinition', () => {
           dataField: 'status',
           customCellTemplate: {
             templateName: 'statusTemplate',
-            component: DistributorStatusCellTemplateComponent,
+            component: RelationshipStatusCellTemplateComponent,
           },
         },
       },
