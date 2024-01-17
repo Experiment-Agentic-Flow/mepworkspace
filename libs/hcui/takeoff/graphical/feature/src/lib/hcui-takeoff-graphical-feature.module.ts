@@ -20,7 +20,6 @@ import { HcuiTakeoffGraphicalDataAccessModule } from '@hcworkspace/takeoff/graph
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
-// import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -61,7 +60,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
-  declarations: [GraphicalTakeoffComponent],//TakeoffBottomPanelComponent
+  declarations: [GraphicalTakeoffComponent],
   exports: [RouterModule],
   providers: [
     {

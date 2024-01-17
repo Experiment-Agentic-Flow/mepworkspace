@@ -85,6 +85,12 @@
       "@hcworkspace/electricaldomain/cable/data-access": ["libs/electricaldomain/cable/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/feature": ["libs/electricaldomain/cable/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/model": ["libs/electricaldomain/cable/model/src/index.ts"],
+      "@hcworkspace/electricaldomain/common/components/earth-fault-disconnection-limit": [
+        "libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/common/components/override-buttons": [
+        "libs/electricaldomain/common/components/override-buttons/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/controlpanel/data-access": [
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
@@ -141,7 +147,6 @@
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/model": ["libs/hcui/item-manager/model/src/index.ts"],
       "@hcworkspace/hcui/legacy/content-data": ["libs/hcui/legacy/content-data/src/index.ts"],
-      "@hcworkspace/hcui/legacy/luckinsmodule": ["libs/hcui/legacy/luckinsmodule/src/index.ts"],
       "@hcworkspace/hcui/mcaa/data-access": ["libs/hcui/mcaa/data-access/src/index.ts"],
       "@hcworkspace/hcui/mcaa/feature": ["libs/hcui/mcaa/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
@@ -185,9 +190,11 @@
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
+      "@hcworkspace/shared/platform/mep-contacts/tokens": ["libs/shared/platform/mep-contacts/tokens.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
+      "@hcworkspace/hcui/wbs/tokens":["libs/hcui/wbs/tokens.ts"],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/livecount/connect-viewer/feature": ["libs/livecount/connect-viewer/feature/src/index.ts"],
@@ -201,6 +208,7 @@
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/models/model": ["libs/livecount/models/model/src/index.ts"],
       "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
+      "@hcworkspace/livecount/projects/data-access": ["libs/livecount/projects/data-access/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/data-access": [
         "libs/livecount/quantity-takeoff/data-access/src/index.ts"
       ],
@@ -259,6 +267,9 @@
       "@hcworkspace/shared/content/distributor/pricing/model": [
         "libs/shared/content/distributor/pricing/model/src/index.ts"
       ],
+      "@hcworkspace/shared/content/distributor/pricing/tokens": [
+        "libs/shared/content/distributor/pricing/tokens.ts"
+      ],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
       "@hcworkspace/shared/content/list-management/data-access": [
         "libs/shared/content/list-management/data-access/src/index.ts"
@@ -267,6 +278,7 @@
         "libs/shared/content/list-management/feature/src/index.ts"
       ],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
+      "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
         "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
       ],
@@ -461,9 +473,7 @@
         "libs/shared/platform/terms-of-service/feature/src/index.ts"
       ],
       "@hcworkspace/shared/platform/terms-of-service/ui": ["libs/shared/platform/terms-of-service/ui/src/index.ts"],
-      "@hcworkspace/shared/platform/terms-of-service/tokens":[
-        "libs/shared/platform/terms-of-service/tokens.ts"
-      ],
+      "@hcworkspace/shared/platform/terms-of-service/tokens": ["libs/shared/platform/terms-of-service/tokens.ts"],
       "@hcworkspace/shared/platform/tokens": ["libs/shared/platform/tokens.ts"],
       "@hcworkspace/shared/platform/user-settings-data-access": [
         "libs/shared/platform/user-settings/data-access/src/index.ts"

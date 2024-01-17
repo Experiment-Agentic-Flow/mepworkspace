@@ -8,4 +8,6 @@ import { SysqueTabModel } from '../../models/sysque-tab-model';
 })
 export class SysqueTabComponent {
   @Input() content: SysqueTabModel[] = [];
+  @Input() titleClick: Function;
+  
 }

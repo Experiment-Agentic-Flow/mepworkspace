@@ -1,3 +1,4 @@
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
@@ -38,7 +39,7 @@ describe('TakeoffOrchestrator Actions', () => {
     expect(
       TakeoffOrchestratorActions.unlinkLineItemAnnotation({
         unlinkItem: {
-          annotationGroupId: 'annotationGroupId' ,
+          annotationGroupId: 'annotationGroupId',
           estimateLineItemId: 'estimateLineItemId',
           estimateId: 'estimateId',
         },
@@ -99,7 +100,11 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return deleteTakeoffFailed action', () => {
-    expect(TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'error', annotationGroupId: 'groupId' } }).type).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
+    expect(
+      TakeoffOrchestratorActions.deleteTakeoffFailed({
+        deleteErrorInformation: { errorMessage: 'error', annotationGroupId: 'groupId' },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
   });
 
   it('should return deleteTakeoffCompleted action', () => {
@@ -109,9 +114,13 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return showLinkLineItemSnackbar action', () => {
-    expect(TakeoffOrchestratorActions.showLinkLineItemSnackbar({itemDescription: null, selectedLineItemId: '', takeoffTool: null}).type).toBe(
-      '[TakeoffOrchestrator] Show Link Line Item Snackbar'
-    );
+    expect(
+      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        itemDescription: null,
+        selectedLineItemId: '',
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      }).type
+    ).toBe('[TakeoffOrchestrator] Show Link Line Item Snackbar');
   });
 
   describe('LinkLineItemAnnotation actions', () => {
@@ -119,27 +128,36 @@ describe('TakeoffOrchestrator Actions', () => {
       expect(
         TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: {
-            annotationGroupId: 'annoationGroupId',
+            annotationGroupId: 'annotationGroupId',
             count: 3,
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
             length: 0,
-            itemDescription: 'itemDescription'
+            itemDescription: 'itemDescription',
+            annotationSourceName: 'recepticle',
           },
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
     });
 
     it('should return linkLineItemAnnotationSuccess action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: {  success: true,  estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annoationGroupId', itemDescription: 'itemDescription'} }).type).toBe(
-        '[TakeoffOrchestrator] Link LineItem Annotation Success'
-      );
+      expect(
+        TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
+          linkInformation: {
+            success: true,
+            estimateLineItemId: 'estimateLineItemId',
+            annotationGroupId: 'annotationGroupId',
+            itemDescription: 'itemDescription',
+          },
+        }).type
+      ).toBe('[TakeoffOrchestrator] Link LineItem Annotation Success');
     });
 
     it('should return linkLineItemAnnotationFailed action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: "error" }}).type).toBe(
-        '[TakeoffOrchestrator] Link LineItem Annotation Failed'
-      );
+      expect(
+        TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: 'error' } })
+          .type
+      ).toBe('[TakeoffOrchestrator] Link LineItem Annotation Failed');
     });
 
     it('should return linkLineItemAnnotationCompleted action', () => {
@@ -150,26 +168,24 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return updateScale action', () => {
-    expect(TakeoffOrchestratorActions.updateScale({drawingId: '', scaleMultiplierRatio: 1}).type).toBe(
+    expect(TakeoffOrchestratorActions.updateScale({ drawingId: '', scaleMultiplierRatio: 1 }).type).toBe(
       '[TakeoffOrchestrator] Update Estimate Line Items Scale'
     );
   });
-  
+
   it('should return updateScaleSuccess action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleSuccess({drawingId: ''}).type).toBe(
+    expect(TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: '' }).type).toBe(
       '[TakeoffOrchestrator] Update Estimate Line Items Scale Success'
     );
   });
-  
+
   it('should return updateScaleFailure action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleFailure({message: ''}).type).toBe(
+    expect(TakeoffOrchestratorActions.updateScaleFailure({ message: '' }).type).toBe(
       '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure'
     );
   });
-  
-  it('should return auditTrailRefreshed action', () => {
-    expect(TakeoffOrchestratorActions.auditTrailRefreshed().type).toBe(
-      '[TakeoffOrchestrator] Audit Trail Refreshed'
-    );
+
+  it('should return updateScaleCompleted action', () => {
+    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
   });
 });

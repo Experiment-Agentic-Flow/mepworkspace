@@ -1,16 +1,16 @@
-import { WbsConfig } from './../config/wbsConfig';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { HttpClient } from '@angular/common/http';
+import { WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WbsService {
-  constructor(@Inject(WbsConfig) private wbsConfig: WbsConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(WBS_REFERENCE_DATA_BASE_URI) private wbsReferenceDataURI: string, private httpClient: HttpClient) {}
 
   loadReferenceData(): Observable<WbsReferenceData[]> {
-    return this.httpClient.get<WbsReferenceData[]>(this.wbsConfig.dataReferenceURI + '/referencedata');
+    return this.httpClient.get<WbsReferenceData[]>(this.wbsReferenceDataURI + '/referencedata');
   }
 }

@@ -1,3 +1,4 @@
+import { Actions, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -8,6 +9,7 @@ import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -25,7 +27,7 @@ export class SplitPrimaryDrawingFacade {
     payload: {
       selectedLineItemId: string;
       itemDescription: string;
-      takeoffTool: CanvasCommand;
+      lineItemType: AnnotationGroupType;
     };
   }>;
 
@@ -78,6 +80,7 @@ export class SplitPrimaryDrawingFacade {
     count: number;
     length: number;
     itemDescription: string;
+    annotationSourceName: string;
   }) {
     this.store.dispatch(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
   }
@@ -92,6 +95,14 @@ export class SplitPrimaryDrawingFacade {
     );
   }
 
+  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: {
+    annotationGroup: AnnotationGroup;
+    countedCount: number;
+    countedLength: number;
+  }) {
+    this.store.dispatch(SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
+  }
+  
   setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
     this.store.dispatch(SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation }));
   }

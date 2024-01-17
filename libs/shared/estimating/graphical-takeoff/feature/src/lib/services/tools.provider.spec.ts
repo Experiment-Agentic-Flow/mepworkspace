@@ -238,6 +238,19 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('addImage', () => {
+    it('should define COMMAND.addImage', () => {
+      const canvasCommand = toolsProvider.addImage;
+      expect(canvasCommand.id).toEqual('canvasAddImage');
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.drawing);
+      expect(canvasCommand.command).toEqual(COMMAND.addImage);
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.drawing);
+      expect(canvasCommand.enabled).toEqual(true);
+      expect(canvasCommand.active).toEqual(false);
+      expect(canvasCommand.state).toEqual(false);
+    });
+  });
+
   describe('combineTools', () => {
     it('should return a tool that combines ids, names, commands and hotkeys', () => {
       const result = toolsProvider.combineTools([

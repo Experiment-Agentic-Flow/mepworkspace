@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
@@ -24,7 +23,6 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ApplicationSettingsDataAccessStateService,
-        { provide: LuckinsSetupService, useFactory: () => luckinsSetupService },
         { provide: CustomerFacade, useFactory: () => customerFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
@@ -42,18 +40,6 @@ describe('ApplicationSettingsDataAccessStateService', () => {
 
       expect(emits[0]).toEqual('Account Name');
     });
-  });
-
-  it('should call createLuckinsCustomer', () => {
-    const luckinsSetupService: LuckinsSetupService = TestBed.inject(LuckinsSetupService);
-    const luckinsSetupServiceSpy = spyOn(luckinsSetupService, 'createCustomer');
-    const subject: ApplicationSettingsDataAccessStateService = TestBed.inject(
-      ApplicationSettingsDataAccessStateService
-    );
-
-    subject.createLuckinsCustomer('customer-name', 'UK');
-
-    expect(luckinsSetupServiceSpy).toHaveBeenCalled();
   });
   
   describe('hvacIndustryEnabled$', () => {

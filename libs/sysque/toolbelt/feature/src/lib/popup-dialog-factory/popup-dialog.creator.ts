@@ -12,7 +12,7 @@ import { RenameSystemDialog } from "./dialogs/rename-system-dialog";
 import { RemoveSystemDialog } from "./dialogs/remove-system-dialog";
 import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
 import { PlaceCouplingDialog } from "./dialogs/place-coupling-dialog";
-import { CovertSystemDialog } from "./dialogs/covert-system-dialog";
+import { CovertSystemDialog } from "./dialogs/convert-system-dialog";
 import { ApplyConduitIdDialog } from "./dialogs/apply-conduit-id-dialog";
 import { ApplyEquipmentIdDialog } from "./dialogs/apply-equipment-id-dialog";
 import { AddFittingsDialog } from "./dialogs/add-fittings-dialog";
