@@ -214,7 +214,7 @@ describe('BomListGridComponent', () => {
       { defaultConfiguration: true, boms: mockBoms,  unsubscribed: false },
       { defaultConfiguration: true, boms: undefined,  unsubscribed: false },
     ].forEach((testCase) => {
-      fit('should set the grid dataSource and then unsubscribe based on boms$ and defaultConfiguration', fakeAsync(() => {
+      it('should set the grid dataSource and then unsubscribe based on boms$ and defaultConfiguration', fakeAsync(() => {
         const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
         sxuiProjectsFacade.boms$ = of(testCase.boms);
         const fixture = TestBed.createComponent(BomListGridComponent);
