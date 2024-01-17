@@ -1,4 +1,4 @@
-import { TAKEOFF_ORCHESTRATOR_BASE_URI, TAKEOFF_SAGA_HUB_CONFIG_BASE, DEFAULT_TAKEOFF_SAGA_HUB_CONFIG } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TAKEOFF_SAGA_HUB_CONFIG_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
@@ -11,22 +11,21 @@ import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors'
 import { EMPTY, of } from 'rxjs';
 
 describe('Service: TakeoffOrchestrator', () => {
-  const configStub = {
-    takeoffSagaHubConfig: { hubName: '', url: '' },
-  } as typeof DEFAULT_TAKEOFF_SAGA_HUB_CONFIG;
+  const takeoffOrchestratorHubConfigStub = {
+    takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorFacade,
         provideMockStore(),
-        { provide: TAKEOFF_ORCHESTRATOR_BASE_URI, useFactory: () => configStub },
+        { provide: TAKEOFF_SAGA_HUB_CONFIG_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
 
   it('createTakeoffHubConnection() should dispatch a createSignalRHub() action', () => {
-    const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_CONFIG_BASE);
     spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -37,8 +36,8 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.createTakeoffHubConnection(estimateId, userId);
 
     const expectedHubConnection = {
-      hubName: takeoffOrchestratorConfig.hubName,
-      url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+      hubName: takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.hubName,
+      url: `${takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       automaticReconnect: true,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));

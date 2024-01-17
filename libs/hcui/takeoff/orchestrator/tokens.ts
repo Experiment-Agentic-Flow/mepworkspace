@@ -16,10 +16,6 @@ export const TAKEOFF_ORCHESTRATOR_HOST_OVERRIDE_URI = new InjectionToken<string>
   factory: () => '',
 });
 
-export const DEFAULT_TAKEOFF_SAGA_HUB_CONFIG = {
-  takeoffSagaHubConfig: { hubName: '', url: '' }
-};
-
 export const TAKEOFF_SAGA_HUB_CONFIG_BASE = new InjectionToken<{ hubName: string; url: string }>('TAKEOFF_SAGA_HUB_CONFIG_BASE', {
   providedIn: 'root',
   factory: () => {
