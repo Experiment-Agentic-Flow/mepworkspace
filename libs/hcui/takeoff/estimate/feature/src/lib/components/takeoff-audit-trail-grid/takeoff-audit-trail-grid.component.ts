@@ -23,7 +23,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
@@ -37,6 +36,7 @@ import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-a
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
@@ -89,20 +89,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
+    lineItemType: AnnotationGroupType;
   }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
-    private toastService: ToastService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
-    private assemblyTakeoffService: AssemblyTakeoffService,
-
+    private assemblyTakeoffService: AssemblyTakeoffService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -190,16 +189,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          this.canEditAssembly(selectedAssembly.estimateId,selectedAssembly.id)
-            .subscribe(canEdit => {
-              if (canEdit){
-                this.editSelectedRowClicked.emit(selectedAssembly);
-                this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
-              }
-              else{
-                this.showCannotEditAssemblyMessage.next(true);
-              }
-            });
+          this.canEditAssembly(selectedAssembly.estimateId, selectedAssembly.id).subscribe((canEdit) => {
+            if (canEdit) {
+              this.editSelectedRowClicked.emit(selectedAssembly);
+              this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
+            } else {
+              this.showCannotEditAssemblyMessage.next(true);
+            }
+          });
         },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
@@ -323,7 +320,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private canEditAssembly(estimateId: string, assemblyId: string) {
-    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(take(1),
+    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(
+      take(1),
       map((content) => {
         return !!content[0]?.assemblyProperties?.itemFrequency;
       }),
@@ -411,10 +409,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
+          const lineItemType = this.getLineItemType(linkedLineItem);
           var linkSnackBarDetails = {
             isOpen: false,
             lineItem: linkedLineItem,
             isAnnotationDetailsPanelVisible: true,
+            lineItemType,
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
@@ -444,6 +444,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
+      });
+
+    combineLatest([this.stateService.updateScaleInformation$, this.stateService.isAnnotationGroupUpdated$])
+      .pipe(
+        filter(
+          ([updateScaleInformation, isAnnotationGroupUpdated]) =>
+            updateScaleInformation?.success || isAnnotationGroupUpdated
+        ),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.refreshGrid();
       });
   }
 
@@ -536,12 +548,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
-    var linkSnackBarDetails = {
+    const lineItem = this.selectedRows.value[0];
+    const lineItemType = this.getLineItemType(lineItem);
+    const linkSnackBarDetails = {
       isOpen: true,
-      lineItem: this.selectedRows.value[0],
+      lineItem,
       isAnnotationDetailsPanelVisible: false,
+      lineItemType,
     };
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
+  }
+
+  private getLineItemType(lineItem: EstimateLineItem): AnnotationGroupType {
+    if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
+      lineItem.measureType === ItemMeasureType.Count
+    ) {
+      return AnnotationGroupType.manualCountTakeoff;
+    } else if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
+      lineItem.measureType === ItemMeasureType.Length
+    ) {
+      return AnnotationGroupType.lengthTakeoff;
+    }
   }
 
   openAttachmentsPanel() {

@@ -6,9 +6,10 @@ import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
-import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
+import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -18,13 +19,17 @@ describe('ImportScheduleComponent', () => {
     windowResize: jest.fn(),
     browseImportSchedule: jest.fn()
   }
+  const mockToolbeltFacade = {
+    showWindow: jest.fn()
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
       imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
       providers: [        
-        provideMockStore({}),
-        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },],
+        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
+        {provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade}],
     }).compileComponents();
   });
 
@@ -37,6 +42,18 @@ describe('ImportScheduleComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call showWindow method of toolbeltFacade on initialization', () => {
+    const spy = jest.spyOn(mockToolbeltFacade, 'showWindow');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should add an event listener for storage events on initialization', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+    component.ngOnInit();
+    expect(addEventListenerSpy).toHaveBeenCalled();
   });
 
   it('should disable the import button if the selected file has an invalid extension', () => {

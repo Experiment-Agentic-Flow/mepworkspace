@@ -101,10 +101,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
   },
-  get contentPricingSignalrURI() {
-    return 'https://dev-services.mepdevelopment.net/contentpricingmanager/contentpricingsignalrhub';
-    //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
-  },
   get copyJobOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return 'https://localhost:59445/copyjoborchestrators'
@@ -115,10 +111,6 @@ export const environment: IEnvironment = {
       url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
     };
     //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
-  },
-  get distributorManagementURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
-    //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
   },
   get distributorURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
@@ -131,10 +123,6 @@ export const environment: IEnvironment = {
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
-  },
-  get distributorPricingURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contentpricingmanager/v1/distributorpricing';
-    //return 'http://localhost:60015/contentpricingmanager/distributorpricing';
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
@@ -271,15 +259,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/drawings/view';
     //return 'http://localhost:29791/view';
   },
-  get wbsReferenceDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
-    //return "https://localhost:50291/wbsreferencedata";
-  },
   get mantaEmailServiceURI() {
     //return 'http://localhost:50015/emails';
     return 'https://dev-services.trimbleplatform.ninja/emails';
   },
-
   get requestSupplierFromAddress() {
     return 'noreply@trimble.com';
   },

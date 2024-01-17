@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -44,7 +44,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of(undefined);
 
-    const customItemDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+    const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
     const getStore = (options: any) => new CustomStore(options);
     const options: AspNetData.Options = {
       key: 'id',
@@ -55,7 +55,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
 
-    expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
+    expect(() => estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
 
   it('should append token on header before making request', () => {
@@ -87,7 +87,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
   
       const expectedFilterOptions = [
         ['estimateId', '=', '123'],
-        ['catalog', '=', ContentCatalog.Custom]
       ];
   
       const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
@@ -102,9 +101,40 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       const result = service.getDataSourceConfiguration(null);
   
       expect(result).toBeDefined();
-      //expect(result.key()).toEqual('id');
     });
   });
+
+  it('should notify with an update failed message for update request failure', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+
+    spyOn(toastService, 'error');
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .withArgs('takeoffEstimateAssembliesDataAccess.changeNotSavedMessage')
+      .and.returnValue('changeNotSavedMessage');
+
+    const getMockStore = (options: any) => {
+      const store = new CustomStore(options);
+      return store;
+    };
+
+    let configuredOptions: AspNetData.Options;
+    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+      configuredOptions = options;
+      return getMockStore(options);
+    });
+
+    const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+    service.getDataSourceConfiguration(null);
+
+    // Act
+    configuredOptions.onBeforeSend('update', {});
+    configuredOptions.errorHandler(<any>{ message: 'error' });
+
+    expect(toastService.error).toHaveBeenCalledWith('changeNotSavedMessage');
+  });
+
 
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);

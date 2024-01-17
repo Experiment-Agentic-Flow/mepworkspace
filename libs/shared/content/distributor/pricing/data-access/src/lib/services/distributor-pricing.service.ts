@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
+import { PRICING_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import {
   AcceptDistributorPriceRequest,
   PricingItem,
@@ -19,7 +19,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 })
 export class DistributorPricingService {
   constructor(
-    @Inject(DistributorPricingDataAccessConfig) private env: DistributorPricingDataAccessConfig,
+    @Inject(PRICING_MANAGER_BASE_URI) private pricingManagerBaseURI: string,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
   ) {}
@@ -30,22 +30,26 @@ export class DistributorPricingService {
     pricingItems: PricingItem[]
   ): Observable<PublishItemsForDistributorPricingResponse> {
     return this.httpClient.post<PublishItemsForDistributorPricingResponse>(
-      `${this.env.distributorPricingURI}/publishItems`,
+      `${this.pricingManagerBaseURI}/v1/distributorpricing/publishItems`,
       { applicationId, aggregateId, pricingItems }
     );
   }
 
-  publishDistributors(pricingRequestId: string, distributors: Distributor[], includeAlternates = false): Observable<boolean> {
+  publishDistributors(
+    pricingRequestId: string,
+    distributors: Distributor[],
+    includeAlternates = false
+  ): Observable<boolean> {
     const body = {
       pricingRequestId,
       distributors,
-      includeAlternates
+      includeAlternates,
     };
-    return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body);
+    return this.httpClient.post<boolean>(`${this.pricingManagerBaseURI}/v1/distributorpricing/publishDistributors`, body);
   }
 
   notifyDistributorPricingStatus(pricingRequestId: string): Observable<void> {
-    return this.httpClient.post<void>(`${this.env.distributorPricingURI}/notifyStatus/${pricingRequestId}`, null);
+    return this.httpClient.post<void>(`${this.pricingManagerBaseURI}/v1/distributorpricing/notifyStatus/${pricingRequestId}`, null);
   }
 
   getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {
@@ -55,7 +59,7 @@ export class DistributorPricingService {
     const options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.env.distributorPricingURI}/GetPricingResults/${requestOptions.pricingRequestId}`,
+      loadUrl: `${this.pricingManagerBaseURI}/v1/distributorpricing/GetPricingResults/${requestOptions.pricingRequestId}`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -69,27 +73,27 @@ export class DistributorPricingService {
   }
 
   acceptDistributorPrice(request: AcceptDistributorPriceRequest): Observable<boolean> {
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/AcceptDistributorPrice', request);
+    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/v1/distributorpricing/AcceptDistributorPrice', request);
   }
 
   clearAcceptedDistributorPrice(id: string, isAlternate: boolean): Observable<boolean> {
     const body = { id, isAlternate };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body);
+    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/v1/distributorpricing/ClearAcceptedDistributorPrice', body);
   }
 
   applyPricingSelections(pricingRequestId: string) {
     const body = { pricingRequestId };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ApplySelections', body);
+    return this.httpClient.post<boolean>(this.pricingManagerBaseURI + '/v1/distributorpricing/ApplySelections', body);
   }
 
   selectLowestPrice(pricingRequestId: string): Observable<number> {
     const body = { pricingRequestId };
-    return this.httpClient.post<number>(this.env.distributorPricingURI + '/SelectLowestPrice', body);
+    return this.httpClient.post<number>(this.pricingManagerBaseURI + '/v1/distributorpricing/SelectLowestPrice', body);
   }
 
   getSelectedPriceItemsCount(pricingRequestId: string): Observable<SelectedPriceItemsCountDetails> {
     return this.httpClient.get<SelectedPriceItemsCountDetails>(
-      `${this.env.distributorPricingURI}/GetSelectedPriceItemsCount/${pricingRequestId}`
+      `${this.pricingManagerBaseURI}/v1/distributorpricing/GetSelectedPriceItemsCount/${pricingRequestId}`
     );
   }
 

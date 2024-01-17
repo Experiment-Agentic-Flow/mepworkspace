@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationSerializer,
   SerializedAnnotationObject,
@@ -9,6 +10,7 @@ import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
+  FabricLegend,
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -32,6 +34,7 @@ import WorkspaceUtil from './utilities.workspace';
 })
 export default class DataSerializer {
   constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSerializer: AnnotationSerializer,
@@ -71,10 +74,7 @@ export default class DataSerializer {
    * Emits `CANVAS_CALLBACK_NAME.saveAnnotationsCallBack` with action `"saveGroups"` intended to save all (1 or more
    * groups) to the database in a single transaction.
    */
-  saveAnnotationGroups(
-    annotationGroupSaveObjects: { group: FabricObjectWith<'groupId'>[]; crudOperation: CrudOperation }[],
-    options: CanvasDataSaveOptions
-  ) {
+  saveAnnotationGroups(annotationGroupSaveData: AnnotationGroupSaveData[], options: CanvasDataSaveOptions) {
     const defaultOptions: CanvasDataSaveOptions = {
       isNew: false,
       unCount: false,
@@ -87,14 +87,19 @@ export default class DataSerializer {
 
     const commandObjects = [];
 
-    annotationGroupSaveObjects.forEach((item) => {
-      const groupedObjects: Record<string, any[]> = groupBy(item.group, 'groupId');
+    annotationGroupSaveData.forEach((data) => {
+      const groupedObjects: Record<string, FabricObjectWith<'groupId'>[]> = groupBy(data.group, 'groupId');
 
       Object.values(groupedObjects).forEach((groupedAnnotations) => {
-        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, item.group, options);
+        if (groupedAnnotations[0].groupType === MiscFabricGroupType.legend) {
+          this.saveLegendPosition(groupedAnnotations[0]);
+          return;
+        }
+
+        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, data.group, options);
         // prevent null saves
         if (commandData?.objects.length > 0) {
-          commandObjects.push({ command: commandData, crudOperation: item.crudOperation });
+          commandObjects.push({ command: commandData, crudOperation: data.crudOperation });
         }
       });
     });
@@ -118,10 +123,11 @@ export default class DataSerializer {
     this.saveAnnotationGroups([{ group: objectsToSave, crudOperation: CrudOperation.save }], options);
   }
 
-  private saveLegendPosition(legendObj) {
+  private saveLegendPosition(legendObj: FabricLegend) {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(legendObj);
     const legendPosition: LegendPosition = {
-      top: legendObj.top,
-      left: legendObj.left,
+      top: absoluteCoords.top,
+      left: absoluteCoords.left,
       angle: legendObj.angle,
       scaleX: legendObj.scaleX,
       scaleY: legendObj.scaleY,
@@ -245,6 +251,11 @@ export default class DataSerializer {
       recalcOrdinal: true,
     });
   }
+}
+
+export interface AnnotationGroupSaveData {
+  group: FabricObjectWith<'groupId'>[];
+  crudOperation: CrudOperation;
 }
 
 export interface CanvasDataSaveOptions {

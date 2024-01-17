@@ -7,6 +7,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class LivecountJobsFeatureStateService extends StateService {
@@ -18,18 +19,22 @@ export class LivecountJobsFeatureStateService extends StateService {
   featureFlagData$ = this.licenseFacade.featureFlagData$;
   isSpinnerVisible$ = this.estimatesFacade.isSpinnerVisible$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
+  companySettings$ = this.applicationSettingsFacade.applicationSettings$;
+  allUserProjects$ = this.projectsFacade.allUserProjects$;  
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
   ) {
     super();
   }
 
   createEstimate(estimate: Estimate) {
     this.estimatesFacade.createEstimate(estimate);
+    this.projectsFacade.selectProject(estimate.projectId);
   }
 
   loadAllEstimates() {
