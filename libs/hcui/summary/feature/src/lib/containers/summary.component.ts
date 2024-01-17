@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, map, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import { ProcurementService, StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -13,9 +13,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoService } from '@ngneat/transloco';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DialogService } from '@ngneat/dialog';
+import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-summary',
@@ -33,6 +34,10 @@ export class SummaryComponent implements CanComponentDeactivate {
   toolbarItems = [];
   estimateId: string;
   estimateName: string;
+  pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' });
+  userId: string;
+  private unsubscribe$ = new Subject<void>();
+  progressDialogRef: DialogRef;
 
   constructor(
     private summaryFacade: SummaryFacade,
@@ -42,22 +47,31 @@ export class SummaryComponent implements CanComponentDeactivate {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
-    private toastService: ToastService
+    private toastService: MepToastService
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
+      this.stateService.userId$,
       this.licenseFacade.featureProcurement$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.featureTruEstDevTopazPriceUpdate$,
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(
-        ([selectedEstimate, cxProcurementStatus, devTopazDiscoveryNAMechStatus, devTopazDiscoveryPriceUpdate]) => {
+        ([
+          selectedEstimate,
+          userId,
+          cxProcurementStatus,
+          devTopazDiscoveryNAMechStatus,
+          devTopazDiscoveryPriceUpdate,
+        ]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
           this.estimateId = selectedEstimate.id;
           this.estimateName = selectedEstimate.name;
+
+          this.userId = userId;
 
           this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
           this.setUpdatePricesButtonState(
@@ -166,6 +180,9 @@ export class SummaryComponent implements CanComponentDeactivate {
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
         id: 'updatePricesButtonToolbarItem',
+        itemClicked: () => {
+          this.onUpdatePricesButtonClicked();
+        },
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
@@ -209,8 +226,40 @@ export class SummaryComponent implements CanComponentDeactivate {
     });
   }
 
+  onUpdatePricesButtonClicked() {
+    this.summaryFacade.manufacturerPricingUpdate(this.userId, this.estimateId);
+    this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
+      closeButton: false,
+      enableClose: false,
+      data: {
+        title: this.translocoService.translate('summaryFeature.updatePricesText'),
+        progressStatus$: this.pricingUpdateStatus$,
+      },
+    });
+  }
+
   ngOnInit() {
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
+    this.summaryFacade.summaryLoaded(this.userId);
+    this.summaryFacade.pricingUpdateStatus$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
+        const progressTextTranslated = pricingUpdateStatus?.progressText
+          ? this.translocoService.translate(`summaryFeature.${pricingUpdateStatus.progressText}`)
+          : pricingUpdateStatus?.progressText;
+        this.pricingUpdateStatus$.next({
+          progress: pricingUpdateStatus?.progress,
+          progressText: progressTextTranslated,
+        });
+        if (pricingUpdateStatus?.progress === 100) {
+          this.progressDialogRef?.close();
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.summaryFacade.summaryUnloaded(this.userId);
+    this.unsubscribe$.next();
   }
 }
