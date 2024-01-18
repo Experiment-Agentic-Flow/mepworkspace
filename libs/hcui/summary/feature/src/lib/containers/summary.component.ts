@@ -2,7 +2,13 @@ import { Component } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
-import { ProcurementService, StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import {
+  PricingUpdateCompleted,
+  PricingUpdateFailed,
+  ProcurementService,
+  StateService,
+  SummaryFacade,
+} from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   MEPToolbarItem,
@@ -245,17 +251,24 @@ export class SummaryComponent implements CanComponentDeactivate {
     this.summaryFacade.pricingUpdateStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
-        const progressTextTranslated = pricingUpdateStatus?.progressText
-          ? this.translocoService.translate(`summaryFeature.${pricingUpdateStatus.progressText}`)
-          : pricingUpdateStatus?.progressText;
-        this.pricingUpdateStatus$.next({
-          progress: pricingUpdateStatus?.progress,
-          progressText: progressTextTranslated,
-        });
-        if (pricingUpdateStatus?.progress === 100) {
-          this.progressDialogRef?.close();
-        }
+        this.managePricingUpdateStatus(pricingUpdateStatus);
       });
+  }
+
+  private managePricingUpdateStatus(pricingUpdateStatus: { progress: number; progressText: string }) {
+    const progressTextTranslated = pricingUpdateStatus?.progressText
+      ? this.translocoService.translate(`summaryFeature.${pricingUpdateStatus.progressText}`)
+      : pricingUpdateStatus?.progressText;
+    this.pricingUpdateStatus$.next({
+      progress: pricingUpdateStatus?.progress,
+      progressText: progressTextTranslated,
+    });
+    if (pricingUpdateStatus?.progress === 100) {
+      this.progressDialogRef?.close();
+      pricingUpdateStatus?.progressText === PricingUpdateCompleted.name
+        ? this.toastService.success(this.translocoService.translate(`summaryFeature.${PricingUpdateCompleted.name}`))
+        : this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
+    }
   }
 
   ngOnDestroy(): void {
