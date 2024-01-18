@@ -59,7 +59,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event.key === 'systemInfo') {
+    if (event.key === GlobalConstants.SYSTEM_INFO) {
       const data = JSON.parse(event.newValue);
       this.zone.run(() => {
         this.systemInfo$ = of(data);
