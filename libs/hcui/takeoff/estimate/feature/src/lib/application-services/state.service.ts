@@ -53,6 +53,7 @@ export abstract class StateService {
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
+  abstract isAnnotationGroupDeleted$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
@@ -80,6 +81,7 @@ export abstract class StateService {
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
+  abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract updateTakeoffCount(quantity: number);
   abstract updateTakeoffLength(quantity: number);

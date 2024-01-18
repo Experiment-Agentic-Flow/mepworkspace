@@ -1,5 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ViewChild, Inject } from '@angular/core';
+import { DxScrollViewComponent } from 'devextreme-angular';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
 
 @Component({
   selector: 'sysque-tooltip',
@@ -8,13 +10,22 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 })
 
 export class SysqueTooltipComponent {
+  @ViewChild(DxScrollViewComponent, { static: false }) scrollView: DxScrollViewComponent;
   @Input() tooltipItems: TooltipItem[];
   @Input() fittingName: string;
   @Input() target: string;
   @Input() hide: boolean;
 
-  ngAfterViewInit(): void {
-    const hasNonEmptyArray = this.tooltipItems !== null && this.tooltipItems !== undefined 
+  constructor(@Inject(SYSQUE_TOOLTIP_FACADE_TOKEN) private tooltipFacade: ISysqueTooltipFacade) { }
+
+  ngOnInit(): void {
+    this.tooltipFacade.getLocalStorageUpdate().subscribe((data) => {
+      if (data === 'tooltipenter') {
+        this.scrollView.instance.scrollTo(0);
+      }
+    });
+
+    const hasNonEmptyArray = this.tooltipItems !== null && this.tooltipItems !== undefined
       && this.tooltipItems.length > 0;
     if (hasNonEmptyArray) {
       this.tooltipItems.forEach((item) => {

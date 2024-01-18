@@ -10,7 +10,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -20,6 +20,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 })
 export class SplitPrimaryDrawingComponent {
   private readonly destroy: DestroyRef = inject(DestroyRef);
+  selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
 
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
@@ -79,6 +80,14 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
+    this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
+      .pipe(
+        takeUntilDestroyed(),
+      )
+      .subscribe((action) => {
+        this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
+      });
+      
     this.stateService.currentAnnotation$
       .pipe(takeUntilDestroyed(), distinctUntilChanged())
       .subscribe((currentAnnotation) => {
