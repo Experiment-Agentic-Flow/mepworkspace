@@ -3,19 +3,19 @@
  */
 
 export class ProjectList {
-    project: string
+    projectName: string
     id: number
+    
+    
 }
 
 export class PanelList {
-    project!: string
     id!: number
-    panel!: string
+    panelName!: string
 }
 export class CircuitList {
-    project!: string
-    panel!: string
+    
     circuitName!: string
-    isChecked!: boolean
-    id!: number
+    isSelected!: boolean
+   
 }
