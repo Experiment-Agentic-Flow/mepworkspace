@@ -12,6 +12,11 @@ import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/li
   providedIn: 'root'
 })
 export class PanelDataService {
+    OnCloseWindow(): Observable<boolean> {
+      debugger;
+      const result = this.messageHandler.sendRequest('OnCloseWindow');
+      return of(result as boolean);
+    }
   changeDialogDimensions(height: number) {
     this.messageHandler.sendRequest('ChangeDialogDimensions', [height]);
     return of('OK');
