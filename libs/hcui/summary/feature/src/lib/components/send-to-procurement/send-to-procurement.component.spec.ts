@@ -4,7 +4,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DialogRef } from '@ngneat/dialog';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
@@ -26,10 +26,18 @@ describe('SendToProcurementComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule, FormsModule
+      ],
       declarations: [SendToProcurementComponent, MockComponent(SelectProjectComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },

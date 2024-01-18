@@ -38,7 +38,6 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
           provide: BroadcastService,
           useValue: broadcastServiceStub,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
       ],

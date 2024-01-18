@@ -39,7 +39,7 @@ export const splitRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     RouterModule.forChild(splitRoutes),
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,

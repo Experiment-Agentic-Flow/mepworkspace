@@ -101,7 +101,15 @@ describe('SharedAnnotationStateService', () => {
     viewsFacade = MockService(ViewsFacade);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         SharedAnnotationStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },

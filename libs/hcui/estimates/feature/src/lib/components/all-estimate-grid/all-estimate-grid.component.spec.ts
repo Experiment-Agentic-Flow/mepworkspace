@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
@@ -52,14 +52,22 @@ describe('HcuiAllEstimateGridComponent', () => {
     ] as Estimate[]);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         HcuiAllEstimateGridComponent,
         MockComponent(EstimateGridComponent),
         MockComponent(MepToolbarComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AllEstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StateService, useFactory: () => stateService },

@@ -10,7 +10,7 @@ import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -140,7 +140,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         TakeoffAuditTrailGridComponent,
         MockComponent(MEPGridComponent),
@@ -150,7 +158,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         MockComponent(UnableToEditAssemblyPopup),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
@@ -681,7 +688,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
 
       expect(disableEditButton).toEqual(true);
-      expect(tooltip).toEqual('en.estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
+      expect(tooltip).toEqual('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
     });
 
     it('should enable the edit button if the selected row is an assembly', async () => {
@@ -699,7 +706,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: true }] });
 
       expect(disableEditButton).toEqual(false);
-      expect(tooltip).toEqual('en.estimateTakeoffFeature.editAssemblyButtonTooltip');
+      expect(tooltip).toEqual('estimateTakeoffFeature.editAssemblyButtonTooltip');
     });
 
     it('should emit the selected rows when the editButton is clicked and the assembly is editable', () => {
@@ -1541,7 +1548,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual('' + testcase.tooltip);
       });
     });
 
@@ -1879,7 +1886,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 
@@ -2181,7 +2188,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 

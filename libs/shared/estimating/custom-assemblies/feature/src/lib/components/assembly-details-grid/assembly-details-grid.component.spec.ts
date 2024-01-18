@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
@@ -56,9 +56,9 @@ describe('AssemblyDetailsGridComponent', () => {
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, AssemblyDetailsGridComponent],
+      imports: [AssemblyDetailsGridComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },

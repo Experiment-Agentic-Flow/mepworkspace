@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PriceFileProcessingListGridComponent } from './price-file-processing-list-grid.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -21,10 +21,17 @@ describe('PriceFileProcessingListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PriceFileProcessingListGridComponent, MockComponent(MEPGridComponent)],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
       ]
     })
@@ -102,13 +109,13 @@ describe('PriceFileProcessingListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
       expect(component.gridOptions.headerFilter.texts.ok).toEqual(
-        `${'en.priceFileProcessing.priceFileProcessingListGrid.apply'}`
+        `${'priceFileProcessing.priceFileProcessingListGrid.apply'}`
       );
     });
 
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual(`${'en.priceFileProcessing.priceFileProcessingListGrid.noData'}`);
+      expect(mepGrid.gridOptions.noDataText).toEqual(`${'priceFileProcessing.priceFileProcessingListGrid.noData'}`);
     });
 
     it('should update the countPriceFile text with the number of items in the grid', () => {

@@ -3,7 +3,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { ConditionCriteria, DataType } from '@hcworkspace/ecui/utils-common';
 import { EditMarkupComponent } from './edit-markup.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic, ViewConditionInfo, FilterModel, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { SimpleChange } from '@angular/core';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -18,12 +18,17 @@ describe('EditMarkupComponent', () => {
     await TestBed.configureTestingModule({
       imports: [       
         HttpClientTestingModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         UiCommonModule
       ],
       declarations: [ EditMarkupComponent ],
       providers: [      
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
     .compileComponents();
