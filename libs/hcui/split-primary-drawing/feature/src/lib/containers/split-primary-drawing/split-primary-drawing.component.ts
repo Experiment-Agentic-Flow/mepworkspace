@@ -153,7 +153,7 @@ export class SplitPrimaryDrawingComponent {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
-      annotationSourceName: this.selectedAnnotationGroup.sourceName
+      annotationSourceName: this.selectedAnnotationGroup.sourceName,
     });
   }
 
@@ -174,15 +174,11 @@ export class SplitPrimaryDrawingComponent {
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
-    if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
-      const annotationDetails = {
-        annotationGroup: annotationGroup,
-        countedCount: countedCount,
-        countedLength: countedLength,
-      };
-      
-      this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
-    }
-    
+    const annotationDetails = {
+      annotationGroup: annotationGroup,
+      countedCount: countedCount,
+      countedLength: countedLength,
+    };
+    this.primaryDrawingFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
   }
 }
