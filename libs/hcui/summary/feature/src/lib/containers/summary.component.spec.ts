@@ -5,6 +5,8 @@ import {
   StateService,
   SummaryFacade,
   ProcurementService,
+  PricingUpdateCompleted,
+  PricingUpdateFailed,
 } from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,6 +18,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -48,6 +51,7 @@ describe('SummaryComponent', () => {
     };
 
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
+    const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
@@ -59,6 +63,7 @@ describe('SummaryComponent', () => {
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
     }).compileComponents();
@@ -180,9 +185,7 @@ describe('SummaryComponent', () => {
         component.disableUpdatePrices$.next(input.disabled);
 
         expect(component.toolbarItems.length).toBe(2);
-        component.toolbarItems[1].tooltipText$.subscribe((text) =>
-          expect(text).toEqual(input.tooltipText)
-        );
+        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
       });
     });
 
@@ -211,15 +214,38 @@ describe('SummaryComponent', () => {
       expect(startPricingUpdateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should close progress dialog after progress is 100%', () => {
+    it('should close progress dialog after progress is 100% and display a success toast message', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: 'PricingUpdateCompleted' });
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: PricingUpdateCompleted.name });
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.componentInstance.progressDialogRef = { close: jasmine.createSpy('close') } as any;
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(
+        `summaryFeature.${PricingUpdateCompleted.name}`
+      );
+    });
+
+    it('should close progress dialog after progress is 100% and display an error toast message', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: PricingUpdateFailed.name });
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.componentInstance.progressDialogRef = { close: jasmine.createSpy('close') } as any;
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(
+        `summaryFeature.${PricingUpdateFailed.name}`
+      );
     });
   });
 
