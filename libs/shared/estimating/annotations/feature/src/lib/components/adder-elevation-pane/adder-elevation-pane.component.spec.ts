@@ -2,7 +2,7 @@ import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
@@ -14,8 +14,14 @@ describe('AdderElevationPaneComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         FormsModule,
         ReactiveFormsModule,
         DxTooltipModule,
@@ -23,7 +29,6 @@ describe('AdderElevationPaneComponent', () => {
         DxNumberBoxModule,
       ],
       declarations: [AdderElevationPaneComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

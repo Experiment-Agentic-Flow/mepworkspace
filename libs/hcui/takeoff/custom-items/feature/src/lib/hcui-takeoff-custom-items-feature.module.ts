@@ -42,7 +42,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     HcuiTakeoffCustomItemsDataAccessModule,
     ReactiveFormsModule,
     SharedEstimatingUserInterfaceContentModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
     HcuiTakeoffAutomaticFittingsFeatureModule,
     HcuiWbsFeatureModule,

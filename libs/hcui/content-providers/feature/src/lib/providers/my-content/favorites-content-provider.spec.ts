@@ -4,7 +4,7 @@ import {
   FavoritesSearchAdapter,
   FavoritesSearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -31,10 +31,17 @@ describe('Favorites Content Provider', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         FavoritesContentProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: FavoritesSearchAdapter, useFactory: () => favoritesSearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },

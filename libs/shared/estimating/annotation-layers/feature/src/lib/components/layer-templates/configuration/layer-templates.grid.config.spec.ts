@@ -20,7 +20,15 @@ describe('LayerTemplatesGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         LayerTemplatesGridConfig,
         { provide: LayerTemplatesGridColumnDefinition, useValue: ColumnDefinitionMock },

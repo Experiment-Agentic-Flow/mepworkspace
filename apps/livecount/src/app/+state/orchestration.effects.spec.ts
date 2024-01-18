@@ -62,7 +62,15 @@ describe('OrchestrationEffects', () => {
 
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         OrchestrationEffects,
         { provide: EstimatesFacade, useValue: estimatesFacade },

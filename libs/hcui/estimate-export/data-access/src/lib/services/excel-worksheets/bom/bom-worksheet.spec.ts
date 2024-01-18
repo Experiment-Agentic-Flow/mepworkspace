@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -12,10 +12,19 @@ import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 describe('BomWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         BomWorksheet,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -113,12 +122,12 @@ describe('BomWorksheet', () => {
       bomWorksheet.export(workbook, bomList, closeoutState, estimate);
 
       expect(worksheet).toBeTruthy();
-      expect(worksheet.getCell('A1').value).toEqual('en.estimateExport.bom.itemDescription');
-      expect(worksheet.getCell('B1').value).toEqual('en.estimateExport.bom.size');
-      expect(worksheet.getCell('C1').value).toEqual('en.estimateExport.bom.quantity');
-      expect(worksheet.getCell('D1').value).toEqual('en.estimateExport.bom.totalPrice ($)');
-      expect(worksheet.getCell('E1').value).toEqual('en.estimateExport.bom.totalLabor (en.estimateExport.bom.hrs)');
-      expect(worksheet.name).toEqual('en.estimateExport.bom.bomSheet');
+      expect(worksheet.getCell('A1').value).toEqual('estimateExport.bom.itemDescription');
+      expect(worksheet.getCell('B1').value).toEqual('estimateExport.bom.size');
+      expect(worksheet.getCell('C1').value).toEqual('estimateExport.bom.quantity');
+      expect(worksheet.getCell('D1').value).toEqual('estimateExport.bom.totalPrice ($)');
+      expect(worksheet.getCell('E1').value).toEqual('estimateExport.bom.totalLabor (estimateExport.bom.hrs)');
+      expect(worksheet.name).toEqual('estimateExport.bom.bomSheet');
 
       expect(worksheet.getCell('A2').value).toEqual('Description row 1');
       expect(worksheet.getCell('B2').value).toEqual('size row 1');
