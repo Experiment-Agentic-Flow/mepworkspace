@@ -8,6 +8,8 @@ import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-pr
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+GraphicalTakeoffActions
 
 @Injectable()
 export class SplitWindowTakeoffPublishOrchestrationEffects {
@@ -185,10 +187,10 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     { dispatch: false }
   );
 
-  deleteLineItemsByAnnotationsFailed$ = createEffect(
+  updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateTakeoffActions.estimateTakeoffError),
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess, GraphicalTakeoffActions.updateAnnotationGroupSuccess),
         withLatestFrom(
           this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
         ),
@@ -196,16 +198,16 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
           ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
         ),
         map(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed());
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess());
         })
       ),
     { dispatch: false }
   );
 
-  deleteLineItemsByAnnotationsSuccess$ = createEffect(
+  updateLineItemByChangingAnnotationGroupFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
+        ofType(EstimateTakeoffActions.estimateTakeoffError, GraphicalTakeoffActions.updateAnnotationGroupFailure),
         withLatestFrom(
           this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
         ),
@@ -213,7 +215,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
           ([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached
         ),
         map(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess());
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure());
         })
       ),
     { dispatch: false }

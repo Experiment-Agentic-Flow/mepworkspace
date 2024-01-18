@@ -93,19 +93,25 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       map((action) => {
         const itemIds = action.payload.itemIds;
         const annotationDetails = action.payload.annotationDetails;
-        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds: itemIds, annotationDetails: annotationDetails })
+        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+          itemIds: itemIds,
+          annotationDetails: annotationDetails,
+        });
       })
     )
   );
 
-  broadcastedUpdateLineItemByChangingAnnotationGroup$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup),
-    map((action) => {
-      const itemIds = action.payload.itemIds;
-      const annotationDetails = action.payload.annotationDetails;
-      return GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({ itemIds: itemIds, annotationDetails: annotationDetails })
-    })
-  )
-);
+  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup),
+      map((action) => {
+        const itemIds = action.payload.itemIds;
+        const annotationDetails = action.payload.annotationDetails;
+        return GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+          itemIds: itemIds,
+          annotationDetails: annotationDetails,
+        });
+      })
+    )
+  );
 }
