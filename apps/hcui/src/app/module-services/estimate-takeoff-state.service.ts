@@ -93,7 +93,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
-  updateScaleInformation$: Observable<{ success: boolean }>;
+  updateScaleInformation$: Observable<{  success: boolean  }>;
+  isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
 
   constructor(
@@ -281,6 +282,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
+  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
+    this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
+  }
+  
   updateTakeoffCount(quantity: number) {
     this.coreTakeofFacade.updateTakeoffCount(quantity);
   }

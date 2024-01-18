@@ -57,6 +57,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.msgPopupContent = '';
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
+  
 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {

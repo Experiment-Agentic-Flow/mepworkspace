@@ -1,8 +1,9 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
+import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 
 @Component({
   selector: 'hcworkspace-category-scope',
@@ -39,6 +40,8 @@ export class CategoryScopeComponent {
     { text: 'Delete' }
   ];
   isSelectBoxVisible = false;
+
+  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade :ICategoryScopeFacade ) { }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
@@ -77,6 +80,8 @@ export class CategoryScopeComponent {
   }
 
   tooltipMouseEnter(i: number) {
+    this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
+    
     for (let index = 0; index < this.fittingsList.length; index++) {
       index === i ? this.fittingsList[index].tooltipVisible = true :
         this.fittingsList[index].tooltipVisible = false;

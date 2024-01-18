@@ -15,7 +15,7 @@ export const ENVIRONMENT_REGION = new InjectionToken<'NA' | 'EU'>('ENVIRONMENT_R
 /**
   URI for making requests to platform services
 
-  If your service is deployed in a static region then use the appropriate PLATFORM_SERVICES_\<REGION\> token.
+  If your service is deployed in a static region then use the PLATFORM_SERVICES_URI_FACTORY and specify explicitly
 **/
 export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVICES_URI', {
   providedIn: 'root',
@@ -32,11 +32,7 @@ export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVIC
 });
 
 /**
-  Base URI for making requests to platform services deployed within North America.
-  This token is required for services that do not have multi region deployment and are fixed to
-  North America regardless of the environment e.g. Authorization, License, Featureflags.
-
-  If your service is deployed across regions then the PLATFORM_SERVICES_URI is the appropriate token to use.
+ * @deprecated - Use PLATFORM_SERVICES_URI_FACTORY instead
 **/
 export const PLATFORM_SERVICES_NA_URI = new InjectionToken<string>('PLATFORM_SERVICES_NA_URI', {
   providedIn: 'root',
@@ -57,7 +53,7 @@ export function platformServicesNaTokenFactory() {
 }
 
 /**
-  URI factory for platform services
+  URI factory for platform services hosted within AWS
 **/
 export const PLATFORM_SERVICES_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('PLATFORM_SERVICES_URI_FACTORY', {
   providedIn: 'root',
@@ -69,6 +65,25 @@ export const PLATFORM_SERVICES_URI_FACTORY = new InjectionToken<EnvironmentRegio
         return 'https://stg-services.trimbleplatform.ninja';
       case 'prod':
         return region === 'EU' ? 'https://euservices.trimbleplatform.com' : 'https://services.trimbleplatform.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+/**
+  URI factory for platform services hosted within Azure
+**/
+export const PLATFORM_SERVICES_AZURE_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('PLATFORM_SERVICES_AZURE_URI_FACTORY', {
+  providedIn: 'root',
+  factory: () => (env: string, region: 'EU' | 'NA' = 'NA') => {
+    switch (env) {
+      case 'dev':
+        return 'https://dev-services.mepdevelopment.net';
+      case 'stg':
+        return 'https://stg-services.mepdevelopment.net';
+      case 'prod':
+          return region === 'EU' ? 'https://euservices.trimbleplatform.net' : 'https://services.trimbleplatform.net';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }
@@ -88,23 +103,6 @@ export const TRIMBLE_CLOUD_API_URI_FACTORY = new InjectionToken<EnvironmentRegio
         return 'https://cloud.stage.api.trimblecloud.com';
       case 'prod':
         return region === 'EU' ? 'https://eu1.api.trimble.com' : 'https://cloud.api.trimble.com';
-      default:
-        throw new Error(`Unsupported environment type: ${env}`);
-    }
-  },
-});
-
-/**
-  URI factory for services hosted @ mepdevelopment.net
-**/
-export const MEP_DEVELOPMENT_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('MEP_DEVELOPMENT_URI_FACTORY', {
-  providedIn: 'root',
-  factory: () => (env: string) => {
-    switch (env) {
-      case 'dev':
-        return 'https://dev-services.mepdevelopment.net';
-      case 'stg':
-        return 'https://stg-services.mepdevelopment.net';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }

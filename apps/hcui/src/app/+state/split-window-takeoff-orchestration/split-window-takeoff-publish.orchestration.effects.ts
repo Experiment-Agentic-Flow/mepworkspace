@@ -37,6 +37,21 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     { dispatch: false }
   );
 
+  selectAnnotationByEstimateLineItemId$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.selectAnnotationByEstimateLineItemId),
+        map((action) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({
+              selectedLineItemId: action.selectedLineItemId,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
   linkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
