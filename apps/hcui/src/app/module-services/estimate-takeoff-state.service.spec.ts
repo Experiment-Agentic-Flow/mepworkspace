@@ -1056,12 +1056,12 @@ describe('EstimateTakeoffStateService', () => {
     expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
   });
 
-  it('updateTakeoffCount should call updateTakeoffCount from coreTakeofFacade', () => {
+  it('updateTakeoffLength should call updateTakeoffLength from coreTakeofFacade', () => {
     const mockQuantity: number = 0;
     const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.updateTakeoffCount(mockQuantity);
+    service.updateTakeoffLength(mockQuantity);
 
     expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
   });

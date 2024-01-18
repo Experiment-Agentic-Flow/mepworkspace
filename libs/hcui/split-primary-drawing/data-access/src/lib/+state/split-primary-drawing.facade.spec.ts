@@ -282,7 +282,7 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should dispatch setCurrentAnnotationGroup action', () => {
+  it('setCurrentAnnotationGroup should dispatch SplitPrimaryDrawingActions.setCurrentAnnotationGroup action', () => {
     const annotation = {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
