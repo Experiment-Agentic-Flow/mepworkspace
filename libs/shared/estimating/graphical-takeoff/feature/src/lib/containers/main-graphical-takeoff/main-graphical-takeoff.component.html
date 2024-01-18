@@ -146,7 +146,7 @@
     </mep-autocount-search-popup>
   </dx-popup>
   <dx-popup
-    id="{{ autoCountSearchResultPopupId }}"
+    id="{{ autoCountReviewInGridPopupId }}"
     [visible]="(autocountContextType$ | async) === AutocountContextType.ReviewingInGrid"
     [width]="'calc(100% - 56px)'"
     [height]="'calc(100% - 128px)'"
@@ -156,11 +156,11 @@
   >
     <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
     <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
-    <mep-autocount-search-result
+    <mep-autocount-review-in-grid
       (close)="onCloseAutoCountSearchResult()"
       (defineSecondarySearchArea)="drawAutocountSearch($event)"
     >
-    </mep-autocount-search-result>
+    </mep-autocount-review-in-grid>
   </dx-popup>
   <dx-popup
     *ngIf="(autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch"

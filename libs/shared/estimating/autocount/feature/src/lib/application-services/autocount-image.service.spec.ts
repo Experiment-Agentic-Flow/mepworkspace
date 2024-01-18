@@ -55,6 +55,15 @@ describe('AutocountImageService', () => {
       expect(patternDataURL).toEqual(undefined);
     });
 
+    it('should not generate pattern data URL for empty matches array ', async () => {
+      searchResult.matches = []
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+      expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+      expect(patternDataURL).toEqual(undefined);
+    });
+
+
     it('should not generate pattern data URL for undefined matches ', async () => {
       searchResult.matches = undefined;
 
