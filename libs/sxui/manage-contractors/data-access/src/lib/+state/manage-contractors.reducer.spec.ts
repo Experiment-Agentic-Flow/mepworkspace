@@ -4,6 +4,7 @@ import {
   ContactResponseItem,
   Contractor,
   ContractorResponse,
+  DistributorContactModel,
   DistributorResponse,
   DistributorUserModel,
   DistributorUserResponseModel,
@@ -30,10 +31,12 @@ let mockContractorResponse: ContractorResponse;
 let mockContactResponseItem: ContactResponseItem;
 let mockContractorDetails: BatchResponse<ContactResponseItem>;
 let mockPriceColumns: Paginated<string>;
-let mockDistributorUser: DistributorUserResponseModel;
-let mockDistributorContact: DistributorUserModel;
+let mockDistributorUser: DistributorUserModel;
+let mockDistributorContactUser: DistributorUserResponseModel;
+let mockDistributorContact: DistributorContactModel;
 let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
-let mockDistributorContactsResponse: Paginated<DistributorUserModel>;
+let mockDistributorUsers: Paginated<DistributorUserModel>;
+let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
 
 beforeEach(() => {
   mockDistributorSummary = {
@@ -136,17 +139,33 @@ beforeEach(() => {
     items: [mockContactResponseItem]
   } as BatchResponse<ContactResponseItem>;
 
-  mockDistributorUser = { id: 1, name: 'User Name 1' };
+  mockDistributorContactUser = { id: 1, name: 'User Name 1' };
+
+  mockDistributorUser = {
+    userName: 'User Name 1',
+    notificationFlag: true,
+    attachmentFlag: true,
+    id: 1,
+    imageSrc: '/assets/images/profile.svg'
+  };
 
   mockDistributorContact = {
-    attachmentFlag: false,
-    id: 1,
-    imageSrc: '/assets/images/profile.svg',
-    notificationFlag: false,
-    userName: 'User Name 1'
+    attachAnalysisToNotification: true,
+    id: 'test1',
+    notifyOfRequests: true,
+    distributorUser: mockDistributorContactUser
   };
 
   mockDistributorUsersResponse = {
+    items: [mockDistributorContactUser],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  };
+
+  mockDistributorUsers = {
     items: [mockDistributorUser],
     itemCount: 1,
     totalPages: 1,
@@ -426,7 +445,7 @@ describe('ManageContractors Reducer', () => {
     it('should load distributor users with success', () => {
       const action = ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: mockDistributorUsersResponse }),
         result = manageContractorsReducer(
-          { distributorUsers: mockDistributorContactsResponse } as ManageContractorsState,
+          { distributorUsers: mockDistributorUsers } as ManageContractorsState,
           action
         );
       expect(result.distributorUsers).toEqual(jasmine.objectContaining({
@@ -450,7 +469,11 @@ describe('ManageContractors Reducer', () => {
     const mockRelationshipId = '1';
 
     it('should get distributor contacts', () => {
-      const action = ManageContractorsActions.loadDistributorContacts({ pageNumber: 1, pageSize: 100, relationshipId: mockRelationshipId });
+      const action = ManageContractorsActions.loadDistributorContacts({
+        pageNumber: 1,
+        pageSize: 100,
+        relationshipId: mockRelationshipId
+      });
 
       const result = manageContractorsReducer(
         { distributorContacts: null } as ManageContractorsState,
@@ -490,7 +513,7 @@ describe('ManageContractors Reducer', () => {
       const action = ManageContractorsActions.clearEditRelationshipPriceColumnData();
 
       const result = manageContractorsReducer(
-        { priceColumns: null, } as ManageContractorsState,
+        { priceColumns: null } as ManageContractorsState,
         action
       );
 

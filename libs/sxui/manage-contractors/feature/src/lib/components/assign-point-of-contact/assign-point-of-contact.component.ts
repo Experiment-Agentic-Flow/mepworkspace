@@ -3,6 +3,7 @@ import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/da
 import {
   AssignPopupRequest,
   Contractor,
+  DistributorContactModel,
   DistributorContactOperationsModel,
   DistributorSettings,
   DistributorUserModel,
@@ -23,7 +24,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   statusList = RelationshipStatusEnum;
   assignPopupData: Contractor;
   users: DistributorUserModel[] = [];
-  distributorContacts: DistributorUserModel[] = []
+  distributorContacts: DistributorContactModel[] = [];
   //list is used to store copy of the assigned users
   assignedUsersCopy: DistributorUserModel[] = [];
   //list is used to store and operate with users array in the dx-tagbox component
@@ -52,7 +53,6 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     if (!this.assignedUsersCopy.length) {
       return this.pointOfContactList.filter((user) => user.notificationFlag || user.attachmentFlag);
     }
-
     return this.pointOfContactList.filter((user) => {
       const assignedUser = this.assignedUsersCopy.find((assignedUser) => assignedUser.id === user.id);
 
@@ -90,15 +90,28 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         this.users = distributorUsers?.items;
 
         if (distributorContacts?.items.length > 0 && distributorUsers?.items.length > 0) {
-          this.selectedUsersIds = distributorContacts?.items.map((contact: DistributorUserModel) => {
+          this.distributorContacts = distributorContacts.items;
+
+          this.selectedUsersIds = distributorContacts?.items.map((contact: DistributorContactModel) => {
             return contact?.distributorUser?.id;
           });
 
-          this.selectedUsers = this.users?.filter((user: DistributorUserModel) => this.selectedUsersIds?.includes(user?.id));
+          const selectedUsers = this.users?.filter((user: DistributorUserModel) => this.selectedUsersIds?.includes(user?.id));
+
+          this.selectedUsers = selectedUsers.map((user: DistributorUserModel) => {
+            const contact = this.distributorContacts.find(contact => contact.distributorUser.id === user.id);
+
+            return {
+              ...user,
+              attachmentFlag: contact.attachAnalysisToNotification,
+              distributorContactId: contact.id,
+              notificationFlag: contact.notifyOfRequests
+            };
+          });
+
+          this.pointOfContactList = [...this.selectedUsers]
 
           this.assignedUsersCopy = [...this.selectedUsers];
-
-          console.log(distributorContacts.items);
         }
 
         this.paginationConfig.pageSize = this.defaultPageSize;
@@ -159,7 +172,6 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       const newItems = event.addedItems.filter((item: DistributorUserModel) =>
         !this.pointOfContactList.some(existingItem => existingItem.id === item.id)
       );
-
       this.pointOfContactList = [...this.pointOfContactList, ...newItems];
 
       const addedContactsIds = event.addedItems.map((item: DistributorUserModel) => item.id);
@@ -219,16 +231,13 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     if (this.changedContacts.length) {
       this.changedContacts.forEach((contact: DistributorUserModel) => {
         const changedExistingContact = this.assignedUsersCopy.find((assignedContact: DistributorUserModel) => assignedContact.id === contact.id);
-        console.log(changedExistingContact, 'changedExistingContact');
-        // if (changedExistingContact && contact.attachmentFlag !== changedExistingContact.attachmentFlag) {
-        //   console.log('should update attachmentFlag');
-        //   this.manageContractorsFacade.changeDistributorContactSetting(changedExistingContact.id, this.prepareOperationsObject(DistributorSettings.AttachAnalysisToNotification, contact.attachmentFlag));
-        // }
-        //
-        // if (changedExistingContact && contact.notificationFlag !== changedExistingContact.notificationFlag) {
-        //   console.log('should update notificationFlag');
-        //   this.manageContractorsFacade.changeDistributorContactSetting(changedExistingContact.id, this.prepareOperationsObject(DistributorSettings.NotifyOfRequests, contact.notificationFlag));
-        // }
+        if (changedExistingContact && contact.attachmentFlag !== changedExistingContact.attachmentFlag) {
+          this.manageContractorsFacade.updateDistributorContact(contact.distributorContactId, this.prepareOperationsObject(DistributorSettings.AttachAnalysisToNotification, contact.attachmentFlag));
+        }
+
+        if (changedExistingContact && contact.notificationFlag !== changedExistingContact.notificationFlag) {
+          this.manageContractorsFacade.updateDistributorContact(contact.distributorContactId, this.prepareOperationsObject(DistributorSettings.NotifyOfRequests, contact.notificationFlag));
+        }
       });
     }
 

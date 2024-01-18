@@ -6,6 +6,8 @@ import { ManageContractorsState } from './manage-contractors.reducer';
 import {
   AssignPopupRequest,
   Contractor,
+  DistributorContactOperationsModel,
+  DistributorSettings,
   DistributorUserModel,
   EditPopupRequest,
   RelationshipStatusEnum,
@@ -341,7 +343,10 @@ describe('ManageContractorsFacade', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.updateDistributorContacts(mockDistributorContact, testRelationshipId);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContacts({contact: mockDistributorContact, relationshipId: testRelationshipId}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContacts({
+        contact: mockDistributorContact,
+        relationshipId: testRelationshipId
+      }));
     });
   });
 
@@ -368,13 +373,23 @@ describe('ManageContractorsFacade', () => {
   });
 
   describe('updateDistributorContact', () => {
+    const mockContactId = 'testId';
+    const mockDistributorContactOperation: DistributorContactOperationsModel = {
+      op: 'replace',
+      value: 'True',
+      path: `/details/${DistributorSettings.AttachAnalysisToNotification}`
+    }
+
     it('should dispatch an action to update distributor contact', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
-      subject.updateDistributorContact(mockDistributorContact);
+      subject.updateDistributorContact(mockContactId,mockDistributorContactOperation);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContact({contact: mockDistributorContact}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContact({
+        contactId: mockContactId,
+        operation: mockDistributorContactOperation
+      }));
     });
   });
 });
