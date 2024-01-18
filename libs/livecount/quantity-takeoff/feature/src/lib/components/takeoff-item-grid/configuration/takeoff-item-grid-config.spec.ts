@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, isNumber, TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
 import { OriginTypeTranslated, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -25,11 +25,18 @@ describe('TakeoffItemGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TakeoffItemGridConfig,
         TakeoffItemGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });

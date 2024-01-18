@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { SearchPersonLogic } from './SearchPersonLogic';
 import { setUsers } from './SearchPersonLogic.spec';
@@ -16,8 +16,15 @@ describe(SearchPersonComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [SearchPersonComponent, MockComponent(InputLabelComponent)],
-      imports: [FormsModule, TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+      imports: [FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     }).compileComponents();
   });
 

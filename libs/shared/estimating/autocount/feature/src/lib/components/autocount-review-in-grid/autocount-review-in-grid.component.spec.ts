@@ -9,7 +9,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -41,7 +41,16 @@ describe('AutoCountReviewInGridComponent', () => {
     mepDialogService = MockService(MepDialogService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule
+      ],
       declarations: [
         AutoCountReviewInGridComponent,
         MockComponent(AutocountResultMatchesComponent),
@@ -52,7 +61,6 @@ describe('AutoCountReviewInGridComponent', () => {
         DxoTooltipTestDoubleComponent,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,

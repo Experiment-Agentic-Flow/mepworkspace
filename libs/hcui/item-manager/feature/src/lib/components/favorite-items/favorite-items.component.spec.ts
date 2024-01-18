@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { FormsModule } from '@angular/forms';
 import { FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -127,10 +127,17 @@ describe('FavoriteItemsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, TranslocoTestingModule],
+      imports: [FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [FavoriteItemsComponent, GridStub, SliderPanelStub, NoItemsStub, MepSpinnerDirectiveStub],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => itemManagerStateService },

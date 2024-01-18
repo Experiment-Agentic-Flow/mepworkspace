@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NotificationCardComponent } from '@hcworkspace/hcui/shared/ui';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
@@ -31,13 +31,20 @@ describe('SummaryNotificationsComponent', () => {
       };
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+        ],
         declarations: [SummaryNotificationsComponent, MockComponent(NotificationCardComponent)],
         providers: [
           { provide: NotificationService, useFactory: () => notificationServiceStub },
           { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        ],
+          ],
       }).compileComponents();
     })
   );

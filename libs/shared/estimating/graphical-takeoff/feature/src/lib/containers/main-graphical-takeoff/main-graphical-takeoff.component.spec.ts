@@ -90,7 +90,7 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TRANSLOCO_CONFIG, TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
@@ -399,9 +399,17 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MultiWindowModule, SharedLegacyUiModule, RouterTestingModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
@@ -729,14 +737,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedAnnotationGroups$.next([{}, {}] as AnnotationGroup[]);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result.content).toEqual('2 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+        expect(result.content).toEqual('2 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
       }
 
       // 3 groups selected, should show snackbar with "3"
       selectedAnnotationGroups$.next([{}, {}, {}] as AnnotationGroup[]);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result.content).toEqual('3 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+        expect(result.content).toEqual('3 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
       }
     });
   });
@@ -1921,7 +1929,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           rejectPromise('😢');
           tick();
 
-          expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+          expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
         }));
       });
 
@@ -2286,7 +2294,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.title');
+        expect(paneElement.componentInstance.titleText).toEqual('sharedAnnotations.drawings.calibrate.title');
       });
 
       it('should set pane title for workspace calibration if pending', () => {
@@ -2297,7 +2305,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
         expect(paneElement.componentInstance.titleText).toEqual(
-          'en.sharedAnnotations.drawings.calibrate.titleWorkspace'
+          'sharedAnnotations.drawings.calibrate.titleWorkspace'
         );
       });
     });
@@ -2695,7 +2703,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             .args[1] as NotifyHandlerOptions;
           options.cannotDeleteMultiDrawingLinkCallback();
 
-          expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
+          expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
         });
       });
 
@@ -2726,7 +2734,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
           expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-          expect(toastService.warning).toHaveBeenCalledWith('en.cannotDeleteTakeoffToast');
+          expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
         });
 
         it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
@@ -3766,7 +3774,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(false);
       expect(component.showFiltersPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.filters.annotationFilters');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.filters.annotationFilters');
     });
   });
 
@@ -3786,7 +3794,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(true);
       expect(component.showFiltersPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(false);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
     });
   });
 
@@ -3806,7 +3814,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(false);
       expect(component.showFiltersPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
     });
   });
 

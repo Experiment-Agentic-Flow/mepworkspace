@@ -3,7 +3,7 @@ import { FormulasComponent } from './formulas.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 //import { FormulaService } from '../services/formula.service';
 //import { formulaServiceStub } from '../components/formula-row/formula-row.component.spec';
@@ -24,14 +24,19 @@ describe('FormulasComponent', () => {
         FormsModule,
         HttpClientModule,
         UiCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
       ],
       declarations: [
         FormulasComponent, FormulaRowComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub }
       ]

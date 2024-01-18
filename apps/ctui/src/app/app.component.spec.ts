@@ -8,7 +8,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -32,10 +32,23 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { 
+          provide: TranslocoService, 
+          useFactory: () => MockService(TranslocoService, {
+            missingHandler: { logMissingKey: false },
+            events$: of(EMPTY),
+          } as any),
+        },
+        { 
+          provide: TranslocoLocaleService, 
+          useValue: {
+            getLocale() { return 'en-US' },
+            setLocale() {},
+          }
+        },
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>

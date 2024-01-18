@@ -21,7 +21,6 @@ export const getAllRelationships = createSelector(getManageContractorsState, (st
 export const getDistributorBranches = createSelector(getManageContractorsState, (state) => state.distributorBranches);
 
 export const getContractorDetails = createSelector(getManageContractorsState, (state) => state.contractorDetails);
-
 export const getPriceColumns = createSelector(getManageContractorsState, (state) => state.priceColumns);
 
 export const getDistributorUsers = createSelector(getManageContractorsState, (state) => state.distributorUsers);

@@ -7,7 +7,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
@@ -165,10 +165,17 @@ describe('BomListGridComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [BomListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
         { provide: DialogService, useFactory: () => dialogServiceStub },
@@ -310,7 +317,7 @@ describe('BomListGridComponent', () => {
 
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
+      expect(mepGrid.gridOptions.noDataText).toEqual('procurementProjects.projectDetails.bomListGrid.noData');
     });
 
     it('should handle create new bom click from the toolbar', () => {
@@ -471,10 +478,10 @@ describe('BomListGridComponent', () => {
       const dialogService = TestBed.inject(MepDialogService);
       const dialogSpy = spyOn(dialogService, 'customDialog');
       const dialogOptions = {
-        title: `en.${component.bomListGridTranslationKey}.deleteBom`,
-        message: `en.${component.bomListGridTranslationKey}.deleteBomPermanently`,
-        primaryButtonText: `en.${component.bomListGridTranslationKey}.yesDelete`,
-        secondaryButtonText: `en.${component.bomListGridTranslationKey}.cancel`,
+        title: `${component.bomListGridTranslationKey}.deleteBom`,
+        message: `${component.bomListGridTranslationKey}.deleteBomPermanently`,
+        primaryButtonText: `${component.bomListGridTranslationKey}.yesDelete`,
+        secondaryButtonText: `${component.bomListGridTranslationKey}.cancel`,
       }
 
       component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
@@ -495,10 +502,10 @@ describe('BomListGridComponent', () => {
       const dialogService = TestBed.inject(MepDialogService);
       const dialogSpy = spyOn(dialogService, 'customDialog');
       const dialogOptions = {
-        title: `en.${component.bomListGridTranslationKey}.cannotDeleteBOM`,
-        message: `en.${component.bomListGridTranslationKey}.deleteBomWarning`,
+        title: `${component.bomListGridTranslationKey}.cannotDeleteBOM`,
+        message: `${component.bomListGridTranslationKey}.deleteBomWarning`,
         primaryButtonText: '',
-        secondaryButtonText: `en.${component.bomListGridTranslationKey}.close`,
+        secondaryButtonText: `${component.bomListGridTranslationKey}.close`,
       }
 
       component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
@@ -540,7 +547,7 @@ describe('BomListGridComponent', () => {
       component.ngOnInit();
       isDeleteBomSuccessSubject.next(SxuiProjectsActions.deleteBomSuccess);
       tick()
-      expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
+      expect(toastService.success).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMSuccessMessage`);
       expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
     }));
   });
@@ -556,7 +563,7 @@ describe('BomListGridComponent', () => {
       component.ngOnInit();
       isDeleteBomFailureSubject.next(SxuiProjectsActions.deleteBomFailure);
       tick()
-      expect(toastService.error).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMFailed`);
+      expect(toastService.error).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMFailed`);
     }));
   });
 

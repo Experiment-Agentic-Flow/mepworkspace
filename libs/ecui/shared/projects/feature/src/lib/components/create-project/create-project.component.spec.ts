@@ -3,7 +3,7 @@ import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angul
 import { CreateProjectComponent, ConnectLicense } from './create-project.component';
 import { InvitePersonsComponent } from './InvitePersonsComponent';
 import { SearchPersonComponent } from './SearchPersonComponent';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -119,8 +119,14 @@ describe('CreateProjectComponent', () => {
           HttpClientTestingModule,
           WjInputModule,
           FormsModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.forRoot(),
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule,
         ],
         declarations: [
           CreateProjectComponent,
@@ -136,8 +142,7 @@ describe('CreateProjectComponent', () => {
         providers: [
           { provide: Router, useFactory: () => routerStub },
           { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+            { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
           { provide: UnitRepository, useFactory: () => unitRepositoryStub },
           {
             provide: ProjectConfig,

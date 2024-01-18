@@ -7,7 +7,7 @@ import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
 import { CountrySelectComponent } from '@hcworkspace/shared/legacy/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
@@ -39,7 +39,16 @@ describe('RequestDistributorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule
+      ],
       declarations: [
         RequestDistributorComponent,
         MockComponent(CountrySelectComponent),
@@ -47,7 +56,6 @@ describe('RequestDistributorComponent', () => {
       ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => MockService(Router) },
         { provide: StateService, useFactory: () => mockStateService },
         { provide: SharedMepEmailService, useFactory: () => mockMepEmailService },

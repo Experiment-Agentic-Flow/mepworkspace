@@ -46,7 +46,17 @@ describe('DistributorPricingComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        RouterTestingModule.withRoutes(routes), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [DistributorPricingComponent, StubComponent, MockComponent(MepBreadcrumbComponent)],
       providers: [
         { provide: DistributorPricingFacade, useFactory: () => mockPricingFacade },

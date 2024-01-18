@@ -5,7 +5,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { CreateViewComponent } from '../create-view/create-view.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('ManageViewComponent', () => {
@@ -19,10 +19,18 @@ describe('ManageViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxPopupModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, DxPopupModule
+      ],
       declarations: [ManageViewComponent, MockComponent(CreateViewComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacadeStub },
       ],
     }).compileComponents();
