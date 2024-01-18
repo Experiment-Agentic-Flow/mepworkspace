@@ -25,6 +25,7 @@ describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
   let fixture: ComponentFixture<OrderDetailsComponent>;
   let orderBehaviorSubject$: Subject<OrderResponse>;
+  let isLoadOrderSuccessSubject$: Subject<any>;
   let selectedProjectBehaviorSubject$: Subject<ProcurementProjectResponse>;
 
   let mockEmptyAddress: CivicAddress
@@ -172,6 +173,7 @@ describe('OrderDetailsComponent', () => {
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
+      isLoadOrderSuccess$: EMPTY,
       isSaveOrderSuccess$: EMPTY,
       isSendOrderSuccess$: EMPTY,
     });
@@ -224,8 +226,11 @@ describe('OrderDetailsComponent', () => {
     }).compileComponents();
 
     orderBehaviorSubject$ = new Subject<OrderResponse>();
+    isLoadOrderSuccessSubject$ = new Subject();
+
     const ordersFacade = TestBed.inject(OrdersFacade);
     ordersFacade.order$ = orderBehaviorSubject$.asObservable();
+    ordersFacade.isLoadOrderSuccess$ = isLoadOrderSuccessSubject$.asObservable();
 
     selectedProjectBehaviorSubject$ = new Subject<ProcurementProjectResponse>();
     const stateService = TestBed.inject(StateService);
@@ -237,6 +242,7 @@ describe('OrderDetailsComponent', () => {
     fixture.detectChanges();
     orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next(mockSelectedProject)
+    isLoadOrderSuccessSubject$.next(true);
   }));
 
   it('should create', () => {
@@ -347,6 +353,7 @@ describe('OrderDetailsComponent', () => {
     } as ErpSync;
 
     orderBehaviorSubject$.next(mockOrder);
+    isLoadOrderSuccessSubject$.next(true);
     selectedProjectBehaviorSubject$.next({
       id: "id",
       name: "name",
@@ -375,6 +382,7 @@ describe('OrderDetailsComponent', () => {
     } as ErpSync;
 
     orderBehaviorSubject$.next(mockOrder);
+    isLoadOrderSuccessSubject$.next(true);
 
     expect(component.erpJobCode).toEqual('1234');
   });
@@ -386,11 +394,12 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
-
     fixture.detectChanges();
 
+    component.erpJobCode = mockOrder.erpSync.erpJobCode;
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
+    isLoadOrderSuccessSubject$.next(true);
     orderSubject.next({
       accountNumber: 'account-no-2',
       billing: {
@@ -445,12 +454,13 @@ describe('OrderDetailsComponent', () => {
     ordersFacade.order$ = orderSubject.asObservable();
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
-
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    component.erpJobCode = mockOrder.erpSync.erpJobCode;
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
+    isLoadOrderSuccessSubject$.next(true);
     orderSubject.next({
       accountNumber: 'account-no-3',
       billing: {

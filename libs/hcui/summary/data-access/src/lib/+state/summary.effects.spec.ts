@@ -1,8 +1,8 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { SummaryEffects } from './summary.effects';
+import { ngrxSignalr, SummaryEffects } from './summary.effects';
 import {
   LoadSummaryNotification,
   SummaryNotificationLoaded,
@@ -13,6 +13,16 @@ import {
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
+  ManufacturerPricingUpdateDisconnected,
+  EstimateLineItemsRetrieved,
+  PricingUpdateFailed,
+  NewPricesRetrieved,
+  ComputedNewPricesForEstimateLineItems,
+  ComputedNewPricesAssemblyLineItems,
+  PricingUpdateCompleted,
+  SummaryLoaded,
+  SummaryUnloaded,
+  ManufacturerPricingUpdate,
 } from './summary.actions';
 
 // !! Dev Note: Dependencies on other data-access libs should be avoided where possible as this usually points to an unwanted coupling.
@@ -25,9 +35,14 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { summaryQuery } from './summary.selectors';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { hot } from 'jasmine-marbles';
+import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/summary/tokens';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
+
+  const pricingUpdateHubConfig = { hubName: 'pricingUpdateTest', url: 'test_url' };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -65,12 +80,150 @@ describe('SummaryEffects', () => {
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
+        { provide: PRICING_UPDATE_SIGNALR_BASE_CONFIG, useFactory: () => pricingUpdateHubConfig },
       ],
     });
   });
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('summaryLoaded$', () => {
+    it('summaryLoaded should dispatch a createSignalRHub action', () => {
+      spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const userId = 'userId';
+      const emits = [];
+      subject.summaryLoaded$.subscribe((result) => emits.push(result));
+
+      const expectedHubConnection = {
+        url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
+        hubName: pricingUpdateHubConfig.hubName,
+        automaticReconnect: true,
+      };
+
+      // Act
+      actions$.next(new SummaryLoaded(userId));
+
+      // Assert
+      expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
+    });
+  });
+
+  describe('summaryUnloaded$', () => {
+    it('summaryUnloaded should dispatch a stopSignalRHub action', () => {
+      spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const userId = 'userId';
+      const emits = [];
+      subject.summaryUnloaded$.subscribe((result) => emits.push(result));
+
+      const expectedHubConnection = {
+        url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
+        hubName: pricingUpdateHubConfig.hubName,
+        automaticReconnect: true,
+      };
+
+      // Act
+      actions$.next(new SummaryUnloaded(userId));
+
+      // Assert
+      expect(emits[0]).toEqual(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+    });
+  });
+
+  describe('listenToPricingUpdateEvents$', () => {
+    [
+      {
+        eventName: EstimateLineItemsRetrieved.name,
+        action: new EstimateLineItemsRetrieved(),
+      },
+      { eventName: NewPricesRetrieved.name, action: new NewPricesRetrieved() },
+      {
+        eventName: ComputedNewPricesForEstimateLineItems.name,
+        action: new ComputedNewPricesForEstimateLineItems(),
+      },
+      {
+        eventName: ComputedNewPricesAssemblyLineItems.name,
+        action: new ComputedNewPricesAssemblyLineItems(),
+      },
+      {
+        eventName: PricingUpdateCompleted.name,
+        action: new PricingUpdateCompleted(),
+      },
+      { eventName: PricingUpdateFailed.name, action: new PricingUpdateFailed() },
+    ].forEach((input) => {
+      it(`should start hub, handle ${input.eventName} event`, () => {
+        const hub = {
+          on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+            if (eventName === input.eventName) {
+              return of(EMPTY);
+            } else {
+              return EMPTY;
+            }
+          }),
+        };
+
+        spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+          const result = callback({ hub });
+          return () => result;
+        }) as any);
+        spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+          return {
+            type: 'fake-startSignalRHub',
+            hub: hub,
+          };
+        }) as any);
+
+        actions$.next(signalrHubUnstarted(pricingUpdateHubConfig));
+
+        const subject = TestBed.inject(SummaryEffects);
+
+        expect(subject.listenToPricingUpdateEvents$).toBeObservable(
+          hot('(ab|)', {
+            a: input.action,
+            b: { type: 'fake-startSignalRHub', hub },
+          })
+        );
+      });
+    });
+  });
+
+  describe('hubDisconnected$', () => {
+    it('should return ManufacturerPricingUpdateDisconnected on signalrDisconnected', () => {
+      actions$.next(signalrDisconnected(pricingUpdateHubConfig));
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.hubDisconnected$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([new ManufacturerPricingUpdateDisconnected()]);
+    });
+  });
+
+  describe('ManufacturerPricingUpdate$', () => {
+    it('should start manufacturer pricing update and return no action', () => {
+      const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      spyOn(estLineItemSummaryService, 'manufacturerPricingUpdate')
+        .withArgs('groupId', 'estimateId')
+        .and.returnValue(of(EMPTY));
+
+      const subject = TestBed.inject(SummaryEffects);
+
+      const emits = [];
+      subject.manufacturerPricingUpdate$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(new ManufacturerPricingUpdate('groupId', 'estimateId'));
+
+      // Assert
+      expect(emits).toEqual([{ type: 'NO_ACTION' }]);
+    });
   });
 
   describe('loadSummaryNotifications$', () => {
@@ -251,9 +404,7 @@ describe('SummaryEffects', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(lineItemSummaryService, 'getReplacedItemDetail')
-        .withArgs(replacedId)
-        .and.returnValue(throwError('error'));
+      spyOn(lineItemSummaryService, 'getReplacedItemDetail').withArgs(replacedId).and.returnValue(throwError('error'));
 
       const subject = TestBed.inject(SummaryEffects);
 
