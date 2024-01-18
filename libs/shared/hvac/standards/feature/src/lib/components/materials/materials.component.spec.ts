@@ -62,7 +62,20 @@ describe('MaterialsComponent', () => {
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, MaterialsComponent, MepSpinnerDirectiveStub],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        SharedUserInterfaceMepCardModule,
+        DxTemplateModule,
+        MaterialsComponent,
+        MepSpinnerDirectiveStub
+      ],
       declarations: [DxPopupTestDoubleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

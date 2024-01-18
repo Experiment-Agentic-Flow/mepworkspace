@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
@@ -39,10 +39,19 @@ describe('RelationshipDetailsComponent', () => {
     });
     TestBed.configureTestingModule({
       declarations: [RelationshipDetailsComponent, MockComponent(ChipComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxScrollViewModule, DxAccordionModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, DxScrollViewModule, DxAccordionModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 

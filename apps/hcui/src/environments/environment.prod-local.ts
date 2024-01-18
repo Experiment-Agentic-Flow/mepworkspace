@@ -44,7 +44,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  annotationsURI: 'https://services.trimbleplatform.com/annotations',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',

@@ -43,7 +43,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     ReactiveFormsModule,
     DxNumberBoxModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ScalesSettingsComponent, NewScaleComponent],

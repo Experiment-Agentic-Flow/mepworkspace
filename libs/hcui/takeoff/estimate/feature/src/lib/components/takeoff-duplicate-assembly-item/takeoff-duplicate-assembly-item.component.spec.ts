@@ -17,7 +17,7 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/tak
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
@@ -74,7 +74,18 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        FormsModule,
+        ReactiveFormsModule
+      ],
       declarations: [
         TakeoffDuplicateAssemblyItemComponent,
         SliderPanelTestDoubleComponent,
@@ -86,7 +97,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         MockLengthCountComponent,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffServiceStub },

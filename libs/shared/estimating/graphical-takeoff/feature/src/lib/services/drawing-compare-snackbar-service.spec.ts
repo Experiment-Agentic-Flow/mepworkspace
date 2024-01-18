@@ -1,16 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DrawingCompareSnackbarService } from './drawing-compare-snackbar-service';
 
 describe('DrawingCompareSnackbarService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DrawingCompareSnackbarService,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

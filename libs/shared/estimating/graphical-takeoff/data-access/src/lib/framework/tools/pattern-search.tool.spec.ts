@@ -61,7 +61,7 @@ describe('PatternSearchTool', () => {
     spyOnAllFunctions(toastService);
 
     translocoService = MockService(TranslocoService);
-    spyOn(translocoService, 'translate').and.callFake((key) => `en.${key}` as any);
+    spyOn(translocoService, 'translate').and.callFake((key) => key as any);
 
     rectangle = AnnotationsHelper.generateAnnotationObject({
       aCoords: {

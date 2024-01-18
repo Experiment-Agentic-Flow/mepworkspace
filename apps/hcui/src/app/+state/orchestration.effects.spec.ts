@@ -78,7 +78,15 @@ describe('Orchestration effects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
@@ -648,7 +656,7 @@ describe('Orchestration effects', () => {
           getTestScheduler().flush();
 
           expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
-            'en.takeoff.assemblyLibraryUnavailable',
+            'takeoff.assemblyLibraryUnavailable',
           ]);
           expect(router.navigate).toHaveBeenCalledWith(['current url'])
         });

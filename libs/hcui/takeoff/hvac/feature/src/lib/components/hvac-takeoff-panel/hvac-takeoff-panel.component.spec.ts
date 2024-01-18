@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { HvacTakeoffTabComponent } from '../hvac-takeoff-tab/hvac-takeoff-tab.component';
@@ -22,7 +22,16 @@ describe('HvacTakeoffPanelComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({})],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({})
+      ],
       declarations: [
         HvacTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
@@ -34,7 +43,6 @@ describe('HvacTakeoffPanelComponent', () => {
         MockComponent(HvacDimensionsTabComponent)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
       ],
@@ -103,7 +111,7 @@ describe('HvacTakeoffPanelComponent', () => {
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('coreTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
   it('should onTakeoffItemCommitted', () => {
