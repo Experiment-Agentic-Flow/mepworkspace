@@ -2,8 +2,8 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
-import { IEnvironment } from './ienvironment';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -46,7 +46,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
@@ -100,11 +99,6 @@ export const environment: IEnvironment = {
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
-  takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',

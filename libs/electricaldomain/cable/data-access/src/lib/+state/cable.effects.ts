@@ -274,8 +274,7 @@ getCalculatedCa$ = createEffect(() =>
     switchMap(
       ([[action, cable], options]) => {
         let request: any;
-        let requestObersvable;
-        
+       
         request =
         {
           //TODO add real RegulatoryAuthority
@@ -285,31 +284,40 @@ getCalculatedCa$ = createEffect(() =>
           installationMethodId: cable?.installationMethod?.id,
           temperature: cable?.cableThermalSettings?.temperature as number,
         }
-
-        requestObersvable = options?.isInGround
-          ? this.cableService$.getCalculatedCtg.bind(this.cableService$)
-          : this.cableService$.getCalculatedCa.bind(this.cableService$);
         
-        return requestObersvable(request).pipe(
-          map(
-            (response: number | undefined) => {
-              // console.log(`in \getCalculatedCa$\ request=${request} response:${response}  `);
+        if(options?.isInGround) {
+          return this.cableService$.getCalculatedCtg(request).pipe(
+            map(
+              (response: number | undefined) => {
+                // console.log(`in \getCalculatedCa$\ request=${request} response:${response}  `);
+  
+                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
+              }
+            ),
+            catchError((error) => {
+              console.log(error.error.errors);
+              alert(error.message);
+              return of(CableActions.getCalculatedCaFailure({ error }));
+            })
+          )
+        } else {
+          return this.cableService$.getCalculatedCa(request).pipe(
+            map(
+              (response: number | undefined) => {
 
-              return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
-            }
-          ),
-          catchError((error) => {
-            console.log(error.error.errors);
-            alert(error.message);
-            return of(CableActions.getCalculatedCaFailure({ error }));
-          })
-        )
+                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
+              }
+            ),
+            catchError((error) => {
+              console.log(error.error.errors);
+              alert(error.message);
+              return of(CableActions.getCalculatedCaFailure({ error }));
+            })
+          )
+        }
       }
     )
-  ), 
-  //referred to https://stackoverflow.com/questions/57247613/ngrx-effects-type-observableunknown-is-not-assignable-to-type-observable
-  //and since we dont have any effects listening to these actions we can, for now, use dispatch = false.
-  {dispatch : false}
+  )
 );
 
 }

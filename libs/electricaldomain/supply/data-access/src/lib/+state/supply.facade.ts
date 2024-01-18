@@ -4,6 +4,7 @@ import { select, Store, Action } from '@ngrx/store';
 import * as SupplyActions from './supply.actions';
 import * as SupplyFeature from './supply.reducer';
 import * as SupplySelectors from './supply.selectors';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class SupplyFacade {
@@ -27,6 +28,8 @@ export class SupplyFacade {
   fetchedPhaseFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseFaultLevelsOptions));
   fetchedEarthFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.fetchedEarthFaultLevelsOptions));
 
+  phase$ = this.store.pipe(select(SupplySelectors.phase));
+
   // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
   // fetchedTnEarthingSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedTnEarthingSettingOptions));
 
@@ -41,4 +44,11 @@ export class SupplyFacade {
   init() {
     this.store.dispatch(SupplyActions.initPage());
   }
+
+  /** Dispatch the SetPhase action */
+  updatePhase(phase: Phase) : void {
+    console.log("Dispatch setPhase: ", phase);
+    this.store.dispatch(SupplyActions.setPhase({phase}));
+  }
+
 }

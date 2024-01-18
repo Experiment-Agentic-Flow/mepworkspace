@@ -1,10 +1,13 @@
 import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } from './panel-data-reducer';
 import {
+  ChangeApplyPanelDialogSize,
   InitializeCircuitDataSuccess,
   InitializePanelDataSuccess,
   InitializeProjectDataSuccess,
+  ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
 import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
+import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
 
 describe('ApplyPanelDataState', () => {
   let state: ApplyPanelDataState;
@@ -22,7 +25,7 @@ describe('ApplyPanelDataState', () => {
   it('should handle InitializeProjectDataSuccess', () => {
     const initialproject: ProjectList[] = [
       {
-        project: '',
+        projectName: '',
         id: -1,
       },
     ];
@@ -34,9 +37,9 @@ describe('ApplyPanelDataState', () => {
   it('should handle InitializePanelDataSuccess', () => {
     const initialpanel: PanelList[] = [
       {
-        project: '',
+       
         id: -1,
-        panel: '',
+        panelName: '',
       },
     ];
     const action = InitializePanelDataSuccess({ panelList: initialpanel });
@@ -47,11 +50,10 @@ describe('ApplyPanelDataState', () => {
   it('should handle InitializeCircuitDataSuccess', () => {
     const initialcircuit: CircuitList[] = [
       {
-        project: '',
-        panel: '',
+        
         circuitName: '',
-        isChecked: false,
-        id: -1,
+        isSelected: false,
+        
       },
     ];
     const action = InitializeCircuitDataSuccess({ circuitList: initialcircuit });
@@ -64,6 +66,7 @@ describe('ApplyPanelDataState', () => {
       projectList: [],
       panelList: [],
       circuitList: [],
+      validSelection: PanelCircuitDataReturnCodes.ValidSelection,
     };
     expect(state.projectList).toBeDefined();
   });
@@ -73,6 +76,7 @@ describe('ApplyPanelDataState', () => {
       projectList: [],
       panelList: [],
       circuitList: [],
+      validSelection: PanelCircuitDataReturnCodes.ValidSelection,
     };
     expect(state.panelList).toBeDefined();
   });
@@ -82,7 +86,34 @@ describe('ApplyPanelDataState', () => {
       projectList: [],
       panelList: [],
       circuitList: [],
+      validSelection: PanelCircuitDataReturnCodes.ValidSelection,
     };
     expect(state.circuitList).toBeDefined();
   });
+
+  it('should have a circuitList property', () => {
+    const state: ApplyPanelDataState = {
+      projectList: [],
+      panelList: [],
+      circuitList: [],
+      validSelection: PanelCircuitDataReturnCodes.ValidSelection,
+    };
+    expect(state.validSelection).toBeDefined();
+  });
+
+  it('should handle ValidatePanelCircuitDataSuccess', () => {
+    const response: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.ValidSelection;
+    const action = ValidatePanelCircuitDataSuccess({ response });
+    const result = ApplyPanelDataReducer(state, action);
+    expect(result.validSelection).toEqual(response);
+  });
+
+  it('should handle ChangeApplyPanelDialogSize', () => {
+    const height = 100;
+    const action = ChangeApplyPanelDialogSize({ height });
+    const result = ApplyPanelDataReducer(state, action);
+    expect(result.validSelection).toEqual(height);
+  });
 });
+
+  
