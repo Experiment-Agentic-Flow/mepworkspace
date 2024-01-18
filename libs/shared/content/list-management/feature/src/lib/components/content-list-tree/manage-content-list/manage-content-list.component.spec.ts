@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -18,12 +18,16 @@ describe('ManageContentListComponent', () => {
     contentListManagementService.checkListExists = () => of(false);
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: ContentListManagementService, useValue: contentListManagementService },
       ],
       declarations: [ManageContentListComponent],

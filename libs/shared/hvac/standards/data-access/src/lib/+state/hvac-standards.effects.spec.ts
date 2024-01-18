@@ -11,7 +11,7 @@ import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Guid } from 'guid-typescript';
 import { HvacStandardsFacade } from './hvac-standards.facade';
@@ -80,8 +80,14 @@ describe('HvacStandardsEffects', () => {
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         RouterTestingModule.withRoutes(routes),
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
       ],
       providers: [
         HvacStandardsEffects,
@@ -89,7 +95,6 @@ describe('HvacStandardsEffects', () => {
         { provide: HvacStandardsConfig, useValue: {} },
         { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: MepToastService, useFactory: () => toastService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });
@@ -154,7 +159,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'createStandard').mockReturnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.createStandardError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.standards.createStandardError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -199,7 +204,7 @@ describe('HvacStandardsEffects', () => {
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'editMaterial').mockReturnValue(cold('#', {}, 'error!'));
-      const expectedError = { message: 'en.en.hvacStandards.materials.editMaterialError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.materials.editMaterialError', error: 'error!' };
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
       expect(hvacStandardsEffects.editMaterial$).toSatisfyOnFlush(() => {
@@ -250,7 +255,7 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'editDimension').mockReturnValue(cold('#', {}, 'error!'));
-      const expectedError = { message: 'en.en.hvacStandards.dimensions.editDimensionError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.dimensions.editDimensionError', error: 'error!' };
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
       expect(hvacStandardsEffects.editDimension$).toSatisfyOnFlush(() => {
@@ -300,7 +305,7 @@ describe('HvacStandardsEffects', () => {
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'editGauge').mockReturnValue(cold('#', {}, 'error!'));
-      const expectedError = { message: 'en.en.hvacStandards.materials.editGaugeError', error: 'error!' };
+      const expectedError = { message: 'hvacStandards.materials.editGaugeError', error: 'error!' };
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
       expect(hvacStandardsEffects.editGauge$).toSatisfyOnFlush(() => {
@@ -344,7 +349,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = jest.spyOn(shopDcsService, 'createPressureClass').mockReturnValue(cold('#', {}, 'error!'));
       const expectedError = {
-        message: 'en.en.hvacStandards.standards.pressureClass.createPressureClassError',
+        message: 'hvacStandards.standards.pressureClass.createPressureClassError',
         error: 'error!',
       };
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
@@ -398,7 +403,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'editStandard').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.standards.editStandardError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.standards.editStandardError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.editStandard$).toSatisfyOnFlush(() => {
@@ -467,7 +472,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllShops').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.shops.getShopsError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.shops.getShopsError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.initializeShop$).toSatisfyOnFlush(() => {
@@ -514,7 +519,7 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'createShop').mockReturnValue(cold('#', {}, 'error!'));
 
-        const expectedError = { message: 'en.en.hvacStandards.shops.createShopError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.shops.createShopError', error: 'error!' };
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -564,7 +569,7 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllMaterials').mockReturnValue(cold('#', {}, 'error!'));
 
-        const expectedError = { message: 'en.en.hvacStandards.materials.loadMaterialsError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.materials.loadMaterialsError', error: 'error!' };
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -615,7 +620,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllDimensions').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.dimensions.loadDimensionsError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.dimensions.loadDimensionsError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.loadDimensions$).toSatisfyOnFlush(() => {
@@ -685,7 +690,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllShopStandards').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.standards.loadStandardsError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.loadStandards$).toSatisfyOnFlush(() => {
@@ -756,7 +761,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllProjectStandards').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.standards.loadStandardsError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.loadStandards$).toSatisfyOnFlush(() => {
@@ -904,7 +909,7 @@ describe('HvacStandardsEffects', () => {
         actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandardsRequests }) });
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'importShopStandards').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.standards.importStandardsError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.standards.importStandardsError', error: 'error!' };
         const facade = TestBed.inject(HvacStandardsFacade);
         facade.standards$ = of([]);
 
@@ -955,7 +960,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllPressureClasses').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.standards.loadStandardError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.loadPressureClasses$).toSatisfyOnFlush(() => {
@@ -1000,7 +1005,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'deleteStandard').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.standards.deleteStandardError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.standards.deleteStandardError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.deleteStandard$).toSatisfyOnFlush(() => {
@@ -1043,7 +1048,7 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'deletePressureClass').mockReturnValue(cold('#', {}, 'error!'));
         const expectedError = {
-          message: 'en.en.hvacStandards.standards.pressureClass.deletePressureClassError',
+          message: 'hvacStandards.standards.pressureClass.deletePressureClassError',
           error: 'error!',
         };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
@@ -1091,7 +1096,7 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'editPressureClass').mockReturnValue(cold('#', {}, 'error!'));
         const expectedError = {
-          message: 'en.en.hvacStandards.standards.pressureClass.editPressureClassError',
+          message: 'hvacStandards.standards.pressureClass.editPressureClassError',
           error: 'error!',
         };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
@@ -1136,7 +1141,7 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'deleteDimension').mockReturnValue(cold('#', {}, 'error!'));
 
-        const expectedError = { message: 'en.en.hvacStandards.dimensions.deleteDimensionError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.dimensions.deleteDimensionError', error: 'error!' };
 
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -1192,7 +1197,7 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'createDimension').mockReturnValue(cold('#', {}, 'error!'));
         const expectedError = {
-          message: 'en.en.hvacStandards.dimensions.createDimensionError',
+          message: 'hvacStandards.dimensions.createDimensionError',
           error: 'error!',
         };
 
@@ -1250,7 +1255,7 @@ describe('HvacStandardsEffects', () => {
 
         const shopDcsService = TestBed.inject(ShopDcsService);
         const serviceSpy = jest.spyOn(shopDcsService, 'getAllGauges').mockReturnValue(cold('#', {}, 'error!'));
-        const expectedError = { message: 'en.en.hvacStandards.materials.loadGaugesError', error: 'error!' };
+        const expectedError = { message: 'hvacStandards.materials.loadGaugesError', error: 'error!' };
         const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
         expect(hvacStandardsEffects.setSelectedMaterial$).toSatisfyOnFlush(() => {

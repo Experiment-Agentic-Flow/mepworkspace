@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 // tslint:disable-next-line: nx-enforce-module-boundaries
@@ -86,9 +86,17 @@ describe('EditFormulaDefinitionComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [EditFormulaDefinitionComponent, AutoCompleteComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },

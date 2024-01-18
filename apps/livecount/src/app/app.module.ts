@@ -111,7 +111,7 @@ import {
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -154,7 +154,7 @@ import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { defaultsTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
+import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
@@ -196,6 +196,7 @@ import { SetJobComponent } from './set-job/set-job.component';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { TranslocoHttpLoader } from './transloco.loader';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -292,10 +293,11 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     },
     translocoLoader,
     { provide: Window, useFactory: () => window },
-    {
-      provide: TRANSLOCO_CONFIG,
-      useValue: defaultsTranslocoConfig as TranslocoConfig,
-    },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,

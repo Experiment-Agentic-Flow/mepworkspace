@@ -37,7 +37,7 @@ import { featureScopeFactory } from './transloco.scope';
     RouterModule,
     SharedLegacyUiCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     NgSelectModule,
     ReactiveFormsModule,
     DxDataGridModule,

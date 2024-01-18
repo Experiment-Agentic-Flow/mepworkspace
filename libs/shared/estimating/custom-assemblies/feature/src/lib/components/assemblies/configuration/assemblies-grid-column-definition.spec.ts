@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
 
 describe('AssembliesGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      providers: [AssembliesGridColumnDefinition],
+      imports: [],
+      providers: [
+        AssembliesGridColumnDefinition,
+        { provide: TranslocoService, useValue: { getActiveLang: () => {} } },
+      ],
     });
   });
 

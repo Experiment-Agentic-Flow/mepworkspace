@@ -1,48 +1,38 @@
 import { HttpClient } from '@angular/common/http';
 import {
-  TRANSLOCO_LOADER,
   Translation,
   TranslocoLoader,
-  TRANSLOCO_CONFIG,
   translocoConfig,
-  TranslocoModule
 } from '@ngneat/transloco';
-import { Injectable, NgModule } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { environment } from '../environments/environment';
+import { EMPTY, Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
-  constructor(private http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
-  getTranslation(lang: string) {
+  getTranslation(lang: string) : Observable<Translation> {
     try {
       return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
     } catch (error) {
-      return;
+      return of(EMPTY);
     }
   }
 }
 
-@NgModule({
-  exports: [ TranslocoModule ],
-  providers: [
-    {
-      provide: TRANSLOCO_CONFIG,
-      useValue: translocoConfig({
-        availableLangs: ['en', 'nl', 'fr', 'ro', 'de'],
-        defaultLang: 'en',
-        fallbackLang: 'en',
-        // Remove this option if your application
-        // doesn't support changing language in runtime.
-        reRenderOnLangChange: false,
-        missingHandler: {
-          useFallbackTranslation: true,
-          logMissingKey: true,
-        },
-        prodMode: environment.production,
-      })
+export function getTranslocoConfig()
+{
+  return translocoConfig({
+    availableLangs: ['en', 'nl', 'fr', 'ro', 'de'],
+    defaultLang: 'en',
+    fallbackLang: 'en',
+    // Remove this option if your application doesn't support changing language in runtime.
+    reRenderOnLangChange: true,
+    missingHandler: {
+      useFallbackTranslation: true,
+      logMissingKey: true,
     },
-    { provide: TRANSLOCO_LOADER, useClass: TranslocoHttpLoader }
-  ]
-})
-export class TranslocoRootModule {}
+    prodMode: environment.production,
+  });
+}
