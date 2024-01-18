@@ -5,7 +5,10 @@ import {
   ContactResponse,
   ContactResponseItem,
   ContractorResponse,
+  DistributorContactModel,
+  DistributorContactOperationsModel,
   DistributorResponse,
+  DistributorSettings,
   DistributorUserModel,
   DistributorUserResponseModel,
   EditPopupRequest,
@@ -39,10 +42,11 @@ describe('ManageContractorsEffects', () => {
   let mockRelationships: Paginated<Relationship>;
   let mockDistributors: Paginated<DistributorResponse>;
   let mockDistributorResponse: DistributorResponse;
-  let mockDistributorUser: DistributorUserResponseModel;
-  let mockDistributorContact: DistributorUserModel;
+  let mockDistributorUser: DistributorUserModel;
+  let mockDistributorContactUser: DistributorUserResponseModel;
+  let mockDistributorContact: DistributorContactModel;
   let mockDistributorUsersResponse: Paginated<DistributorUserResponseModel>;
-  let mockDistributorContactsResponse: Paginated<DistributorUserModel>;
+  let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
   let mockAddressResponse: AddressResponse;
   let mockContactResponse: ContactResponse;
   let mockContractorResponse: ContractorResponse;
@@ -134,18 +138,25 @@ describe('ManageContractorsEffects', () => {
       pageSize: 100
     } as Paginated<DistributorResponse>;
 
-    mockDistributorUser = { id: 1, name: 'distributorUserTestName' };
+    mockDistributorContactUser = { id: 1, name: 'distributorUserTestName' };
 
-    mockDistributorContact = {
+    mockDistributorUser = {
+      userName: 'User Name 1',
+      notificationFlag: true,
       attachmentFlag: true,
       id: 1,
-      imageSrc: '/assets/images/profile.svg',
-      notificationFlag: true,
-      userName: 'User Name 1'
+      imageSrc: '/assets/images/profile.svg'
+    };
+
+    mockDistributorContact = {
+      attachAnalysisToNotification: true,
+      id: 'test1',
+      notifyOfRequests: true,
+      distributorUser: mockDistributorContactUser
     };
 
     mockDistributorUsersResponse = {
-      items: [mockDistributorUser],
+      items: [mockDistributorContactUser],
       itemCount: 1,
       totalPages: 1,
       totalItems: 1,
@@ -555,7 +566,7 @@ describe('ManageContractorsEffects', () => {
       const response = {
         status: 200,
         body: mockDistributorContactsResponse
-      } as HttpResponse<Paginated<DistributorUserModel>>;
+      } as HttpResponse<Paginated<DistributorContactModel>>;
 
       spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
 
@@ -575,7 +586,7 @@ describe('ManageContractorsEffects', () => {
       const response = {
         status: 204,
         body: mockDistributorContactsResponse
-      } as HttpResponse<Paginated<DistributorUserModel>>;
+      } as HttpResponse<Paginated<DistributorContactModel>>;
 
       spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
 
@@ -635,13 +646,13 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.updateDistributorContacts({
-          contact: mockDistributorContact,
+          contact: mockDistributorUser,
           relationshipId: mockContactData.RelationshipId
         })
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactsSuccess());
-      expect(relationshipManagerService.updateDistributorContacts).toHaveBeenCalledWith(mockDistributorContact, mockContactData.RelationshipId);
+      expect(relationshipManagerService.updateDistributorContacts).toHaveBeenCalledWith(mockDistributorUser, mockContactData.RelationshipId);
     });
 
     it('should return a update distributor contacts failure', () => {
@@ -654,12 +665,65 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.updateDistributorContacts({
-          contact: mockDistributorContact,
+          contact: mockDistributorUser,
           relationshipId: mockContactData.RelationshipId
         })
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactsFailure({ errorMessage: 'Failed to update distributor contacts' }));
+    });
+  });
+
+  describe('updateDistributorContact', () => {
+    const mockContactId = 'testId';
+    const mockDistributorContactOperation: DistributorContactOperationsModel = {
+      op: 'replace',
+      value: 'True',
+      path: `/details/${DistributorSettings.AttachAnalysisToNotification}`
+    };
+
+    it('should update distributor contact with  success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'updateDistributorContact').and.returnValue(of(response));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.updateDistributorContact$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.updateDistributorContact({
+          contactId: mockContactId,
+          operation: mockDistributorContactOperation
+        })
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactSuccess());
+      expect(relationshipManagerService.updateDistributorContact).toHaveBeenCalledWith(mockContactId, mockDistributorContactOperation);
+    });
+
+    it('should return a update distributor contacts failure', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      spyOn(relationshipManagerService, 'updateDistributorContact').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.updateDistributorContact$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.updateDistributorContact({
+          contactId: mockContactId,
+          operation: mockDistributorContactOperation
+        })
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactFailure({ errorMessage: 'Failed to update distributor contact' }));
     });
   });
 });

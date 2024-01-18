@@ -1,8 +1,8 @@
 import { DistributorUserResponseModel } from './distributor-user-response.model';
 
 export class DistributorContactModel {
-  attachAnalysisToNotification: string;
-  notifyOfRequests: string;
+  attachAnalysisToNotification: boolean;
+  notifyOfRequests: boolean;
   distributorUser: DistributorUserResponseModel;
   id: string;
 }
