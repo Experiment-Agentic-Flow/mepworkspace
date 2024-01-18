@@ -5,16 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { Route } from '@angular/router';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import {
-  PROJECTS_FEATURE_KEY,
-  ProjectsEffects,
-  SharedPlatformProjectsDataAccessModule,
-  initialState,
-  reducer,
-} from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { DxPopupModule } from 'devextreme-angular';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
@@ -30,13 +22,10 @@ export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent,
     CommonModule,
     SharedLegacyUiModule,
     SharedPlatformProjectsFeatureModule,
-    SharedPlatformProjectsDataAccessModule,
     DxPopupModule,
     TranslocoModule,
     FormsModule,
     ScrollingModule,
-    StoreModule.forFeature(PROJECTS_FEATURE_KEY, reducer, { initialState: initialState }),
-    EffectsModule.forFeature([ProjectsEffects]),
   ],
   declarations: [ProjectsComponent, ManageProjectComponent],
   providers: [
