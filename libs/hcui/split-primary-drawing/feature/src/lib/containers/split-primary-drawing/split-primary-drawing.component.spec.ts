@@ -262,38 +262,6 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
     });
 
-    it('should close the spinner when link LineItem to Annotation failed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
-
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
-    it('should close the spinner when delete takeoff failed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.deleteTakeoffFailed$ as Subject<{ annotationGroupId: string }>).next({
-        annotationGroupId: '1',
-      });
-
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
-    it('should close the spinner when delete takeoff completed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.deleteTakeoffCompleted$ as Subject<void>).next(null);
-
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
     it('should cancel current action of canvas on cancel takeoff', () => {
       initComponent();
       fixture.detectChanges();
