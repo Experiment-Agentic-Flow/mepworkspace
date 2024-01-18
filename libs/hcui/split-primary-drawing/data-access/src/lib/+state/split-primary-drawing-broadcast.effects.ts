@@ -131,26 +131,31 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastDeleteLineItemsByAnnotationsFailed$ = createEffect(
+  broadcastUpdateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed),
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess),
+
         map(() => {
-          this.toastService.error(
-            this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.failed')
+          this.toastService.success(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
+            )
           );
         })
       ),
     { dispatch: false }
   );
 
-  broadcastDeleteLineItemsByAnnotationsSuccess$ = createEffect(
+  broadcastUpdateLineItemByChangingAnnotationGroupFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess),
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure),
         map(() => {
-          this.toastService.success(
-            this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.success')
+          this.toastService.error(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
+            )
           );
         })
       ),

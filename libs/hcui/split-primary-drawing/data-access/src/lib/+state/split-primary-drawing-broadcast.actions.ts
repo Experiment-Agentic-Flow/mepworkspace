@@ -79,10 +79,10 @@ export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
   }) => ({ payload })
 );
 
-export const broadcastDeleteLineItemsByAnnotationsFailed = createAction(
-  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Failed'
+export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Success'
 );
 
-export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
-  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Success'
+export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );

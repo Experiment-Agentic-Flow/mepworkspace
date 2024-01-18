@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
-import { concatMap, map, retry, switchMap, take, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, map, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../../../application-services/state.service';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
