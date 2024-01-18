@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { provideMockStore } from '@ngrx/store/testing';
 
 describe('SplitPrimaryDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -73,7 +74,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
-        annotationSourceName: 'recepticle'
+        annotationSourceName: 'recepticle',
       };
       const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem });
       actions$ = hot('-a', { a: action });
@@ -189,22 +190,45 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
-
   describe('broadcastDeleteLineItemsByAnnotations$', () => {
     it('should publish broadcastDeleteLineItemsByAnnotations action when deleteLineItemsByAnnotations action has been dispatched', () => {
       const action = SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({
         itemIds: [],
-        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 }
+        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
       });
       actions$ = hot('-a', { a: action });
-      
+
       effects.broadcastDeleteLineItemsByAnnotations$.subscribe();
       getTestScheduler().flush();
-     
+
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
           itemIds: [],
-          annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 }
+          annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+        })
+      );
+    });
+  });
+
+  describe('broadcastSetCurrentAnnotationGroup$', () => {
+    it('should publish broadcastSetCurrentAnnotationGroup action when setCurrentAnnotationGroup action has been dispatched', () => {
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      } as AnnotationGroup;
+
+      const action = SplitPrimaryDrawingActions.setCurrentAnnotationGroup({
+        currentAnnotation: annotation,
+      });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastSetCurrentAnnotationGroup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+          currentAnnotation: annotation,
         })
       );
     });

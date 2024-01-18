@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -9,6 +10,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -99,6 +101,7 @@ describe('EstimateTakeoffStateService', () => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
     annotationsFacadeStub.currentAnnotation$ = EMPTY;
     annotationsFacadeStub.isAnnotationGroupUpdated$ = of(false);
+    annotationsFacadeStub.currentAnnotationLinkedQty$ = EMPTY;
 
     const contentViewTypeServiceStub = <any>{};
     const wbsFacadeStub = <any>{
@@ -173,6 +176,11 @@ describe('EstimateTakeoffStateService', () => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
 
+    const coreTakeofFacadeStub = <any>{
+      updateTakeoffCount() {},
+      updateTakeoffLength() {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         EstimateTakeoffStateService,
@@ -227,6 +235,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: RegionsIndustriesHelper,
           useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
+        },
+        {
+          provide: CoreTakeoffFacade,
+          useFactory: () => coreTakeofFacadeStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
@@ -1015,5 +1027,42 @@ describe('EstimateTakeoffStateService', () => {
     service.deleteLineItem('lineItemID', 'lineItemDescription');
 
     expect(deleteLineItemSpy).toHaveBeenCalledWith('lineItemID', 'lineItemDescription');
+  });
+
+  it('should set currentAnnotationLinkedQty$ with the currentAnnotationLinkedQty$ from AnnotationsFacade', () => {
+    const quantities = {
+      totalCount: 0,
+      countedCount: 0,
+      totalLength: 0,
+      countedLength: 0,
+    } as Quantities;
+
+    annotationsFacadeStub.currentAnnotationLinkedQty$ = of(quantities);
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.currentAnnotationLinkedQty$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(quantities);
+  });
+
+  it('updateTakeoffCount should call updateTakeoffCount from coreTakeofFacade', () => {
+    const mockQuantity: number = 0;
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.updateTakeoffCount(mockQuantity);
+
+    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
+  });
+
+  it('updateTakeoffCount should call updateTakeoffCount from coreTakeofFacade', () => {
+    const mockQuantity: number = 0;
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.updateTakeoffCount(mockQuantity);
+
+    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
   });
 });
