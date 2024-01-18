@@ -50,7 +50,7 @@ export const broadcastChangeMeasureType = createAction(
 
 export const broadcastStartDeleteTakeoff = createAction(
   '[Split Primary Drawing Broadcast] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId: string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
 );
 
 export const broadcastDeleteTakeoffFailed = createAction(
@@ -60,6 +60,14 @@ export const broadcastDeleteTakeoffFailed = createAction(
 
 export const broadcastDeleteLineItemsByAnnotations = createAction(
   '[Split Primary Drawing Broadcast] Delete LineItems By Annotations',
+  (payload: {
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) => ({ payload })
+);
+
+export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item By Changing Annotation Group',
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };

@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
-import { concatMap, map, retry, switchMap, take } from 'rxjs/operators';
+import { concatMap, map, retry, switchMap, take, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../../../application-services/state.service';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -73,6 +73,27 @@ export class GraphicalTakeoffEffects {
             return of(GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: err }));
           })
         );
+      })
+    )
+  );
+
+  updateLineItemByChangingAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup),
+      withLatestFrom(this.stateService.featureAutomaticFittings$),
+      map(([action, featureAutomaticFittings]) => {
+        if (featureAutomaticFittings && action.itemIds && action.itemIds.length > 0) {
+          return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+            itemIds: action.itemIds,
+            annotationDetails: action.annotationDetails,
+          });
+        } else {
+          return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+            annotationGroup: action.annotationDetails.annotationGroup,
+            count: action.annotationDetails.countedCount,
+            length: action.annotationDetails.countedLength,
+          });
+        }
       })
     )
   );

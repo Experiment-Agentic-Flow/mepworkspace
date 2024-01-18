@@ -14,7 +14,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
     private broadcastService: BroadcastService,
     private translocoService: TranslocoService,
     private toastService: MepToastService
-  ) { }
+  ) {}
 
   combinePrimaryDrawing$ = createEffect(
     () =>
@@ -106,6 +106,22 @@ export class SplitPrimaryDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
+              itemIds: action.payload.itemIds,
+              annotationDetails: action.payload.annotationDetails,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
               itemIds: action.payload.itemIds,
               annotationDetails: action.payload.annotationDetails,
             })
