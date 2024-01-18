@@ -2,6 +2,7 @@ import {
   BatchResponse,
   ContactResponseItem,
   Contractor,
+  DistributorContactModel,
   DistributorResponse,
   DistributorUserModel,
   DistributorUserResponseModel,
@@ -29,7 +30,7 @@ export interface ManageContractorsState {
   editPopupVisible: boolean;
   uploadPriceData: Contractor;
   distributorUsers: Paginated<DistributorUserModel>;
-  distributorContacts: Paginated<DistributorUserModel>;
+  distributorContacts: Paginated<DistributorContactModel>;
 }
 
 export interface ManageContractorsPartialState {

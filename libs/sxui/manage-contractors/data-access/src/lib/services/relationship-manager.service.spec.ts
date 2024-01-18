@@ -257,7 +257,7 @@ describe('DistributorService', () => {
   describe('updateDistributorContact', () => {
     it('should update distributor contact', () => {
       const config = TestBed.inject(RelationshipManagerConfig);
-      const testDistributorContactId = 12;
+      const testDistributorContactId = "testId";
       const mockUpdateRelationshipOperation: DistributorContactOperationsModel = {
         op: 'replace',
         path: DistributorSettings.NotifyOfRequests,

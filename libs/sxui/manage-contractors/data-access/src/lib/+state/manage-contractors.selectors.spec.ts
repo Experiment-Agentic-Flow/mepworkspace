@@ -3,6 +3,7 @@ import {
   ContactResponse,
   ContactResponseItem,
   ContractorResponse,
+  DistributorContactModel,
   DistributorResponse,
   DistributorUserModel,
   DistributorUserResponseModel,
@@ -61,10 +62,11 @@ describe('ManageContractors Selectors', () => {
   let mockContactResponseItem: ContactResponseItem;
   let mockContractorDetails: BatchResponse<ContactResponseItem>;
   let mockPriceColumns: Paginated<string>;
-  let mockDistributorUser: DistributorUserResponseModel;
-  let mockDistributorContact: DistributorUserModel;
+  let mockDistributorUser: DistributorUserModel;
+  let mockDistributorContactUser: DistributorUserResponseModel;
+  let mockDistributorContact: DistributorContactModel;
   let mockDistributorUsersResponse: Paginated<DistributorUserModel>;
-  let mockDistributorContactsResponse: Paginated<DistributorUserModel>;
+  let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
 
   beforeEach(() => {
 
@@ -168,18 +170,25 @@ describe('ManageContractors Selectors', () => {
       pageSize: 100
     } as Paginated<string>;
 
-    mockDistributorUser = { id: 1, name: 'distributorUserTestName' };
+    mockDistributorContactUser = { id: 1, name: 'distributorUserTestName' };
 
-    mockDistributorContact = {
+    mockDistributorUser = {
+      userName: 'User Name 1',
+      notificationFlag: true,
       attachmentFlag: true,
       id: 1,
-      imageSrc: '/assets/images/profile.svg',
-      notificationFlag: true,
-      userName: 'User Name 1'
+      imageSrc: '/assets/images/profile.svg'
+    };
+
+    mockDistributorContact = {
+      attachAnalysisToNotification: true,
+      id: 'test1',
+      notifyOfRequests: true,
+      distributorUser: mockDistributorContactUser
     };
 
     mockDistributorUsersResponse = {
-      items: [mockDistributorContact],
+      items: [mockDistributorUser],
       itemCount: 1,
       totalPages: 1,
       totalItems: 1,
