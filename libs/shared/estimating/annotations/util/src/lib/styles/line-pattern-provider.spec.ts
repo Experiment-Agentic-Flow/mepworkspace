@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LinePattern, LinePatternProvider } from './line-pattern-provider';
 
 describe('LinePatternProvider', () => {
@@ -35,8 +35,15 @@ describe('LinePatternProvider', () => {
 
   beforeEach(() => {
     linePatternProvider = TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     }).inject(LinePatternProvider);
   });
 
@@ -45,25 +52,25 @@ describe('LinePatternProvider', () => {
       const scopeName = 'scopeName';
       const solidLinePattern = {
         name: 'Solid',
-        label: 'en.scopeName.style.solid',
+        label: 'scopeName.style.solid',
         strokeDashArray: null,
         linePatternType: LinePatternType.Solid,
       } as LinePattern;
       const dashLinePattern = {
         name: 'Dashed',
-        label: 'en.scopeName.style.dashed',
+        label: 'scopeName.style.dashed',
         strokeDashArray: [10, 3],
         linePatternType: LinePatternType.Dashed,
       } as LinePattern;
       const dotLinePattern = {
         name: 'Dotted',
-        label: 'en.scopeName.style.dotted',
+        label: 'scopeName.style.dotted',
         strokeDashArray: [3, 3],
         linePatternType: LinePatternType.Dotted,
       } as LinePattern;
       const dashDotLinePattern = {
         name: 'Dash Dot',
-        label: 'en.scopeName.style.dashDot',
+        label: 'scopeName.style.dashDot',
         strokeDashArray: [10, 3, 3, 3],
         linePatternType: LinePatternType.DashDot,
       } as LinePattern;

@@ -4,7 +4,7 @@ import { SubquoteComponent } from './subquote.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { DxNumberBoxModule } from 'devextreme-angular';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { MockModule } from 'ng-mocks';
 
@@ -29,12 +29,18 @@ describe('SubquoteComponent', () => {
         imports: [
           FormsModule, 
           DxNumberBoxModule, 
-          TranslocoTestingModule
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+        
         ],
 
         declarations: [SubquoteComponent],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      }).compileComponents();
+        }).compileComponents();
     })
   );
 

@@ -15,7 +15,7 @@ export const sharedEstimatesFeatureScopeName = 'mepEstimates';
     CommonModule,
     SharedUserInterfaceMepSpinnerModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepDialogModule,

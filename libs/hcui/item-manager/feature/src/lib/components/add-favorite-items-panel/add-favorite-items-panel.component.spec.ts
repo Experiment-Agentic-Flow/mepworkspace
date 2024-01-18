@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FavoritesService } from '@hcworkspace/hcui/item-manager/data-access';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { AddFavoriteItemsPanelComponent } from './add-favorite-items-panel.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -30,10 +30,18 @@ describe('AddFavoriteItemsPanelComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [AddFavoriteItemsPanelComponent, MockComponent(ContentSearchComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FavoritesService, useFactory: () => MockService(FavoritesService) },
         { provide: StateService, useFactory: () => stateService },
       ],
@@ -77,7 +85,7 @@ describe('AddFavoriteItemsPanelComponent', () => {
   describe('ngOnInit', () => {
     it('should set the content search add buttons text', () => {
       expect(component.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'en.en.itemManagerFeature.favorites.addToListButton'
+        'itemManagerFeature.favorites.addToListButton'
       );
     });
   });
