@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
 import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
+  DistributorContactModel,
   DistributorContactOperationsModel,
   DistributorUserModel,
   DistributorUserResponseModel,
@@ -56,7 +57,7 @@ export class RelationshipManagerService {
   }
 
 
-  getDistributorContacts(pageNumber = 1, pageSize = 100, relationshipId: string): Observable<HttpResponse<Paginated<DistributorUserModel>>> {
+  getDistributorContacts(pageNumber = 1, pageSize = 100, relationshipId: string): Observable<HttpResponse<Paginated<DistributorContactModel>>> {
     const paramsObj = {
       PageNumber: pageNumber.toString(),
       PageSize: pageSize.toString(),
@@ -66,7 +67,7 @@ export class RelationshipManagerService {
 
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts?${searchParams.toString()}`;
 
-    return this.httpClient.get<Paginated<DistributorUserModel>>(url, { observe: 'response' });
+    return this.httpClient.get<Paginated<DistributorContactModel>>(url, { observe: 'response' });
   }
 
   updateDistributorContacts(user: DistributorUserModel, relationshipId: string) {
@@ -84,7 +85,7 @@ export class RelationshipManagerService {
     );
   }
 
-  updateDistributorContact(distributorContactId: number, operation: DistributorContactOperationsModel) {
+  updateDistributorContact(distributorContactId: string, operation: DistributorContactOperationsModel) {
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
 
     return this.httpClient.patch(url,

@@ -3,6 +3,7 @@ import {
   AssignPopupRequest,
   BatchResponse,
   ContactResponseItem,
+  DistributorContactModel,
   DistributorContactOperationsModel,
   DistributorResponse,
   DistributorUserModel,
@@ -120,7 +121,7 @@ export const loadDistributorContacts = createAction(
 
 export const loadDistributorContactsSuccess = createAction(
   '[ManageContractors/API] Get Distributor Contacts Success',
-  props<{ distributorContacts: Paginated<DistributorUserModel> }>()
+  props<{ distributorContacts: Paginated<DistributorContactModel> }>()
 );
 
 export const loadDistributorContactsFailure = createAction('[ManageContractors/API] Get Distributor Contacts Failure', props<{
@@ -138,28 +139,17 @@ export const updateDistributorContactsFailure = createAction('[DistributorContac
   errorMessage: string
 }>());
 
-export const updateDistributorContact = createAction(
-  '[DistributorContacts/API] Update Distributor Contact',
-  props<{ contact: DistributorUserModel }>()
-);
-
-export const updateDistributorContactSuccess = createAction('[DistributorContacts/API] Update Distributor Contact Success');
-
-export const updateDistributorContactFailure = createAction('[DistributorContacts/API] Update Distributor Contact Failure', props<{
-  errorMessage: string
-}>());
-
 export const resetDistributorContactsData = createAction('[DistributorContacts/API] Reset Distributor Contacts');
 export const clearEditRelationshipPriceColumnData = createAction('[DistributorContacts/API] Clear Relationship Price Column Data');
 
-export const updateDistributorContactSetting = createAction(
+export const updateDistributorContact = createAction(
   '[DistributorContacts/API] Update Distributor Contact setting',
-  props<{ contactId: number, operation: DistributorContactOperationsModel }>()
+  props<{ contactId: string, operation: DistributorContactOperationsModel }>()
 );
 
-export const updateDistributorContactSettingSuccess = createAction('[DistributorContacts/API] Update Distributor Contact Settings Success');
+export const updateDistributorContactSuccess = createAction('[DistributorContacts/API] Update Distributor Contact Settings Success');
 
-export const updateDistributorContactSettingFailure = createAction('[DistributorContacts/API] Update Distributor Contact Settings Failure', props<{
+export const updateDistributorContactFailure = createAction('[DistributorContacts/API] Update Distributor Contact Settings Failure', props<{
   errorMessage: string
 }>());
 
