@@ -174,7 +174,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$
-        .pipe(skip(1))
+        .pipe()
         .subscribe((disabled) => emits.push(disabled));
       component.deleteSelectedAssemblyItem('1234');
 
@@ -265,7 +265,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$
-        .pipe(skip(1))
+        .pipe()
         .subscribe((disabled) => emits.push(disabled));
       component.onSelectionChanged({ selectedRowsData: [] } as any);
 

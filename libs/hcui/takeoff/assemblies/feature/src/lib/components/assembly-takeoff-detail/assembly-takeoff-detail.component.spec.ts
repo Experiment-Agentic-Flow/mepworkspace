@@ -196,6 +196,40 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(itemExistsSpy).toHaveBeenCalled();
       });
 
+      it('should validate when the assembly is an Estimate Assembly regardless of the description having been edited', () => {
+        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const itemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+
+        const fixture = setupFixture();
+        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+
+        // Act
+        catalogSubject.next(Catalog.EstimateAssembly);
+
+        expect(itemExistsSpy).toHaveBeenCalled();
+      });
+
+      it('should not validate when the assembly is a Trimble assembly', () => {
+        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const itemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+
+        const fixture = setupFixture();
+        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+
+        // Act
+        catalogSubject.next(Catalog.Assemblies);
+
+        expect(itemExistsSpy).not.toHaveBeenCalled();
+      });
+
       it('should validate using the current estimateId and description', () => {
         const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
         const estimateId = '123estimateId';

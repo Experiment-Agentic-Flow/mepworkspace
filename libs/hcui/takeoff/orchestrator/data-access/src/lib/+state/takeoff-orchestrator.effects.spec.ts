@@ -14,9 +14,8 @@ import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.ser
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
 
@@ -33,11 +32,14 @@ describe('TakeoffOrchestratorEffects', () => {
       },
     });
 
+    const takeoffOrchestratorHubConfigStub ={
+      hubName: 'TakeoffHub',
+      url: 'http://takeoffOrchestrator.service',
+    };
+
     const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
       clearSolutionsFromState() {},
     });
-
-    const configStub = {};
 
     TestBed.configureTestingModule({
       imports: [
@@ -57,7 +59,7 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub },
+        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
@@ -509,12 +511,6 @@ describe('TakeoffOrchestratorEffects', () => {
     actions$ = hot('a|', {
       a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
     });
-
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      hubName: 'TakeoffHub',
-      url: 'http://takeoffOrchestrator.service',
-    };
 
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
