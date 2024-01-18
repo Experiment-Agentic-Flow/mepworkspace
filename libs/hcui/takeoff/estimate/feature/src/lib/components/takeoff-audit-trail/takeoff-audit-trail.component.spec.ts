@@ -118,22 +118,6 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(gridSpy).toHaveBeenCalled();
   });
 
-  describe('onRemoveRow', () => {
-    it('should emit removeRow event with the estimateLineitem', () => {
-      const eventMock = <any>{
-        id: '123456',
-        itemDescription: 'Test description',
-      };
-
-      const removeRowSpy = spyOn(component.removeRow, 'emit');
-      component.onRemoveRow(eventMock);
-
-      fixture.detectChanges();
-
-      expect(removeRowSpy).toHaveBeenCalledWith(eventMock);
-    });
-  });
-
   describe('Attachments', () => {
     it('should open the takeoff audit trail attachments slider panel when onShowAttachments is called', () => {
       const stateService: StateService = TestBed.inject(StateService);

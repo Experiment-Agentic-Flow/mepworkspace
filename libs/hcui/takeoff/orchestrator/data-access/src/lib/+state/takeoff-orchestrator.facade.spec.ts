@@ -1,14 +1,14 @@
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { ISignalRHub } from 'ngrx-signalr-core';
-import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
 import { EMPTY, of } from 'rxjs';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
 
 describe('Service: TakeoffOrchestrator', () => {
   const takeoffOrchestratorHubConfigStub = {
@@ -149,7 +149,7 @@ describe('Service: TakeoffOrchestrator', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
-      annotationSourceName: 'recepticle'
+      annotationSourceName: 'recepticle',
     };
 
     subject.linkLineItemAnnotation(item);
@@ -264,5 +264,20 @@ describe('Service: TakeoffOrchestrator', () => {
     const emits = [];
     subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
+  });
+
+  it('deleteLineItem should dispatch an deleteLineItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    subject.deleteLineItem('testEstimateLineItemId', 'testEstimateLineItemDescription');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.deleteLineItem({
+        estimateLineItemId: 'testEstimateLineItemId',
+        estimateLineItemDescription: 'testEstimateLineItemDescription',
+      })
+    );
   });
 });

@@ -9,15 +9,17 @@ import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffAuditTrailComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { StateService } from '../../application-services/state.service';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
-import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
-import { EstimateAssembliesGridComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
-import { EstimateAssembliesTakeoffContainerComponent } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import {
+  EstimateAssembliesGridComponent,
+  EstimateAssembliesTakeoffContainerComponent,
+} from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 
 describe('TakeoffBottomPanelComponent', () => {
   let component: TakeoffBottomPanelComponent;
@@ -254,14 +256,6 @@ describe('TakeoffBottomPanelComponent', () => {
       takeoffAuditTrailComponent = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailComponent))
         .injector.get(TakeoffAuditTrailComponent);
-    });
-
-    it('should emit an event when row removed from audit trail', () => {
-      spyOn(component.removeRowFromAuditTrail, 'emit');
-
-      takeoffAuditTrailComponent.removeRow.emit();
-
-      expect(component.removeRowFromAuditTrail.emit).toHaveBeenCalled();
     });
 
     it('should emit an event when duplicate item panel open status is changed from audit trail', () => {
