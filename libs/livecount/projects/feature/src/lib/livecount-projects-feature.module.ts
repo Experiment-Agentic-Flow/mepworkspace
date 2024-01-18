@@ -7,7 +7,6 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { StoreModule } from '@ngrx/store';
 import { DxPopupModule } from 'devextreme-angular';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ProjectsComponent } from './components/projects/projects.component';
