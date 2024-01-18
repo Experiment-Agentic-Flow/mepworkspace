@@ -39,19 +39,21 @@
             <div class="header-container">
                <div class="header-text">Circuit Names</div>
             </div>
-            <dx-scroll-view style="height: 147px ; ">
+           
                <div class="items-parent">
-
+                <div class="items-container">
+                  <div class="box-container">
                   <div class="items" *ngFor="let item of circuitList">                    
-                     <div class="checkbox-checkbox">
+                     
                      <modus-checkbox style="padding-top: 3px;"(checkboxClick)="onValueChanged($event,item)" [checked]="item.isSelected"
             [label]="item.circuitName"></modus-checkbox>
          </div>
+         </div> 
 
                   </div>
 
                </div>
-            </dx-scroll-view>
+           
          </div>
       </div>
       <div style="width: 100%;">
