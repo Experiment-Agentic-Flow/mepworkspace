@@ -34,8 +34,8 @@ import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
+  AutoCountReviewInGridComponent,
   AutoCountSearchPopupComponent,
-  AutoCountSearchResultComponent,
   AutocountReviewOnDrawingBottomPanelComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
@@ -99,7 +99,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
   autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingBottomPanelComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
-  @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
+  @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
@@ -280,7 +280,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly AutocountContextType = AutocountContextType;
   readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
-  readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
+  readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   private selectedSearchId: string;
@@ -1644,7 +1644,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     //Unable to remove padding without use of ng-deep (without :host)
     //so I have to set it here to keep change local to component
     const contentElement = e.component.content();
-    if (e.element.id === this.autoCountSearchResultPopupId || e.element.id === this.autoCountRepeatSearchPopupId) {
+    if (e.element.id === this.autoCountReviewInGridPopupId || e.element.id === this.autoCountRepeatSearchPopupId) {
       contentElement.style.padding = '0 16px';
 
       // see: https://supportcenter.devexpress.com/ticket/details/t228438/it-is-not-possible-to-scroll-the-content-inside-dxpopup-drop-down-window-using-mouse-wheel
@@ -1673,7 +1673,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private showAutoCountSearchResultPopup(searchId: string, subSearchId?: string) {
     this.resetActiveTool();
     this.stateService.setSelectedSearchId(subSearchId || searchId);
-    this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
+    this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
     this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {

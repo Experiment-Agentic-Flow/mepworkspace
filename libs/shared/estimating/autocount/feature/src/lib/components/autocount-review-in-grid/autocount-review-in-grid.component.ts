@@ -12,15 +12,15 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 import { SearchResultService } from '../../application-services/search-result.service';
+import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
 @Component({
-  selector: 'mep-autocount-search-result',
-  templateUrl: './autocount-search-result.component.html',
-  styleUrls: ['./autocount-search-result.component.scss'],
+  selector: 'mep-autocount-review-in-grid',
+  templateUrl: './autocount-review-in-grid.component.html',
+  styleUrls: ['./autocount-review-in-grid.component.scss'],
 })
-export class AutoCountSearchResultComponent implements OnDestroy {
+export class AutoCountReviewInGridComponent implements OnDestroy {
   @Output() close = new EventEmitter();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;

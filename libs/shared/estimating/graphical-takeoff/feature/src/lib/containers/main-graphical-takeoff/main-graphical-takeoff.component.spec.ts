@@ -4078,7 +4078,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onContentReady', () => {
     const parameters = [
-      { input: 'autoCountSearchResultPopup', result: '0px 16px' },
+      { input: 'autoCountReviewInGridPopup', result: '0px 16px' },
       { input: 'autoCountRepeatSearchPopup', result: '0px 16px' },
       { input: 'autoCountSearchPatternPopup', result: '0px' },
     ];
@@ -4158,7 +4158,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       };
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchResultPopup' },
+        element: { id: 'autoCountReviewInGridPopup' },
       };
 
       let target = document.createElement('test');
@@ -4185,7 +4185,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       };
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchResultPopup' },
+        element: { id: 'autoCountReviewInGridPopup' },
       };
 
       let target = document.createElement('test');
