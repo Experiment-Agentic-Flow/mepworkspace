@@ -14,6 +14,7 @@ import {
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
+import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 
 @Component({
   selector: 'hcworkspace-apply-panel-data',
@@ -51,12 +52,17 @@ export class ApplyPanelDataComponent implements OnInit {
   circuitCheck: string[] = [];
   projectIndex: number = 0;
   panelIndex: number = -1;
+  componentAlertTitle: string = '';
+  msgcontent: string = '';
+  isShoiwWindow:boolean=false;
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade
+    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade,
+    public localStorageService: LocalStorageService,
   ) {}
 
   ngOnInit(): void {
+    debugger;
      this.validateApplySelection();
     if (this.isValid) {
       this.project$ = this.panelDataFacade.initializeProjectData();
@@ -78,8 +84,9 @@ export class ApplyPanelDataComponent implements OnInit {
       );
       this.projectIndex = this.projectList.findIndex((project) => project.projectName === this.project.toString());
       this.getPanelData(true);
-
-      this.toolbeltFacade.showWindow();
+if(this.isShoiwWindow==false)
+    this.isShoiwWindow = this.toolbeltFacade.showWindow();
+     console.log(this.isShoiwWindow);
     }
   }
 
@@ -108,7 +115,9 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   closeWindow() {
+    console.log('close window');
     this.visible = false;
+    this.panelDataFacade.closeWindow();
     this.close.emit();
   }
 
@@ -194,10 +203,34 @@ export class ApplyPanelDataComponent implements OnInit {
       } else if (response == PanelCircuitDataReturnCodes.SelectionMismatch) {
         this.isValid = false;
         this.visible = false;
+        this.showAlertForConvertSystem(response);
       } else if (response == PanelCircuitDataReturnCodes.NoSelection) {
         this.visible = false;
         this.isValid = false;
+       this.showAlertForConvertSystem(response);
       }
     });
+  }
+
+  showAlertForConvertSystem(response: any) {
+    debugger;
+    switch (JSON.parse(response)) {
+      case PanelCircuitDataReturnCodes.Success.toString():
+        this.componentAlertTitle = '';
+        this.msgcontent = '';
+        break;
+      case PanelCircuitDataReturnCodes.NoSelection.toString():
+        this.componentAlertTitle = 'Structure Selection Required...';
+        this.msgcontent = 'Please Select Some Structure.';
+        break;
+        case PanelCircuitDataReturnCodes.SelectionMismatch.toString():
+          this.componentAlertTitle = 'Selection Mismatch...';
+        this.msgcontent = 'Please Select Conduits..and Try Again.';
+        break;
+        default:
+        break;
+    }
+    this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+      this.localStorageService.updateStorage('msgContent', this.msgcontent);
   }
 }

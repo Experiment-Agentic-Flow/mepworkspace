@@ -12,6 +12,7 @@ export interface IPanelDataFacade{
     getCircuitData(projectName: any, panelName: any): Observable<CircuitList[]>;
     validateSelection(): Observable<any>;
     windowResize(height:number): void;
+    closeWindow(): Observable<boolean>;
 }
 
 export const PANEL_DATA_FACADE_TOKEN = new InjectionToken<IPanelDataFacade>('PANEL_DATA_FACADE_TOKEN');

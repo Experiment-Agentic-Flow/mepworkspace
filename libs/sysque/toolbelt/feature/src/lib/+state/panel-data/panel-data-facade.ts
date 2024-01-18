@@ -6,15 +6,20 @@ import { Injectable } from "@angular/core";
 import { IPanelDataFacade } from "../../../../../data-access/src/lib/domain/facades-models/panel-data-facade";
 import { Store } from "@ngrx/store";
 import { ApplyPanelDataState,  ChangeApplyPanelDialogSize,  InitializeCircuitData, InitializePanelData, InitializeProjectData, ValidatePanelCircuitData, selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection } from "../../..";
+import { Observable } from "rxjs";
+import { PanelDataService } from "@hcworkspace/sysque/toolbelt/utils";
 
 @Injectable({
     providedIn: 'root'
 })
 export class PanelDataFacade implements IPanelDataFacade {
-    constructor(private panelStore: Store<ApplyPanelDataState>) {
+    constructor(private panelStore: Store<ApplyPanelDataState>,private paneldataservice:PanelDataService) {
     }
     windowResize(height: number): void {
         this.panelStore.dispatch(ChangeApplyPanelDialogSize({ height: height }));
+    }
+    closeWindow(): Observable<boolean> {
+        return this.paneldataservice.OnCloseWindow();
     }
 
     validateSelection() {
