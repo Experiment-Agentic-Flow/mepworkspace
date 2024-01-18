@@ -617,7 +617,7 @@ describe('SummaryGridComponent', () => {
 
       noDataSpan.getElementsByTagName('a')[0].click();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/takeoff']);
+      expect(router.navigate).toHaveBeenCalledWith(['/graphical-takeoff']);
     }));
 
     it('should not show the customized no data message when the grid has items', () => {
