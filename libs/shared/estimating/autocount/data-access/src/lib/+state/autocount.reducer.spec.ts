@@ -1,67 +1,260 @@
 import {
+  AutocountContext,
+  AutocountContextType,
   MatchExtended,
   MatchSelection,
+  PatternSearchArea,
+  RepeatSearchOptions,
+  RepeatSearchSource,
   SearchPatchOption,
   SearchResult,
+  SearchTemplate,
+  SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
-  closeBottomPanel,
+  closeContext,
+  createPatternSearch,
+  definePrimarySearch,
+  defineRepeatSearch,
+  defineSecondarySearch,
   deletePatternSearch,
   deletePatternSearchFailure,
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
+  drawPrimarySearch,
   drawResults,
+  drawSecondarySearch,
+  editSearch,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  rerunSearch,
   reviewOnDrawing,
   reviewSymbolsInGrid,
   setSelectedSearchId,
   setTranslationLoaded,
+  toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
   updateSubSearchSuccess,
 } from './autocount.actions';
 import { AutocountState, autocountReducer, initialState } from './autocount.reducer';
+import cloneDeep from 'lodash/cloneDeep';
 
 describe('Autocount Reducer', () => {
+  let state: AutocountState;
+  beforeEach(() => {
+    state = cloneDeep(initialState);
+  });
+
+  describe('on toggleListingResults', () => {
+    [
+      { previous: AutocountContextType.None, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.ListingResults, expected: AutocountContextType.None },
+      { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.ListingResults },
+    ].forEach(({ previous, expected }) => {
+      it(`should set context to ${expected} if context was ${previous}`, () => {
+        state.activeContext = { type: previous } as AutocountContext;
+
+        const result = autocountReducer(state, toggleListingResults());
+
+        expect(result.activeContext.type).toEqual(expected);
+      });
+    });
+  });
+
+  describe('on closeContext', () => {
+    [
+      { previous: AutocountContextType.ReviewingInGrid, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.DrawingPrimarySearch, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.DefiningPrimarySearch, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.DefiningRepeatSearch, expected: AutocountContextType.ListingResults },
+
+      { previous: AutocountContextType.DrawingSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
+      { previous: AutocountContextType.DefiningSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
+      { previous: AutocountContextType.EditingSearch, expected: AutocountContextType.ReviewingInGrid },
+
+      { previous: AutocountContextType.ListingResults, expected: AutocountContextType.None },
+      { previous: AutocountContextType.None, expected: AutocountContextType.None },
+    ].forEach(({ previous, expected }) => {
+      it(`should set context to ${expected} if context was ${previous}`, () => {
+        state.activeContext = { type: previous } as AutocountContext;
+
+        const result = autocountReducer(state, closeContext());
+
+        expect(result.activeContext.type).toEqual(expected);
+      });
+    });
+  });
+
+  describe('on drawPrimarySearch', () => {
+    [
+      { previous: AutocountContextType.None, expected: AutocountContextType.DrawingPrimarySearch },
+      { previous: AutocountContextType.ListingResults, expected: AutocountContextType.DrawingPrimarySearch },
+      { previous: AutocountContextType.ListingResults, expected: AutocountContextType.DrawingPrimarySearch },
+    ].forEach(({ previous, expected }) => {
+      it(`should set context to ${expected} if context was ${previous}`, () => {
+        state.activeContext = { type: previous } as AutocountContext;
+
+        const result = autocountReducer(state, drawPrimarySearch());
+
+        expect(result.activeContext.type).toEqual(expected);
+      });
+    });
+  });
+
+  describe('on definePrimarySearch', () => {
+    it(`should set context to DrawingPrimarySearch`, () => {
+      state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
+
+      const area = { source: 'test' } as PatternSearchArea;
+      const result = autocountReducer(state, definePrimarySearch(area));
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.DefiningPrimarySearch, area });
+    });
+  });
+
+  describe('on drawSecondarySearch', () => {
+    it(`should set context to DrawingPrimarySearch`, () => {
+      state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
+
+      const secondarySearchArea = { searchId: 'test-search-id' } as SecondarySearchArea;
+      const result = autocountReducer(state, drawSecondarySearch(secondarySearchArea));
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.DrawingSecondarySearch, secondarySearchArea });
+    });
+  });
+
+  describe('on defineSecondarySearch', () => {
+    it(`should set context to DrawingPrimarySearch`, () => {
+      state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
+
+      const area = { source: 'test' } as PatternSearchArea;
+      const result = autocountReducer(state, defineSecondarySearch(area));
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.DefiningSecondarySearch, area });
+    });
+  });
+
+  describe('on createPatternSearch', () => {
+    [
+      { previous: AutocountContextType.None, expected: AutocountContextType.None },
+      { previous: AutocountContextType.DefiningPrimarySearch, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.DefiningSecondarySearch, expected: AutocountContextType.ListingResults },
+    ].forEach(({ previous, expected }) => {
+      it(`should set context to ${expected} if context was ${previous}`, () => {
+        state.activeContext = { type: previous } as AutocountContext;
+
+        const result = autocountReducer(state, createPatternSearch({} as SearchTemplate));
+
+        expect(result.activeContext.type).toEqual(expected);
+      });
+    });
+  });
+
+  describe('on defineRepeatSearch', () => {
+    [{ previous: AutocountContextType.ListingResults, expected: AutocountContextType.DefiningRepeatSearch }].forEach(
+      ({ previous, expected }) => {
+        it(`should set context to ${expected} if context was ${previous}`, () => {
+          state.activeContext = { type: previous } as AutocountContext;
+
+          const result = autocountReducer(state, defineRepeatSearch());
+
+          expect(result.activeContext.type).toEqual(expected);
+        });
+      }
+    );
+  });
+
+  describe('on editSearch', () => {
+    [{ previous: AutocountContextType.ReviewingInGrid, expected: AutocountContextType.EditingSearch }].forEach(
+      ({ previous, expected }) => {
+        it(`should set context to ${expected} if context was ${previous}`, () => {
+          state.activeContext = { type: previous } as AutocountContext;
+
+          const result = autocountReducer(state, editSearch());
+
+          expect(result.activeContext.type).toEqual(expected);
+        });
+      }
+    );
+  });
+
+  describe('on rerunSearch', () => {
+    [
+      { previous: AutocountContextType.None, expected: AutocountContextType.None },
+      { previous: AutocountContextType.EditingSearch, expected: AutocountContextType.ListingResults },
+    ].forEach(({ previous, expected }) => {
+      it(`should set context to ${expected} if context was ${previous}`, () => {
+        state.activeContext = { type: previous } as AutocountContext;
+
+        const result = autocountReducer(
+          state,
+          rerunSearch({} as RepeatSearchSource, 'file-url', {} as RepeatSearchOptions)
+        );
+
+        expect(result.activeContext.type).toEqual(expected);
+      });
+    });
+  });
+
   describe('on loadSearches', () => {
-    it('should reset activeDrawingSearches if url is different', () => {
-      const state = {
-        activeDrawingUrl: 'old-url',
-        activeDrawingSearches: [{ searchId: 'old-search-id', name: 'old search', matches: [{ className: 'c1' }] }],
-        selectedSearchId: 'old-search-id',
-        selectedMatches: [{ className: 'c1', searchId: 'old-search-id' }],
-      } as AutocountState;
+    describe('if url is different', () => {
+      it('should reset activeDrawingSearches', () => {
+        state.activeDrawingUrl = 'old-url';
+        state.activeDrawingSearches = [
+          { searchId: 'old-search-id', name: 'old search', matches: [{ className: 'c1' }] },
+        ] as SearchResult[];
+        state.selectedSearchId = 'old-search-id';
+        state.selectedMatches = [{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[];
 
-      const result = autocountReducer(state, loadSearches('new-url'));
+        const result = autocountReducer(state, loadSearches('new-url'));
 
-      expect(result).toEqual({
-        activeDrawingUrl: 'new-url',
-        activeDrawingSearches: [],
-        selectedSearchId: null,
-        selectedMatches: [],
-      } as AutocountState);
+        expect(result.activeDrawingUrl).toEqual('new-url');
+        expect(result.activeDrawingSearches).toEqual([]);
+        expect(result.selectedSearchId).toEqual(null);
+        expect(result.selectedMatches).toEqual([]);
+      });
+
+      [
+        { previous: AutocountContextType.None, expected: AutocountContextType.None },
+        { previous: AutocountContextType.ListingResults, expected: AutocountContextType.ListingResults },
+        { previous: AutocountContextType.DrawingPrimarySearch, expected: AutocountContextType.ListingResults },
+        { previous: AutocountContextType.DrawingSecondarySearch, expected: AutocountContextType.ListingResults },
+        { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.ListingResults },
+      ].forEach(({ previous, expected }) => {
+        it(`should set context to ${expected} if context was ${previous}`, () => {
+          state.activeDrawingUrl = 'old-url';
+          state.activeContext = { type: previous } as AutocountContext;
+
+          const result = autocountReducer(state, loadSearches('new-url'));
+
+          expect(result.activeContext.type).toEqual(expected);
+        });
+      });
     });
 
-    it('should NOT reset activeDrawingSearches if url is the same', () => {
-      const state = {
-        activeDrawingUrl: 'old-url',
-        activeDrawingSearches: [{ searchId: 'old-search-id', name: 'old search', matches: [{ className: 'c1' }] }],
-        selectedSearchId: 'old-search-id',
-        selectedMatches: [{ className: 'c1', searchId: 'old-search-id' }],
-      } as AutocountState;
+    describe('if url is the same', () => {
+      it('should NOT reset activeDrawingSearches', () => {
+        state.activeDrawingUrl = 'old-url';
+        state.activeDrawingSearches = [
+          { searchId: 'old-search-id', name: 'old search', matches: [{ className: 'c1' }] },
+        ] as SearchResult[];
+        state.selectedSearchId = 'old-search-id';
+        state.selectedMatches = [{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[];
 
-      const result = autocountReducer(state, loadSearches('old-url'));
+        const result = autocountReducer(state, loadSearches('old-url'));
 
-      expect(result).toEqual({
-        activeDrawingUrl: 'old-url',
-        activeDrawingSearches: [{ searchId: 'old-search-id', name: 'old search', matches: [{ className: 'c1' }] }],
-        selectedSearchId: 'old-search-id',
-        selectedMatches: [{ className: 'c1', searchId: 'old-search-id' }],
-      } as AutocountState);
+        expect(result.activeDrawingUrl).toEqual('old-url');
+        expect(result.activeDrawingSearches).toEqual([
+          { searchId: 'old-search-id', name: 'old search', matches: [{ className: 'c1' }] },
+        ] as SearchResult[]);
+        expect(result.selectedSearchId).toEqual('old-search-id');
+        expect(result.selectedMatches).toEqual([{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[]);
+      });
     });
   });
 
@@ -812,38 +1005,26 @@ describe('Autocount Reducer', () => {
   });
 
   describe('on reviewOnDrawing', () => {
-    it('should set inReviewOnDrawing with true', () => {
+    it('should set context to ReviewingOnDrawing', () => {
       const state = {
-        inReviewOnDrawing: false,
+        activeContext: { type: AutocountContextType.ReviewingInGrid },
       } as AutocountState;
 
       const result = autocountReducer(state, reviewOnDrawing());
 
-      expect(result.inReviewOnDrawing).toEqual(true);
-    });
-  });
-
-  describe('on closeBottomPanel', () => {
-    it('should set inReviewOnDrawing with false', () => {
-      const state = {
-        inReviewOnDrawing: true,
-      } as AutocountState;
-
-      const result = autocountReducer(state, closeBottomPanel());
-
-      expect(result.inReviewOnDrawing).toEqual(false);
+      expect(result.activeContext.type).toEqual(AutocountContextType.ReviewingOnDrawing);
     });
   });
 
   describe('on reviewSymbolsInGrid', () => {
-    it('should set inReviewOnDrawing with false', () => {
+    it('should set context to ReviewingInGrid', () => {
       const state = {
-        inReviewOnDrawing: true,
+        activeContext: { type: AutocountContextType.ReviewingOnDrawing },
       } as AutocountState;
 
       const result = autocountReducer(state, reviewSymbolsInGrid());
 
-      expect(result.inReviewOnDrawing).toEqual(false);
+      expect(result.activeContext.type).toEqual(AutocountContextType.ReviewingInGrid);
     });
   });
 
