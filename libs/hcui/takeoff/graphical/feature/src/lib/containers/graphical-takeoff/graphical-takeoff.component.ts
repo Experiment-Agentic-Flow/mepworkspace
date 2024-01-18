@@ -1,11 +1,6 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import {
-  AssemblyType,
-  Catalog,
-  DiscriminatorIndustry,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -24,17 +19,19 @@ import {
   LegacyAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
-  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   ActiveCanvasService,
   CanvasManager,
   NextTakeoff,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -42,9 +39,6 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -188,18 +182,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           description: selectedLineItem.itemDescription,
         };
         this.stateService.updateDescriptionsByTakeoffIds(payload);
-      });
-
-    this.stateService.isAnnotationGroupDeleted$
-      .pipe(
-        filter(
-          (isAnnotationGroupDeleted) =>
-            isAnnotationGroupDeleted && this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
       });
 
     this.stateService.selectedEstimateId$
@@ -460,34 +442,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
-    if (this.isAutomaticFittings) {
-      const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
-        return annotationGroup.estimateLineItemId === estimateLineItemId;
-      }) as AnnotationGroup<TakeoffAnnotation>;
-
-      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
-      if (annotationGroup != null) {
-        const annotationsList = annotationGroup?.annotations;
-
-        //get all the takeoff ids from an annotation, including fittings and line item ids
-        const takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))];
-
-        this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
-      } else if (estimateLineItemId) {
-        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
-      }
-    } else {
-      if (estimateLineItemId) {
-        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
-      }
-    }
-  }
-
-  onRemoveRowFromAuditTrail(estimateLineItem) {
-    this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
-  }
-
   onSelectItemIdFromAuditTrail(id: string) {
     this.selectedItemIdFromAuditTrail$.next(id);
   }
@@ -698,7 +652,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
-      annotationSourceName: this.selectedAnnotationGroup.sourceName
+      annotationSourceName: this.selectedAnnotationGroup.sourceName,
     });
   }
 
