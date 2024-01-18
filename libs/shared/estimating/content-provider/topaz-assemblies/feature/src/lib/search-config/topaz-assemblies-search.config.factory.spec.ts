@@ -6,7 +6,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -18,7 +17,15 @@ import { TopazAssembliesSearchConfigFactory } from './topaz-assemblies-search-co
 describe('TopazAssembliesSearchConfigFactory', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TopazAssembliesSearchConfigFactory,
         { provide: AssemblySearchAdapterFactory, useFactory: () => MockService(AssemblySearchAdapterFactory) },
@@ -29,7 +36,6 @@ describe('TopazAssembliesSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

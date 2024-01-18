@@ -1,15 +1,22 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemCatalogNumberComponent } from './item-catalog-number.component';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
 describe('ItemCatalogNumberComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [ItemCatalogNumberComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -31,7 +38,7 @@ describe('ItemCatalogNumberComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemCatalogNumber']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemCatalogNumber.catalogNumber');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemCatalogNumber.catalogNumber');
   });
 
   it('should display the inputted catalog number', () => {
@@ -64,7 +71,7 @@ describe('ItemCatalogNumberComponent', () => {
     const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemCatalogNumber']`))
       .nativeElement as HTMLTextAreaElement;
 
-    expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemCatalogNumber.placeholder');
+    expect(inputElement.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemCatalogNumber.placeholder');
   });
 
   it('should ONLY display the catalog number as a label when isEditable is false', () => {

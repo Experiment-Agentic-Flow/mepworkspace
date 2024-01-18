@@ -1,6 +1,6 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { PriceFileProcessingListGridColumnDefinition } from './price-file-processing-list-grid-column-definition';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TestBed } from '@angular/core/testing';
 import { PriceFileProcessingHeaderCustomCellTemplateComponent } from '../templates/price-file-processing-header-custom-cell-template';
 import { PriceFileProcessingDateCellTemplateComponent } from '../templates/price-file-processing-date-cell-template.component';
@@ -12,10 +12,17 @@ import { PriceFileProcessingActionsCellTemplateComponent } from '../templates/pr
 describe('PriceListProcessingListGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         PriceFileProcessingListGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

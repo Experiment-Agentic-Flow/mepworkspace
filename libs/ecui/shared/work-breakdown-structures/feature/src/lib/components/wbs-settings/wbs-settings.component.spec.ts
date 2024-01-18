@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
-import { TranslocoModule, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import {
@@ -83,8 +83,14 @@ describe('WbsSettingsComponent', () => {
         FormsModule,
         HttpClientTestingModule,
         TranslocoModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
       declarations: [
@@ -97,7 +103,6 @@ describe('WbsSettingsComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },

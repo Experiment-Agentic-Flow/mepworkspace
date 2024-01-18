@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { EditAssemblyMemberComponent } from './edit-member.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -74,12 +74,20 @@ describe('EditAssemblyMemberComponent', () => {
         InputLabelComponent,
         AutoCompleteComponent,
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule ],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, FormsModule 
+      ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
   });
@@ -213,7 +221,7 @@ describe('EditAssemblyMemberComponent', () => {
     const spy = spyOn(component.fieldChanged,'emit');
     component.onFormulaDefinitionChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(2);
-    expect(component.warningMessage).toBe("en.costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
+    expect(component.warningMessage).toBe("costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
 
     changes.id = "2";
     component.onFormulaDefinitionChanged(changes, "1");

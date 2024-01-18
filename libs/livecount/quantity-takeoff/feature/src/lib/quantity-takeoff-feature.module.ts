@@ -55,7 +55,7 @@ export const takeoffRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(takeoffRoutes),
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     DxDataGridModule,
     DxNumberBoxModule,
     DxDropDownBoxModule,

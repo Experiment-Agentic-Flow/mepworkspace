@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from  '@hcworkspace/hcui/wbs/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
@@ -26,12 +26,21 @@ describe('SummaryGridNaElectricalConfig', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         SummaryGridNaElectricalConfig,
         SummaryGridColumnDefinition,
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        provideTranslocoLocale(),
       ],
     });
   });
