@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 
 import { AssemblyPriceLaborGridComponent } from '../assembly-price-labor-grid/assembly-price-labor-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -10,7 +10,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrls: ['./assembly-price-labor.component.scss'],
   standalone: true,
   imports: [
-    TranslocoModule,
+    TranslocoDirective,
     AssemblyPriceLaborGridComponent
   ],
   providers: [

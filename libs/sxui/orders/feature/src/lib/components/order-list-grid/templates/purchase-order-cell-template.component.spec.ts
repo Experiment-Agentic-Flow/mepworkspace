@@ -35,7 +35,15 @@ describe('PurchaseOrderCellTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, TranslocoTestingModule],
+      imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [PurchaseOrderCellTemplateComponent, WrapperComponent],
       providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();

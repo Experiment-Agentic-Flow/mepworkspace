@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -204,7 +204,13 @@ describe('OrderDetailsComponent', () => {
       declarations: [OrderDetailsComponent, MockComponent(CivicAddressComponent)],
       imports: [
         FormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
         MockModule(NgSelectModule),
         MockModule(DxCheckBoxModule),
@@ -216,7 +222,6 @@ describe('OrderDetailsComponent', () => {
         MockModule(DxSelectBoxModule)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },

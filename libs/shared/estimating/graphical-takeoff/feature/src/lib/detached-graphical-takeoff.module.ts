@@ -13,7 +13,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DetachedGraphicalT
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     NgxResizeObserverModule, // required by CanvasComponent for use of "onResize" directive
     SharedAnnotationsFeatureModule,
     RouterModule.forChild(drawingRoutes),

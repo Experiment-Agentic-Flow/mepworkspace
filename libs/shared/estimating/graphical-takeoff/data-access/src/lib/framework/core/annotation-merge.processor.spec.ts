@@ -7,7 +7,7 @@ import {
   FabricObjectWith,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
@@ -48,9 +48,16 @@ describe('AnnotationMergeProcessor', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
@@ -113,7 +120,7 @@ describe('AnnotationMergeProcessor', () => {
       ]);
 
       expect(result).toEqual(false);
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.selection.onlyPointsFromSameGroup');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
     });
 
     it('should return true if the selections are in the same group', () => {
@@ -191,7 +198,7 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test1' }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSelf');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBeSelf');
     });
 
     it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
@@ -202,7 +209,7 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.mustBeSameType');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.mustBeSameType');
       expect(mergeValid).toEqual(false);
     });
 
@@ -226,7 +233,7 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', takeoffId: '2' }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBothBeLinked');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBothBeLinked');
     });
 
     it('should return false if the first group selected doesnt support the merge', () => {

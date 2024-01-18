@@ -6,7 +6,15 @@ import { FavoritesNameCellTemplateComponent } from '../templates/favorites-name-
 describe('FavouritesGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [FavouritesGridColumnDefinition],
     });
   });

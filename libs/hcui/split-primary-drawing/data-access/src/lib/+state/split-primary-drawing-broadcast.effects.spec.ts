@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockStore } from '@ngrx/store/testing';
 
@@ -37,7 +37,6 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
           provide: BroadcastService,
           useValue: broadcastServiceStub,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
       ],
