@@ -81,13 +81,11 @@ export class SplitPrimaryDrawingComponent {
     });
 
     this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
-      .pipe(
-        takeUntilDestroyed(),
-      )
+      .pipe(takeUntilDestroyed())
       .subscribe((action) => {
         this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
       });
-      
+
     this.stateService.currentAnnotation$
       .pipe(takeUntilDestroyed(), distinctUntilChanged())
       .subscribe((currentAnnotation) => {
