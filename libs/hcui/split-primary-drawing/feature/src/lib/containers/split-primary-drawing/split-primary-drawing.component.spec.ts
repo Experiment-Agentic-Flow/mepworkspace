@@ -1,30 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, Subject, of } from 'rxjs';
-import { SplitPrimaryDrawingComponent } from './split-primary-drawing.component';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   DrawingCanvasSnackbarService,
   MainGraphicalTakeoffComponent,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   COMMAND,
   CanvasCommand,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { BehaviorSubject, Subject, of } from 'rxjs';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { SplitPrimaryDrawingComponent } from './split-primary-drawing.component';
 
 describe('SplitPrimaryDrawingComponent', () => {
   let component: SplitPrimaryDrawingComponent;
@@ -61,6 +61,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
       payload: { selectedLineItemId: string };
     }>();
+    splitPrimaryDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -70,6 +71,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
     primaryDrawingStateService.selectedDrawing$ = new Subject<Drawing>();
     primaryDrawingStateService.featureAutomaticFittings$ = new Subject<boolean>();
+    primaryDrawingStateService.currentAnnotation$ = new Subject<AnnotationGroup>();
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -578,7 +580,86 @@ describe('SplitPrimaryDrawingComponent', () => {
       });
 
       expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).not.toHaveBeenCalledTimes(1);
+    });
+  });
 
+  describe('resetRunOnTakeoffQuantityCleared', () => {
+    it('should reset takeoff on count cleared from panel and create a new annotation group', () => {
+      initComponent();
+
+      const estimateLineItemId = '1';
+      const activeTakeOff = {
+        estimateLineItemId,
+        measureType: ItemMeasureType.Count,
+        itemDescription: 'test',
+      };
+      const expectedTakeoffTool = {
+        ...toolsProvider.manualCountTakeoffAnnotation,
+        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
+      };
+
+      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        id: '1',
+        isDigitalDrawing: false,
+      } as Drawing);
+      (
+        splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+          estimateLineItemId: string;
+          measureType: ItemMeasureType;
+          itemDescription: string;
+        }>
+      ).next(activeTakeOff);
+
+      (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
+
+      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+    });
+
+    it('should reset takeoff on length cleared from panel and create a new annotation group', () => {
+      initComponent();
+
+      const estimateLineItemId = '1';
+      const activeTakeOff = {
+        estimateLineItemId,
+        measureType: ItemMeasureType.Length,
+        itemDescription: 'test',
+      };
+      const expectedTakeoffTool = {
+        ...toolsProvider.lengthTakeoffAnnotation,
+        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
+      };
+
+      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        id: '1',
+        isDigitalDrawing: false,
+      } as Drawing);
+      (
+        splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+          estimateLineItemId: string;
+          measureType: ItemMeasureType;
+          itemDescription: string;
+        }>
+      ).next(activeTakeOff);
+
+      (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
+
+      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+    });
+  });
+
+  describe('currentAnnotation$', () => {
+    it('it should call primaryDrawingFacade.setCurrentAnnotationGroup on currentAnnotation changed', () => {
+      initComponent();
+      let annotation = {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+        sourceName: 'recepticle',
+      } as AnnotationGroup;
+
+      (primaryDrawingStateService.currentAnnotation$ as BehaviorSubject<AnnotationGroup>).next(annotation);
+
+      expect(splitPrimaryDrawingFacade.setCurrentAnnotationGroup).toHaveBeenCalledOnceWith(annotation);
     });
   });
 });
