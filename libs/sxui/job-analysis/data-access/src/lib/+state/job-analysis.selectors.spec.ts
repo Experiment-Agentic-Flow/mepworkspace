@@ -39,6 +39,47 @@ describe('JobAnalysis Selectors', () => {
     noMatchPercentage: 0
   } as JobDetails;
 
+  const jobsResponseMockData = {
+    groupCount: 0,
+    summary: null,
+    totalCount: 0,
+    data: [
+      {
+        id: 'id',
+        priceRequestId: 'priceRequestId',
+        request: {
+          source: 'source',
+          identifier: 'identifier',
+          manufacturerName: 'manufacturerName',
+          manufacturerCatalogCode: 'manufacturerCatalogCode',
+          quantity: '80'
+        },
+        response: {
+          source: 'source',
+          identifier: 'identifier',
+          manufacturerName: 'manufacturerName',
+          manufacturerCatalogCode: 'manufacturerCatalogCode',
+          itemDescription: 'itemDescription',
+          price: '124',
+          uom: 'uom'
+        },
+        matchStatus: 'Main Price',
+        responseStatus: 'responseStatus',
+        altItems: [
+          {
+            source: 'source',
+            identifier: 'identifier',
+            manufacturerName: 'manufacturerName',
+            manufacturerCatalogCode: 'manufacturerCatalogCode',
+            itemDescription: 'itemDescription',
+            price: '156',
+            uom: 'uom'
+          }
+        ]
+      }
+    ]
+  };
+
   describe('isEditPopupVisible', () => {
     it('should return popup visibleflag', () => {
       state = {
@@ -88,6 +129,19 @@ describe('JobAnalysis Selectors', () => {
       };
       const result = JobAnalysisSelectors.getImportCrossReferenceData(state);
       expect(result).toEqual(importCrossReferenceMockupData);
+    });
+  });
+
+  describe('jobsByPriceRequestId', () => {
+    it('should return jobs by price request id', () => {
+      state = {
+        jobAnalysis: {
+          ...initialJobAnalysisState,
+          jobsByPriceRequestId: jobsResponseMockData
+        }
+      };
+      const result = JobAnalysisSelectors.jobsByPriceRequestId(state);
+      expect(result).toEqual(jobsResponseMockData);
     });
   });
 });

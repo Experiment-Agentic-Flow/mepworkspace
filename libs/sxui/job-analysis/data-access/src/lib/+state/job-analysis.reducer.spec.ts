@@ -1,5 +1,3 @@
-import { Action } from '@ngrx/store';
-
 import * as JobAnalysisActions from './job-analysis.actions';
 import { jobAnalysisReducer, JobAnalysisState } from './job-analysis.reducer';
 import { JobDetails, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
@@ -116,6 +114,60 @@ describe('JobAnalysis Reducer', () => {
       );
 
       expect(result.importCrossReferencePopUpData).toEqual(importCrossReferenceMockupData);
+    });
+  });
+
+  describe('getJobsByPriceRequestId', () => {
+    const jobsResponseMockData = {
+      groupCount: 0,
+      summary: null,
+      totalCount: 0,
+      data: [
+        {
+          id: 'id',
+          priceRequestId: 'priceRequestId',
+          request: {
+            source: 'source',
+            identifier: 'identifier',
+            manufacturerName: 'manufacturerName',
+            manufacturerCatalogCode: 'manufacturerCatalogCode',
+            quantity: '80'
+          },
+          response: {
+            source: 'source',
+            identifier: 'identifier',
+            manufacturerName: 'manufacturerName',
+            manufacturerCatalogCode: 'manufacturerCatalogCode',
+            itemDescription: 'itemDescription',
+            price: '124',
+            uom: 'uom'
+          },
+          matchStatus: 'Main Price',
+          responseStatus: 'responseStatus',
+          altItems: [
+            {
+              source: 'source',
+              identifier: 'identifier',
+              manufacturerName: 'manufacturerName',
+              manufacturerCatalogCode: 'manufacturerCatalogCode',
+              itemDescription: 'itemDescription',
+              price: '156',
+              uom: 'uom'
+            }
+          ]
+        }
+      ]
+    };
+
+    it('should get jobs by price request id', () => {
+      const action = JobAnalysisActions.getJobsByPriceRequestIdSuccess({ jobsByPriceRequestId: jobsResponseMockData });
+
+      const result = jobAnalysisReducer(
+          { jobsByPriceRequestId: jobsResponseMockData } as JobAnalysisState,
+          action
+      );
+
+      expect(result.jobsByPriceRequestId).toEqual(jobsResponseMockData);
     });
   });
 });
