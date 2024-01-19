@@ -19,6 +19,7 @@ describe('Layers Reducer', () => {
     const action = LayersActions.layersEffectsInit();
     const state = {
       isCreateOrEditLayerPopupVisible: true,
+      manageLayersVisible: true,
       isLayerSaveInProgress: true,
       isLayerDeleteInProgress: true,
       isSaveTemplateDialogOpen: true,
@@ -29,6 +30,7 @@ describe('Layers Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.isSaveTemplateDialogOpen).toBeFalse();
+    expect(result.manageLayersVisible).toBeFalse();
     expect(result.isLayerSaveInProgress).toBeFalse();
     expect(result.isLayerDeleteInProgress).toBeFalse();
     expect(result.isSaveTemplateDialogOpen).toBeFalse();

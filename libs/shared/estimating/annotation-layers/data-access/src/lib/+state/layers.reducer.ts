@@ -60,6 +60,7 @@ const layersReducer = createReducer(
   on(LayersActions.layersEffectsInit, (state) => ({
     ...state,
     isCreateOrEditLayerPopupVisible: false,
+    manageLayersVisible: false,
     isLayerSaveInProgress: false,
     isLayerDeleteInProgress: false,
     isSaveTemplateDialogOpen: false,
