@@ -153,12 +153,14 @@ describe('PriceRequestDetailsListGridComponent', () => {
       });
 
       it('should map jobs response data', () => {
-          const jobsResponseData = {
-              ...mockData,
+          const jobsResponseMockData = {
+              groupCount: 0,
+              summary: null,
+              totalCount: 0,
               data: [
                   {
                       id: 'id',
-                      priceRequestId: '91024cad-5cdd-444e-a8b8-b834cf85ebec',
+                      priceRequestId: 'priceRequestId',
                       request: {
                           source: 'source',
                           identifier: 'identifier',
@@ -216,7 +218,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
               ],
               alt: 1,
           }];
-          const result = component.mapJobsResponseData(jobsResponseData);
+          const result = component.mapJobsResponseData(jobsResponseMockData);
           expect(result).toEqual(expected);
       });
   });

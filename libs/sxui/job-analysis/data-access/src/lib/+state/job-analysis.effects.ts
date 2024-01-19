@@ -24,5 +24,5 @@ export class JobAnalysisEffects {
   );
 
   constructor(private actions$: Actions,
-              private jobsService: JobsService,) {}
+              private jobsService: JobsService) {}
 }
