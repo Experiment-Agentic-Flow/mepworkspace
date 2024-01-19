@@ -6,4 +6,5 @@ export class SaveProjectConfig {
   usersToAdd: ProjectUser[];
   usersToRemove?: ProjectUser[];
   currentUserRole?: string;
+  isNotReseted?: boolean;
 }

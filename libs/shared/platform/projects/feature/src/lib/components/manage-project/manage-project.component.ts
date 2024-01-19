@@ -44,6 +44,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
+  @Input() isNotResetedProject: boolean;
   /**
    * Optionally defines the project name to be filled for a new project.
    */
@@ -173,7 +174,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
       if (this.addressUuid) {
         this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
-        this.updateProject(this.addressUuid);
+        this.updateProject(this.addressUuid, this.isNotResetedProject);
       } else {
         this.projectsFacade.createAddress(addressRequest);
 
@@ -181,7 +182,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
           .pipe(take(1), takeUntil(this.unsubscribe))
           .subscribe((response) => {
             this.addressUuid = response.uuid;
-            this.updateProject(this.addressUuid);
+            this.updateProject(this.addressUuid,  this.isNotResetedProject);
           });
 
         this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
@@ -202,7 +203,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    this.updateProject();
+    this.updateProject(null, this.isNotResetedProject);
   }
 
   closePopUp() {
@@ -319,12 +320,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.handleProjectStatusChange();
   }
 
-  private updateProject(addressUuid: string = null) {
+  private updateProject(addressUuid: string = null, isNotReseted: boolean = false) {
     const config: SaveProjectConfig = {
       project: this.manageProjectService.getProjectFromForm(null, this.projectForm, addressUuid),
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,
+      isNotReseted: isNotReseted,
     };
     this.projectsFacade.editProject(config);
 
