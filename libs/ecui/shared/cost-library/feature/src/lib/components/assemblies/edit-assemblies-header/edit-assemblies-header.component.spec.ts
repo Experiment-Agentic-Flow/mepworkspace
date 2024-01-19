@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, EMPTY, throwError } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EditAssembliesHeaderComponent } from './edit-assemblies-header.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AssembliesFacade, Assembly, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -78,10 +78,18 @@ describe('AddAssembliesHeaderComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [MockComponent(EditAssembliesHeaderComponent), MockComponent(TextInputComponent), MockComponent(CustomCheckBoxComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule ],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, RouterTestingModule 
+      ],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryAssemblyService, useFactory: () => costLibraryAssemblyServiceStub },
         { provide: Router, useFactory: () => routerStub }
       ]

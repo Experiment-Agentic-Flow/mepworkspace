@@ -2,7 +2,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryHvacRoundProvider } from './hvac-round-content-provider';
 import {
@@ -42,10 +42,17 @@ describe('HvacRoundContentProvider', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DiscoveryHvacRoundProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: DiscoverySearchRoundAdapter, useFactory: () => MockService(DiscoverySearchRoundAdapter) },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },

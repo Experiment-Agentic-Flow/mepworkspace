@@ -3,7 +3,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GeneralExpensePricingModel, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BehaviorSubject } from 'rxjs';
 
@@ -24,12 +24,17 @@ describe('FinalgeneralexpenseComponent', () => {
       imports: [
         DevextremeTestDoublesModule,
         HttpClientTestingModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
       ],
       declarations: [FinalgeneralexpenseComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
       ],
     }).compileComponents();

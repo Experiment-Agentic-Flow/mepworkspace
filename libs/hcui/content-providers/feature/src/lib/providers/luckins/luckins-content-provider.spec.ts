@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { LuckinsContentProvider } from './luckins-content-provider';
@@ -19,10 +19,17 @@ describe('LuckinsContentProvider', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         LuckinsContentProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LuckinsSearchAdapter, useFactory: () => searchAdapter },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchService },

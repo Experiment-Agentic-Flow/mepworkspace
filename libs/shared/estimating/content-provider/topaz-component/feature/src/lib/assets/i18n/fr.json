@@ -4,7 +4,7 @@
     "itemDescription": "Description de l'article",
     "itemType": "Type d'article",
     "laborHours": "Main d'oeuvre (Heures)",
-    "manufacturer": "Fabricant",
+    "manufacturerName": "Fabricant",
     "priceQuantity": "Unité de prix",
     "size": "Dimension",
     "unitPrice": "Prix"

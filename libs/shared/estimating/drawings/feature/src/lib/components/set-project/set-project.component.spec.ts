@@ -9,7 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -40,9 +40,17 @@ describe('SetProjectComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SetProjectComponent, MockComponent(ManageProjectComponent)],
-      imports: [RouterTestingModule, TranslocoTestingModule, DxPopupModule, ScrollingModule, FormsModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxPopupModule, ScrollingModule, FormsModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: Router, useValue: router },

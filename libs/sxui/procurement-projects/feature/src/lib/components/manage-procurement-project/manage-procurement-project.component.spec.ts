@@ -3,7 +3,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
@@ -60,7 +60,16 @@ describe('ManageProcurementProjectComponent', () => {
         DxSelectBoxComponent,
         DxoDropDownOptionsComponent
       ],
-      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule, FormsModule
+      ],
       providers: [
         {
           provide: ManageProcurementProjectService,
@@ -77,7 +86,6 @@ describe('ManageProcurementProjectComponent', () => {
               },
             }),
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],

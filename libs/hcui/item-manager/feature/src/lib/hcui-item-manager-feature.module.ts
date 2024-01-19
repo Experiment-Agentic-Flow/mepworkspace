@@ -141,7 +141,7 @@ export const itemManagerRoutes: Route[] = [
     DxDataGridModule,
     DxSelectBoxModule,
     DxToolbarModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     FormsModule,
     RouterModule,
     DxTextBoxModule,

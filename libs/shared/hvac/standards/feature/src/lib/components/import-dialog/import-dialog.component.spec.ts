@@ -3,7 +3,7 @@ import { ImportDialogComponent } from './import-dialog.component';
 import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ImportDialogComponent', () => {
   let component: ImportDialogComponent;
@@ -12,17 +12,17 @@ describe('ImportDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent],
+      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
     
-    TestBed.overrideComponent(ImportDialogComponent, {
-      set: {
-        imports: [TranslocoTestingModule],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }], 
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
-    });
-
     fixture = TestBed.createComponent(ImportDialogComponent);
     component = fixture.componentInstance;
     component.isDialogVisible$ = of(true);
