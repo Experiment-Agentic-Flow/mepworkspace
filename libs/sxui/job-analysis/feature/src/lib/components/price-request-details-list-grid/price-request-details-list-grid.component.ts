@@ -1,11 +1,10 @@
-import { AfterContentChecked, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
-import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { JobsResponseModel } from '@hcworkspace/sxui/job-analysis/model';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import mockData from './../../assets/json/mockdata.json';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,13 +14,14 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './price-request-details-list-grid.component.html',
   styleUrls: ['./price-request-details-list-grid.component.scss'],
 })
-export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked {
+export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked, OnDestroy {
   priceRequestDetailsDataSource: DataSource;
-  priceRequestDetails: PriceRequestDetails[] = mockData.priceRequestDetailMockData;
   breadcrumbList: Breadcrumb[] = [];
   isCrossReferencePopUpVisible$: Observable<boolean>;
   @ViewChild('priceRequestDetailTreeListGrid', { static: false }) dataGrid: DxTreeListComponent;
   parentRowsCount: string;
+  private readonly unsubscribe = new Subject<void>();
+
 
   constructor(
     private router: Router,
@@ -29,13 +29,6 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
     private cdref: ChangeDetectorRef,
     private translocoService: TranslocoService
   ) {
-    this.priceRequestDetailsDataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: this.priceRequestDetails,
-      }),
-      requireTotalCount: true,
-    });
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
     if(!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
@@ -49,9 +42,44 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
     this.getJobs();
   }
 
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+
   getJobs(): void {
     this.jobAnalysisFacade.getJobsByPriceRequestId('91024cad-5cdd-444e-a8b8-b834cf85ebec');
-    this.jobAnalysisFacade.jobsByPriceRequestId$.subscribe(next => console.log(next))
+    this.jobAnalysisFacade.jobsByPriceRequestId$
+        .pipe(
+            filter(jobsResponse => !!jobsResponse),
+            takeUntil(this.unsubscribe)
+        )
+        .subscribe(jobsResponse => {
+          this.priceRequestDetailsDataSource = new DataSource({
+            store: new ArrayStore({
+              key: 'id',
+              data: this.mapJobsResponseData(jobsResponse),
+            }),
+            requireTotalCount: true,
+          });
+        })
+  }
+
+  mapJobsResponseData(jobsResponseData: JobsResponseModel) {
+    return jobsResponseData.data.map(data => ({
+      jobId: data.id,
+      id: data.id,
+      qty: data.request.quantity,
+      reqManufacturer: data.request.manufacturerName,
+      reqManufacturerCatalogCode: data.request.manufacturerCatalogCode,
+      resManufacturer: data.response.manufacturerName,
+      resManufacturerCatalogCode: data.response.manufacturerCatalogCode,
+      price: data.response.price,
+      uom: data.response.uom,
+      matchStatus: data.matchStatus,
+      responseStatus: data.responseStatus,
+      altItems: data.altItems,
+      alt: data.altItems.length,
+    }));
   }
 
   getTranslation(count: number) {

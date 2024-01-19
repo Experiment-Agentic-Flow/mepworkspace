@@ -2,7 +2,6 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as JobAnalysisActions from './job-analysis.actions';
 import { JobDetails, JobsResponseModel, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
-import { Paginated } from "@hcworkspace/sxui/procurement-projects/model";
 
 export const JOB_ANALYSIS_FEATURE_KEY = 'jobAnalysis';
 
@@ -14,7 +13,7 @@ export interface JobAnalysisState {
   crossReferencePopUpData: PriceRequestDetails;
   importCrossReferencePopUpVisible: boolean;
   importCrossReferencePopUpData: JobDetails;
-  jobsByPriceRequestId: Paginated<JobsResponseModel>;
+  jobsByPriceRequestId: JobsResponseModel;
 }
 
 export interface JobAnalysisPartialState {
