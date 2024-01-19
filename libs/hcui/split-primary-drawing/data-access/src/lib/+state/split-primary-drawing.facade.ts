@@ -55,7 +55,7 @@ export class SplitPrimaryDrawingFacade {
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteTakeoffFailed)
     );
 
-    this.cancelTakeoffBySplitWindow$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffBySplitWindow));
+    this.cancelTakeoffBySplitWindow$ = this.actions$.pipe(ofType(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffFomSplitTakeoff));
 
     this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingActions.deleteTakeoffCompleted));
 

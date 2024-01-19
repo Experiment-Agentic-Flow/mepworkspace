@@ -105,7 +105,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
         ofType(SplitPrimaryDrawingActions.cancelTakeoff),
         map(() =>
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffByDrawingWindow()
+            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
           )
         )
       ),
