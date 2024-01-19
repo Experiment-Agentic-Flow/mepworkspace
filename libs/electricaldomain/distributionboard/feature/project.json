@@ -1,0 +1,20 @@
+{
+  "name": "electricaldomain-distributionboard-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/distributionboard/feature/src",
+  "prefix": "hcworkspace",
+  "tags": [],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/distributionboard/feature/**/*.ts",
+          "libs/electricaldomain/distributionboard/feature/**/*.html"
+        ]
+      }
+    }
+  }
+}
