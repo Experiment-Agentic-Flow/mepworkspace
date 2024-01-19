@@ -58,12 +58,12 @@ export const broadcastDeleteTakeoffFailed = createAction(
   (payload: { annotationGroupId: string }) => ({ payload })
 );
 
-export const broadcastCancelTakeoffBySplitWindow = createAction(
-  '[Split Primary Drawing Broadcast] Cancel Takeoff By Split Window'
+export const broadcastCancelTakeoffFomSplitTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Takeoff'
 );
 
-export const broadcastCancelTakeoffByDrawingWindow = createAction(
-  '[Split Primary Drawing Broadcast] Cancel Takeoff By Drawing Window'
+export const broadcastCancelTakeoffFromSplitDrawing = createAction(
+  '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Drawing'
 );
 
 export const broadcastSelectAnnotationByEstimateLineItemId = createAction(
