@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
 
 @Component({
-  selector: 'hcworkspace-panel-system',
+  selector: 'sysque-panel-system',
   templateUrl: './panel-system.component.html',
   styleUrls: ['./panel-system.component.scss'],
 })

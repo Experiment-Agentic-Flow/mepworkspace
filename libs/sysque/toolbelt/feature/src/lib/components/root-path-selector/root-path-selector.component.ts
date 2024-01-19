@@ -7,7 +7,7 @@ import { Observable, Subscription, of } from 'rxjs';
 import { ROOT_PATH_FACADE_TOKEN, IRootPathSelectorFacade } from '../../../../../data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-root-path-selector',
+  selector: 'sysque-root-path-selector',
   templateUrl: './root-path-selector.component.html',
   styleUrls: ['./root-path-selector.component.scss'],
 })

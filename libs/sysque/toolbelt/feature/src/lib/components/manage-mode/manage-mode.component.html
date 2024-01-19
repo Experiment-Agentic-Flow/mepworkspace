@@ -1,0 +1,41 @@
+
+  <div [ngClass]="{ 'add-fittings-container-p': true, 'manage-container-p': true}">
+    <div [ngClass]="{ 'add-fittings-container': true, 'manage-container': true}">
+
+    
+      <div>
+        <div class="container-label">
+          <label class="label">Source System</label>
+        </div>
+        <sysque-system-panel-frame
+          [addFittingMode]="false"
+          [manageMode]="true"
+          [showRootPath]="true"
+        ></sysque-system-panel-frame>
+      </div>
+
+      <div [ngClass]="{ 'v-line': true, 'v-line-manage-mode': true }" ></div>
+
+      <div>
+        <div class="container-label">
+          <label class="label">Destination System</label>
+        </div>
+        <sysque-system-panel-frame
+          [addFittingMode]="true"
+          [manageMode]="true"
+          [showRootPath]="false"
+        ></sysque-system-panel-frame>
+      </div>
+    </div>
+    <div [ngClass]="{'done-scope': true,
+                     'done-scope-manage-mode': true}">
+      <div class="ds-1">
+        <div class="ds-2">
+          <div class="ds-3">
+            <div class="ds-4"></div>
+            <modus-button (buttonClick)="onDoneClick()"> <div class="ds-font">Done</div></modus-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

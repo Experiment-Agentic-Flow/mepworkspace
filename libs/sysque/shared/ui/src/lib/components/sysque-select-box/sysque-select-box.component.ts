@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-sysque-select-box',
+  selector: 'sysque-select-box',
   templateUrl: './sysque-select-box.component.html',
   styleUrls: ['./sysque-select-box.component.scss'],
 })

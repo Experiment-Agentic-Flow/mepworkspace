@@ -58,6 +58,8 @@ import { CircuitParameterContainerComponent } from './components/circuit-paramet
 import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
 import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
 import {RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
+import { ManageModeComponent } from './components/manage-mode/manage-mode.component';
+import { AddFittingModeComponent } from './components/add-fitting-mode/add-fitting-mode.component';
 
 @NgModule({
   imports: [
@@ -121,7 +123,9 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
-    RangeNumberBoxComponent
+    RangeNumberBoxComponent,
+    AddFittingModeComponent,
+    ManageModeComponent
   ],
   exports: [
     ShiftSegmentComponent,
