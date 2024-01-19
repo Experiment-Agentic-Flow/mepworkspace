@@ -44,7 +44,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
-  @Input() isNotResetedProject: boolean;
+  @Input() resetProject: boolean = true;
   /**
    * Optionally defines the project name to be filled for a new project.
    */
@@ -174,7 +174,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
       if (this.addressUuid) {
         this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
-        this.updateProject(this.addressUuid, this.isNotResetedProject);
+        this.updateProject(this.addressUuid);
       } else {
         this.projectsFacade.createAddress(addressRequest);
 
@@ -182,7 +182,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
           .pipe(take(1), takeUntil(this.unsubscribe))
           .subscribe((response) => {
             this.addressUuid = response.uuid;
-            this.updateProject(this.addressUuid,  this.isNotResetedProject);
+            this.updateProject(this.addressUuid);
           });
 
         this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
@@ -203,7 +203,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    this.updateProject(null, this.isNotResetedProject);
+    this.updateProject();
   }
 
   closePopUp() {
@@ -320,13 +320,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.handleProjectStatusChange();
   }
 
-  private updateProject(addressUuid: string = null, isNotReseted: boolean = false) {
+  private updateProject(addressUuid: string = null) {
     const config: SaveProjectConfig = {
       project: this.manageProjectService.getProjectFromForm(null, this.projectForm, addressUuid),
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,
-      isNotReseted: isNotReseted,
+      resetProject: this.resetProject,
     };
     this.projectsFacade.editProject(config);
 

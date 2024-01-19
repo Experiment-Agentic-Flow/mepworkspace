@@ -168,8 +168,8 @@ export class ProjectsEffects implements OnInitEffects {
             project.currentUserRole = action.payload.currentUserRole;
 
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
-              return action.payload.isNotReseted
-                ? of(ProjectsActions.editProjectSuccessNotReseted(project))
+              return action.payload.resetProject
+                ? of(ProjectsActions.editProjectSuccessWithReset(project))
                 : of(ProjectsActions.editProjectSuccess(project));
             }
 
@@ -216,8 +216,8 @@ export class ProjectsEffects implements OnInitEffects {
                   this.toastService.error('', '', 5000, combinedErrorMessages);
                 }
 
-                return action.payload.isNotReseted
-                  ? ProjectsActions.editProjectSuccessNotReseted(project)
+                return action.payload.resetProject
+                  ? ProjectsActions.editProjectSuccessWithReset(project)
                   : ProjectsActions.editProjectSuccess(project);
               })
             );
@@ -385,7 +385,7 @@ export class ProjectsEffects implements OnInitEffects {
 
   clearSelectedProjectOnEditSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ProjectsActions.editProjectSuccess),
+      ofType(ProjectsActions.editProjectSuccessWithReset),
       mergeMap(() => {
         return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.resetSelectedProject()];
       })
