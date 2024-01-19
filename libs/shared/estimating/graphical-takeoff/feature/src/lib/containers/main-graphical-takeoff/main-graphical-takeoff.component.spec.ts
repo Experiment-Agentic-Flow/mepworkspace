@@ -41,12 +41,15 @@ import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estima
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutoCountSearchPopupComponent,
-  AutoCountSearchResultComponent,
+  AutoCountReviewInGridComponent,
   AutoCountSidePanelComponent,
   AutocountRepeatSearchComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
+  AutocountContext,
+  AutocountContextType,
   Count,
+  Match,
   MatchSelection,
   PatternSearchArea,
   ResultsToDraw,
@@ -126,8 +129,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationSerializer: AnnotationSerializer;
-  let autocountFacade: AutocountFacade;
   let annotationsFacade: AnnotationsFacade;
+  let autocountFacade: AutocountFacade;
   let autoRenameFacade: AutoRenameFacade;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
@@ -154,6 +157,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(annotationObjectInfo);
 
     autocountFacade = MockService(AutocountFacade, {
+      activeContext$: EMPTY,
       drawResults$: EMPTY,
       inReviewOnDrawing$: EMPTY,
       reviewOnDrawing$: EMPTY,
@@ -373,7 +377,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationPropertiesComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(AutoCountSearchPopupComponent),
-        MockComponent(AutoCountSearchResultComponent),
+        MockComponent(AutoCountReviewInGridComponent),
         MockComponent(AutocountReviewOnDrawingBottomPanelComponent),
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(CalibrateDrawingPaneComponent),
@@ -404,10 +408,12 @@ describe('MainGraphicalTakeoffComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MultiWindowModule, SharedLegacyUiModule, RouterTestingModule
+        MultiWindowModule,
+        SharedLegacyUiModule,
+        RouterTestingModule,
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -546,7 +552,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
 
-      expect(autocountFacade.closeBottomPanel).toHaveBeenCalled();
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
   });
@@ -697,6 +702,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         done();
       });
     });
+
     it('should emit true if selected drawing is in review', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
@@ -704,7 +710,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      autocountFacade.inReviewOnDrawing$ = of(false);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      autocountFacade.inReviewOnDrawing$ = of(true);
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -968,202 +975,273 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('AutoCount', () => {
-      describe('Snackbar', () => {
-        it('should show ONLY the primary search snackbar when a new search is initiated', () => {
-          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
-
-          createComponent();
-          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+      describe('handleAutoCountToolCancelled', () => {
+        it('should cancel drawing primary search when autocount tool cancelled', () => {
+          autocountFacade.activeContext$ = of({ type: AutocountContextType.DrawingPrimarySearch });
           activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
 
-          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
-          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).not.toHaveBeenCalled();
+          createComponent();
+
+          activeCanvasService.activeTool$.next({ source: undefined });
+
+          expect(autocountFacade.closeContext).toHaveBeenCalled();
         });
 
-        it('should hide the primary search snackbar when the search has finished', () => {
-          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
+        it('should cancel drawing secondary search when autocount tool cancelled', () => {
+          autocountFacade.activeContext$ = of({
+            type: AutocountContextType.DrawingSecondarySearch,
+            secondarySearchArea: {} as SecondarySearchArea,
+          });
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
 
           createComponent();
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
-          activeCanvasService.activeTool$.next({ name: 'other-tool' });
 
-          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
+          activeCanvasService.activeTool$.next({ source: undefined });
+
+          expect(autocountFacade.closeContext).toHaveBeenCalled();
         });
 
-        it('should show ONLY the secondary search snackbar when a secondary search is initiated', () => {
-          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+        it('should cancel auto count context when not drawing search even if autocount tool cancelled', () => {
+          // This scenario should be possible if the tool was cancelled as a result of the drawing context being
+          // closed. In this case we shouldn't close whatever context is active.
 
-          createComponent();
-          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+          autocountFacade.activeContext$ = of({ type: AutocountContextType.ListingResults });
           activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
 
-          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
-          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).not.toHaveBeenCalled();
-        });
-
-        it('should hide the secondary search snackbar when the search has finished', () => {
-          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-
           createComponent();
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
-          activeCanvasService.activeTool$.next({ name: 'other-tool' });
 
-          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
+          activeCanvasService.activeTool$.next({ source: undefined });
+
+          expect(autocountFacade.closeContext).not.toHaveBeenCalled();
         });
       });
 
-      describe('Search Results Panel', () => {
-        it('should hide the auto count search result if the active tool is AutoCount', (done) => {
-          createComponent();
-          component.isAutoCountReviewInGridSubject.next(true);
+      describe('handleAutoCountContextChange', () => {
+        function expectMostRecentCallToBe(spy, ...args) {
+          const mostRecentArgs = (spy as jasmine.Spy).calls.mostRecent().args;
+          expect(mostRecentArgs).toEqual(args);
+        }
 
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+        describe('on DrawingPrimarySearch', () => {
+          it('should activate the autocount tool and primary search snackbar', () => {
+            const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+            autocountFacade.activeContext$ = activeContext$;
+            createComponent();
+            spyOn(component.canvasComponent, 'processCommand');
 
-          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-            expect(value).toEqual(false);
-            done();
+            activeContext$.next({ type: AutocountContextType.DrawingPrimarySearch });
+
+            expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(toolsProvider.autoCountSearch);
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDraw, true);
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary, false);
           });
         });
 
-        it('should hide the AutoCountPanel if the AutoCount tool is activated again', () => {
-          createComponent();
-          component.isAutoCountPanelOpen = true;
+        describe('on DrawingSecondarySearch', () => {
+          it('should activate the autocount tool and primary search snackbar', () => {
+            const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+            autocountFacade.activeContext$ = activeContext$;
+            createComponent();
+            spyOn(component.canvasComponent, 'processCommand');
 
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+            const secondarySearchArea = { searchId: 'test-search-id' } as SecondarySearchArea;
+            activeContext$.next({ type: AutocountContextType.DrawingSecondarySearch, secondarySearchArea });
 
-          expect(component.isAutoCountPanelOpen).toEqual(false);
+            expect(component.canvasComponent.processCommand).toHaveBeenCalledWith({
+              ...toolsProvider.autoCountSearch,
+              tool: { ...toolsProvider.autoCountSearch.tool, secondarySearchArea },
+            });
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDraw, false);
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary, true);
+          });
         });
 
-        it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
-          createComponent().onAutoCountPanelCancelled();
-          expect(component.isAutoCountPanelOpen).toBeFalsy();
+        describe('on DefiningPrimarySearch', () => {
+          it('should close tool and snackbar, and initialize the search popup', () => {
+            const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+            autocountFacade.activeContext$ = activeContext$;
+            createComponent();
+            spyOn(component.canvasComponent, 'processCommand');
+            spyOn(component.autoCountSearchPopupComponent, 'init');
+            component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
+
+            const area = { source: 'test' } as PatternSearchArea;
+            activeContext$.next({ type: AutocountContextType.DefiningPrimarySearch, area });
+
+            // close tool
+            expect(canvasManager.cancelRun).toHaveBeenCalled();
+            expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
+
+            // close snackbar
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDraw, false);
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary, false);
+
+            // initialize popup
+            expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('test-png-path', area, 270);
+          });
+        });
+
+        describe('on DefiningSecondarySearch', () => {
+          it('should close tool and snackbar, and initialize the search popup', () => {
+            const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+            autocountFacade.activeContext$ = activeContext$;
+            createComponent();
+            spyOn(component.canvasComponent, 'processCommand');
+            spyOn(component.autoCountSearchPopupComponent, 'init');
+            component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
+
+            const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
+            activeContext$.next({ type: AutocountContextType.DefiningSecondarySearch, area });
+
+            // close tool
+            expect(canvasManager.cancelRun).toHaveBeenCalled();
+            expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
+
+            // close snackbar
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDraw, false);
+            expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary, false);
+
+            // initialize popup
+            expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('test-png-path', area, 270);
+          });
+        });
+
+        describe('on EditingSearch', () => {
+          it('should initialize search edit popup', () => {
+            const matches = [
+              {
+                height: 1,
+                width: 2,
+                centerX: 3,
+                centerY: 4,
+                confidence: 0.8,
+              },
+              {
+                height: 10,
+                width: 20,
+                centerX: 30,
+                centerY: 40,
+                confidence: 0.95,
+              },
+            ] as Match[];
+            const searchResult = {
+              searchId: 'test-search-id',
+              matches,
+            } as SearchResult;
+            const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+            autocountFacade.activeContext$ = activeContext$;
+            stateService.activeDrawingSearches$ = of([searchResult]);
+            stateService.selectedSearchId$ = of('test-search-id');
+            stateService.isCountedUpdated$ = of(true);
+            activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
+            annotationsFacade.annotationGroups$ = of([]);
+            createComponent();
+            spyOn(component.canvasComponent, 'processCommand');
+            spyOn(component.autoCountSearchPopupComponent, 'init');
+            component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
+
+            activeContext$.next({ type: AutocountContextType.EditingSearch });
+
+            expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith(
+              'test-png-path',
+              {
+                patternHeight: 10,
+                patternWidth: 20,
+                patternX: 30,
+                patternY: 40,
+              },
+              270,
+              searchResult
+            );
+          });
         });
       });
 
-      describe('activateAutoCountTool', () => {
-        it('should call setActiveCommand with the Auto Count tool', () => {
-          createComponent();
-          const setActiveCommandSpy = spyOn(component, 'processCommand');
-
-          component.activateAutoCountTool();
-
-          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
-          expect(processCommandArgs.id).toEqual(toolsProvider.autoCountSearch.id);
-        });
-
-        it('should set the tool source property as auto count', () => {
-          createComponent();
-          const setActiveCommandSpy = spyOn(component, 'processCommand');
-
-          component.activateAutoCountTool();
-
-          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
-          expect(processCommandArgs.tool.source).toEqual(toolsProvider.autoCountSearch.id);
-        });
-
-        it('should set secondarySearchArea property on auto count tool', () => {
-          createComponent();
-          const setActiveCommandSpy = spyOn(component, 'processCommand');
-
-          const secondarySearchArea: SecondarySearchArea = {
-            centerX: 10,
-            centerY: 12,
-            searchId: 'searchId',
-            width: 100,
-            height: 200,
-            orientation: 0,
-          };
-
-          component.activateAutoCountTool(secondarySearchArea);
-
-          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
-          expect(processCommandArgs.tool.secondarySearchArea).toEqual(secondarySearchArea);
-        });
-      });
-
-      describe('onAutoCountSnackbarCancelled', () => {
+      describe('onPrimaryAutoCountSnackbarCancelled', () => {
         it('should resetActiveTool', () => {
           createComponent();
 
-          component.onAutoCountSnackbarCancelled();
+          component.onPrimaryAutoCountSnackbarCancelled();
 
           expect(canvasManager.resetActiveTool).toHaveBeenCalled();
         });
+      });
 
-        it('should make AutoCountSearchResult dialog visible if define secondary search area is in progress', (done) => {
+      describe('onSecondaryAutoCountSnackbarCancelled', () => {
+        it('should set context to review in grid if search is not automated', () => {
+          autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
           createComponent();
-          component.isAutoCountReviewInGridSubject.next(false);
-          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
-          component.onAutoCountSnackbarCancelled();
+          component.onSecondaryAutoCountSnackbarCancelled();
 
-          component.isAutoCountReviewInGrid$.subscribe((value) => {
-            expect(value).toEqual(true);
-            done();
-          });
+          expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
+        });
+
+        it('should set context to review on drawing if search is automated', () => {
+          autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
+          createComponent();
+
+          component.onSecondaryAutoCountSnackbarCancelled();
+
+          expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
         });
       });
 
       describe('AutoCountSearchResult', () => {
         describe('onCloseAutoCountSearchResult', () => {
-          it('should close search result dialog', (done) => {
+          it('should close the AutoCount context', () => {
             createComponent();
-            component.isAutoCountReviewInGridSubject.next(true);
 
             component.onCloseAutoCountSearchResult();
 
-            component.isAutoCountReviewInGrid$.subscribe((value) => {
-              expect(value).toEqual(false);
-              done();
-            });
+            expect(autocountFacade.closeContext).toHaveBeenCalled();
           });
         });
 
         describe('onShowAutoCountSearchResult', () => {
-          const searchResult: SearchResult = {
-            searchId: '_searchId_',
-            userId: '_userId_',
-            url: '_url_',
-            name: '_name_',
-            workspaceName: '_workspaceName_',
-            isAbandoned: false,
-            isDone: true,
-            isRepeatable: true,
-            startDate: '11/02/2021 07:20',
-            confidence: 0.8,
-            delta: 1,
-            height: 1,
-            width: 1,
-            matches: [],
-            rotations: [],
-            styleId: '_styleId_',
-            subSearches: [],
-            totalCounted: 0,
-            isAutomated: false,
-          };
+          let searchResult: SearchResult;
 
-          it('should open search result dialog', (done) => {
+          beforeEach(() => {
+            searchResult = {
+              searchId: '_searchId_',
+              userId: '_userId_',
+              url: '_url_',
+              name: '_name_',
+              workspaceName: '_workspaceName_',
+              isAbandoned: false,
+              isDone: true,
+              isRepeatable: true,
+              startDate: '11/02/2021 07:20',
+              confidence: 0.8,
+              delta: 1,
+              height: 1,
+              width: 1,
+              matches: [],
+              rotations: [],
+              styleId: '_styleId_',
+              subSearches: [],
+              totalCounted: 0,
+              isAutomated: false,
+            };
+          });
+
+          it('should open search result dialog', () => {
             createComponent();
-            component.isAutoCountReviewInGridSubject.next(false);
-
-            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOn(component.autoCountReviewInGridComponent, 'init');
 
             component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
 
-            component.isAutoCountReviewInGrid$.subscribe((value) => {
-              expect(value).toEqual(true);
-              done();
-            });
+            expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
           });
 
           it('should initialize search result dialog', () => {
             createComponent();
-            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOn(component.autoCountReviewInGridComponent, 'init');
             component.activeDrawing.rotation = 90;
 
             component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
 
-            expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(
+            expect(component.autoCountReviewInGridComponent.init).toHaveBeenCalledWith(
               searchResult.searchId,
               'subSearchId',
               90
@@ -1172,7 +1250,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           it('should reset active tool if not review on drawing is in progress', () => {
             createComponent();
-            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOn(component.autoCountReviewInGridComponent, 'init');
             autocountFacade.inReviewOnDrawing$ = of(false);
 
             component.onShowAutoCountSearchResult(searchResult);
@@ -1188,236 +1266,34 @@ describe('MainGraphicalTakeoffComponent', () => {
             expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
           });
 
-          it('should display the review on drawing bottom panel if the search result is automated', (done) => {
+          it('should display the review on drawing bottom panel if the search result is automated', () => {
             searchResult.isAutomated = true;
             autocountFacade.selectedSearch$ = of(searchResult);
 
             createComponent();
 
-            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOn(component.autoCountReviewInGridComponent, 'init');
             spyOn(component.autoCountReviewOnDrawingPanelComponent, 'init');
 
             component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
 
             expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
-            component.isAutoCountReviewInGrid$.subscribe((value) => {
-              expect(value).toEqual(false);
-              done();
-            });
           });
         });
       });
 
       describe('onCloseAutoCountSearchPattern', () => {
-        it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
-          createComponent();
-          component.isAutoCountSearchPatternVisibleSubject.next(true);
-          component.isAutoCountReviewInGridSubject.next(false);
+        it('should close the AutoCount context', () => {
+          createComponent().onCloseAutoCountSearchPattern();
 
-          component.onCloseAutoCountSearchPattern(undefined);
-
-          component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
-            expect(createValue).toEqual(false);
-            component.isAutoCountReviewInGrid$.subscribe((resultsValue) => {
-              expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
-              expect(resultsValue).toEqual(false);
-              done();
-            });
-          });
-        });
-
-        it('if given a parent search id, should close create popup and open results popup', (done) => {
-          createComponent();
-          component.isAutoCountSearchPatternVisibleSubject.next(true);
-          component.isAutoCountReviewInGridSubject.next(false);
-
-          component.onCloseAutoCountSearchPattern('parent-search-id');
-
-          component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
-            expect(createValue).toEqual(false);
-            component.isAutoCountReviewInGrid$.subscribe((resultsValue) => {
-              expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
-              expect(resultsValue).toEqual(true);
-              done();
-            });
-          });
-        });
-
-        it('should set isAutoCountSearchPopupShown to false', () => {
-          createComponent().onCloseAutoCountSearchPattern(undefined);
-
-          expect(component.isAutoCountSearchPopupShown).toEqual(false);
-        });
-      });
-
-      describe('onEditPrimarySearch', () => {
-        const matches = [
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.8,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.95,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-        ];
-
-        const searchResult: SearchResult = {
-          searchId: '_searchId_',
-          userId: '_userId_',
-          url: '_url_',
-          name: '_name_',
-          workspaceName: '_workspaceName_',
-          isAbandoned: false,
-          isDone: true,
-          isRepeatable: true,
-          startDate: '11/02/2021 07:20',
-          confidence: 0.8,
-          delta: 1,
-          height: 1,
-          width: 1,
-          matches: matches,
-          rotations: [],
-          styleId: '_styleId_',
-          subSearches: [],
-          totalCounted: 0,
-          isAutomated: false,
-        };
-
-        const groups = [
-          {
-            id: '1',
-            annotations: [{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
-          },
-          {
-            id: '2',
-            annotations: [{ id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 }],
-          },
-        ] as AnnotationGroup[];
-
-        beforeEach(() => {
-          stateService.selectedDrawing$ = of({
-            id: 'test-drawing-id',
-            pngPath: '_imagePath_',
-            rotation: 90,
-          } as Drawing);
-          activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
-          stateService.isCountedUpdated$ = of(false);
-          annotationsFacade.annotationGroups$ = of(groups);
-          stateService.activeDrawingSearches$ = of([searchResult]);
-          stateService.selectedSearchId$ = of('_searchId_');
-        });
-
-        it('should hide autocount search result dialog', (done) => {
-          createComponent();
-          spyOn(component.autoCountSearchPopupComponent, 'init');
-          component.isAutoCountReviewInGridSubject.next(true);
-
-          component.onEditPrimarySearch();
-
-          component.isAutoCountReviewInGrid$.subscribe((value) => {
-            expect(value).toEqual(false);
-            done();
-          });
-        });
-
-        it('should show autocount search pattern dialog', (done) => {
-          createComponent();
-          spyOn(component.autoCountSearchPopupComponent, 'init');
-          component.isAutoCountSearchPatternVisibleSubject.next(false);
-
-          component.onEditPrimarySearch();
-
-          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-            expect(value).toEqual(true);
-            done();
-          });
-        });
-
-        it('should initialize autocount search pattern dialog', () => {
-          createComponent();
-          spyOn(component.autoCountSearchPopupComponent, 'init');
-
-          component.onEditPrimarySearch();
-
-          const area: PatternSearchArea = {
-            patternHeight: matches[1].height,
-            patternWidth: matches[1].width,
-            patternX: matches[1].centerX,
-            patternY: matches[1].centerY,
-          };
-          expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith(
-            '_imagePath_',
-            area,
-            90,
-            searchResult
-          );
+          expect(autocountFacade.closeContext).toHaveBeenCalled();
         });
       });
 
       describe('patternSearchAreaCallBack', () => {
-        it('should init autocount search popup for the active drawing', () => {
+        it('should define PRIMARY search if a secondary search area is NOT included', () => {
           createComponent();
-          component.activeDrawing = {
-            pngPath: 'test-url',
-            rotation: 90,
-          } as Drawing;
-          const area: PatternSearchArea = {
-            patternHeight: 5,
-            patternWidth: 6,
-            patternX: 7,
-            patternY: 8,
-          };
-          const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
-            By.directive(AutoCountSearchPopupComponent)
-          ).componentInstance;
-          spyOn(popup, 'init');
 
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-            data: { ...area, source: toolsProvider.autoCountSearch.id },
-          } as CanvasCallback);
-
-          expect(popup.init).toHaveBeenCalledWith('test-url', jasmine.objectContaining({ ...area }), 90);
-        });
-
-        it('should display autocount search popup for the active drawing', (done) => {
           const area: PatternSearchArea = {
             patternHeight: 5,
             patternWidth: 6,
@@ -1425,69 +1301,91 @@ describe('MainGraphicalTakeoffComponent', () => {
             patternY: 8,
             source: toolsProvider.autoCountSearch.id,
           };
-
-          createComponent().onNotifyUser({
+          component.onNotifyUser({
             name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-            data: { ...area, source: toolsProvider.autoCountSearch.id },
+            data: area,
           } as CanvasCallback);
 
-          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-            expect(value).toEqual(true);
-            done();
-          });
+          expect(autocountFacade.definePrimarySearch).toHaveBeenCalledWith(area);
+        });
+
+        it('should define SECONDARY search if a secondary search area IS included', () => {
+          createComponent();
+
+          const area: PatternSearchArea = {
+            patternHeight: 5,
+            patternWidth: 6,
+            patternX: 7,
+            patternY: 8,
+            secondarySearchArea: { searchId: 'test-search-id' } as SecondarySearchArea,
+            source: toolsProvider.autoCountSearch.id,
+          };
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+            data: area,
+          } as CanvasCallback);
+
+          expect(autocountFacade.defineSecondarySearch).toHaveBeenCalledWith(area);
         });
       });
 
       describe('onShowRepeatSearch()', () => {
-        it('should display auto count repeat search dialog and reset active tool', () => {
+        it('should define repeat search and reset active tool', () => {
           createComponent();
-          component.isAutoCountRepeatSearchVisible = false;
 
           component.onShowRepeatSearch();
 
-          expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
           expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-        });
-
-        it('should hide AutoCountPanel', () => {
-          createComponent();
-          component.isAutoCountPanelOpen = true;
-
-          component.onShowRepeatSearch();
-
-          expect(component.isAutoCountPanelOpen).toEqual(false);
+          expect(autocountFacade.defineRepeatSearch).toHaveBeenCalled();
         });
       });
 
       describe('onCloseAutoCountRepeatSearch()', () => {
-        it('should hide auto count repeat search dialog', () => {
+        it('should should close the AutoCount context', () => {
           createComponent();
-          component.isAutoCountRepeatSearchVisible = true;
 
           component.onCloseAutoCountRepeatSearch();
 
-          expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
-        });
-
-        it('should show AutoCountPanel', () => {
-          createComponent();
-          component.isAutoCountPanelOpen = false;
-
-          component.onCloseAutoCountRepeatSearch();
-
-          expect(component.isAutoCountPanelOpen).toEqual(true);
+          expect(autocountFacade.closeContext).toHaveBeenCalled();
         });
       });
 
-      describe('Search Pattern Popup', () => {
-        it('should set isAutoCountSearchPopupShown to true when shown', () => {
+      describe('onAutocountSearchPopupShown', () => {
+        it('should select name input in popup component', () => {
           createComponent();
           const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
             .componentInstance as DxPopupComponent;
+          spyOn(component.autoCountSearchPopupComponent, 'selectNameInput');
 
           popup.onShown.emit();
 
-          expect(component.isAutoCountSearchPopupShown).toEqual(true);
+          expect(component.autoCountSearchPopupComponent.selectNameInput).toHaveBeenCalled();
+        });
+      });
+
+      describe('onAutoCountPanelCancelled', () => {
+        it('should close the AutoCount context', () => {
+          createComponent();
+
+          component.onAutoCountPanelCancelled();
+
+          expect(autocountFacade.closeContext).toHaveBeenCalled();
+        });
+      });
+
+      describe('drawAutocountSearch', () => {
+        it('should draw primary search if not given a secondary area', () => {
+          createComponent().drawAutocountSearch();
+
+          expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
+        });
+
+        it('should draw secondary search if given a secondary area', () => {
+          const area = { searchId: 'test-search-id' } as SecondarySearchArea;
+
+          createComponent().drawAutocountSearch(area);
+
+          expect(autocountFacade.drawSecondarySearch).toHaveBeenCalledWith(area);
         });
       });
     });
@@ -2061,6 +1959,24 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(adderModeSpy).toHaveBeenCalledWith(false);
         });
       });
+
+      describe('autoCountSearch tool', () => {
+        it('should draw primary search if tool is not already active', () => {
+          spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue(undefined);
+
+          createComponent().onToolSelected(toolsProvider.autoCountSearch);
+
+          expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
+        });
+
+        it('should close the autocount context if tool is already active', () => {
+          spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue(toolsProvider.autoCountSearch.tool);
+
+          createComponent().onToolSelected(toolsProvider.autoCountSearch);
+
+          expect(autocountFacade.closeContext).toHaveBeenCalled();
+        });
+      });
     });
 
     describe('processCommand', () => {
@@ -2304,9 +2220,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual(
-          'sharedAnnotations.drawings.calibrate.titleWorkspace'
-        );
+        expect(paneElement.componentInstance.titleText).toEqual('sharedAnnotations.drawings.calibrate.titleWorkspace');
       });
     });
 
@@ -2898,16 +2812,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('toggleAutoCountResults', () => {
-      it('should toggle isAutoCountPanelOpen on toggleAutoCountResults', () => {
-        const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
+      it('should toggle toggle listing AutoCount results', () => {
         createComponent();
-        component.isAutoCountPanelOpen = false;
 
+        const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
         component.onNotifyUser(event);
-        expect(component.isAutoCountPanelOpen).toBeTruthy();
 
-        component.onNotifyUser(event);
-        expect(component.isAutoCountPanelOpen).toBeFalsy();
+        expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
       });
     });
 
@@ -3368,18 +3279,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('reviewOnDrawing$ in ngOnInit', () => {
-    it('should not show autocount review in grid modal', () => {
-      const reviewOnDrawingS = new Subject<any>();
-      autocountFacade.reviewOnDrawing$ = reviewOnDrawingS.asObservable();
-
-      createComponent();
-      reviewOnDrawingS.next({});
-
-      expect(component.isAutoCountReviewInGridSubject.value).toBe(false);
-    });
-  });
-
   describe('drawResults$ in ngOnInit', () => {
     it('should draw results', () => {
       const drawResultsS = new Subject<any>();
@@ -3389,19 +3288,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       drawResultsS.next({ resultsToDraw: { searchId: 'searchId' } as ResultsToDraw });
 
       expect(canvasManager.drawSearchResults).toHaveBeenCalledWith({ searchId: 'searchId' } as ResultsToDraw);
-    });
-  });
-
-  describe('reviewSymbolsInGrid$ in ngOnInit', () => {
-    it('should show autocount review in grid modal ', () => {
-      const reviewSymbolsInGridS = new Subject<any>();
-      autocountFacade.reviewSymbolsInGrid$ = reviewSymbolsInGridS.asObservable();
-
-      createComponent();
-      reviewSymbolsInGridS.next({});
-
-      expect(component.reviewOnDrawingPanelBottomVisibleSubject$.value).toBe(false);
-      expect(component.isAutoCountReviewInGridSubject.value).toBe(true);
     });
   });
 
@@ -4085,28 +3971,41 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onContentReady', () => {
-    const parameters = [
-      { input: 'autoCountReviewInGridPopup', result: '0px 16px' },
-      { input: 'autoCountRepeatSearchPopup', result: '0px 16px' },
-      { input: 'autoCountSearchPatternPopup', result: '0px' },
-    ];
-    parameters.forEach((parameter) => {
-      it(`should set padding for dx-popup with id="${parameter.input}"`, () => {
+    [
+      {
+        input: 'autoCountReviewInGridPopup',
+        autoCountContextType: AutocountContextType.DefiningPrimarySearch,
+        result: '0px 16px',
+      },
+      {
+        input: 'autoCountRepeatSearchPopup',
+        autoCountContextType: AutocountContextType.DefiningRepeatSearch,
+        result: '0px 16px',
+      },
+      {
+        input: 'autoCountSearchPatternPopup',
+        autoCountContextType: AutocountContextType.ReviewingInGrid,
+        result: '0px',
+      },
+    ].forEach((testCase) => {
+      it(`should set padding for dx-popup with id="${testCase.input}"`, () => {
+        autocountFacade.activeContext$ = of({ type: testCase.autoCountContextType } as AutocountContext);
+
         createComponent();
 
-        const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
+        const popup = fixture.debugElement.query(By.css('#' + testCase.input)).componentInstance as DxPopupComponent;
         const parentElement = document.createElement('div');
         const contentElement = document.createElement('div');
         parentElement.appendChild(contentElement);
 
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
-          element: { id: parameter.input },
+          element: { id: testCase.input },
         };
 
         popup.onContentReady.emit(args);
 
-        expect(contentElement.style.padding).toEqual(parameter.result);
+        expect(contentElement.style.padding).toEqual(testCase.result);
       });
     });
 
