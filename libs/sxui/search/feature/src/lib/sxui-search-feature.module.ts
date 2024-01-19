@@ -27,7 +27,7 @@ export const searchFeatureRoutes: Route[] = [
     RouterModule.forChild(searchFeatureRoutes),
     SharedContentUnifiedSearchFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     DxCheckBoxModule,
     DxPopupModule,
     DxSelectBoxModule,

@@ -3,7 +3,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
@@ -16,11 +15,18 @@ describe('ColumnFactory', () => {
   beforeEach(() => {
     const scopes = [];
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

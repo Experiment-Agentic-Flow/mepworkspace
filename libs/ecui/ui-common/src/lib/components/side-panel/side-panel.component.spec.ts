@@ -4,7 +4,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SidePanelComponent } from './side-panel.component';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
@@ -16,8 +16,16 @@ describe(SidePanelComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [SidePanelComponent, IconButtonComponent],
-      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+      imports: [FormsModule, HttpClientModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
     }).compileComponents();
   });
 

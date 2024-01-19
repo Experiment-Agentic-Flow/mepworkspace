@@ -3,7 +3,7 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
@@ -29,11 +29,18 @@ describe('AutomaticFittingsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AutomaticFittingsEffects,
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],

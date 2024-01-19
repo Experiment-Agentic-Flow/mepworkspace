@@ -6,7 +6,7 @@ import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import {
   ContentSearchProviderConfig
 } from '@hcworkspace/shared/content/unified-search/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -29,7 +29,15 @@ describe('HvacTakeoffComponent', () => {
     const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         HvacTakeoffComponent,
         MockComponent(TakeoffSearchComponent),
@@ -39,7 +47,6 @@ describe('HvacTakeoffComponent', () => {
         { provide: TakeoffHvacFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

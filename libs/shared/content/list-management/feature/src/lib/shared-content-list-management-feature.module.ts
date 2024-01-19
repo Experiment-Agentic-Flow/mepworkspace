@@ -28,7 +28,7 @@ import { HttpClient } from '@angular/common/http';
     ReactiveFormsModule,
     SharedContentListManagementDataAccessModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     DxTreeListModule,
     DxPopupModule,
     DxTooltipModule,

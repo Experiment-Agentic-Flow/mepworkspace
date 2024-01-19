@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { initialManageContractorsState, ManageContractorsPartialState } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
+import { getPriceColumns } from './manage-contractors.selectors';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';

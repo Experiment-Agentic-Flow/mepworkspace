@@ -3,7 +3,7 @@ import { Guid } from 'guid-typescript';
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { FilterPanelComponent } from './filter-panel.component';
 import { FilterRowComponent } from './filter-row.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FilterModel } from './filter-model';
 import { ValuesProvider } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule, FilterSource, NoneCondition, FilterChangeTypes, ValueChecked, ViewConditionInfo, FilterChangeEvent } from '@hcworkspace/ecui/ui-common';
@@ -15,10 +15,18 @@ describe('FilterPanelComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, UiCommonModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        UiCommonModule
+      ],
       declarations: [FilterPanelComponent, FilterRowComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
       .compileComponents();

@@ -8,7 +8,7 @@ import { ConnectFileOrFolderItem, Drawing } from '@hcworkspace/shared/estimating
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -44,15 +44,20 @@ describe('DrawingTabComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         MockModule(ScrollingModule),
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         NgSelectModule,
         DevextremeTestDoublesModule,
         FormsModule,
       ],
       declarations: [DrawingTabComponent, MockComponent(DrawingFolderOptionsComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useValue: router },
         {
           provide: StateService,

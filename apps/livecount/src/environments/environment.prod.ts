@@ -18,7 +18,6 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   patternURI: 'https://services.trimbleplatform.com/autocount',
-  annotationsURI: 'https://services.trimbleplatform.com/annotations',
   copyJobOrchestratorURI: 'https://services.trimbleplatform.com/copyjoborchestrators',
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',

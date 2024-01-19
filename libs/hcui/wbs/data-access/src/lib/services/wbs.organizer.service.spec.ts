@@ -19,7 +19,7 @@ import {
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { using } from 'jasmine-test-cases';
 import { from, of, throwError } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -42,7 +42,16 @@ describe('WbsOrganizerService', () => {
 
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        HttpClientTestingModule
+      ],
       providers: [
         WbsOrganizerService,
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
@@ -50,7 +59,6 @@ describe('WbsOrganizerService', () => {
         { provide: CONNECT_ECOM_URI, useFactory: () => 'https://ecom.connect.test.com' },
         { provide: OrganizerClient, useFactory: () => orgClientStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     })
   );

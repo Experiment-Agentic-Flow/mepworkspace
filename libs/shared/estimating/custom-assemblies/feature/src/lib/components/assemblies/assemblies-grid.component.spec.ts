@@ -7,7 +7,7 @@ import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
@@ -67,7 +67,7 @@ describe('AssembliesGridComponent', () => {
         return of(key);
       },
       translate(key) {
-        return 'en.'+ key;
+        return key;
       },
       config: {
         availableLangs: ['en-en'],
@@ -79,8 +79,7 @@ describe('AssembliesGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        AssembliesGridComponent,
-        TranslocoTestingModule         
+        AssembliesGridComponent,    
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
@@ -506,7 +505,7 @@ describe('AssembliesGridComponent', () => {
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
-        expect(deleteTooltipText).toEqual('en.assemblies.assembliesGrid.deleteButtonTooltip');
+        expect(deleteTooltipText).toEqual('assemblies.assembliesGrid.deleteButtonTooltip');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonTooltip');
       });
 
@@ -522,7 +521,7 @@ describe('AssembliesGridComponent', () => {
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
-        expect(deleteTooltipText).toEqual('en.assemblies.assembliesGrid.deleteButtonDisabledTooltip');
+        expect(deleteTooltipText).toEqual('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
       });
 
@@ -575,7 +574,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let folderNameItemText = component.gridOptions.toolbarOptions.items[4].text;
-        expect(folderNameItemText).toBe('en.assemblies.assembliesGrid.viewAssemblyInFolder');
+        expect(folderNameItemText).toBe('assemblies.assembliesGrid.viewAssemblyInFolder');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: 'Test Assembly Folder 1',
         });
@@ -625,7 +624,7 @@ describe('AssembliesGridComponent', () => {
           (tooltipText) => (editTooltipText = tooltipText)
         );
 
-        expect(editTooltipText).toEqual('en.assemblies.assembliesGrid.editButtonTooltip');
+        expect(editTooltipText).toEqual('assemblies.assembliesGrid.editButtonTooltip');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.editButtonTooltip');
       });
 
@@ -642,7 +641,7 @@ describe('AssembliesGridComponent', () => {
           (tooltipText) => (editTooltipText = tooltipText)
         );
 
-        expect(editTooltipText).toEqual('en.assemblies.assembliesGrid.editButtonDisabledTooltip');
+        expect(editTooltipText).toEqual('assemblies.assembliesGrid.editButtonDisabledTooltip');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.editButtonDisabledTooltip');
       });
     });
@@ -756,9 +755,9 @@ describe('AssembliesGridComponent', () => {
       component.deleteSelectedAssembly('1');
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith({
-        message: 'en.assemblies.assembliesGrid.permanentlyDeleteAssembly',
-        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
-        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
+        message: 'assemblies.assembliesGrid.permanentlyDeleteAssembly',
+        primaryButtonText: 'assemblies.deleteConfirmButtonText',
+        secondaryButtonText: 'assemblies.deleteCancelButtonText',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
@@ -914,7 +913,7 @@ describe('AssembliesGridComponent', () => {
         (tooltipText) => (duplicateTooltipText = tooltipText)
       );
 
-      expect(duplicateTooltipText).toEqual('en.assemblies.assembliesGrid.duplicateButtonTooltip');
+      expect(duplicateTooltipText).toEqual('assemblies.assembliesGrid.duplicateButtonTooltip');
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.duplicateButtonTooltip');
     });
 
@@ -930,7 +929,7 @@ describe('AssembliesGridComponent', () => {
         (tooltipText) => (duplicateTooltipText = tooltipText)
       );
 
-      expect(duplicateTooltipText).toEqual('en.assemblies.assembliesGrid.duplicateButtonDisabledTooltip');
+      expect(duplicateTooltipText).toEqual('assemblies.assembliesGrid.duplicateButtonDisabledTooltip');
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.duplicateButtonDisabledTooltip');
     });
   });

@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -8,11 +8,20 @@ import { SubContractorsSection } from './sub-contractors-section';
 describe('SubContractorsSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         SubContractorsSection,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         TranslocoService,
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -75,7 +84,7 @@ describe('SubContractorsSection', () => {
 
       expect(subContractorsData).toEqual(<any>{
         subContractors: {
-          translatedHeader: 'en.estimateExport.finalPricing.subContractors',
+          translatedHeader: 'estimateExport.finalPricing.subContractors',
           childRows: [
             { cellValue: '1,000.00', translatedHeader: 'Flooring' },
             { cellValue: '2,000.00', translatedHeader: 'Roofing' },
@@ -84,17 +93,17 @@ describe('SubContractorsSection', () => {
         },
         subContractors_total: {
           cellValue: '20.15',
-          translatedHeader: 'en.estimateExport.finalPricing.total ($):',
+          translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: false,
         },
         subContractors_subtotal: {
           cellValue: '15.00',
-          translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
         },
         subContractors_adjustment: {
           cellValue: '11.5%',
-          translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):',
+          translatedHeader: 'estimateExport.finalPricing.adjustment (%):',
           deleteRow: false,
         },
       });
@@ -143,23 +152,23 @@ describe('SubContractorsSection', () => {
 
       expect(subContractorsData).toEqual(<any>{
         subContractors: {
-          translatedHeader: 'en.estimateExport.finalPricing.subContractors',
+          translatedHeader: 'estimateExport.finalPricing.subContractors',
           childRows: [],
           deleteRow: true,
         },
         subContractors_total: {
           cellValue: '20.15',
-          translatedHeader: 'en.estimateExport.finalPricing.total ($):',
+          translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: true,
         },
         subContractors_subtotal: {
           cellValue: '15.00',
-          translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: true,
         },
         subContractors_adjustment: {
           cellValue: '11.5%',
-          translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):',
+          translatedHeader: 'estimateExport.finalPricing.adjustment (%):',
           deleteRow: true,
         },
       });
