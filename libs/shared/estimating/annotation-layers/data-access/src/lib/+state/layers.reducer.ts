@@ -59,7 +59,11 @@ const layersReducer = createReducer(
   initialState,
   on(LayersActions.layersEffectsInit, (state) => ({
     ...state,
+    isCreateOrEditLayerPopupVisible: false,
+    isLayerSaveInProgress: false,
+    isLayerDeleteInProgress: false,
     isSaveTemplateDialogOpen: false,
+    isImportLayerTemplatePopupVisible: false,
   })),
   on(LayersActions.initializeLayersForestSuccess, (state, action) => ({
     ...state,
