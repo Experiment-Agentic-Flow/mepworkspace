@@ -51,7 +51,7 @@ export const editProjectSuccess = createAction('[Projects] Edit Project Success'
   payload,
 }));
 
-export const editProjectSuccessNotReseted = createAction('[Projects] Edit And Keep Project Success', (payload: ProjectResponse) => ({
+export const editProjectSuccessWithReset = createAction('[Projects] Edit Success And Reset Project', (payload: ProjectResponse) => ({
   payload,
 }));
 
