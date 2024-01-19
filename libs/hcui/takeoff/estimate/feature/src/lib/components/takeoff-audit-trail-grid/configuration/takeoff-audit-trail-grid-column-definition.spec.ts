@@ -33,7 +33,15 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },

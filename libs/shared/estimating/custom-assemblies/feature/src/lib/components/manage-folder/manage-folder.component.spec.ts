@@ -2,8 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -32,12 +31,8 @@ describe('ManageFolderComponent', () => {
         MockModule(SharedUserInterfaceMepDialogModule),
         MockModule(SharedUserInterfaceMepSpinnerModule),
         MockModule(SharedEstimatingUserInterfaceIndustryToolbarModule),
-        DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+        DevExtremeModule, FormsModule, ReactiveFormsModule],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       ],
     }).compileComponents();

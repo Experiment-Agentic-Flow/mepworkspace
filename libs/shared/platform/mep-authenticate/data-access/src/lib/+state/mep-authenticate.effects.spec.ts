@@ -79,7 +79,17 @@ describe('MepAuthenticateEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [
+        HttpClientTestingModule,
+        EffectsModule.forRoot([]), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         MepAuthenticateEffects,
         provideMockStore({ initialState }),

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -12,12 +13,11 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -27,8 +27,6 @@ export class GraphicalTakeoffStateService extends StateService {
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
-  isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
   currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
@@ -75,7 +73,7 @@ export class GraphicalTakeoffStateService extends StateService {
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
-  
+
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
@@ -145,6 +143,10 @@ export class GraphicalTakeoffStateService extends StateService {
     annotationSourceName: string;
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
+  }
+
+  updateScale(drawingId, scaleMultiplier) {
+    this.takeoffOrchestratorFacade.updateScale(drawingId, scaleMultiplier);
   }
 
   updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds) {

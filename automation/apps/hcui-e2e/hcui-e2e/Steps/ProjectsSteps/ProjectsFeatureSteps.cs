@@ -29,6 +29,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     private Spinners _spinner;
     private int NoOfProjectsBeforeDeletion, NoOfProjectsAfterDeletion;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
+    private List<ProjectFields> _projectFieldsDateList = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"));
 
     public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage, Spinners spinner)
     {
@@ -99,6 +100,16 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1);
       Assert.True(value);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"Project is created with edit estimate name displayed in the project overview grid page")]
+    public void ThenProjectIsCreatedWithEditEstimateNameDisplayedInTheProjectOverviewGridPage()
+    {
+      _projectHelper.NavigateToProjects();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectsPage.IsProjectsPageVisible();
+      Assert.Equal(_projectFieldsDateList[1].Name + "_" + DateTime.Now.ToString("yyyyMMddHH"), _projectsPage.IsProjectNameDisplayedAsEstimateName());
       _projectHelper.DeleteAllProjects();
     }
 

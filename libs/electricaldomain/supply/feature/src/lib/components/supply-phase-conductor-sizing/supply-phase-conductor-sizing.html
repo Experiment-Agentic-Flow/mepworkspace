@@ -1,7 +1,7 @@
 <div style="display: flex;align-items: flex-start;gap: 8px;">
 
     <mat-chip-listbox *ngIf="phaseConductorSizingModeOptions !== null">
-        <mat-chip class="phase-conductor-chip" *ngFor="let opt of phaseConductorSizingModeOptions!.availableOptions!"
+        <mat-chip id="phaseConductorSizing" class="phase-conductor-chip" *ngFor="let opt of phaseConductorSizingModeOptions!.availableOptions!"
                       [editable]="false" disableRipple="true"
                       [highlighted]="opt.value === phaseConductorSizingMode"
                       (click)="onUpdatePhaseConductorSizingMode(opt!.value!)"

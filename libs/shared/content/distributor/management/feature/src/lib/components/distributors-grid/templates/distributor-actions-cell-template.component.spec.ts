@@ -14,7 +14,7 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
 }) class WrapperComponent {
   dataSource = [
     {
-      relationshipId: 'relationshipId'
+      id: 'relationshipId'
     }
   ];
 }

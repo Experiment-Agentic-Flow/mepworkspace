@@ -47,7 +47,7 @@ describe('AssemblyContentSearchComponent', () => {
         AssemblyContentSearchComponent,
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
-        TranslocoTestingModule],
+      ],
       providers: [
         {
           provide: StateService,
@@ -60,7 +60,9 @@ describe('AssemblyContentSearchComponent', () => {
 
     TestBed.overrideComponent(AssemblyContentSearchComponent, {
       set: {
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule,
+        ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });

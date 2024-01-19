@@ -106,6 +106,7 @@ export enum COMMAND {
   openLayerSelector = 'openLayerSelector',
   renameCurrentDrawing = 'renameCurrentDrawing',
   measurementSummary = 'measurementSummary',
+  addImage = 'addImage',
   downloadActiveDrawing = 'downloadActiveDrawing',
   drawingCompare = 'drawingCompare',
   drawingCompareReset = 'drawingCompareReset',

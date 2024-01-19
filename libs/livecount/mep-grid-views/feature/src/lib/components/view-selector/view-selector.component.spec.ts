@@ -4,7 +4,7 @@ import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-a
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 
@@ -29,9 +29,17 @@ describe('ViewSelectorComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ViewSelectorComponent],
-      imports: [TranslocoTestingModule, MockModule(FormsModule), MockModule(NgSelectModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(FormsModule), MockModule(NgSelectModule)
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
         { provide: StateService, useValue: stateService },
       ],
@@ -77,12 +85,12 @@ describe('ViewSelectorComponent', () => {
 
     const expectedResult = [
       {
-        headerName: 'en.mepGridViewsFeature.viewSelector.systemViews',
+        headerName: 'mepGridViewsFeature.viewSelector.systemViews',
         childItems: [defaultView],
         expanded: true,
       },
       {
-        headerName: 'en.mepGridViewsFeature.viewSelector.myViews',
+        headerName: 'mepGridViewsFeature.viewSelector.myViews',
         childItems: [view2, view1],
         expanded: true,
       },
@@ -133,7 +141,7 @@ describe('ViewSelectorComponent', () => {
 
   it('should toggle view group', () => {
     const viewGroup = {
-      headerName: 'en.mepGridViewsFeature.viewSelector.myViews',
+      headerName: 'mepGridViewsFeature.viewSelector.myViews',
       childItems: [],
       expanded: true,
     };

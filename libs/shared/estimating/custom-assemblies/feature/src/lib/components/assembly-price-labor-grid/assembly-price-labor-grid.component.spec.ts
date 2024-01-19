@@ -2,16 +2,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, CalculationBaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('AssemblyPriceLaborGridComponent', () => {
   let component: AssemblyPriceLaborGridComponent;
@@ -44,7 +44,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AssemblyPriceLaborGridComponent, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [AssemblyPriceLaborGridComponent],
       providers: [
         {
           provide: AssemblyPriceLaborGridConfig,
@@ -53,13 +53,14 @@ describe('AssemblyPriceLaborGridComponent', () => {
               getGridOptions: () => mockGridOptions,
             }),
         },
+        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
+        { provide: TranslocoLocaleService, useValue: { getCurrencySymbol: () => { return '' } } },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         {
           provide: StateService,
           useValue: stateServiceStub,
         },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents()
     

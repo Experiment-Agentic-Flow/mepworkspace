@@ -2,7 +2,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { takeoffOrchestratorReducer, initialState, TakeoffOrchestratorState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import * as TakeoffOrchestratorBroadcastActions from './takeoff-orchestrator-broadcast.actions';
 
 describe('TakeoffOrchestrator Reducer', () => {
   it('should set takeoffResultInformation when takeoffCreated()', () => {
@@ -133,5 +132,23 @@ describe('TakeoffOrchestrator Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.deleteErrorInformation).toEqual(deleteErrorInformation);
+  });
+
+  it('should set updateScaleInformation true when updateScaleInformation()', () => {
+    const action = TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: 'drawingId' });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.updateScaleInformation).toEqual({ success: true });
+  });
+
+  it('should set updateScaleInformation undefined when updateScaleCompleted()', () => {
+    const action = TakeoffOrchestratorActions.updateScaleCompleted();
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.updateScaleInformation).toEqual(undefined);
   });
 });

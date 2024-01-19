@@ -1,14 +1,21 @@
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TestBed } from '@angular/core/testing';
 import { ProjectDistributorsGridColumnDefinition } from './project-distributors-grid-column-definition';
 
 describe('ProjectDistributorsGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ProjectDistributorsGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -19,7 +26,7 @@ describe('ProjectDistributorsGridColumnDefinition', () => {
         propertyName: 'distributorName',
         expected: {
           allowResizing: false,
-          dataField: 'name',
+          dataField: 'distributor.name',
           sortOrder: 'asc',
         },
       },
@@ -27,7 +34,7 @@ describe('ProjectDistributorsGridColumnDefinition', () => {
         propertyName: 'accountId',
         expected: {
           allowResizing: false,
-          dataField: 'distributorId',
+          dataField: 'distributor.id',
         },
       },
     ];

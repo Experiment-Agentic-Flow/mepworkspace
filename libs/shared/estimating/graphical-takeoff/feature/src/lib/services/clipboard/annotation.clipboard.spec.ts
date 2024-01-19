@@ -4,6 +4,7 @@ import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/
 import {
   AnnotationObjectStyler,
   CanvasManager,
+  Connection,
   CursorEventsProcessor,
   ObjectFactory,
   ObjectUtils,
@@ -24,6 +25,7 @@ describe('AnnotationClipboard', () => {
   let fabricCanvasMock: fabric.Canvas;
   let ruleResultFactory: RuleResultFactory;
   let canvasManager: CanvasManager;
+  let connection: Connection;
 
   const clipboardRulesServiceStub: ClipboardRulesService = <any>{
     isValidObject() {},
@@ -35,7 +37,7 @@ describe('AnnotationClipboard', () => {
     scaleAllowsObjectsPasted() {},
   };
 
-  const annotationObjectStylerStub: AnnotationObjectStyler = <any>{
+  const annotationObjectStyler: AnnotationObjectStyler = <any>{
     setSpecialStyle: () => {},
   };
 
@@ -54,17 +56,29 @@ describe('AnnotationClipboard', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     cursorEventsProcessor = MockService(CursorEventsProcessor);
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: annotationObjectStylerStub, useFactory: () => annotationObjectStylerStub },
+        { provide: annotationObjectStyler, useFactory: () => annotationObjectStyler },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: Connection, useValue: connection },
         { provide: ClipboardRulesService, useFactory: () => clipboardRulesServiceStub },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -148,7 +162,13 @@ describe('AnnotationClipboard', () => {
     spyOn(fabric, 'Group').and.callFake(fakeGroupConstructor);
 
     (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 34, top: 56 });
-    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({ left: 78, top: 91 });
+    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.callFake((annotation) => {
+      if (annotation.group) {
+        return { left: 78, top: 91 };
+      }
+
+      return { left: 0, top: 0 };
+    });
 
     spyOn(clipboardRulesServiceStub, 'isValidObject').and.callFake(
       () => spyResult.clipboardRulesServiceStub.isValidObject
@@ -165,7 +185,7 @@ describe('AnnotationClipboard', () => {
     spyOn(clipboardRulesServiceStub, 'scaleAllowsObjectsPasted').and.callFake(
       () => spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted
     );
-    spyOn(annotationObjectStylerStub, 'setSpecialStyle');
+    spyOn(annotationObjectStyler, 'setSpecialStyle');
 
     (canvasManager.getActiveCanvas as jasmine.Spy).and.callFake(() => fabricCanvasMock);
     (canvasManager.getActiveDrawingScale as jasmine.Spy).and.callFake(
@@ -240,6 +260,11 @@ describe('AnnotationClipboard', () => {
               groupType: circleType,
               type: circleType,
               polygon: Object.assign(spyResult.activeObject, polygon),
+              clone: function (cloneCallback) {
+                cloneCallback(Object.assign({}, this));
+              },
+              left: 5,
+              top: 5,
             };
             spyResult.activeObject = circle;
             spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
@@ -542,11 +567,10 @@ describe('AnnotationClipboard', () => {
       expect(canvasManager.getActiveDrawingScale).not.toHaveBeenCalled();
       expect(clipboardRulesServiceStub.isValidScale).not.toHaveBeenCalled();
       expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
-      expect(canvasManager.getActiveDrawingScale).not.toHaveBeenCalled();
       expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
       expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
       expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
-      expect(annotationObjectStylerStub.setSpecialStyle).not.toHaveBeenCalled();
+      expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -811,6 +835,11 @@ describe('AnnotationClipboard', () => {
                 Object.assign(this, propertySet);
               },
               setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+              clone: function (cloneCallback) {
+                cloneCallback(Object.assign({}, this));
+              },
+              left: 5,
+              top: 5,
             } as any;
             spyResult.ObjectUtils.getObjectsOfObject = [workspace];
 
@@ -818,12 +847,12 @@ describe('AnnotationClipboard', () => {
             annotationClipboard.paste();
 
             expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
-              `en.canvas.${workspaceGroupType}Label`,
+              `canvas.${workspaceGroupType}Label`,
               workspace.groupType,
               workspace.id
             );
 
-            expect(workspace.label).toEqual(`en.canvas.${workspaceGroupType}Label 1`);
+            expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
           });
         }
       );
@@ -839,6 +868,11 @@ describe('AnnotationClipboard', () => {
               },
               setCoords: jasmine.createSpy('fabric.Object.setCoords'),
               detailScale: {},
+              clone: function (cloneCallback) {
+                cloneCallback(Object.assign({}, this));
+              },
+              left: 5,
+              top: 5,
             };
             spyResult.ObjectUtils.getObjectsOfObject = [workspace];
 
@@ -959,6 +993,7 @@ describe('AnnotationClipboard', () => {
       const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
 
       expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
       expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
@@ -1065,6 +1100,7 @@ describe('AnnotationClipboard', () => {
       const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
 
       expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
       expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
@@ -1150,6 +1186,7 @@ describe('AnnotationClipboard', () => {
       const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
 
       expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
       expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);

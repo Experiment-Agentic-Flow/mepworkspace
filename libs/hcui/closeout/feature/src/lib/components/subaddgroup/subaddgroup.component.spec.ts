@@ -3,7 +3,7 @@ import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/clos
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubaddgroupComponent } from './subaddgroup.component';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -67,11 +67,18 @@ describe('SubaddgroupComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [SubaddgroupComponent],
-        imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+        imports: [DevextremeTestDoublesModule, 
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+        ],
         providers: [
           SubaddgroupComponent,
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+            { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         ],

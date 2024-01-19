@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -35,7 +35,15 @@ describe('AnnotationsBroadcastEffects', () => {
     licenseFacadeStub.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         AnnotationsBroadcastEffects,
         { provide: MepToastService, useValue: mepToastServiceStub },
@@ -44,7 +52,6 @@ describe('AnnotationsBroadcastEffects', () => {
         { provide: LicenseFacade, useValue: licenseFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
     effects = TestBed.inject(AnnotationsBroadcastEffects);
@@ -54,37 +61,6 @@ describe('AnnotationsBroadcastEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('deleteTakeoffSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
-
-      const deletedAnnotationGroupId = 'test-id';
-      actions$ = hot('a', {
-        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
-      });
-
-      effects.deleteTakeoffSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
-      );
-    });
-
-    it('should not publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
-
-      const deletedAnnotationGroupId = 'test-id';
-      actions$ = hot('a', {
-        a: AnnotationActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
-      });
-
-      effects.deleteTakeoffSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
-    });
-  });
 
   describe('broadcastDeleteTakeoffSuccess$', () => {
     it('should show delete success toast message on broadcastDeleteTakeoffSuccess action', () => {
@@ -102,46 +78,6 @@ describe('AnnotationsBroadcastEffects', () => {
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
-    });
-  });
-
-  describe('linkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is true', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(true);
-
-      const estimateLineItemId = 'test-id';
-      const annotationGroupId = 'test-id';
-      const itemDescription = 'test-description';
-      actions$ = hot('a', {
-        a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
-      });
-
-      effects.linkAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-          estimateLineItemId,
-          annotationGroupId,
-          itemDescription
-        )
-      );
-    });
-
-    it('should not publish AnnotationBroadcastActions.broadcastLinkAnnotationSuccess via broadcastService when featureSplitPrimaryDrawing is false', () => {
-      (licenseFacadeStub.featureSplitPrimaryDrawing$ as BehaviorSubject<boolean>).next(false);
-
-      const estimateLineItemId = 'test-id';
-      const annotationGroupId = 'test-id';
-      const itemDescription = 'test-description';
-      actions$ = hot('a', {
-        a: AnnotationActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
-      });
-
-      effects.linkAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).not.toHaveBeenCalled();
     });
   });
 

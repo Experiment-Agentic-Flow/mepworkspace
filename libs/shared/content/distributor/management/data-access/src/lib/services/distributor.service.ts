@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@angular/core";
 import { DistributorConfig } from "../config/distributor.config";
 import { HttpClient } from "@angular/common/http";
-import { Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
+import { DistributorResponse, Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
 import { Observable } from "rxjs";
 
 @Injectable({
@@ -32,5 +32,9 @@ export class DistributorService {
 
     const url = `${this.distributorURI}/v1/distributors/locations?${queryParams.join('&')}`;
     return this.httpClient.get<Paginated<SearchedDistributor>>(url);
+  }
+
+  getDistributor(distributorId: string): Observable<DistributorResponse> {
+    return this.httpClient.get<DistributorResponse>(`${this.distributorURI}/v1/distributors/${distributorId}`);
   }
 }

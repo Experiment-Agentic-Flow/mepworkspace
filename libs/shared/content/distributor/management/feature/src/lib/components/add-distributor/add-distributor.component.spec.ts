@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EMPTY, of, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -15,10 +15,10 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
-import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -55,7 +55,16 @@ describe('AddDistributorComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        MockModule(NgSelectModule)
+      ],
       declarations: [
         FormGroupStubDirective,
         AddDistributorComponent,
@@ -63,7 +72,6 @@ describe('AddDistributorComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
         { provide: DialogService, useFactory: () => dialogServiceStub },
@@ -173,7 +181,7 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Submitted }] });
       mepGrid.gridOptions.toolbarOptions.items
         .find((i) => i.id === 'addConnection')
         .disableItem$.subscribe((disabled) => (emit = disabled));
@@ -192,7 +200,7 @@ describe('AddDistributorComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Available }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Available }] });
       mepGrid.gridOptions.toolbarOptions.items
         .find((i) => i.id === 'addConnection')
         .tooltipText$.subscribe((tooltipText) => (emit = tooltipText));

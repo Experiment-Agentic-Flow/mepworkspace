@@ -4,7 +4,7 @@ import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/f
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
@@ -73,7 +73,16 @@ describe('TakeoffPanelComponent', () => {
     spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         TakeoffPanelComponent,
         SliderPanelComponent,
@@ -85,7 +94,6 @@ describe('TakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: QuantityTakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore({ initialState }),
         { provide: QuantityTakeoffItemDetailsFacade, useFactory: () => takeoffItemDetailFacade },
         { provide: StateService, useFactory: () => stateService },
