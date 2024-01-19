@@ -4,8 +4,9 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
 import { ErpVendorResponse, UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { TranslocoService } from "@ngneat/transloco";
-import { Subject } from "rxjs";
+import { Observable, Subject, of } from "rxjs";
 import { take, takeUntil } from "rxjs/operators";
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 @Component({
   selector: 'mep-edit-relationship-dialog',
@@ -17,6 +18,9 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() isErpVendorVisible: boolean;
   @Input() displayEditDialog: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() editCompleted: EventEmitter<boolean> = new EventEmitter();
+  
+  contacts$: Observable<Partial<Contact>[]> = of([]);
 
   private unsubscribe$ = new Subject<void>();
   editRelationshipForm: FormGroup;
@@ -24,6 +28,18 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   get erpVendorCodeControl() {
     return this.editRelationshipForm?.get('erpVendorCode');
+  }
+
+  get supplierNameControl() {
+    return this.editRelationshipForm?.get('supplierName');
+  }
+
+  get addressControl() {
+    return this.editRelationshipForm?.get('address');
+  }
+
+  get emailControl() {
+    return this.editRelationshipForm?.get('email');
   }
 
   constructor(
@@ -37,8 +53,15 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.createEditRelationshipForm();
   }
 
+  onSelectedContactsChange(contacts) {
+    this.contacts$ = of(contacts.map((contact) => ({id: contact.email, email: contact.email})))
+    this.editRelationshipForm.patchValue({
+      email: contacts.map(contact => contact.email)
+    });
+  }
+
   createEditRelationshipForm(): void {
-    this.editRelationshipForm = this.formBuilder.group({ erpVendorCode: [] });
+    this.editRelationshipForm = this.formBuilder.group({ erpVendorCode: [], supplierName: '', address: '', email: [''] });
   }
 
   onUpdateEvent(): void {
@@ -63,13 +86,14 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       this.distributorFacade.updateRelationship(selectedRelationshipId, [operation]);
     });
 
-    this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
       this.showSpinner = false;
       this.closePopUp();
+      this.editCompleted.emit();
       this.toastService.success(this.translocoService.translateObject('distributorManagement.updateRelationshipSuccess'));
     });
 
-    this.distributorFacade.isUpdatedRelationshipFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.distributorFacade.isUpdatedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
       this.showSpinner = false;
       this.toastService.error(this.translocoService.translateObject('distributorManagement.updateRelationshipFailure'));
     });

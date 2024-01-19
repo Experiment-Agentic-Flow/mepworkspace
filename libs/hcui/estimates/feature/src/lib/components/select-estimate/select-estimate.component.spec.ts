@@ -4,7 +4,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { of } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectComponent } from '@ng-select/ng-select';
 
 describe('SelectEstimateComponent', () => {
@@ -19,11 +19,18 @@ describe('SelectEstimateComponent', () => {
     ] as Estimate[]);
     
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [SelectEstimateComponent, MockComponent(NgSelectComponent)],
       providers:[
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
 

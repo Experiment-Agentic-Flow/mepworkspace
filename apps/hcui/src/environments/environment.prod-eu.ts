@@ -1,8 +1,8 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -44,7 +44,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   patternURI: 'https://euservices.trimbleplatform.com/autocount',
-  annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
@@ -61,7 +60,6 @@ export const environment: IEnvironment = {
     hubName: 'DuplicateHub',
     url: 'https://euservices.trimbleplatform.com/copyjoborchestrators/duplicatehub',
   },
-  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
@@ -99,11 +97,6 @@ export const environment: IEnvironment = {
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
-  takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
@@ -111,7 +104,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
-  wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
   workbenchRegionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],

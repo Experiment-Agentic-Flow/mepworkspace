@@ -15,7 +15,16 @@ describe(SnackbarComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterModule.forRoot([])],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              TranslocoLocaleModule, RouterModule.forRoot([])
+            ],
             declarations: [SnackbarComponent],
             providers: [
                 {provide: APP_BASE_HREF, useValue: '/'}

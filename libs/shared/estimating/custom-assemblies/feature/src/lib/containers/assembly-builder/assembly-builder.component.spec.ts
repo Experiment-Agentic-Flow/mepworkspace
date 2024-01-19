@@ -87,7 +87,7 @@ describe('AssemblyBuilderComponent', () => {
         return of(key);
       },
       translate(key) {
-        return 'en.'+key;
+        return key;
       },
       config: {
         availableLangs: ['en-en'],
@@ -112,7 +112,15 @@ describe('AssemblyBuilderComponent', () => {
       imports: [
         AssemblyBuilderComponent,
         StoreModule.forRoot({}),
-        TranslocoTestingModule],
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
@@ -650,10 +658,10 @@ describe('AssemblyBuilderComponent', () => {
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
-        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
+        title: 'assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBe(false);
@@ -677,10 +685,10 @@ describe('AssemblyBuilderComponent', () => {
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
-        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
+        title: 'assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'assemblies.assembliesBuilder.closeDialogStayButton',
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBe(true);

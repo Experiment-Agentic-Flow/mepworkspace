@@ -1,5 +1,5 @@
 import { using } from 'jasmine-test-cases';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -36,7 +36,6 @@ describe('CountrySelectComponent', () => {
         imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
         declarations: [CountrySelectComponent],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ],
       }).compileComponents();

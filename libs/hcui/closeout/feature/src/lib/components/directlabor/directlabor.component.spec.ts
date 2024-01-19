@@ -72,7 +72,18 @@ describe('DirectlaborComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, NgSelectModule, TranslocoTestingModule],
+      imports: [
+        CommonModule,
+        FormsModule,
+        NgSelectModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [DirectlaborComponent, BlendedRateMockComponent, CrewRateMockComponent],
 
       providers: [

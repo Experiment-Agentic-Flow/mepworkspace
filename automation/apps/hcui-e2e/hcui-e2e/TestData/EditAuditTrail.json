@@ -24,7 +24,7 @@
     "TotalPrice": "44.40",
     "TotalLabor": "99.990",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "C"
   },
   {
@@ -51,7 +51,7 @@
     "TotalPrice": "125.37",
     "TotalLabor": "28.238",
     "Origin": "Manual",
-    "Source": "Custom",
+    "Source": "Estimate Items",
     "Measure": "L"
   },
   // custom trade service item after edit count quantity in Audit Trail Grid

@@ -4,5 +4,9 @@
   },
   "unlinkAnnotation": {
     "failedUnlink": "Erreur lors de l'association de l'article à l'annotation"
+  },
+  "deleteLineItemsByAnnotations": {
+    "success": "Takeoff successfully updated",
+    "failed": "Failed to update the Audit Trail"
   }
 }

@@ -1,7 +1,7 @@
 import { AssemblyItemsGridDefinition } from './assembly-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
@@ -9,10 +9,19 @@ import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/ta
 describe('AssemblyItemsGridDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         AssemblyItemsGridDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -70,7 +79,7 @@ describe('AssemblyItemsGridDefinition', () => {
             {
               type: 'range',
               min: 0.0,
-              message: 'en.assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage',
+              message: 'assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage',
             },
           ],
         },
@@ -91,7 +100,7 @@ describe('AssemblyItemsGridDefinition', () => {
             {
               type: 'range',
               min: 0.01,
-              message: 'en.assembliesTakeoffFeature.assemblyItems.assemblyItemFrequencyValidationRangeMessage',
+              message: 'assembliesTakeoffFeature.assemblyItems.assemblyItemFrequencyValidationRangeMessage',
             },
           ],
         },

@@ -7,14 +7,12 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
-  class="hasBreadcrumbs"
-  [ngClass]="!isCanvasVisible ? 'panel-takeoff-canvas-not-visible' : ''"
+  class="hasBreadcrumbs"  
 >
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area
-        id="takeoffCanvasSplitArea"
-        *ngIf="isCanvasVisible"
+        id="takeoffCanvasSplitArea"        
         [size]="canvasSplitSize"
         [maxSize]="defaultCanvasSplit"
         style="overflow: hidden"
@@ -32,7 +30,6 @@
           (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
           (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
-          (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
           [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
         >
@@ -72,7 +69,7 @@
               (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
               (estimateAssembliesTakeoffClicked)="onTakeoffToolbarEstimateAssembliesTakeoff()"
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
-              [allowCombinePrimaryDrawing]="!isCanvasVisible"
+              [allowCombinePrimaryDrawing]="false"
             >
             </mep-takeoff-toolbar>
           </div>
@@ -80,18 +77,9 @@
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
               [isPanelOpen]="isBottomPanelOpen"
-              [isQuantityReadOnly]="isQuantityReadOnly"
-              (close)="closeBottomPanel()"
               (linkAnnotationChanged)="onLinkChange($event)"
-              (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
               (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
               (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
-              (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
-              (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
-              (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
-              (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
-              (takeoffCommitted)="onTakeoffCommitted($event)"
-              (takeoffCancelled)="onTakeoffCancelled()"
             >
             </mep-takeoff-bottom-panel>
           </div>

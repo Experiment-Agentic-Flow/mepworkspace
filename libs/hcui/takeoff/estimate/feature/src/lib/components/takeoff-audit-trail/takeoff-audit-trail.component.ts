@@ -43,7 +43,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
-  @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() onLinkAnnotationClicked = new EventEmitter<{
     isOpen: boolean;
@@ -73,7 +72,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
-
+    
     if (!this.hasGraphicalTakeoff) {
       combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
         .pipe(take(1))
@@ -83,10 +82,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
         });
     }
-  }
-
-  onRemoveRow(estimateLineItem) {
-    this.removeRow.emit(estimateLineItem);
   }
 
   onSelectItemId(id: string) {

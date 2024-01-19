@@ -39,7 +39,6 @@ export const environment = {
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   get drawingCompareSettings() {

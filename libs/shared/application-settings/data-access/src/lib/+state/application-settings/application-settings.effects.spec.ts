@@ -9,7 +9,7 @@ import {
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -60,7 +60,14 @@ describe('ApplicationSettingsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         ApplicationSettingsEffects,
         {
@@ -73,7 +80,6 @@ describe('ApplicationSettingsEffects', () => {
         { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
@@ -247,7 +253,7 @@ describe('ApplicationSettingsEffects', () => {
       subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
-      expect(toastServiceSpy).toHaveBeenCalledWith('en.region.industriesResetSuccessfully');
+      expect(toastServiceSpy).toHaveBeenCalledWith('region.industriesResetSuccessfully');
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {

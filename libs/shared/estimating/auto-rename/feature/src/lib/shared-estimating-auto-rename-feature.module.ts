@@ -34,7 +34,7 @@ import { AutoRenameResultEditCellTemplateComponent } from './components/drawings
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSnackbarModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [

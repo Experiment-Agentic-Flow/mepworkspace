@@ -2,7 +2,7 @@ import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakremoveComponent } from './breakremove.component';
 import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 
@@ -17,10 +17,17 @@ describe('BreakremoveComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [BreakremoveComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
       ],
     }).compileComponents();

@@ -30,8 +30,15 @@ describe('CreatePopoverMenuComponent', () => {
     TestBed.configureTestingModule({
       providers: [   { provide: TranslocoService, useFactory: () => translocoServiceStub }],
       imports: [
-          TranslocoTestingModule, TranslocoLocaleModule,
-          CreatePopoverMenuComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        TranslocoLocaleModule,
+        CreatePopoverMenuComponent,
       ],
     }).compileComponents();
   }));

@@ -11,7 +11,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -79,12 +79,17 @@ describe('ManageEstimateComponent', () => {
 
   TestBed.configureTestingModule({
     declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
-    imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
+    imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, 
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+           defaultLang: 'en',
+        }
+      }),
+      NgSelectModule
+    ],
     providers: [
-      {
-        provide: TRANSLOCO_CONFIG,
-        useValue: { missingHandler: { logMissingKey: false } },
-      },
       { provide: StateService, useFactory: () => stateServiceStub },
       { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
     ],
@@ -148,7 +153,7 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
 
         expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
         ]);
       });
     });
@@ -157,27 +162,27 @@ describe('ManageEstimateComponent', () => {
       {
         selectedIndustries: [DiscriminatorIndustry.Mechanical],
         industry: DiscriminatorIndustry.Electrical,
-        result: [{ type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' }],
+        result: [{ type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' }],
       },
       {
         selectedIndustries: [DiscriminatorIndustry.Electrical],
         industry: DiscriminatorIndustry.Mechanical,
-        result: [{ type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' }],
+        result: [{ type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' }],
       },
       {
         selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
         industry: DiscriminatorIndustry.Electrical,
         result: [
-          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
         ],
       },
       {
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
         industry: DiscriminatorIndustry.Electrical,
         result: [
-          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
         ],
       },
     ].forEach((value) => {
@@ -213,15 +218,15 @@ describe('ManageEstimateComponent', () => {
 
       spyOn(component, 'setAvailableIndustries').and.callFake(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
         ];
       });
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
         type: DiscriminatorIndustry.Electrical,
-        name: 'en.mepEstimates.industry.electrical',
+        name: 'mepEstimates.industry.electrical',
       });
     });
 
@@ -239,20 +244,20 @@ describe('ManageEstimateComponent', () => {
 
       spyOn(component, 'setAvailableIndustries').and.callFake(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
         ];
       });
 
       const _localStorage = Object.getPrototypeOf(localStorage);
       (_localStorage.getItem as jasmine.Spy).and.returnValue(
-        JSON.stringify({ type: 'Mechanical', name: 'en.mepEstimates.industry.mechanical' })
+        JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' })
       );
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
         type: DiscriminatorIndustry.Mechanical,
-        name: 'en.mepEstimates.industry.mechanical',
+        name: 'mepEstimates.industry.mechanical',
       });
     });
 
@@ -270,20 +275,20 @@ describe('ManageEstimateComponent', () => {
 
       spyOn(component, 'setAvailableIndustries').and.callFake(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
         ];
       });
 
       const _localStorage = Object.getPrototypeOf(localStorage);
       (_localStorage.getItem as jasmine.Spy).and.returnValue(
-        JSON.stringify({ type: 'Another', name: 'en.mepEstimates.industry.another' })
+        JSON.stringify({ type: 'Another', name: 'mepEstimates.industry.another' })
       );
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
         type: DiscriminatorIndustry.Electrical,
-        name: 'en.mepEstimates.industry.electrical',
+        name: 'mepEstimates.industry.electrical',
       });
     });
 
@@ -307,8 +312,8 @@ describe('ManageEstimateComponent', () => {
 
       fixture.detectChanges();
       expect(component.availableIndustries).toEqual([
-        { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
-        { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
       ]);
     });
 
@@ -332,9 +337,9 @@ describe('ManageEstimateComponent', () => {
 
       fixture.detectChanges();
       expect(component.availableIndustries).toEqual([
-        { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
-        { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-        { type: DiscriminatorIndustry.HVAC, name: 'en.mepEstimates.industry.hvac' },
+        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+        { type: DiscriminatorIndustry.HVAC, name: 'mepEstimates.industry.hvac' },
       ]);
     });
 
@@ -352,15 +357,15 @@ describe('ManageEstimateComponent', () => {
 
       spyOn(component, 'setAvailableIndustries').and.callFake(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
         ];
       });
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
         type: DiscriminatorIndustry.Electrical,
-        name: 'en.mepEstimates.industry.electrical',
+        name: 'mepEstimates.industry.electrical',
       });
     });
   });
@@ -598,8 +603,8 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
         fixture.detectChanges();
@@ -619,8 +624,8 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
         fixture.detectChanges();
@@ -658,8 +663,8 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -676,8 +681,8 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -702,13 +707,13 @@ describe('ManageEstimateComponent', () => {
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
         ];
-        const expectedResult = { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' };
+        const expectedResult = { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' };
         fixture.detectChanges();
 
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -728,7 +733,7 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
         component.setDefaultValues();
@@ -746,8 +751,8 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = LaborUnits.CHLabour;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
         fixture.detectChanges();
@@ -767,8 +772,8 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = LaborUnits.MCAALabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -790,8 +795,8 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = LaborUnits.TrimbleLabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -811,8 +816,8 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -832,8 +837,8 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -851,8 +856,8 @@ describe('ManageEstimateComponent', () => {
         component.isProjectSelectionEnabled = true;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -868,8 +873,8 @@ describe('ManageEstimateComponent', () => {
         component.isProjectSelectionEnabled = false;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -1119,11 +1124,11 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['measurementUnits'].value).toEqual('MetricScale');
 
         expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
         ]);
         expect(component.currentIndustry).toEqual({
           type: DiscriminatorIndustry.Electrical,
-          name: 'en.mepEstimates.industry.electrical',
+          name: 'mepEstimates.industry.electrical',
         });
 
         expect(component.selectedProject.id).toEqual('2');
@@ -1184,11 +1189,11 @@ describe('ManageEstimateComponent', () => {
         const selectedProject = component.estimateForm.get('projectSelector').value;
         expect(selectedProject).toBeNull();
         expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
         ]);
         expect(component.currentIndustry).toEqual({
           type: DiscriminatorIndustry.Electrical,
-          name: 'en.mepEstimates.industry.electrical',
+          name: 'mepEstimates.industry.electrical',
         });
       });
 
@@ -1259,9 +1264,9 @@ describe('ManageEstimateComponent', () => {
             .and.returnValue({ won: 'Won' } as any)
             .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
             .and.returnValue({ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' } as any)
-            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.FRCH' as any)
+            .withArgs('mepEstimates.estimates.contentLanguageTypes.FRCH' as any)
             .and.returnValue('Français (Suisse)' as any)
-            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.DECH' as any)
+            .withArgs('mepEstimates.estimates.contentLanguageTypes.DECH' as any)
             .and.returnValue('German (Switzerland)' as any)
             .withArgs('mepEstimates.selectProject' as any)
             .and.returnValue('Select project' as any)
@@ -1288,11 +1293,11 @@ describe('ManageEstimateComponent', () => {
           expect(component.estimateForm.controls['contentLanguageSelector'].value).toBeNull();
           expect(component.currentContentLanguageName).toEqual(undefined);
           expect(component.availableIndustries).toEqual([
-            { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
           ]);
           expect(component.currentIndustry).toEqual({
             type: DiscriminatorIndustry.Electrical,
-            name: 'en.mepEstimates.industry.electrical',
+            name: 'mepEstimates.industry.electrical',
           });
         });
       });

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SummarySupplierGroupingTemplateComponent } from './summary-supplier-grouping-template.component';
 
@@ -24,9 +24,17 @@ class WrapperComponent {
 describe('SummarySupplierGroupingTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule
+      ],
       declarations: [SummarySupplierGroupingTemplateComponent, WrapperComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -71,6 +79,6 @@ describe('SummarySupplierGroupingTemplateComponent', () => {
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('#customSupplierGroupCellTemplate') as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('en.summary.grouping.noSupplier');
+    expect(cellTemplate.innerText).toEqual('summary.grouping.noSupplier');
   }));
 });
