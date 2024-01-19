@@ -1,1 +1,9 @@
-{}
+{
+    "toast": {
+        "autoTakeoffReviewOnDrawingPart1": "Nous avons automatiquement détecté",
+        "autoTakeoffReviewOnDrawingPart2": "sur votre dessin. Souhaitez-vous consulter les résultats?",
+        "autoTakeoffReviewOnDrawingUM": " symboles ",
+        "label": "Bêta",
+        "reviewBtn": "Revoir"
+    }
+}
