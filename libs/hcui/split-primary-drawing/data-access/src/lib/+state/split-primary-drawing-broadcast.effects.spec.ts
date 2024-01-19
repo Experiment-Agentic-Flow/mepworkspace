@@ -211,7 +211,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
   
   describe('broadcastCancelTakeoff$', () => {
-    it('should publish broadcastCancelTakeoffByDrawingWindow action when cancelTakeoff action has been dispatched', () => {
+    it('should publish broadcastCancelTakeoffFromSplitDrawing action when cancelTakeoff action has been dispatched', () => {
       const action = SplitPrimaryDrawingActions.cancelTakeoff();
       actions$ = hot('-a', { a: action });
 
@@ -219,7 +219,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffByDrawingWindow()
+        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
       );
     });
   });
