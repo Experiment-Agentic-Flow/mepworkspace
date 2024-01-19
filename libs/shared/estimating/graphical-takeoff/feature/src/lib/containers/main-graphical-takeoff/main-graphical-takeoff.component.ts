@@ -175,8 +175,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawingPanel = false;
-  closedAutoTakeOffReviewSnackbarForDrawing: BehaviorSubject<string> = new BehaviorSubject('');
-  closedAutoTakeOffReviewSnackbarForDrawing$ = this.closedAutoTakeOffReviewSnackbarForDrawing.asObservable();
+  autoTakeOffReviewSnackbarForDrawingSubject: BehaviorSubject<string> = new BehaviorSubject('');
+  autoTakeOffReviewSnackbarForDrawing$ = this.autoTakeOffReviewSnackbarForDrawingSubject.asObservable();
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -295,17 +295,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly autoTakeoffSearchResultsCount$ = combineLatest([
     this.stateService.activeDrawingSearches$,
-    //this.activeCanvasService.loadedDrawingId$,
-    //this.annotationsFacade.annotationGroups$,
-    // this.closedAutoTakeOffReviewSnackbarForDrawing$,
   ]).pipe(
     map(
-      ([activeDrawingSearches/*, loadedDrawingId, annotationGroups, closedAutoTakeOffReviewSnackbarForDrawing*/]) => {
-        //const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
+      ([activeDrawingSearches]) => {
         if (
-          //isActiveDrawingLoaded &&
-          // closedAutoTakeOffReviewSnackbarForDrawing !== loadedDrawingId &&
-          //annotationGroups.length === 0 &&
           activeDrawingSearches?.some((x) => x.isAutomated === true)
         ) {
           return activeDrawingSearches.filter((x) => x.isAutomated === true).length;
@@ -318,22 +311,20 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly autoTakeoffReviewConfig$: Observable<FeatureSnackbarConfig> = combineLatest([
     this.autoTakeoffSearchResultsCount$,
-    this.closedAutoTakeOffReviewSnackbarForDrawing$,
+    this.autoTakeOffReviewSnackbarForDrawing$,
     this.annotationsFacade.annotationGroups$,
     this.activeCanvasService.loadedDrawingId$
   ]).pipe(
-    map(([count, closedAutoTakeOffReviewSnackbarForDrawing, annotationGroups, loadedDrawingId]) => {
+    map(([count, autoTakeOffReviewSnackbarForDrawing, annotationGroups, loadedDrawingId]) => {
       const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
       if (
         count < 1 ||
-        closedAutoTakeOffReviewSnackbarForDrawing === loadedDrawingId ||
+        autoTakeOffReviewSnackbarForDrawing === loadedDrawingId ||
         annotationGroups.length > 0
         || !isActiveDrawingLoaded
       ) {
         return undefined;
       }
-
-      // this.closedAutoTakeOffReviewSnackbarForDrawing.next(this.activeDrawing.id);
       return {
         id: 'featureSnackbar',
         type: 'snack-feature',
@@ -1539,12 +1530,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAutoTakeoffReviewCancelled(): void {
-    this.closedAutoTakeOffReviewSnackbarForDrawing.next(this.activeDrawing.id);
+    this.autoTakeOffReviewSnackbarForDrawingSubject.next(this.activeDrawing.id);
   }
 
   onAutoTakeoffReviewOpened(): void {
     this.isAutoCountPanelOpen = true;
-    this.closedAutoTakeOffReviewSnackbarForDrawing.next(this.activeDrawing.id);
+    this.autoTakeOffReviewSnackbarForDrawingSubject.next(this.activeDrawing.id);
   }
 
   onAutoCountPanelCancelled(): void {
