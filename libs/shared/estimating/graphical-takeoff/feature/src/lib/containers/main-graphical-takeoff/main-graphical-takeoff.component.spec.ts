@@ -835,9 +835,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       const featureSnackbarConfig: FeatureSnackbarConfig = {
         id: 'featureSnackbar',
         type: 'snack-feature',
-        okBtnText: 'en.automateTakeoff.toast.reviewBtn',
+        okBtnText: 'automateTakeoff.toast.reviewBtn',
         icon: 'stars',
-        label: 'en.automateTakeoff.toast.label',
+        label: 'automateTakeoff.toast.label',
       };
 
       createComponent();
