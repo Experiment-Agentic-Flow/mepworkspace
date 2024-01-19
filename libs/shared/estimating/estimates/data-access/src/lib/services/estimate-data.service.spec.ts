@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { DRAFT, Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
+import { DRAFT, Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { EstimatesConfig } from '../config/estimates.config';
@@ -515,40 +515,24 @@ describe('EstimateDataService', () => {
 
   describe('loadCustomerEstimates', () => {
     it('should return the estimates for customer from the server', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURIV3 = 'http://service/estimatedata/estimate';
 
       const subject = TestBed.inject(EstimateDataService);
-      const estimates = [
-        jasmine.objectContaining({
-          id: 'a',
-          name: 'estimate 1',
-          projectName: 'project 1',
-          projectId: '231231',
-          estimatorName: 'test 1',          
-          status: 'Draft',
-        }),
-        jasmine.objectContaining({
-          id: 'ab',
-          name: 'estimate 2',
-          projectName: 'project 2',
-          projectId: '231231',
-          estimatorName: 'test 2',        
-          status: 'Draft',
-        }),
-        jasmine.objectContaining({
-          id: 'abc',
-          name: 'estimate 3',
-          projectName: 'project 3',
-          projectId: '231231',
-          estimatorName: 'test 3',         
-          status: 'Draft',
-        }),
-      ];
-      const emissions = [];
-      subject.loadCustomerEstimates(['123']).subscribe((e) => emissions.push(e));
 
-      expect(emissions[0].length).toEqual(estimates.length);
-      expect(emissions[0]).toEqual(jasmine.objectContaining(estimates));
+      const url = `${config.estimateDataURIV3}/allEstimates/`;
+      const expectedUrlWithParams = `${url}?ProjectId=123&ProjectId=456`;
+      const emissions = [];
+      subject.loadCustomerEstimates(['123','456']).subscribe((result) =>{
+        emissions.push(result);
+      });
+
+      const req = httpTestingController.expectOne({
+        url: expectedUrlWithParams,
+        method: 'GET',
+      });
+
+      req.flush(<EstimateInfo[]>[{ id: 'id1' }]);
+      expect(emissions[0]).toEqual([<EstimateInfo>{ id: 'id1' }]);
     });
   });
 });

@@ -6,7 +6,9 @@ export class EstimatesConfig {
   copyJobOrchestratorURI: string;
   estimateDataURI: string;
   estimateDataURIV2: string;
+  estimateDataURIV3: string;
   drawingsURI: string;
   applicationId: string;
   licenseFeatures?: Feature[];
+
 }

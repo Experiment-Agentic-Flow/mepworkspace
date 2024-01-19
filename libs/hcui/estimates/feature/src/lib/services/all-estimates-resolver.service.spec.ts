@@ -52,18 +52,6 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should emit success when load customer estimates successful', () => {
-    const estimates = [
-      {
-        id: 'a',
-        name: 'estimate 1',
-        projectName: 'project 1',
-        projectId: '231231',
-        estimatorName: 'test 1',
-        dueDate: new Date(),
-        createdDate: new Date(),
-        status: 'Draft',
-      },
-    ];
 
     stateService.isProjectsLoaded$ = of(true);
     stateService.allUserProjects$ = of([

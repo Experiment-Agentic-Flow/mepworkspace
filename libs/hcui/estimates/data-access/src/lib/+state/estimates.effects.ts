@@ -165,8 +165,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesList });
           }),
           catchError((error) => {
-            console.error('Estimates Load Error', error);
-            this.apiErrorRaise(error, 'loadEstimates');
+            console.error('Load Customer Estimates Error', error);
+            this.apiErrorRaise(error, 'loadCustomerEstimates');
             return of(HcuiEstimateActions.loadCustomerEstimatesFailed({ errorMessage: error }));
           })
         );
