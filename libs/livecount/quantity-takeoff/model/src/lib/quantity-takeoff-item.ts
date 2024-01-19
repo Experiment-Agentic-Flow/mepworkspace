@@ -1,5 +1,5 @@
 import { OriginType } from './quantity-origin-type';
-import { QuantityValue } from './quantity-value';
+import { Model3DIdentifier, QuantityValue } from './quantity-value';
 
 export interface QuantityTakeoffItem {
   id: string;
@@ -41,4 +41,5 @@ export interface QuantityTakeoffItem {
   sideSurfaceArea?: QuantityValue;
   verticalMullions?: QuantityValue;
   horizontalMullions?: QuantityValue;
+  model3DItemIdIndex?: Model3DIdentifier;
 }
