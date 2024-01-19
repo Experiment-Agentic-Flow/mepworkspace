@@ -75,11 +75,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
       else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNoPermission) {
         this.showAlert("<b>Failure</b>&nbsp Directory requires administrative privileges", AlertType.Warning);
       }
-      else if (this.responseCode == ConfigurationLocationReturnCodes.Success) {
+      else if (this.responseCode == ConfigurationLocationReturnCodes.Success && response.folderPath != '') {
         this.folderChange = response.folderPath;
         this.folderName = this.folderChange;
-        this.configurationLocationFacade.setFolderPath(this.folderChange);
-        this.defaultLocation = this.configurationLocationFacade.getFolderPath();
         this.isDisabledPath = false;
         this.isDisabledButton = false;
       }
@@ -95,12 +93,18 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   onRevertClick() {
     this.configurationLocationFacade.setFolderPath("");
-    this.folderName = this.defaultLocation;
+    if(this.folderChange.trim() == ''){
+      this.folderName = this.defaultLocation;
+    }
+    this.isDisabledButton = true;
+    this.isDisabledPath = true;
   }
 
   onApplyClick() {
+    this.defaultLocation = this.folderChange;
+    this.configurationLocationFacade.setFolderPath(this.folderChange);
     this.configurationLocationFacade.updateSystemInfo();
-    this.folderName = this.folderChange;
+    this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
     this.closeWindow();
   }
 

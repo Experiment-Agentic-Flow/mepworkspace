@@ -37,8 +37,8 @@ describe('ConfigurationLocationComponent', () => {
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule],
       providers: [
-      { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
-      {provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade}]
+        { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade }]
     }).compileComponents();
   });
 
@@ -64,13 +64,13 @@ describe('ConfigurationLocationComponent', () => {
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('should get folder path from configurationLocationFacade on initialization', () => {
     const spy = jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath');
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('should set folderName to folderChange if folderChange is not empty on initialization', () => {
     jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath').mockReturnValue('path/to/folder');
     component.folderChange = 'path/to/folder';
@@ -78,7 +78,7 @@ describe('ConfigurationLocationComponent', () => {
     component.ngOnInit();
     expect(component.folderName).toBe('path/to/folder');
   });
-  
+
   it('should set folderName to defaultLocation if folderChange is empty on initialization', () => {
     jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath').mockReturnValue('');
     component.folderChange = '';
@@ -134,7 +134,7 @@ describe('ConfigurationLocationComponent', () => {
       folderPath: '',
       statusCode: ConfigurationLocationReturnCodes.XmlFileNotFound
     })
-   
+
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
@@ -146,7 +146,7 @@ describe('ConfigurationLocationComponent', () => {
       folderPath: '',
       statusCode: ConfigurationLocationReturnCodes.DirectoryNotFound
     })
-   
+
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
@@ -158,7 +158,7 @@ describe('ConfigurationLocationComponent', () => {
       folderPath: '',
       statusCode: ConfigurationLocationReturnCodes.DirectoryNoPermission
     })
-   
+
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
@@ -166,14 +166,18 @@ describe('ConfigurationLocationComponent', () => {
   });
 
   it('should set the new folder path', () => {
+    const setFolderPath = jest.spyOn(mockConfigurationLocationFacade, 'setFolderPath')
+    component.onApplyClick();
+    expect(setFolderPath).toHaveBeenCalled();
+  });
+
+  it('should make the buttons enabled', () => {
     const response = of({
       folderPath: 'test',
       statusCode: ConfigurationLocationReturnCodes.Success
     });
     jest.spyOn(mockConfigurationLocationFacade, 'folderSelection').mockReturnValue(response);
-    const setFolderPath = jest.spyOn(mockConfigurationLocationFacade, 'setFolderPath')
     component.onFileSelected();
-    expect(setFolderPath).toHaveBeenCalled();
     expect(component.isDisabledPath).toBe(false);
     expect(component.isDisabledButton).toBe(false);
   });

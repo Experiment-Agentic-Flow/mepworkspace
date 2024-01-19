@@ -3,10 +3,12 @@ import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
+import { NgZone } from '@angular/core';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
   let facade = {} as ISelectSystemFacade;
+  let ngZone: NgZone;
   facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
   facade.selectManageMode = jest.fn().mockReturnValue(of(true));
   facade.selectSystemInfo = jest.fn().mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
@@ -20,8 +22,8 @@ describe('SelectSystemComponent', () => {
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();
 
-
-    component = new SelectSystemComponent(facade);
+    ngZone = TestBed.inject(NgZone);
+    component = new SelectSystemComponent(facade, ngZone);
     component.placeholder = "System";
     component.showClearButton = true;
     component.disabled = false;
@@ -119,6 +121,8 @@ describe('SelectSystemComponent', () => {
       newValue: JSON.stringify(systemInfo)
     } as StorageEvent;
     component.handleStorageEvent(event);
-    expect(facade.updateSystemInfo).toHaveBeenCalledWith(systemInfo);
+    component.systemInfo$.subscribe(value => {
+      expect(value).toEqual(systemInfo);
+    });
   });
 });
