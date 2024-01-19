@@ -7,7 +7,7 @@ import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN } from '../../../../../../dat
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-apply-panel-data',
+  selector: 'sysque-apply-panel-data',
   templateUrl: './apply-panel-data.component.html',
   styleUrls: ['./apply-panel-data.component.scss'],
 })

@@ -5,7 +5,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'hcworkspace-category-scope',
+  selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })

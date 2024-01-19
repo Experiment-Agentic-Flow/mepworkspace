@@ -9,7 +9,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-select-system',
+  selector: 'sysque-select-system',
   templateUrl: './select-system.component.html'
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {

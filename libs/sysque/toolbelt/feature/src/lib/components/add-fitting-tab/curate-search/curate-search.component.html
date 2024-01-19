@@ -1,6 +1,6 @@
 <div class="c-search-container">
 
-  <hcworkspace-sysque-select-box
+  <sysque-select-box
    
     class="add-5-padding"
     [data]="groups"
@@ -8,9 +8,9 @@
     [showClearButton]="showClearButton"
     placeholder="Category Type"
     (valueChanged)="onValueChanged($event,groups, 'componentGroupID')"
-  ></hcworkspace-sysque-select-box>
+  ></sysque-select-box>
 
-  <hcworkspace-sysque-select-box
+  <sysque-select-box
    
   class="add-5-padding"
   [data]="manufacturers"
@@ -18,9 +18,9 @@
   [showClearButton]="showClearButton"
   placeholder="Manufacturer"
   (valueChanged)="onValueChanged($event,manufacturers, 'manufacturerID')"
-  ></hcworkspace-sysque-select-box>
+  ></sysque-select-box>
 
-<hcworkspace-sysque-select-box
+<sysque-select-box
    
 class="add-5-padding"
 [data]="productTypes"
@@ -28,9 +28,9 @@ class="add-5-padding"
 [showClearButton]="showClearButton"
 placeholder="Product Type"
 (valueChanged)="onValueChanged($event,productTypes, 'productDisciplineID')"
-></hcworkspace-sysque-select-box>
+></sysque-select-box>
 
-<hcworkspace-sysque-select-box
+<sysque-select-box
    
 class="add-5-padding"
 [data]="materialTypes"
@@ -38,9 +38,9 @@ class="add-5-padding"
 [showClearButton]="showClearButton"
 placeholder="Material"
 (valueChanged)="onValueChanged($event,materialTypes, 'materialID')"
-></hcworkspace-sysque-select-box>
+></sysque-select-box>
 
-<hcworkspace-sysque-select-box
+<sysque-select-box
    
 class="add-5-padding"
 [data]="installTypes"
@@ -48,7 +48,7 @@ class="add-5-padding"
 [showClearButton]="showClearButton"
 placeholder="Install Type"
 (valueChanged)="onValueChanged($event, installTypes, 'installTypeID')"
-></hcworkspace-sysque-select-box>
+></sysque-select-box>
 
   <modus-text-input
     value="{{ curateSearchVm.searchWords }}"

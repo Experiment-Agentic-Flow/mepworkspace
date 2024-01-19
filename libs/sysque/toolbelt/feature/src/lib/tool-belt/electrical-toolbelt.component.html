@@ -1,18 +1,18 @@
 <div class="toolbelt-container">
 
-  <hcworkspace-switch-with-label-v [label]="'Processing Enabled'" [value]="true"
-    >Process</hcworkspace-switch-with-label-v
+  <sysque-switch-with-label-v [label]="'Processing Enabled'" [value]="true"
+    >Process</sysque-switch-with-label-v
   >
 
-  <hcworkspace-switch-with-label-v [label]="'Process Fittings Only'"
-    [value]="false">Process</hcworkspace-switch-with-label-v>
+  <sysque-switch-with-label-v [label]="'Process Fittings Only'"
+    [value]="false">Process</sysque-switch-with-label-v>
 
-  <hcworkspace-switch-with-label-v [label]="'Show Non Standard'"
-    [value]="false">Process</hcworkspace-switch-with-label-v>
+  <sysque-switch-with-label-v [label]="'Show Non Standard'"
+    [value]="false">Process</sysque-switch-with-label-v>
 
-  <hcworkspace-shift-segment (emitShiftValue)="emitShiftValue"></hcworkspace-shift-segment>
+  <sysque-shift-segment (emitShiftValue)="emitShiftValue"></sysque-shift-segment>
 
-  <hcworkspace-rotate-segment [emitRotationValue]="emitRotationValue"></hcworkspace-rotate-segment>
+  <sysque-rotate-segment [emitRotationValue]="emitRotationValue"></sysque-rotate-segment>
 
   <div class="list-container">
     <dx-accordion itemTemplate="item" itemTitleTemplate="title" [dataSource]="toolItems">
