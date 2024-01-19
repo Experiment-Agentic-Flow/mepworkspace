@@ -10,5 +10,4 @@ export class EstimatesConfig {
   drawingsURI: string;
   applicationId: string;
   licenseFeatures?: Feature[];
-
 }
