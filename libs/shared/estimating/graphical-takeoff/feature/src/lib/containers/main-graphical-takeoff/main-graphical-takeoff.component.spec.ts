@@ -144,7 +144,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stylesFacade: StylesFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
-  let closedAutoTakeOffReviewSnackbarForDrawing$: Observable<string>;
+  let autoTakeOffReviewSnackbarForDrawing$: Observable<string>;
   let autoTakeoffSearchResultsCount$: Observable<number>;
 
   beforeEach(async () => {
@@ -746,9 +746,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('autoTakeoffSearchResultsCount$', () => {
     it('should emit count of autoTakeoffSearch results if all conditions are met', async () => {
       const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
-      //const loadedDrawingId$ = new BehaviorSubject<string>('');
       stateService.activeDrawingSearches$ = activeDrawingSearches$;
-      //activeCanvasService.loadedDrawingId$ = loadedDrawingId$;
 
       const searchResult: SearchResult = {
         searchId: '_searchId_',
@@ -790,6 +788,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       // for searches with the automatic boolean checked should emit count 1
       searchResult.isAutomated = true;
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
       {
         const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
         expect(result).toEqual(1);
@@ -807,7 +806,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       stateService.activeDrawingSearches$ = activeDrawingSearches$;
       activeCanvasService.loadedDrawingId$ = loadedDrawingId$;
       annotationsFacade.annotationGroups$ = annotationGroups$;
-      closedAutoTakeOffReviewSnackbarForDrawing$ = closedForDrawingId$;
+      autoTakeOffReviewSnackbarForDrawing$ = closedForDrawingId$;
       autoTakeoffSearchResultsCount$ = autoTakeoffSearchCount$;
 
       const searchResult: SearchResult = {
@@ -860,7 +859,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(result).toBeUndefined();
       }
 
-      // for a drawing that is not yet loaded should emit feature snackbar config
+      // for a drawing that is not yet loaded should emit undefined
       loadedDrawingId$.next('');
       annotationGroups$.next([] as AnnotationGroup[]);
       {
@@ -871,6 +870,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       // for drawing with non automated searches should emit undefined
       searchResult.isAutomated = false;
       activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      loadedDrawingId$.next('mockDrawingId1');
       {
         const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
         expect(result).toBeUndefined();
