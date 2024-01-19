@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationBaseFilter, AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -25,10 +25,18 @@ describe('AnnotationFiltersPanelComponent', () => {
     annotationsFacade.isEstimatingFilteringEnabled$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [AnnotationFiltersPanelComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationFiltersService, useFactory: () => annotationFiltersService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],

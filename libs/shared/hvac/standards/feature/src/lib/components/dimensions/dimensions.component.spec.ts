@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { DimensionsComponent } from './dimensions.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';

@@ -24,7 +24,16 @@ describe('DrawingSelectionComponent', () => {
       allDrawings$: of([]),
     };
     await TestBed.configureTestingModule({
-      imports: [FormsModule, MockModule(NgSelectModule), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [FormsModule, MockModule(NgSelectModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [DrawingSelectionComponent],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },

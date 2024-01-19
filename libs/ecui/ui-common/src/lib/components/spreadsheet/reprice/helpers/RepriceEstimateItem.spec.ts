@@ -7,7 +7,7 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import { BsComponentModalComponent } from '../../../modals/bs-component-modal.component/bs-component-modal.component';
 import { ModalAdapter } from '../../../modals/modal-adapter';
 import { TablePopupComponent } from '../../table-popup/table-popup.component';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BsSimpleModalComponent } from '../../../modals/bs-simple-modal.component/bs-simple-modal.component';
 
 describe('RepriceEstimateItem', () => {
@@ -42,10 +42,17 @@ describe('RepriceEstimateItem', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
 
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
       ],

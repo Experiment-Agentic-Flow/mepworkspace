@@ -15,6 +15,7 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
+  Paginated,
   ProjectInfo,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
@@ -267,6 +268,18 @@ describe('OrdersFacade', () => {
       subject.deleteOrder('1');
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.deleteOrder({ id: '1' }));
+    });
+  });
+
+  describe('isLoadOrderSuccess$', () => {
+    it('should capture load order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isLoadOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.loadOrderSuccess({ orderResponse: mockOrder1, orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse> }));
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrderSuccess({ orderResponse: mockOrder1, orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse> }));
     });
   });
 

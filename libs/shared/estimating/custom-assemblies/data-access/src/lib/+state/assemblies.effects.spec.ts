@@ -13,7 +13,6 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
@@ -27,6 +26,7 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -58,7 +58,16 @@ describe('AssembliesEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
+      imports: [
+          HttpClientTestingModule,         
+          TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssembliesEffects,
         provideMockActions(() => actions$),
@@ -67,10 +76,6 @@ describe('AssembliesEffects', () => {
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: MepToastService, useValue: MockService(MepToastService) },
         { provide: AssembliesConfig, useFactory: () => assembliesConfig },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: Router, useFactory: () => router },
         {
           provide: MepAuthenticateFacade,
@@ -643,7 +648,7 @@ describe('AssembliesEffects', () => {
         expect(effect.deleteAssemblyItem$).toBeObservable(
           hot('-a-|', { a: AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: 'idToDelete' }) })
         );
-        expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.successDeleteItem');
+        expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.successDeleteItem');
       });
     });
 
@@ -656,11 +661,12 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
+      
       expect(effect.deleteAssemblyItem$).toSatisfyOnFlush(() => {
         expect(effect.deleteAssemblyItem$).toBeObservable(
           hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
         );
-        expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
+        expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.failureDeleteItem');
       });
     });
   });
@@ -1048,7 +1054,7 @@ describe('AssembliesEffects', () => {
           })
         );
         expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedSuccess');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
       });
     });
 
@@ -1071,7 +1077,7 @@ describe('AssembliesEffects', () => {
       expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
         expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
         expect(serviceSpy).toHaveBeenCalled();
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
       });
     });
   });
@@ -1105,7 +1111,7 @@ describe('AssembliesEffects', () => {
           })
         );
         expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedSuccess');
       });
     });
 
@@ -1128,7 +1134,7 @@ describe('AssembliesEffects', () => {
       expect(subject.moveFolder$).toSatisfyOnFlush(() => {
         expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
         expect(serviceSpy).toHaveBeenCalled();
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedFailure');
       });
     });
   });
