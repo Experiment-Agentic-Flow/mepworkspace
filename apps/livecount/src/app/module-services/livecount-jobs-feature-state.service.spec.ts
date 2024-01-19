@@ -42,7 +42,15 @@ describe('LivecountJobsFeatureStateService', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },

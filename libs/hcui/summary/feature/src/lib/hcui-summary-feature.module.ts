@@ -53,6 +53,7 @@ import { SummaryDescriptionCellTemplateComponent } from './components/summary-gr
 import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
+import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 
 export const summaryRoutes: Route[] = [
   {
@@ -128,14 +129,15 @@ export const summaryRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContactsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepItemInfoModule,
-    SharedUserInterfaceMepToolbarModule
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepProgressDialogModule,
   ],
   declarations: [
     SummaryComponent,

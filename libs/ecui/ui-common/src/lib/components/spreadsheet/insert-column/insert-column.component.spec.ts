@@ -18,7 +18,16 @@ describe('InsertColumnComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [InsertColumnComponent /*, FieldListComponent, SearchPipe*/],
-      imports: [RouterTestingModule, UiCommonModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+      imports: [RouterTestingModule, UiCommonModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ]
     }).compileComponents();
   });
 
