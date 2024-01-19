@@ -58,5 +58,9 @@
     "originalRotation": "104/104",
     "ninetyDegreeRotation": "104/104",
     "customRotation": "104/104"
+  },
+  {
+    "automatedTakeoffSearchName": "Duplex - GFCI",
+    "automatedTakeoffSearchCount": "1/1"
   }
 ]
