@@ -24,7 +24,8 @@ export class AllEstimatesResolverService {
         if (!isProjectsLoaded) {
           this.stateService.loadCustomerProjects();
         } else {
-          this.estimatesFacade.loadCustomerEstimates(allUserProjects);
+          const projectsId = allUserProjects.map((project) => project.id);
+          this.estimatesFacade.loadCustomerEstimates(projectsId);
         }
       });
 

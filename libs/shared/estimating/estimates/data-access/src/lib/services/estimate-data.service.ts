@@ -85,39 +85,12 @@ export class EstimateDataService {
   }
 
   loadCustomerEstimates(allUserProjects: string[]): Observable<EstimateInfo[]> {
-   const estimates = [
-      {
-        id: 'a',
-        name: 'estimate 1',
-        projectName: 'project 1',
-        projectId: '231231',
-        estimatorName: 'test 1',
-        dueDate: new Date(),
-        createdDate:  new Date(),
-        status:'Draft',
-      },
-      {
-        id: 'ab',
-        name: 'estimate 2',
-        projectName: 'project 2',
-        projectId: '231231',
-        estimatorName: 'test 2',
-        dueDate: new Date(),
-        createdDate:  new Date(),
-        status:'Draft',
-      },
-      {
-        id: 'abc',
-        name: 'estimate 3',
-        projectName: 'project 3',
-        projectId: '231231',
-        estimatorName: 'test 3',
-        dueDate: new Date(),
-        createdDate:  new Date(),
-        status:'Draft',
-      },
-    ];
+    let params = new HttpParams();
+    allUserProjects.forEach((project) => {
+      params = params.append('ProjectId', project);
+    });
+    
+    return this.httpClient.get<EstimateInfo[]>(this.env.estimateDataURIV3 + '/allEstimates/', { params, ...this.requestOptions });
 
-    return of(estimates as EstimateInfo[]);
   }
 }
