@@ -4,7 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { PricingBreadcrumbResolver } from './pricing-breadcrumb-resolver';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('EstimateNameBreadcrumbResolver', () => {
@@ -16,7 +16,15 @@ describe('EstimateNameBreadcrumbResolver', () => {
     actions$ = new Subject();
 
     TestBed.configureTestingModule({
-    imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         PricingBreadcrumbResolver,
         provideMockStore({}),
@@ -27,7 +35,6 @@ describe('EstimateNameBreadcrumbResolver', () => {
             },
             multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });

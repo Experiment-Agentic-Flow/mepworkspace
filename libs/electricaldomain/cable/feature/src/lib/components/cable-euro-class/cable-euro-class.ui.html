@@ -9,7 +9,7 @@
                     <i class="modus-icons euro-class-help-icon" aria-hidden="true">help</i>
                 </modus-tooltip> -->
 
-                <mat-icon class="modus-icons euro-class-help-icon" matTooltip="{{euroClassTooltipText}}"
+                <mat-icon id="euroClassInfo" class="modus-icons euro-class-help-icon" matTooltip="{{euroClassTooltipText}}"
                     matTooltipClass="large-tooltip">help
                 </mat-icon>
 
@@ -25,7 +25,7 @@
             </div>
             <div class="dropdown-container">
                 <div class="dropdown-input-container">
-                    <mat-select class="dropdown-input-text dropdown-icon-16" 
+                    <mat-select id="euroClass" class="dropdown-input-text dropdown-icon-16" 
                                 [(ngModel)]="ec.euroClass.euroClass"
                                 [ngStyle]="{'color': ec.euroClass.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
                                 (selectionChange)="onUpdateEuroClass($event,ec.euroClass)">
@@ -45,7 +45,7 @@
             </div>
             <div class="dropdown-container">
                 <div class="dropdown-input-container">
-                    <mat-select class="dropdown-input-text dropdown-icon-16" 
+                    <mat-select id="smokeProduction" class="dropdown-input-text dropdown-icon-16" 
                                 [(ngModel)]="ec.euroClass.smokeProduction"
                                 (selectionChange)="onUpdateSmokeProduction($event,ec.euroClass)"
                                 [ngStyle]="{'color': ec.euroClass.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}">
@@ -65,7 +65,7 @@
             </div>
             <div class="dropdown-container">
                 <div class="dropdown-input-container">
-                    <mat-select class="dropdown-input-text dropdown-icon-16" 
+                    <mat-select id="flamingDroplets" class="dropdown-input-text dropdown-icon-16" 
                                 [(ngModel)]="ec.euroClass.flamingDroplets"
                                 [ngStyle]="{'color': ec.euroClass.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
                                 (selectionChange)="onUpdateFlamingDroplets($event,ec.euroClass)">
@@ -85,7 +85,7 @@
             </div>
             <div class="dropdown-container">
                 <div class="dropdown-input-container">
-                    <mat-select class="modus-text-input dropdown-input-text dropdown-icon-16" 
+                    <mat-select id="acidity" class="modus-text-input dropdown-input-text dropdown-icon-16" 
                                 [(ngModel)]="ec.euroClass.acidity"
                                 [ngStyle]="{'color': ec.euroClass.acidity === 0 ? '#B7B9C3' : '#464B52'}"
                                 (selectionChange)="onUpdateAcidity($event,ec.euroClass)">

@@ -33,7 +33,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { RowHelperColors, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -72,12 +72,19 @@ describe(ItemRowContainerComponent.name, () => {
         ItemFormCostRowComponent
       ],
       imports: [
-        FormsModule, HttpClientModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), 
+        FormsModule, HttpClientModule, RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, 
         UtilsCommonModule, UiCommonModule
       ],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
       ]

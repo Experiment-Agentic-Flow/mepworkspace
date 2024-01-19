@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MepDialogService } from './mep-dialog.service';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
@@ -27,10 +27,17 @@ describe('MepDialogService', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         MepDialogService,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: TranslocoService, useFactory: () => translocoService },
       ],

@@ -4,10 +4,17 @@ import { DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
+import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
+import { BehaviorSubject } from 'rxjs';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
+
+  const mockCategoryScopeFacade = {
+    tooltipMouseEnter: jest.fn(),
+    getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
+  };
 
   const fittingItem1: Item = {
     description: 'Test Description',
@@ -86,7 +93,9 @@ describe('CategoryScopeComponent', () => {
       declarations: [CategoryScopeComponent,],
       imports: [DxSelectBoxModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-
+      providers: [
+        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoryScopeComponent);
@@ -140,20 +149,25 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should show tooltip for the specified fitting item', () => {
-    const index = 0;   
+    const index = 0;
+    const spy = jest.spyOn(mockCategoryScopeFacade, 'getLocalStorageUpdate');
     component.fittingsList = [fittingItem1, fittingItem2];
-  
+
     component.tooltipMouseEnter(index);
   
+    expect(spy).toHaveBeenCalled();
     expect(component.fittingsList[index].tooltipVisible).toBe(true);
   });
   
   it('should hide tooltip for other fitting items', () => {
-    const index = 0;  
+    const index = 0;
+    const spy = jest.spyOn(mockCategoryScopeFacade, 'getLocalStorageUpdate');
+   
     component.fittingsList = [fittingItem1, fittingItem2];
-  
+    
     component.tooltipMouseEnter(index);
   
+    expect(spy).toHaveBeenCalled();
     expect(component.fittingsList[0].tooltipVisible).toBe(true);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
   });

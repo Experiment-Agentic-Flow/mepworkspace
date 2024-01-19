@@ -4,7 +4,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeName } from '../transloco.scope';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
 import { BreadcrumbsStateService } from '../application-services/state.service';
 import { ActivatedRouteSnapshot } from '@angular/router';
@@ -17,7 +17,15 @@ describe('ProjectNameBreadcrumbResolver', () => {
     actions$ = new Subject();
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ProjectNameBreadcrumbResolver,
         {
@@ -30,7 +38,6 @@ describe('ProjectNameBreadcrumbResolver', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });

@@ -23,7 +23,6 @@ export interface IEnvironment {
 
   readonly ampURI: string;
   readonly patternURI: string;
-  readonly annotationsURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
@@ -74,8 +73,6 @@ export interface IEnvironment {
   readonly scalesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
-  readonly takeoffOrchestratorURI: string;
-  readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly termsCommonTag: string;
   readonly toolsURI: string;
   readonly topazAssembliesURI: string;
@@ -134,7 +131,6 @@ export class IEnvironmentTest implements IEnvironment {
 
   ampURI = null;
   patternURI = null;
-  annotationsURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
@@ -180,8 +176,6 @@ export class IEnvironmentTest implements IEnvironment {
   scalesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
-  takeoffOrchestratorURI = null;
-  takeoffSagaHubConfig = null;
   termsCommonTag = null;
   toolsURI = null;
   topazAssembliesURI = null;

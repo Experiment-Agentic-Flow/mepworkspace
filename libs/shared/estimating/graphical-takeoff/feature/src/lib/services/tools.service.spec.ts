@@ -35,7 +35,15 @@ describe('ToolsService', () => {
     } as TranslocoService;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ToolsService,
         { provide: TranslocoService, useFactory: () => translocoService },

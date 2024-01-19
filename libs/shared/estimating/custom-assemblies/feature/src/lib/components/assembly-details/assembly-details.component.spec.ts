@@ -2,7 +2,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { of } from 'rxjs';
@@ -35,12 +35,14 @@ describe('AssemblyDetailsComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],
-      imports: [AssemblyDetailsComponent, TranslocoTestingModule, ReactiveFormsModule],
+      imports: [AssemblyDetailsComponent, ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsComponent, {
       set: {
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule
+        ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
