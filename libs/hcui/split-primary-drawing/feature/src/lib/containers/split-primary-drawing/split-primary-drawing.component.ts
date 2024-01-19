@@ -78,7 +78,7 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
-    this.primaryDrawingFacade.cancelTakeoffBySplitWindow$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.primaryDrawingFacade.cancelTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.canvasManager.cancelRun(true);
     });
     this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
