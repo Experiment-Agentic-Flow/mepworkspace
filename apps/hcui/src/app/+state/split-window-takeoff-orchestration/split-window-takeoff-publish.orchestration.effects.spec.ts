@@ -312,21 +312,23 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
   });
 
   describe('cancelTakeoff$', () => {
-    it('should publish broadcast cancelTakeoff via broadcastService when isPrimaryDrawingDetached', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    [TakeoffActions.panelCancelled(), TakeoffActions.panelClosed()].forEach((action) => {
+      it('should publish broadcast cancelTakeoff via broadcastService when isPrimaryDrawingDetached', () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-      actions$ = hot('a', {
-        a: TakeoffActions.panelCancelled(),
+        actions$ = hot('a', {
+          a: action,
+        });
+        
+        effects.cancelTakeoff$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitTakeoff()
+        );
       });
-
-      effects.cancelTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
-      );
     });
-
+    
     it(`should NOT publish broadcast cancelTakeoff via broadcastService when isPrimaryDrawingDetached is false`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 

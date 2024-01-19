@@ -134,7 +134,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
   cancelTakeoff$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TakeoffActions.panelCancelled),
+        ofType(TakeoffActions.panelCancelled, TakeoffActions.panelClosed),
         withLatestFrom(
           this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
         ),
