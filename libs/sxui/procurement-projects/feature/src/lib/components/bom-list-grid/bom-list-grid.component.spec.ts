@@ -242,7 +242,7 @@ describe('BomListGridComponent', () => {
         const navigationStartEvent = new NavigationStart(1, '/myboms');
         routerEventsSubject.next(navigationStartEvent);
 
-        tick(1000);
+        tick(100);
 
         expect(unsubscribed).toEqual(testCase.unsubscribed);
       }));
