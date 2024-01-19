@@ -59,7 +59,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-    splitPrimaryDrawingFacade.cancelTakeoffBySplitWindow$ = new Subject<void>();
+    splitPrimaryDrawingFacade.cancelTakeoffFromSplitTakeoff$ = new Subject<void>();
     
     splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
       payload: { selectedLineItemId: string };
@@ -266,7 +266,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       initComponent();
       fixture.detectChanges();
 
-      (splitPrimaryDrawingFacade.cancelTakeoffBySplitWindow$ as Subject<void>).next(null);
+      (splitPrimaryDrawingFacade.cancelTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
 
       expect(canvasManagerService.cancelRun).toHaveBeenCalledOnceWith(true);
     });
