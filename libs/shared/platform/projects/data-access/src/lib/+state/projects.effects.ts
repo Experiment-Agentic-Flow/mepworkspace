@@ -168,7 +168,9 @@ export class ProjectsEffects implements OnInitEffects {
             project.currentUserRole = action.payload.currentUserRole;
 
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
-              return of(ProjectsActions.editProjectSuccess(project));
+              return action.payload.isNotReseted
+                ? of(ProjectsActions.editProjectSuccessNotReseted(project))
+                : of(ProjectsActions.editProjectSuccess(project));
             }
 
             const addUsers$ = usersToAdd.map((user) =>
@@ -214,7 +216,9 @@ export class ProjectsEffects implements OnInitEffects {
                   this.toastService.error('', '', 5000, combinedErrorMessages);
                 }
 
-                return ProjectsActions.editProjectSuccess(project);
+                return action.payload.isNotReseted
+                  ? ProjectsActions.editProjectSuccessNotReseted(project)
+                  : ProjectsActions.editProjectSuccess(project);
               })
             );
           }),
@@ -374,7 +378,7 @@ export class ProjectsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.createProjectSuccess),
       mergeMap(() => {
-        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.selectProject(undefined)];
+        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.resetSelectedProject()];
       })
     )
   );
@@ -383,7 +387,7 @@ export class ProjectsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.editProjectSuccess),
       mergeMap(() => {
-        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.selectProject(undefined)];
+        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.resetSelectedProject()];
       })
     )
   );
@@ -392,7 +396,7 @@ export class ProjectsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.deleteProjectSuccess),
       mergeMap(() => {
-        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.selectProject(undefined)];
+        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.resetSelectedProject()];
       })
     )
   );

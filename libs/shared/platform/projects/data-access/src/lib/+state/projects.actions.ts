@@ -51,6 +51,10 @@ export const editProjectSuccess = createAction('[Projects] Edit Project Success'
   payload,
 }));
 
+export const editProjectSuccessNotReseted = createAction('[Projects] Edit And Keep Project Success', (payload: ProjectResponse) => ({
+  payload,
+}));
+
 export const editProjectError = createAction('[Projects] Edit Project Error');
 
 export const deleteProject = createAction('[Projects] Delete Project', (payload: string) => ({ payload }));

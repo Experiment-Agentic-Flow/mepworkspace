@@ -81,6 +81,12 @@ export const reducer = createReducer(
     selectedProject: { ...state.projects.find((p) => p.id === action.payload.id), ...action.payload },
     projectStatus: ProjectStatus.EditProjectSuccess,
   })),
+  on(ProjectsActions.editProjectSuccessNotReseted, (state, action) => ({
+    ...state,
+    projects: [...state.projects.filter((p) => p.id !== action.payload.id), action.payload],
+    selectedProject: { ...state.projects.find((p) => p.id === action.payload.id), ...action.payload },
+    projectStatus: ProjectStatus.EditProjectSuccess,
+  })),
   on(ProjectsActions.editProject, (state) => ({
     ...state,
     projectStatus: ProjectStatus.EditProjectPending,
