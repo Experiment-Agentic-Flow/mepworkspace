@@ -41,6 +41,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
   beforeEach(waitForAsync(() => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       isCrossReferencePopUpVisible$: of(false),
+      jobsByPriceRequestId$: of(null),
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -129,5 +130,94 @@ describe('PriceRequestDetailsListGridComponent', () => {
       tick(500);
       expect(onContentReadySpy).toHaveBeenCalled();
     }));
+  });
+
+  describe('getJobsByPriceRequestId', () => {
+      const mockData = {
+          data: [],
+          groupCount: 0,
+          summary: null,
+          totalCount: 0,
+      };
+
+      it('should get jobs by price request id', () => {
+          const jobAnalysisFacade = TestBed.inject(JobAnalysisFacade);
+          jobAnalysisFacade.jobsByPriceRequestId$ = of(mockData);
+          const getJobsByPriceRequestIdSpy = spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId');
+          const mapJobsResponseDataSpy = spyOn(component, 'mapJobsResponseData');
+
+          component.getJobsByPriceRequestId();
+
+          expect(getJobsByPriceRequestIdSpy).toHaveBeenCalled();
+          expect(mapJobsResponseDataSpy).toHaveBeenCalledWith(mockData);
+      });
+
+      it('should map jobs response data', () => {
+          const jobsResponseData = {
+              ...mockData,
+              data: [
+                  {
+                      id: 'id',
+                      priceRequestId: '91024cad-5cdd-444e-a8b8-b834cf85ebec',
+                      request: {
+                          source: 'source',
+                          identifier: 'identifier',
+                          manufacturerName: 'manufacturerName',
+                          manufacturerCatalogCode: 'manufacturerCatalogCode',
+                          quantity: '80'
+                      },
+                      response: {
+                          source: 'source',
+                          identifier: 'identifier',
+                          manufacturerName: 'manufacturerName',
+                          manufacturerCatalogCode: 'manufacturerCatalogCode',
+                          itemDescription: 'itemDescription',
+                          price: '124',
+                          uom: 'uom'
+                      },
+                      matchStatus: 'Main Price',
+                      responseStatus: 'responseStatus',
+                      altItems: [
+                          {
+                              source: 'source',
+                              identifier: 'identifier',
+                              manufacturerName: 'manufacturerName',
+                              manufacturerCatalogCode: 'manufacturerCatalogCode',
+                              itemDescription: 'itemDescription',
+                              price: '156',
+                              uom: 'uom'
+                          }
+                      ]
+                  }
+              ]
+          };
+          const expected = [{
+              jobId: 'id',
+              id: 'id',
+              qty: '80',
+              reqManufacturer: 'manufacturerName',
+              reqManufacturerCatalogCode: 'manufacturerCatalogCode',
+              resManufacturer: 'manufacturerName',
+              resManufacturerCatalogCode: 'manufacturerCatalogCode',
+              price: '124',
+              uom: 'uom',
+              matchStatus: 'Main Price',
+              responseStatus: 'responseStatus',
+              altItems: [
+                  {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '156',
+                      uom: 'uom'
+                  }
+              ],
+              alt: 1,
+          }];
+          const result = component.mapJobsResponseData(jobsResponseData);
+          expect(result).toEqual(expected);
+      });
   });
 });
