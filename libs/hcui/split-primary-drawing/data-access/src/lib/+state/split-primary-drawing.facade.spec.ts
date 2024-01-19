@@ -228,12 +228,12 @@ describe('PrimaryDrawingFacade', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
 
-    facade.cancelTakeoffBySplitWindow$.subscribe((completed) => emits.push(completed));
+    facade.cancelTakeoffFromSplitTakeoff$.subscribe((completed) => emits.push(completed));
 
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffBySplitWindow());
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffFromSplitTakeoff());
 
     expect(emits[0]).toEqual({
-      type: '[Split Primary Drawing Broadcast] Cancel Takeoff By Split Window',
+      type: '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Takeoff',
     });
   });
 

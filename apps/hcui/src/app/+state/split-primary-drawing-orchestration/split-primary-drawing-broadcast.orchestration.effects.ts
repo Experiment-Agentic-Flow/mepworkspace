@@ -4,8 +4,8 @@ import { Injectable } from '@angular/core';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
@@ -90,7 +90,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
 
   broadcastCancelTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffByDrawingWindow),
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
       map(() => {
         return CoreTakeoffAction.cancelTakeoff();
       })

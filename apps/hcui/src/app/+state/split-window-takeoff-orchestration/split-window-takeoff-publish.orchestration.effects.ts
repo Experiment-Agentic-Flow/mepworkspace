@@ -144,7 +144,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffBySplitWindow()
+            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitTakeoff()
           );
         })
       ),

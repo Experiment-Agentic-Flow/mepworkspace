@@ -196,9 +196,9 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   });
   
   describe('broadcastCancelTakeoff$', () => {
-    it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffByDrawingWindow action ', () => {
+    it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffByDrawingWindow(),
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing(),
       });
 
       const expected = hot('a', {

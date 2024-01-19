@@ -323,7 +323,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffBySplitWindow()
+        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
       );
     });
 
