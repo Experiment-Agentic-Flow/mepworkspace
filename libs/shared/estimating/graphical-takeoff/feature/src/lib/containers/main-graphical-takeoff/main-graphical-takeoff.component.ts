@@ -1531,12 +1531,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onSecondaryAutoCountSnackbarCancelled(): void {
-    this.snackbarService.autoCountDrawSecondaryConfig = null;
-    this.showAutoCountSearchResultPopup(this.selectedSearchId);
+    this.reviewAutoCountSearchResult(this.selectedSearchId);
   }
 
   onPrimaryAutoCountSnackbarCancelled(): void {
-    this.snackbarService.autoCountDrawConfig = null;
     this.autocountFacade.closeContext();
     this.resetActiveTool();
   }
@@ -1667,10 +1665,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onShowAutoCountSearchResult(args: { searchId: string; subSearchId?: string }): void {
-    this.showAutoCountSearchResultPopup(args.searchId, args.subSearchId);
+    this.reviewAutoCountSearchResult(args.searchId, args.subSearchId);
   }
 
-  private showAutoCountSearchResultPopup(searchId: string, subSearchId?: string) {
+  private reviewAutoCountSearchResult(searchId: string, subSearchId?: string) {
     this.resetActiveTool();
     this.stateService.setSelectedSearchId(subSearchId || searchId);
     this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
@@ -1695,8 +1693,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private initEditAutoCountSearchPopup() {
     const searchResult = this.activeDrawingSearches.find((item) => item.searchId === this.selectedSearchId);
-    const matches = searchResult.matches.map((match) => ({ ...match }));
-    const match = matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0))[0];
+    const match = this.getMatchWithHighestConfidence(searchResult);
     const area: PatternSearchArea = {
       patternHeight: match.height,
       patternWidth: match.width,
@@ -1709,6 +1706,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.activeDrawing?.rotation,
       searchResult
     );
+  }
+
+  private getMatchWithHighestConfidence(searchResult: SearchResult) {
+    let matchWithHighestConfidence = searchResult.matches[0];
+    searchResult.matches.forEach((match) => {
+      if (match.confidence > matchWithHighestConfidence.confidence) {
+        matchWithHighestConfidence = match;
+      }
+    });
+    return matchWithHighestConfidence;
   }
 
   private setDefaultAddersValue(): void {
