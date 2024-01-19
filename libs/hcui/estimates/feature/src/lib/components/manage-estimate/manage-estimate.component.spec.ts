@@ -18,6 +18,8 @@ import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from './manage-estimate.component';
+import { By } from '@angular/platform-browser';
+import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 
 describe('ManageEstimateComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -78,7 +80,7 @@ describe('ManageEstimateComponent', () => {
   };
 
   TestBed.configureTestingModule({
-    declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent) ],
+    declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent), MockComponent(SelectEstimateComponent) ],
     imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
     providers: [
       {
@@ -1523,6 +1525,53 @@ describe('ManageEstimateComponent', () => {
           'lastIndustrySelected',
           JSON.stringify(component.currentIndustry)
         );
+      });
+
+      it('should show the component when isNewEstimate and featureDuplicateEstimate are true', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.isNewEstimate = true;
+        component.featureDuplicateEstimate = true;
+        component.isPopUpVisible = true;
+        fixture.detectChanges();
+
+        const compiled = fixture.debugElement.nativeElement;
+        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+        const content: any = popupInstance.instance.content();
+
+        const element = content.querySelector('mep-select-estimate');
+        expect(element).toBeTruthy();
+      });
+
+      [
+        { isNewEstimate: false, featureDuplicateEstimate: false },
+        { isNewEstimate: true, featureDuplicateEstimate: false },
+        { isNewEstimate: false, featureDuplicateEstimate: true },
+      ].forEach((testCase) => {
+        it(`should not show the component when isNewEstimate is ${testCase.isNewEstimate} and featureDuplicateEstimate is ${testCase.featureDuplicateEstimate}`, () => {
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+          component.estimateViewModel.name = 'testEstimate';
+          component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+          component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
+          component.isNewEstimate = testCase.isNewEstimate;
+          component.featureDuplicateEstimate = testCase.featureDuplicateEstimate;
+          component.isPopUpVisible = true;
+          fixture.detectChanges();
+
+          const compiled = fixture.debugElement.nativeElement;
+          const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+          const content: any = popupInstance.instance.content();
+
+          const element = content.querySelector('mep-select-estimate');
+          expect(element).toBeNull();
+        });
       });
     });
 
