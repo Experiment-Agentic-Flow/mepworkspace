@@ -6,7 +6,7 @@ import { PointStyleViewerComponent } from './components/point-style-viewer/point
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
   declarations: [PointStyleViewerComponent],
   exports: [PointStyleViewerComponent],
   providers: [

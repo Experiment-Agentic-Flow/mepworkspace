@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { KeyboardEventKey, TextInputComponent, PrimaryButtonComponent, MoreMenuComponent, BsConfirmModalComponent } from '@hcworkspace/ecui/ui-common';
@@ -23,7 +23,15 @@ describe(ProjectMemberComponent.name, () => {
 
         await TestBed.configureTestingModule({
             imports: [
-                HttpClientTestingModule, FormsModule, TranslocoTestingModule, RouterTestingModule
+                HttpClientTestingModule, FormsModule, 
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              RouterTestingModule
             ],
             declarations: [
                 ProjectMemberComponent, 
@@ -31,8 +39,7 @@ describe(ProjectMemberComponent.name, () => {
                 MockComponent(MoreMenuComponent), MockComponent(BsConfirmModalComponent)
             ],
             providers: [
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                { provide: ProjectService, useFactory: () => projectServiceStub }
+                        { provide: ProjectService, useFactory: () => projectServiceStub }
             ]
         })
         .compileComponents();

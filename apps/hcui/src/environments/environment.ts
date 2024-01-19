@@ -58,10 +58,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },
-  get annotationsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotations';
-    //return "http://localhost:12485/annotations";
-  },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
     //return "http://localhost:50009/applicationsettings";
@@ -228,17 +224,6 @@ export const environment: IEnvironment = {
   get summaryV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
     //return 'http://localhost:49792/takeoffs/v2/summary';
-  },
-  get takeoffOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    //return 'https://localhost:57947/takeofforchestrators/takeofforchestrator';
-  },
-  get takeoffSagaHubConfig() {
-    return {
-      hubName: 'TakeoffHub',
-      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
-    };
-    //return { hubName: 'TakeoffHub', url: 'https://localhost:57947/takeofforchestrators/takeoffhub' };
   },
   get toolsURI() {
     return '';

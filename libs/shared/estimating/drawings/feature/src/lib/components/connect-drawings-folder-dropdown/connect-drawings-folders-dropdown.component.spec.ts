@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectFileOrFolderItem, DrawingsSelectionOptions, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -35,9 +35,16 @@ describe('ConnectDrawingsDropdownComponent', () => {
         MockComponent(DxDropDownBoxComponent),
         MockComponent(DxTextBoxComponent),
       ],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: StateService, useValue: stateService },
       ],

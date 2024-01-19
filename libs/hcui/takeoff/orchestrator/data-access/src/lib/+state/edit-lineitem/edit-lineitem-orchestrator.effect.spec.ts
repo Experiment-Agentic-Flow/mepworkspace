@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -12,7 +12,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of, ReplaySubject } from 'rxjs';
+import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { EditLineItemOrchestratorEffects } from './edit-lineitem-orchestrator.effect';
 
 describe('EditLineItemOrchestratorEffects', () => {
@@ -26,6 +26,8 @@ describe('EditLineItemOrchestratorEffects', () => {
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
+      featureAutomaticFittings$: of(true),
+      annotationGroups$: of([]),
       currentAnnotation$: of(<any>{
         id: '',
         annotations: [],
@@ -269,14 +271,11 @@ describe('EditLineItemOrchestratorEffects', () => {
       };
       actions$.next(TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(
-        EstimateTakeoffAction.estimateTakeoffError()
-      );
+      expect(emits[0]).toEqual(EstimateTakeoffAction.estimateTakeoffError());
     });
   });
 
   describe('editEstimateLineItemSuccess$', () => {
-
     it('should dispatch the takeoffEditSuccess when takeoff has been edited successfully', () => {
       const effect = TestBed.inject(EditLineItemOrchestratorEffects);
       const emits = [];

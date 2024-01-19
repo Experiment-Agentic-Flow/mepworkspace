@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, 
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -31,7 +31,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   standalone: true,
   imports: [
     CommonModule,
-    TranslocoModule,
+    TranslocoDirective,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSpinnerModule,
     AssemblyDetailsComponent,

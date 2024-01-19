@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Component, EventEmitter, Inject, NgZone, OnDestroy, OnInit, Output } from '@angular/core';
+import { Observable, Subscription, of } from 'rxjs';
 import { SystemState } from '../../models/system-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
@@ -26,7 +26,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   isManageModeSubscription: Subscription;
   selectedSystem: string = "";
   systemState: SystemState;
-  constructor(@Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade) { }
+  constructor(@Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade, private zone: NgZone) { }
 
   ngOnInit(): void {
     this.isManageMode$ = this.selectSystemFacade.selectManageMode();
@@ -37,7 +37,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.systemState = this.selectSystemFacade.getSystemState();
     this.selectedSystem = this.systemState?.selectedSystem ?? "";
-  }
+  }     
 
   onValueChanged(e: any) {
     this.valueChanged.emit(e);
@@ -47,6 +47,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     if (this.isManageModeSubscription) {
       this.isManageModeSubscription.unsubscribe();
     }
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   handleStorageEvent(event: StorageEvent) {
@@ -58,9 +59,11 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event.key === 'systemInfo') {
+    if (event.key === GlobalConstants.SYSTEM_INFO) {
       const data = JSON.parse(event.newValue);
-      this.selectSystemFacade.updateSystemInfo(data);
+      this.zone.run(() => {
+        this.systemInfo$ = of(data);
+      });
     }
   }
 }

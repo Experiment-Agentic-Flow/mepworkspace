@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -35,7 +35,15 @@ describe('AnnotationsBroadcastEffects', () => {
     licenseFacadeStub.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         AnnotationsBroadcastEffects,
         { provide: MepToastService, useValue: mepToastServiceStub },
@@ -44,7 +52,6 @@ describe('AnnotationsBroadcastEffects', () => {
         { provide: LicenseFacade, useValue: licenseFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
     effects = TestBed.inject(AnnotationsBroadcastEffects);
