@@ -48,4 +48,19 @@ describe('SystemOptionsFacade', () => {
         facade.requestSystemOptions('test', systemName, selectedCategory, oldSytemName);
         expect(selectSpy).toHaveBeenCalledWith('test', [systemName, oldSytemName, selectedCategory]);
     });
+
+    it('should close window', () => {
+        jest.spyOn(messageHandler, "sendRequest").mockReturnValue(of(true));
+        facade.closeWindow().subscribe(result => {
+            expect(result).toBe(true);
+        });
+        expect(messageHandler.sendRequest).toHaveBeenCalledWith('OnCloseWindow', []);
+    });
+
+    it('should resize window', () => {
+        const height = 500;
+        const sendRequestSpy = jest.spyOn(messageHandler, "sendRequest");
+        facade.windowResize(height);
+        expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
+    });
 });
