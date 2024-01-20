@@ -32,9 +32,10 @@ export class SysqueSystemOptionsComponent implements OnInit {
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
+  result: any;
   constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade,
-  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
- 
+    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
+
   ngOnInit(): void {
     this.toolbeltFacade.showWindow();
   }
@@ -64,6 +65,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   showAlert() {
+    this.systemOptionsFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
     this.height = this.alertHeight;
     this.showAlertInput();
@@ -90,6 +92,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   hideAlert() {
+    this.systemOptionsFacade.windowResize(this.nonAlertHeight);
     this.showOrNotShow = false;
     this.showClose = false;
     this.alertType = '';
@@ -98,16 +101,18 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   createSystem() {
+    console.log('create system clicked');
     if (typeof this.selectedCategory == 'undefined' && !this.selectedCategory) {
+      console.log(this.selectedCategory);
       this.showAlertSelection()
     }
     else {
       //TODO: Need to implement the logic for create system
       this.hideAlert();
       console.log(this.systemName, this.selectedCategory);
-      const response = this.requestSystemOptions();
-      if (response != null) {
-        if (response == SystemOptionsReturnCodes.SystemExists) {
+      this.result = this.requestSystemOptions();
+      if (this.result != null) {
+        if (this.result === SystemOptionsReturnCodes.SystemExists) {
           this.showAlertOnSystemExists()
         }
         else {
@@ -118,14 +123,20 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   requestSystemOptions() {
-    return this.data.buttonLabel == 'Create'
+    const val = this.data.buttonLabel == 'Create'
       ? this.systemOptionsFacade.requestSystemOptions('OnCreateSystemDialogClick', this.systemName, this.selectedCategory)
       : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);
+
+    console.log(val);
+    return val;
   }
 
   closeWindow() {
-    this.visible = false;
-    this.close.emit();
+    const response = this.systemOptionsFacade.closeWindow();
+    if (response) {
+      this.visible = false;
+      this.close.emit();
+    }
   }
 
   categories = SystemCategories.getSystemCategories();
