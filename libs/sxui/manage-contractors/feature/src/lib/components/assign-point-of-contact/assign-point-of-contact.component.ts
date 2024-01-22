@@ -33,7 +33,9 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   selectedUsersIds: number[] = [];
   //list is used to store and operate with selected users ids in the point of contact list component
   pointOfContactList: DistributorUserModel[] = [];
-  deletedContacts: DistributorUserModel[] = [];
+  deletedUsers: DistributorUserModel[] = [];
+  newlyAddedUsersCopy: DistributorUserModel[] = [];
+  updatedUsersCopy: DistributorUserModel[] = [];
   showSpinner = false;
   defaultPageSize = 100;
   paginationConfig = {
@@ -87,7 +89,11 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.users = distributorUsers?.items;
+        this.users = distributorUsers?.items.map((user) => {
+          const userAssigned = this.distributorContacts.find(contact => contact.distributorUser.id === user.id);
+
+          return userAssigned ? { ...user, distributorContactId: userAssigned.id } : user;
+        });
 
         if (distributorContacts?.items.length > 0 && distributorUsers?.items.length > 0) {
           this.distributorContacts = distributorContacts.items;
@@ -97,7 +103,6 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
           });
 
           const selectedUsers = this.users?.filter((user: DistributorUserModel) => this.selectedUsersIds?.includes(user?.id));
-
           this.selectedUsers = selectedUsers.map((user: DistributorUserModel) => {
             const contact = this.distributorContacts.find(contact => contact.distributorUser.id === user.id);
 
@@ -109,9 +114,9 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
             };
           });
 
-          this.pointOfContactList = [...this.selectedUsers]
+          this.pointOfContactList = this.selectedUsers.map((user) => ({ ...user }));
 
-          this.assignedUsersCopy = [...this.selectedUsers];
+          this.assignedUsersCopy = this.selectedUsers.map((user) => ({ ...user }));
         }
 
         this.paginationConfig.pageSize = this.defaultPageSize;
@@ -127,20 +132,51 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-      this.onAssignPopUpClose();
+      this.newlyAddedUsersCopy = [];
 
-      this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.assignPointOfContactsSuccess'
-        ),
-        null,
-        1200);
+      if (!this.updatedUsersCopy.length && !this.deletedUsers.length) {
+        this.showSpinner = false;
+        this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
+          ),
+          null,
+          2000);
+
+        this.onAssignPopUpClose();
+      }
+    });
+
+    this.manageContractorsFacade.isUpdateDistributorContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.updatedUsersCopy = [];
+
+      if (!this.deletedUsers.length && !this.newlyAddedUsersCopy.length) {
+        this.showSpinner = false;
+        this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'),
+          null,
+          2000);
+
+        this.onAssignPopUpClose();
+      }
+    });
+
+    this.manageContractorsFacade.isDeleteDistributorContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.deletedUsers = [];
+
+      if (!this.newlyAddedUsersCopy.length && !this.updatedUsersCopy.length) {
+        this.showSpinner = false;
+        this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
+          ),
+          null,
+          2000);
+
+        this.onAssignPopUpClose();
+      }
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
-      this.toastService.error(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.assignPointOfContactsFailure'),
+      this.toastService.error(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationFailure'),
         null,
-        1200);
+        2000);
     });
   }
 
@@ -154,10 +190,10 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     this.selectedUsers = this.pointOfContactList.filter((user: DistributorUserModel) => user.id != id);
     this.selectedUsersIds = this.selectedUsers.map((data: DistributorUserModel) => data.id);
 
-    const existingDeletedContactIndex = this.deletedContacts.findIndex((user) => user.id === id);
+    const existingDeletedContactIndex = this.deletedUsers.findIndex((user) => user.id === id);
 
     if (this.assignedUsersCopy.length && existingDeletedContactIndex === -1 && deletedUser) {
-      this.deletedContacts.push(deletedUser);
+      this.deletedUsers.push(deletedUser);
     }
   }
 
@@ -176,7 +212,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
       const addedContactsIds = event.addedItems.map((item: DistributorUserModel) => item.id);
 
-      this.deletedContacts = this.deletedContacts.filter((deleteContact: DistributorUserModel) =>
+      this.deletedUsers = this.deletedUsers.filter((deleteContact: DistributorUserModel) =>
         !addedContactsIds.includes(deleteContact.id)
       );
     }
@@ -219,30 +255,46 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
+    this.updatedUsersCopy = this.changedContacts.map((user) => ({ ...user }));
+    this.newlyAddedUsersCopy = this.newlyAddedContacts.map((contact) => ({ ...contact }));
+
     this.showSpinner = true;
 
-    if (this.newlyAddedContacts.length) {
-      this.newlyAddedContacts.forEach((value, index) => {
-          this.manageContractorsFacade.updateDistributorContacts(this.newlyAddedContacts[index], this.assignPopupData.relationshipId);
+    if (this.newlyAddedUsersCopy.length) {
+      this.newlyAddedUsersCopy.forEach((value, index) => {
+          this.manageContractorsFacade.updateDistributorContacts(this.newlyAddedUsersCopy[index], this.assignPopupData.relationshipId);
         }
       );
     }
 
-    if (this.changedContacts.length) {
-      this.changedContacts.forEach((contact: DistributorUserModel) => {
+    if (this.deletedUsers.length) {
+      let deletedUsersIds = this.deletedUsers.map((user: DistributorUserModel) => user.distributorContactId);
+
+      this.manageContractorsFacade.deleteDistributorContact(deletedUsersIds);
+    }
+
+    if (this.updatedUsersCopy.length) {
+      let changes = [];
+
+      this.updatedUsersCopy.forEach((contact: DistributorUserModel) => {
         const changedExistingContact = this.assignedUsersCopy.find((assignedContact: DistributorUserModel) => assignedContact.id === contact.id);
+
         if (changedExistingContact && contact.attachmentFlag !== changedExistingContact.attachmentFlag) {
-          this.manageContractorsFacade.updateDistributorContact(contact.distributorContactId, this.prepareOperationsObject(DistributorSettings.AttachAnalysisToNotification, contact.attachmentFlag));
+          changes = [...changes, {
+            contactId: contact.distributorContactId,
+            operation: this.prepareOperationsObject(DistributorSettings.AttachAnalysisToNotification, contact.attachmentFlag)
+          }];
         }
 
         if (changedExistingContact && contact.notificationFlag !== changedExistingContact.notificationFlag) {
-          this.manageContractorsFacade.updateDistributorContact(contact.distributorContactId, this.prepareOperationsObject(DistributorSettings.NotifyOfRequests, contact.notificationFlag));
+          changes = [...changes, {
+            contactId: contact.distributorContactId,
+            operation: this.prepareOperationsObject(DistributorSettings.NotifyOfRequests, contact.notificationFlag)
+          }];
         }
       });
-    }
 
-    if (this.deletedContacts) {
-      //todo
+      this.manageContractorsFacade.updateDistributorContact(changes);
     }
   }
 

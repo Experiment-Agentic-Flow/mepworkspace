@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
-import { of } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { DistributorFilesService } from '../services/distributor-files.service';
 
 const mockPriceColumns = {
@@ -171,11 +171,24 @@ export class ManageContractorsEffects {
       ofType(ManageContractorsActions.updateDistributorContact),
       mergeMap(
         (action) =>
-          this.relationshipMangerService.updateDistributorContact(action.contactId, action.operation).pipe(
-            map(() => ManageContractorsActions.updateDistributorContactSuccess()),
-            catchError(() => of(ManageContractorsActions.updateDistributorContactFailure({ errorMessage: 'Failed to update distributor contact' })))
-          )
-      )
+          forkJoin(action.updatedSettings.map((act) => {
+            return this.relationshipMangerService.updateDistributorContact(act.contactId, act.operation);
+          }))
+      ),
+      map(() => ManageContractorsActions.updateDistributorContactSuccess()),
+      catchError(() => of(ManageContractorsActions.updateDistributorContactFailure({ errorMessage: 'Failed to update distributor contact' })))
+    )
+  );
+
+  deleteDistributorContact$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManageContractorsActions.deleteDistributorContact),
+      mergeMap(
+        (action) =>
+          forkJoin(action.contactIds.map((id) => this.relationshipMangerService.deleteDistributorContact(id)))
+      ),
+      map(() => ManageContractorsActions.deleteDistributorContactSuccess()),
+      catchError(() => of(ManageContractorsActions.deleteDistributorContactFailure({ errorMessage: 'Failed to delete distributor contact' })))
     )
   );
 
