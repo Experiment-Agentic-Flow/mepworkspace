@@ -87,7 +87,7 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { FeatureSnackbarConfig, SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -144,6 +144,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stylesFacade: StylesFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
+  let autoTakeOffReviewSnackbarForDrawing$: Observable<string>;
+  let autoTakeoffSearchResultsCount$: Observable<number>;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -745,6 +747,141 @@ describe('MainGraphicalTakeoffComponent', () => {
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result.content).toEqual('3 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+    });
+  });
+
+  describe('autoTakeoffSearchResultsCount$', () => {
+    it('should emit count of autoTakeoffSearch results if all conditions are met', async () => {
+      const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
+      stateService.activeDrawingSearches$ = activeDrawingSearches$;
+
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+        isAutomated: false,
+      };
+
+      createComponent();
+
+      // no searches, should emit count 0
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(0);
+      }
+
+      // for searches without the automatic boolean checked should emit count 0
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      //loadedDrawingId$.next('mockDrawingId1');
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(0);
+      }
+
+      // for searches with the automatic boolean checked should emit count 1
+      searchResult.isAutomated = true;
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(1);
+      }
+    });
+  });
+
+  describe('autoTakeoffReviewConfig$', () => {
+    it('should emit feature snackbar config if all conditions are met', async () => {
+      const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
+      const loadedDrawingId$ = new BehaviorSubject<string>('');
+      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      const closedForDrawingId$ = new BehaviorSubject<string>('');
+      const autoTakeoffSearchCount$ = new BehaviorSubject<number>(0);
+      stateService.activeDrawingSearches$ = activeDrawingSearches$;
+      activeCanvasService.loadedDrawingId$ = loadedDrawingId$;
+      annotationsFacade.annotationGroups$ = annotationGroups$;
+      autoTakeOffReviewSnackbarForDrawing$ = closedForDrawingId$;
+      autoTakeoffSearchResultsCount$ = autoTakeoffSearchCount$;
+
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+        isAutomated: true,
+      };
+
+      const featureSnackbarConfig: FeatureSnackbarConfig = {
+        id: 'featureSnackbar',
+        type: 'snack-feature',
+        okBtnText: 'automateTakeoff.toast.reviewBtn',
+        icon: 'stars',
+        label: 'automateTakeoff.toast.label',
+      };
+
+      createComponent();
+
+      // for drawing with automated searches should emit feature snackbar config
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      loadedDrawingId$.next('mockDrawingId1');
+      annotationGroups$.next([] as AnnotationGroup[]);
+      component.activeDrawing = { id: 'mockDrawingId1' } as Drawing;
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toEqual(featureSnackbarConfig);
+      }
+
+      // for drawing with annotations should emit undefined
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      annotationGroups$.next([{}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // for a drawing that is not yet loaded should emit undefined
+      loadedDrawingId$.next('');
+      annotationGroups$.next([] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // for drawing with non automated searches should emit undefined
+      searchResult.isAutomated = false;
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      loadedDrawingId$.next('mockDrawingId1');
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
       }
     });
   });

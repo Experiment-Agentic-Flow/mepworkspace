@@ -12,6 +12,9 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimati
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { BehaviorSubject, distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -80,6 +83,9 @@ export class SplitPrimaryDrawingComponent {
       this.isSpinnerVisible = false;
     });
 
+    this.primaryDrawingFacade.cancelTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.canvasManager.cancelRun(true);
+    });
     this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
       .pipe(takeUntilDestroyed())
       .subscribe((action) => {
@@ -101,6 +107,23 @@ export class SplitPrimaryDrawingComponent {
     });
   }
 
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
+    switch (e.name) {
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
+        // Checking for if the user has:
+        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+        // B. pressed the cancel shortcut key during an active run
+        // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
+        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
+        const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
+        if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
+          this.primaryDrawingFacade.cancelTakeoff();
+        }
+        break;
+      }
+    }
+  }
+  
   private prepareAnnotationLink() {
     this.primaryDrawingFacade.selectedLineItemToBeLinked$
       .pipe(

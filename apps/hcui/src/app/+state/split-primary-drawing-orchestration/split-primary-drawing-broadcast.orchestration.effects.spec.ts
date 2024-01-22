@@ -13,6 +13,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './split-primary-drawing-broadcast.orchestration.effects';
+import {CoreTakeoffAction} from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -177,6 +178,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
     });
   });
+  
   describe('broadcastDeleteLineItemsByAnnotations$', () => {
     it('should call GraphicalTakeoffActions.deleteLineItemsByAnnotations on broadcastDeleteLineItemsByAnnotations action ', () => {
       actions$ = hot('a', {
@@ -196,7 +198,21 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastDeleteLineItemsByAnnotations$).toBeObservable(expected);
     });
   });
+  
+  describe('broadcastCancelTakeoff$', () => {
+    it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffFromSplitDrawing action ', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing(),
+      });
 
+      const expected = hot('a', {
+        a: CoreTakeoffAction.cancelTakeoff(),
+      });
+
+      expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
+    });
+  });
+  
   describe('broadcastSetCurrentAnnotationGroup$', () => {
     it('should call AnnotationAction.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
       actions$ = hot('a', {

@@ -10,6 +10,7 @@ import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/d
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
+import {CoreTakeoffAction} from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
@@ -84,6 +85,15 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
       map(() => {
         return SplitPrimaryDrawingActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+
+  broadcastCancelTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
+      map(() => {
+        return CoreTakeoffAction.cancelTakeoff();
       })
     )
   );
