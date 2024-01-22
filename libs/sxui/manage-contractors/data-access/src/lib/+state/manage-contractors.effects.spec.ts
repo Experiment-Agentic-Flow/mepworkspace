@@ -699,8 +699,10 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.updateDistributorContact({
-          contactId: mockContactId,
-          operation: mockDistributorContactOperation
+          updatedSettings: [{
+            contactId: mockContactId,
+            operation: mockDistributorContactOperation
+          }]
         })
       );
 
@@ -718,12 +720,60 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.updateDistributorContact({
-          contactId: mockContactId,
-          operation: mockDistributorContactOperation
+          updatedSettings: [{
+            contactId: mockContactId,
+            operation: mockDistributorContactOperation
+          }]
         })
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactFailure({ errorMessage: 'Failed to update distributor contact' }));
+    });
+  });
+
+  describe('deleteDistributorContact', () => {
+    const mockContactIds = ['id1'];
+
+    it('should delete distributor contact with  success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'deleteDistributorContact').and.returnValue(of(response));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.deleteDistributorContact$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.deleteDistributorContact({
+          contactIds: mockContactIds
+        })
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.deleteDistributorContactSuccess());
+      expect(relationshipManagerService.deleteDistributorContact).toHaveBeenCalledWith(mockContactIds[0]);
+    });
+
+    it('should return a delete distributor contacts failure', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+
+      spyOn(relationshipManagerService, 'deleteDistributorContact').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.deleteDistributorContact$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.deleteDistributorContact({
+          contactIds: mockContactIds
+        })
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.deleteDistributorContactFailure({ errorMessage: 'Failed to delete distributor contact' }));
     });
   });
 });
