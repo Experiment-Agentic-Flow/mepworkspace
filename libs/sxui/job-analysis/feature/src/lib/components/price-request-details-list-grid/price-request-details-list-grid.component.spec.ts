@@ -265,26 +265,6 @@ describe('PriceRequestDetailsListGridComponent', () => {
           jobAnalysisFacade.jobs$ = of(jobsResponseMockData);
       })
 
-      // const mockData = {
-      //     data: [],
-      //     groupCount: 0,
-      //     summary: null,
-      //     totalCount: 0,
-      // };
-
-
-      // xit('should get jobs by price request id', () => {
-      //
-      //     const getJobsByPriceRequestIdSpy = spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId');
-      //     const mapJobsResponseDataSpy = spyOn(component, 'mapJobsResponseData');
-      //
-      //     component.getJobsByPriceRequestId();
-      //
-      //     expect(getJobsByPriceRequestIdSpy).toHaveBeenCalled();
-      //     expect(mapJobsResponseDataSpy).toHaveBeenCalledWith(mockData.data);
-      // });
-
-
       it('should set priceRequestDetailsDataSource', fakeAsync(() => {
           spyOn(component, 'getJobsByPriceRequestId').and.returnValue(Promise.resolve(jobsResponseMockData.data));
 
