@@ -9,14 +9,14 @@ import * as JobAnalysisActions from "./job-analysis.actions";
 export class JobAnalysisEffects {
 
 
-  $getJobsByPriceRequestId$ = createEffect(() =>
+  getJobsByPriceRequestId$ = createEffect(() =>
       this.actions$.pipe(
-          ofType(JobAnalysisActions.getJobsByPriceRequestId),
+          ofType(JobAnalysisActions.loadJobsByPriceRequestId),
           switchMap((action) => {
-            return this.jobsService.getJobsByPriceRequestId(action.priceRequestId).pipe(
-                map(jobsByPriceRequestId => JobAnalysisActions.getJobsByPriceRequestIdSuccess({ jobsByPriceRequestId })),
+            return this.jobsService.getJobsByPriceRequestId(action.priceRequestId, action.skip).pipe(
+                map(jobs => JobAnalysisActions.loadJobsByPriceRequestIdSuccess({ jobs })),
                 catchError(error => {
-                  return of(JobAnalysisActions.getJobsByPriceRequestIdFailure({ errorMessage: error }));
+                  return of(JobAnalysisActions.loadJobsByPriceRequestIdFailure({ errorMessage: error }));
                 })
             );
           })

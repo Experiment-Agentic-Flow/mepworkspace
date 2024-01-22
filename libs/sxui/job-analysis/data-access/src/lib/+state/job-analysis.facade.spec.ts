@@ -165,14 +165,14 @@ describe('JobAnalysisFacade', () => {
     it('should return jobs by price request id', () => {
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === JobAnalysisSelectors.jobsByPriceRequestId) {
+        if (selector === JobAnalysisSelectors.getJobsByPriceRequestId) {
           return of(jobsResponseMockData);
         }
         return EMPTY;
       });
       const subject = TestBed.inject(JobAnalysisFacade);
       const emits = [];
-      subject.jobsByPriceRequestId$.subscribe((data) => emits.push(data));
+      subject.jobs$.subscribe((data) => emits.push(data));
       expect(emits[0]).toEqual(jobsResponseMockData);
     });
   });
@@ -182,10 +182,11 @@ describe('JobAnalysisFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
-      subject.getJobsByPriceRequestId('priceRequestId');
+      subject.getJobsByPriceRequestId('priceRequestId', 0);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-          JobAnalysisActions.getJobsByPriceRequestId({
-            priceRequestId: 'priceRequestId'
+          JobAnalysisActions.loadJobsByPriceRequestId({
+            priceRequestId: 'priceRequestId',
+            skip: 0
           })
       );
     });

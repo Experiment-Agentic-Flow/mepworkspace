@@ -16,7 +16,7 @@ export class JobsService {
     }
 
     getJobsByPriceRequestId(priceRequestId: string, skip: number = 0, take: number = 100): Observable<JobsResponseModel> {
-        const url = `${this.pricingManagerBaseURI}/${defaultVersion}/jobs/request/${priceRequestId}?skip=${skip}&take=${take}`;
+        const url = `${this.pricingManagerBaseURI}/${defaultVersion}/jobs/request/${priceRequestId}?skip=${skip}&take=${take}&requireTotalCount=true`;
         return this.httpClient.get<JobsResponseModel>(url);
     }
 }

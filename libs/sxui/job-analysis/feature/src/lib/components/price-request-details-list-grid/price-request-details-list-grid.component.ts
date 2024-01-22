@@ -1,10 +1,10 @@
 import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { JobsResponseModel } from '@hcworkspace/sxui/job-analysis/model';
+import { JobsResponseDataItemModel } from '@hcworkspace/sxui/job-analysis/model';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Router } from '@angular/router';
-import { filter, Observable, Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
@@ -39,33 +39,49 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
 
   ngOnInit(): void {
     this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
-    this.getJobsByPriceRequestId();
+    this.getJobsByPriceRequestId().then((jobsResponse) => {
+      this.priceRequestDetailsDataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: this.mapJobsResponseData(jobsResponse),
+        }),
+        requireTotalCount: true,
+      });
+    });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
 
-  getJobsByPriceRequestId(): void {
-    this.jobAnalysisFacade.getJobsByPriceRequestId('91024cad-5cdd-444e-a8b8-b834cf85ebec');
-    this.jobAnalysisFacade.jobsByPriceRequestId$
-        .pipe(
-            filter(jobsResponse => !!jobsResponse),
-            takeUntil(this.unsubscribe)
-        )
-        .subscribe(jobsResponse => {
-          this.priceRequestDetailsDataSource = new DataSource({
-            store: new ArrayStore({
-              key: 'id',
-              data: this.mapJobsResponseData(jobsResponse),
-            }),
-            requireTotalCount: true,
-          });
-        })
+  async getJobsByPriceRequestId(): Promise<JobsResponseDataItemModel[]> {
+    let jobs: JobsResponseDataItemModel[] = [];
+    const response = await this.loadJobs();
+    jobs = [...response.data];
+
+    for (let index = 1; jobs.length < response.totalCount; index++) {
+      const nextPageResponse = await this.loadJobs(index);
+      jobs = jobs.concat(nextPageResponse.data);
+    }
+
+    return jobs;
   }
 
-  mapJobsResponseData(jobsResponseData: JobsResponseModel) {
-    return jobsResponseData.data.map(data => ({
+  async loadJobs(
+      skip = 0,
+  ): Promise<{ data: JobsResponseDataItemModel[]; totalCount: number }> {
+    return new Promise((resolve) => {
+      this.jobAnalysisFacade.getJobsByPriceRequestId('91024cad-5cdd-444e-a8b8-b834cf85ebec', skip * 100);
+      this.jobAnalysisFacade.jobs$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+        if (response && response.data) {
+          resolve({ data: response.data, totalCount: response.totalCount });
+        }
+      });
+    });
+  }
+
+  mapJobsResponseData(jobsResponseData: JobsResponseDataItemModel[]) {
+    return jobsResponseData.map(data => ({
       jobId: data.id,
       id: data.id,
       qty: data.request.quantity,

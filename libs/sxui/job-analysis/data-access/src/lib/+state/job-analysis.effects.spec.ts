@@ -75,39 +75,39 @@ describe('JobAnalysisEffects', () => {
         };
 
         it('should return metrics with success ', () => {
-            const request = {priceRequestId: 'priceRequestId'};
+            const request = {priceRequestId: 'priceRequestId', skip: 0};
             const jobsService = TestBed.inject(JobsService);
 
-            spyOn(jobsService, 'getJobsByPriceRequestId').withArgs('priceRequestId').and.returnValue(of(jobsResponseMockData));
+            spyOn(jobsService, 'getJobsByPriceRequestId').withArgs('priceRequestId', 0).and.returnValue(of(jobsResponseMockData));
 
             const effects = TestBed.inject(JobAnalysisEffects);
             const emits = [];
-            effects.$getJobsByPriceRequestId$.subscribe((result) => emits.push(result));
+            effects.getJobsByPriceRequestId$.subscribe((result) => emits.push(result));
 
             actions$.next(
-                JobAnalysisActions.getJobsByPriceRequestId(
+                JobAnalysisActions.loadJobsByPriceRequestId(
                     request
                 )
             );
 
-            expect(emits[0]).toEqual(JobAnalysisActions.getJobsByPriceRequestIdSuccess({jobsByPriceRequestId: jobsResponseMockData}));
+            expect(emits[0]).toEqual(JobAnalysisActions.loadJobsByPriceRequestIdSuccess({jobs: jobsResponseMockData}));
         });
 
         it('should return an action when getJobsByPriceRequestId got failed', () => {
-            const request = {priceRequestId: 'priceRequestId'};
+            const request = {priceRequestId: 'priceRequestId', skip: 0};
             const jobsService = TestBed.inject(JobsService);
             spyOn(jobsService, 'getJobsByPriceRequestId').and.returnValue(throwError('error'));
             const effects = TestBed.inject(JobAnalysisEffects);
             const emits = [];
-            effects.$getJobsByPriceRequestId$.subscribe((result) => emits.push(result));
+            effects.getJobsByPriceRequestId$.subscribe((result) => emits.push(result));
 
             actions$.next(
-                JobAnalysisActions.getJobsByPriceRequestId(
+                JobAnalysisActions.loadJobsByPriceRequestId(
                     request
                 )
             );
 
-            expect(emits[0]).toEqual(JobAnalysisActions.getJobsByPriceRequestIdFailure({errorMessage: 'error'}));
+            expect(emits[0]).toEqual(JobAnalysisActions.loadJobsByPriceRequestIdFailure({errorMessage: 'error'}));
         });
     });
 });
