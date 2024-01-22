@@ -13,7 +13,7 @@ import {
 import { CurateSearchComponent } from './curate-search/curate-search.component';
 
 @Component({
-  selector: 'hcworkspace-add-fitting-tab',
+  selector: 'sysque-add-fitting-tab',
   templateUrl: './add-fitting-tab.component.html',
   styleUrls: ['./add-fitting-tab.component.scss'],
 })

@@ -12,7 +12,7 @@ import {
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
@@ -56,6 +56,7 @@ export class AutocountDrawComponent implements OnDestroy {
 
     this.autocountFacade.activeDrawingSearches$
       .pipe(
+        takeUntil(this.unsubscribe$),
         map((items) => items.find((item) => item.searchId === searchId)),
         distinctUntilChanged(),
         filter((result) => Boolean(result))

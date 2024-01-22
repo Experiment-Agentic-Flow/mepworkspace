@@ -34,7 +34,9 @@
         </div>
 
         <div class="content" *ngIf="item.expanded">
-            {{ item.content }}
+            <ng-container *ngComponentOutlet="
+            item.content;
+          " />
         </div>
     </div>
 </div>
