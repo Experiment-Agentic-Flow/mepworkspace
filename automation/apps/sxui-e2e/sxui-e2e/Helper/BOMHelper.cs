@@ -69,7 +69,7 @@ namespace sxui_e2e.Helper
       CreateBOM(_bOMCreation);
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.WaitUntilCheckBoxVisible();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckboxSelectAll();
       _bOMDetailPage.WaitUntilButtonDisabledInvisible();
       _bOMDetailPage.ClickGetPricesButton();
     }
@@ -98,6 +98,17 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickConfirmBomDeleteButton();
       _bOMListPage.WaitUntilToastPopupIsVisible();
       _bOMListPage.WaitUntilToastPopupIsInvisible();
+    }
+
+    public void DeleteFirstItemFromBOM()
+    {
+      _bOMDetailPage.ClickCheckboxSelectAll();
+      _bOMDetailPage.ClickCheckboxFirstItem();
+      _bOMDetailPage.ClickBOMDeleteItemButton();
+      _bOMDetailPage.ClickModalSubmitButton();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
+      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _bOMDetailPage.ClickCheckboxSelectAll();
     }
 
     public string ValidateProjectHasNoBom()

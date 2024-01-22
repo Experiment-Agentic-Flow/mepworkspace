@@ -104,7 +104,7 @@ public class QuoteHelper : BasePageModel
     _bOMHelper.CreateBOM(_bOMCreation);
     _bOMDetailPage.WaitUntilBOMGroupingVisible();
     _bOMDetailPage.WaitUntilCheckBoxVisible();
-    _bOMDetailPage.ClickCheckbox();
+    _bOMDetailPage.ClickCheckboxSelectAll();
     _quoteDetailPage.WaitUntilCreateQuoteButtonClickable();
     _quoteDetailPage.ClickCreateQuoteButton();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
