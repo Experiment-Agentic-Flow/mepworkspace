@@ -143,7 +143,7 @@ export const resetDistributorContactsData = createAction('[DistributorContacts/A
 export const clearEditRelationshipPriceColumnData = createAction('[DistributorContacts/API] Clear Relationship Price Column Data');
 
 export const updateDistributorContact = createAction(
-  '[DistributorContacts/API] Update Distributor Contact Setting',
+  '[DistributorContacts/API] Update Distributor Contact Settings',
   props<{ updatedSettings: { contactId: string, operation: DistributorContactOperationsModel }[] }>()
 );
 
