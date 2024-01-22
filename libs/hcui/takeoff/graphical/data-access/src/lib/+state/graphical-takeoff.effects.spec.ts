@@ -29,6 +29,7 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       notifyActiveAnnotationsUpdated() {},
+      featureAutomaticFittings$: of(false),
     };
 
     const estimateTakeoffFacadeStub = {
@@ -784,6 +785,81 @@ describe('GraphicalTakeoffEffects', () => {
       expect(estimateTakeoffFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
         ['id1', 'id2'],
         annotationDetails
+      );
+    });
+  });
+
+  describe('updateLineItemByChangingAnnotationGroup$', () => {
+    [
+      { featureAutomaticFittings: true, itemIds: undefined },
+      { featureAutomaticFittings: false, itemIds: [] },
+      { featureAutomaticFittings: true, itemIds: [] },
+      { featureAutomaticFittings: false, itemIds: ['id1'] },
+      { featureAutomaticFittings: false, itemIds: undefined },
+    ].forEach((testCase) => {
+      it('should dispatch action GraphicalTakeoffActions.updateLineItemAnnotationGroup when there is no item to delete or when featureAutomaticFittings is not active or both', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureAutomaticFittings$ = of(testCase.featureAutomaticFittings);
+        const annotationGroup = {
+          id: 'test-group-id',
+          estimateLineItemId: 'test-takeoff-id',
+          annotations: [],
+        } as AnnotationGroup;
+
+        const annotationDetails = {
+          annotationGroup: annotationGroup,
+          countedCount: 5,
+          countedLength: 2,
+        };
+
+        actions$ = hot('a', {
+          a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+            annotationDetails: annotationDetails,
+            itemIds: testCase.itemIds,
+          }),
+        });
+        const effects = TestBed.inject(GraphicalTakeoffEffects);
+        expect(effects.updateLineItemByChangingAnnotationGroup$).toBeObservable(
+          hot('(a)', {
+            a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+              annotationGroup: annotationDetails.annotationGroup,
+              count: annotationDetails.countedCount,
+              length: annotationDetails.countedLength,
+            }),
+          })
+        );
+      });
+    });
+
+    it('should dispatch action GraphicalTakeoffActions.deleteLineItemsByAnnotations when there are items to delete and featureAutomaticFittings is active ', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureAutomaticFittings$ = of(true);
+      const annotationGroup = {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: 5,
+        countedLength: 2,
+      };
+      const itemIds = ['id1'];
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+          itemIds: itemIds,
+          annotationDetails: annotationDetails,
+        }),
+      });
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.updateLineItemByChangingAnnotationGroup$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+            itemIds: itemIds,
+            annotationDetails: annotationDetails,
+          }),
+        })
       );
     });
   });

@@ -679,24 +679,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5 };
-    const mepDrawingsCanvasBase = fixture.debugElement
-      .query(By.directive(MainGraphicalTakeoffComponent))
-      .injector.get(MainGraphicalTakeoffComponent);
-    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
-
-    expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
-      mockEventData.annotationGroup,
-      mockEventData.countedCount,
-      mockEventData.countedLength
-    );
-  });
-
   it('should set activeDrawing', () => {
     const drawing: Drawing = <any>{
       id: 'id',
@@ -1324,32 +1306,28 @@ describe('GraphicalTakeoffComponent', () => {
     expect(results[0]).toBe(eventMock);
   });
 
-  it('updateLineItemAnnotationGroup should call deleteLineItemsByAnnotations on the graphicalTakeoffFacade when there are objects to delete', () => {
-    stateService.featureAutomaticFittings$ = of(true);
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  it('updateLineItemAnnotationGroup should call updateLineItemByChangingAnnotationGroup on the graphicalTakeoffFacade', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
-
-    const mockEventData = {
-      annotationGroup: {} as AnnotationGroup,
-      countedCount: 3,
-      countedLength: 5,
-      idsToDelete: ['123', '789'],
-    };
-    const mepDrawingsCanvasBase = fixture.debugElement
-      .query(By.directive(MainGraphicalTakeoffComponent))
-      .injector.get(MainGraphicalTakeoffComponent);
-
-    fixture.detectChanges();
-    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
     const annotationDetails = {
       annotationGroup: {} as AnnotationGroup,
       countedCount: 3,
       countedLength: 5,
     };
+    const mockEventData = {
+      annotationGroup: annotationDetails.annotationGroup,
+      countedCount: annotationDetails.countedCount,
+      countedLength: annotationDetails.countedLength,
+      idsToDelete: ['id1'],
+    };
+    const mepDrawingsCanvasBase = fixture.debugElement
+      .query(By.directive(MainGraphicalTakeoffComponent))
+      .injector.get(MainGraphicalTakeoffComponent);
+    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
-    expect(graphicalTakeoffFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
+    expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith(
       mockEventData.idsToDelete,
       annotationDetails
     );
