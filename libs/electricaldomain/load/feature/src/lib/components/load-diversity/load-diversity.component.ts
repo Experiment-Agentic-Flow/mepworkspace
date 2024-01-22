@@ -37,7 +37,7 @@ export class LoadDiversityComponent implements OnInit {
   ngOnInit(): void { }
 
   initialize(): void {
-    //console.log('initialize in mep-load-earth-fault-disconnection-limit');
+    //console.log('initialize in mep-load-diversity');
 
     this.loadFacade.fetchedLoad$.pipe().subscribe(load => {
       //console.log('%cIn fetchedLoad$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
