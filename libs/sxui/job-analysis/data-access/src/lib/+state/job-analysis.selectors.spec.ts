@@ -137,10 +137,10 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          jobsByPriceRequestId: jobsResponseMockData
+          jobs: jobsResponseMockData
         }
       };
-      const result = JobAnalysisSelectors.jobsByPriceRequestId(state);
+      const result = JobAnalysisSelectors.getJobsByPriceRequestId(state);
       expect(result).toEqual(jobsResponseMockData);
     });
   });

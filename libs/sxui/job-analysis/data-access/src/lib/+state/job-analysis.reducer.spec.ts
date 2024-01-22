@@ -160,14 +160,14 @@ describe('JobAnalysis Reducer', () => {
     };
 
     it('should get jobs by price request id', () => {
-      const action = JobAnalysisActions.getJobsByPriceRequestIdSuccess({ jobsByPriceRequestId: jobsResponseMockData });
+      const action = JobAnalysisActions.loadJobsByPriceRequestIdSuccess({ jobs: jobsResponseMockData });
 
       const result = jobAnalysisReducer(
-          { jobsByPriceRequestId: jobsResponseMockData } as JobAnalysisState,
+          { jobs: jobsResponseMockData } as JobAnalysisState,
           action
       );
 
-      expect(result.jobsByPriceRequestId).toEqual(jobsResponseMockData);
+      expect(result.jobs).toEqual(jobsResponseMockData);
     });
   });
 });

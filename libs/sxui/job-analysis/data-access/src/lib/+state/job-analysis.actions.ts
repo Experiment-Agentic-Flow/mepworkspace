@@ -5,11 +5,11 @@ export const openCrossReferencePopUp = createAction('[JobAnalysis/API] Open Cros
 export const closeCrossReferencePopUp = createAction('[JobAnalysis/API] Close Cross Reference Popup', props<{ crossReferencePopUp: CrossReferencePopUp }>());
 export const openImportCrossReferencePopUp = createAction('[JobAnalysis/API] Open Import Cross Reference Popup', props<{ importCrossReferencePopUp: ImportCrossReferencePopup }>());
 export const closeImportCrossReferencePopUp = createAction('[JobAnalysis/API] Close Import Cross Reference Popup', props<{ importCrossReferencePopUp: ImportCrossReferencePopup }>());
-export const getJobsByPriceRequestId = createAction('[JobAnalysis/API] Get jobs by price request id', props<{ priceRequestId: string }>());
-export const getJobsByPriceRequestIdSuccess = createAction(
-    '[JobAnalysis/API] Get jobs by price request id Success',
-    props<{ jobsByPriceRequestId: JobsResponseModel }>()
+export const loadJobsByPriceRequestId = createAction('[JobAnalysis/API] Load jobs by price request id', props<{ priceRequestId: string, skip: number }>());
+export const loadJobsByPriceRequestIdSuccess = createAction(
+    '[JobAnalysis/API] Load jobs by price request id Success',
+    props<{ jobs: JobsResponseModel }>()
 );
-export const getJobsByPriceRequestIdFailure = createAction('[JobAnalysis/API] Get jobs by price request id Failure', props<{
+export const loadJobsByPriceRequestIdFailure = createAction('[JobAnalysis/API] Load jobs by price request id Failure', props<{
     errorMessage: string
 }>());

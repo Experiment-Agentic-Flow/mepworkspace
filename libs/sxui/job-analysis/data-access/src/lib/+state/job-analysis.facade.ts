@@ -15,7 +15,7 @@ export class JobAnalysisFacade {
   crossReferencePopUpData$ = this.store.select(JobAnalysisSelectors.getCrossReferenceData);
   isImportCrossReferencePopUpVisible$ = this.store.select(JobAnalysisSelectors.isImportCrossReferencePopUpVisible);
   importcrossReferencePopUpData$ = this.store.select(JobAnalysisSelectors.getImportCrossReferenceData);
-  jobsByPriceRequestId$ = this.store.select(JobAnalysisSelectors.jobsByPriceRequestId);
+  jobs$ = this.store.select(JobAnalysisSelectors.getJobsByPriceRequestId);
 
   constructor(private readonly store: Store) { };
 
@@ -24,8 +24,8 @@ export class JobAnalysisFacade {
   openImportCrossReferenceFilePopUp=(importCrossReferencePopUp:ImportCrossReferencePopup) => this.store.dispatch(JobAnalysisActions.openImportCrossReferencePopUp({importCrossReferencePopUp}));
   closeImportCrossReferenceFilePopUp=(importCrossReferencePopUp:ImportCrossReferencePopup) =>this.store.dispatch(JobAnalysisActions.closeImportCrossReferencePopUp({importCrossReferencePopUp}))
 
-  getJobsByPriceRequestId(priceRequestId: string): void {
-    this.store.dispatch(JobAnalysisActions.getJobsByPriceRequestId({ priceRequestId }));
+  getJobsByPriceRequestId(priceRequestId: string, skip: number): void {
+    this.store.dispatch(JobAnalysisActions.loadJobsByPriceRequestId({ priceRequestId, skip }));
   }
 
 }
