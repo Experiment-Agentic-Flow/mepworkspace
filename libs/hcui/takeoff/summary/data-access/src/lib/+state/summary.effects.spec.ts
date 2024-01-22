@@ -37,7 +37,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { summaryQuery } from './summary.selectors';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { hot } from 'jasmine-marbles';
-import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/summary/tokens';
+import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
