@@ -1,5 +1,6 @@
 import { OriginType } from './quantity-origin-type';
-import { Model3DIdentifier, QuantityValue } from './quantity-value';
+import { QuantityValue } from './quantity-value';
+import { Model3DIdentifier } from './model-3D-identifier';
 
 export interface QuantityTakeoffItem {
   id: string;
