@@ -378,18 +378,31 @@ describe('ManageContractorsFacade', () => {
       op: 'replace',
       value: 'True',
       path: `/details/${DistributorSettings.AttachAnalysisToNotification}`
-    }
+    };
 
     it('should dispatch an action to update distributor contact', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
-      subject.updateDistributorContact(mockContactId,mockDistributorContactOperation);
+      subject.updateDistributorContact([{contactId: mockContactId, operation: mockDistributorContactOperation}]);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContact({
-        contactId: mockContactId,
-        operation: mockDistributorContactOperation
+        updatedSettings: [{
+          contactId: mockContactId,
+          operation: mockDistributorContactOperation
+        }]
       }));
+    });
+  });
+
+  describe('deleteDistributorContact', () => {
+    it('should dispatch an action to delete users', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.deleteDistributorContact([mockDistributorContact.distributorContactId]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.deleteDistributorContact({contactIds: [mockDistributorContact.distributorContactId]}));
     });
   });
 });
