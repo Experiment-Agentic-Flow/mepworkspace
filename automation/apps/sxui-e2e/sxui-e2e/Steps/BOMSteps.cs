@@ -144,6 +144,16 @@ namespace sxui_e2e.Steps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the item is deleted from the BOM")]
+    public void ThenTheItemIsDeletedFromTheBOM()
+    {
+      Assert.Equal("8 items selected", _bOMDetailPage.ReturnItemCount());
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectsPage.ClickProjectsLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
@@ -160,7 +170,7 @@ namespace sxui_e2e.Steps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic, true);
       _bOMDetailPage.WaitUntilCheckBoxClickable();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckboxSelectAll();
       _bOMDetailPage.WaitUntilCheckboxChecked();
       _bOMDetailPage.WaitUntilGetPricesButtonClickable();
     }
@@ -218,6 +228,13 @@ namespace sxui_e2e.Steps
       _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     }
 
+    [When(@"the user deletes an item from a BOM")]
+    public void WhenTheUserDeletesAnItemFromABOM()
+    {
+      SetupBOM(_bOMFieldsAccubidClassic);
+      _bOMHelper.DeleteFirstItemFromBOM();
+    }
+
     private void AssertBom(BOMResults bomResults, bool checkProjectName = true)
     {
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
@@ -236,7 +253,7 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(bOMCreation);
       _bOMDetailPage.WaitUntilCheckBoxClickable();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckboxSelectAll();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
