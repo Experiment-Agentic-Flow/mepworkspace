@@ -748,6 +748,26 @@ describe('MainGraphicalTakeoffComponent', () => {
       const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
       stateService.activeDrawingSearches$ = activeDrawingSearches$;
 
+      const match = {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.8,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+      };
       const searchResult: SearchResult = {
         searchId: '_searchId_',
         userId: '_userId_',
@@ -762,28 +782,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         delta: 1,
         height: 1,
         width: 1,
-        matches: [
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.8,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-          },
-        ],
+        matches: [match, match],
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
@@ -801,7 +800,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       // for searches without the automatic boolean checked should emit count 0
       activeDrawingSearches$.next([searchResult] as SearchResult[]);
-      //loadedDrawingId$.next('mockDrawingId1');
       {
         const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
         expect(result).toEqual(0);
@@ -812,7 +810,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeDrawingSearches$.next([searchResult] as SearchResult[]);
       {
         const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
-        expect(result).toEqual(1);
+        expect(result).toEqual(2);
       }
     });
   });
