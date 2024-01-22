@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 // KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
-import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/summary/tokens';
+import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import {
   TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
   TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE,

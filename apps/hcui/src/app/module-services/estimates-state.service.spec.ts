@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { BuildingDataSearchService } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -65,8 +65,8 @@ describe('EstimatesStateService', () => {
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
       get userId$() {
         return EMPTY;
-      }
-    }
+      },
+    };
 
     TestBed.configureTestingModule({
       providers: [
