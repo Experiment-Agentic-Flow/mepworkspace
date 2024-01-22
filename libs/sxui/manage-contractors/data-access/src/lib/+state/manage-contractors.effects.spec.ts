@@ -682,7 +682,7 @@ describe('ManageContractorsEffects', () => {
       path: `/details/${DistributorSettings.AttachAnalysisToNotification}`
     };
 
-    it('should update distributor contact with  success', () => {
+    it('should update distributor contact with success', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
 
       const response = {
