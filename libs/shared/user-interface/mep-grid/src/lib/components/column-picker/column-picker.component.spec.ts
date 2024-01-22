@@ -47,7 +47,17 @@ describe('MEPColumnPickerComponent', () => {
     ];
 
     TestBed.configureTestingModule({
-      imports: [CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [
+        CommonModule,
+        DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [MEPColumnPickerComponent],
       providers: [],
     }).compileComponents();

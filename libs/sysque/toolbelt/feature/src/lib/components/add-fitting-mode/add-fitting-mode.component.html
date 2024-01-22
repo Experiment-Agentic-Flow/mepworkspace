@@ -1,0 +1,34 @@
+  <div [ngClass]="{ 'add-fittings-container-p': true }">
+    <div [ngClass]="{ 'add-fittings-container': true, }">
+      <div [ngClass]="'add-fitting-tab'">
+        <sysque-add-fitting-tab ></sysque-add-fitting-tab>
+      </div>
+
+      <div class="v-line"></div>
+
+      <div class="fitting-result">
+        <sysque-result-container></sysque-result-container>
+      </div>
+
+      <div class="v-line" ></div>
+
+      <div>
+        <sysque-system-panel-frame
+          [addFittingMode]="true"
+          [manageMode]="false"
+          [showRootPath]="true"
+        ></sysque-system-panel-frame>
+      </div>
+
+    </div>
+    <div class="done-scope">
+      <div class="ds-1">
+        <div class="ds-2">
+          <div class="ds-3">
+            <div class="ds-4"></div>
+            <modus-button (buttonClick)="onDoneClick()"> <div class="ds-font">Done</div></modus-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

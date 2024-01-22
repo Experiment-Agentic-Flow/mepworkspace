@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 describe('ManageProcurementProjectComponent', () => {
@@ -12,7 +12,17 @@ describe('ManageProcurementProjectComponent', () => {
     const formBuilder:FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
       declarations: [ManageProcurementProjectComponent],
-      imports: [TranslocoTestingModule,ReactiveFormsModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule, 
+        FormsModule
+      ],
       providers: [
         {
           provide: ManageProcurementProjectService,
@@ -29,7 +39,6 @@ describe('ManageProcurementProjectComponent', () => {
               },
             }),
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
   });

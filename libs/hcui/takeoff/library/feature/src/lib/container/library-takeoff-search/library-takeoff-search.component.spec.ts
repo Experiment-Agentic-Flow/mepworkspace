@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
@@ -19,7 +19,15 @@ describe('LibraryTakeoffSearchComponent', () => {
     const libraryTakeoffSearchFacade = MockService(LibraryTakeoffSearchFacade);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         LibraryTakeoffSearchComponent,
         MockComponent(TakeoffSearchComponent),
@@ -27,7 +35,6 @@ describe('LibraryTakeoffSearchComponent', () => {
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
 

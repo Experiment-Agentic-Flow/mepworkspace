@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { CorrespondenceTypeTemplateComponent } from './correspondence-type-template.component';
 import { Component, Directive, Input } from '@angular/core';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
@@ -64,14 +64,19 @@ describe('TypeTemplateComponent', () => {
       imports: [
         DxDataGridModule,
         DxTemplateModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
       ],
       declarations: [
         CorrespondenceTypeTemplateComponent, WrapperComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ]
     })

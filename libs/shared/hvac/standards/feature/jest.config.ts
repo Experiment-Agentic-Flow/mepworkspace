@@ -16,6 +16,7 @@ export default {
   },
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
+    '^flat': '<rootDir>../../../../../node_modules/flat/index.js',
     "^@hcworkspace/(.*)$": `<rootDir>${workspacePath}libs/$1/src/index.ts`,
   },
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,

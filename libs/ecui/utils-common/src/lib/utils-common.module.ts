@@ -23,7 +23,7 @@ import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
     TwineCommonDirectivesModule,
     TwineDataSourcesModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot()
+    TranslocoLocaleModule
   ],
   declarations: [BusyDirective, ErrorMessagesComponent, SearchPipe, FormatDatePipe, NonDeletedPipe, SafeHtmlPipe],
   exports: [

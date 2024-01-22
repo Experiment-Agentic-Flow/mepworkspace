@@ -16,7 +16,14 @@ describe('InvalidLicenseComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          })
+        ],
         declarations: [InvalidLicenseComponent, MockComponent(MepInfographicComponent)],
         providers: [{ provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }],
       }).compileComponents();

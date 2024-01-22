@@ -15,7 +15,7 @@ import {
   FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject, Subscription } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
@@ -62,9 +62,16 @@ describe('AnnotationSplitProcessor', () => {
     pendingSelectionManager.annotationsSelected$ = new Subject();
 
     annotationSplitProcessor = TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Utilities, useValue: utilities },
         { provide: AnnotationObjectInfo, useValue: annotationObject },
@@ -449,7 +456,7 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
     });
 
     it('should show a toast warning message if the firstItemSelected point is the same as the second point selected', () => {
@@ -464,7 +471,7 @@ describe('AnnotationSplitProcessor', () => {
       });
 
       expect(annotationSplitProcessor.subscription.unsubscribe).not.toHaveBeenCalled();
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
     });
 
     it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
@@ -480,8 +487,8 @@ describe('AnnotationSplitProcessor', () => {
         secondItemSelected: { groupId: '12345', id: '4567' },
       });
 
-      expect(toastService.warning).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitSelectADifferentPoint');
-      expect(toastService.warning).not.toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastService.warning).not.toHaveBeenCalledWith('canvas.toast.warning.splitSelectADifferentPoint');
+      expect(toastService.warning).not.toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
 
       expect(annotationSplitProcessor.splitLinkedLengthConnectedLineAtACirclePoint).toHaveBeenCalledWith(
@@ -538,7 +545,7 @@ describe('AnnotationSplitProcessor', () => {
       ]);
 
       expect(result).toBeFalsy();
-      expect(toastService.warning).toHaveBeenCalledWith('en.canvas.toast.warning.splitCannotBeOtherAnnotation');
+      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.splitCannotBeOtherAnnotation');
     });
 
     it('should return truthy if the groupId is the same on both selections', () => {

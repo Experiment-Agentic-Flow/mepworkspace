@@ -20,8 +20,8 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FilteringService } from '../../services/filtering.service';
@@ -128,7 +128,16 @@ describe('SummaryGridComponent', () => {
     const toastServiceStub = MockService(ToastService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [
         SummaryGridComponent,
         MockDirective(SpinnerDirective),
@@ -138,7 +147,6 @@ describe('SummaryGridComponent', () => {
         MockComponent(SendToProcurementComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
@@ -148,6 +156,7 @@ describe('SummaryGridComponent', () => {
         { provide: FilteringService, useFactory: () => filteringServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
+        provideTranslocoLocale(),
       ],
     })
       .overrideComponent(SummaryGridComponent, {
