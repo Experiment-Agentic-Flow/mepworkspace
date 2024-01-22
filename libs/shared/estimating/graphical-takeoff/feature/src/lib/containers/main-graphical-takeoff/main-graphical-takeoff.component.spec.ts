@@ -815,7 +815,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(result).toEqual(0);
       }
 
-      // for searches with the automatic boolean checked should emit count 1
+      // for searches with the automatic boolean checked should emit count 2
       searchResult.isAutomated = true;
       activeDrawingSearches$.next([searchResult] as SearchResult[]);
       {
