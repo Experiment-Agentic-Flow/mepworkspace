@@ -8,7 +8,7 @@ import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-a
   templateUrl: './annotation-settings.component.html',
   styleUrls: ['./annotation-settings.component.scss'],
 })
-export class AnnottationSettingsComponent implements OnInit {
+export class AnnotationSettingsComponent implements OnInit {
   @Input() data: AnnotationSettingsInfo;
   @Input() visible: boolean;
   @Input() componentTitle: string;
