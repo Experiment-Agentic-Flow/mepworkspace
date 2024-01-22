@@ -12,7 +12,7 @@ import { RemoveSystemComponent } from '../remove-system/remove-system.component'
 import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
 import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator, RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
-import { AnnottationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
+import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 
 
 describe('PopupDialogCreator', () => {
@@ -117,7 +117,7 @@ describe('PopupDialogCreator', () => {
 
   it('should create an instance of Annotation Settings Dialog', () => {
     annotationSettingsDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.component).toEqual(AnnottationSettingsComponent);
+    expect(sysquePopupConfig.component).toEqual(AnnotationSettingsComponent);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

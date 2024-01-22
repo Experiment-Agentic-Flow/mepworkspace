@@ -1,4 +1,4 @@
-import { AnnottationSettingsComponent } from "../../components/workspace/annotation-settings/annotation-settings.component";
+import { AnnotationSettingsComponent } from "../../components/workspace/annotation-settings/annotation-settings.component";
 import { AnnotationSettingsInfo } from "../../models/annotation-settings";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { AnnotationSettingsDialog } from "./annotation-settings-dialog";
@@ -13,9 +13,9 @@ describe('AnnotationSettingsDialog', () => {
         sysquePopupConfig = {} as SysquePopupConfig;
     });
 
-    it('should create an instance of AnnottationSettingsComponent', () => {
+    it('should create an instance of AnnotationSettingsComponent', () => {
         annotationSettingsDialog.create(sysquePopupConfig);
-        expect(sysquePopupConfig.component).toEqual(AnnottationSettingsComponent);
+        expect(sysquePopupConfig.component).toEqual(AnnotationSettingsComponent);
     });
 
     it('should set the correct data for AnnotationSettingsInfo', () => {
