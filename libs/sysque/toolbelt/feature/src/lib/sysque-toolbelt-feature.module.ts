@@ -58,7 +58,7 @@ import { CircuitParameterContainerComponent } from './components/circuit-paramet
 import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
 import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
 import { RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
-import { AnnottationSettingsComponent } from './components/workspace/annotation-settings/annotation-settings.component';
+import { AnnotationSettingsComponent } from './components/workspace/annotation-settings/annotation-settings.component';
 import { AnnotationSettingsTabComponent } from './components/workspace/annotation-settings/annotation-settings-tab/annotation-settings-tab.component';
 import { CableTrayComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
 import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
@@ -129,7 +129,7 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     SysqueSelectColorComponent,
     CircuitFilterComponent,
     RangeNumberBoxComponent,
-    AnnottationSettingsComponent,
+    AnnotationSettingsComponent,
     AnnotationSettingsTabComponent,
     CableTrayComponent,
     ConduitSettingsComponent,
@@ -170,7 +170,7 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     SysqueSelectColorComponent,
     CircuitFilterComponent,
     RangeNumberBoxComponent,
-    AnnottationSettingsComponent,
+    AnnotationSettingsComponent,
     AnnotationSettingsTabComponent,
     CableTrayComponent,
     ConduitSettingsComponent,
