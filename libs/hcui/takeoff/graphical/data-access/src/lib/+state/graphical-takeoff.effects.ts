@@ -77,27 +77,6 @@ export class GraphicalTakeoffEffects {
     )
   );
 
-  updateLineItemByChangingAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup),
-      withLatestFrom(this.stateService.featureAutomaticFittings$),
-      map(([action, featureAutomaticFittings]) => {
-        if (featureAutomaticFittings && action.itemIds && action.itemIds.length > 0) {
-          return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-            itemIds: action.itemIds,
-            annotationDetails: action.annotationDetails,
-          });
-        } else {
-          return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-            annotationGroup: action.annotationDetails.annotationGroup,
-            count: action.annotationDetails.countedCount,
-            length: action.annotationDetails.countedLength,
-          });
-        }
-      })
-    )
-  );
-
   updateLineItemAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateLineItemAnnotationGroup),
@@ -256,6 +235,28 @@ export class GraphicalTakeoffEffects {
       switchMap((action) => {
         this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas([action.estimateLineItemId]);
         return of(GraphicalTakeoffActions.deleteTakeoffCommandSent());
+      })
+    )
+  );
+
+  updateLineItemByChangingAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup),
+      withLatestFrom(this.stateService.featureAutomaticFittings$),
+      map(([action, featureAutomaticFittings]) => {
+        if (featureAutomaticFittings && action.itemIds && action.itemIds.length > 0) {
+
+          return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+            itemIds: action.itemIds,
+            annotationDetails: action.annotationDetails,
+          });
+        } else {
+          return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+            annotationGroup: action.annotationDetails.annotationGroup,
+            count: action.annotationDetails.countedCount,
+            length: action.annotationDetails.countedLength,
+          });
+        }
       })
     )
   );
