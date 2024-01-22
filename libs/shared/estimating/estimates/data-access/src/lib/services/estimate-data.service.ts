@@ -89,8 +89,8 @@ export class EstimateDataService {
     allUserProjects.forEach((project) => {
       params = params.append('ProjectId', project);
     });
-    
-    return this.httpClient.get<EstimateInfo[]>(this.env.estimateDataURIV3 + '/allEstimates/', { params, ...this.requestOptions });
+
+    return this.httpClient.get<EstimateInfo[]>(this.env.estimateDataURI + '/allEstimates/', { params, ...this.requestOptions });
 
   }
 }
