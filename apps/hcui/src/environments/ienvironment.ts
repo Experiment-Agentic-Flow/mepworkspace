@@ -65,8 +65,6 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
-  readonly luckinsURI: string;
-  readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
   readonly organizerURI: string;

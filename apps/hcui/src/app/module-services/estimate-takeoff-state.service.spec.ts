@@ -63,9 +63,6 @@ describe('EstimateTakeoffStateService', () => {
         return of(false);
       },
       featureFlagData$: EMPTY,
-      get featureTopazDiscoveryUK$() {
-        return of(false);
-      },
       featureDevFavouritesNewUX$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
     };
@@ -808,20 +805,6 @@ describe('EstimateTakeoffStateService', () => {
     service.initializeGraphicalTakeoffStateForSaga();
 
     expect(graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation).toHaveBeenCalledTimes(1);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureTopazDiscoveryUK$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureTopazDiscoveryUK$').and.returnValue(of(testcase));
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureTopazDiscoveryUK$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {
