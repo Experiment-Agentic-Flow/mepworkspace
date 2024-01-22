@@ -89,8 +89,13 @@ export class RelationshipManagerService {
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
 
     return this.httpClient.patch(url,
-      [operation],
-      { observe: 'response' }
+      [operation]
     );
+  }
+
+  deleteDistributorContact(distributorContactId: string) {
+    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
+
+    return this.httpClient.delete(url);
   }
 }

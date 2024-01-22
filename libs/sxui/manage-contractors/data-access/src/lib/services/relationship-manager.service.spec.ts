@@ -280,4 +280,25 @@ describe('DistributorService', () => {
       expect(request.request.body).toEqual([mockUpdateRelationshipOperation]);
     });
   });
+
+  describe('deleteDistributorContact', () => {
+    it('should delete distributor contact', () => {
+      const config = TestBed.inject(RelationshipManagerConfig);
+      const testDistributorContactId = "testId";
+      config.relationshipManagerURI = 'http://relationshipManagerServiceUrl';
+      let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributorcontacts/${testDistributorContactId}`;
+
+      const results = [];
+
+      service.deleteDistributorContact(testDistributorContactId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(expectedUrl);
+    });
+  });
 });
