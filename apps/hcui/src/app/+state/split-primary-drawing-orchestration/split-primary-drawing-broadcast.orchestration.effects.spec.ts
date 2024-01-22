@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -13,7 +14,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './split-primary-drawing-broadcast.orchestration.effects';
-import {CoreTakeoffAction} from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -178,7 +178,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
     });
   });
-  
+
   describe('broadcastDeleteLineItemsByAnnotations$', () => {
     it('should call GraphicalTakeoffActions.deleteLineItemsByAnnotations on broadcastDeleteLineItemsByAnnotations action ', () => {
       actions$ = hot('a', {
@@ -198,7 +198,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastDeleteLineItemsByAnnotations$).toBeObservable(expected);
     });
   });
-  
+
   describe('broadcastCancelTakeoff$', () => {
     it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
@@ -212,7 +212,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
     });
   });
-  
+
   describe('broadcastSetCurrentAnnotationGroup$', () => {
     it('should call AnnotationAction.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
       actions$ = hot('a', {

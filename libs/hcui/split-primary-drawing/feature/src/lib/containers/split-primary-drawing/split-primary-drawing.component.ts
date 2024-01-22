@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, inject } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -10,11 +10,9 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { BehaviorSubject, distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -22,7 +20,6 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
   styleUrls: ['./split-primary-drawing.component.scss'],
 })
 export class SplitPrimaryDrawingComponent {
-  private readonly destroy: DestroyRef = inject(DestroyRef);
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
 
   private selectedLineItemId: string;
@@ -123,7 +120,7 @@ export class SplitPrimaryDrawingComponent {
       }
     }
   }
-  
+
   private prepareAnnotationLink() {
     this.primaryDrawingFacade.selectedLineItemToBeLinked$
       .pipe(
@@ -227,7 +224,7 @@ export class SplitPrimaryDrawingComponent {
   private resetRunOnTakeoffQuantityCleared() {
     // Reset the current run when takeoff quantity is cleared
     this.primaryDrawingFacade.takeoffQuantityCleared$
-      .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
       .subscribe(([_, takeoff]) => {
         const takeoffTool =
           takeoff.measureType === ItemMeasureType.Length
