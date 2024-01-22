@@ -2,7 +2,7 @@ import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, EMPTY, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -42,10 +42,17 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TakeoffOrchestratorEffects,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
         provideMockStore({}),
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
@@ -109,7 +116,7 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.successInsert');
+        expect(toastService.success).toHaveBeenCalledWith('estimateTakeoffFeature.insertItem.successInsert');
       });
     });
 
@@ -169,7 +176,7 @@ describe('TakeoffOrchestratorEffects', () => {
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
         expect(toastService.success).toHaveBeenCalledWith(
-          'en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
+          'estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
         );
 
         expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);

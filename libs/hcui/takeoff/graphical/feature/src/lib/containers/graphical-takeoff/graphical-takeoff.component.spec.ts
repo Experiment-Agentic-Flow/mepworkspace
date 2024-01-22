@@ -61,7 +61,7 @@ import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/featu
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -239,7 +239,16 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         GraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
@@ -253,7 +262,6 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: NavigationFacade, useValue: navigationFacade },
