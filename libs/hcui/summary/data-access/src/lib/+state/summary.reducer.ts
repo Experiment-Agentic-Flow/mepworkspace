@@ -96,7 +96,7 @@ export function summaryReducer(
       state = {
         ...state,
         pricingUpdateStatus: {
-          progress: 100,
+          progress: state.pricingUpdateStatus.progress,
           progressText: PricingUpdateFailed.name,
         },
       };

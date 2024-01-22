@@ -265,9 +265,11 @@ export class SummaryComponent implements CanComponentDeactivate {
     });
     if (pricingUpdateStatus?.progress === 100) {
       this.progressDialogRef?.close();
-      pricingUpdateStatus?.progressText === PricingUpdateCompleted.name
-        ? this.toastService.success(this.translocoService.translate(`summaryFeature.${PricingUpdateCompleted.name}`))
-        : this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
+      this.toastService.success(this.translocoService.translate(`summaryFeature.${PricingUpdateCompleted.name}`));
+    }
+    if (pricingUpdateStatus?.progressText === PricingUpdateFailed.name) {
+      this.progressDialogRef?.close();
+      this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
     }
   }
 

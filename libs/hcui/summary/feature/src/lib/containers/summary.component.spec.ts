@@ -231,9 +231,9 @@ describe('SummaryComponent', () => {
       );
     });
 
-    it('should close progress dialog after progress is 100% and display an error toast message', () => {
+    it('should close progress dialog when pricing updated failed and display an error toast message', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: PricingUpdateFailed.name });
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 70, progressText: PricingUpdateFailed.name });
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');

@@ -59,9 +59,9 @@ describe('Summary Reducer', () => {
       },
       {
         action: new PricingUpdateFailed(),
-        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        currentPricingUpdateStatus: { progress: 70, progressText: '' },
         newPricingUpdateStatus: {
-          progress: 100,
+          progress: 70,
           progressText: PricingUpdateFailed.name,
         },
       },
