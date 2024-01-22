@@ -8,5 +8,4 @@ export const estimatesConfig: EstimatesConfig = {
   applicationId: environment.applicationId,
   licenseFeatures: [],
   estimateDataURIV2: '',
-  estimateDataURIV3: '',
 };

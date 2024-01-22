@@ -515,11 +515,11 @@ describe('EstimateDataService', () => {
 
   describe('loadCustomerEstimates', () => {
     it('should return the estimates for customer from the server', () => {
-      config.estimateDataURIV3 = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata/estimate';
 
       const subject = TestBed.inject(EstimateDataService);
 
-      const url = `${config.estimateDataURIV3}/allEstimates/`;
+      const url = `${config.estimateDataURI}/allEstimates/`;
       const expectedUrlWithParams = `${url}?ProjectId=123&ProjectId=456`;
       const emissions = [];
       subject.loadCustomerEstimates(['123','456']).subscribe((result) =>{
