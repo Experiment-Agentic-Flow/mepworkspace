@@ -27,27 +27,6 @@
     "priceUnit": "Unité de prix",
     "laborUnit": "Unité de travail"
   },
-  "luckins": {
-    "providerName": "Luckins",
-    "catalogNumber": "Référence Catalogue",
-    "description": "Description de l'article",
-    "size": "Dimension",
-    "material": "Matériel",
-    "manufacturer": "Fabricant",
-    "price": "Prix (£)",
-    "pricePer": "Unité Main d'œuvre / Prix",
-    "priceUnit": "Unité de prix"
-  },
-  "luckinsIgh": {
-    "providerName": "IGH",
-    "catalogNumber": "Référence Catalogue",
-    "description": "Description de l'article",
-    "material": "Matériel",
-    "manufacturer": "Fabricant",
-    "price": "Prix (CHF)",
-    "pricePer": "Unité Main d'œuvre / Prix",
-    "priceUnit": "Unité de prix"
-  },
   "topaz": {
     "providerName": "Trade Service",
     "ukProviderName": "Luckins",
