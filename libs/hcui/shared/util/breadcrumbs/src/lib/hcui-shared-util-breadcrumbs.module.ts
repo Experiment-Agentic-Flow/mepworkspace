@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),],
+    TranslocoLocaleModule,],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

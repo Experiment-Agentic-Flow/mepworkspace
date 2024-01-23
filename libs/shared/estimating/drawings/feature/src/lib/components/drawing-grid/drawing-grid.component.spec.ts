@@ -18,7 +18,7 @@ import {
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -160,7 +160,16 @@ describe('DrawingGridComponent', () => {
     spyOnAllFunctions(toastService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         DrawingGridComponent,
         MockComponent(MEPGridComponent),
@@ -186,7 +195,6 @@ describe('DrawingGridComponent', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -387,7 +395,7 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('drawings$', () => {
-    const scaleId = 'en.drawingsFeature.newDrawingList.noScaleSelected';
+    const scaleId = 'drawingsFeature.newDrawingList.noScaleSelected';
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -1323,7 +1331,7 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(uploadButton).toBeDefined();
-        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
+        expect(uploadButton.text).toBe('drawingsFeature.newDrawingList.uploadDrawing');
       });
 
       it('should show the "add drawings" button when connect projects feature are enabled', () => {
@@ -1336,7 +1344,7 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(addDrawingsButton).toBeDefined();
-        expect(addDrawingsButton.text).toBe('en.drawingsFeature.newDrawingList.addDrawings');
+        expect(addDrawingsButton.text).toBe('drawingsFeature.newDrawingList.addDrawings');
       });
 
       it('should trigger the Add Drawings modal when click button', () => {
@@ -1538,7 +1546,7 @@ describe('DrawingGridComponent', () => {
 
       // asserting after timeout to let the promise reject
       setTimeout(() => {
-        expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+        expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
         component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
           expect(isBusy).toBe(false);
           done();

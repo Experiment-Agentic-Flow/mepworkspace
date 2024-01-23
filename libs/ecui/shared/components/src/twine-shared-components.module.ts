@@ -27,7 +27,7 @@ import { SharedLabEqDbFeatureModule } from '../../labor-equip-databases/feature/
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     FormsModule,
     ScrollingModule,
     SharedLabEqDbFeatureModule

@@ -2,7 +2,7 @@ import { Component, Directive, Input } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 //import { MEPCellNotificationOptions, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { amberCellNotificationOption, greenCellNotificationOption } from '../../options/mep-cell-notification-options';
@@ -27,7 +27,19 @@ describe('CommonCellTemplatesComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            },
+            preloadLangs: true,
+          }),
+          TranslocoLocaleModule,
+        ],
+        providers: [
+          provideTranslocoLocale(),
+        ],
         declarations: [WrapperComponent, CommonCellTemplatesComponent]
       }).compileComponents();
     })

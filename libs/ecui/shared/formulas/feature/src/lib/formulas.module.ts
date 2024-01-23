@@ -20,7 +20,7 @@ import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shar
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     SharedCostLibraryFeatureModule
   ],

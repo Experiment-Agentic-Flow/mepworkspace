@@ -7,8 +7,8 @@ import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 import { Component, Input } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -85,7 +85,16 @@ describe('LaborComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [
         LaborComponent,
         DirectLaborMockComponent,
@@ -94,10 +103,10 @@ describe('LaborComponent', () => {
         MockComponent(BreakmasterComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });
@@ -316,8 +325,8 @@ describe('LaborComponent', () => {
     });
 
     [
-      { directStarted: true, expected: 'en.closeout.laborTab.review' },
-      { directStarted: false, expected: 'en.start' },
+      { directStarted: true, expected: 'closeout.laborTab.review' },
+      { directStarted: false, expected: 'start' },
     ].forEach((testCase: any) => {
       it('should have Start/Review key on Direct Labor section ', () => {
         const fixture = TestBed.createComponent(LaborComponent);
@@ -334,8 +343,8 @@ describe('LaborComponent', () => {
     });
 
     [
-      { breakdownStarted: true, expected: 'en.closeout.laborTab.review' },
-      { breakdownStarted: false, expected: 'en.start' },
+      { breakdownStarted: true, expected: 'closeout.laborTab.review' },
+      { breakdownStarted: false, expected: 'start' },
     ].forEach((testCase: any) => {
       it('should have Start/Review key on Breakdown Factoring section ', () => {
         const fixture = TestBed.createComponent(LaborComponent);
@@ -352,8 +361,8 @@ describe('LaborComponent', () => {
     });
 
     [
-      { indirectStarted: true, expected: 'en.closeout.laborTab.review' },
-      { indirectStarted: false, expected: 'en.start' },
+      { indirectStarted: true, expected: 'closeout.laborTab.review' },
+      { indirectStarted: false, expected: 'start' },
     ].forEach((testCase: any) => {
       it('should have Start/Review key on Indirect Labor section ', () => {
         const fixture = TestBed.createComponent(LaborComponent);

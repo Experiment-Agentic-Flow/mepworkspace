@@ -87,10 +87,10 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { FeatureSnackbarConfig, SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TRANSLOCO_CONFIG, TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
@@ -144,6 +144,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stylesFacade: StylesFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
+  let autoTakeOffReviewSnackbarForDrawing$: Observable<string>;
+  let autoTakeoffSearchResultsCount$: Observable<number>;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -399,9 +401,19 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        MultiWindowModule,
+        SharedLegacyUiModule,
+        RouterTestingModule,
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
@@ -729,14 +741,189 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedAnnotationGroups$.next([{}, {}] as AnnotationGroup[]);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result.content).toEqual('2 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+        expect(result.content).toEqual('2 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
       }
 
       // 3 groups selected, should show snackbar with "3"
       selectedAnnotationGroups$.next([{}, {}, {}] as AnnotationGroup[]);
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
-        expect(result.content).toEqual('3 en.sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+        expect(result.content).toEqual('3 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+    });
+  });
+
+  describe('autoTakeoffSearchResultsCount$', () => {
+    it('should emit count of autoTakeoffSearch results if all conditions are met', async () => {
+      const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
+      stateService.activeDrawingSearches$ = activeDrawingSearches$;
+
+      const match = {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.8,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+      };
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [match, match],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+        isAutomated: false,
+      };
+
+      createComponent();
+
+      // no searches, should emit count 0
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(0);
+      }
+
+      // for searches without the automatic boolean checked should emit count 0
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(0);
+      }
+
+      // for searches with the automatic boolean checked should emit count 2
+      searchResult.isAutomated = true;
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(2);
+      }
+    });
+  });
+
+  describe('autoTakeoffReviewConfig$', () => {
+    it('should emit feature snackbar config if all conditions are met', async () => {
+      const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
+      const loadedDrawingId$ = new BehaviorSubject<string>('');
+      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      const closedForDrawingId$ = new BehaviorSubject<string>('');
+      const autoTakeoffSearchCount$ = new BehaviorSubject<number>(0);
+      stateService.activeDrawingSearches$ = activeDrawingSearches$;
+      activeCanvasService.loadedDrawingId$ = loadedDrawingId$;
+      annotationsFacade.annotationGroups$ = annotationGroups$;
+      autoTakeOffReviewSnackbarForDrawing$ = closedForDrawingId$;
+      autoTakeoffSearchResultsCount$ = autoTakeoffSearchCount$;
+
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+          },
+        ],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+        isAutomated: true,
+      };
+
+      const featureSnackbarConfig: FeatureSnackbarConfig = {
+        id: 'featureSnackbar',
+        type: 'snack-feature',
+        okBtnText: 'automateTakeoff.toast.reviewBtn',
+        icon: 'stars',
+        label: 'automateTakeoff.toast.label',
+      };
+
+      createComponent();
+
+      // for drawing with automated searches should emit feature snackbar config
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      loadedDrawingId$.next('mockDrawingId1');
+      annotationGroups$.next([] as AnnotationGroup[]);
+      component.activeDrawing = { id: 'mockDrawingId1' } as Drawing;
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toEqual(featureSnackbarConfig);
+      }
+
+      // for drawing with annotations should emit undefined
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      annotationGroups$.next([{}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // for a drawing that is not yet loaded should emit undefined
+      loadedDrawingId$.next('');
+      annotationGroups$.next([] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // for drawing with non automated searches should emit undefined
+      searchResult.isAutomated = false;
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      loadedDrawingId$.next('mockDrawingId1');
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
       }
     });
   });
@@ -1930,7 +2117,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           rejectPromise('😢');
           tick();
 
-          expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+          expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
         }));
       });
 
@@ -2295,7 +2482,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.title');
+        expect(paneElement.componentInstance.titleText).toEqual('sharedAnnotations.drawings.calibrate.title');
       });
 
       it('should set pane title for workspace calibration if pending', () => {
@@ -2305,9 +2492,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual(
-          'en.sharedAnnotations.drawings.calibrate.titleWorkspace'
-        );
+        expect(paneElement.componentInstance.titleText).toEqual('sharedAnnotations.drawings.calibrate.titleWorkspace');
       });
     });
 
@@ -2705,7 +2890,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             .args[1] as NotifyHandlerOptions;
           options.cannotDeleteMultiDrawingLinkCallback();
 
-          expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
+          expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
         });
       });
 
@@ -2736,7 +2921,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
           expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-          expect(toastService.warning).toHaveBeenCalledWith('en.cannotDeleteTakeoffToast');
+          expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
         });
 
         it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
@@ -3776,7 +3961,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(false);
       expect(component.showFiltersPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.filters.annotationFilters');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.filters.annotationFilters');
     });
   });
 
@@ -3796,7 +3981,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(true);
       expect(component.showFiltersPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(false);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
     });
   });
 
@@ -3816,7 +4001,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(false);
       expect(component.showFiltersPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
     });
   });
 

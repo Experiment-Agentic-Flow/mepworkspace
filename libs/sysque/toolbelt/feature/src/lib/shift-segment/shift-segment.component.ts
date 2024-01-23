@@ -2,7 +2,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { ShiftAction } from '../models/shift-action';
 
 @Component({
-  selector: 'hcworkspace-shift-segment',
+  selector: 'sysque-shift-segment',
   templateUrl: './shift-segment.component.html',
   styleUrls: ['./shift-segment.component.scss'],
 })

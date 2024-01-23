@@ -6,7 +6,7 @@ import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swi
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-config-factory';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
@@ -48,7 +48,15 @@ describe('TakeoffAuditTrailGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TakeoffAuditTrailGridConfigFactory,
         {
@@ -86,10 +94,6 @@ describe('TakeoffAuditTrailGridConfig', () => {
               return catalogSwiss;
             },
           }),
-        },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
         },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
