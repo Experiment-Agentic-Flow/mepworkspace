@@ -1,14 +1,14 @@
 <div class="circuit-container">
   <div class="c-c-1">
     <div class="c-c-2">
-      <hcworkspace-sysque-select-box
+      <sysque-select-box
         [data]="panels"
         [disabled]="'false'"
         [showClearButton]="'false'"
         placeholder="Panel"
         [width]="150"
         (valueChanged)="onPanelValueChanged($event)"
-      ></hcworkspace-sysque-select-box>
+      ></sysque-select-box>
     </div>
     <div class="group-btn">
       <modus-button button-style="borderless">
@@ -20,24 +20,24 @@
     <div class="p-c-1">
       <div class="p-c-2">
         <div class="p-c-3">
-          <hcworkspace-sysque-select-box
+          <sysque-select-box
             [data]="voltages"
             [disabled]="'false'"
             [showClearButton]="'false'"
             placeholder="Voltage"
             [width]="150"
             (valueChanged)="onVoltageValueChanged($event)"
-          ></hcworkspace-sysque-select-box>
+          ></sysque-select-box>
         </div>
         <div class="p-c-3">
-          <hcworkspace-sysque-select-box
+          <sysque-select-box
             [data]="phases"
             [disabled]="'false'"
             [showClearButton]="'false'"
             placeholder="Phase"
             [width]="150"
             (valueChanged)="onPhaseValueChanged($event)"
-          ></hcworkspace-sysque-select-box>
+          ></sysque-select-box>
         </div>
       </div>
       <div class="range-container">
@@ -45,11 +45,11 @@
         <div class="range-t-1">
           <div class="range-t-2">
             <div class="range-t-3">Start</div>
-            <hcworkspace-range-number-box></hcworkspace-range-number-box>
+            <sysque-range-number-box></sysque-range-number-box>
           </div>
           <div class="range-t-2">
             <div class="range-t-3">End</div>
-            <hcworkspace-range-number-box></hcworkspace-range-number-box>
+            <sysque-range-number-box></sysque-range-number-box>
           </div>
         </div>
       </div>
@@ -58,25 +58,25 @@
       <div class="color-t-2">
         <div class="color-t-3">
           <div class="color-t-4">Phase A</div>
-          <hcworkspace-sysque-select-color></hcworkspace-sysque-select-color>
+          <sysque-select-color></sysque-select-color>
         </div>
         <div class="range-t-2">
           <div class="range-t-3">Phase B</div>
-          <hcworkspace-sysque-select-color></hcworkspace-sysque-select-color>
+          <sysque-select-color></sysque-select-color>
         </div>
         <div class="range-t-2">
           <div class="range-t-3">Phase C</div>
-          <hcworkspace-sysque-select-color></hcworkspace-sysque-select-color>
+          <sysque-select-color></sysque-select-color>
         </div>
       </div>
       <div class="color-t-2">
         <div class="range-t-2">
           <div class="range-t-3">Neutral</div>
-          <hcworkspace-sysque-select-color></hcworkspace-sysque-select-color>
+          <sysque-select-color></sysque-select-color>
         </div>
         <div class="range-t-2">
           <div class="range-t-3">Ground</div>
-          <hcworkspace-sysque-select-color></hcworkspace-sysque-select-color>
+          <sysque-select-color></sysque-select-color>
         </div>
       </div>
     </div>
