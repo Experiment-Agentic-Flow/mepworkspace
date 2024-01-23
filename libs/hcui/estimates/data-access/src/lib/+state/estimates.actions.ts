@@ -54,6 +54,10 @@ export const duplicateEstimateFailed = createAction(
   '[Estimates] Duplicate Estimate Failed',
   props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
+export const setLastDuplicateEstimateId = createAction(
+  '[Estimates] Set Last Estimate Id Duplicated',
+  props<{ lastDuplicateEstimateId: string }>()
+);
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
 
