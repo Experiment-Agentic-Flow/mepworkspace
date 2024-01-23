@@ -1,4 +1,5 @@
 import { RightClickMenuUpdater } from './right-click-menu-updater';
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 describe('MenuUpdater', () => {
   let menuUpdater: RightClickMenuUpdater;
@@ -9,9 +10,45 @@ describe('MenuUpdater', () => {
 
   it('should add "Take Off" to menu items', () => {
     const defaultCategory = "Conduit";
-    const item = {
+    const item: Item = {
       itemType: "ElectricalTypeItems",
       isSysQueConnectOn: true,
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory);
 
@@ -24,12 +61,45 @@ describe('MenuUpdater', () => {
 
   it('should add "Copy", "Edit" and "Download latest fitting" to menu items', () => {
     const defaultCategory = "Conduit";
-    const item = {
+    const item: Item = {
       itemType: "ElectricalTypeItems",
       isSysQueConnectOn: false,
       isEditViewSettings: false,
       id: "123",
-      shape: "Conduit"
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory);
 
@@ -44,13 +114,45 @@ describe('MenuUpdater', () => {
 
   it('should add "Copy", "Take Off", "Take Off-Cut In" to menu items', () => {
     const defaultCategory = "Conduit";
-    const item = {
+    const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
       shape: "Conduit",
       isHanger: null,
       offSetType: "Test Offset Type",
-      fittingType: "MultiPort"
+      fittingType: "MultiPort",
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      bendType: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory);
 
@@ -65,7 +167,7 @@ describe('MenuUpdater', () => {
 
   it('should add "Edit", "Delete", "Set as default", "Disable" to menu items for other shape', () => {
     const defaultCategory = "Conduit";
-    const item = {
+    const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
       shape: "Conduit",
@@ -74,6 +176,36 @@ describe('MenuUpdater', () => {
       fittingType: "MultiPort",
       bendType: null,
       isDefault: false,
+      description: '',
+      id: '',
+      displayPosition: '',
+      image: '',
+      tooltipItems: [],
+      name: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory);
 
@@ -89,13 +221,45 @@ describe('MenuUpdater', () => {
 
   it('should add "Take Off as MultiRack Hanger", "Place Hanger", "Delete" to menu items for a selected shape', () => {
     const defaultCategory = "Conduit";
-    const item = {
+    const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
       shape: "Assemblies",
-      isHanger: true,
+      isHanger: 'true',
       isEnabled: false,
       isEditViewSettings: false,
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      offSetType: '',
+      bendType: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory);
 

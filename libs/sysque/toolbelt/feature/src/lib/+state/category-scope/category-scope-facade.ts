@@ -7,6 +7,7 @@ import { ICategoryScopeFacade } from "../../../../../data-access/src/lib/domain/
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { BehaviorSubject } from "rxjs";
 import { RightClickMenuUpdater } from "./right-click-menu-updater";
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 @Injectable({
     providedIn: 'root'
@@ -19,7 +20,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return this.localStorageService.localStorageUpdate$;
     }
 
-    menuItemsUpdate(item, defaultCategory): any{
+    menuItemsUpdate(item: Item, defaultCategory: string): any{
         return this.menuUpdater.menuItemsUpdate(item, defaultCategory);
     }
 }
