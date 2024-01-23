@@ -41,6 +41,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
   beforeEach(waitForAsync(() => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       isCrossReferencePopUpVisible$: of(false),
+      jobs$: of(null),
     });
     TestBed.configureTestingModule({
       imports: [
@@ -136,5 +137,206 @@ describe('PriceRequestDetailsListGridComponent', () => {
       tick(500);
       expect(onContentReadySpy).toHaveBeenCalled();
     }));
+  });
+
+  describe('getJobsByPriceRequestId', () => {
+      let jobAnalysisFacade: JobAnalysisFacade;
+      const jobsResponseMockData = {
+          groupCount: 0,
+          summary: null,
+          totalCount: 0,
+          data: [
+              {
+                  id: 'id-0',
+                  priceRequestId: 'priceRequestId',
+                  request: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      quantity: '80'
+                  },
+                  response: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '124',
+                      uom: 'uom'
+                  },
+                  matchStatus: 'Main Price',
+                  responseStatus: 'responseStatus',
+                  altItems: [
+                      {
+                          source: 'source',
+                          identifier: 'identifier',
+                          manufacturerName: 'manufacturerName',
+                          manufacturerCatalogCode: 'manufacturerCatalogCode',
+                          itemDescription: 'itemDescription',
+                          price: '156',
+                          uom: 'uom'
+                      }
+                  ]
+              },
+              {
+                  id: 'id-1',
+                  priceRequestId: 'priceRequestId',
+                  request: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      quantity: '80'
+                  },
+                  response: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '124',
+                      uom: 'uom'
+                  },
+                  matchStatus: 'Main Price',
+                  responseStatus: 'responseStatus',
+                  altItems: [
+                      {
+                          source: 'source',
+                          identifier: 'identifier',
+                          manufacturerName: 'manufacturerName',
+                          manufacturerCatalogCode: 'manufacturerCatalogCode',
+                          itemDescription: 'itemDescription',
+                          price: '156',
+                          uom: 'uom'
+                      }
+                  ]
+              }
+          ]
+      };
+      const expected = [
+          {
+              jobId: 'id-0',
+              id: 'id-0',
+              qty: '80',
+              reqManufacturer: 'manufacturerName',
+              reqManufacturerCatalogCode: 'manufacturerCatalogCode',
+              resManufacturer: 'manufacturerName',
+              resManufacturerCatalogCode: 'manufacturerCatalogCode',
+              price: '124',
+              uom: 'uom',
+              matchStatus: 'Main Price',
+              responseStatus: 'responseStatus',
+              altItems: [
+                  {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '156',
+                      uom: 'uom'
+                  }
+              ],
+              alt: 1,
+          },
+          {
+              jobId: 'id-1',
+              id: 'id-1',
+              qty: '80',
+              reqManufacturer: 'manufacturerName',
+              reqManufacturerCatalogCode: 'manufacturerCatalogCode',
+              resManufacturer: 'manufacturerName',
+              resManufacturerCatalogCode: 'manufacturerCatalogCode',
+              price: '124',
+              uom: 'uom',
+              matchStatus: 'Main Price',
+              responseStatus: 'responseStatus',
+              altItems: [
+                  {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '156',
+                      uom: 'uom'
+                  }
+              ],
+              alt: 1,
+          }
+      ];
+
+      beforeEach(() => {
+          jobAnalysisFacade = TestBed.inject(JobAnalysisFacade);
+          jobAnalysisFacade.jobs$ = of(jobsResponseMockData);
+      })
+
+      it('should set priceRequestDetailsDataSource', fakeAsync(() => {
+          spyOn(component, 'getJobsByPriceRequestId').and.returnValue(Promise.resolve(jobsResponseMockData.data));
+
+          component.ngOnInit();
+          tick();
+
+          expect(component.priceRequestDetailsDataSource).not.toBeNull();
+      }));
+
+      it('should call loadJobs on getJobsByPriceRequestId call only ones', fakeAsync(() => {
+          spyOn(component, 'loadJobs').and.returnValue(Promise.resolve({data: jobsResponseMockData.data, totalCount: 2}));
+
+          component.getJobsByPriceRequestId();
+          tick(100);
+
+          expect(component.loadJobs).toHaveBeenCalledTimes(1);
+      }));
+
+      it('should call getJobsByPriceRequestId and loadJobs call multiple times based on totalCount value', fakeAsync(() => {
+          const mockData = {
+              data: [],
+              groupCount: 0,
+              summary: null,
+              totalCount: 356,
+          };
+          for (let i = 0; i < 100; i++) {
+              mockData.data.push({
+                  ...jobsResponseMockData.data[0],
+                  id: 'id-' + 1
+              });
+          }
+          expect(mockData.data.length).toBe(100);
+
+          spyOn(component, 'loadJobs').and.returnValue(Promise.resolve({data: mockData.data, totalCount: mockData.totalCount}));
+
+          component.getJobsByPriceRequestId();
+          tick(100);
+
+          expect(component.loadJobs).toHaveBeenCalledTimes(4);
+      }));
+
+      it('should call getJobsByPriceRequestId when jobs response data is an empty array', fakeAsync(() => {
+          const jobAnalysisFacade = TestBed.inject(JobAnalysisFacade);
+          jobAnalysisFacade.jobs$ = of(null);
+          const getJobsByPriceRequestIdSpy = spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId')
+
+          spyOn(component, 'getJobsByPriceRequestId').and.returnValue(Promise.resolve([]));
+
+          component.loadJobs();
+          tick();
+
+          expect(getJobsByPriceRequestIdSpy).toHaveBeenCalled()
+      }));
+
+      it('should map jobs response data', () => {
+          const result = component.mapJobsResponseData(jobsResponseMockData.data);
+          expect(result).toEqual(expected);
+      });
+
+      it('should loadJobs', fakeAsync(() => {
+          const getJobsByPriceRequestIdSpy = spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId')
+
+          component.loadJobs();
+
+          expect(getJobsByPriceRequestIdSpy).toHaveBeenCalledWith('91024cad-5cdd-444e-a8b8-b834cf85ebec', 0);
+      }));
   });
 });
