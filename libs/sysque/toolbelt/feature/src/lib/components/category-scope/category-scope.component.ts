@@ -21,7 +21,7 @@ import {
 } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-category-scope',
+  selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
