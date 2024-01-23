@@ -9,13 +9,23 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import {
+  AutomaticFittingsFacade,
+  AutomaticFittingsToggleFacade,
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -91,8 +101,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
-  updateScaleInformation$: Observable<{  success: boolean  }>;
+  updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
+  isFittingGenerationEnabled$ = this.automaticFittingsToggleFacade.isFittingGenerationEnabled$;
+  measureTypeChanged$ = this.coreTakeoffFacade.measureTypeChanged$;
+  takeoffQuantityCleared$ = this.coreTakeoffFacade.takeoffQuantityCleared$;
+  takeoffStarted$ = this.coreTakeoffFacade.takeoffStarted$;
+  takeoffFinished$ = this.coreTakeoffFacade.takeoffFinished$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -110,7 +125,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
+    private automaticFittingsFacade: AutomaticFittingsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -279,6 +297,26 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
     this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
+  }
+
+  addConnector(
+    currentAnnotationId: string,
+    currentAnnotationDescription: string,
+    connector: LengthTakeoffCircleAnnotation,
+    line: LengthTakeoffLineAnnotation
+  ) {
+    this.automaticFittingsFacade.addConnector(connector, line, {
+      id: currentAnnotationId,
+      description: currentAnnotationDescription,
+    });
+  }
+
+  removeLastConnector() {
+    this.automaticFittingsFacade.removeLastConnector();
+  }
+
+  clearSolutionsFromState() {
+    this.automaticFittingsFacade.clearSolutionsFromState();
   }
 
   ngOnDestroy() {
