@@ -23,10 +23,12 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
+  lastDuplicateEstimateId$ = this.store.select(hcuiEstimatesQuery.getLastDuplicateEstimateId);
 
   constructor(
     @Inject(CopyJobOrchestratorConfig) private copyJobOrchestratorConfig: CopyJobOrchestratorConfig,
-    protected store: Store<fromEstimates.EstimatesPartialState>) {
+    protected store: Store<fromEstimates.EstimatesPartialState>
+  ) {
     super(store);
   }
 
@@ -42,15 +44,27 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 
-  duplicateEstimate(estimateIdToCopyFrom: string, estimate: Estimate, isNewProject: boolean, projectInfo?: { projectId?: string; projectName: string, trimbleConnectLicenseId: string }) {
-    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateIdToCopyFrom, estimate: estimate, isNewProject: isNewProject, projectInfo: projectInfo }));
+  duplicateEstimate(
+    estimateIdToCopyFrom: string,
+    estimate: Estimate,
+    isNewProject: boolean,
+    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string }
+  ) {
+    this.store.dispatch(
+      HcuiEstimateActions.duplicateEstimate({
+        estimateIdToCopyFrom: estimateIdToCopyFrom,
+        estimate: estimate,
+        isNewProject: isNewProject,
+        projectInfo: projectInfo,
+      })
+    );
   }
 
   duplicateEstimateHubConnection(userId: string) {
     const hub = {
       url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
       hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
-      automaticReconnect: true
+      automaticReconnect: true,
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
@@ -64,6 +78,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   }
 
   loadCustomerEstimates(allUserProjects: string[]) {
-    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({allUserProjects: allUserProjects}));
+    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({ allUserProjects: allUserProjects }));
   }
 }
