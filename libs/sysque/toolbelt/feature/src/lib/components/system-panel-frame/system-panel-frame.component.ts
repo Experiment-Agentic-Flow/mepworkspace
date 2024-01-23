@@ -11,7 +11,7 @@ import { TooltipItem } from '../../../../../../../sysque/toolbelt/data-access/sr
 import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-system-panel-frame',
+  selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })

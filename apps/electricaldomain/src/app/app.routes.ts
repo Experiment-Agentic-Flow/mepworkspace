@@ -13,6 +13,10 @@ import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/compon
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
+import { DistributionboardComponent, DistributionboardLoadingMethodComponent, 
+         DistributionboardDetailsComponent, 
+         DistributionboardEarthingComponent, 
+         DistributionboardProtectionComponent } from '@hcworkspace/electricaldomain/distributionboard/feature';
 
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
@@ -98,6 +102,18 @@ export const appRoutes: Route[] = [
     children: [
       { path: "Details", component: LoadDetailsComponent },
       { path: "Connection", component: LoadConnectionComponent }
+    ],
+    canActivate : [DesktopAccessTokenGuard]
+  },
+  {
+    path: 'db/:projectId/:dbId',
+    //loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
+    component: DistributionboardComponent,
+    children: [
+      { path: "details", component: DistributionboardDetailsComponent },
+      { path: "boardloadingmethod", component: DistributionboardLoadingMethodComponent },
+      { path: "earthing", component: DistributionboardEarthingComponent },
+      { path: "protection", component: DistributionboardProtectionComponent },
     ],
     canActivate : [DesktopAccessTokenGuard]
   }

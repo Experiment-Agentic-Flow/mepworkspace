@@ -1,0 +1,16 @@
+@import '../../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+.tab-container {
+  width: 1500px;
+  height: 940px;
+  padding-top: 18px;
+  padding-bottom: 30px;
+}
+
+::ng-deep .dx-tabpanel-tabs {
+  padding-left: 600px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
