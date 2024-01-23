@@ -1,9 +1,15 @@
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -34,7 +40,6 @@ export abstract class StateService {
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract updateScaleInformation$: Observable<{ success: boolean }>;
-
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureLineItemAttachments$: Observable<boolean>;
@@ -53,6 +58,11 @@ export abstract class StateService {
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
+  abstract isFittingGenerationEnabled$: Observable<boolean>;
+  abstract measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
+  abstract takeoffQuantityCleared$: Observable<void>;
+  abstract takeoffStarted$: Observable<ActiveTakeoff>;
+  abstract takeoffFinished$: Observable<void>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
@@ -81,4 +91,12 @@ export abstract class StateService {
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
+  abstract addConnector(
+    currentAnnotationId: string,
+    currentAnnotationDescription: string,
+    connector: LengthTakeoffCircleAnnotation,
+    line: LengthTakeoffLineAnnotation
+  );
+  abstract removeLastConnector();
+  abstract clearSolutionsFromState();
 }
