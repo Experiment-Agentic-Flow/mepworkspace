@@ -2,8 +2,8 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
-import { IEnvironment } from './ienvironment';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -45,7 +45,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   patternURI: 'https://services.trimbleplatform.com/autocount',
-  annotationsURI: 'https://services.trimbleplatform.com/annotations',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
@@ -57,18 +56,14 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
-  contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
-  contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://services.trimbleplatform.com/copyjoborchestrators',
   copyJobSagaHubConfig: {
     hubName: 'DuplicateHub',
-    url: 'https://services.trimbleplatform.com/copyjoborchestrators/duplicatehub'
+    url: 'https://services.trimbleplatform.com/copyjoborchestrators/duplicatehub',
   },
-  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
-  distributorPricingURI: 'https://cloud.api.trimble.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
@@ -95,21 +90,14 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  listManagementURI: 'https://services.trimbleplatform.com/contentlistmanager',
   luckinsURI: 'https://services.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://services.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://services.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
-  nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
-  takeoffOrchestratorURI: 'https://services.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://services.trimbleplatform.com/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
@@ -117,7 +105,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
-  wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
   workbenchRegionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },

@@ -1,7 +1,7 @@
 import { Material } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MaterialsComponent } from './materials.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,6 +11,15 @@ import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
+
 
 @Directive({
   selector: '[mepSpinner]',
@@ -25,10 +34,10 @@ describe('MaterialsComponent', () => {
   let component: MaterialsComponent;
   let fixture: ComponentFixture<MaterialsComponent>;
   let hvacFacade: HvacStandardsFacade;
-
   beforeEach(waitForAsync(() => {
+
     hvacFacade = MockService(HvacStandardsFacade);
-    spyOnAllFunctions(hvacFacade);
+ 
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.materials$ = new Observable<Material[]>();
@@ -53,7 +62,20 @@ describe('MaterialsComponent', () => {
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, MaterialsComponent, MepSpinnerDirectiveStub],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        SharedUserInterfaceMepCardModule,
+        DxTemplateModule,
+        MaterialsComponent,
+        MepSpinnerDirectiveStub
+      ],
       declarations: [DxPopupTestDoubleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -74,7 +96,7 @@ describe('MaterialsComponent', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.setSelectedMaterial = (materialId) => { };
-      spyOn(hvacFacade, 'setSelectedMaterial');
+      jest.spyOn(hvacFacade, 'setSelectedMaterial');
 
       component.ngOnInit();
 
@@ -86,7 +108,7 @@ describe('MaterialsComponent', () => {
       const testShopId = 'shopId';
       hvacFacade.selectedShopId$ = of(testShopId);
       hvacFacade.loadMaterials = (shopId) => { };
-      spyOn(hvacFacade, 'loadMaterials');
+      jest.spyOn(hvacFacade, 'loadMaterials');
 
       component.ngOnInit();
 
@@ -95,7 +117,7 @@ describe('MaterialsComponent', () => {
     });
 
     it('should call setupBreadcrumbs once', () => {
-      const breadcrumbSpy = spyOn(component, 'setupBreadcrumbs');
+      const breadcrumbSpy = jest.spyOn(component, 'setupBreadcrumbs');
 
       component.ngOnInit();
 
@@ -103,7 +125,7 @@ describe('MaterialsComponent', () => {
     });
 
     it('should call setToolbarItems once', () => {
-      const toolbarSpy = spyOn(component, 'setToolbarItems');
+      const toolbarSpy = jest.spyOn(component, 'setToolbarItems');
 
       component.ngOnInit();
 
@@ -122,7 +144,7 @@ describe('MaterialsComponent', () => {
 
     it(`should set the selectedMaterialItem when the materials list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
       component.mepTree = { treeView: { instance: { selectItem(materialId) { } } } } as any;
-      const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
+      const selectItemSpy = jest.spyOn(component.mepTree.treeView.instance, 'selectItem');
       const testId = 'testId';
       const testName = 'testName';
       const testValue = [{ id: testId, name: testName }, { id: 'testId2', name: 'testName2' }] as Material[];
@@ -141,7 +163,7 @@ describe('MaterialsComponent', () => {
   describe('setToolbarItems', () => {
     describe('edit', () => {
       it('should call openManageDialog on item clicked', () => {
-        const openDialogSpy = spyOn(component, 'openManageDialog');
+        const openDialogSpy = jest.spyOn(component, 'openManageDialog').mockImplementation();
         component.setToolbarItems();
         fixture.detectChanges();
 
@@ -179,7 +201,7 @@ describe('MaterialsComponent', () => {
 
     describe('openManageDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
-        const showSpy = spyOn(component.dialog.instance, 'show');
+        const showSpy = jest.spyOn(component.dialog.instance, 'show');
         const selectedMaterialItemName = 'selectedMaterialItemName';
         component.selectedMaterialItem = { name: selectedMaterialItemName, id: "DummyId" };
 
@@ -225,8 +247,8 @@ describe('MaterialsComponent', () => {
 
     describe('dialogCallback', () => {
       it('should call editMaterial with the input string and call dialogHide', () => {
-        const editSpy = spyOn(component, 'editMaterial');
-        const hideSpy = spyOn(component, 'dialogHide');
+        const editSpy = jest.spyOn(component, 'editMaterial').mockImplementation();
+        const hideSpy = jest.spyOn(component, 'dialogHide').mockImplementation();;
         const data = {
           inputField: {
             input: 'materialName'
@@ -242,7 +264,7 @@ describe('MaterialsComponent', () => {
 
     describe('dialogHide', () => {
       it('should hide the dialog', () => {
-        const hideSpy = spyOn(component.dialog.instance, 'hide');
+        const hideSpy = jest.spyOn(component.dialog.instance, 'hide');
 
         component.dialogHide();
 
@@ -286,6 +308,7 @@ describe('MaterialsComponent', () => {
         const materialName = 'materialName';
         const request = { name: materialName };
         component.selectedMaterialItem = { id: materialId, name: "DummyMaterial" };
+        jest.spyOn(hvacFacade, 'editMaterial').mockImplementation();
 
         component.editMaterial(materialName);
 
@@ -303,8 +326,8 @@ describe('MaterialsComponent', () => {
       it('should re-select the item', fakeAsync(() => {
         let event = { itemData: { id: 'materialId' }, component: componentStub };
 
-        const unselectSpy = spyOn(event.component, 'unselectAll');
-        const selectSpy = spyOn(event.component, 'selectItem');
+        const unselectSpy = jest.spyOn(event.component, 'unselectAll');
+        const selectSpy = jest.spyOn(event.component, 'selectItem');
 
         component.onItemClick(event);
         tick();
@@ -358,6 +381,7 @@ describe('MaterialsComponent', () => {
 
       it('should call setSelectedMaterial on the facade with the selected materialId', fakeAsync(() => {
         let event = { itemData: { id: 'materialId' }, component: componentStub };
+        jest.spyOn(hvacFacade, 'setSelectedMaterial').mockImplementation();
 
         component.onItemClick(event);
         tick();
@@ -373,7 +397,7 @@ describe('MaterialsComponent', () => {
         component.onItemClick(event);
         tick();
 
-        expect(component.isEditDisabled$.value).toBeFalse();
+        expect(component.isEditDisabled$.value).toBeFalsy();
       }));
     });
   });
@@ -383,7 +407,7 @@ describe('MaterialsComponent', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
       hvacFacade.setSelectedMaterial = (materialId) => { };
-      spyOn(hvacFacade, 'setSelectedMaterial');
+      jest.spyOn(hvacFacade, 'setSelectedMaterial');
 
       component.ngOnDestroy();
 

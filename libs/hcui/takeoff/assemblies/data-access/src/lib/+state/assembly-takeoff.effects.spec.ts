@@ -4,7 +4,7 @@ import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/ta
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -48,12 +48,19 @@ describe('AssemblyTakeoffEffects', () => {
     let initialState = {} as any;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssemblyTakeoffEffects,
         { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
       ],
@@ -270,6 +277,7 @@ describe('AssemblyTakeoffEffects', () => {
             itemId: assembly.itemId,
             description: assembly.description,
             measureType: assembly.measureType,
+            isAssembly: true
           } as any,
           length: undefined,
           count: undefined,
@@ -299,6 +307,7 @@ describe('AssemblyTakeoffEffects', () => {
             itemId: assembly.itemId,
             description: assembly.description,
             measureType: assembly.measureType,
+            isAssembly: true
           } as any,
           length: 5,
           count: 2,
@@ -326,10 +335,11 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('editLineItem$', () => {
-    it('should dispatch the takeoff orchestrator editLineItem action', () => {
+    it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the assemblyTakeoff value if set', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
         assemblyType: AssemblyType.LengthAndCount,
+        contentCatalog: Catalog.Assemblies,
         annotationGroupId: '123',
         assemblyItems: [
           { 
@@ -340,7 +350,52 @@ describe('AssemblyTakeoffEffects', () => {
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: 15,
         length: 25,
-        id: '567'
+        id: '567',
+        catalog: Catalog.Custom
+        
+      } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.editLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffEdited);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.editLineItem({
+        estimateLineItem: {
+          assemblyCount: 15,
+          assemblyLength: 25,
+          assemblyType: AssemblyType.LengthAndCount,
+          catalog: Catalog.Assemblies,
+          children: [
+            jasmine.objectContaining({itemId: '1234'})
+          ],
+          isAssembly: true,
+          annotationGroupId: '123',
+          id: '567'
+        }
+      } as any)));
+    });
+
+    it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the takeoff value if assembly takeoff catalog notset', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+        assemblyType: AssemblyType.LengthAndCount,
+        contentCatalog: undefined,
+        annotationGroupId: '123',
+        assemblyItems: [
+          { 
+            itemId: '1234'
+          }
+        ] 
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        count: 15,
+        length: 25,
+        id: '567',
+        catalog: Catalog.Custom
+        
       } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -375,7 +430,8 @@ describe('AssemblyTakeoffEffects', () => {
           { 
             itemId: '1234'
           }
-        ] 
+        ],
+        contentCatalog: Catalog.Assemblies 
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: null,
@@ -395,7 +451,7 @@ describe('AssemblyTakeoffEffects', () => {
           assemblyCount: undefined,
           assemblyLength: undefined,
           assemblyType: AssemblyType.LengthAndCount,
-          catalog: Catalog.Custom,
+          catalog: Catalog.Assemblies,
           children: [
             jasmine.objectContaining({itemId: '1234'})
           ],

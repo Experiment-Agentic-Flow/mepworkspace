@@ -44,6 +44,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
+  @Input() resetProject: boolean = true;
   /**
    * Optionally defines the project name to be filled for a new project.
    */
@@ -299,6 +300,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     return filteredUsers.map((user) => user.email);
   }
 
+  onStartDateChanged() {
+    this.projectForm.get('endDate').updateValueAndValidity();
+  }
+
   ngOnDestroy() {
     this.unsubscribe.next();
   }
@@ -321,6 +326,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,
+      resetProject: this.resetProject,
     };
     this.projectsFacade.editProject(config);
 

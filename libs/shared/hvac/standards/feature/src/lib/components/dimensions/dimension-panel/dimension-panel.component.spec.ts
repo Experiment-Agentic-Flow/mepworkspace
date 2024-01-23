@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 import { CreateDimensionRequest, Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DimensionPanelComponent', () => {
   let component: DimensionPanelComponent;
@@ -25,18 +25,23 @@ describe('DimensionPanelComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
-    hvacFacade = MockService(HvacStandardsFacade);
-    spyOnAllFunctions(hvacFacade);
-    hvacFacade.selectedPressureClassId$ = new Observable<string>();
-    hvacFacade.dimensions$ = new Observable<Dimension[]>();
+    hvacFacade = MockService(HvacStandardsFacade);    
+
 
     TestBed.configureTestingModule({
-      imports: [FormsModule, TranslocoTestingModule, DimensionPanelComponent],
+      imports: [FormsModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        DimensionPanelComponent
+      ],
       providers: [
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: UnitConversionService, useFactory: () => unitConversionServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -54,6 +59,13 @@ describe('DimensionPanelComponent', () => {
     fixture = TestBed.createComponent(DimensionPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    
+    hvacFacade.selectedPressureClassId$ = new Observable<string>();
+    hvacFacade.dimensions$ = new Observable<Dimension[]>();
+    jest.spyOn(hvacFacade, "createDimension").mockImplementation();
+    jest.spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').mockReturnValue(25);
+    jest.spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').mockReturnValue(9982);
+
   });
 
   it('should create', () => {
@@ -62,8 +74,8 @@ describe('DimensionPanelComponent', () => {
 
   describe('constructor', () => {
     it('should have imperial dimension min and max', () => {
-      const minSpy = spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').and.returnValue(1);
-      const maxSpy = spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').and.returnValue(100);
+      const minSpy = jest.spyOn(unitConversionServiceStub, 'getDisplayMinLongSideDimension').mockReturnValue(1);
+      const maxSpy = jest.spyOn(unitConversionServiceStub, 'getDisplayMaxLongSideDimension').mockReturnValue(100);
 
       fixture = TestBed.createComponent(DimensionPanelComponent);
       component = fixture.componentInstance;
@@ -82,7 +94,7 @@ describe('DimensionPanelComponent', () => {
     });
 
     it('should call createFormObject', () => {
-      spyOn(component, 'createFormObject');
+      jest.spyOn(component, 'createFormObject');
 
       component.ngOnInit();
 
@@ -92,7 +104,7 @@ describe('DimensionPanelComponent', () => {
 
   describe('openPanel', () => {
     it('should reset dimensionForm', () => {
-      spyOn(component.dimensionForm, 'reset');
+      jest.spyOn(component.dimensionForm, 'reset');
 
       component.openPanel();
 
@@ -102,17 +114,17 @@ describe('DimensionPanelComponent', () => {
     it('should set isAddDimensionDisabled to true', () => {
       component.openPanel();
 
-      expect(component.isAddDimensionDisabled).toBeTrue();
+      expect(component.isAddDimensionDisabled).toBeTruthy();
     });
 
     it('should set isDimensionsPanelVisible to true', () => {
       component.openPanel();
 
-      expect(component.isDimensionsPanelVisible).toBeTrue();
+      expect(component.isDimensionsPanelVisible).toBeTruthy();
     });
 
     it('should emit openPanelEvent', () => {
-      spyOn(component.openPanelEvent, 'emit');
+      jest.spyOn(component.openPanelEvent, 'emit');
 
       component.openPanel();
 
@@ -124,11 +136,11 @@ describe('DimensionPanelComponent', () => {
     it('should set isDimensionsPanelVisible to false', () => {
       component.closePanel();
 
-      expect(component.isDimensionsPanelVisible).toBeFalse();
+      expect(component.isDimensionsPanelVisible).toBeFalsy();
     });
 
     it('should emit closePanelEvent', () => {
-      spyOn(component.closePanelEvent, 'emit');
+      jest.spyOn(component.closePanelEvent, 'emit');
 
       component.closePanel();
 
@@ -138,7 +150,7 @@ describe('DimensionPanelComponent', () => {
 
   describe('cancelForm', () => {
     it('should reset dimensionForm', () => {
-      spyOn(component.dimensionForm, 'reset');
+      jest.spyOn(component.dimensionForm, 'reset');
 
       component.cancelForm();
 
@@ -146,7 +158,7 @@ describe('DimensionPanelComponent', () => {
     });
 
     it('should call closePanel', () => {
-      spyOn(component, 'closePanel');
+      jest.spyOn(component, 'closePanel');
 
       component.cancelForm();
 
@@ -157,7 +169,7 @@ describe('DimensionPanelComponent', () => {
   describe('onFormSubmit', () => {
     it('should call createDimension if selectedPressureClassId is truthy', () => {
       hvacFacade.selectedPressureClassId$ = of('pressureClassId');
-      spyOn(component, 'createDimension');
+      jest.spyOn(component, 'createDimension');
 
       component.onFormSubmit();
 
@@ -165,7 +177,7 @@ describe('DimensionPanelComponent', () => {
     });
 
     it('should call closePanel', () => {
-      spyOn(component, 'closePanel');
+      jest.spyOn(component, 'closePanel');
 
       component.onFormSubmit();
 
@@ -199,13 +211,13 @@ describe('DimensionPanelComponent', () => {
 
   describe('checkEnableAddDimension', () => {
     [
-      { shape: Shape.Round, dimension: 24, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationRangeErrorMessageRound' },
-      { shape: Shape.Round, dimension: 10000, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationRangeErrorMessageRound' },
-      { shape: Shape.Rectangular, dimension: 24, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationRangeErrorMessageRectangular' },
-      { shape: Shape.Rectangular, dimension: 10000, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationRangeErrorMessageRectangular' },
+      { shape: Shape.Round, dimension: 24, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRound' },
+      { shape: Shape.Round, dimension: 10000, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRound' },
+      { shape: Shape.Rectangular, dimension: 24, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRectangular' },
+      { shape: Shape.Rectangular, dimension: 10000, gauge: 1, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationRangeErrorMessageRectangular' },
       { shape: Shape.Round, dimension: 27, gauge: 0, isInvalidDimension: false, isDisabled: true, validationText: '' },
-      { shape: Shape.Round, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationUnicityErrorMessageRound' },
-      { shape: Shape.Rectangular, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationUnicityErrorMessageRectangular' },
+      { shape: Shape.Round, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationUnicityErrorMessageRound' },
+      { shape: Shape.Rectangular, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'hvacStandards.dimensions.validationUnicityErrorMessageRectangular' },
       { shape: Shape.Round, dimension: 25, gauge: 6, isInvalidDimension: false, isDisabled: false, validationText: '' },
       { shape: Shape.Round, dimension: null, gauge: 6, isInvalidDimension: false, isDisabled: true, validationText: '' },
     ].forEach((scenario) => {
@@ -233,7 +245,7 @@ describe('DimensionPanelComponent', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: '1',
       });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
@@ -242,7 +254,7 @@ describe('DimensionPanelComponent', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: 'Backspace',
       });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
@@ -251,7 +263,7 @@ describe('DimensionPanelComponent', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: 'a',
       });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       component.onKeypressValidator(event);
       expect(event.preventDefault).toHaveBeenCalled();
     });

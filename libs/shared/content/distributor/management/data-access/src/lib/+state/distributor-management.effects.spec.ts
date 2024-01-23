@@ -5,32 +5,71 @@ import { MockService } from 'ng-mocks';
 
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorManagementService } from '../services/distributor-management.service';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
-import { ErpVendorResponse, Paginated, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { CreateRelationshipRequest, DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { DistributorService } from '../services/distributor.service';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
 
-  const mockDistributors = {
+  const mockRelationships = {
     items : [
       {
-        distributorId: '1',
-        distributorName: 'Distributor one',
-        status: 'ContractorRequested',
+        relationship: {
+          id: '1',
+          distributor: {
+            id: 'distributor-id-1',
+            name: 'Distributor one',
+            url: 'url-test'
+          },
+          contractor: {
+            id: 'contractor-id-1',
+            name: 'Contractor one',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved,
+          statusUtc: new Date()
+        },
+        erpVendorCode: '1234'
       },
       {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-        status: 'SubmittedToDistributor',
+        relationship: {
+          id: '2',
+          distributor: {
+            id: 'distributor-id-2',
+            name: 'Distributor two',
+            url: 'url-test'
+          },
+          contractor: {
+            id: 'contractor-id-2',
+            name: 'Contractor two',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.SubmittedToDistributor,
+          statusUtc: new Date()
+        },
+        erpVendorCode: '123'
       },
       {
-        distributorId: '3',
-        distributorName: 'Distributor three',
-        status: 'Approved',
-      },
+        relationship: {
+          id: '3',
+          distributor: {
+            id: 'distributor-id-3',
+            name: 'Distributor three',
+            url: 'url-test'
+          },
+          contractor: {
+            id: 'contractor-id-3',
+            name: 'Contractor three',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved,
+          statusUtc: new Date(),
+        },
+        erpVendorCode: '12345'
+      }
     ],
     itemCount: 3,
     totalPages: 1,
@@ -38,6 +77,21 @@ describe('DistributorManagementEffects', () => {
     pageNumber: 1,
     pageSize: 1
   } as any;
+
+  const mockDistributor = {
+    id: '1',
+    name: 'Distributor test',
+    branchName: 'Branch name',
+    phone: '123456789',
+    address: {
+      address1: 'address1',
+      address2: 'address2',
+      city: 'city',
+      stateProvince: 'state',
+      postalCode: 'postalCode',
+      country: 'country'
+    }
+  } as DistributorResponse;
 
   const mockErpVendorsResponse = {
     itemCount: 2,
@@ -58,89 +112,98 @@ describe('DistributorManagementEffects', () => {
   } as Paginated<ErpVendorResponse>;
 
   beforeEach(() => {
-    const distributorManagementServiceStub = MockService(DistributorManagementService, {
-      getMyDistributors: () => EMPTY,
-    });
-
     const contractorIntegrationService = MockService(ContractorIntegrationService, {
       getErpVendors: () => EMPTY,
     });
 
     const relationshipManagerService = MockService(RelationshipManagerService, {
-      updateRelationship: () => EMPTY
+      updateRelationship: () => EMPTY,
+      createRelationship: () => EMPTY,
+      getRelationships:() => EMPTY,
+      deleteRelationship:() => EMPTY
+    });
+
+    const distributorService = MockService(DistributorService, {
+      getDistributor: () => EMPTY
     });
 
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         DistributorManagementEffects,
-        { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationService },
         { provide: RelationshipManagerService, useFactory:() => relationshipManagerService },
+        { provide: DistributorService, useFactory:() => distributorService },
         provideMockActions(() => actions$),
       ],
     });
   });
 
-  describe('loadMyDistributors', () => {
-    it('should call loadDistributors and dispatch loadMyDistributorsSuccess action when service result is valid', () => {
-      actions$.next(DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1}));
+  describe('loadRelationships', () => {
+    it('should call loadRelationships and dispatch loadRelationshipsSuccess action when service result is valid', () => {
+      actions$.next(DistributorManagementActions.loadRelationships({pageNumber: 1, pageSize: 1, status: RelationshipStatus.Approved}));
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
 
-      const serviceSpy = spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
-        of(mockDistributors)
+      const serviceSpy = spyOn(relationshipManagerService, 'getRelationships').and.returnValue(
+        of(mockRelationships)
       );
 
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
-      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(DistributorManagementActions.loadMyDistributorsSuccess({ payload: mockDistributors }));
+      effects.loadRelationships$.subscribe((result) => emits.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call loadDistributors and dispatch loadMyDistributorsFailure when the service errors', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      const serviceSpy = spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
-        throwError('Load myDistributors error')
+    it('should call loadRelationships and dispatch loadRelationshipsFailure when the service errors', () => {
+      const error = 'Load relationships error';
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const serviceSpy = spyOn(relationshipManagerService, 'getRelationships').and.returnValue(
+        throwError(error)
       );
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
-      actions$.next(DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1}));
-      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(DistributorManagementActions.loadMyDistributorsFailure());
+      actions$.next(DistributorManagementActions.loadRelationships({pageNumber: 1, pageSize: 1, status: RelationshipStatus.Approved}));
+      effects.loadRelationships$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorManagementActions.loadRelationshipsFailure({ errorMessage: error }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call loadMyDistributors and map status before dispatch loadMyDistributorsSuccess action when service result is valid', () => {
-      actions$.next(DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1}));
+    it('should call loadRelationships and map status before dispatch loadRelationshipsSuccess action when service result is valid', () => {
+      actions$.next(DistributorManagementActions.loadRelationships({pageNumber: 1, pageSize: 1, status: RelationshipStatus.Approved}));
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
 
-      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(mockDistributors));
+      spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(mockRelationships));
 
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
-      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
+      effects.loadRelationships$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(
-        DistributorManagementActions.loadMyDistributorsSuccess({
-          payload: mockDistributors as any,
+        DistributorManagementActions.loadRelationshipsSuccess({
+          relationships: mockRelationships as any,
         })
       );
     });
 
-    it('should call loadMyDistributors and map status with trimmed status value', () => {
-      const dummyDistributors = {
+    it('should call loadRelationships and map status with trimmed status value', () => {
+      const dummyRelationships = {
         items : [
           {
-            distributorId: '1',
-            distributorName: 'Distributor one',
-            status: 'Authorized for Approval',
+            relationship: {
+              id: '4',
+              distributor: {
+                id: 'distributor-id-4',
+                name: 'Distributor four',
+                url: 'url-test'
+              },
+              status: 'Authorized for Approval',
+            }
           }
         ],
         itemCount: 3,
@@ -150,26 +213,33 @@ describe('DistributorManagementEffects', () => {
         pageSize: 1
       } as any;
 
-      actions$.next(DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1}));
+      actions$.next(DistributorManagementActions.loadRelationships({pageNumber: 1, pageSize: 1, status: RelationshipStatus.Approved}));
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(dummyDistributors));
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(dummyRelationships));
       const effects = TestBed.inject(DistributorManagementEffects);
       const mapSpy = spyOn(effects, 'mapStatus');
 
-      effects.loadMyDistributors$.subscribe();
+      effects.loadRelationships$.subscribe();
 
       expect(mapSpy).toHaveBeenCalledWith('AuthorizedforApproval');
       expect(mapSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set status from SubmittedToDistributor to Submitted', () => {
-      const dummyDistributors = {
+      const dummyRelationships = {
         items : [
           {
-            distributorId: '1',
-            distributorName: 'Distributor one',
-            status: 'SubmittedToDistributor',
+            relationship: {
+              id: '4',
+              distributor: {
+                id: 'distributor-id-4',
+                name: 'Distributor four',
+                url: 'url-test'
+              },
+              status: 'SubmittedToDistributor',
+            },
+            erpVendorCode: 'erpVendorCode'
           }
         ],
         itemCount: 3,
@@ -179,12 +249,17 @@ describe('DistributorManagementEffects', () => {
         pageSize: 1
       } as any;
 
-      const dummyDistributorsReturn = {
+      const dummyRelationshipsReturn = {
         items : [
           {
-            distributorId: '1',
-            distributorName: 'Distributor one',
+            id: '4',
+            distributor: {
+              id: 'distributor-id-4',
+              name: 'Distributor four',
+              url: 'url-test'
+            },
             status: 'Submitted',
+            erpVendorCode: 'erpVendorCode'
           }
         ],
         itemCount: 3,
@@ -194,22 +269,56 @@ describe('DistributorManagementEffects', () => {
         pageSize: 1
       } as any;
 
-      actions$.next(DistributorManagementActions.loadMyDistributors({pageNumber: 1, pageSize: 1}));
+      actions$.next(DistributorManagementActions.loadRelationships({pageNumber: 1, pageSize: 1, status: RelationshipStatus.Approved}));
 
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(of(dummyDistributors));
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'getRelationships').and.returnValue(of(dummyRelationships));
       const effects = TestBed.inject(DistributorManagementEffects);
 
       const emits = [];
-      effects.loadMyDistributors$.subscribe((result) => emits.push(result));
+      effects.loadRelationships$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(
-        DistributorManagementActions.loadMyDistributorsSuccess({
-          payload: dummyDistributorsReturn as any,
+        DistributorManagementActions.loadRelationshipsSuccess({
+          relationships: dummyRelationshipsReturn as any,
         })
       );
     });
   })
+
+  describe('loadDistributor', () => {
+    it('should GET distributor and dispatch loadDistributorSuccess action', () => {
+      const service = TestBed.inject(DistributorService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const expectedResult = mockDistributor;
+      service.getDistributor = jasmine.createSpy('getDistributor').and.returnValue(of(mockDistributor));
+
+      let result;
+      effects.loadDistributor$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.loadDistributor({ distributorId: '1' }));
+
+      expect(service.getDistributor).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.loadDistributorSuccess({ distributor: expectedResult }));
+    });
+
+    it('should dispatch loadDistributorFailure action when error is thrown from getDistributor on the service ', () => {
+      const service = TestBed.inject(DistributorService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      service.getDistributor = jasmine.createSpy('getDistributor').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.loadDistributor$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.loadDistributor({ distributorId: '1' }));
+
+      expect(service.getDistributor).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.loadDistributorFailure({ errorMessage: 'error' }));
+    });
+  });
 
   describe('loadErpVendors', () => {
     it('should GET erpVendors and dispatch loadErpVendorsSuccess action', () => {
@@ -312,6 +421,114 @@ describe('DistributorManagementEffects', () => {
 
       expect(service.updateRelationship).toHaveBeenCalledTimes(1);
       expect(result).toEqual(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('createRelationship', () => {
+    it('should return an action when create relationship got success', () => {
+      const createRelationshipRequest = {
+        accountNumber: 'accountNumber',
+        distributorId: 'distributorId',
+        message: 'message'
+      } as CreateRelationshipRequest;
+
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'createRelationship').and.returnValue(of('relationshipId'));
+
+      const effect = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+
+      effect.createRelationship$.subscribe((result) => emits.push(result));
+      actions$.next(DistributorManagementActions.createRelationship({ createRelationshipRequest }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipSuccess({ relationshipId: 'relationshipId' }));
+      expect(relationshipManagerService.createRelationship).toHaveBeenCalledWith(createRelationshipRequest);
+    });
+
+    it('should return an action when create relationship got failure', () => {
+      const createRelationshipRequest = {
+        accountNumber: 'accountNumber',
+        distributorId: 'distributorId',
+        message: 'message'
+      } as CreateRelationshipRequest;
+
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'createRelationship').and.returnValue(throwError('error'));
+
+      const effect = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+
+      effect.createRelationship$.subscribe((result) => emits.push(result));
+      actions$.next(DistributorManagementActions.createRelationship({ createRelationshipRequest }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipFailure({ errorMessage: 'error' }));
+      expect(relationshipManagerService.createRelationship).toHaveBeenCalledWith(createRelationshipRequest);
+    });
+  });
+
+  describe('deleteRelationship', () => {
+    it('should return an action when delete relationship got success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(of(response));
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteRelationship$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteRelationship({
+          relationshipId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' }));
+    });
+
+    it('should return an action when delete relationship got failed', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'unauthorized error'
+      } as HttpResponse<string>;
+
+      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(of(response));
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteRelationship$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteRelationship({
+          relationshipId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: "unauthorized error" }));
+    });
+
+    it('should return an action when delete relationship throws error', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'deleteRelationship').withArgs('1').and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteRelationship$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteRelationship({
+          relationshipId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: "error" }));
     });
   });
 });

@@ -3,7 +3,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -33,6 +33,7 @@ export abstract class StateService {
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract updateScaleInformation$: Observable<{ success: boolean }>;
 
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
@@ -51,6 +52,7 @@ export abstract class StateService {
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
+  abstract isAnnotationGroupDeleted$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
@@ -61,6 +63,11 @@ export abstract class StateService {
     estimateId: string;
     annotationGroupId: string;
   });
+  abstract showLinkLineItemSnackbar(
+    selectedLineItemId: string,
+    itemDescription: string,
+    lineItemType: AnnotationGroupType
+  );
   abstract initializeGraphicalTakeoffStateForSaga();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;
@@ -69,4 +76,9 @@ export abstract class StateService {
   });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
+  abstract isPrimaryDrawingDetached$: Observable<boolean>;
+  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
+  abstract featureAutomaticFittings$: Observable<boolean>;
+  abstract isAnnotationGroupUpdated$: Observable<boolean>;
+  abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
 }

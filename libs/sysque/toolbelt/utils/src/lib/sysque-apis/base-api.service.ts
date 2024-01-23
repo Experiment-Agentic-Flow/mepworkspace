@@ -14,6 +14,7 @@ export class BaseApiService {
   apiKey!: string;
   userKey!: string;
   headers: any;
+  imagesFolder: string = 'sysque';
   messageHandler: DotNetRequestMessageService
   constructor(
     private httpClient: HttpClient = inject(HttpClient),
@@ -52,7 +53,8 @@ export class BaseApiService {
       .append('accept', 'application/json')
       .append('user-Key', this.userKey)
       .append('api-key', this.apiKey)
-      .append('Authorization', 'Bearer ' + this.accessToken);
+      .append('Authorization', 'Bearer ' + this.accessToken)
+      .append('imagesFolder', this.imagesFolder);
 
     return this.headers;
   }

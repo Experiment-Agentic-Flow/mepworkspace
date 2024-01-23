@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, take } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take } from 'rxjs/operators';
 import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
@@ -168,7 +168,9 @@ export class ProjectsEffects implements OnInitEffects {
             project.currentUserRole = action.payload.currentUserRole;
 
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
-              return of(ProjectsActions.editProjectSuccess(project));
+              return action.payload.resetProject
+                ? of(ProjectsActions.editProjectSuccessWithReset(project))
+                : of(ProjectsActions.editProjectSuccess(project));
             }
 
             const addUsers$ = usersToAdd.map((user) =>
@@ -214,7 +216,9 @@ export class ProjectsEffects implements OnInitEffects {
                   this.toastService.error('', '', 5000, combinedErrorMessages);
                 }
 
-                return ProjectsActions.editProjectSuccess(project);
+                return action.payload.resetProject
+                  ? ProjectsActions.editProjectSuccessWithReset(project)
+                  : ProjectsActions.editProjectSuccess(project);
               })
             );
           }),
@@ -366,6 +370,33 @@ export class ProjectsEffects implements OnInitEffects {
             return of(ProjectsActions.deleteAddressFailure({ errorMessage: error }));
           })
         );
+      })
+    )
+  );
+
+  clearSelectedProjectOnCreateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.createProjectSuccess),
+      mergeMap(() => {
+        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.resetSelectedProject()];
+      })
+    )
+  );
+
+  clearSelectedProjectOnEditSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.editProjectSuccessWithReset),
+      mergeMap(() => {
+        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.resetSelectedProject()];
+      })
+    )
+  );
+
+  clearSelectedProjectOnDeleteSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.deleteProjectSuccess),
+      mergeMap(() => {
+        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.resetSelectedProject()];
       })
     )
   );

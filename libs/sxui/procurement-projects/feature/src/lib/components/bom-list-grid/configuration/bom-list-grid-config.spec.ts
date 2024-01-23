@@ -1,17 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { BomListGridConfig } from './bom-list-grid-config';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { BomListGridColumnDefinition } from './bom-list-grid-column-definition';
 import {createGridOptions} from "@hcworkspace/shared/user-interface/mep-grid";
 
 describe('BomListGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         BomListGridConfig,
         BomListGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

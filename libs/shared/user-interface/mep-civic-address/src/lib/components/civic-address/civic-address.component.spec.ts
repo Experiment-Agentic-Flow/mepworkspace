@@ -4,7 +4,7 @@ import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, SimpleChange } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddressComponent } from './civic-address.component';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CivicAddress } from './model/civic-address.model';
 
@@ -45,13 +45,17 @@ describe('CivicAddress', () => {
       imports: [
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: {missingHandler: {logMissingKey: false }}}
-      ]
+      providers: []
     }).compileComponents();
 
     fixture = TestBed.createComponent(CivicAddressComponent);
@@ -203,6 +207,41 @@ describe('CivicAddress', () => {
     component.sameAddressEvent.subscribe(value => {
       expect(value).toEqual(true);
     });
+  });
+
+  it('should not re-enable form when it is already enabled but sameAddressEvent is false', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(false);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+    spyOn(component.civicAddressForm, 'enable');
+
+    let result: boolean;
+    component.sameAddressEvent.subscribe(value => { result = value });
+
+    component.setupFormStatus();
+
+    expect(result).toBe(false);
+    expect(component.civicAddressForm.enable).not.toHaveBeenCalled();
+  });
+
+  it('should enable form when initially is disabled and sameAddressEvent is false', () => {
+    type EventEmitterSubscription = (value: boolean) => void;
+    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      cb(false);
+      return { unsubscribe: () => {} } as Subscription;
+    });
+    component.civicAddressForm.disable();
+    spyOn(component.civicAddressForm, 'enable');
+
+    let result: boolean;
+    component.sameAddressEvent.subscribe(value => { result = value });
+
+    component.setupFormStatus();
+
+    expect(result).toBe(false);
+    expect(component.civicAddressForm.enable).toHaveBeenCalled();
   });
 
   it('should enabled the shipping address form when sameAddressIsCheck is false', () => {

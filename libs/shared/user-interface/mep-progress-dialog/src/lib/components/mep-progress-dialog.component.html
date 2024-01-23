@@ -1,0 +1,21 @@
+<div id="modalContainer">
+  <div id="modalHeader">
+    <div id="title-div">
+      <h2 id="modalTitle">{{ title }}</h2>
+    </div>
+  </div>
+  <div id="modalBody">
+    <div id="modalMessage" class="modal-message">
+      {{ progressText }}
+    </div>
+    <dx-progress-bar
+      id="progressBar"
+      [min]="0"
+      [max]="100"
+      [value]="progress"
+      width="100%"
+      [showStatus]="false"
+    >
+    </dx-progress-bar>
+  </div>
+</div>

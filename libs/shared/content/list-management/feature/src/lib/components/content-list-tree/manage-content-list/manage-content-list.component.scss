@@ -1,12 +1,26 @@
 @import 'trimbleThemes/theme.scss';
 
 ::ng-deep .manage-list-dialog {
-  .dx-popup-content-scrollable {
-    overflow: hidden;
+  .dx-popup-normal {
+    padding: 0;
   }
 
-  & .dx-popup-title.dx-toolbar {
+  .dx-popup-title.dx-toolbar {
     border-bottom: 0;
+    height: 64px;
+    padding: 0px 1rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .dx-popup-content-scrollable {
+    overflow: hidden;
+    padding: 1rem;
+  }
+
+  .dx-popup-bottom.dx-toolbar {
+    height: 64px;
+    padding: 1.25rem 1rem;
   }
 
   & .close-icon-holder {
@@ -18,33 +32,14 @@
     padding: 0 10px;
     color: $col_neutral_gray_5;
     background-color: $col_neutral_white;
-    margin: 5px 5px 0 0;
   }
+
   .form-group {
     position: relative;
-    margin: 8px 0 0;
+    margin: 10px 0 0;
 
     & .theme-input-label {
-      margin-bottom: $spacing-01;
-    }
-  }
-
-  .checkbox-container {
-    display: inline-block;
-    gap: $spacing-02;
-
-    input {
-      width: 16px;
-      height: 16px;
-      vertical-align: middle;
-    }
-
-    span {
-      font-size: 14px;
-      font-weight: 400;
-      color: $col_trimble_brand_neutral_gray;
-      user-select: none;
-      vertical-align: middle;
+      margin-bottom: $spacing-02;
     }
   }
 }

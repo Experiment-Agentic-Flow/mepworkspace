@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { SubJobSelectorComponent } from './sub-job-selector.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 
@@ -24,16 +24,21 @@ describe('SubJobSelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, TranslocoTestingModule, NgSelectModule],
+      imports: [DevExtremeModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        NgSelectModule
+      ],
       declarations: [SubJobSelectorComponent],
       providers: [
         SubJobSelectorComponent,
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Router, useFactory: () => router },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
       ],
     }).compileComponents();
   });

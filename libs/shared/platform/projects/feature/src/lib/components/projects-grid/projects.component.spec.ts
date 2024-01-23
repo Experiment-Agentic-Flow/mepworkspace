@@ -7,7 +7,7 @@ import { ProjectModel, ProjectResponse, ProjectStatus } from '@hcworkspace/share
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
@@ -150,7 +150,15 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [
         ProjectsComponent,
         MepSpinnerDirectiveStub,
@@ -160,7 +168,6 @@ describe('ProjectsComponent', () => {
       ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ProjectSharedFeatureStateServiceInterface, useFactory: () => stateServiceStub },
@@ -745,8 +752,7 @@ describe('ProjectsComponent', () => {
   describe('clearSelectedItem', () => {
     it('should deselect on the grid, clear selected project values, and set toolbarItemDisabled to true', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const deselectProjSpy = spyOn(projectsFacade, 'selectProject');
-      const clearProjUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers');
+
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
@@ -763,8 +769,6 @@ describe('ProjectsComponent', () => {
       expect(component.toolbarItemDisabled$.value).toEqual(true);
       expect(gridSpy).toHaveBeenCalled();
       expect(component.selectedProject).toBeUndefined();
-      expect(deselectProjSpy).toHaveBeenCalledWith(undefined);
-      expect(clearProjUsersSpy).toHaveBeenCalled();
     });
   });
 

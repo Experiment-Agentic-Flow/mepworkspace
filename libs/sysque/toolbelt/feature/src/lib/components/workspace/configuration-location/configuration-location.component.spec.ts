@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfigurationLocationComponent } from './configuration-location.component';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
@@ -5,15 +9,12 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
-const mockMessageService = {
-  sendRequest: jest.fn()
-};
+import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+
 
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
@@ -27,13 +28,17 @@ describe('ConfigurationLocationComponent', () => {
     closeWindow: jest.fn()
   };
 
+  const mockToolbeltFacade = {
+    showWindow: jest.fn()
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule],
-      providers: [{ provide: DotNetRequestMessageService, useValue: mockMessageService },
-      provideMockStore({}),
-      { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },]
+      providers: [
+        { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade }]
     }).compileComponents();
   });
 
@@ -52,6 +57,34 @@ describe('ConfigurationLocationComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call showWindow method of toolbeltFacade on initialization', () => {
+    const spy = jest.spyOn(mockToolbeltFacade, 'showWindow');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should get folder path from configurationLocationFacade on initialization', () => {
+    const spy = jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set folderName to folderChange if folderChange is not empty on initialization', () => {
+    jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath').mockReturnValue('path/to/folder');
+    component.folderChange = 'path/to/folder';
+    component.defaultLocation = 'path/to/default-location';
+    component.ngOnInit();
+    expect(component.folderName).toBe('path/to/folder');
+  });
+
+  it('should set folderName to defaultLocation if folderChange is empty on initialization', () => {
+    jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath').mockReturnValue('');
+    component.folderChange = '';
+    component.defaultLocation = 'path/to/default-location';
+    component.ngOnInit();
+    expect(component.folderName).toBe('path/to/default-location');
   });
 
   it('should show the alert message when showAlert is called', () => {
@@ -101,7 +134,7 @@ describe('ConfigurationLocationComponent', () => {
       folderPath: '',
       statusCode: ConfigurationLocationReturnCodes.XmlFileNotFound
     })
-   
+
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
@@ -113,7 +146,7 @@ describe('ConfigurationLocationComponent', () => {
       folderPath: '',
       statusCode: ConfigurationLocationReturnCodes.DirectoryNotFound
     })
-   
+
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
@@ -125,7 +158,7 @@ describe('ConfigurationLocationComponent', () => {
       folderPath: '',
       statusCode: ConfigurationLocationReturnCodes.DirectoryNoPermission
     })
-   
+
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
@@ -133,14 +166,18 @@ describe('ConfigurationLocationComponent', () => {
   });
 
   it('should set the new folder path', () => {
+    const setFolderPath = jest.spyOn(mockConfigurationLocationFacade, 'setFolderPath')
+    component.onApplyClick();
+    expect(setFolderPath).toHaveBeenCalled();
+  });
+
+  it('should make the buttons enabled', () => {
     const response = of({
       folderPath: 'test',
       statusCode: ConfigurationLocationReturnCodes.Success
     });
     jest.spyOn(mockConfigurationLocationFacade, 'folderSelection').mockReturnValue(response);
-    const setFolderPath = jest.spyOn(mockConfigurationLocationFacade, 'setFolderPath')
     component.onFileSelected();
-    expect(setFolderPath).toHaveBeenCalled();
     expect(component.isDisabledPath).toBe(false);
     expect(component.isDisabledButton).toBe(false);
   });

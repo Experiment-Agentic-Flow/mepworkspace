@@ -3,7 +3,7 @@ import { ImportDialogComponent } from './import-dialog.component';
 import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ImportDialogComponent', () => {
   let component: ImportDialogComponent;
@@ -12,17 +12,17 @@ describe('ImportDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent],
+      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
     
-    TestBed.overrideComponent(ImportDialogComponent, {
-      set: {
-        imports: [TranslocoTestingModule],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }], 
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
-    });
-
     fixture = TestBed.createComponent(ImportDialogComponent);
     component = fixture.componentInstance;
     component.isDialogVisible$ = of(true);
@@ -34,7 +34,7 @@ describe('ImportDialogComponent', () => {
       }
     }
 
-    spyOnUnselectAll = spyOn(component.treeView.instance, "unselectAll");
+    spyOnUnselectAll = jest.spyOn(component.treeView.instance, "unselectAll");
     fixture.detectChanges();
   });
 
@@ -64,7 +64,7 @@ describe('ImportDialogComponent', () => {
     ].forEach((treeBoxValue) => {
       it('tree view instance unselect All is called ', () => {
         component.treeView = { instance: { unselectAll() { } } };
-        spyOn(component.treeView.instance, "unselectAll");
+        jest.spyOn(component.treeView.instance, "unselectAll");
         component.treeBoxValue = treeBoxValue;
 
         component.onDropDownBoxValueChanged(null);
@@ -74,7 +74,7 @@ describe('ImportDialogComponent', () => {
 
     it('tree view instance select Item is called ', () => {
       component.treeView = { instance: { selectItem(value) { } } };
-      spyOn(component.treeView.instance, "selectItem");
+      jest.spyOn(component.treeView.instance, "selectItem");
       component.treeBoxValue = ['dummyValue', 'dummyValue2'];
 
       component.onDropDownBoxValueChanged(null);

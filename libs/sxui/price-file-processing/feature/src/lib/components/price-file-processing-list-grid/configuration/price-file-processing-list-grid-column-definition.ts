@@ -14,10 +14,10 @@ export class PriceFileProcessingListGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {}
 
-  get processedOn() {
+  get dateProcessed() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.processedOn`),
-      dataField: 'processedOn',
+      dataField: 'dateProcessed',
       dataType: 'date',
       name: 'processedOn',
       minWidth: 190,
@@ -151,7 +151,7 @@ export class PriceFileProcessingListGridColumnDefinition {
   get action() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.action`),
-      dataField: 'action',
+      dataField: 'hasPriceAlerts',
       name: 'action',
       filterType: 'exclude',
       minWidth: 100,

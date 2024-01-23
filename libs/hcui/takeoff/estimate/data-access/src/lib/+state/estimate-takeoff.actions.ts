@@ -21,10 +21,7 @@ export const createAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
-export const editAssembly = createAction(
-  '[EstimateTakeoff] Edit Assembly',
-  props<{ assembly: EstimateLineItem }>()
-);
+export const editAssembly = createAction('[EstimateTakeoff] Edit Assembly', props<{ assembly: EstimateLineItem }>());
 export const editAssemblySuccess = createAction(
   '[EstimateTakeoff] Edit Assembly Success',
   props<{ assembly: EstimateLineItem }>()
@@ -124,12 +121,6 @@ export const setIsLineItemDescriptionUniqueError = createAction(
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
-
-export const generateAutoFittingsWithLineItems = createAction(
-  '[EstimateTakeoff] Generate Auto Fittings With Line Items',
-  props<{ estimateLineItem: EstimateLineItem }>()
-);
-
 export const saveLineItemsSuccess = createAction(
   '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()
@@ -148,6 +139,11 @@ export const replaceEstimateLineItem = createAction(
 );
 
 export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
+
+export const selectAnnotationByEstimateLineItemId = createAction(
+  '[EstimateTakeoff] Select Annotation By Estimate Line Item Id',
+  props<{ selectedLineItemId: string }>()
+);
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -174,7 +170,6 @@ const estimateTakeoffActions = union({
   setSelectedLineItemSize,
   resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
-  generateAutoFittingsWithLineItems,
   saveLineItemsSuccess,
   saveTakeoffError,
   replaceEstimateLineItem,
@@ -182,7 +177,8 @@ const estimateTakeoffActions = union({
   setIsLineItemDescriptionUniqueError,
   updateLineItemQuantities,
   editAssembly,
-  editAssemblySuccess
+  editAssemblySuccess,
+  selectAnnotationByEstimateLineItemId,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

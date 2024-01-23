@@ -1,41 +1,41 @@
-import { Component,  EventEmitter,  OnDestroy,  OnInit, Output} from '@angular/core';
-import { Store } from '@ngrx/store';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { Observable, Subscription, of } from 'rxjs';
-import { selectManageMode } from '../../+state/tool-belt.selector';
-import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
-import { GlobalConstants } from '../../constants/global-constants';
+import { ISelectCategoryFacade, SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-select-category',
+  selector: 'sysque-select-category',
   templateUrl: './select-category.component.html'
 })
 export class SelectCategoryComponent implements OnInit, OnDestroy {
 
   categories$: Observable<any[]>;
-  disabled= false;
-  key= "name";
-  showClearButton= false;
-  placeholder="Categories";
+  disabled = false;
+  key = "name";
+  showClearButton = false;
+  placeholder = "Categories";
   isManageMode$: Observable<boolean>;
-  width="305px";
-  height="30px";
-  className= "select-category-box"
+  width = "305px";
+  height = "30px";
+  className = "select-category-box"
   isManageModeSubscription: Subscription;
   selectedCategory: string = "";
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor(private store: Store) {}
+  constructor(@Inject(SELECT_CATEGORY_FACADE_TOKEN) private selectCategoryFacade: ISelectCategoryFacade) { }
 
   ngOnInit(): void {
     this.categories$ = of([]);    // todo: get categories from store
-    this.isManageMode$ = this.store.select(selectManageMode);
+    this.isManageMode$ = this.selectCategoryFacade.selectManageMode();
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "472px" : "305px";
-  });
-
+    });
   }
-  
-  onValueChanged(e:any){
+
+  onValueChanged(e: any) {
     this.valueChanged.emit(e);
   }
 
@@ -44,5 +44,4 @@ export class SelectCategoryComponent implements OnInit, OnDestroy {
       this.isManageModeSubscription.unsubscribe();
     }
   }
-
 }

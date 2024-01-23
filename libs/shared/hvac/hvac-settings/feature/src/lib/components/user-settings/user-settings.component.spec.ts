@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing";
 import { StateService } from '../../application-services/state.service';
 import { Router } from "@angular/router";
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { MockService } from "ng-mocks";
 import { UserSettingsComponent } from './user-settings.component';
@@ -36,11 +36,18 @@ describe('UserSettingsComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: StateService, useFactory: () => mockStateService },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, MepSpinnerDirectiveStub,UserSettingsComponent],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        TranslocoLocaleModule, MepSpinnerDirectiveStub,UserSettingsComponent
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));

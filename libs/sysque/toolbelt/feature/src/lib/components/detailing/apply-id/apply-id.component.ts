@@ -8,8 +8,10 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { Observable, Subscription } from 'rxjs';
 import { APPLY_ID_FACADE_TOKEN, IApplyIdFacade } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+
 @Component({
-  selector: 'apply-id',
+  selector: 'sysque-apply-id',
   templateUrl: './apply-id.component.html',
   styleUrls: ['./apply-id.component.scss'],
 })
@@ -38,11 +40,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   alertWidth = 416;
   nonAlertWidth = 320;
 
-  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade) {
+  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade,
+  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) {
     this.verifySelection();
   }
 
   ngOnInit(): void {
+    this.toolbeltFacade.showWindow();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 

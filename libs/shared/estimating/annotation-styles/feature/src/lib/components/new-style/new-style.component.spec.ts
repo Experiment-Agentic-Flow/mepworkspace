@@ -13,7 +13,7 @@ import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { EMPTY, of } from 'rxjs';
@@ -232,7 +232,13 @@ describe('NewStyleComponent', () => {
       imports: [
         MockModule(ColorPickerModule),
         DevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
@@ -249,7 +255,6 @@ describe('NewStyleComponent', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
         { provide: StateService, useValue: stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 
@@ -621,10 +626,10 @@ describe('NewStyleComponent', () => {
 
       expect(component.industriesDataSource.store().key()).toEqual('key');
       expect(industries).toEqual([
-        { key: 'Mechanical', value: 'en.stylesFeature.style.mechanical' },
-        { key: 'Electrical', value: 'en.stylesFeature.style.electrical' },
-        { key: 'HVAC', value: 'en.stylesFeature.style.hvac' },
-        { key: 'ICT', value: 'en.stylesFeature.style.ict' },
+        { key: 'Mechanical', value: 'stylesFeature.style.mechanical' },
+        { key: 'Electrical', value: 'stylesFeature.style.electrical' },
+        { key: 'HVAC', value: 'stylesFeature.style.hvac' },
+        { key: 'ICT', value: 'stylesFeature.style.ict' },
       ]);
     });
 

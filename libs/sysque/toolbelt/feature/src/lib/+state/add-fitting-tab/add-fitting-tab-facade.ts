@@ -4,11 +4,14 @@ import { Store } from "@ngrx/store";
 import { InitializeRootPath } from "../toolbelt.actions";
 import { GetTreeViewRootDirectory } from "../fitting-tree-view/fitting-tree-view-actions";
 import { BehaviorSubject } from "rxjs";
+import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service";
 
 @Injectable({providedIn:'root'})
 export class AddFittingTabFacade implements IAddFittingTabFacade{
 
-    constructor(private store: Store){ }
+    constructor(public store: Store, public localStorageService:LocalStorageService){ }
+
+   
     notifySelectorChange: BehaviorSubject<string> = new BehaviorSubject<string>('curateSearch');
 
   
@@ -20,5 +23,8 @@ export class AddFittingTabFacade implements IAddFittingTabFacade{
         this.store.dispatch(InitializeRootPath());
     }
   
+    getLocalStorageUpdate() {
+        return this.localStorageService.localStorageUpdate$
+    }
 
 }

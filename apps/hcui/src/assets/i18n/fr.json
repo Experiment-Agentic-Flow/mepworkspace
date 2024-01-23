@@ -627,10 +627,9 @@
     "TopazComponent": "Trade Service",
     "TopazNaElectrical": "Trade Service",
     "CustomAssembly": "Assemblage personnalisé",
-    "EstimateAssemblies": "Assemblages d'estimation",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
-    "EstimateAssembly": "Assemblage d'estimation"
+    "EstimateAssembly": "Assemblages d'estimation"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -808,6 +807,7 @@
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
     "measurementSummary": "Aperçu des mesures",
+    "addImage": "Ajouter une image",
     "downloadActiveDrawing": "Télécharger le dessin actif",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",

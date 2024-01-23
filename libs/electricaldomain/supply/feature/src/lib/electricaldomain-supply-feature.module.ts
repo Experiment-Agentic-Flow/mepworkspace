@@ -36,6 +36,7 @@ import { SupplyConnectionVoltageComponent } from './components/supply-connection
 import { SupplyPhaseConductorSizingComponentSd } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing';
 import { SupplyVoltagedropsettingModusComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting';
 import { SupplyParallelSuppliesModusComponent } from './components/supply-parallel-supplies/supply-parallel-supplies';
+import { SupplyPhaseUi } from './components/supply-phase/supply-phase.ui';
 
 export const supplyRoutes: Route[] = [
   {
@@ -68,6 +69,7 @@ export const supplyRoutes: Route[] = [
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
+    SupplyPhaseUi
   ],
   declarations: [
     SupplyComponent,
