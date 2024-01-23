@@ -1,9 +1,24 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Inject,
+  Input,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  inject,
+} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
+import {
+  CATEGORY_SCOPE_FACADE_TOKEN,
+  ICategoryScopeFacade,
+} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 
 @Component({
   selector: 'hcworkspace-category-scope',
@@ -30,18 +45,11 @@ export class CategoryScopeComponent {
     { text: '3.5x3.5' },
     { text: '4x4' },
   ];
-  defaultItems: any = [
-    { text: 'Set As Default' },
-    { text: 'Download Latest Fitting' },
-    { text: 'Take Off', items: this.takeOffItems },
-    { text: 'Disable' },
-    { text: 'Copy' },
-    { text: 'Edit' },
-    { text: 'Delete' }
-  ];
+  defaultItems: any;
   isSelectBoxVisible = false;
+  itemsUpdated = false;
 
-  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade :ICategoryScopeFacade ) { }
+  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade) {}
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
@@ -52,18 +60,96 @@ export class CategoryScopeComponent {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu.visible) {
         contextMenu.visible = false;
+        this.itemsUpdated = false;
       }
     });
 
     this.fittingsList.forEach((fitting) => {
       fitting.tooltipVisible = false;
-     });
+    });
 
     if (this.dxSelectBox && this.dxSelectBox.opened) {
       const clickedInside = this.selectBoxContainer.nativeElement.contains(event.target);
       if (!clickedInside) {
         this.dxSelectBox.opened = false;
       }
+    }
+  }
+
+  updateMenuItems(item) {
+    if (!this.itemsUpdated) {
+      this.defaultItems = [];
+      if (item.itemType === 'ElectricalTypeItems') {
+        if (!item.isSysQueConnectOn) {
+          this.defaultItems.push({ text: 'Copy' }, { text: 'Duplicate' });
+          if (!item.isEditViewSettings) {
+            this.defaultItems.push({ text: 'Edit' }, { text: 'Delete' });
+          }
+          if (item.id != null && item.id != '' && item.shape != 'CustomContent') {
+            this.defaultItems.push({ text: 'Download latest fitting' });
+          }
+        } else {
+          this.defaultItems.push({ text: 'Take Off', items: this.takeOffItems });
+        }
+      } else if (item.itemType === 'AddDefaultItem') {
+        if (!item.isSysQueConnectOn && item.Shape != 'Assemblies') {
+          this.defaultItems.push({ text: 'Copy' });
+        }
+        if (item.isHanger == null || (item.isHanger == '' && !item.isEnabled)) {
+          this.defaultItems.push({ text: 'Take Off', items: this.takeOffItems });
+          if (item.offSetType != null && item.offSetType != '' && item.fittingType == 'MultiPort'
+              && !item.offSetType.includes('Two Point Saddle') && !item.offSetType.includes('Kick 90')) {
+            this.defaultItems.push({ text: 'Take Off-Cut In', items: this.takeOffItems });
+          }
+        }
+
+        if (!item.isSysQueConnectOn) {
+          if (item.shape != 'CustomContent' && item.shape != 'Accessories' && item.shape != 'Assemblies'
+              && item.shape != 'BuildingLayout' && item.shape != 'Equipment') {
+            if (!item.isEnabled) {
+              if (!item.isEditViewSettings) {
+                this.defaultItems.push({ text: 'Edit' }, { text: 'Delete' });
+              }
+              if (!((item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee') && !(item.bendType === null || item.bendType === ''))
+                  && !(item.offSetType != null && item.offSetType.includes('saddle'))
+                  && !(item.offSetType != null && item.shape != 'Conduit' && item.offSetType.includes('stub'))
+              ) {
+                if (item.isDefault) {
+                  this.defaultItems.push({ text: 'Remove default' });
+                } else {
+                  this.defaultItems.push({ text: 'Set as default' });
+                }
+              }
+              this.defaultItems.push({ text: 'Disable' });
+            } else if (item.isEnabled) {
+              this.defaultItems.push({ text: 'Enable' });
+              if (!item.isEditViewSettings) {
+                this.defaultItems.push({ text: 'Delete' });
+              }
+            }
+            this.defaultItems.push({ text: 'Download Latest Fitting' });
+          } else if (item.shape === 'CustomContent' || item.shape === 'BuildingLayout' || item.shape === 'Accessories'
+                      || item.shape === 'Equipment' || item.shape === 'Assemblies') {
+            if (item.isHanger && !item.disableFor) {
+              if (this.defaultCategory === 'Conduit' || this.defaultCategory === 'FieldFabConduit') {
+                this.defaultItems.push({ text: 'Take Off as MultiRack Hanger', items: this.takeOffItems });
+              }
+              this.defaultItems.push({ text: 'Place Hanger' });
+            }
+            if (!item.isEnabled && item.shape != 'Assemblies' && !item.isEditViewSettings) {
+              this.defaultItems.push({ text: 'Edit' });
+            }
+            if (!item.isEditViewSettings) {
+              this.defaultItems.push({ text: 'Delete' });
+            }
+            if (item.shape != 'Assemblies' && item.shape != 'CustomContent' && item.id != null) {
+              this.defaultItems.push({ text: 'Download Latest Fitting' });
+            }
+          }
+        }
+      }
+
+      this.itemsUpdated = true;
     }
   }
 
@@ -76,15 +162,17 @@ export class CategoryScopeComponent {
   }
 
   onCategoryChanged(e: any) {
+    this.defaultCategory = e.value;
     this.categoryChanged.emit(e);
   }
 
   tooltipMouseEnter(i: number) {
     this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
-    
+
     for (let index = 0; index < this.fittingsList.length; index++) {
-      index === i ? this.fittingsList[index].tooltipVisible = true :
-        this.fittingsList[index].tooltipVisible = false;
+      index === i
+        ? (this.fittingsList[index].tooltipVisible = true)
+        : (this.fittingsList[index].tooltipVisible = false);
     }
   }
 
@@ -92,8 +180,7 @@ export class CategoryScopeComponent {
     for (let index = 0; index < this.fittingsList.length; index++) {
       if (e?.relatedTarget?.classList?.contains('dx-popover-arrow') && index === i) {
         this.fittingsList[i].tooltipVisible = true;
-      }
-      else {
+      } else {
         this.fittingsList[index].tooltipVisible = false;
       }
     }
