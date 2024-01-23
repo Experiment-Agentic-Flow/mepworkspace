@@ -46,8 +46,7 @@ describe('ApplicationSettingsService', () => {
 
       const resultToReturn = <any>{
         region: 'UK',
-        tenant: '123456',
-        luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565',
+        tenant: '123456'
       };
 
       const testRequest = httpTestingController.expectOne(
@@ -99,8 +98,7 @@ describe('ApplicationSettingsService', () => {
 
       const settings = <any>{
         region: 'UK',
-        tenant: '12345',
-        luckinsIdentifier: '123456789101121321313131314534208018010',
+        tenant: '12345'
       };
 
       const results = [];
@@ -118,7 +116,6 @@ describe('ApplicationSettingsService', () => {
       expect(results[0]).toBeDefined();
       expect(results[0].region).toEqual(settings.region);
       expect(results[0].tenant).toEqual(settings.tenant);
-      expect(results[0].luckinsIdentifier).toEqual(settings.luckinsIdentifier);
 
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(

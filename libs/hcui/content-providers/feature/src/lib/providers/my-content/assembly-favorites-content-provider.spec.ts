@@ -26,7 +26,6 @@ describe('AssemblyFavoritesContentProvider', () => {
       selectedEstimate$: of(<any>{ industry: DiscriminatorIndustry.Mechanical }),
       featureFlagData$: of({
         TruEst_UKLicense: false,
-        TruEst_SwissLicense: false,
       }),
     };
 

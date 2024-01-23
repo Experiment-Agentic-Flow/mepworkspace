@@ -19,7 +19,6 @@ describe('IndirectlaborComponent', () => {
 
       const featureToggleData: any = {
         TruEst_UKLicense: false,
-        TruEst_SwissLicense: false,
       };
 
       const stateServiceStub = {
@@ -300,7 +299,7 @@ describe('IndirectlaborComponent', () => {
   describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
       const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -317,7 +316,7 @@ describe('IndirectlaborComponent', () => {
 
     it('should hide "Fringe" column for UK license', () => {
       const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -332,7 +331,7 @@ describe('IndirectlaborComponent', () => {
 
     it('should hide "Hourly Cost" column for UK license', () => {
       const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -358,22 +357,6 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
-    });
-
-    it('should hide "Fringe" column for CH license', () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false, TruEst_SwissLicense: true });
-
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
-      fixture.detectChanges();
-
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("fringe", "visible", false);
     });
   });
 

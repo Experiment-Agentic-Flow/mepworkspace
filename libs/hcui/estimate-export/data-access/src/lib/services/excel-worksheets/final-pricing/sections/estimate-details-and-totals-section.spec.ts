@@ -85,12 +85,12 @@ describe('EstimateDetailsAndTotalsSection', () => {
         laborUnits: {
           cellValue: undefined,
           translatedHeader: 'estimateExport.finalPricing.laborUnits',
-          removableRowForRegion: ['UK', 'CH'],
+          removableRowForRegion: ['UK'],
         },
         measurementUnits: {
           cellValue: undefined,
           translatedHeader: 'estimateExport.finalPricing.measurementUnits',
-          removableRowForRegion: ['UK', 'CH'],
+          removableRowForRegion: ['UK'],
         },
         globalFinalMarkupsAndTotal: { translatedHeader: 'estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
         projectSubTotal: { cellValue: '60.15', translatedHeader: 'estimateExport.finalPricing.projectSubTotal ($):' },

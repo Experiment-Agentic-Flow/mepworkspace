@@ -28,7 +28,6 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      isCHLicenseFlag$: new BehaviorSubject(false),
       featureHvacIndustry$: EMPTY,
     });
 

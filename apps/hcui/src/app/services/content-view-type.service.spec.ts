@@ -31,7 +31,6 @@ describe('ContentViewTypeService', () => {
 
   it('should return a ContentViewType of UK when the region is UK', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.isUkLicenseFlag$ = of(true);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateIndustry$ = of(undefined);
@@ -42,22 +41,8 @@ describe('ContentViewTypeService', () => {
     expect(emits[0]).toEqual(ContentViewType.UK);
   });
 
-  it('should return a ContentViewType of Swiss when the region is Swiss', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isCHLicenseFlag$ = of(true);
-    licenseFacade.isUkLicenseFlag$ = of(false);
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimateIndustry$ = of(undefined);
-
-    const subject = TestBed.inject(ContentViewTypeService);
-    const emits = [];
-    subject.viewType$.subscribe((viewType) => emits.push(viewType));
-    expect(emits[0]).toEqual(ContentViewType.Swiss);
-  });
-
   it('should return a ContentViewType of NAMechanical when the region is North America and the estimate industry set to Mechanical', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.isUkLicenseFlag$ = of(false);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Mechanical);
@@ -70,7 +55,6 @@ describe('ContentViewTypeService', () => {
 
   it('should return a ContentViewType of NAElectrical when the region is North America and the estimate industry set to Electrical', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.isUkLicenseFlag$ = of(false);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);

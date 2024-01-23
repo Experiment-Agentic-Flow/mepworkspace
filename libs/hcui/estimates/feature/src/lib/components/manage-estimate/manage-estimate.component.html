@@ -90,7 +90,7 @@
               </ng-select>
             </div>
 
-            <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+            <div class="form-group" *ngIf="!isUkLicense">
               <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }}</label>
               <ng-select
                 id="laborUnits"
@@ -125,7 +125,7 @@
               </div>
             </div>
 
-            <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+            <div class="form-group" *ngIf="!isUkLicense">
               <label class="theme-input-label theme-input-required-asterisk">{{
                 t('mepEstimates.estimates.measurementUnits')
               }}</label>
@@ -182,38 +182,6 @@
               >
               </dx-date-box>
             </div>
-          </div>
-
-          <div class="form-group" *ngIf="isCHLicense">
-            <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"></ng-container>
-
-            <ng-template #newEstimate>
-              <label class="theme-input-label theme-input-required-asterisk"
-                >{{ t('mepEstimates.estimates.contentLanguage') }}
-              </label>
-              <ng-select
-                id="estimateContentLanguage"
-                [items]="contentLanguages"
-                formControlName="contentLanguageSelector"
-                placeholder="{{ t('mepEstimates.estimates.contentLanguagePlaceholder') }}"
-                bindLabel="name"
-                [multiple]="false"
-                [clearable]="false"
-                [searchable]="false"
-                [class.ng-invalid]="showWarningForInvalidContentLanguage"
-              >
-              </ng-select>
-              <label class="theme-input-error-message" *ngIf="showWarningForInvalidContentLanguage">
-                {{ t('mepEstimates.estimates.contentLanguageRequired') }}
-              </label>
-            </ng-template>
-
-            <ng-template #editEstimate>
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.contentLanguage') }}</label>
-              <div>
-                <label class="content-language-label">{{ currentContentLanguageName }}</label>
-              </div>
-            </ng-template>
           </div>
 
           <div class="form-group" *ngIf="isProjectSelectionEnabled">
