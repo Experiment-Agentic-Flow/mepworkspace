@@ -244,10 +244,10 @@ describe('GraphicalTakeoffComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         GraphicalTakeoffComponent,
@@ -817,17 +817,17 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         // ASSERT
-        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledTimes(2);
-        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
-          linkedGroupToSave1,
-          1001,
-          1002
-        );
-        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
-          linkedGroupToSave2,
-          2001,
-          2002
-        );
+        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
+          annotationGroup: linkedGroupToSave1,
+          countedCount: 1001,
+          countedLength: 1002,
+        });
+        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
+          annotationGroup: linkedGroupToSave2,
+          countedCount: 2001,
+          countedLength: 2002,
+        });
 
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({

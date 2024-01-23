@@ -10,6 +10,7 @@ import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-pr
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 
@@ -319,7 +320,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
         actions$ = hot('a', {
           a: action,
         });
-        
+
         effects.cancelTakeoff$.subscribe();
         getTestScheduler().flush();
 
@@ -328,7 +329,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
         );
       });
     });
-    
+
     it(`should NOT publish broadcast cancelTakeoff via broadcastService when isPrimaryDrawingDetached is false`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
@@ -496,73 +497,76 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     });
   });
 
-  describe('deleteLineItemsByAnnotationsFailed$', () => {
-    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed via broadcastService when isPrimaryDrawingDetached', () => {
+  describe('updateLineItemByChangingAnnotationGroupSuccess$', () => {
+    [
+      { action: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess },
+      { action: GraphicalTakeoffActions.updateAnnotationGroupSuccess },
+    ].forEach((testCase) => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isPrimaryDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+        actions$ = hot('a', {
+          a: testCase.action({
+            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          }),
+        });
 
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.estimateTakeoffError(),
+        effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
+        );
       });
 
-      effects.deleteLineItemsByAnnotationsFailed$.subscribe();
-      getTestScheduler().flush();
+      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
+ isPrimaryDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed()
-      );
-    });
+        actions$ = hot('a', {
+          a: testCase.action({
+            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          }),
+        });
+        effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
+        getTestScheduler().flush();
 
-    it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed via broadcastService
-      when isPrimaryDrawingDetached is false`, () => {
-
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
-        false
-      );
-
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.estimateTakeoffError(),
+        expect(broadcastService.publish).not.toHaveBeenCalled();
       });
-
-      effects.deleteLineItemsByAnnotationsFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
     });
   });
 
-  describe('deleteLineItemsByAnnotationsSuccess$', () => {
-    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess via broadcastService when isPrimaryDrawingDetached', () => {
+  describe('updateLineItemByChangingAnnotationGroupFailure$', () => {
+    [
+      { action: EstimateTakeoffActions.estimateTakeoffError },
+      { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
+    ].forEach((testCase) => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isPrimaryDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+        actions$ = hot('a', {
+          a: testCase.action,
+        });
 
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 }
-        }),
+        effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
+        );
       });
 
-      effects.deleteLineItemsByAnnotationsSuccess$.subscribe();
-      getTestScheduler().flush();
+      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed via broadcastService
+      when isPrimaryDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess()
-      );
-    });
+        actions$ = hot('a', {
+          a: testCase.action,
+        });
 
-    it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess via broadcastService when
- isPrimaryDrawingDetached is false`, () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
-        false
-      );
+        effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
+        getTestScheduler().flush();
 
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 }
-        }),
+        expect(broadcastService.publish).not.toHaveBeenCalled();
       });
-      effects.deleteLineItemsByAnnotationsSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
     });
   });
 });

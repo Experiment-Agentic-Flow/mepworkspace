@@ -38,17 +38,7 @@ export const startDeleteTakeoff = createAction(
 
 export const deleteTakeoffCompleted = createAction('[Split Primary Drawing] Delete Takeoff Completed');
 
-export const cancelTakeoff = createAction(
-  '[Split Primary Drawing] Cancel Takeoff'
-);
-
-export const deleteLineItemsByAnnotations = createAction(
-  '[Split Primary Drawing] Delete LineItems By Annotations',
-  (payload: {
-    itemIds: string[];
-    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-  }) => ({ payload })
-);
+export const cancelTakeoff = createAction('[Split Primary Drawing] Cancel Takeoff');
 
 export const updateLineItemByChangingAnnotationGroup = createAction(
   '[Split Primary Drawing] Update Line Item By Changing Annotation Group',

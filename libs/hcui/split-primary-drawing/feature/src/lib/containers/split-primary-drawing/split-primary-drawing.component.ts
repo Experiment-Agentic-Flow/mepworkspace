@@ -27,7 +27,6 @@ export class SplitPrimaryDrawingComponent {
   isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
-  isAutomaticFittings: boolean;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -82,9 +81,7 @@ export class SplitPrimaryDrawingComponent {
       this.canvasManager.cancelRun(true);
     });
     this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
-      .pipe(
-        takeUntilDestroyed(),
-      )
+      .pipe(takeUntilDestroyed())
       .subscribe((action) => {
         this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
       });
@@ -92,10 +89,6 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
-
-    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
-      this.isAutomaticFittings = featureAutomaticFittings;
-    });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
@@ -114,7 +107,7 @@ export class SplitPrimaryDrawingComponent {
       }
     }
   }
-  
+
   private prepareAnnotationLink() {
     this.primaryDrawingFacade.selectedLineItemToBeLinked$
       .pipe(

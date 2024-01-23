@@ -9,7 +9,7 @@ import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-pr
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import {CoreTakeoffAction} from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
@@ -93,20 +93,6 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
       map(() => {
         return CoreTakeoffAction.cancelTakeoff();
-      })
-    )
-  );
-
-  broadcastDeleteLineItemsByAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations),
-      map((action) => {
-        const itemIds = action.payload.itemIds;
-        const annotationDetails = action.payload.annotationDetails;
-        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-          itemIds: itemIds,
-          annotationDetails: annotationDetails,
-        });
       })
     )
   );

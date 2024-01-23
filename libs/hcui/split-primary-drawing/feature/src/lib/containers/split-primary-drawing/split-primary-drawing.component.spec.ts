@@ -60,7 +60,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
     splitPrimaryDrawingFacade.cancelTakeoffFromSplitTakeoff$ = new Subject<void>();
-    
+
     splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
       payload: { selectedLineItemId: string };
     }>();
@@ -72,7 +72,6 @@ describe('SplitPrimaryDrawingComponent', () => {
     primaryDrawingStateService.selectedAnnotationGroup$ = new Subject<AnnotationGroup>();
     primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
     primaryDrawingStateService.selectedDrawing$ = new Subject<Drawing>();
-    primaryDrawingStateService.featureAutomaticFittings$ = new Subject<boolean>();
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -553,12 +552,11 @@ describe('SplitPrimaryDrawingComponent', () => {
   });
 
   describe('updateLineItemAnnotationGroup', () => {
-    it('should call primaryDrawingFacade.deleteLineItemsByAnnotations when isAutomaticFittings is true and idsToDelete.length > 0', () => {
+    it('should call primaryDrawingFacade.updateLineItemByChangingAnnotationGroup', () => {
       initComponent();
       const estimateId = '3';
       const expectedItemId = 'eli_id1';
       (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next(estimateId);
-      (primaryDrawingStateService.featureAutomaticFittings$ as BehaviorSubject<boolean>).next(true);
 
       component.updateLineItemAnnotationGroup({
         annotationGroup: null,
@@ -572,33 +570,18 @@ describe('SplitPrimaryDrawingComponent', () => {
         countedLength: 0,
       };
 
-      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).toHaveBeenCalledOnceWith(
+      expect(splitPrimaryDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledOnceWith(
         [expectedItemId],
         annotationDetails
       );
     });
-
-    it('should not call primaryDrawingFacade.deleteLineItemsByAnnotations when isAutomaticFittings is false or idsToDelete is an empty list', () => {
-      initComponent();
-      (primaryDrawingStateService.featureAutomaticFittings$ as BehaviorSubject<boolean>).next(false);
-
-      component.updateLineItemAnnotationGroup({
-        annotationGroup: null,
-        countedCount: 10,
-        countedLength: 0,
-        idsToDelete: [],
-      });
-
-      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).not.toHaveBeenCalledTimes(1);
-
-    });
   });
-  
+
   describe('onCanvasCallback', () => {
     it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is false', () => {
       initComponent();
       const data = { isExternal: false };
-      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
       expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
     });
@@ -606,15 +589,15 @@ describe('SplitPrimaryDrawingComponent', () => {
     it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined', () => {
       initComponent();
       const data = { isExternal: undefined, groupId: '1' };
-      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
       expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
     });
 
     it('should not call primaryDrawingFacade.cancelTakeoff when data isExternal is true', () => {
       initComponent();
-      const data = { isExternal: true }
-      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+      const data = { isExternal: true };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
       expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
     });
