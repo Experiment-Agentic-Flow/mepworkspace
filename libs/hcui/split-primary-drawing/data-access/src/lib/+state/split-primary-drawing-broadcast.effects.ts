@@ -99,6 +99,19 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastCancelTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.cancelTakeoff),
+        map(() =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
   broadcastDeleteLineItemsByAnnotations$ = createEffect(
     () =>
       this.actions$.pipe(

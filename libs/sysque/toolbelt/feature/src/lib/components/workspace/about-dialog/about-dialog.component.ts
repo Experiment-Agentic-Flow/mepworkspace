@@ -8,7 +8,7 @@ import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../..
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-about-dialog',
+  selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
   styleUrls: ['./about-dialog.component.scss'],
 })

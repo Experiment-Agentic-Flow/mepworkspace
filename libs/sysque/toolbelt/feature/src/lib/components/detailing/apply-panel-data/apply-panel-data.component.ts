@@ -19,7 +19,7 @@ import { SelectedPanelDataItems } from '../../../models/selected-panelData-items
 import { select } from '@ngrx/store';
 
 @Component({
-  selector: 'hcworkspace-apply-panel-data',
+  selector: 'sysque-apply-panel-data',
   templateUrl: './apply-panel-data.component.html',
   styleUrls: ['./apply-panel-data.component.scss'],
 })
