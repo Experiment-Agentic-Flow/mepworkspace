@@ -104,25 +104,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingActions.cancelTakeoff),
         map(() =>
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
-  broadcastDeleteLineItemsByAnnotations$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitPrimaryDrawingActions.deleteLineItemsByAnnotations),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
-              itemIds: action.payload.itemIds,
-              annotationDetails: action.payload.annotationDetails,
-            })
-          )
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing())
         )
       ),
     { dispatch: false }

@@ -71,14 +71,6 @@ export const broadcastSelectAnnotationByEstimateLineItemId = createAction(
   (payload: { selectedLineItemId: string }) => ({ payload })
 );
 
-export const broadcastDeleteLineItemsByAnnotations = createAction(
-  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations',
-  (payload: {
-    itemIds: string[];
-    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-  }) => ({ payload })
-);
-
 export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
   '[Split Primary Drawing Broadcast] Update Line Item By Changing Annotation Group',
   (payload: {
