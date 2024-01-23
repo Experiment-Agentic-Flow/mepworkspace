@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { QuantityTakeoffConfig } from '../config/quantity-takeoff.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -29,13 +29,20 @@ describe('QuantityTakeoffService', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         QuantityTakeoffService,
         { provide: QuantityTakeoffConfig, useFactory: () => configStub },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore(),
       ],
     });

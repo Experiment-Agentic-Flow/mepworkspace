@@ -7,34 +7,33 @@ import {
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { environment } from '../../environments/environment';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -92,7 +91,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
-  updateScaleInformation$: Observable<{ success: boolean }>;
+  updateScaleInformation$: Observable<{  success: boolean  }>;
+  isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -275,6 +275,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
+  }
+
+  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
+    this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
   }
 
   ngOnDestroy() {

@@ -5,7 +5,7 @@ import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -72,7 +72,16 @@ describe('AssemblyItemsGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: AssemblyFacade, useFactory: () => assemblyFacadeStub },
@@ -82,7 +91,6 @@ describe('AssemblyItemsGridComponent', () => {
           provide: AssemblyItemsGridDefinition,
           useFactory: () => assemblyItemsGridDefinitionStub,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
@@ -166,7 +174,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$
-        .pipe(skip(1))
+        .pipe()
         .subscribe((disabled) => emits.push(disabled));
       component.deleteSelectedAssemblyItem('1234');
 
@@ -257,7 +265,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$
-        .pipe(skip(1))
+        .pipe()
         .subscribe((disabled) => emits.push(disabled));
       component.onSelectionChanged({ selectedRowsData: [] } as any);
 
@@ -348,7 +356,7 @@ describe('AssemblyItemsGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      expect(emits[0]).toContain('en.assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty');
+      expect(emits[0]).toContain('assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty');
     });
   });
 

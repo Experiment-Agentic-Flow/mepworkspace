@@ -2,7 +2,7 @@ import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, EMPTY, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -14,9 +14,8 @@ import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.ser
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
 
@@ -33,24 +32,34 @@ describe('TakeoffOrchestratorEffects', () => {
       },
     });
 
+    const takeoffOrchestratorHubConfigStub ={
+      hubName: 'TakeoffHub',
+      url: 'http://takeoffOrchestrator.service',
+    };
+
     const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
       clearSolutionsFromState() {},
     });
 
-    const configStub = {};
-
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TakeoffOrchestratorEffects,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
         provideMockStore({}),
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub },
+        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
@@ -107,7 +116,7 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoffFeature.insertItem.successInsert');
+        expect(toastService.success).toHaveBeenCalledWith('estimateTakeoffFeature.insertItem.successInsert');
       });
     });
 
@@ -167,7 +176,7 @@ describe('TakeoffOrchestratorEffects', () => {
         );
         expect(toastService.success).toHaveBeenCalledTimes(1);
         expect(toastService.success).toHaveBeenCalledWith(
-          'en.estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
+          'estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
         );
 
         expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
@@ -502,12 +511,6 @@ describe('TakeoffOrchestratorEffects', () => {
     actions$ = hot('a|', {
       a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
     });
-
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      hubName: 'TakeoffHub',
-      url: 'http://takeoffOrchestrator.service',
-    };
 
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 

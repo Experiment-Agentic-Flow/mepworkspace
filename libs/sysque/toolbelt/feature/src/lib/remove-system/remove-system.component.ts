@@ -3,7 +3,7 @@ import { RemoveSystem } from '../models/remove-system';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
-  selector: 'hcworkspace-remove-system',
+  selector: 'sysque-remove-system',
   templateUrl: './remove-system.component.html',
   styleUrls: ['./remove-system.component.scss'],
 })

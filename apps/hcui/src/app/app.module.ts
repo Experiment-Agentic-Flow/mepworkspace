@@ -86,18 +86,12 @@ import {
   HcuiSplitPrimaryDrawingFeatureModule,
   PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/split-primary-drawing/feature';
-import {
-  StateService as SummaryStateServiceInterface,
-} from '@hcworkspace/hcui/summary/data-access';
-import {
-  AssemblyTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import {
-  StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
@@ -233,8 +227,8 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -292,7 +286,6 @@ import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -361,16 +354,17 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
-import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { HttpinterceptService } from './services/httpintercept.service';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
@@ -435,11 +429,11 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       provide: LuckinsDataAccessStateServiceInterface,
       useExisting: LuckinsDataAccessStateService,
     },
-    {
-      provide: TRANSLOCO_CONFIG,
-      useValue: defaultsTranslocoConfig as TranslocoConfig,
-    },
-    translocoLoader,
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader,
+    }),
+    provideTranslocoLocale(),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpinterceptService,
@@ -619,7 +613,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer }) : [],
     AppRoutingModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     DragDropModule,
     SharedContactsFeatureModule,
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
@@ -663,7 +657,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
+    HcuiTakeoffOrchestratorDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     AssembliesComponent,
     AssemblyBuilderComponent,

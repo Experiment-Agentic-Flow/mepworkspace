@@ -25,7 +25,15 @@ describe('CustomDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxTooltipModule],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        DxTooltipModule
+      ],
       declarations: [CustomDialogComponent, DialogCloseStubDirective],
       providers: [{ provide: DialogRef, useFactory: () => dialogRef }],
     }).compileComponents();

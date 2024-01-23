@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AddressRequest, AddressResponse, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
@@ -34,7 +34,14 @@ describe('ProjectsEffects', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule],
+      imports: [RouterTestingModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         ProjectsEffects,
         { provide: ProjectsService, useFactory: () => projectsServiceStub },
@@ -43,10 +50,6 @@ describe('ProjectsEffects', () => {
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         provideMockActions(() => actions$),
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
       ],
     });
   });
@@ -422,7 +425,7 @@ describe('ProjectsEffects', () => {
   });
 
   describe('editProject$', () => {
-    it('should call editProject() method and dispatch editProjectSuccess action with the edited project when service responds', () => {
+    it('should call editProject() method and dispatch editProjectSuccess action with the edited project when service responds and selected projects not need to reset', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
@@ -433,6 +436,7 @@ describe('ProjectsEffects', () => {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[],
         usersToRemove: <any>[],
+        resetProject: false,
       };
 
       //Act
@@ -441,6 +445,28 @@ describe('ProjectsEffects', () => {
       //Assert
       expect(service.editProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectCreated));
+    });
+
+    it('should call editProject() method and dispatch editProjectSuccessWithReset action with the edited project when service responds', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
+      let result;
+      effects.editProject$.subscribe((action) => (result = action));
+      const saveConfig: SaveProjectConfig = {
+        project: <any>{ name: 'Project 1' },
+        usersToAdd: <any>[],
+        usersToRemove: <any>[],
+        resetProject: true,
+      };
+
+      //Act
+      actions$.next(ProjectsActions.editProject(saveConfig));
+
+      //Assert
+      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.editProjectSuccessWithReset(<any>projectCreated));
     });
 
     it('should set the currentUserRole after the service has returned the saved project ', () => {
@@ -455,6 +481,7 @@ describe('ProjectsEffects', () => {
         usersToAdd: <any>[],
         usersToRemove: <any>[],
         currentUserRole: 'TEST_ADMIN',
+        resetProject: true,
       };
       const expectedResult = { id: '123456', name: 'Project 1', currentUserRole: 'TEST_ADMIN' };
 
@@ -463,7 +490,7 @@ describe('ProjectsEffects', () => {
 
       //Assert
       expect(service.editProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>expectedResult));
+      expect(result).toEqual(ProjectsActions.editProjectSuccessWithReset(<any>expectedResult));
     });
 
     it('should call addUsersToProject on the service if the project has users to add and dispatch editProjectSuccess action with the edited project when service responds', () => {
@@ -481,6 +508,7 @@ describe('ProjectsEffects', () => {
           { email: 'erlich@piedpiper.com', role: 'ADMIN' },
         ],
         usersToRemove: <any>[],
+        resetProject: false,
       };
 
       //Act
@@ -490,6 +518,33 @@ describe('ProjectsEffects', () => {
       expect(service.editProject).toHaveBeenCalledTimes(1);
       expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
       expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
+    });
+
+    it('should call addUsersToProject on the service if the project has users to add and dispatch editProjectSuccessWithReset action with the edited project when service responds and is set to reset selected project', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      const projectEdited = { id: '123456', name: 'Project 1' };
+      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
+      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of({ id: 'asdf' }));
+      let result;
+      effects.editProject$.subscribe((action) => (result = action));
+      const saveConfig: SaveProjectConfig = {
+        project: <any>{ name: 'Project 1' },
+        usersToAdd: <any>[
+          { email: 'lumbergh@innitech.com', role: 'ADMIN' },
+          { email: 'erlich@piedpiper.com', role: 'ADMIN' },
+        ],
+        usersToRemove: <any>[],
+        resetProject: true,
+      };
+
+      //Act
+      actions$.next(ProjectsActions.editProject(saveConfig));
+
+      //Assert
+      expect(service.editProject).toHaveBeenCalledTimes(1);
+      expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
+      expect(result).toEqual(ProjectsActions.editProjectSuccessWithReset(<any>projectEdited));
     });
 
     it('should show a toast error message with failed user info if adding users failed AND return project edited success', () => {
@@ -516,6 +571,7 @@ describe('ProjectsEffects', () => {
           { email: 'erlich@piedpiper.com', role: 'ADMIN' },
         ],
         usersToRemove: <any>[],
+        resetProject: true,
       };
       const expectedErrors = ['Failed to invite people to project: lumbergh@innitech.com, erlich@piedpiper.com'];
 
@@ -525,7 +581,7 @@ describe('ProjectsEffects', () => {
       //Assert
       expect(service.editProject).toHaveBeenCalledTimes(1);
       expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
-      expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
+      expect(result).toEqual(ProjectsActions.editProjectSuccessWithReset(<any>projectEdited));
       expect(toastService.error).toHaveBeenCalledWith('', '', 5000, expectedErrors);
     });
 
@@ -556,6 +612,7 @@ describe('ProjectsEffects', () => {
           { email: 'erlich@piedpiper.com', role: 'ADMIN' },
         ],
         usersToRemove: <any>[{ email: 'snape@hogwarts.com', id: 'qwerty' }],
+        resetProject: true,
       };
       const expectedErrors = [
         'Failed to invite people to project: lumbergh@innitech.com, erlich@piedpiper.com',
@@ -569,7 +626,7 @@ describe('ProjectsEffects', () => {
       expect(service.editProject).toHaveBeenCalledTimes(1);
       expect(service.addUsersToProject).toHaveBeenCalledTimes(2);
       expect(service.removeUserFromProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.editProjectSuccess(<any>projectEdited));
+      expect(result).toEqual(ProjectsActions.editProjectSuccessWithReset(<any>projectEdited));
       expect(toastService.error).toHaveBeenCalledWith('', '', 5000, expectedErrors);
     });
 
@@ -1002,7 +1059,7 @@ describe('ProjectsEffects', () => {
       effects.clearSelectedProjectOnCreateSuccess$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.createProjectSuccess(<any>projectCreated));
 
-      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+      expect(result).toEqual(ProjectsActions.resetSelectedProject());
     });
   });
 
@@ -1012,9 +1069,9 @@ describe('ProjectsEffects', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
       let result;
       effects.clearSelectedProjectOnEditSuccess$.subscribe((action) => (result = action));
-      actions$.next(ProjectsActions.editProjectSuccess(<any>projectCreated));
+      actions$.next(ProjectsActions.editProjectSuccessWithReset(<any>projectCreated));
 
-      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+      expect(result).toEqual(ProjectsActions.resetSelectedProject());
     });
   });
 
@@ -1025,7 +1082,7 @@ describe('ProjectsEffects', () => {
       effects.clearSelectedProjectOnDeleteSuccess$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.deleteProjectSuccess('123456'));
 
-      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+      expect(result).toEqual(ProjectsActions.resetSelectedProject());
     });
   });
 });

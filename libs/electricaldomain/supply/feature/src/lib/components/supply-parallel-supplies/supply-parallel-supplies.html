@@ -4,19 +4,19 @@
     </div>
     <div class="parallel-supplies-input-container">
     <div class="parallel-supplies-input-section-container" [ngClass]="{'error' : isNoInParallelValid() === false }" >
-        <modus-button class="remove-button" button-style="borderless" color="primary" 
+        <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
         (buttonClick)="onRemoveParallelSupply()"
         >
             
         </modus-button>
-        <input class="parallel-supplies-text" name= "noinpara" inputmode="numeric" type="number"
+        <input id="numberOfSuppliesInParallel" class="parallel-supplies-text" name= "noinpara" inputmode="numeric" type="number"
                   [(ngModel)]="numberInParallel"
                   (change)="onUpdateParallelSupply()"
                   value="numberInParallel"
                   min="0" max="20"
                   onkeypress="if(this.value.length > 2) return false"/>
 
-        <modus-button class="add-button" button-style="borderless" color="primary" (buttonClick)="onAddParallelSupply()">
+        <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" (buttonClick)="onAddParallelSupply()">
         </modus-button>
     </div>
     <label *ngIf="isNoInParallelValid() === false" class="parallel-supply-subtext-error">Number of parallel supplies should be between 0 and 20, limits included. 0 indicates no parallel supplies.</label>

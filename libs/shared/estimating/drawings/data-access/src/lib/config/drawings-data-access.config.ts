@@ -6,7 +6,6 @@ export class DrawingsDataAccessConfig {
   drawingsURI: string;
   drawingsConvertServerlessURI: string;
   azureSignalRConnectionInfoURI: string;
-  annotationsURI: string;
   trimbleConversionURI: string;
   trimbleNotificationsURI: string;
   connectURI: string;
