@@ -24,7 +24,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { Navigation, NavigationExtras, NavigationStart, Router } from '@angular/router';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -216,14 +216,16 @@ describe('BomListGridComponent', () => {
     });
 
     [
-      { defaultConfiguration: false, boms: mockBoms, unsubscribed: true },
-      { defaultConfiguration: false, boms: undefined, unsubscribed: false },
-      { defaultConfiguration: true, boms: mockBoms,  unsubscribed: false },
-      { defaultConfiguration: true, boms: undefined,  unsubscribed: false },
+      { defaultConfiguration: true, unsubscribed: false },
+      { defaultConfiguration: false, unsubscribed: true },
     ].forEach((testCase) => {
-      it('should set the grid dataSource and then unsubscribe based on boms$ and defaultConfiguration', fakeAsync(() => {
+      it('should unsubscribe when navigating to another page and !defaultConfiguration', fakeAsync(() => {
+        const router = TestBed.inject(Router);
+        const routerEventsSubject = new Subject<any>();
+        spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
+
         const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-        sxuiProjectsFacade.boms$ = of(testCase.boms);
+        sxuiProjectsFacade.boms$ = of(mockBoms);
         const fixture = TestBed.createComponent(BomListGridComponent);
         const component = fixture.componentInstance;
         component.defaultConfiguration = testCase.defaultConfiguration;
@@ -237,11 +239,11 @@ describe('BomListGridComponent', () => {
 
         fixture.detectChanges();
 
-        tick(1000);
+        const navigationStartEvent = new NavigationStart(1, '/myboms');
+        routerEventsSubject.next(navigationStartEvent);
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        tick(100);
 
-        expect(mepGrid.gridOptions.dataSource).toEqual(testCase.boms?.items);
         expect(unsubscribed).toEqual(testCase.unsubscribed);
       }));
     });
