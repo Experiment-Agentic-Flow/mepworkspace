@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CustomItemGridConfigFactory } from './custom-item-grid-config-factory';
 import { CustomItemGridNaElectricalConfig } from './custom-item-grid-na-electrical.config';
 import { CustomItemGridNaMechanicalConfig } from './custom-item-grid-na-mechanical.config';
@@ -11,10 +11,17 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 describe('CustomItemGridConfigFactory', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         CustomItemGridConfigFactory,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomItemGridNaMechanicalConfig, useFactory: () => ({ options: { currencySymbol: '$m' } }) },
         { provide: CustomItemGridNaElectricalConfig, useFactory: () => ({ options: { currencySymbol: '$e' } }) },
         { provide: CustomItemGridUkConfig, useFactory: () => ({ options: { currencySymbol: '£' } }) },

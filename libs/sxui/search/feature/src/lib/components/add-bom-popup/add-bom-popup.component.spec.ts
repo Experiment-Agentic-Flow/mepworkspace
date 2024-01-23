@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AddBomPopupComponent } from './add-bom-popup.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/search/model';
@@ -60,10 +60,17 @@ describe('AddBomPopupComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [AddBomPopupComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: StateService, useFactory: () => stateServiceStub }
       ],

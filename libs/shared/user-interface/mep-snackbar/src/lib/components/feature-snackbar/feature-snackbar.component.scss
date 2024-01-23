@@ -1,0 +1,98 @@
+@import 'trimbleThemes/theme.scss';
+
+:host {
+  display: flex;
+  justify-content: center;
+}
+
+.snackbar-container {
+  position: absolute;
+  bottom: 48px;
+  gap: 16px;
+
+  & .snackbar {
+    z-index: 9999;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    width: auto;
+    max-width: -webkit-max-content;
+    max-width: -moz-max-content;
+    max-width: max-content;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 2px;
+    padding: 8px 16px;
+    align-items: center;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    gap: 16px;
+
+    & .snackbar-content {
+      white-space: pre-line;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    & #featureLabel {
+      font-family: 'Open Sans';
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 2px;
+      color: $col_white;
+      background-color: $col_gray_13;
+      text-align: center;
+      line-height: 14px;
+      position: absolute;
+      top: -5px;
+      left: 11px;
+      padding: 0px 5px;
+    }
+
+    & .snackbar-buttons {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      & #featureSnackbarOkButton {
+        border-radius: 2px;
+        border: 1px solid $col_gray_13;
+        padding: 4px 8px 4px 8px;
+        color: inherit;
+        &:hover {
+          background-color: $col_gray_light;
+        }
+      }
+      & #featureSnackbarOkButton:disabled {
+        color: gray;
+      }
+      & #featureSnackbarCancelButton {
+        font-size: 16px;
+        padding: 0px;
+      }
+    }
+  }
+}
+
+.snack-feature {
+  color: $col_gray_13;
+  background-color: $col_white;
+  border-color: $col_gray_13;
+  box-shadow: 0px 0px 8px $col_gray_2;
+  & .snackbar-content {
+    & i {
+      color: $col_yellow;
+    }
+  }
+  & .snackbar-buttons button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+.icon {
+  font-size: 24px;
+}

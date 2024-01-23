@@ -14,9 +14,9 @@ import {
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
 import { AppliedResultFilterPanelComponent } from '../../components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
@@ -28,6 +28,7 @@ import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchService } from '../../services/content-search.service';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchComponent } from './content-search.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -66,7 +67,15 @@ describe('ContentSearchComponent', () => {
     const resultFilterEffectsStub = MockService(ResultFilterEffects);
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         ContentSearchComponent,
         MockComponent(SearchPanelComponent),
@@ -79,7 +88,7 @@ describe('ContentSearchComponent', () => {
         MockComponent(AppliedResultFilterPanelComponent),
         MockDirective(SpinnerDirective),
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });

@@ -1,6 +1,6 @@
 import { EMPTY, Subject, of } from "rxjs";
 import { TestBed } from "@angular/core/testing";
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from "ng-mocks";
 import { provideMockActions } from "@ngrx/effects/testing";
@@ -18,7 +18,15 @@ describe('CloseoutBreadcrumbResolver', () => {
         actions$ = new Subject();
 
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+            ],
             providers: [
                 CloseoutBreadcrumbResolver,
                 provideMockStore({}),
@@ -47,8 +55,7 @@ describe('CloseoutBreadcrumbResolver', () => {
                     },
                     multi: true,
                 },
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                provideMockActions(() => actions$),
+                        provideMockActions(() => actions$),
             ],
         });
 

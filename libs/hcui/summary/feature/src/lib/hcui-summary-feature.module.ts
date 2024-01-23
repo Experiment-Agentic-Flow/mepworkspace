@@ -129,7 +129,7 @@ export const summaryRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContactsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,

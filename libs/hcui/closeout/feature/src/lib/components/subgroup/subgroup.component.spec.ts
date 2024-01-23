@@ -29,7 +29,14 @@ describe('SubgroupComponent', () => {
       imports:[ 
         DevextremeTestDoublesModule, 
         FormsModule, 
-        TranslocoTestingModule 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+       
       ],
       declarations: [ SubgroupComponent ]
     })

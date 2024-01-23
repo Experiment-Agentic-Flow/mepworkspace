@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { ShellComponent } from './shell.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -60,9 +60,16 @@ describe('ShellComponent', () => {
           { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
           { provide: StateService, useFactory: () => mockStateService },
         ],
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, ShellComponent, MepSpinnerDirectiveStub]
-      })
-        .compileComponents();
+        imports: [TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }), 
+          TranslocoLocaleModule, SharedUserInterfaceMepCardModule, ShellComponent, MepSpinnerDirectiveStub
+        ]
+      }).compileComponents();
   }));
 
   function initComponent() {

@@ -4,7 +4,7 @@ import { SendQuoteComponent } from './send-quote.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
 import { Directive, forwardRef, Input, Component } from '@angular/core';
-import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
@@ -93,12 +93,17 @@ describe('SendQuoteComponent', () => {
       imports: [
         FormsModule,
         TranslocoModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         RouterTestingModule,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },

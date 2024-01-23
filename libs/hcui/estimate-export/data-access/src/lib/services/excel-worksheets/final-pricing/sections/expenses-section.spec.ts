@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService, provideTransloco } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -8,11 +8,20 @@ import { ExpensesSection } from './expenses-section';
 describe('ExpensesSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         ExpensesSection,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         TranslocoService,
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -52,16 +61,16 @@ describe('ExpensesSection', () => {
       };
 
       const expensesData = expensesSection.getData(closeOutState, estimate);
-      const keyExpenses = 'en.estimateExport.finalPricing.generalExpenseHeader';
+      const keyExpenses = 'estimateExport.finalPricing.generalExpenseHeader';
 
       expect(expensesData).toEqual(<any>{
-        expenses: { translatedHeader: 'en.estimateExport.finalPricing.expenses', childRows: [
+        expenses: { translatedHeader: 'estimateExport.finalPricing.expenses', childRows: [
           {cellValue: '100.00', translatedHeader: keyExpenses }, 
           {cellValue: '200.00', translatedHeader: keyExpenses }], 
           deleteRow: false  },
-        expenses_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):', deleteRow: false  },
-        expenses_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):', deleteRow: false  },
-        expenses_adjustment: { cellValue: '11.5%', translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):', deleteRow: false  },
+        expenses_total: { cellValue: '20.15', translatedHeader: 'estimateExport.finalPricing.total ($):', deleteRow: false  },
+        expenses_subtotal: { cellValue: '15.00', translatedHeader: 'estimateExport.finalPricing.subtotal ($):', deleteRow: false  },
+        expenses_adjustment: { cellValue: '11.5%', translatedHeader: 'estimateExport.finalPricing.adjustment (%):', deleteRow: false  },
       });
     });
   });
