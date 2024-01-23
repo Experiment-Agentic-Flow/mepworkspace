@@ -7,7 +7,7 @@ import {
   ProcurementService,
   PricingUpdateCompleted,
   PricingUpdateFailed,
-} from '@hcworkspace/hcui/summary/data-access';
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, Observable, of } from 'rxjs';
