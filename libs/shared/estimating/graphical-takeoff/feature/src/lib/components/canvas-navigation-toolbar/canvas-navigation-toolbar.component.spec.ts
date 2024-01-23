@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -30,14 +30,22 @@ describe('CanvasNavigationToolbarComponent', () => {
     spyOnAllFunctions(activeCanvasService);
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
+      imports: [FeatureToggleModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(AngularSvgIconModule.forRoot())
+      ],
       declarations: [
         CanvasNavigationToolbarComponent,
         MockComponent(CanvasToolbarComponent),
         MockComponent(DrawingRotationComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: ToolsService, useValue: MockService(ToolsService) },
       ],

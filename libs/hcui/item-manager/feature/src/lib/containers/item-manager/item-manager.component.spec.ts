@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerComponent } from './item-manager.component';
@@ -77,7 +77,13 @@ describe('ItemManagerComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         RouterTestingModule,
         DxDataGridModule,
         DxColorBoxModule,
@@ -90,7 +96,7 @@ describe('ItemManagerComponent', () => {
         DxListModule,
         DxTreeViewModule,
         FormsModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule,
       ],
       declarations: [
         ItemManagerComponent,
@@ -103,7 +109,6 @@ describe('ItemManagerComponent', () => {
         MepToolBarComponentMock,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub },

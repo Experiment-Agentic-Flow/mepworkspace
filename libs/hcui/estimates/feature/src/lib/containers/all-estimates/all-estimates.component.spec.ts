@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AllEstimatesComponent } from './all-estimates.component';
 import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
@@ -24,10 +24,17 @@ describe('AllEstimatesComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [AllEstimatesComponent, HcuiAllEstimateGridStubComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();

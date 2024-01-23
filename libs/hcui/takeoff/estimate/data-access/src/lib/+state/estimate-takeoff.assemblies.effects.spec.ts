@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
@@ -31,11 +31,18 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         EstimateTakeoffAssembliesEffects,
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         provideMockActions(() => actions$),

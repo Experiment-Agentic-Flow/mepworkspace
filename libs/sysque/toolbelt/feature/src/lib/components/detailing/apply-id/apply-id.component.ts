@@ -11,7 +11,7 @@ import { APPLY_ID_FACADE_TOKEN, IApplyIdFacade } from '../../../../../../data-ac
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
-  selector: 'apply-id',
+  selector: 'sysque-apply-id',
   templateUrl: './apply-id.component.html',
   styleUrls: ['./apply-id.component.scss'],
 })

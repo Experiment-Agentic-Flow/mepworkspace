@@ -5,7 +5,7 @@ import { DialogRef } from '@ngneat/dialog';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateBomComponent } from './create-bom.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -40,7 +40,16 @@ describe('CreateBomComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      imports: [DxSelectBoxModule, DxFileUploaderModule, TranslocoTestingModule, RouterTestingModule],
+      imports: [DxSelectBoxModule, DxFileUploaderModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [CreateBomComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [
@@ -54,7 +63,6 @@ describe('CreateBomComponent', () => {
           provide: MepAuthenticateFacade,
           useFactory: () => mockAuthServiceStub,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
       .compileComponents();

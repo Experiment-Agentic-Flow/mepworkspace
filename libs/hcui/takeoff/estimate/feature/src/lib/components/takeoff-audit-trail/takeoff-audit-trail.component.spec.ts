@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
@@ -45,7 +45,15 @@ describe('TakeoffAuditTrailComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         TakeoffAuditTrailComponent,
         MockComponent(TakeoffAuditTrailGridComponent),
@@ -56,7 +64,6 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(EditAssemblyPanelComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
       ],

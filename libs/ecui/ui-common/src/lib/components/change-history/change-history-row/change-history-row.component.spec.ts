@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ChangeHistoryRowComponent } from './change-history-row.component';
 import { ChangeType, UtilsCommonModule } from '@hcworkspace/ecui/utils-common'; 
 import { ChangeHistoryRow, ChangeHistoryRowEntry } from './change-history-row'; 
@@ -16,13 +16,19 @@ describe(ChangeHistoryRowComponent.name, () => {
             imports: [ 
               FormsModule, 
               RouterTestingModule, 
-              TranslocoTestingModule, 
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              
               UtilsCommonModule 
             ], 
             declarations: [ChangeHistoryRowComponent], 
             providers: [ 
-              { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } } 
-            ] 
+                  ] 
           }).compileComponents(); 
     }); 
  

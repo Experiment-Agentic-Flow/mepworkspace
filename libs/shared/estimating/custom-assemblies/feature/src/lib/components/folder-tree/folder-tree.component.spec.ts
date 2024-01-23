@@ -7,7 +7,7 @@ import {
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService, TranslocoTestingModule, ProviderScope } from '@ngneat/transloco';
+import { TranslocoService, ProviderScope } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -54,7 +54,7 @@ describe('FolderTreeComponent', () => {
         return of(key);
       },
       translate(key) {
-        return 'en.'+ key;
+        return key;
       },
       config: {
         availableLangs: ['en-en'],
@@ -72,7 +72,6 @@ describe('FolderTreeComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        TranslocoTestingModule,
         FolderTreeComponent,
       ],
       providers: [
@@ -912,9 +911,9 @@ describe('FolderTreeComponent', () => {
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
-        message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
-        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
-        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
+        message: 'assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
+        primaryButtonText: 'assemblies.deleteConfirmButtonText',
+        secondaryButtonText: 'assemblies.deleteCancelButtonText',
       } as MEPDialogOptions);
     });
   });

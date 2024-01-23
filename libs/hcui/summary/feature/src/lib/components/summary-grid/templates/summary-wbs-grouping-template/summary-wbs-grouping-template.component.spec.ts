@@ -21,7 +21,16 @@ class WrapperComponent {
 describe('SummaryWbsGroupingTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule
+      ],
       declarations: [SummaryWbsGroupingTemplateComponent, WrapperComponent],
     }).compileComponents();
   });
