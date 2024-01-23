@@ -220,7 +220,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems', () => {
-    component.itemsUpdated = false;
+    component.isMenuUpdated = false;
     const item = {
       itemType: "ElectricalTypeItems",
       isSysQueConnectOn: false,
@@ -236,7 +236,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should add "Copy" to defaultItems', () => {
-    component.itemsUpdated = false;
+    component.isMenuUpdated = false;
     const item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,

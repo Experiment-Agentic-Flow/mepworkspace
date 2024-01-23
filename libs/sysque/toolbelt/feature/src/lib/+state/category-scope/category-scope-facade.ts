@@ -6,13 +6,13 @@ import { Injectable } from "@angular/core";
 import { ICategoryScopeFacade } from "../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { BehaviorSubject } from "rxjs";
-import { MenuUpdater } from "./menu-updater";
+import { RightClickMenuUpdater } from "./right-click-menu-updater";
 
 @Injectable({
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
-    menuUpdater = new MenuUpdater();
+    menuUpdater = new RightClickMenuUpdater();
     constructor(private localStorageService: LocalStorageService) { }
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
