@@ -11,7 +11,15 @@ describe(ListManagerComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [UiCommonModule, FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule],
+      imports: [UiCommonModule, FormsModule, RouterTestingModule, UiCommonModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations:[ListManagerComponent],
       providers: []
     }).compileComponents();

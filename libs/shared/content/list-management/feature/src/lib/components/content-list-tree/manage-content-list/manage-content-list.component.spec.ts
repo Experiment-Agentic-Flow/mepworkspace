@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -18,12 +18,16 @@ describe('ManageContentListComponent', () => {
     contentListManagementService.checkListExists = () => of(false);
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: ContentListManagementService, useValue: contentListManagementService },
       ],
       declarations: [ManageContentListComponent],
@@ -92,22 +96,27 @@ describe('ManageContentListComponent', () => {
       expect(component.closePopup.emit).not.toHaveBeenCalled();
     });
 
-    it('should emit addList event with the list data if the form is valid and edit mode is disabled', () => {
-      const mockListData = {
-        description: 'listName',
-        parentId: undefined,
-      } as ContentList;
+    [
+      { addTopLevelListCheckboxValue: true, newAddedListParentId: null },
+      { addTopLevelListCheckboxValue: false, newAddedListParentId: undefined },
+    ].forEach((input) => {
+      it('should emit addList event with the list data if the form is valid and edit mode is disabled', () => {
+        const mockListData = {
+          description: 'listName',
+          parentId: input.newAddedListParentId,
+        } as ContentList;
 
-      initializeComponent();
+        initializeComponent();
 
-      component.manageListForm.get('listDescription').setValue('listName');
-      component.manageListForm.get('addTopLevelList').setValue(true);
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.addList, 'emit');
-      component.onSubmit();
+        component.manageListForm.get('listDescription').setValue('listName');
+        component.manageListForm.get('addTopLevelList').setValue(input.addTopLevelListCheckboxValue);
+        spyOn(component.closePopup, 'emit');
+        spyOn(component.addList, 'emit');
+        component.onSubmit();
 
-      expect(component.addList.emit).toHaveBeenCalledWith(mockListData);
-      expect(component.closePopup.emit).toHaveBeenCalled();
+        expect(component.addList.emit).toHaveBeenCalledWith(mockListData);
+        expect(component.closePopup.emit).toHaveBeenCalled();
+      });
     });
 
     it('should emit editList event with the list data if the form is valid and edit mode is enabled', () => {

@@ -1,23 +1,22 @@
 import { Component } from '@angular/core';
 
-
 @Component({
-  selector: 'hcworkspace-circuit-parameter-container',
+  selector: 'sysque-circuit-parameter-container',
   templateUrl: './circuit-parameter-container.component.html',
   styleUrls: ['./circuit-parameter-container.component.scss'],
 })
 export class CircuitParameterContainerComponent {
 
-  menuState:Map<string,boolean>=new Map<string,boolean>();
-  showFilter=false;
+  menuState: Map<string, boolean> = new Map<string, boolean>();
+  showFilter = false;
   projects = ['project1', 'project2', 'project3'];
-  constructor(){
-    this.menuState.set("circuit",true);
-    this.menuState.set("conduitData",false);
-    this.menuState.set("cableTrayData",false);
-    this.menuState.set("viewPanel",false);
+  constructor() {
+    this.menuState.set("circuit", true);
+    this.menuState.set("conduitData", false);
+    this.menuState.set("cableTrayData", false);
+    this.menuState.set("viewPanel", false);
   }
-  onClick(targetKey:string){
+  onClick(targetKey: string) {
     this.menuState.forEach((value, key) => {
       if (key === targetKey) {
         this.menuState.set(key, true);
@@ -26,18 +25,16 @@ export class CircuitParameterContainerComponent {
       }
     });
 
-    if(targetKey=="viewPanel"){
-      this.showFilter=true;
+    if (targetKey == "viewPanel") {
+      this.showFilter = true;
     }
-    else{
-      this.showFilter=false;
+    else {
+      this.showFilter = false;
     }
-    
+
   }
 
   onColorValueChange(e: any) {
-   console.log(e);
-
-   
-    }
+    console.log(e);
+  }
 }

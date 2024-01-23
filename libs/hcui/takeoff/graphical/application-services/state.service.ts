@@ -1,15 +1,14 @@
 import { AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
-  abstract isAnnotationGroupUpdated$: Observable<boolean>;
-  abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
-  abstract selectedDrawing$: any;
+  abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
@@ -31,7 +30,6 @@ export abstract class StateService {
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
-  abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
@@ -53,6 +51,8 @@ export abstract class StateService {
     count: number;
     length: number;
     itemDescription: string;
+    annotationSourceName: string;
   });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
+  abstract updateScale(drawingId, scaleMultiplier);
 }

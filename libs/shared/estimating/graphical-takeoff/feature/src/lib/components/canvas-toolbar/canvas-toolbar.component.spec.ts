@@ -7,7 +7,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
@@ -57,13 +57,21 @@ describe('CanvasToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [CanvasToolbarComponent],
-      imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxTooltipModule, HotkeyModule
+      ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: HotkeysService, useValue: hotkeysService },
         { provide: StateService, useValue: stateService },
         { provide: ToolHotkeyService, useValue: toolHotkeyService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

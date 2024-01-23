@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockDirective } from 'ng-mocks';
@@ -12,8 +12,15 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ManageExtendedGroupingCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      imports: [TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManageExtendedGroupingCellTemplateComponent);

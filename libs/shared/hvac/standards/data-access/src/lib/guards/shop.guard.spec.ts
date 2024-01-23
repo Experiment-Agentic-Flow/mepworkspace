@@ -1,9 +1,9 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { ShopGuard } from './shop.guard';
 import { HvacStandardsFacade } from '../+state/hvac-standards.facade';
 import { take } from 'rxjs/operators';
+import { hot } from 'jest-marbles';
 describe('ShopGuard', () => {
   let subject: ShopGuard;
   let hvacStandardsFacade: HvacStandardsFacade;
@@ -39,7 +39,8 @@ describe('ShopGuard', () => {
   it('should activate', () => {
     const validShopId$ = hot('a', { a: "shopId" });
     const expected$ = hot('d', { d: true });
-    spyOnProperty(hvacStandardsFacade, 'selectedShopId$').and.returnValue(validShopId$);
+    
+    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', "get").mockReturnValue(validShopId$);
 
     expect(subject.canActivate()).toBeObservable(expected$);
   });
@@ -47,9 +48,9 @@ describe('ShopGuard', () => {
   it('should not activate, shopId null', () => {
     const invalidShopId$ = hot('a', { a: null });
     const expected$ = hot('d', { d: 'test' });
-
-    spyOnProperty(hvacStandardsFacade, 'selectedShopId$').and.returnValue(invalidShopId$);
-    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    
+    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', "get").mockReturnValue(invalidShopId$);
+    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
     expect(subject.canActivate()).toBeObservable(expected$);
   });
@@ -58,9 +59,9 @@ describe('ShopGuard', () => {
     const invalidShopId$ = hot('a', { a: '' });
     const expected$ = hot('d', { d: 'test' });
 
-    spyOnProperty(hvacStandardsFacade, 'selectedShopId$').and.returnValue(invalidShopId$);
+    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', "get").mockReturnValue(invalidShopId$);
 
-    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
     expect(subject.canActivate()).toBeObservable(expected$);
   });
 });

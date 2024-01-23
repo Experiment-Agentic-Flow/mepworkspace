@@ -7,7 +7,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
@@ -33,7 +33,16 @@ describe('AssemblyTakeoffDetailComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         AssemblyTakeoffDetailComponent,
         MockComponent(ItemDescriptionComponent),
@@ -43,7 +52,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useValue: stateServiceSpy },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
@@ -188,6 +196,40 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(itemExistsSpy).toHaveBeenCalled();
       });
 
+      it('should validate when the assembly is an Estimate Assembly regardless of the description having been edited', () => {
+        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const itemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+
+        const fixture = setupFixture();
+        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+
+        // Act
+        catalogSubject.next(Catalog.EstimateAssembly);
+
+        expect(itemExistsSpy).toHaveBeenCalled();
+      });
+
+      it('should not validate when the assembly is a Trimble assembly', () => {
+        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const itemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+
+        const fixture = setupFixture();
+        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+
+        // Act
+        catalogSubject.next(Catalog.Assemblies);
+
+        expect(itemExistsSpy).not.toHaveBeenCalled();
+      });
+
       it('should validate using the current estimateId and description', () => {
         const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
         const estimateId = '123estimateId';
@@ -221,7 +263,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`))
             .nativeElement as HTMLDivElement;
           expect(errorElement.innerText).toEqual(
-            'en.assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique'
+            'assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique'
           );
         });
 

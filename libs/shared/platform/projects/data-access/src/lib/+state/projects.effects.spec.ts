@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AddressRequest, AddressResponse, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
@@ -34,7 +34,14 @@ describe('ProjectsEffects', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule],
+      imports: [RouterTestingModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         ProjectsEffects,
         { provide: ProjectsService, useFactory: () => projectsServiceStub },
@@ -43,10 +50,6 @@ describe('ProjectsEffects', () => {
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         provideMockActions(() => actions$),
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
       ],
     });
   });
@@ -991,6 +994,41 @@ describe('ProjectsEffects', () => {
 
       expect(service.deleteAddress).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.deleteAddressFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('clearSelectedProjectOnCreateSuccess$', () => {
+    it('should dispatch clearSelectedProjectUsers action when create was successfully', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      let result;
+      effects.clearSelectedProjectOnCreateSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.createProjectSuccess(<any>projectCreated));
+
+      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+    });
+  });
+
+  describe('clearSelectedProjectOnEditSuccess$', () => {
+    it('should dispatch clearSelectedProjectUsers action when create was successfully', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const projectCreated = { id: '123456', name: 'Project 1' };
+      let result;
+      effects.clearSelectedProjectOnEditSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.editProjectSuccess(<any>projectCreated));
+
+      expect(result).toEqual(ProjectsActions.selectProject(undefined));
+    });
+  });
+
+  describe('clearSelectedProjectOnDeleteSuccess$', () => {
+    it('should dispatch clearSelectedProjectUsers action when create was successfully', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      let result;
+      effects.clearSelectedProjectOnDeleteSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.deleteProjectSuccess('123456'));
+
+      expect(result).toEqual(ProjectsActions.selectProject(undefined));
     });
   });
 });

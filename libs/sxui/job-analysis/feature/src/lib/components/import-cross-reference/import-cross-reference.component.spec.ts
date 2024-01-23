@@ -1,6 +1,6 @@
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -33,9 +33,16 @@ describe('ImportCrossReferenceComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [ImportCrossReferenceComponent],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],

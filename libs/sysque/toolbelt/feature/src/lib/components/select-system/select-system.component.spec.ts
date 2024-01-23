@@ -1,42 +1,38 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NgZone } from '@angular/core';
-import { Store, StoreModule } from '@ngrx/store';
-import { of } from 'rxjs';
+import { Subscription, of } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
-import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
+import { TestBed } from '@angular/core/testing';
+import { GlobalConstants } from '../../constants/global-constants';
+import { NgZone } from '@angular/core';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
-  let fixture: ComponentFixture<SelectSystemComponent>;
-  let store: Store;
-  const localStorageService = <LocalStorageService>{};
-  localStorageService.getStorage = jest.fn().mockReturnValue({ selectedSystem: 'test' });
-  localStorageService.updateStorage = jest.fn();
+  let facade = {} as ISelectSystemFacade;
+  let ngZone: NgZone;
+  facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
+  facade.selectManageMode = jest.fn().mockReturnValue(of(true));
+  facade.selectSystemInfo = jest.fn().mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
+  facade.updateSystemInfo = jest.fn();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectSystemComponent],
-      imports: [StoreModule.forRoot({})],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [       
-         { provide: LocalStorageService, useValue: localStorageService},
-      ]
-
+      imports: [],
+      providers: [
+        { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SelectSystemComponent);
-    component = fixture.componentInstance;
-    store = TestBed.inject(Store);
-    component.placeholder= "System";
+    ngZone = TestBed.inject(NgZone);
+    component = new SelectSystemComponent(facade, ngZone);
+    component.placeholder = "System";
     component.showClearButton = true;
     component.disabled = false;
     component.key = "name";
-    jest.spyOn(store, 'select').mockReturnValue(of([]));
-    fixture.detectChanges();
+    component.selectedSystem = 'test';
+    component.isManageModeSubscription = new Subscription();
   });
 
   it('should create', () => {
-    const ngZone = TestBed.inject(NgZone);
     expect(component).toBeTruthy();
   });
 
@@ -47,8 +43,8 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should set systemDef$ observable on init', () => {
-    jest.spyOn(store, 'select').mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
     component.ngOnInit();
+    expect(facade.selectSystemInfo).toHaveBeenCalled();
     component.systemInfo$.subscribe((systems) => {
       expect(systems.length).toBe(2);
       expect(systems[0].name).toBe('System 1');
@@ -56,9 +52,29 @@ describe('SelectSystemComponent', () => {
     });
   });
 
-  it('should set default values for component properties', () => {
-    jest.spyOn(store, 'select').mockReturnValue(of(false));
+  it('should set the selected system to empty', () => {
+    facade.getSystemState = jest.fn().mockReturnValue({});
     component.ngOnInit();
+    expect(facade.getSystemState).toHaveBeenCalled();
+    expect(component.selectedSystem).toBe("");
+  });
+
+  it('should set default values for component properties', () => {
+    component.ngOnInit();
+    expect(facade.selectManageMode).toHaveBeenCalled();
+    expect(component.disabled).toBe(false);
+    expect(component.key).toBe('name');
+    expect(component.showClearButton).toBe(true);
+    expect(component.placeholder).toBe('System');
+    expect(component.width).toBe('490px');
+    expect(component.height).toBe('30px');
+    expect(component.className).toBe('select-system-box');
+  });
+
+  it('should set the width for not manage mode for component properties', () => {
+    facade.selectManageMode = jest.fn().mockReturnValue(of(false));
+    component.ngOnInit();
+    expect(facade.selectManageMode).toHaveBeenCalled();
     expect(component.disabled).toBe(false);
     expect(component.key).toBe('name');
     expect(component.showClearButton).toBe(true);
@@ -67,7 +83,7 @@ describe('SelectSystemComponent', () => {
     expect(component.height).toBe('30px');
     expect(component.className).toBe('select-system-box');
   });
-  
+
   it('should emit a value when onValueChanged is called', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged('test');
@@ -80,4 +96,33 @@ describe('SelectSystemComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should handle SYSTEM_STATE storage event', () => {
+    const event = {
+      key: GlobalConstants.SYSTEM_STATE,
+      newValue: JSON.stringify({ selectedSystem: 'newTest' })
+    } as StorageEvent;
+    component.handleStorageEvent(event);
+    expect(component.selectedSystem).toBe('newTest');
+  });
+
+  it('should not update selectedSystem if it is the same as the new value', () => {
+    const event = {
+      key: GlobalConstants.SYSTEM_STATE,
+      newValue: JSON.stringify({ selectedSystem: 'test' })
+    } as StorageEvent;
+    component.handleStorageEvent(event);
+    expect(component.selectedSystem).toBe('test');
+  });
+
+  it('should handle systemInfo storage event', () => {
+    const systemInfo = { name: 'System 1' };
+    const event = {
+      key: 'systemInfo',
+      newValue: JSON.stringify(systemInfo)
+    } as StorageEvent;
+    component.handleStorageEvent(event);
+    component.systemInfo$.subscribe(value => {
+      expect(value).toEqual(systemInfo);
+    });
+  });
 });

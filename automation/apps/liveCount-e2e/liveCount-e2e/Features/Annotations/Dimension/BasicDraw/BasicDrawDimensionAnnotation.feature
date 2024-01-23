@@ -37,3 +37,9 @@ Scenario: Draw a dimension annotation with active polar mode using default layer
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
+
+@annotationLock
+Scenario: Lock dimension annotation via the context menu
+  Given the estimator for LcSelenium has logged in
+  When the estimator locks the dimension annotation via the context menu
+  Then the estimator validates the annotation is locked via the context menu

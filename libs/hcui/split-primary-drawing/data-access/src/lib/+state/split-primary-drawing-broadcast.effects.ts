@@ -14,7 +14,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
     private broadcastService: BroadcastService,
     private translocoService: TranslocoService,
     private toastService: MepToastService
-  ) {}
+  ) { }
 
   combinePrimaryDrawing$ = createEffect(
     () =>
@@ -99,4 +99,58 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastCancelTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.cancelTakeoff),
+        map(() =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastDeleteLineItemsByAnnotations$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.deleteLineItemsByAnnotations),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
+              itemIds: action.payload.itemIds,
+              annotationDetails: action.payload.annotationDetails,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastDeleteLineItemsByAnnotationsFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed),
+        map(() => {
+          this.toastService.error(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.failed')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastDeleteLineItemsByAnnotationsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess),
+        map(() => {
+          this.toastService.success(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.success')
+          );
+        })
+      ),
+    { dispatch: false }
+  );
 }

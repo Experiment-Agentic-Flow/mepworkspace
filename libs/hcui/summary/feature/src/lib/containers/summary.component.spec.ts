@@ -1,4 +1,4 @@
-import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
@@ -7,7 +7,7 @@ import {
   ProcurementService,
 } from '@hcworkspace/hcui/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
@@ -16,37 +16,39 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Subject } from '@microsoft/signalr';
 
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
+      userId$: of(''),
     });
-  
+
     const licenseFacadeStub = MockService(LicenseFacade, {
       featureProcurement$: EMPTY,
       featureDevTopazDiscoveryNAMech$: EMPTY,
     });
-  
+
     const summaryFacadeStub = MockService(SummaryFacade, {
       loadSummaryNotifications() {},
+      pricingUpdateStatus$: of({ progress: 0, progressText: '' }),
+      manufacturerPricingUpdate() {},
     });
-  
+
     const dialogServiceStub: MepDialogService = <any>{
       deleteConfirmation() {},
       quitCreatingConfirmation() {},
-      open() {}
+      open() {},
     };
-  
+
     const translocoServiceStub: TranslocoService = <any>{
       translate(key) {
         return key;
       },
     };
-  
+
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
-  
+
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
@@ -55,10 +57,18 @@ describe('SummaryComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
     }).compileComponents();
   }));
 
@@ -71,30 +81,28 @@ describe('SummaryComponent', () => {
   });
 
   describe('onGridEmptyStatusCheck', () => {
-    it('should set disableUpdatePrices$ to true if event is true', () => { 
+    it('should set disableUpdatePrices$ to true if event is true', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       component.disableUpdatePrices$.next(false);
       fixture.detectChanges();
-  
+
       component.onGridEmptyStatusCheck(true);
-  
+
       expect(component.disableUpdatePrices$.value).toEqual(true);
     });
 
-    it('should set disableUpdatePrices$ to false if event is false', () => { 
+    it('should set disableUpdatePrices$ to false if event is false', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       component.disableUpdatePrices$.next(true);
       fixture.detectChanges();
-  
+
       component.onGridEmptyStatusCheck(false);
-  
+
       expect(component.disableUpdatePrices$.value).toEqual(false);
     });
   });
-
-
 
   it('should set toolbar items', () => {
     const fixture = TestBed.createComponent(SummaryComponent);
@@ -117,6 +125,9 @@ describe('SummaryComponent', () => {
         text: 'summaryFeature.updatePricesText',
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
+    );
+    component.toolbarItems[1].tooltipText$.subscribe((text) =>
+      expect(text).toEqual('summaryFeature.updatePricesTooltip')
     );
   });
 
@@ -165,44 +176,315 @@ describe('SummaryComponent', () => {
     });
   });
 
+  describe('update prices button', () => {
+    [
+      { disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
+      { disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
+    ].forEach((input) => {
+      it('should set tooltipText based on button state ${enabled}', () => {
+        const fixture = TestBed.createComponent(SummaryComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+        component.disableUpdatePrices$.next(input.disabled);
+
+        expect(component.toolbarItems.length).toBe(2);
+        component.toolbarItems[1].tooltipText$.subscribe((text) =>
+          expect(text).toEqual(input.tooltipText)
+        );
+      });
+    });
+
+    it('should handle item click', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      const updatePricesButtonToolbarItem = fixture.componentInstance.toolbarItems.find(
+        (i) => i.id === 'updatePricesButtonToolbarItem'
+      );
+
+      fixture.componentInstance.onUpdatePricesButtonClicked = jasmine.createSpy('onUpdatePricesButtonClicked');
+      updatePricesButtonToolbarItem.itemClicked({});
+      fixture.detectChanges();
+      expect(fixture.componentInstance.onUpdatePricesButtonClicked).toHaveBeenCalled();
+    });
+
+    it('should start manufacturerPricingUpdate', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      const startPricingUpdateSpy = spyOn(summaryFacade, 'manufacturerPricingUpdate');
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      fixture.componentInstance.onUpdatePricesButtonClicked();
+
+      expect(startPricingUpdateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close progress dialog after progress is 100%', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: 'PricingUpdateCompleted' });
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.componentInstance.progressDialogRef = { close: jasmine.createSpy('close') } as any;
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('hide update prices button', () => {
     [
-      { region: 'US', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'US', industry: 'Electrical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'CA', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'CA', industry: 'Electrical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'US', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'US', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CA', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'CA', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'UK', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'UK', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'UK', industry: 'Electrical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'UK', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: false },
-      { region: 'CH', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CH', industry: 'Electrical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CH', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CH', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'UK', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'UK', industry: 'HVAC', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'US', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'US', industry: 'HVAC', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CA', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CA', industry: 'HVAC', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CH', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'CH', industry: 'HVAC', featureDevTopazDiscoveryNAMech: false, devTopazDiscoveryPriceUpdate:true, expected: true },
-      { region: 'UK', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'US', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'CA', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'CH', industry: 'Electrical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'UK', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'US', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'CA', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'CH', industry: 'Mechanical', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'UK', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'US', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'CA', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
-      { region: 'CH', industry: 'HVAC', featureDevTopazDiscoveryNAMech: true, devTopazDiscoveryPriceUpdate:false, expected: true },
+      {
+        region: 'US',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'US',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'CA',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'CA',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'US',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'US',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CA',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'CA',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'UK',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'UK',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'UK',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'UK',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: false,
+      },
+      {
+        region: 'CH',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'UK',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'UK',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'US',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'US',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CA',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CA',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: false,
+        devTopazDiscoveryPriceUpdate: true,
+        expected: true,
+      },
+      {
+        region: 'UK',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'US',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'CA',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'Electrical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'UK',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'US',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'CA',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'Mechanical',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'UK',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'US',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'CA',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
+      {
+        region: 'CH',
+        industry: 'HVAC',
+        featureDevTopazDiscoveryNAMech: true,
+        devTopazDiscoveryPriceUpdate: false,
+        expected: true,
+      },
     ].forEach((testCase) => {
       it('should set updatePricesHidden$ based on selected estimate region, industry and access to DevTopazDiscoveryNAMech feature', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
@@ -254,7 +536,7 @@ describe('SummaryComponent', () => {
       it('should return true if cannotDeactivate flag is false', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
-        
+
         component.onQuoteContactFormChanged(false);
         fixture.detectChanges();
 
@@ -275,7 +557,7 @@ describe('SummaryComponent', () => {
         fixture.detectChanges();
 
         const result$ = component.canDeactivate() as Observable<boolean>;
-        
+
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();
@@ -288,14 +570,14 @@ describe('SummaryComponent', () => {
         const dialogService = TestBed.inject(MepDialogService);
         const component = fixture.componentInstance;
         component.onQuoteContactFormChanged(true);
-        
+
         const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
           afterClosed$: of(false),
-        });      
+        });
 
         const result$ = component.canDeactivate() as Observable<boolean>;
         fixture.detectChanges();
-        
+
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();

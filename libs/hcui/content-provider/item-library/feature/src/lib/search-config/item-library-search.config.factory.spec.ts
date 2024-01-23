@@ -7,7 +7,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -19,7 +18,15 @@ import { ItemLibrarySearchConfigFactory } from './item-library-search-config.fac
 describe('BuildingDataContentSearchConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ItemLibrarySearchConfigFactory,
         { provide: ItemLibrarySearchAdapter, useFactory: () => MockService(ItemLibrarySearchAdapter) },
@@ -30,7 +37,6 @@ describe('BuildingDataContentSearchConfig', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

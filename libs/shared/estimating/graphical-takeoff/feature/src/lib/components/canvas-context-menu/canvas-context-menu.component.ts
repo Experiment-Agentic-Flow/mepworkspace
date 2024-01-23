@@ -1,4 +1,5 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
@@ -15,7 +16,6 @@ import {
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { ToolsService } from '../../services/tools.service';
@@ -25,14 +25,12 @@ import { ToolsService } from '../../services/tools.service';
   templateUrl: './canvas-context-menu.component.html',
   styleUrls: ['./canvas-context-menu.component.scss'],
 })
-export class CanvasContextMenuComponent implements OnDestroy {
+export class CanvasContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
   @Input() adderElevationPaneOpen: boolean;
 
-  private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
-  private isAlive = true;
   private useMergeSplitAnnotationsFeature = false;
   private isAddersAndElevationsEnabled = false;
   private isMultiPageRunsEnabled = false;
@@ -60,7 +58,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
       this.stateService.enableMultiPageRuns$,
       this.stateService.canvasSettings$,
     ])
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntilDestroyed())
       .subscribe(([enableMergeSplit, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
         this.useMergeSplitAnnotationsFeature = enableMergeSplit;
         this.isAddersAndElevationsEnabled = enableAddersElevation;
@@ -68,15 +66,13 @@ export class CanvasContextMenuComponent implements OnDestroy {
         this.canvasSettings = canvasSettings;
       });
 
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe((activeDrawing) => {
+    this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((activeDrawing) => {
       this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
     });
 
-    this.stateService.canBranchLengthTakeoff$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((canBranchLengthTakeoff) => {
-        this.canBranchLengthTakeoff = canBranchLengthTakeoff;
-      });
+    this.stateService.canBranchLengthTakeoff$.pipe(takeUntilDestroyed()).subscribe((canBranchLengthTakeoff) => {
+      this.canBranchLengthTakeoff = canBranchLengthTakeoff;
+    });
   }
 
   readonly items: ContextMenuItem[] = [];
@@ -93,18 +89,51 @@ export class CanvasContextMenuComponent implements OnDestroy {
       return;
     }
 
-    this.addMenuItemsForAnnotations(contextInfo);
-    this.addMenuItemsForAnnotationOrder(contextInfo);
-    this.addMenuItemsForLinkToEstimating(contextInfo);
-    this.addMenuItemsForActiveRun(contextInfo);
-    this.addMenuItemForLock(contextInfo);
+    this.addItemsSection(() => {
+      this.addItem_addToRun(contextInfo);
+      this.addItem_toggleIncludeInCount(contextInfo);
+      this.addItem_addPoint(contextInfo);
+      this.addItem_split(contextInfo);
+      this.addItem_merge(contextInfo);
+    });
+    this.addItemsSection(() => {
+      this.addItem_copy(contextInfo);
+      this.addItem_paste(contextInfo);
+      this.addItem_delete(contextInfo);
+    });
+    this.addItemsSection(() => {
+      this.addItems_annotationOrder(contextInfo);
+    });
+    this.addItemsSection(() => {
+      this.addItem_lock(contextInfo);
+    });
+
+    this.addItemsSection(() => {
+      this.addItem_linkToEstimating(contextInfo);
+      this.addItem_cancelLinkToEstimating(contextInfo);
+    });
+
+    this.addItemsSection(() => {
+      this.addItem_commitRun(contextInfo);
+      this.addItem_multiPageRun(contextInfo);
+      this.addItem_toggleAdderOrElevation(contextInfo);
+    });
+    this.addItemsSection(() => {
+      this.addItem_nextInDrawingCompare(contextInfo);
+      this.addItem_undoInRun(contextInfo);
+      this.addItem_cancelRun(contextInfo);
+    });
   }
 
-  ngOnDestroy() {
-    this.isAlive = false;
+  private addItemsSection(addItems: () => void) {
+    const itemsLengthBefore = this.items.length;
+    addItems();
+    if (itemsLengthBefore > 0 && this.items.length > itemsLengthBefore) {
+      this.items[itemsLengthBefore - 1].cssStyle = this.BORDER_BOTTOM_STYLE;
+    }
   }
 
-  private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
+  private addItem_addToRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
       const { selectedObject } = contextInfo;
       const tool = this.canBranchLengthTakeoff
@@ -120,7 +149,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         });
       }
     }
+  }
 
+  private addItem_toggleIncludeInCount(contextInfo: ContextInfo) {
     if (this.contextProcessor.canToggleIncludeInCount(contextInfo)) {
       this.items.push({
         id: 'includeInCountMenuItem',
@@ -137,7 +168,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         },
       });
     }
+  }
 
+  private addItem_addPoint(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddPointToLine(contextInfo)) {
       this.items.push({
         id: 'addPointMenuItem',
@@ -152,7 +185,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         },
       });
     }
+  }
 
+  private addItem_split(contextInfo: ContextInfo) {
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canSplit(contextInfo)) {
       this.items.push({
         id: 'splitMenuItem',
@@ -162,7 +197,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         },
       });
     }
+  }
 
+  private addItem_merge(contextInfo: ContextInfo) {
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canMerge(contextInfo)) {
       this.items.push({
         id: 'mergeMenuItem',
@@ -172,28 +209,24 @@ export class CanvasContextMenuComponent implements OnDestroy {
         },
       });
     }
+  }
 
+  private addItem_copy(contextInfo: ContextInfo) {
     if (this.contextProcessor.canCopy(contextInfo)) {
       const copyMenuItem = {
         id: 'copyMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.copy'),
-        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         disabled: !this.annotationClipboard.canCopy(),
         callback: () => {
           this.annotationClipboard.copy();
         },
       };
 
-      if (copyMenuItem.disabled) {
-        if (this.items.length > 0) {
-          this.items[this.items.length - 1].cssStyle = this.BORDER_BOTTOM_STYLE;
-          copyMenuItem.cssStyle = '';
-        }
-      }
-
       this.items.push(copyMenuItem);
     }
+  }
 
+  private addItem_paste(contextInfo: ContextInfo) {
     if (this.contextProcessor.canPaste(contextInfo) && this.annotationClipboard.canPaste()) {
       this.items.push({
         id: 'pasteMenuItem',
@@ -203,7 +236,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         },
       });
     }
+  }
 
+  private addItem_delete(contextInfo: ContextInfo) {
     if (this.contextProcessor.canDelete(contextInfo)) {
       this.items.push({
         id: 'deleteAnnotationMenuItem',
@@ -215,7 +250,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
     }
   }
 
-  private addMenuItemsForLinkToEstimating(contextInfo: ContextInfo) {
+  private addItem_linkToEstimating(contextInfo: ContextInfo) {
     if (this.contextProcessor.canLinkToEstimating(contextInfo)) {
       this.items.push({
         id: 'contextLinkToEstimating',
@@ -229,7 +264,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         },
       });
     }
+  }
 
+  private addItem_cancelLinkToEstimating(contextInfo: ContextInfo) {
     if (this.contextProcessor.canCancelLinkToEstimating(contextInfo)) {
       this.items.push({
         id: 'cancelLinkToEstimating',
@@ -241,7 +278,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
     }
   }
 
-  private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
+  private addItem_commitRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canEndRun(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',
@@ -249,7 +286,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         callback: () => this.canvasManager.endRun(false),
       });
     }
+  }
 
+  private addItem_multiPageRun(contextInfo: ContextInfo) {
     if (this.isMultiPageRunsEnabled && this.contextProcessor.canMultiPageRun(contextInfo)) {
       this.items.push({
         id: 'multiPageRunMenuItem',
@@ -258,8 +297,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
         callback: () => this.canvasManager.endRun(true),
       });
     }
+  }
 
-    //adders and elevation
+  private addItem_toggleAdderOrElevation(contextInfo: ContextInfo) {
     if (this.isAddersAndElevationsEnabled && this.contextProcessor.canToggleAddersAndElevations(contextInfo)) {
       if (this.canvasSettings.verticalLength === 'Adder') {
         this.items.push({
@@ -277,27 +317,31 @@ export class CanvasContextMenuComponent implements OnDestroy {
         });
       }
     }
+  }
 
+  private addItem_nextInDrawingCompare(contextInfo: ContextInfo) {
     if (this.contextProcessor.canNextInDrawingCompare(contextInfo)) {
       this.items.push({
         id: 'nextInDrawingCompareMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.next'),
         disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
-        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.nextOnDrawingCompare(),
       });
     }
+  }
 
+  private addItem_undoInRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canUndoInRun(contextInfo)) {
       this.items.push({
         id: 'undoInRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.undoInRun'),
         disabled: this.contextProcessor.undoDisabled(contextInfo),
-        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.undoInRun(),
       });
     }
+  }
 
+  private addItem_cancelRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canCancelRun(contextInfo)) {
       this.items.push({
         id: 'cancelRunMenuItem',
@@ -321,7 +365,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
     return this.translocoService.translate('canvas.contextMenu.elevation.disable');
   }
 
-  private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
+  private addItems_annotationOrder(contextInfo: ContextInfo) {
     if (!this.contextProcessor.canChangeZOrder(contextInfo)) {
       return;
     }
@@ -331,7 +375,6 @@ export class CanvasContextMenuComponent implements OnDestroy {
       {
         id: 'annotationBringToFront',
         text: this.translocoService.translate('canvas.contextMenu.bringToFront'),
-        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
       },
       {
@@ -352,29 +395,27 @@ export class CanvasContextMenuComponent implements OnDestroy {
     );
   }
 
-  private addMenuItemForLock(contextInfo: ContextInfo) {
+  private addItem_lock(contextInfo: ContextInfo) {
     if (!this.contextProcessor.canToggleLock(contextInfo)) {
       return;
     }
 
-    const { selectedObject } = contextInfo;
+    const { selectedObject, groups } = contextInfo;
 
     if (selectedObject.locked) {
       this.items.push({
         id: 'annotationWorkspaceUnlock',
         text: this.translocoService.translate('canvas.contextMenu.unlock'),
-        cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
-          this.canvasManager.toggleLockAndSaveGroup(selectedObject);
+          this.canvasManager.updateLockAndSaveGroups(groups, false);
         },
       });
     } else {
       this.items.push({
         id: 'annotationWorkspaceLock',
         text: this.translocoService.translate('canvas.contextMenu.lock'),
-        cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
-          this.canvasManager.toggleLockAndSaveGroup(selectedObject);
+          this.canvasManager.updateLockAndSaveGroups(groups, true);
         },
       });
     }

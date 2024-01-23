@@ -2,7 +2,6 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 
 import { ManageDialogComponent } from './manage-dialog.component';
-import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
@@ -17,7 +16,6 @@ describe('ManageDialogComponent', () => {
         ManageDialogComponent
       ],
       declarations: [UniqueItemNameDirective],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
       .compileComponents();
 

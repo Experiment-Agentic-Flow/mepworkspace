@@ -7,7 +7,7 @@ import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -35,7 +35,16 @@ describe('TakeoffMeasureComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         TakeoffMeasureComponent,
         MockComponent(DxNumberBoxComponent),
@@ -44,7 +53,6 @@ describe('TakeoffMeasureComponent', () => {
         NgOptionStub,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
       ],
     })

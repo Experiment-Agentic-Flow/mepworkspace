@@ -21,7 +21,7 @@ import { featureScopeFactory } from './transloco.scope';
       },
     }),
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
   ],
   declarations: [IndustryToolbarComponent],
   providers: [

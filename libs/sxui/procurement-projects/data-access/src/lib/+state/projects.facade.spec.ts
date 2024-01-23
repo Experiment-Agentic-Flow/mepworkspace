@@ -17,7 +17,6 @@ import {
   Paginated,
   BatchResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
@@ -180,34 +179,6 @@ describe('ProjectsFacade', () => {
     expect(projectsFacade).toBeTruthy();
   });
 
-  describe('myDistributors$', () => {
-    it('should return list of my distributors', () => {
-      const dummyDistributors: Distributor[] = [
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ] as any[];
-
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === projectsQuery.getMyDistributors) {
-          return of(dummyDistributors);
-        }
-        return EMPTY;
-      });
-
-      const facade = TestBed.inject(SxuiProjectsFacade);
-      let myDistributors = [];
-      facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
-
-      expect(myDistributors).toEqual(dummyDistributors);
-    });
-  });
-
   describe('bomLines$', () => {
     it('should return list of bomLines', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -222,17 +193,6 @@ describe('ProjectsFacade', () => {
       facade.bomLines$.subscribe((response) => (bomLines = response));
 
       expect(bomLines).toEqual(mockBomLines);
-    });
-  });
-
-  describe('loadMyDistributors', () => {
-    it('should dispatch an action to load my distributors', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.loadProjectDistributors([]);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadProjectDistributors([]));
     });
   });
 
@@ -319,17 +279,6 @@ describe('ProjectsFacade', () => {
       facade.bom$.subscribe((bom) => (expectedBom = bom));
 
       expect(expectedBom).toEqual(bom);
-    });
-  });
-
-  describe('distributorDeleted', () => {
-    it('should dispatch an action to projectDistributorDeleted', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.deleteProjectDistributor('relationshipId');
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteProjectDistributor('relationshipId'));
     });
   });
 
@@ -549,6 +498,18 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('isCreatedBomDefinitionSuccess$', () => {
+    it('should capture BOM definition created success action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isCreatedBomDefinitionSuccess$.subscribe((bomDefinitionId) => emits.push(bomDefinitionId));
+
+      actions$.next(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'id' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'id' }));
+    })
+  });
+
   describe('isLoadBomLinesSuccess$', () => {
     it('should capture BOM load success action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
@@ -684,6 +645,35 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         SxuiProjectsActions.searchOpenedFromBomPage({ searchOpenedFromBomPage: true })
       );
+    });
+  });
+
+  describe('bomImportStarted$', () => {
+    it('should capture a state when bom import button was pressed', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === projectsQuery.getBomImportStarted) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+      const facade = TestBed.inject(SxuiProjectsFacade);
+      let expectedBomImportStarted = false;
+
+      facade.bomImportStarted$.subscribe((bomImportStarted) => (expectedBomImportStarted = bomImportStarted));
+
+      expect(expectedBomImportStarted).toEqual(true);
+    });
+  });
+
+  describe('bomImportStarted', () => {
+    it('should dispatch an action that bom import button was pressed', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.startBomImport(true);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.bomImportStarted({ bomImportStarted: true }));
     });
   });
 

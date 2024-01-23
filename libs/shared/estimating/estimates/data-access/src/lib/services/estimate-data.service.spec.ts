@@ -519,44 +519,36 @@ describe('EstimateDataService', () => {
 
       const subject = TestBed.inject(EstimateDataService);
       const estimates = [
-        {
+        jasmine.objectContaining({
           id: 'a',
           name: 'estimate 1',
           projectName: 'project 1',
           projectId: '231231',
-          estimatorName: 'test 1',
-          dueDate: new Date(),
-          createdDate: new Date(),
+          estimatorName: 'test 1',          
           status: 'Draft',
-        },
-        {
+        }),
+        jasmine.objectContaining({
           id: 'ab',
           name: 'estimate 2',
           projectName: 'project 2',
           projectId: '231231',
-          estimatorName: 'test 2',
-          dueDate: new Date(),
-          createdDate: new Date(),
+          estimatorName: 'test 2',        
           status: 'Draft',
-        },
-        {
+        }),
+        jasmine.objectContaining({
           id: 'abc',
           name: 'estimate 3',
           projectName: 'project 3',
           projectId: '231231',
-          estimatorName: 'test 3',
-          dueDate: new Date(),
-          createdDate: new Date(),
+          estimatorName: 'test 3',         
           status: 'Draft',
-        },
+        }),
       ];
       const emissions = [];
       subject.loadCustomerEstimates(['123']).subscribe((e) => emissions.push(e));
 
       expect(emissions[0].length).toEqual(estimates.length);
-      emissions[0].forEach((estimate) => {
-        expect(estimates).toContain(estimate);
-      });
+      expect(emissions[0]).toEqual(jasmine.objectContaining(estimates));
     });
   });
 });

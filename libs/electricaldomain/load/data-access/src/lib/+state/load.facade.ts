@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
+import * as LoadActions from './load.actions';
 import * as LoadSelectors from './load.selectors';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class LoadFacade {
@@ -19,11 +21,15 @@ export class LoadFacade {
   fetchedLoadTypeOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadTypeOptions));
   fetchedLoadingOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadingSettingsOptions));
   fetchedPhaseOptions$ = this.store.pipe(select(LoadSelectors.fetchedPhaseOptions));
-  /**
-   * Use the initialization action to perform one
-   * or more tasks in your Effects.
-   */
-  // init() {
-  //   this.store.dispatch(LoadActions.initLoad());
-  // }
+  is30mARcdRequired$ = this.store.pipe(select(LoadSelectors.is30mARcdRequired));
+  isAfddRequired$ = this.store.pipe(select(LoadSelectors.isAfddRequired));
+  earthFaultDisconnectionTimeOptions$ = this.store.pipe(select(LoadSelectors.earthFaultDisconnectionTimeOptions));
+
+  phase$ = this.store.pipe(select(LoadSelectors.phase));
+
+  updatePhase(phase: Phase) : void {
+    console.log("Dispatching action setLoadPhase with phase:", phase);
+    this.store.dispatch(LoadActions.setLoadPhase({phase}));
+  }
+
 }

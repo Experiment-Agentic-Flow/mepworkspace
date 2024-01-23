@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
-import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 describe('RequestConnectionDialogComponent', () => {
   let component: RequestConnectionDialogComponent;
@@ -20,8 +20,10 @@ describe('RequestConnectionDialogComponent', () => {
     data: { distributor: <any>{ distributorId: '1', distributorName: 'Test distributor' } },
   };
 
-  const distributorManagementServiceStub = MockService(DistributorManagementService, {
-    submitConnectionRequest: () => EMPTY,
+  const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
+    createRelationship: () => EMPTY,
+    isCreatedRelationshipSuccess$: EMPTY,
+    isCreatedRelationshipFailure$: EMPTY
   });
 
   const toastServiceStub = MockService(ToastService, {
@@ -32,11 +34,19 @@ describe('RequestConnectionDialogComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RequestConnectionDialogComponent, MockDirective(SpinnerDirective)],
-      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DialogRef, useFactory: () => dialogRefStub },
-        { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+        { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
@@ -80,20 +90,27 @@ describe('RequestConnectionDialogComponent', () => {
   });
 
   describe('Form Submission', () => {
-    it('should issue submit connection request', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      const submitConnectionRequestSpy = spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
-        of({} as any)
-      );
-      component.onSubmitForm();
+    let createRelationship: any;
+    let distributorManagementFacade: DistributorManagementFacade;
+    let isCreatedRelationshipSuccessSubject: Subject<any>;
+    let isCreatedRelationshipFailureSubject: Subject<any>;
 
-      expect(submitConnectionRequestSpy).toHaveBeenCalled();
+    beforeEach(() => {
+      distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      isCreatedRelationshipFailureSubject = new Subject();
+      isCreatedRelationshipSuccessSubject = new Subject();
+
+      createRelationship = spyOn(distributorManagementFacade, 'createRelationship');
+      distributorManagementFacade.isCreatedRelationshipSuccess$ = isCreatedRelationshipSuccessSubject.asObservable();
+      distributorManagementFacade.isCreatedRelationshipFailure$ = isCreatedRelationshipFailureSubject.asObservable();
     });
 
-    it('should show success information when submit connection request was successful', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(of({} as any));
+    it('should call the createRelationship action', () => {
+      component.onSubmitForm();
+      expect(createRelationship).toHaveBeenCalled();
+    });
 
+    it('should show success information when the relationship was successfully created', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -112,15 +129,12 @@ describe('RequestConnectionDialogComponent', () => {
       component.onSubmitForm();
       fixture.detectChanges();
 
+      isCreatedRelationshipSuccessSubject.next(true);
+
       expect(toastService.success).toHaveBeenCalledWith('Successfully submitted connection request');
     });
 
-    it('should show failure information when submit connection request fails', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
-        throwError('Submit connection request error')
-      );
-
+    it('should show failure information when create relationship operation failed', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
@@ -139,13 +153,12 @@ describe('RequestConnectionDialogComponent', () => {
       component.onSubmitForm();
       fixture.detectChanges();
 
+      isCreatedRelationshipFailureSubject.next(true);
+
       expect(toastService.error).toHaveBeenCalledWith('Failed to submit connection request');
     });
 
-    it('should close the dialog when submit connection request was successful', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(of({} as any));
-
+    it('should close the dialog when the relationship was successfully created', () => {
       const dialogRefSpy = spyOn(dialogRefStub, 'close');
 
       fixture = TestBed.createComponent(RequestConnectionDialogComponent);
@@ -154,6 +167,8 @@ describe('RequestConnectionDialogComponent', () => {
 
       component.onSubmitForm();
       fixture.detectChanges();
+
+      isCreatedRelationshipSuccessSubject.next(true);
 
       expect((dialogRefSpy as jasmine.Spy).calls.argsFor(0)).toEqual([true]);
     });
@@ -201,7 +216,7 @@ describe('RequestConnectionDialogComponent', () => {
       const accountNumberLabel = fixture.debugElement.query(By.css('#accountNumberLabel'));
       expect(accountNumberLabel).toBeDefined();
       expect(accountNumberLabel.nativeElement.innerText).toEqual(
-        'en.distributorManagement.requestDistributorConnectionDialog.accountNumber'
+        'distributorManagement.requestDistributorConnectionDialog.accountNumber'
       );
 
       const accountNumberInput = fixture.debugElement.query(By.css('#accountNumberInput'));
@@ -225,7 +240,7 @@ describe('RequestConnectionDialogComponent', () => {
 
       const noActiveAccountMessage = fixture.debugElement.query(By.css('#noActiveAccountMessage'));
       expect(noActiveAccountMessage.nativeElement.innerText).toEqual(
-        'en.distributorManagement.requestDistributorConnectionDialog.noActiveAccountMessage'
+        'distributorManagement.requestDistributorConnectionDialog.noActiveAccountMessage'
       );
     });
   });
@@ -243,11 +258,12 @@ describe('RequestConnectionDialogComponent', () => {
       expect(component.showBusy).toBe(true);
     });
 
-    it('should hide the progress indicator when submit connection request fails', () => {
-      const distributorManagementService = TestBed.inject(DistributorManagementService);
-      spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
-        throwError('Submit connection request error')
-      );
+    it('should hide the progress indicator when create relationship operation failed', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const isCreatedRelationshipFailureSubject: Subject<any> = new Subject();
+
+      spyOn(distributorManagementFacade, 'createRelationship');
+      distributorManagementFacade.isCreatedRelationshipFailure$ = isCreatedRelationshipFailureSubject.asObservable();
 
       fixture = TestBed.createComponent(RequestConnectionDialogComponent);
       component = fixture.componentInstance;
@@ -260,6 +276,7 @@ describe('RequestConnectionDialogComponent', () => {
       component.onSubmitForm();
       fixture.detectChanges();
 
+      isCreatedRelationshipFailureSubject.next(true);
       spinnerStates.push(component.showBusy);
 
       expect(spinnerStates).toEqual([true, false]);

@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { of, throwError } from 'rxjs';
@@ -72,8 +72,14 @@ xdescribe('ProjectSettingsComponent', () => {
     console.log("Compiling project-settings")
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         WjInputModule,
         HttpClientTestingModule,
         FormsModule
@@ -95,7 +101,6 @@ xdescribe('ProjectSettingsComponent', () => {
         { provide: ProjectClientService, useFactory: () => projectClientServiceStub },
         { provide: ProjectArchitectService, useFactory: () => projectArchitectServiceStub },
         { provide: ProjectService, useFactory: () => projectServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
     // For strange reason, it may hang, disconnect and then reconnect

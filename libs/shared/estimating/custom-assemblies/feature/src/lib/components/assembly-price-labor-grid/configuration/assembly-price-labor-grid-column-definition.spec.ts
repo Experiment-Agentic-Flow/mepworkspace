@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService} from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 import { AssemblyPriceLaborGridColumnDefinition } from './assembly-price-labor-grid-column-definition';
@@ -7,10 +7,11 @@ import { AssemblyPriceLaborGridColumnDefinition } from './assembly-price-labor-g
 describe('AssemblyPriceLaborGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoLocaleModule],
       providers: [
         AssemblyPriceLaborGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
+        { provide: TranslocoLocaleService, useValue: { getCurrencySymbol: () => { return '$' } } },
       ],
     });
   });

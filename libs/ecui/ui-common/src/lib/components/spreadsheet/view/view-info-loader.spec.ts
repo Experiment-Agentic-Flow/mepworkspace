@@ -37,7 +37,15 @@ describe('ViewInfoLoader', () => {
           };
 
         await TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+            ],
             providers: [
                 { provide: StateService, useFactory: () => stateServiceFacade },
                 { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
