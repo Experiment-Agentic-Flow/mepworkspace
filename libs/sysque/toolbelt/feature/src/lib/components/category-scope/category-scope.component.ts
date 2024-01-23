@@ -20,7 +20,7 @@ export class CategoryScopeComponent {
   @Input() fittingsList: Item[];
   defaultItems: any;
   isSelectBoxVisible = false;
-  itemsUpdated = false;
+  isMenuUpdated = false;
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade) {}
 
@@ -33,7 +33,7 @@ export class CategoryScopeComponent {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu.visible) {
         contextMenu.visible = false;
-        this.itemsUpdated = false;
+        this.isMenuUpdated = false;
       }
     });
 
@@ -50,10 +50,10 @@ export class CategoryScopeComponent {
   }
 
   updateMenuItems(item){
-    if(!this.itemsUpdated){
+    if(!this.isMenuUpdated){
       this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory);
     }
-    this.itemsUpdated = true;
+    this.isMenuUpdated = true;
   }
 
   onContextMenuShowing(event) {
