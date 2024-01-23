@@ -8,7 +8,7 @@ import {
   ProcurementService,
   StateService,
   SummaryFacade,
-} from '@hcworkspace/hcui/summary/data-access';
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
   MEPToolbarItem,

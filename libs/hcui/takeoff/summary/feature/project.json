@@ -16,7 +16,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-summary-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-summary-feature"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
