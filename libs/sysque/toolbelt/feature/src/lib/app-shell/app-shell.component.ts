@@ -86,12 +86,19 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.onDoneAction();
   }
 
-  public handleStorageEvent(): void {
+  public handleStorageEvent(event: StorageEvent): void {
     this.msgPopupVisible = false;
+    if (event.key === 'msgTitle' || event.key === 'msgContent') {
+      if (JSON.parse(event.newValue) === '') {
+        return;
+      } else {
+       
     this.msgPopupTitle = this.facade.getStorage('msgTitle');
     this.msgPopupContent = this.facade.getStorage('msgContent');
     if (this.msgPopupTitle && this.msgPopupContent) {
       this.msgPopupVisible = true;
     }
   }
+  }
+}
 }
