@@ -10,7 +10,7 @@ import { APP_SHELL_FACADE_TOKEN, IAppShellFacade } from '../../../../../toolbelt
 
 
 @Component({
-  selector: 'hcworkspace-app-shell',
+  selector: 'sysque-app-shell',
   templateUrl: './app-shell.component.html',
   styleUrls: ['./app-shell.component.scss'],
 })

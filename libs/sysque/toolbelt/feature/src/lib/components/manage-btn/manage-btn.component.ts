@@ -3,7 +3,7 @@ import { setManageModeAction } from '../../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
 
 @Component({
-  selector: 'hcworkspace-manage-btn',
+  selector: 'sysque-manage-btn',
   templateUrl: './manage-btn.component.html',
   styleUrls: ['./manage-btn.component.scss'],
 })

@@ -57,7 +57,16 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CircuitParameterContainerComponent } from './components/circuit-parameter-container/circuit-parameter-container.component';
 import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
 import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
-import {RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
+import { RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
+import { ManageModeComponent } from './components/manage-mode/manage-mode.component';
+import { AddFittingModeComponent } from './components/add-fitting-mode/add-fitting-mode.component';
+import { AnnotationSettingsComponent } from './components/workspace/annotation-settings/annotation-settings.component';
+import { AnnotationSettingsTabComponent } from './components/workspace/annotation-settings/annotation-settings-tab/annotation-settings-tab.component';
+import { CableTrayComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
+import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
+import { ElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/elevation-tag.component';
+import { ItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/item-number-tag.component';
+import { SpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/spool-tag.component';
 
 @NgModule({
   imports: [
@@ -121,7 +130,16 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
-    RangeNumberBoxComponent
+    RangeNumberBoxComponent,
+    AddFittingModeComponent,
+    ManageModeComponent,
+    AnnotationSettingsComponent,
+    AnnotationSettingsTabComponent,
+    CableTrayComponent,
+    ConduitSettingsComponent,
+    ElevationTagComponent,
+    ItemNumberTagComponent,
+    SpoolTagComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -155,6 +173,14 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
+    RangeNumberBoxComponent,
+    AnnotationSettingsComponent,
+    AnnotationSettingsTabComponent,
+    CableTrayComponent,
+    ConduitSettingsComponent,
+    ElevationTagComponent,
+    ItemNumberTagComponent,
+    SpoolTagComponent
     RangeNumberBoxComponent,
     ApplyPanelDataComponent
   ],
