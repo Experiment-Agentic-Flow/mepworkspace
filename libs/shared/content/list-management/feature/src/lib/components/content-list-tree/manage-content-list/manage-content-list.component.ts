@@ -63,7 +63,7 @@ export class ManageContentListComponent implements OnInit {
 
   private addNewList() {
     const newListData = {
-      parentId: this.selectedList?.id,
+      parentId: this.manageListForm.get('addTopLevelList').value ? null : this.selectedList?.id,
       description: this.manageListForm.get('listDescription').value.trim(),
     } as ContentList;
 

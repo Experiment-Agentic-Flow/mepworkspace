@@ -3,8 +3,8 @@ import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxTemplateModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { QuotesAndOrdersDetailsDateCellTemplateComponent } from './quotes-and-orders-details-date-cell-template.component';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 
 @Component({
@@ -61,11 +61,20 @@ describe('DateTemplateComponent', () => {
   ];
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DxDataGridModule, DxTemplateModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [QuotesAndOrdersDetailsDateCellTemplateComponent, WrapperComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   }));

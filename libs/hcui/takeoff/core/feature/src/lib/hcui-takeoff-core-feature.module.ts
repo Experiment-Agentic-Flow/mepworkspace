@@ -29,7 +29,7 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
     HcuiTakeoffCoreDataAccessModule,
     DxNumberBoxModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     NgSelectModule,
     SharedUserInterfaceMepGridModule,
     SharedContentUnifiedSearchFeatureModule,

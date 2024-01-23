@@ -5,7 +5,7 @@ import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule, DxTemplateDirective } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -56,7 +56,16 @@ describe('WbsExtendedSelectionComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxDropDownBoxModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, DxDropDownBoxModule
+      ],
       declarations: [
         MockComponent(WbsSelectedTagsViewComponent),
         MockDirective(DxTemplateDirective),
@@ -69,7 +78,6 @@ describe('WbsExtendedSelectionComponent', () => {
           useFactory: () => wbsFacadeStub,
         },
         { provide: WbsStateService, useFactory: () => wbsStateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 
@@ -165,9 +173,16 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: <any>{ _$content: [{ style: {} }], content: () => contentElement, element: contentElement  as HTMLElement }, element: contentElement as HTMLElement};
+    const args = {
+      component: <any>{
+        _$content: [{ style: {} }],
+        content: () => contentElement,
+        element: contentElement as HTMLElement,
+      },
+      element: contentElement as HTMLElement,
+    };
     dropdown.onOpened.emit(args);
-    
+
     expect(closeSpy).toHaveBeenCalledTimes(1);
     expect(openSpy).toHaveBeenCalledTimes(1);
     expect(component.isRepaint).toEqual(true);
@@ -193,9 +208,16 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: <any>{ _$content: [{ style: {} }], content: () => contentElement, element: contentElement  as HTMLElement }, element: contentElement as HTMLElement};
+    const args = {
+      component: <any>{
+        _$content: [{ style: {} }],
+        content: () => contentElement,
+        element: contentElement as HTMLElement,
+      },
+      element: contentElement as HTMLElement,
+    };
     dropdown.onOpened.emit(args);
-    
+
     expect(closeSpy).toHaveBeenCalledTimes(0);
     expect(openSpy).toHaveBeenCalledTimes(0);
   });
@@ -330,7 +352,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('the placeholder for manage work breakdown button should be translated', () => {
-    let expectedPlaceholder = 'en.workBreakdownStructure.workBreakdownSelection.manageWbsExtendedOption';
+    let expectedPlaceholder = 'workBreakdownStructure.workBreakdownSelection.manageWbsExtendedOption';
 
     fixture.detectChanges();
 
@@ -344,7 +366,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('the header name should be translated', () => {
-    const expectedHeader = 'en.workBreakdownStructure.workBreakdownSelection.workBreakdownSection';
+    const expectedHeader = 'workBreakdownStructure.workBreakdownSelection.workBreakdownSection';
 
     fixture.detectChanges();
 
@@ -931,14 +953,7 @@ describe('WbsExtendedSelectionComponent', () => {
           isSelected: false,
         },
       ],
-      selectedItems: [
-        {
-          id: 'id',
-          nodeName: 'node1',
-          treeId: 'treeId1',
-          forestId: 'forestId',
-        },
-      ],
+      selectedKeys: ['id'],
       isSimpleMode: false,
       expectedNodes: [
         {
@@ -973,7 +988,7 @@ describe('WbsExtendedSelectionComponent', () => {
           isSelected: false,
         },
       ],
-      selectedItems: undefined,
+      selectedKeys: undefined,
       isSimpleMode: false,
       expectedNodes: [
         {
@@ -991,7 +1006,7 @@ describe('WbsExtendedSelectionComponent', () => {
     it('updateDataSource should set activeWbsNodesExtended with the provided list of items', () => {
       fixture.detectChanges();
       component.items = testCase.wbsNodes;
-      component.selectedItems = testCase.selectedItems;
+      component.selectedKeys = testCase.selectedKeys;
       component.isSimpleMode = testCase.isSimpleMode;
 
       const wbsTree: WorkBreakdownTree = { id: 'treeId1', name: 'Tree1', color: 'blue' };
@@ -1152,7 +1167,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
 
-      component.selectedItems = wbsNodes;
+      component.selectedKeys = ['1', '2'];
 
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({}),
@@ -1211,7 +1226,7 @@ describe('WbsExtendedSelectionComponent', () => {
       wbsFacade.customerWbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
-      component.selectedItems = wbsNodes;
+      component.selectedKeys = [node1Id, '2'];
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({}),
       });
@@ -1282,7 +1297,7 @@ describe('WbsExtendedSelectionComponent', () => {
       wbsFacade.customerWbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
-      component.selectedItems = wbsNodes;
+      component.selectedKeys = [node1Id, '2'];
 
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({}),
@@ -1347,7 +1362,7 @@ describe('WbsExtendedSelectionComponent', () => {
       wbsFacade.customerWbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
-      component.selectedItems = wbsNodes;
+      component.selectedKeys = [node1Id, '2'];
 
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({}),
@@ -1503,7 +1518,7 @@ describe('WbsExtendedSelectionComponent', () => {
     fixture.detectChanges();
 
     component.items = wbsNodes;
-    component.selectedItems = null;
+    component.selectedKeys = null;
     component.isSimpleMode = false;
 
     const wbsTrees: WorkBreakdownTree[] = [
@@ -1550,7 +1565,7 @@ describe('WbsExtendedSelectionComponent', () => {
     fixture.detectChanges();
 
     const manageWbsEmpty = fixture.debugElement.query(By.css('#manageWbsEmpty')).nativeElement;
-    expect(manageWbsEmpty.innerText).toEqual('en.workBreakdownStructure.workBreakdownSelection.addTag');
+    expect(manageWbsEmpty.innerText).toEqual('workBreakdownStructure.workBreakdownSelection.addTag');
   });
 
   it('should display the manageWbsEmpty if isSimpleMode is false and there are active nodes', () => {
@@ -1879,7 +1894,7 @@ describe('WbsExtendedSelectionComponent', () => {
     fixture.detectChanges();
 
     expect(component.selectedNodesExtended).toEqual(expectedWbsNodesUpdated);
-    expect(component.selectedItems).toEqual([]);
+    expect(component.selectedKeys).toEqual([]);
   });
 
   it('should set isSelected with true if node exists in selectedNodesExtended', () => {
@@ -2016,7 +2031,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(manageExtendedWbsComponent).toBeNull();
     });
   });
-    
+
   it('should set the manage panel width', () => {
     component.managePanelWidth = '581';
     component.onManageWbsClicked();

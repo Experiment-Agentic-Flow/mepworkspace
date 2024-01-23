@@ -12,7 +12,7 @@ import {
   Page,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -183,7 +183,15 @@ describe('DrawingsEffects', () => {
     );
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DrawingsEffects,
         { provide: DrawingsService, useFactory: () => drawingsService },
@@ -192,7 +200,6 @@ describe('DrawingsEffects', () => {
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
         { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
         { provide: StateService, useFactory: () => stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore(),
         provideMockActions(() => actions$),
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
@@ -922,7 +929,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
-      expect(toastSpy).toHaveBeenCalledWith('en.drawings.editDrawingScalenew scale');
+      expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
     });
   });
 
@@ -1597,7 +1604,7 @@ describe('DrawingsEffects', () => {
         hot('a', { a: new DeleteDrawingOverlaySuccess('drawing-overlay-id') })
       );
 
-      expect(toastServiceStub.success).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlaySuccess');
+      expect(toastServiceStub.success).toHaveBeenCalledWith('drawings.deleteDrawingOverlaySuccess');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
 
@@ -1612,7 +1619,7 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', { a: new DeleteDrawingOverlayError('error') }));
 
-      expect(toastServiceStub.error).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlayError');
+      expect(toastServiceStub.error).toHaveBeenCalledWith('drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
     });
   });

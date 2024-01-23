@@ -12,9 +12,9 @@ import { HangersDataAccessModule } from '@hcworkspace/hangers/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { environment } from '../environments/environment';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoRootModule } from './transloco-root.module';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -25,11 +25,15 @@ import { TranslocoRootModule } from './transloco-root.module';
     RouterModule.forRoot([], {}),
     HangersDataAccessModule.forRoot(),
     TranslocoModule,
-    TranslocoRootModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
   ],
   providers: [
-    { provide: 'calculationApiURL', useValue: environment.apiUrl }
+    { provide: 'calculationApiURL', useValue: environment.apiUrl },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
   ],
   bootstrap: [AppComponent],
 })

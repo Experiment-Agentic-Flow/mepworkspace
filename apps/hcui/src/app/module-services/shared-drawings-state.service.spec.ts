@@ -10,10 +10,12 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-acce
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, take } from 'rxjs';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
+  let takeoffOrchestratorFacade : TakeoffOrchestratorFacade ;
 
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
@@ -43,6 +45,10 @@ describe('SharedDrawingsStateService', () => {
     exportService = MockService(ExportService);
     spyOnAllFunctions(exportService);
 
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade);
+    spyOnAllFunctions(takeoffOrchestratorFacade);
+
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
@@ -54,6 +60,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: ExportService, useValue: exportService },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade}
       ],
     });
   });
@@ -114,15 +121,11 @@ describe('SharedDrawingsStateService', () => {
     });
 
     it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
-      const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-      graphicalTakeoffFacadeStub.updateScale = () => {};
-
-      const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
       const subject = TestBed.inject(SharedDrawingsStateService);
       const scaleMultiplierRatio = 2.3333;
       subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
 
-      expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
+      expect(takeoffOrchestratorFacade.updateScale).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
     });
 
     it('should clear auth session when we call clearSession()', () => {

@@ -19,12 +19,12 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
-  
+
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
   editAssemblySuccess$: Observable<void>;
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) { 
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
   }
 
@@ -59,7 +59,7 @@ export class EstimateTakeoffFacade {
   updateLineItemQuantity(itemId: string, quantity: number) {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
   }
-  
+
   updateLineItemQuantities(itemId: string, count: number, length: number) {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantities({ itemId, count, length }));
   }
@@ -84,6 +84,14 @@ export class EstimateTakeoffFacade {
         itemToReplace,
         selectedLineItem,
         isReplaceAllEnabled,
+      })
+    );
+  }
+
+  selectAnnotationByEstimateLineItemId(selectedLineItemId: string) {
+    this.store.dispatch(
+      EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({
+        selectedLineItemId,
       })
     );
   }

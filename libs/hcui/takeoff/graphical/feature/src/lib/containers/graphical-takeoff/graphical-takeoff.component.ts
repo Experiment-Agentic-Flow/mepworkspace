@@ -1,11 +1,6 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
-import {
-  AssemblyType,
-  Catalog,
-  DiscriminatorIndustry,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
@@ -24,9 +19,9 @@ import {
   LegacyAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
-  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   ActiveCanvasService,
   CanvasManager,
@@ -34,18 +29,16 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -101,10 +94,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   disableGraphicalTakeoff = false;
   shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   isSaveEditedAssembliesEnabled: boolean;
-  isCanvasVisible = true;
-  isAssemblyItemTakeoff: boolean = false;
+  isAssemblyItemTakeoff = false;
 
   constructor(
+    public drawingSnackbarService: DrawingCanvasSnackbarService,
+    public stateService: StateService,
     private activeCanvasService: ActiveCanvasService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -115,13 +109,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private canvasManager: CanvasManager,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
-    private drawingSnackbarService: DrawingCanvasSnackbarService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private localStorageService: LocalStorageService,
     private navigationFacade: NavigationFacade,
     private router: Router,
-    private stateService: StateService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade
   ) {
@@ -173,19 +165,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.applyLatestSplitSize();
 
-    combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
-      .pipe(
-        filter(
-          ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
-            (updateScaleSuccess || isAnnotationGroupUpdated) &&
-            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
-      });
-
     combineLatest([
       this.stateService.isLineItemReplaced$,
       this.stateService.selectedLineItem$,
@@ -203,18 +182,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           description: selectedLineItem.itemDescription,
         };
         this.stateService.updateDescriptionsByTakeoffIds(payload);
-      });
-
-    this.stateService.isAnnotationGroupDeleted$
-      .pipe(
-        filter(
-          (isAnnotationGroupDeleted) =>
-            isAnnotationGroupDeleted && this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
       });
 
     this.stateService.selectedEstimateId$
@@ -327,17 +294,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
     });
 
-    combineLatest([
-      this.stateService.featureDevAutomaticFittingsPreview$,
-      this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
-      this.shouldGenerateFittings$,
-    ])
+    combineLatest([this.automaticFittingsToggleFacade.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
       .pipe(
-        filter(
-          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) =>
-            featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
-        ),
-        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, shouldGenerateFittings]) => {
+        filter(([isFittingGenerationEnabled, shouldGenerateFittings]) => isFittingGenerationEnabled != null),
+        map(([isFittingGenerationEnabled, shouldGenerateFittings]) => {
           //enable/disable AF process
           return isFittingGenerationEnabled && shouldGenerateFittings;
         }),
@@ -356,33 +316,34 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.takeoffQuantityCleared$
       .pipe(
-        withLatestFrom(
-          this.stateService.featureDevAutomaticFittingsPreview$,
-          this.automaticFittingsToggleFacade.isFittingGenerationEnabled$
-        ),
-        filter(
-          ([_, featureDevAutomaticFittingsPreview, isFittingGenerationEnabled]) =>
-            featureDevAutomaticFittingsPreview && !!isFittingGenerationEnabled && this.automaticFittingsEnabled
-        ),
+        withLatestFrom(this.automaticFittingsToggleFacade.isFittingGenerationEnabled$),
+        filter(([_, isFittingGenerationEnabled]) => !!isFittingGenerationEnabled && this.automaticFittingsEnabled),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
+    this.splitPrimaryDrawingWindow();
+  }
+
+  private splitPrimaryDrawingWindow() {
     this.stateService.isPrimaryDrawingDetached$
       .pipe(
         takeUntil(this.unsubscribe$),
         withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
-        filter(([_, isPrimaryDrawingDetachable]) => isPrimaryDrawingDetachable)
+        filter(
+          ([isPrimaryDrawingDetached, isPrimaryDrawingDetachable]) =>
+            isPrimaryDrawingDetached && isPrimaryDrawingDetachable
+        )
       )
       .subscribe(([isPrimaryDrawingDetached, _]) => {
-        this.setCanvasVisibility(!isPrimaryDrawingDetached);
-      });
-  }
+        const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
 
-  private setCanvasVisibility(isCanvasVisible: boolean) {
-    if (this.splitArea && this.splitComponent) {
-      this.isCanvasVisible = isCanvasVisible;
-    }
+        window.name = 'PrimaryApplicationWindow';
+        const primaryDrawingWindow = window.open(url, '_blank');
+        primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true };
+
+        this.router.navigate(['split-window-takeoff']);
+      });
   }
 
   private setupSaveAnnotations() {
@@ -414,11 +375,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (!(<any>takeoff).isInEditMode) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
+      this.isAssemblyItemTakeoff = takeoff.isAssembly === true;
 
       if (this.isAutomaticFittings) {
-        this.isAssemblyItemTakeoff =
-          takeoff.catalog === Catalog.Assemblies || takeoff.catalog === Catalog.AssemblyLibrary;
-
         this.shouldGenerateFittings$.next(
           takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
         );
@@ -481,34 +440,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     } else {
       this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
     }
-  }
-
-  deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
-    if (this.isAutomaticFittings) {
-      const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
-        return annotationGroup.estimateLineItemId === estimateLineItemId;
-      }) as AnnotationGroup<TakeoffAnnotation>;
-
-      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
-      if (annotationGroup != null) {
-        const annotationsList = annotationGroup?.annotations;
-
-        //get all the takeoff ids from an annotation, including fittings and line item ids
-        const takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))];
-
-        this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
-      } else if (estimateLineItemId) {
-        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
-      }
-    } else {
-      if (estimateLineItemId) {
-        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
-      }
-    }
-  }
-
-  onRemoveRowFromAuditTrail(estimateLineItem) {
-    this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
   }
 
   onSelectItemIdFromAuditTrail(id: string) {
@@ -680,7 +611,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+      this.stateService.updateScale(drawingId, scaleMultiplier);
     }
   }
 
@@ -688,31 +619,22 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
+    lineItemType: AnnotationGroupType;
   }) {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.itemDescription = linkSnackBarDetails.lineItem.itemDescription;
 
     if (linkSnackBarDetails.isOpen) {
-      const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
       const takeoffTool =
-        lineItemType === AnnotationGroupType.lengthTakeoff
+        linkSnackBarDetails.lineItemType === AnnotationGroupType.lengthTakeoff
           ? this.toolsProvider.lengthTakeoffAnnotation
           : this.toolsProvider.manualCountTakeoffAnnotation;
-
-      if (this.isCanvasVisible) {
-        this.activeCanvasService.setNextTakeoff({
-          takeoffId: this.selectedLineItemId,
-          command: takeoffTool,
-          isLinkToEstimatingStep: true,
-          canDraw: false,
-        });
-      } else {
-        this.graphicalTakeoffFacade.showDrawingSnackbarInPrimaryDrawingWindow(
-          this.selectedLineItemId,
-          this.itemDescription,
-          takeoffTool
-        );
-      }
+      this.activeCanvasService.setNextTakeoff({
+        takeoffId: this.selectedLineItemId,
+        command: takeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
     } else {
       this.activeCanvasService.clearNextTakeoff();
     }
@@ -730,6 +652,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
+      annotationSourceName: this.selectedAnnotationGroup.sourceName,
     });
   }
 
@@ -814,11 +737,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         : this.toolsProvider.manualCountTakeoffAnnotation;
     takeoffTool.tool.itemDescription = itemDescription;
 
-    if (this.isCanvasVisible) {
-      this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
-    } else {
-      this.graphicalTakeoffFacade.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
-    }
+    this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
@@ -846,21 +765,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
-  }
-
-  private getLineItemType(lineItem: EstimateLineItem) {
-    if (
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
-      lineItem.measureType === ItemMeasureType.Count
-    ) {
-      return AnnotationGroupType.manualCountTakeoff;
-    } else if (
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
-      lineItem.measureType === ItemMeasureType.Length
-    ) {
-      return AnnotationGroupType.lengthTakeoff;
-    }
   }
 
   private setDetailWhenIsLinkToEstimateStep() {

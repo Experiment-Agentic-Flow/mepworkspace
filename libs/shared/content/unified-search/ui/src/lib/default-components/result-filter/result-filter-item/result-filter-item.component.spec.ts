@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { ResultFilterItemComponent } from './result-filter-item.component';
 import { ResultFilterCategory } from '../../../models/result-filter-category';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 
@@ -13,9 +13,16 @@ describe('ResultFilterItemComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, TranslocoTestingModule],
+      imports: [FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [ResultFilterItemComponent, MockComponent(DxTooltipComponent)],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

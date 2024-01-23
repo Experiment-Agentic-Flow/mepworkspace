@@ -11,3 +11,14 @@ Following the setup of a BOM to be deleted, an operation to delete a BOM
   Examples:
     | user         |
     | ProjectOwner |
+
+
+  @BOM
+  Scenario: Delete a BOM by selecting all items
+    Given the <user> has logged in
+    When the user deletes a BOM by selecting all items
+    Then the BOM is deleted
+
+  Examples:
+    | user         |
+    | ProjectOwner |

@@ -38,7 +38,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAddNewLayerButton() => ActionsHelper.Click(_byAddNewLayerButton);
 
-    public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 5);
+    public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 7);
 
     public void ClickCloseLayerSliderButton() => ActionsHelper.Click(_byCloseLayerSliderButton);
 

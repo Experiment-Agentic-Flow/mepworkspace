@@ -17,7 +17,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -30,7 +30,6 @@ describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
   let fixture: ComponentFixture<CanvasContextMenuComponent>;
 
-  const BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
 
   let activeCanvasService: ActiveCanvasService;
@@ -93,9 +92,16 @@ describe('CanvasContextMenuComponent', () => {
         DxContextMenuDoubleComponent,
         DxPopupTestDoubleComponent,
       ],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
@@ -171,7 +177,7 @@ describe('CanvasContextMenuComponent', () => {
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('en.canvas.contextMenu.undoInRun');
+            expect(item.text).toBe('canvas.contextMenu.undoInRun');
             expect(item.disabled).toBeFalse();
 
             item.callback();
@@ -186,7 +192,7 @@ describe('CanvasContextMenuComponent', () => {
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('en.canvas.contextMenu.undoInRun');
+            expect(item.text).toBe('canvas.contextMenu.undoInRun');
             expect(item.disabled).toBeTrue();
           });
 
@@ -211,7 +217,7 @@ describe('CanvasContextMenuComponent', () => {
 
             const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('en.canvas.contextMenu.next');
+            expect(item.text).toBe('canvas.contextMenu.next');
             expect(item.disabled).toBeFalse();
 
             item.callback();
@@ -226,7 +232,7 @@ describe('CanvasContextMenuComponent', () => {
 
             const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('en.canvas.contextMenu.next');
+            expect(item.text).toBe('canvas.contextMenu.next');
             expect(item.disabled).toBeTrue();
           });
 
@@ -249,7 +255,7 @@ describe('CanvasContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'commitRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.canvas.contextMenu.commit');
+          expect(item.text).toBe('canvas.contextMenu.commit');
 
           item.callback();
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
@@ -264,7 +270,7 @@ describe('CanvasContextMenuComponent', () => {
           const item = component.items.find((x) => x.id === 'multiPageRunMenuItem');
           item.callback();
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.canvas.contextMenu.multiPageRun');
+          expect(item.text).toBe('canvas.contextMenu.multiPageRun');
         });
 
         it('should not show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is false', () => {
@@ -288,7 +294,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.adder.enable');
+              expect(item.text).toBe('canvas.contextMenu.adder.enable');
 
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -326,7 +332,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.adder.disable');
+              expect(item.text).toBe('canvas.contextMenu.adder.disable');
 
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -348,7 +354,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.elevation.enable');
+              expect(item.text).toBe('canvas.contextMenu.elevation.enable');
 
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -385,7 +391,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.elevation.disable');
+              expect(item.text).toBe('canvas.contextMenu.elevation.disable');
 
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -428,7 +434,7 @@ describe('CanvasContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'cancelRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.canvas.contextMenu.cancel');
+          expect(item.text).toBe('canvas.contextMenu.cancel');
 
           item.callback();
           expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
@@ -453,7 +459,7 @@ describe('CanvasContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.canvas.contextMenu.paste');
+          expect(item.text).toBe('canvas.contextMenu.paste');
 
           item.callback();
           expect(annotationClipboard.paste).toHaveBeenCalledWith();
@@ -472,7 +478,7 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         describe('selectedObject', () => {
-          let selectedObject;
+          let selectedObject: ContextInfo['selectedObject'];
           beforeEach(() => {
             selectedObject = { id: 'test-selected-object-id' };
             contextInfo.selectedObject = selectedObject;
@@ -486,7 +492,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationBringToFront');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.bringToFront');
+              expect(item.text).toBe('canvas.contextMenu.bringToFront');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'front');
@@ -499,7 +505,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationBringForward');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.bringForward');
+              expect(item.text).toBe('canvas.contextMenu.bringForward');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'forward');
@@ -512,7 +518,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationSendBackward');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.sendBackward');
+              expect(item.text).toBe('canvas.contextMenu.sendBackward');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'backward');
@@ -525,36 +531,41 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationSendToBack');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.sendToBack');
+              expect(item.text).toBe('canvas.contextMenu.sendToBack');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'back');
             });
           });
 
-          [true, false].forEach((locked) => {
-            [true, false].forEach((selectable) => {
-              it(`should show ${locked ? 'Lock' : 'Unlock'} if the annotation is ${
-                selectable ? '' : 'not'
-              } selectable, ${locked ? 'locked' : 'unlocked'} and can toggle lock`, () => {
-                selectedObject.selectable = selectable;
-                selectedObject.locked = locked;
+          [true, false].forEach((locked) =>
+            it(`should show ${locked ? 'Lock' : 'Unlock'} if the annotation is ${
+              locked ? 'locked' : 'unlocked'
+            } and can toggle lock`, () => {
+              selectedObject.locked = locked;
 
-                (contextProcessor.canToggleLock as any).and.returnValue(true);
+              const groups = [
+                [{ groupId: 'test-group-id1' }],
+                [{ groupId: 'test-group-id2' }],
+              ] as ContextInfo['groups'];
+              contextInfo.groups = groups;
 
-                createComponent().onShowing(e);
+              (contextProcessor.canToggleLock as any).and.returnValue(true);
 
-                const item = component.items.find((x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock'));
-                expect(item).toBeDefined();
-                expect(item.text).toBe('en.canvas.contextMenu.' + (locked ? 'unlock' : 'lock'));
-                expect(item.cssStyle).toEqual(BORDER_TOP_STYLE);
+              createComponent().onShowing(e);
 
-                item.callback();
+              const itemIndex = component.items.findIndex(
+                (x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock')
+              );
+              const item = component.items[itemIndex];
+              expect(item).toBeDefined();
+              expect(item.text).toBe('canvas.contextMenu.' + (locked ? 'unlock' : 'lock'));
 
-                expect(canvasManager.toggleLockAndSaveGroup).toHaveBeenCalledWith(selectedObject);
-              });
-            });
-          });
+              item.callback();
+
+              expect(canvasManager.updateLockAndSaveGroups).toHaveBeenCalledWith(groups, !locked);
+            })
+          );
 
           describe('Add to Run', () => {
             it('should show the old "Add to Run" item if the selected object support add to run, but does not support branching', () => {
@@ -570,7 +581,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.addToRun');
+              expect(item.text).toBe('canvas.contextMenu.addToRun');
 
               item.callback();
               expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
@@ -589,7 +600,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.addToRun');
+              expect(item.text).toBe('canvas.contextMenu.addToRun');
 
               item.callback();
               expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
@@ -630,7 +641,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.includeInCount');
+              expect(item.text).toBe('canvas.contextMenu.includeInCount');
 
               item.callback();
               expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
@@ -650,7 +661,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.excludeFromCount');
+              expect(item.text).toBe('canvas.contextMenu.excludeFromCount');
 
               item.callback();
               expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
@@ -671,7 +682,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.addPoint');
+              expect(item.text).toBe('canvas.contextMenu.addPoint');
             });
 
             it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
@@ -712,7 +723,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.split');
+              expect(item.text).toBe('canvas.contextMenu.split');
             });
 
             it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
@@ -739,7 +750,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.split');
+              expect(item.text).toBe('canvas.contextMenu.split');
 
               item.callback();
 
@@ -758,7 +769,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.merge');
+              expect(item.text).toBe('canvas.contextMenu.merge');
             });
 
             it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
@@ -809,7 +820,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.deleteAnnotation');
+              expect(item.text).toBe('canvas.contextMenu.deleteAnnotation');
 
               item.callback();
 
@@ -827,7 +838,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'copyMenuItem');
               expect(item).toBeDefined();
               expect(item.disabled).toBeFalsy();
-              expect(item.text).toBe('en.canvas.contextMenu.copy');
+              expect(item.text).toBe('canvas.contextMenu.copy');
 
               expect(annotationClipboard.canCopy).toHaveBeenCalled();
 
@@ -846,8 +857,8 @@ describe('CanvasContextMenuComponent', () => {
               const copyItem = component.items.find((x) => x.id === 'copyMenuItem');
               expect(copyItem).toBeDefined();
               expect(copyItem.disabled).toBeTruthy();
-              expect(copyItem.cssStyle).toEqual('');
-              expect(copyItem.text).toBe('en.canvas.contextMenu.copy');
+              expect(copyItem.cssStyle).toBeFalsy();
+              expect(copyItem.text).toBe('canvas.contextMenu.copy');
 
               expect(annotationClipboard.canCopy).toHaveBeenCalled();
 
@@ -895,7 +906,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.linkToEstimating');
+              expect(item.text).toBe('canvas.contextMenu.linkToEstimating');
 
               item.callback();
 
@@ -919,7 +930,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.canvas.contextMenu.cancel');
+              expect(item.text).toBe('canvas.contextMenu.cancel');
 
               item.callback();
 

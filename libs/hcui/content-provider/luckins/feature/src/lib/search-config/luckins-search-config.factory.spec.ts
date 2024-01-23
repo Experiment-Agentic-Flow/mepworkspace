@@ -10,7 +10,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -27,7 +26,15 @@ describe('LucinsContentSearchConfigFactory', () => {
     const mockColumnFactory = MockService(ColumnFactory, { getColumns: () => of([{} as any]) });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         LuckinsSearchConfigFactory,
         { provide: LuckinsSearchAdapter, useFactory: () => mockLuckinsAdapter },
@@ -40,7 +47,6 @@ describe('LucinsContentSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

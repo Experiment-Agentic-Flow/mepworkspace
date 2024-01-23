@@ -11,8 +11,8 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    public By _bOMDeleteItem = By.Id("bom-delete-item");
-    public By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
+    private By _byAddItemsButton = By.Id("bomOpenSearchPage");
+    private By _byBOMDeleteItem = By.Id("bom-delete-item");
     private By _byBreadcrumbBOMName = By.Id("bomName");
     private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
     private By _byBreadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
@@ -21,6 +21,7 @@ namespace sxui_e2e.Pages
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byButtonOrder = By.Id("bomOpenOrderPage");
+    private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byCheckboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _byColumnGrouping = By.Id("columnGroupingContainer");
     private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
@@ -35,18 +36,26 @@ namespace sxui_e2e.Pages
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _byStatusBackground = By.CssSelector(".status-background");
+    private By _byUpdatingPricingPopup = By.Id("updatingPricing");
 
     #endregion By Locators
 
     #region Methods
 
     public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddNewItems);
-    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_bOMDeleteItem);
+
+    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_byBOMDeleteItem);
+
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
+
     public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
+
     public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
+
     public void ClickOrderButton() => ActionsHelper.Click(_byButtonOrder);
+
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
+
     public string ReturnBOMName() => ActionsHelper.ReturnText(_byBreadcrumbBOMName);
 
     public string ReturnCatalogNumber(int index) => ActionsHelper.ReturnText(_byGridFieldCatalogNumber, index: index);
@@ -73,6 +82,10 @@ namespace sxui_e2e.Pages
 
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_byGridFieldSupplierPrice);
 
+    public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddItemsButton);
+
+    public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byBOMDeleteItem);
+
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
@@ -85,11 +98,17 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
+    public void WaitUntilGetPricesButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byButtonGetPricesButton);
+
     public void WaitUntilGetPricesButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonGetPricesButton);
 
     public void WaitUntilManufacturerVisible() => WaitHelper.WaitUntilElementIsVisible(_byGridFieldManufacturerName);
 
     public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
+
+    public void WaitUntilUpdatingPricingPopupInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byUpdatingPricingPopup);
+
+    public void WaitUntilUpdatingPricingPopupVisible() => WaitHelper.WaitUntilElementIsVisible(_byUpdatingPricingPopup);
 
     #endregion Methods
   }

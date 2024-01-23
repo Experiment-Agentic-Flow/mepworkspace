@@ -3,14 +3,14 @@ import { Inject, Injectable } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
+import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TakeoffOrchestratorService {
   constructor(
-    @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
+    @Inject(TAKEOFF_ORCHESTRATOR_URI_BASE) private takeoffOrchestratorURI,
     private httpClient: HttpClient
   ) {}
 
@@ -21,7 +21,7 @@ export class TakeoffOrchestratorService {
       annotationDomain: annotationGroup,
     };
 
-    return this.httpClient.post<any>(this.takeoffOrchestratorConfig.takeoffOrchestratorURI, request);
+    return this.httpClient.post<any>(this.takeoffOrchestratorURI, request);
   }
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string }) {
@@ -29,7 +29,7 @@ export class TakeoffOrchestratorService {
       ...unlinkItem,
       correlationId: Guid.create().toString(),
     };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/unlink`, request);
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/unlink`, request);
   }
 
   linkLineItemAnnotation(linkItem: { 
@@ -38,14 +38,16 @@ export class TakeoffOrchestratorService {
     estimateId: string,
     count: number, 
     length: number,
-    itemDescription: string }
+    itemDescription: string,
+    annotationSourceName: string 
+  }
     ) {
 
     const request = {
       ...linkItem,
       correlationId: Guid.create().toString()
     };
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/link`, request);
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/link`, request);
   }
 
   deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupId: string, estimateId: string }) {
@@ -53,6 +55,6 @@ export class TakeoffOrchestratorService {
       ...deleteItem,
       correlationId: Guid.create().toString()
     }
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/delete`, request);
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete`, request);
   }
 }

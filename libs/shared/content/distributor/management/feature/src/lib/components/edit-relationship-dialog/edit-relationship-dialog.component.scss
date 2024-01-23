@@ -14,6 +14,35 @@
   text-overflow: ellipsis;
 }
 
+.custom-theme-input {
+  font-size: 12px !important;
+  border: 1px solid #e0e1e9 !important;
+  color: #464b52 !important;
+
+  &::placeholder {
+    font-size: 12px !important;
+    color: #b7b9c3 !important;
+  }
+
+  border-bottom: 1px solid #6a6e79 !important;
+}
+
+.custom-theme-info-label{
+  img {
+    width: 12px;
+    margin-bottom: 2px;
+  }
+  margin-top: 5px;
+}
+
+.custom-theme-form-group {
+  margin-top: 20px;
+}
+
+::ng-deep .ng-select .ng-clear-wrapper{
+  width: 0px !important;
+}
+
 ::ng-deep .edit-relationship-dialog {
   & .dx-overlay-content {
     padding: 0;

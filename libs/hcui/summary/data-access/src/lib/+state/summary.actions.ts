@@ -4,6 +4,16 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 export enum SummaryActionTypes {
+  SummaryLoaded = '[Summary] Summary Loaded',
+  SummaryUnloaded = '[Summary] Summary Unloaded',
+  ManufacturerPricingUpdate = '[Summary] Manufacturer Pricing Update',
+  ManufacturerPricingUpdateDisconnected = '[Summary] Manufacturer Pricing Update Disconnected',
+  EstimateLineItemsRetrieved = '[Summary] Estimate Line Items Retrieved',
+  NewPricesRetrieved = '[Summary] New Prices Retrieved',
+  ComputedNewPricesForEstimateLineItems = '[Summary] Computed New Prices For Estimate Line Items',
+  ComputedNewPricesAssemblyLineItems = '[Summary] Computed New Prices Assembly Line Items',
+  PricingUpdateCompleted = '[Summary] Pricing Update Completed',
+  PricingUpdateFailed = '[Summary] Pricing Update Failed',
   LoadContacts = '[Summary] Load Contacts',
   LoadSummaryNotification = '[Summary] Load Summary Notifications(Missing Price Information)',
   SummaryNotificationLoaded = '[Summary] Load Summary Notifications(Missing Price Information) Loaded',
@@ -21,6 +31,56 @@ export enum SummaryActionTypes {
   AlternateItemSelected = '[Summary] Alternate Item Selected',
   GetReplacedItemDetailSuccess = '[Summary] Get Replaced Item Detail Success',
   GetReplacedItemDetailError = '[Summary] Get Replaced Item Detail Error',
+}
+
+export class SummaryLoaded implements Action {
+  readonly type = SummaryActionTypes.SummaryLoaded;
+  constructor(public userId: string) {}
+}
+
+export class SummaryUnloaded implements Action {
+  readonly type = SummaryActionTypes.SummaryUnloaded;
+  constructor(public userId: string) {}
+}
+
+export class ManufacturerPricingUpdate implements Action {
+  readonly type = SummaryActionTypes.ManufacturerPricingUpdate;
+  constructor(public groupId: string, public estimateId: string) {}
+}
+
+export class ManufacturerPricingUpdateDisconnected implements Action {
+  readonly type = SummaryActionTypes.ManufacturerPricingUpdateDisconnected;
+  constructor() {}
+}
+
+export class EstimateLineItemsRetrieved implements Action {
+  readonly type = SummaryActionTypes.EstimateLineItemsRetrieved;
+  constructor() {}
+}
+
+export class NewPricesRetrieved implements Action {
+  readonly type = SummaryActionTypes.NewPricesRetrieved;
+  constructor() {}
+}
+
+export class ComputedNewPricesForEstimateLineItems implements Action {
+  readonly type = SummaryActionTypes.ComputedNewPricesForEstimateLineItems;
+  constructor() {}
+}
+
+export class ComputedNewPricesAssemblyLineItems implements Action {
+  readonly type = SummaryActionTypes.ComputedNewPricesAssemblyLineItems;
+  constructor() {}
+}
+
+export class PricingUpdateCompleted implements Action {
+  readonly type = SummaryActionTypes.PricingUpdateCompleted;
+  constructor() {}
+}
+
+export class PricingUpdateFailed implements Action {
+  readonly type = SummaryActionTypes.PricingUpdateFailed;
+  constructor() {}
 }
 
 export class LoadContacts implements Action {
@@ -106,6 +166,16 @@ export class GetReplacedItemDetailError implements Action {
 }
 
 export type SummaryAction =
+  | SummaryLoaded
+  | SummaryUnloaded
+  | ManufacturerPricingUpdate
+  | ManufacturerPricingUpdateDisconnected
+  | EstimateLineItemsRetrieved
+  | NewPricesRetrieved
+  | ComputedNewPricesForEstimateLineItems
+  | ComputedNewPricesAssemblyLineItems
+  | PricingUpdateCompleted
+  | PricingUpdateFailed
   | LoadContacts
   | LoadSummaryNotification
   | SummaryNotificationLoaded
@@ -125,6 +195,16 @@ export type SummaryAction =
   | GetReplacedItemDetailError;
 
 export const fromSummaryActions = {
+  SummaryLoaded,
+  SummaryUnloaded,
+  ManufacturerPricingUpdate,
+  ManufacturerPricingUpdateDisconnected,
+  EstimateLineItemsRetrieved,
+  NewPricesRetrieved,
+  ComputedNewPricesForEstimateLineItems,
+  ComputedNewPricesAssemblyLineItems,
+  PricingUpdateCompleted,
+  PricingUpdateFailed,
   LoadContacts,
   LoadSummaryNotification,
   SummaryNotificationLoaded,
