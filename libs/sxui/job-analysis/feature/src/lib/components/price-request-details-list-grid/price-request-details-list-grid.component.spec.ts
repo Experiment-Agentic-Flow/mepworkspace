@@ -336,7 +336,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
 
           component.loadJobs();
 
-          expect(getJobsByPriceRequestIdSpy).toHaveBeenCalledWith('91024cad-5cdd-444e-a8b8-b834cf85ebec', 0);
+          expect(getJobsByPriceRequestIdSpy).toHaveBeenCalledWith('0cc2ddef-cdf4-4343-bc6e-e98bf3cf6fe3', 0);
       }));
   });
 });
