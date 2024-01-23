@@ -25,7 +25,6 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     });
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      isCHLicenseFlag$: new BehaviorSubject(false),
       featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
     });
 

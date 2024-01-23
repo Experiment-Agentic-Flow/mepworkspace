@@ -65,7 +65,6 @@ describe('LaborComponent', () => {
 
   const featureToggleData: any = {
     TruEst_UKLicense: true,
-    TruEst_SwissLicense: false,
   };
 
   const stateServiceStub = {
@@ -263,19 +262,11 @@ describe('LaborComponent', () => {
   describe('indirectLabourGridPaddingColumns_Css() getter should return', () => {
     it('col value for UK', () => {
       component.isUKLicense = true;
-      component.isCHLicense = false;
       const result = component.indirectLabourGridPaddingColumns_Css;
       expect(result).toEqual('col-2');
     });
-    it('col value for CH', () => {
-      component.isUKLicense = false;
-      component.isCHLicense = true;
-      const result = component.indirectLabourGridPaddingColumns_Css;
-      expect(result).toEqual('col-1');
-    });
     it('default value', () => {
       component.isUKLicense = false;
-      component.isCHLicense = false;
       const result = component.indirectLabourGridPaddingColumns_Css;
       expect(result).toBeNull();
     });
@@ -284,19 +275,11 @@ describe('LaborComponent', () => {
   describe('indirectLabourGridMainContent_Css() getter should return', () => {
     it('col value for UK', () => {
       component.isUKLicense = true;
-      component.isCHLicense = false;
       const result = component.indirectLabourGridMainContent_Css;
       expect(result).toEqual('col-8');
     });
-    it('col value for CH', () => {
-      component.isUKLicense = false;
-      component.isCHLicense = true;
-      const result = component.indirectLabourGridMainContent_Css;
-      expect(result).toEqual('col-10');
-    });
     it('default value', () => {
       component.isUKLicense = false;
-      component.isCHLicense = false;
       const result = component.indirectLabourGridMainContent_Css;
       expect(result).toEqual('col-12');
     });

@@ -98,9 +98,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
     );
-    this.isEUContent$ = licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense)
-    );
+    this.isEUContent$ = licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
   }
   public loadAllSymbolPoints() {
