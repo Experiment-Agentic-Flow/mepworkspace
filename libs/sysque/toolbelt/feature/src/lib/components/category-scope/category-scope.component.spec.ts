@@ -249,7 +249,7 @@ describe('CategoryScopeComponent', () => {
     );
   });
 
-  it('should add "Copy" to defaultItems', () => {
+  it('should add "Remove default" to defaultItems', () => {
     component.itemsUpdated = false;
     const item = {
       itemType: "AddDefaultItem",
