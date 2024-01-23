@@ -166,8 +166,6 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  luckinsURI = null;
-  luckinsURIv2 = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
   organizerURI = null;
