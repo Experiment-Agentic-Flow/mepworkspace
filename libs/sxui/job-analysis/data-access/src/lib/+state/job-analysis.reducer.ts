@@ -1,7 +1,7 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as JobAnalysisActions from './job-analysis.actions';
-import { JobDetails, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
+import { JobDetails, JobsResponseModel, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 
 export const JOB_ANALYSIS_FEATURE_KEY = 'jobAnalysis';
 
@@ -13,6 +13,7 @@ export interface JobAnalysisState {
   crossReferencePopUpData: PriceRequestDetails;
   importCrossReferencePopUpVisible: boolean;
   importCrossReferencePopUpData: JobDetails;
+  jobs: JobsResponseModel;
 }
 
 export interface JobAnalysisPartialState {
@@ -26,6 +27,7 @@ export const initialJobAnalysisState: JobAnalysisState = {
   crossReferencePopUpData: null,
   importCrossReferencePopUpVisible: false,
   importCrossReferencePopUpData: null,
+  jobs: null,
 };
 const reducer = createReducer(
   initialJobAnalysisState,
@@ -54,6 +56,12 @@ const reducer = createReducer(
     return {
       ...state,
       importCrossReferencePopUpVisible: action.importCrossReferencePopUp.flag,
+    };
+  }),
+  on(JobAnalysisActions.loadJobsByPriceRequestIdSuccess, (state, action) => {
+    return {
+      ...state,
+      jobs: action.jobs,
     };
   })
 );
