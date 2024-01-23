@@ -25,7 +25,7 @@ import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   SummaryActionTypes,
-} from '@hcworkspace/hcui/summary/data-access';
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -297,7 +297,7 @@ export class OrchestrationEffects {
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ItemManagerActions.clearSelectedFavorite(),
-          ProjectsActions.selectProject( projectId ),
+          ProjectsActions.selectProject(projectId),
         ];
       })
     )
