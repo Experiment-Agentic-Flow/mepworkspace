@@ -26,7 +26,6 @@ export class PanelDataService {
     return of(result as PanelCircuitDataReturnCodes);
   }
   OnCloseWindow(): Observable<boolean> {
-    debugger;
     const result = this.messageHandler.sendRequest('OnCloseWindow');
     return of(result as boolean);
   }

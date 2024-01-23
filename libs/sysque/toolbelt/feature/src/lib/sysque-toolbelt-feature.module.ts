@@ -180,7 +180,7 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     ConduitSettingsComponent,
     ElevationTagComponent,
     ItemNumberTagComponent,
-    SpoolTagComponent
+    SpoolTagComponent,
     RangeNumberBoxComponent,
     ApplyPanelDataComponent
   ],
