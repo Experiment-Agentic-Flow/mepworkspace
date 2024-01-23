@@ -8,10 +8,8 @@ export enum SummaryActionTypes {
   SummaryUnloaded = '[Summary] Summary Unloaded',
   ManufacturerPricingUpdate = '[Summary] Manufacturer Pricing Update',
   ManufacturerPricingUpdateDisconnected = '[Summary] Manufacturer Pricing Update Disconnected',
-  EstimateLineItemsRetrieved = '[Summary] Estimate Line Items Retrieved',
-  NewPricesRetrieved = '[Summary] New Prices Retrieved',
-  ComputedNewPricesForEstimateLineItems = '[Summary] Computed New Prices For Estimate Line Items',
-  ComputedNewPricesAssemblyLineItems = '[Summary] Computed New Prices Assembly Line Items',
+  CheckingPrices = '[Summary] Checking Prices',
+  ApplyingPrices = '[Summary] Applying Prices',
   PricingUpdateCompleted = '[Summary] Pricing Update Completed',
   PricingUpdateFailed = '[Summary] Pricing Update Failed',
   LoadContacts = '[Summary] Load Contacts',
@@ -53,23 +51,13 @@ export class ManufacturerPricingUpdateDisconnected implements Action {
   constructor() {}
 }
 
-export class EstimateLineItemsRetrieved implements Action {
-  readonly type = SummaryActionTypes.EstimateLineItemsRetrieved;
+export class CheckingPrices implements Action {
+  readonly type = SummaryActionTypes.CheckingPrices;
   constructor() {}
 }
 
-export class NewPricesRetrieved implements Action {
-  readonly type = SummaryActionTypes.NewPricesRetrieved;
-  constructor() {}
-}
-
-export class ComputedNewPricesForEstimateLineItems implements Action {
-  readonly type = SummaryActionTypes.ComputedNewPricesForEstimateLineItems;
-  constructor() {}
-}
-
-export class ComputedNewPricesAssemblyLineItems implements Action {
-  readonly type = SummaryActionTypes.ComputedNewPricesAssemblyLineItems;
+export class ApplyingPrices implements Action {
+  readonly type = SummaryActionTypes.ApplyingPrices;
   constructor() {}
 }
 
@@ -170,10 +158,8 @@ export type SummaryAction =
   | SummaryUnloaded
   | ManufacturerPricingUpdate
   | ManufacturerPricingUpdateDisconnected
-  | EstimateLineItemsRetrieved
-  | NewPricesRetrieved
-  | ComputedNewPricesForEstimateLineItems
-  | ComputedNewPricesAssemblyLineItems
+  | CheckingPrices
+  | ApplyingPrices
   | PricingUpdateCompleted
   | PricingUpdateFailed
   | LoadContacts
@@ -199,10 +185,8 @@ export const fromSummaryActions = {
   SummaryUnloaded,
   ManufacturerPricingUpdate,
   ManufacturerPricingUpdateDisconnected,
-  EstimateLineItemsRetrieved,
-  NewPricesRetrieved,
-  ComputedNewPricesForEstimateLineItems,
-  ComputedNewPricesAssemblyLineItems,
+  CheckingPrices,
+  ApplyingPrices,
   PricingUpdateCompleted,
   PricingUpdateFailed,
   LoadContacts,
