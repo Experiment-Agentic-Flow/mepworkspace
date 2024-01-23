@@ -2,7 +2,7 @@ import { EMPTY } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TermsOfServiceComponent } from './terms-of-service.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of } from 'rxjs';
@@ -39,11 +39,18 @@ describe('TermsOfServiceComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        DevextremeTestDoublesModule
+      ],
       declarations: [TermsOfServiceComponent, MepSpinnerDirectiveStub, MockComponent(TermsViewComponent)],
       providers: [
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

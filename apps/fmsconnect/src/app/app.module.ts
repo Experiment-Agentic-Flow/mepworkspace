@@ -17,9 +17,9 @@ import {
 import { AppRoutingModule} from './app-routing.module';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
-import { TranslocoRootModule } from './transloco-root.module'
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { FmsShellStateService } from './module-services/fms-shell-state.service'
 
 
@@ -43,8 +43,7 @@ import { FmsShellStateService } from './module-services/fms-shell-state.service'
     EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
-    TranslocoRootModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
   ],
   providers: [
     {
@@ -52,6 +51,11 @@ import { FmsShellStateService } from './module-services/fms-shell-state.service'
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
     {
       provide: FmsconnectFacade
     },

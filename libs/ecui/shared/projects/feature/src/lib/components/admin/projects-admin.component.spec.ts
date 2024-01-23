@@ -1,7 +1,7 @@
 import { of, throwError } from 'rxjs';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import {
@@ -29,15 +29,20 @@ describe('ProjectsAdminComponent', () => {
             imports: [
               HttpClientTestingModule,
               UiCommonModule,
-              TranslocoTestingModule,
-              TranslocoLocaleModule.forRoot()
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              TranslocoLocaleModule
             ],
             declarations: [
                 ProjectsAdminComponent
             ],
             providers: [
-              { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-              ProjectServiceStub.provide(),
+                    ProjectServiceStub.provide(),
               ProjectArchitectServiceStub.provide(),
               ProjectClientServiceStub.provide(),
               { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub }

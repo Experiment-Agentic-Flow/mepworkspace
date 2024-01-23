@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -27,10 +27,19 @@ import { SubContractorsSection } from './sections/sub-contractors-section';
 describe('FinalPricingWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         FinalPricingWorksheet,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -219,7 +228,7 @@ describe('FinalPricingWorksheet', () => {
           finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate);
 
           expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('Final Pricing');
-          expect(worksheet.name).toEqual('en.estimateExport.finalPricing.finalPricingSheet');
+          expect(worksheet.name).toEqual('estimateExport.finalPricing.finalPricingSheet');
           expect(worksheet).toBeTruthy();
 
           let i = 0;

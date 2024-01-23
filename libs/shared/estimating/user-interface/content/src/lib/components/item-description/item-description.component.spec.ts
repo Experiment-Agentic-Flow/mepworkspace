@@ -8,15 +8,23 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemDescriptionComponent } from './item-description.component';
 
 describe('ItemDescriptionComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        ReactiveFormsModule
+      ],
       declarations: [ItemDescriptionComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -41,7 +49,7 @@ describe('ItemDescriptionComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemDescription']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.itemDescription ');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemDescription.itemDescription ');
   });
 
   it('should display a required asterisk when configured as required', () => {
@@ -128,7 +136,7 @@ describe('ItemDescriptionComponent', () => {
       const descriptionElement = descriptionElementQuery<HTMLInputElement>(fixture);
 
       expect(descriptionElement.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
+        'sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
       );
     });
 
@@ -198,7 +206,7 @@ describe('ItemDescriptionComponent', () => {
       const descriptionElement = descriptionElementQuery<HTMLTextAreaElement>(fixture);
 
       expect(descriptionElement.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
+        'sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
       );
     });
 

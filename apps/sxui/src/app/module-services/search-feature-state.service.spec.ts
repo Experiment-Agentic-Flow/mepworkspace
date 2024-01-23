@@ -3,7 +3,7 @@ import { hot } from 'jasmine-marbles/es6';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {EMPTY, of} from 'rxjs';
 import { SearchFeatureStateService } from './search-feature-state.service';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { DiscoveryDataAccessConfig } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/transloco.scope';
@@ -90,7 +90,16 @@ describe('Service: SearchStateService', () => {
     } as BomLineInterface;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        HttpClientTestingModule
+      ],
       providers: [
         SearchFeatureStateService,
         provideMockStore({}),
@@ -104,7 +113,6 @@ describe('Service: SearchStateService', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DiscoveryDataAccessConfig, useFactory: () => config }
       ],
     });
