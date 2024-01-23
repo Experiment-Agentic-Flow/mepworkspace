@@ -40,9 +40,6 @@ export const environment = {
   get azureSignalRConnectionInfoURI() {
     return '';
   },
-  get annotationsURI() {
-    return 'https://services.trimbleplatform.com/annotations';
-  },
   get trimbleConversionURI() {
     return 'https://services.trimbleplatform.com/conversion';
   },

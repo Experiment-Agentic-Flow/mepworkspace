@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchBarComponent } from './search-bar.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -15,13 +15,18 @@ describe('SearchBarComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SearchBarComponent],
       imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         FormsModule,
         DevextremeTestDoublesModule,
         NgSelectModule,
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     });
   }));
 

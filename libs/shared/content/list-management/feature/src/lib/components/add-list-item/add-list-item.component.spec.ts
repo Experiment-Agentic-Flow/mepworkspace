@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AddListItemComponent } from './add-list-item.component';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, Subject, of } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { EMPTY, Subject } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   ContentSearchComponent,
@@ -19,15 +19,19 @@ describe('AddListItemComponent', () => {
   beforeEach(waitForAsync(() => {
     const addListItemFacade = MockService(AddListItemFacade, { addItemSuccess$: EMPTY, addItemFailure$: EMPTY });
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
       providers: [
         AddListItemFacade,
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
       ],
     }).compileComponents();
 
@@ -150,7 +154,7 @@ describe('AddListItemComponent', () => {
       itemAddedSuccessSubject.next();
 
       // Assert
-      expect(toastService.success).toHaveBeenCalledWith('en.listManagement.addListItem.addItemSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('listManagement.addListItem.addItemSuccess');
     });
 
     it('should show an error message when the item failed to be added', () => {
@@ -167,7 +171,7 @@ describe('AddListItemComponent', () => {
       itemAddedFailedSubject.next();
 
       // Assert
-      expect(toastService.error).toHaveBeenCalledWith('en.listManagement.addListItem.addItemFailure');
+      expect(toastService.error).toHaveBeenCalledWith('listManagement.addListItem.addItemFailure');
     });
   });
 });

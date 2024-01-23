@@ -14,7 +14,7 @@
                     <div class="overview-section2-container3">
                         <div class="overview-section2-inputtext-container">
                             <div class="overview-section2-inputtext-content">
-                                <modus-text-input #supplyname placeholder="Enter supply name" value={{supply.name}}
+                                <modus-text-input id="supplyName" #supplyname placeholder="Enter supply name" value={{supply.name}}
                                     (valueChange)="onUpdateSupplyName(supplyname.value)" max-length=50 type="text"
                                     inputmode="text"></modus-text-input>
                             </div>
@@ -26,7 +26,7 @@
                     <div class="overview-section2-container3">
                         <div class="overview-section2-inputtext-container">
                             <div class="overview-section2-inputtext-content">
-                                <modus-text-input #supplydesc placeholder="Enter supply description"
+                                <modus-text-input id="supplyDescription" #supplydesc placeholder="Enter supply description"
                                     value={{supply.description}} (valueChange)="onUpdateSupplyDesc(supplydesc.value)"
                                     max-length=100 type="text" inputmode="text"></modus-text-input>
                             </div>

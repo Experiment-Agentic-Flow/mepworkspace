@@ -44,7 +44,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
@@ -87,11 +86,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
-  takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',

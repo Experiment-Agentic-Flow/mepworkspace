@@ -28,7 +28,7 @@ export const splitWindowTakeoffRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(splitWindowTakeoffRoutes),
     TranslocoModule,    
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     HcuiTakeoffEstimateUiModule,
     HcuiTakeoffEstimateFeatureModule,
   ],

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -25,6 +25,7 @@ describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
   let fixture: ComponentFixture<OrderDetailsComponent>;
   let orderBehaviorSubject$: Subject<OrderResponse>;
+  let isLoadOrderSuccessSubject$: Subject<any>;
   let selectedProjectBehaviorSubject$: Subject<ProcurementProjectResponse>;
 
   let mockEmptyAddress: CivicAddress
@@ -172,6 +173,7 @@ describe('OrderDetailsComponent', () => {
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
+      isLoadOrderSuccess$: EMPTY,
       isSaveOrderSuccess$: EMPTY,
       isSendOrderSuccess$: EMPTY,
     });
@@ -202,7 +204,13 @@ describe('OrderDetailsComponent', () => {
       declarations: [OrderDetailsComponent, MockComponent(CivicAddressComponent)],
       imports: [
         FormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
         MockModule(NgSelectModule),
         MockModule(DxCheckBoxModule),
@@ -214,7 +222,6 @@ describe('OrderDetailsComponent', () => {
         MockModule(DxSelectBoxModule)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -224,8 +231,11 @@ describe('OrderDetailsComponent', () => {
     }).compileComponents();
 
     orderBehaviorSubject$ = new Subject<OrderResponse>();
+    isLoadOrderSuccessSubject$ = new Subject();
+
     const ordersFacade = TestBed.inject(OrdersFacade);
     ordersFacade.order$ = orderBehaviorSubject$.asObservable();
+    ordersFacade.isLoadOrderSuccess$ = isLoadOrderSuccessSubject$.asObservable();
 
     selectedProjectBehaviorSubject$ = new Subject<ProcurementProjectResponse>();
     const stateService = TestBed.inject(StateService);
@@ -237,6 +247,7 @@ describe('OrderDetailsComponent', () => {
     fixture.detectChanges();
     orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next(mockSelectedProject)
+    isLoadOrderSuccessSubject$.next(true);
   }));
 
   it('should create', () => {
@@ -347,6 +358,7 @@ describe('OrderDetailsComponent', () => {
     } as ErpSync;
 
     orderBehaviorSubject$.next(mockOrder);
+    isLoadOrderSuccessSubject$.next(true);
     selectedProjectBehaviorSubject$.next({
       id: "id",
       name: "name",
@@ -375,6 +387,7 @@ describe('OrderDetailsComponent', () => {
     } as ErpSync;
 
     orderBehaviorSubject$.next(mockOrder);
+    isLoadOrderSuccessSubject$.next(true);
 
     expect(component.erpJobCode).toEqual('1234');
   });
@@ -386,11 +399,12 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
-
     fixture.detectChanges();
 
+    component.erpJobCode = mockOrder.erpSync.erpJobCode;
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
+    isLoadOrderSuccessSubject$.next(true);
     orderSubject.next({
       accountNumber: 'account-no-2',
       billing: {
@@ -445,12 +459,13 @@ describe('OrderDetailsComponent', () => {
     ordersFacade.order$ = orderSubject.asObservable();
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
-
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    component.erpJobCode = mockOrder.erpSync.erpJobCode;
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
+    isLoadOrderSuccessSubject$.next(true);
     orderSubject.next({
       accountNumber: 'account-no-3',
       billing: {

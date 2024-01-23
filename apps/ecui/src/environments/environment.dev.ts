@@ -40,9 +40,6 @@ export const environment = {
   get azureSignalRConnectionInfoURI() {
     return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
   },
-  get annotationsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotations';
-  },
   get trimbleConversionURI() {
     return 'https://dev-services.trimbleplatform.ninja/conversion';
   },
@@ -76,11 +73,9 @@ export const environment = {
   storeInLocal: true,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
-  licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
-  ],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US', CH: 'nl'},
+  regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
   features: {
     addersElevation: false,
