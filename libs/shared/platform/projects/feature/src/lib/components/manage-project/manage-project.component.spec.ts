@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/shared/platform/projects/model';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -65,7 +65,15 @@ describe('ManageProjectComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, MockModule(MatTabsModule)],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        MockModule(MatTabsModule)
+      ],
       declarations: [
         ManageProjectComponent,
         MockDirective(SpinnerDirective),
@@ -73,7 +81,6 @@ describe('ManageProjectComponent', () => {
         MockComponent(CivicAddressComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: FormBuilder, useValue: formBuilder },
         { provide: ManageProjectService, useValue: manageProjectService },
@@ -366,6 +373,17 @@ describe('ManageProjectComponent', () => {
     });
   });
 
+  describe('onStartDateChanged', () => {
+    it('should call updateValueAndValidity for endDate when startDate is changed', () => {
+      createComponent();
+      const spy = spyOn(component.projectForm.controls['endDate'], 'updateValueAndValidity');
+
+      component.onStartDateChanged();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
   describe('Project name validation', () => {
     [
       { invalid: true, formSubmitted: true, expected: true },
@@ -526,6 +544,7 @@ describe('ManageProjectComponent', () => {
         usersToAdd: mockUsersToAdd,
         usersToRemove: mockUsersToRemove,
         currentUserRole: 'TEST_ADMIN',
+        resetProject: true,
       };
 
       component.onUpdateEvent();

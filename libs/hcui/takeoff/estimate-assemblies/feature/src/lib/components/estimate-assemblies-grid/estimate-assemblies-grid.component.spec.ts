@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade, EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -33,14 +33,22 @@ describe('EstimateAssembliesGridComponent', () => {
     estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [EstimateAssembliesGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         EstimateAssembliesGridColumnDefinition,
         { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimateAssembliesDataSourceBuilderService, useValue: estimateAssembliesDataSourceBuilderService },
       ],
     }).compileComponents();

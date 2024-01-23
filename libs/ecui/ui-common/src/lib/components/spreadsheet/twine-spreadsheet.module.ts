@@ -20,7 +20,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 @NgModule({
     imports: [
-        CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule.forRoot(), UiCommonModule, UtilsCommonModule
+        CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule, UiCommonModule, UtilsCommonModule
     ],
     declarations: [
         InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent, ClipboardInstructionComponent

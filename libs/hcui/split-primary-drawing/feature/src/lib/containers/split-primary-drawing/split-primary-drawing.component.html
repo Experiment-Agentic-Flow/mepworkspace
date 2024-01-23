@@ -4,7 +4,10 @@
   mepSpinnerPosition="centre">
   <mep-main-graphical-takeoff
   (scaleChanged)="onScaleChanged($event)"
+  (canvasCallback)="onCanvasCallback($event)"
   (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+  [takeoffIdToSelect]="selectedEstimateLineItemId$"
+  (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
   >
     </mep-main-graphical-takeoff>
   <mep-snackbar

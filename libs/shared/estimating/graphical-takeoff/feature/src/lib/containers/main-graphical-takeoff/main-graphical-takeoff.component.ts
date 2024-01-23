@@ -36,6 +36,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import {
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
+  AutocountReviewOnDrawingBottomPanelComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   MatchSelection,
@@ -67,7 +68,7 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SnackbarConfig, FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -85,7 +86,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { AutocountReviewOnDrawingBottomPanelComponent } from 'libs/shared/estimating/autocount/feature/src/lib/components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -175,6 +175,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawingPanel = false;
+  autoTakeOffReviewSnackbarForDrawingSubject: BehaviorSubject<string> = new BehaviorSubject('');
+  autoTakeOffReviewSnackbarForDrawing$ = this.autoTakeOffReviewSnackbarForDrawingSubject.asObservable();
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -290,6 +292,45 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         };
       })
     );
+
+  readonly autoTakeoffSearchResultsCount$ = combineLatest([this.stateService.activeDrawingSearches$]).pipe(
+    map(([activeDrawingSearches]) => {
+      if (activeDrawingSearches?.some((x) => x.isAutomated === true)) {
+        const autoMatchesCount = activeDrawingSearches.reduce((count, autoCountSearch) => {
+          return autoCountSearch.isAutomated ? count + autoCountSearch.matches.length : count;
+        }, 0);
+        return autoMatchesCount;
+      }
+      return 0;
+    }),
+    distinctUntilChanged()
+  );
+
+  readonly autoTakeoffReviewConfig$: Observable<FeatureSnackbarConfig> = combineLatest([
+    this.autoTakeoffSearchResultsCount$,
+    this.autoTakeOffReviewSnackbarForDrawing$,
+    this.annotationsFacade.annotationGroups$,
+    this.activeCanvasService.loadedDrawingId$,
+  ]).pipe(
+    map(([count, autoTakeOffReviewSnackbarForDrawing, annotationGroups, loadedDrawingId]) => {
+      const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
+      if (
+        count < 1 ||
+        autoTakeOffReviewSnackbarForDrawing === loadedDrawingId ||
+        annotationGroups.length > 0 ||
+        !isActiveDrawingLoaded
+      ) {
+        return undefined;
+      }
+      return {
+        id: 'featureSnackbar',
+        type: 'snack-feature',
+        okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
+        icon: 'stars',
+        label: this.translocoService.translate('automateTakeoff.toast.label'),
+      };
+    })
+  );
 
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
@@ -1485,6 +1526,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   }
 
+  onAutoTakeoffReviewCancelled(): void {
+    this.autoTakeOffReviewSnackbarForDrawingSubject.next(this.activeDrawing.id);
+  }
+
+  onAutoTakeoffReviewOpened(): void {
+    this.isAutoCountPanelOpen = true;
+    this.autoTakeOffReviewSnackbarForDrawingSubject.next(this.activeDrawing.id);
+  }
+
   onAutoCountPanelCancelled(): void {
     this.isAutoCountPanelOpen = false;
   }
@@ -1710,7 +1760,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.setSelectedSearchId(subSearchId || searchId);
     this.autoCountSearchResultComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
-    this.isAutoCountReviewInGridSubject.next(true);
+
+    this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
+      if (selectedSearch.isAutomated) {
+        this.autocountFacade.reviewOnDrawing();
+      } else {
+        this.isAutoCountReviewInGridSubject.next(true);
+      }
+    });
   }
 
   onCloseAutoCountSearchResult(): void {

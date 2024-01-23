@@ -12,14 +12,15 @@ import { RenameSystemDialog } from "./dialogs/rename-system-dialog";
 import { RemoveSystemDialog } from "./dialogs/remove-system-dialog";
 import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
 import { PlaceCouplingDialog } from "./dialogs/place-coupling-dialog";
-import { CovertSystemDialog } from "./dialogs/covert-system-dialog";
+import { CovertSystemDialog } from "./dialogs/convert-system-dialog";
 import { ApplyConduitIdDialog } from "./dialogs/apply-conduit-id-dialog";
 import { ApplyEquipmentIdDialog } from "./dialogs/apply-equipment-id-dialog";
 import { AddFittingsDialog } from "./dialogs/add-fittings-dialog";
 import { ElectricalSettingsDialog } from "./dialogs/electrical-settings-dialog";
+import { AnnotationSettingsDialog } from "./dialogs/annotation-settings-dialog";
 
 export abstract class PopupDialogCreator {
-  
+
     public abstract createDialog(sysquePopupConfig: any): PopupDialog;
 }
 
@@ -60,64 +61,72 @@ export class RemoveSystemDialogCreator extends PopupDialogCreator {
 
 //Create an instance for PanelDataDialog
 export class PanelDataDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new PanelDialog().create(sysquePopupConfig);
+        return new PanelDialog().create(sysquePopupConfig);
     }
 }
 
 //Create an instance for ConfigurationLocationDialog
 export class ConfigurationLocationDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new ConfigurationLocationDialog().create(sysquePopupConfig);
+        return new ConfigurationLocationDialog().create(sysquePopupConfig);
     }
 }
 
 //Create an instance for PlacecouplingDialog
 export class PlaceCouplingDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new PlaceCouplingDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new PlaceCouplingDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
 
 //Create an instance for Convert System Dialog
 export class ConvertSystemDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new CovertSystemDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new CovertSystemDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
 
 //Create an instance for Apply Conduit Id Dialog
 export class ApplyConduitIdDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new ApplyConduitIdDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new ApplyConduitIdDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
 
 //Create an instance for Apply Equipment Id Dialog
 export class ApplyEquipmentIdDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new ApplyEquipmentIdDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new ApplyEquipmentIdDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
 
- //Create an instance for add fittings Dialog
+//Create an instance for add fittings Dialog
 export class AddFittingsDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new AddFittingsDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new AddFittingsDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
 
 //Create an instance for SysQue Settings Dialog
 export class ElectricalSettingsDialogCreator extends PopupDialogCreator {
-    
+
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-       return new ElectricalSettingsDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new ElectricalSettingsDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for AnnotationS ettings Dialog
+export class AnnotationSettingsDialogCreator extends PopupDialogCreator {
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new AnnotationSettingsDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }

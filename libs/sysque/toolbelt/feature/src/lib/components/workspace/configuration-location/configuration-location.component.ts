@@ -9,6 +9,7 @@ import { ConfigurationLocationReturnCodes } from '../../../models/configuration-
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN, IConfigurationLocationFacade } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
   selector: 'sysque-configuration-location',
@@ -39,7 +40,8 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   folderName: string = "";
   private unsubscribe$ = new Subject<void>();
 
-  constructor(@Inject(CONFIGURATION_LOCATION_FACADE_TOKEN)private configurationLocationFacade: IConfigurationLocationFacade) {
+  constructor(@Inject(CONFIGURATION_LOCATION_FACADE_TOKEN)private configurationLocationFacade: IConfigurationLocationFacade,
+  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) {
   }
 
   ngOnDestroy(): void {
@@ -47,6 +49,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.toolbeltFacade.showWindow();
     this.folderChange = this.configurationLocationFacade.getFolderPath();
     this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }
@@ -72,11 +75,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
       else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNoPermission) {
         this.showAlert("<b>Failure</b>&nbsp Directory requires administrative privileges", AlertType.Warning);
       }
-      else if (this.responseCode == ConfigurationLocationReturnCodes.Success) {
+      else if (this.responseCode == ConfigurationLocationReturnCodes.Success && response.folderPath != '') {
         this.folderChange = response.folderPath;
         this.folderName = this.folderChange;
-        this.configurationLocationFacade.setFolderPath(this.folderChange);
-        this.defaultLocation = this.configurationLocationFacade.getFolderPath();
         this.isDisabledPath = false;
         this.isDisabledButton = false;
       }
@@ -92,12 +93,18 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   onRevertClick() {
     this.configurationLocationFacade.setFolderPath("");
-    this.folderName = this.defaultLocation;
+    if(this.folderChange.trim() == ''){
+      this.folderName = this.defaultLocation;
+    }
+    this.isDisabledButton = true;
+    this.isDisabledPath = true;
   }
 
   onApplyClick() {
+    this.defaultLocation = this.folderChange;
+    this.configurationLocationFacade.setFolderPath(this.folderChange);
     this.configurationLocationFacade.updateSystemInfo();
-    this.folderName = this.folderChange;
+    this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
     this.closeWindow();
   }
 

@@ -14,7 +14,6 @@ import {
   DxTemplateModule,
   DxScrollViewModule,
   DxTreeViewModule,
-  DxTreeListModule,
   DxTooltipModule,
   DxContextMenuModule,
   DxTextBoxModule
@@ -50,7 +49,6 @@ import { ApplyIdComponent } from './components/detailing/apply-id/apply-id.compo
 import { AddFittingPopupComponent } from './components/add-fitting-popup/add-fitting-popup.component';
 import { ManageBtnComponent } from './components/manage-btn/manage-btn.component';
 import { SelectCategoryComponent } from './components/select-category/select-category.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { NoAccessComponent } from './components/no-access/no-access.component';
 import { ResultContainerComponent } from './components/result-container/result-container.component';
 import { ElectricalSettingsComponent } from './components/tools/electrical-settings/electrical-settings.component';
@@ -59,7 +57,16 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CircuitParameterContainerComponent } from './components/circuit-parameter-container/circuit-parameter-container.component';
 import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
 import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
-import {RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
+import { RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
+import { ManageModeComponent } from './components/manage-mode/manage-mode.component';
+import { AddFittingModeComponent } from './components/add-fitting-mode/add-fitting-mode.component';
+import { AnnotationSettingsComponent } from './components/workspace/annotation-settings/annotation-settings.component';
+import { AnnotationSettingsTabComponent } from './components/workspace/annotation-settings/annotation-settings-tab/annotation-settings-tab.component';
+import { CableTrayComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
+import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
+import { ElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/elevation-tag.component';
+import { ItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/item-number-tag.component';
+import { SpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/spool-tag.component';
 
 @NgModule({
   imports: [
@@ -79,15 +86,14 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     DxScrollViewModule,
     SysQueSharedUiModule,
     DxDropDownBoxModule,
-    DxSelectBoxModule,
     DxMenuModule,
     DxTreeViewModule,
     MatTabsModule,
-    DxSwitchModule,
     DxContextMenuModule,
     DxSwitchModule,
     DxTooltipModule,
     DxTextBoxModule,
+    DxTooltipModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -118,14 +124,22 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     AddFittingPopupComponent,
     ManageBtnComponent,
     SelectCategoryComponent,
-    ContextMenuComponent,
     NoAccessComponent,
     ElectricalSettingsComponent,
     ResultContainerComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
-    RangeNumberBoxComponent
+    RangeNumberBoxComponent,
+    AddFittingModeComponent,
+    ManageModeComponent,
+    AnnotationSettingsComponent,
+    AnnotationSettingsTabComponent,
+    CableTrayComponent,
+    ConduitSettingsComponent,
+    ElevationTagComponent,
+    ItemNumberTagComponent,
+    SpoolTagComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -156,11 +170,17 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     NoAccessComponent,
     ResultContainerComponent,
     ElectricalSettingsComponent,
-    ContextMenuComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
-    RangeNumberBoxComponent
+    RangeNumberBoxComponent,
+    AnnotationSettingsComponent,
+    AnnotationSettingsTabComponent,
+    CableTrayComponent,
+    ConduitSettingsComponent,
+    ElevationTagComponent,
+    ItemNumberTagComponent,
+    SpoolTagComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

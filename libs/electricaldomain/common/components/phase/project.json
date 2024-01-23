@@ -1,0 +1,31 @@
+{
+  "name": "electricaldomain-common-components-phase",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/common/components/phase/src",
+  "prefix": "hcworkspace",
+  "tags": [],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/common/components/phase/src/test.ts",
+        "tsConfig": "libs/electricaldomain/common/components/phase/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/common/components/phase/karma.conf.js"
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/electricaldomain-common-components-phase"
+      ]
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/common/components/phase/**/*.ts",
+          "libs/electricaldomain/common/components/phase/**/*.html"
+        ]
+      }
+    }
+  }
+}

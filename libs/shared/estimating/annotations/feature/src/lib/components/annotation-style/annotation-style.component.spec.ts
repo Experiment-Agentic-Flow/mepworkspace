@@ -18,7 +18,15 @@ describe('AnnotationStyleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [AnnotationStyleComponent, MockComponent(StyleSelectorComponent)],
       providers: [{ provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub }],
     }).compileComponents();

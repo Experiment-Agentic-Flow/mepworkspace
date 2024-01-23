@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -22,10 +22,18 @@ describe('TakeoffLaborComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, FormsModule, ReactiveFormsModule
+      ],
       declarations: [TakeoffLaborComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffLaborFacade, useFactory: () => takeoffLaborFacade },
         TakeoffLaborGridColumnDefinition,
       ],
@@ -73,19 +81,19 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.labor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.laborQuantity',
+          caption: 'coreTakeoffFeature.takeoffLabor.laborQuantity',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.totalLabor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.totalLabor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.dataSource).toBeDefined();
@@ -129,14 +137,14 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.labor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
           width: '50%',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.totalLabor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.totalLabor (coreTakeoffFeature.takeoffLabor.hrs)',
           width: '50%',
         })
       );
@@ -156,7 +164,7 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'new caption (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'new caption (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
     });
@@ -186,13 +194,13 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.labor (en.coreTakeoffFeature.takeoffLabor.hrs)',
+          caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffLabor.laborQuantity',
+          caption: 'coreTakeoffFeature.takeoffLabor.laborQuantity',
         })
       );
     });

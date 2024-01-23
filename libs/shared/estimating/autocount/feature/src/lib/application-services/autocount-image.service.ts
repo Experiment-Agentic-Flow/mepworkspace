@@ -20,8 +20,8 @@ export class AutocountImageService {
     });
 
     const area = <PatternSearchArea>{
-      patternWidth: match.width,
-      patternHeight: match.height,
+      patternWidth: targetSearch.isAutomated ? match.width : targetSearch.width,
+      patternHeight: targetSearch.isAutomated ? match.height : targetSearch.height,
       patternX: match.centerX,
       patternY: match.centerY,
     };

@@ -14,7 +14,7 @@ Scenario: Draw linked length annotation with elevation vertical length by contex
     | LcSelenium     | Imperial (feet, inches)      | 20.05          |
     | LcSelenium     | Metric (centimeters, meters) | -30.33         |
 
-@linkedLengthElevationModeContextShortCutKey
+@linkedLengthElevationModeContextShortCutKey @ignore
 Scenario: Draw linked length annotation with elevation vertical length by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
@@ -10,7 +10,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -104,7 +104,6 @@ describe('HcuiEstimateGridComponent', () => {
 
     const stateServiceStub = <any>{
       selectedProjectId$: of(''),
-      applicationId$: of(ApplicationType.Mep),
       featureCreateJobs$: of(),
       resetUsedWorkBreakdowns: () => {},
       featureFlagData$: of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData),
@@ -119,7 +118,16 @@ describe('HcuiEstimateGridComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         HcuiEstimateGridComponent,
         MockComponent(EstimateGridComponent),
@@ -127,7 +135,6 @@ describe('HcuiEstimateGridComponent', () => {
         MockComponent(MepToolbarComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },

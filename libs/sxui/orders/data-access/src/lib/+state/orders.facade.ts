@@ -25,6 +25,7 @@ export class OrdersFacade {
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
   projectInfo$ = this.store.select(OrdersSelectors.getProjectInfo);
 
+  isLoadOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.loadOrderSuccess));
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
   isSyncOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.syncOrderSuccess));

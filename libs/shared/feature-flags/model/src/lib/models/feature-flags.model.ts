@@ -34,7 +34,6 @@ export interface IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   CX_Distributor_Management_UK: boolean;
@@ -47,11 +46,9 @@ export interface IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_OverlaySettings: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
-  TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -63,6 +60,8 @@ export interface IFeatureToggle {
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
+  TruEst_LC_AddImageToDrawing: boolean;
+  TruEst_LC_CustomSymbolPoints: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -105,7 +104,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_Alternates: boolean;
@@ -122,12 +120,10 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_OverlaySettings: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
-  TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -140,6 +136,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
+  TruEst_LC_AddImageToDrawing: boolean;
+  TruEst_LC_CustomSymbolPoints: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -182,7 +180,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_WBSQuantities: false,
   Twine_KeyQuantities: false,
   Twine_LaborRate: false,
-  TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_Alternates: false,
@@ -199,12 +196,10 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
-  TruEst_OverlaySettings: false,
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
-  TruEst_DEV_AutomaticFittingsPreview: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_LC_MultipleSelectAnnotations: false,
   TruEst_Hvac_Dynamic_Forms: false,
@@ -217,4 +212,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_EstimatesLandingPage: false,
   TruEst_DEV_TopazPriceUpdate: false,
   TruEst_DEV_RecommendedProducts: false,
+  TruEst_LC_AddImageToDrawing: false,
+  TruEst_LC_CustomSymbolPoints: false,
 };

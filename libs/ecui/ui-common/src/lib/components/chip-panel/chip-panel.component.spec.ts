@@ -3,7 +3,7 @@ import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 import { ChipPanelComponent } from "./chip-panel.component"
 import { ChipComponent, ChipItem, ChipTypes, BaseChipConfig, InputChipConfig } from "../chip/chip.component"
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from "@angular/router/testing"
 // import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
@@ -28,12 +28,18 @@ describe(ChipPanelComponent.name,
           ChipPanelComponent,
           ChipComponent
         ],
-        imports: [RouterTestingModule, FormsModule, HttpClientModule, TranslocoTestingModule, UiCommonModule,
-          TranslocoLocaleModule.forRoot(),],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-        ]
-      }).compileComponents();
+        imports: [RouterTestingModule, FormsModule, HttpClientModule, 
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          UiCommonModule,
+          TranslocoLocaleModule,
+        ],
+              }).compileComponents();
     });
 
     beforeEach(() => {

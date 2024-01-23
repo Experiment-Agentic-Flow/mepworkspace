@@ -35,3 +35,15 @@ Scenario: The quantity field can't be manually edited once the estimator has sta
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
+
+Scenario: Linking an annotation to the quantity should override any existing manual entry in the quantity field.
+  Given the estimator for LcSelenium has logged in
+  And created a new job, uploaded the drawing, set the scale, and navigated to the Quantity Takeoff page
+  And opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and manually entered a value in the Count quantity field
+  When the estimator links the Count quantity to an annotation
+  Then the value entered in the Count quantity field should be overridden by the value of the linked annotation
+
+  Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      | 
+    | Metric (centimeters, meters) |

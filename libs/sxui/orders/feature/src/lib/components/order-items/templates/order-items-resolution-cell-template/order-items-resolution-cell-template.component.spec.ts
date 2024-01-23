@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ResolutionEnum, OrderLineResponse, OrderStatusEnum, OrderResponse, Paginated } from '@hcworkspace/sxui/orders/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
@@ -87,10 +87,18 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxTemplateModule), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [MockModule(DxTemplateModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [OrderItemsResolutionCellTemplateComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrderService, useFactory: () => orderServiceStub }
       ],
