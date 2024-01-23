@@ -19,7 +19,6 @@
         "styles": ["apps/electricaldomain/src/styles.scss"],
         "scripts": []
       },
-      
       "configurations": {
         "prod": {
           "budgets": [
@@ -55,14 +54,6 @@
               "with": "apps/electricaldomain/src/environments/environment.dev.ts"
             }
           ]
-        },
-        "local": {
-          "buildOptimizer": false,
-          "optimization": false,
-          "vendorChunk": true,
-          "extractLicenses": false,
-          "sourceMap": true,
-          "namedChunks": true          
         }
       }
     },
