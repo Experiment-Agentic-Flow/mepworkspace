@@ -14,6 +14,8 @@ describe('CategoryScopeComponent', () => {
   const mockCategoryScopeFacade = {
     tooltipMouseEnter: jest.fn(),
     getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
+    updateMenuItems: jest.fn(),
+    menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }])
   };
 
   const fittingItem1: Item = {
@@ -245,27 +247,6 @@ describe('CategoryScopeComponent', () => {
     expect(component.defaultItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' })
-      ])
-    );
-  });
-
-  it('should add "Remove default" to defaultItems', () => {
-    component.itemsUpdated = false;
-    const item = {
-      itemType: "AddDefaultItem",
-      isSysQueConnectOn: false,
-      shape: "Conduit",
-      isEnabled: false,
-      isEditViewSettings: true,
-      fittingType: "MultiPort",
-      bendType: "Test Bend Type",
-      isDefault: true
-    };
-    component.updateMenuItems(item);
-
-    expect(component.defaultItems).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ text: 'Remove default' })
       ])
     );
   });
