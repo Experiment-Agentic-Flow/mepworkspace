@@ -8,7 +8,13 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupType,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -28,12 +34,20 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
+import {
+  AutomaticFittingsFacade,
+  AutomaticFittingsToggleFacade,
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
   let annotationsFacadeStub: AnnotationsFacade;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
+  let automaticFittingsFacade: AutomaticFittingsFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
+  let automaticFittingsToggleFacade: AutomaticFittingsFacade;
 
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
@@ -173,6 +187,12 @@ describe('EstimateTakeoffStateService', () => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
 
+    automaticFittingsFacade = MockService(AutomaticFittingsFacade);
+    spyOnAllFunctions(automaticFittingsFacade);
+
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    automaticFittingsToggleFacade = MockService(AutomaticFittingsFacade);
+
     TestBed.configureTestingModule({
       providers: [
         EstimateTakeoffStateService,
@@ -231,6 +251,9 @@ describe('EstimateTakeoffStateService', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
       ],
     });
   });
@@ -1015,5 +1038,40 @@ describe('EstimateTakeoffStateService', () => {
     service.deleteLineItem('lineItemID', 'lineItemDescription');
 
     expect(deleteLineItemSpy).toHaveBeenCalledWith('lineItemID', 'lineItemDescription');
+  });
+
+  it('addConnector should call addConnector from automaticFittingsFacade', () => {
+    const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const connector = { id: 'id', connectionIds: [] } as LengthTakeoffCircleAnnotation;
+    const line = { id: '1' } as LengthTakeoffLineAnnotation;
+    const currentAnnotationId = 'test-id';
+    const currentAnnotationDescription = 'test-description';
+
+    service.addConnector(currentAnnotationId, currentAnnotationDescription, connector, line);
+
+    expect(automaticFittingsFacade.addConnector).toHaveBeenCalledTimes(1);
+    expect(automaticFittingsFacade.addConnector).toHaveBeenCalledWith(connector, line, {
+      id: currentAnnotationId,
+      description: currentAnnotationDescription,
+    });
+  });
+
+  it('removeLastConnector should call removeLastConnector from automaticFittingsFacade', () => {
+    const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    service.removeLastConnector();
+
+    expect(automaticFittingsFacade.removeLastConnector).toHaveBeenCalledTimes(1);
+  });
+
+  it('clearSolutionsFromState should call clearSolutionsFromState from automaticFittingsFacade', () => {
+    const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    service.clearSolutionsFromState();
+
+    expect(automaticFittingsFacade.clearSolutionsFromState).toHaveBeenCalledTimes(1);
   });
 });
