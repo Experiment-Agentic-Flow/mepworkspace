@@ -15,6 +15,15 @@
           "libs/electricaldomain/distributionboard/feature/**/*.html"
         ]
       }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/distributionboard/feature/src/test.ts",
+        "tsConfig": "libs/electricaldomain/distributionboard/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/distributionboard/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-distributionboard-feature"]
     }
   }
 }

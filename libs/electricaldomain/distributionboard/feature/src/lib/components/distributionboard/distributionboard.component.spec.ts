@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DistributionboardComponent } from './distributionboard.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 
 describe('DistributionboardComponent', () => {
   let component: DistributionboardComponent;
@@ -7,7 +9,7 @@ describe('DistributionboardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardComponent],
+      imports: [DistributionboardComponent, BrowserAnimationsModule, RouterModule.forRoot([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardComponent);
