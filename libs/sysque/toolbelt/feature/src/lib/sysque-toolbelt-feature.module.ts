@@ -155,7 +155,8 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
     CircuitFilterComponent,
-    RangeNumberBoxComponent
+    RangeNumberBoxComponent,
+    ApplyPanelDataComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
