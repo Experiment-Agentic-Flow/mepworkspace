@@ -5,5 +5,15 @@
   "prefix": "hcworkspace",
   "tags": ["scope:electricaldomain", "type:data-access"],
   "projectType": "library",
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/distributionboard/data-access/src/test.ts",
+        "tsConfig": "libs/electricaldomain/distributionboard/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/distributionboard/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-distributionboard-data-access"]
+    }
+  }
 }
