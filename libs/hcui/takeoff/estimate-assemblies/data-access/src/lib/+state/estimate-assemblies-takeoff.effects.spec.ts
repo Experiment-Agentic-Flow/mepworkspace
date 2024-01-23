@@ -46,21 +46,24 @@ describe('EstimateAssembliesTakeoffEffects', () => {
     });
   });
 
-  const mockAssembly = () => {
-    const assembly: Assembly = {
+  let mockAssembly = (option) => {
+    let assembly: Assembly = {
       id: undefined,
       assemblyType: AssemblyType.Length,
       catalog: 'test-catalog',
       itemId: 'item-id',
       description: 'assembly',
       measureType: ItemMeasureType.Count,
-      items: [mockAssemblyItem()],
+      items: [mockAssemblyItem1(), mockAssemblyItem2()],
     };
+
+    if (option == 2)
+      assembly.items = [mockAssemblyItem2(), mockAssemblyItem1()];
 
     return assembly;
   };
 
-  const mockAssemblyItem = () => {
+  const mockAssemblyItem1 = () => {
     const assemblyItem: AssemblyItem = {
       estimateLineItemId: 'id',
       assemblyItemId: 'id1',
@@ -72,6 +75,31 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       manufacturer: 'manufacturer',
       material: 'material',
       measureType: ItemMeasureType.Count,
+      quantity: 0,
+      size: 'size',
+      priceQuantity: 1,
+      unitPrice: 0,
+      totalQuantity: 0,
+      itemDescription: 'assembly-item',
+      itemId: 'assembly-item-1',
+      catalog: 'catalog',
+    };
+
+    return assemblyItem;
+  };
+
+  const mockAssemblyItem2 = () => {
+    const assemblyItem: AssemblyItem = {
+      estimateLineItemId: 'id',
+      assemblyItemId: 'id1',
+      frequency: 1,
+      catalogNumber: 'cat-no',
+      itemType: 'item-type',
+      laborHours: 1,
+      laborQuantity: 1,
+      manufacturer: 'manufacturer',
+      material: 'material',
+      measureType: ItemMeasureType.Length,
       quantity: 0,
       size: 'size',
       priceQuantity: 1,
@@ -128,8 +156,25 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       expect(passedItemId).toBe('item-id-1');
     });
 
-    it('should dispatch an assembly loaded action containing the assembly', () => {
-      const assembly = mockAssembly();
+    it('should dispatch an assembly loaded action containing the assembly with Count item first', () => {
+      const assembly = mockAssembly(1);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      spyOn(mockMapper, 'mapEstimateLineItemToAssembly').and.returnValue(assembly);
+
+      const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
+      const emits = [];
+      effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { content: {catalog: 'test-catalog', itemId: 'item-id'} as any };
+      actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected(selectedContent));
+      
+      // Assert
+      expect(emits[0]).toEqual(AssemblyAction.assemblyLoaded({ assembly: assembly }));
+    });
+
+    it('should dispatch an assembly loaded action containing the assembly with Length item first', () => {
+      const assembly = mockAssembly(2);
       const mockMapper = TestBed.inject(AssemblyMapperService);
       spyOn(mockMapper, 'mapEstimateLineItemToAssembly').and.returnValue(assembly);
 

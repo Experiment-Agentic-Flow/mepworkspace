@@ -6,6 +6,8 @@ import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyAction, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { catchError, concatMap, map } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { Guid } from 'guid-typescript';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class EstimateAssembliesTakeoffEffects {
@@ -30,7 +32,30 @@ export class EstimateAssembliesTakeoffEffects {
       concatMap((action) =>
         this.assemblyTakeoffService.getAssemblyContents(action.content.estimateId, action.content.id).pipe(
           map((content) => {
+            action.content.id = undefined;
+            content.forEach((item) => {item.id = undefined});
             const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.content, content);
+
+            let measureType: AssemblyType;
+            assembly.items.forEach((item) => {
+              item.assemblyItemId = undefined;
+              item.estimateLineItemId = undefined;
+
+              if (! measureType) {
+                if (item.measureType == ItemMeasureType.Count) {
+                  measureType = AssemblyType.Count;
+                } else {
+                  measureType = AssemblyType.Length;
+                }
+              } else if (measureType == AssemblyType.Count && item.measureType == ItemMeasureType.Length) {
+                measureType = AssemblyType.LengthAndCount;
+              } else if (measureType == AssemblyType.Length && item.measureType == ItemMeasureType.Count) {
+                measureType = AssemblyType.LengthAndCount;
+              }
+
+            });
+            assembly.assemblyType = measureType;
+
             return AssemblyAction.assemblyLoaded({ assembly: assembly });
           }),
           catchError((error) => {
