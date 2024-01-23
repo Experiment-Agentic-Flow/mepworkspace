@@ -287,20 +287,20 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private applyPanelData() {
-    this.validSelection$ = this.panelDataFacade.applyPanelData(this.selectedItem);
+    this.panelDataFacade.applyPanelData(this.selectedItem);
   }
 
   validateApplySelection() {
     this.validSelection$ = this.panelDataFacade.validateSelection();
-    this.validSelectionSubscription = this.validSelection$.subscribe((response) => {
-      if (response == PanelCircuitDataReturnCodes.ValidSelection) {
+    this.validSelectionSubscription = this.validSelection$.subscribe((response : string) => {
+      if (response == PanelCircuitDataReturnCodes.ValidSelection.toString()) {
         this.visible = true;
         this.isValid = true;
-      } else if (response == PanelCircuitDataReturnCodes.SelectionMismatch) {
+      } else if (response == PanelCircuitDataReturnCodes.SelectionMismatch.toString()) {
         this.isValid = false;
         this.visible = false;
         this.showAlert(response);
-      } else if (response == PanelCircuitDataReturnCodes.NoSelection) {
+      } else if (response == PanelCircuitDataReturnCodes.NoSelection.toString()) {
         this.visible = false;
         this.isValid = false;
         this.showAlert(response);
@@ -308,7 +308,7 @@ export class ApplyPanelDataComponent implements OnInit {
     });
   }
 
-  showAlert(response: any) {
+  showAlert(response: string) {
     switch (JSON.parse(response)) {
        case PanelCircuitDataReturnCodes.NoSelection:
         this.componentAlertTitle = 'Structure Selection Required...';

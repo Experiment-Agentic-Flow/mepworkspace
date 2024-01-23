@@ -17,7 +17,7 @@ export interface IPanelDataFacade{
     closeWindow(): Observable<boolean>;
     localStorageUpdate(key:string,value:string): unknown;
     localStorageGetItem(key:string):string;
-    applyPanelData(item:SelectedPanelDataItems): Observable<any>;
+    applyPanelData(item:SelectedPanelDataItems): void;
 }
 
 export const PANEL_DATA_FACADE_TOKEN = new InjectionToken<IPanelDataFacade>('PANEL_DATA_FACADE_TOKEN');

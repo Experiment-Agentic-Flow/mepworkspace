@@ -6,6 +6,7 @@ import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { APP_SHELL_FACADE_TOKEN, IAppShellFacade } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
+import { GlobalConstants } from '../constants/global-constants';
 
 
 
@@ -52,8 +53,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.selectSysquePopup$ = this.facade.selectSysquePopup();
 
     this.selectSysquePopup$.subscribe((comp) => this.resolvePopupVisibility(comp));
-    this.facade.updateStorage('msgTitle', '');
-    this.facade.updateStorage('msgContent', '');
+    this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
+    this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.msgPopupContent = '';
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
@@ -88,13 +89,13 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public handleStorageEvent(event: StorageEvent): void {
     this.msgPopupVisible = false;
-    if (event.key === 'msgTitle' || event.key === 'msgContent') {
+    if (event.key === GlobalConstants.MSG_TITLE || event.key === GlobalConstants.MSG_CONTENT) {
       if (JSON.parse(event.newValue) === '') {
         return;
       } else {
        
-    this.msgPopupTitle = this.facade.getStorage('msgTitle');
-    this.msgPopupContent = this.facade.getStorage('msgContent');
+    this.msgPopupTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE);
+    this.msgPopupContent = this.facade.getStorage(GlobalConstants.MSG_CONTENT);
     if (this.msgPopupTitle && this.msgPopupContent) {
       this.msgPopupVisible = true;
     }

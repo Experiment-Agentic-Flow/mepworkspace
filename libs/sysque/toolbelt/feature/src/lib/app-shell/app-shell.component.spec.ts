@@ -21,6 +21,7 @@ import { LocalStorageService } from '../../../../utils/src/lib/local-storage/loc
 import { AppShellFacade } from '../+state/app-shell/app-shell-facade';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { of } from 'rxjs';
+import { GlobalConstants } from '../constants/global-constants';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -114,9 +115,9 @@ describe('AppShellComponent', () => {
   });
 
   it('should handle storage event for PlaceCouplingResponse', () => {
-    component.facade.updateStorage('msgContent', 'Please select at least one CableTray.');
+    component.facade.updateStorage(GlobalConstants.MSG_CONTENT, 'Please select at least one CableTray.');
     const event = new StorageEvent('storage', {
-      key: 'msgTitle',
+      key: GlobalConstants.MSG_TITLE,
       newValue: JSON.stringify('Some value'),
     });
     component.handleStorageEvent(event);
