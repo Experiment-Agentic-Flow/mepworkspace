@@ -49,7 +49,13 @@ describe('CategoryScopeComponent', () => {
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
-    tooltipVisible: true
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: ''
   };
 
   const fittingItem2: Item = {
@@ -85,7 +91,13 @@ describe('CategoryScopeComponent', () => {
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
-    tooltipVisible: false
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: ''
   };
 
   beforeEach(async () => {
@@ -203,6 +215,59 @@ describe('CategoryScopeComponent', () => {
   
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
+  });
+
+  it('should add "Copy" and "Duplicate" to defaultItems', () => {
+    component.itemsUpdated = false;
+    const item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Duplicate' })
+      ])
+    );
+  });
+
+  it('should add "Copy" to defaultItems', () => {
+    component.itemsUpdated = false;
+    const item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      Shape: "Conduit"
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' })
+      ])
+    );
+  });
+
+  it('should add "Copy" to defaultItems', () => {
+    component.itemsUpdated = false;
+    const item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      shape: "Conduit",
+      isEnabled: false,
+      isEditViewSettings: true,
+      fittingType: "MultiPort",
+      bendType: "Test Bend Type",
+      isDefault: true
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Remove default' })
+      ])
+    );
   });
 
   //#region manage mode styling tests
