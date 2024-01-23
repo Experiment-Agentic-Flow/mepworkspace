@@ -1,3 +1,5 @@
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+
 export class RightClickMenuUpdater {
     takeOffItems = [
         { text: '0.5x0.5' },
@@ -13,7 +15,7 @@ export class RightClickMenuUpdater {
     ];
     menuItems = [];
 
-    menuItemsUpdate(item, defaultCategory) : any{
+    menuItemsUpdate(item: Item, defaultCategory: string) : any{
       this.menuItems = [];
       if (item.itemType === 'ElectricalTypeItems') {
         this.updateMenuItemsForElectricalTypeItems(item);
@@ -23,7 +25,7 @@ export class RightClickMenuUpdater {
       return this.menuItems;
   }
 
-  updateMenuItemsForElectricalTypeItems(item) {
+  updateMenuItemsForElectricalTypeItems(item: Item) {
     if (!item.isSysQueConnectOn) {
         this.menuItems.push({ text: 'Copy' }, { text: 'Duplicate' });
       if (!item.isEditViewSettings) {
@@ -37,8 +39,8 @@ export class RightClickMenuUpdater {
     }
   }
 
-  updateMenuItemsForAddDefaultItems(item, defaultCategory) {
-    if (!item.isSysQueConnectOn && item.Shape != 'Assemblies') {
+  updateMenuItemsForAddDefaultItems(item: Item, defaultCategory: string) {
+    if (!item.isSysQueConnectOn && item.shape != 'Assemblies') {
         this.menuItems.push({ text: 'Copy' });
     }
 
@@ -55,7 +57,7 @@ export class RightClickMenuUpdater {
     }
   }
 
-  checkOptionsTakeOffAndTakeOffCuIn(item) {
+  checkOptionsTakeOffAndTakeOffCuIn(item: Item) {
     if (item.isHanger == null || (item.isHanger == '' && !item.isEnabled)) {
         this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
       if (item.offSetType != null && item.offSetType != '' && item.fittingType == 'MultiPort' 
@@ -66,7 +68,7 @@ export class RightClickMenuUpdater {
     }
   }
 
-  optionsForOtherShapes(item) {
+  optionsForOtherShapes(item: Item) {
     const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
     const isBendTypeValid = (item.bendType === null || item.bendType === '');
     const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.includes('saddle'));
@@ -93,7 +95,7 @@ export class RightClickMenuUpdater {
     this.menuItems.push({ text: 'Download Latest Fitting' });
   }
 
-  optionsForSelectedShapes(item, defaultCategory) {
+  optionsForSelectedShapes(item: Item, defaultCategory: string) {
     if (item.isHanger && !item.isEnabled) {
       if (defaultCategory === 'Conduit' || defaultCategory === 'FieldFabConduit') {
         this.menuItems.push({ text: 'Take Off as MultiRack Hanger', items: this.takeOffItems });
