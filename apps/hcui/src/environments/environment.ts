@@ -197,14 +197,6 @@ export const environment: IEnvironment = {
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';
   },
-  get luckinsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/luckinsservice';
-    //return "http://localhost:59792/luckinsservice";
-  },
-  get luckinsURIv2() {
-    return 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2';
-    //return "http://localhost:59792/luckinsservice/v2";
-  },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
