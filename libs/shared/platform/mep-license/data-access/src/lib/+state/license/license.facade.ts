@@ -16,7 +16,6 @@ export class LicenseFacade {
   flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
 
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
-  featureTopazDiscoveryUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscoveryUK));
   isEmsV4$ = this.store.select(licenseQuery.getEmsV4Flag);
 
   isCHLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_SwissLicense));
