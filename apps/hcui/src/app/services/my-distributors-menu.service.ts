@@ -62,9 +62,6 @@ export class MyDistributorsMenuService {
         return companySettings.industry === DiscriminatorIndustry.Electrical
           ? ContentViewType.NAElectrical
           : ContentViewType.NAMechanical;
-
-      case 'CH':
-        return ContentViewType.Swiss;
     }
   }
 }
