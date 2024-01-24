@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { FavoriteListsComponent } from './favorite-lists.component';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { Observable, of } from 'rxjs';
@@ -117,7 +117,15 @@ describe('FavoriteListsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
+      imports: [DxPopupModule, FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         FavoriteListsComponent,
         ItemManagerModalComponent,
@@ -128,7 +136,6 @@ describe('FavoriteListsComponent', () => {
         MepSpinnerDirectiveStub,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useValue: itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => itemManagerStateServiceStub },
@@ -438,10 +445,9 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.companyIndustry = 'Electrical';
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
-      const languageSpy = spyOn(component, 'setupContentLanguageSelection');
 
       component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
@@ -464,7 +470,6 @@ describe('FavoriteListsComponent', () => {
       );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
       expect(component.modalHeight).toBeTruthy();
-      expect(languageSpy).toHaveBeenCalled();
     });
 
     it(`should set companyIndustry to the 1st value in industryList AND not found in local storage`, () => {
@@ -473,8 +478,8 @@ describe('FavoriteListsComponent', () => {
       fixture.detectChanges();
 
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
       component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
@@ -487,8 +492,8 @@ describe('FavoriteListsComponent', () => {
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
       fixture.detectChanges();
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
       component.gridOptions.toolbarOptions.items[3].itemClicked(component.addItem('favoriteList'));
 
@@ -501,8 +506,8 @@ describe('FavoriteListsComponent', () => {
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
       component.industryList = [
-        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
-        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },
       ];
 
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Another');
@@ -519,7 +524,6 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
 
-      const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Mechanical', localisedIndustry: 'CVS' }];
       component.allIndustriesList = [
         { industry: 'Electrical', localisedIndustry: 'Électricité' },
@@ -548,7 +552,6 @@ describe('FavoriteListsComponent', () => {
       );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
-      expect(languageSpy).toHaveBeenCalled();
     });
   });
 
@@ -1375,117 +1378,6 @@ describe('FavoriteListsComponent', () => {
 
         expect(result).toEqual(jasmine.objectContaining(returnObj));
       });
-  });
-
-  describe('setupContentLanguageSelection()', () => {
-    beforeEach(() => {
-      fixture = TestBed.createComponent(FavoriteListsComponent);
-      component = fixture.componentInstance;
-      component.contentLanguages = <any>[
-        { language: ContentLanguage.FRCH, localisedLanguage: 'frfrfr' },
-        { language: ContentLanguage.DECH, localisedLanguage: 'dedede' },
-      ];
-    });
-
-    it('should return null if company region is not CH', () => {
-      component.companyRegion = 'US';
-      const result = component.setupContentLanguageSelection(null);
-      expect(result).toBeNull();
-    });
-
-    describe('create favorite', () => {
-      it('should return an object based on FR content language if browser language is FR', () => {
-        const translocoStub = TestBed.inject(TranslocoService);
-        const activeLangSpy = spyOn(translocoStub, 'getActiveLang').and.returnValue('fr');
-        const translateSpy = spyOn(translocoStub, 'translate');
-        component.companyRegion = 'CH';
-        component.modalHeight = null;
-
-        const result = component.setupContentLanguageSelection(null);
-
-        expect(result.value).toEqual(component.contentLanguages[0]);
-        expect(component.modalHeight).toBeTruthy();
-        expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalled();
-      });
-
-      it('should return an object based on DE content language if browser language is DE', () => {
-        const translocoStub = TestBed.inject(TranslocoService);
-        const activeLangSpy = spyOn(translocoStub, 'getActiveLang').and.returnValue('de');
-        const translateSpy = spyOn(translocoStub, 'translate');
-        component.companyRegion = 'CH';
-        component.modalHeight = null;
-
-        const result = component.setupContentLanguageSelection(null);
-
-        expect(result.value).toEqual(component.contentLanguages[1]);
-        expect(component.modalHeight).toBeTruthy();
-        expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalled();
-      });
-
-      it('should return an object based on DE content language if browser language is not FR and not DE', () => {
-        const translocoStub = TestBed.inject(TranslocoService);
-        const activeLangSpy = spyOn(translocoStub, 'getActiveLang').and.returnValue('en');
-        const translateSpy = spyOn(translocoStub, 'translate');
-        component.companyRegion = 'CH';
-        component.modalHeight = null;
-
-        const result = component.setupContentLanguageSelection(null);
-
-        expect(result.value).toEqual(component.contentLanguages[1]);
-        expect(component.modalHeight).toBeTruthy();
-        expect(activeLangSpy).toHaveBeenCalled();
-        expect(translateSpy).toHaveBeenCalled();
-      });
-    });
-
-    describe('edit favorite', () => {
-      it('should return an object based on FR content language if selected favorite language is FR', () => {
-        const translocoStub = TestBed.inject(TranslocoService);
-        spyOn(translocoStub, 'getActiveLang');
-        const translateSpy = spyOn(translocoStub, 'translate');
-        component.companyRegion = 'CH';
-        component.modalHeight = null;
-        const mockFavoriteList = <any>{ language: ContentLanguage.FRCH };
-
-        const result = component.setupContentLanguageSelection(mockFavoriteList);
-
-        expect(result.value).toEqual(component.contentLanguages[0]);
-        expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalled();
-      });
-
-      it('should return an object based on DE content language if selected favorite language is DE', () => {
-        const translocoStub = TestBed.inject(TranslocoService);
-        spyOn(translocoStub, 'getActiveLang');
-        const translateSpy = spyOn(translocoStub, 'translate');
-        component.companyRegion = 'CH';
-        component.modalHeight = null;
-        const mockFavoriteList = <any>{ language: ContentLanguage.DECH };
-
-        const result = component.setupContentLanguageSelection(mockFavoriteList);
-
-        expect(result.value).toEqual(component.contentLanguages[1]);
-        expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalled();
-      });
-
-      it('should return an object based on DE content language if selected favorite language is not FR and not DE', () => {
-        const translocoStub = TestBed.inject(TranslocoService);
-        spyOn(translocoStub, 'getActiveLang');
-        const translateSpy = spyOn(translocoStub, 'translate');
-        component.companyRegion = 'CH';
-        component.modalHeight = null;
-        const mockFavoriteList = <any>{ language: 'en' };
-
-        const result = component.setupContentLanguageSelection(mockFavoriteList);
-
-        expect(result.value).toEqual(component.contentLanguages[1]);
-        expect(component.modalHeight).toBeTruthy();
-        expect(translateSpy).toHaveBeenCalled();
-      });
-    });
   });
 
   describe('onSelectionChanged', () => {

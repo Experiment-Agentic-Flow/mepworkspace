@@ -5,7 +5,7 @@ import { RepeatSearchTarget, SearchResult } from '@hcworkspace/shared/estimating
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PatternUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -39,10 +39,17 @@ describe('AutocountRepeatSearchComponent', () => {
     patternUtils = MockService(PatternUtils);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [AutocountRepeatSearchComponent, DxScrollViewTestDoubleComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,

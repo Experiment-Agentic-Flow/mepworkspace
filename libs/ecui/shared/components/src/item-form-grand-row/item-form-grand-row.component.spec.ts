@@ -1,6 +1,6 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
@@ -31,9 +31,17 @@ describe(ItemFormGrandRowComponent.name, () => {
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormGrandRowComponent],
-      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+      imports: [RouterTestingModule, FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
+      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub }]
     }).compileComponents();
   });
 

@@ -18,7 +18,6 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   patternURI: 'https://euservices.trimbleplatform.com/autocount',
-  annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   copyJobOrchestratorURI: 'https://euservices.trimbleplatform.com/copyjoborchestrators',
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
@@ -41,7 +40,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },

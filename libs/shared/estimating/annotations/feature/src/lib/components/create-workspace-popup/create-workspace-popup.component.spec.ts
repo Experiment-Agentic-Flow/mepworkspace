@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { StateService } from '../../application-services/state.service';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -34,13 +34,21 @@ describe('CreateWorkspacePopupComponent', () => {
       isCurrentDrawingScaleIsometric$: of(),
     };
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxSelectBoxModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxSelectBoxModule, FormsModule, ReactiveFormsModule
+      ],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
         FormBuilder,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -56,7 +64,7 @@ describe('CreateWorkspacePopupComponent', () => {
     component.scales$.subscribe((scales) => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
       ]);
       done();
     });

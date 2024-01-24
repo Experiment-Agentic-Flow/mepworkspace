@@ -72,7 +72,16 @@ describe('MyQuotesAndOrdersComponent', () => {
     } as ProcurementPage<OrderSummaryResponse>
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [MyQuotesAndOrdersComponent, MockComponent(OrderListGridComponent)],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },

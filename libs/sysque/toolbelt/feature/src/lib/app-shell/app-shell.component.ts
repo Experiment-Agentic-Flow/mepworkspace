@@ -10,7 +10,7 @@ import { APP_SHELL_FACADE_TOKEN, IAppShellFacade } from '../../../../../toolbelt
 
 
 @Component({
-  selector: 'hcworkspace-app-shell',
+  selector: 'sysque-app-shell',
   templateUrl: './app-shell.component.html',
   styleUrls: ['./app-shell.component.scss'],
 })
@@ -57,6 +57,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.msgPopupContent = '';
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
+  
 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {

@@ -8,7 +8,7 @@ import { Observable, Subscription } from 'rxjs';
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-electrical-toolbelt',
+  selector: 'sysque-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
   styleUrls: ['./electrical-toolbelt.component.scss'],
 })

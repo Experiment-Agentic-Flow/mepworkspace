@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateModule } from 'devextreme-angular';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CommonModule } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -12,7 +12,7 @@ import { featureScopeFactory } from '../../../../transloco.scope';
   imports: [
     CommonModule,
     DxTemplateModule,
-    TranslocoModule,
+    TranslocoDirective,
     TranslocoLocaleModule,
     AngularSvgIconModule,
   ],

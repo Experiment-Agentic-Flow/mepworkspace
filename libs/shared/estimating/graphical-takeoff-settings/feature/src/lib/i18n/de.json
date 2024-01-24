@@ -18,6 +18,7 @@
     "saveUserAppSettingsSuccess": "Erfolgreich gespeichert",
     "saveUserAppSettingsError": "Speichern der Benutzer-App-Einstellungen ist fehlgeschlagen",
     "updateUserAppSettingsError": "[Failed to update user app settings]",
+    "customSymbolPoints": "Symbol Points",
     "stylesSettings": "Stile",
     "layerTemplatesSettings": "Layer Templates",
     "symbolPointsSettings": "Symbol Punkte",

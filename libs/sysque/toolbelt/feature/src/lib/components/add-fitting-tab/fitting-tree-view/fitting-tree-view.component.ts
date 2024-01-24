@@ -1,14 +1,17 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { Subscription } from 'rxjs';
 import { FITTING_TREE_VIEW_FACADE_TOKEN, IFittingTreeViewFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
+import { DxTreeViewComponent } from 'devextreme-angular';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
-  selector: 'hcworkspace-fitting-tree-view',
+  selector: 'sysque-fitting-tree-view',
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
 })
 export class FittingTreeViewComponent implements OnInit, OnDestroy {
+  @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
 
@@ -17,6 +20,14 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
       this.dataSource = items;
+    });
+
+    this.fittingTreeViewFacade.getLocalStorageUpdate().subscribe((key) => {
+      if(key === GlobalConstants.SELECTED_TAB_TREE_VIEW){
+        console.log('treeView',this.treeView);
+        
+        this.treeView.instance.collapseAll();
+      }
     });
 
   }

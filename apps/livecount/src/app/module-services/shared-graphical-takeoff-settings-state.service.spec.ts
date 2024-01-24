@@ -342,6 +342,17 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
+  describe('enableCustomSymbolPointsFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_CustomSymbolPoints: value } });
+        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+        expect(subject.enableCustomSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   it('should return defaultKeyboardShortcuts', () => {
     const result = [];
     const defaultKeyboardShortcuts = {
@@ -364,16 +375,5 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(defaultKeyboardShortcuts);
-  });
-
-  describe('isEUContent$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_SwissLicense: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.isEUContent$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 });

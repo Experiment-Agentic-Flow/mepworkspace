@@ -12,7 +12,7 @@ export class PanelDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = ApplyPanelDataComponent;
     sysquePopupConfig.data = new ProjectList();
-    (sysquePopupConfig.data as ProjectList[]) = [{ project: "project1", id: 1 }, { project: "project2", id: 2 }, { project: "project3", id: 3 }];
+    (sysquePopupConfig.data as ProjectList[]) = [{ projectName: "project1", id: 1 }, { projectName: "project2", id: 2 }, { projectName: "project3", id: 3 }];
     sysquePopupConfig.component.data = sysquePopupConfig.data
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
