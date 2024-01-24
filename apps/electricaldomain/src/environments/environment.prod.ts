@@ -6,6 +6,7 @@ export const environment: IEnvironment = {
   createEvent_URI: '',
   cableLogic_URI: '',
   loadLogic_URI: '',
+  distributionboardLogic_URI: '',
   
   authenticationURI: '',
   authorizationURI: '',
@@ -13,5 +14,6 @@ export const environment: IEnvironment = {
   consumerKey: '',
   productId: '',
   redirectUrl: '',
-  tpaasUrl: ''
+  tpaasUrl: '',
+
 };

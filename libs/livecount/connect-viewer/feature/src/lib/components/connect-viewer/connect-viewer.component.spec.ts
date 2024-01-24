@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ConnectViewerComponent, workspaceAPI } from './connect-viewer.component';
 import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
-import { EmbedAPI, UIAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
+import { EmbedAPI, UIAPI, ViewerAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('ConnectViewerComponent', () => {
   let component: ConnectViewerComponent;
@@ -35,7 +36,45 @@ describe('ConnectViewerComponent', () => {
       setMenu: jasmine.createSpy('TrimbleWorkspaceAPI.ui.setMenu'),
       setActiveMenuItem: jasmine.createSpy('TrimbleWorkspaceAPI.ui.setActiveMenuItem'),
     };
-    trimbleWorkspaceAPI = { embed: embedAPI, ui: uiAPI } as WorkspaceAPI;
+
+    const viewerAPI: ViewerAPI = {
+      setSelection: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setSelection'),
+      activateTool: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.activateTool'),
+      addIcon: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.addIcon'),
+      addSectionPlane: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.addSectionPlane'),
+      addTrimbimModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.addTrimbimModel'),
+      convertToObjectRuntimeIds: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.convertToObjectRuntimeIds'),
+      convertToObjectIds: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.convertToObjectIds'),
+      getCamera: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getCamera'),
+      getColoredObjects: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getColoredObjects'),
+      getIcon: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getIcon'),
+      getLayers: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getLayers'),
+      getLoadedModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getLoadedModel'),
+      getModels: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getModels'),
+      getObjectProperties: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getObjectProperties'),
+      getObjects: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getObjects'),
+      getPresentation: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getPresentation'),
+      getSectionPlanes: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSectionPlanes'),
+      getSelection: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSelection'),
+      getSnapshot: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSnapshot'),
+      getTrimbimModels: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getTrimbimModels'),
+      placeModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.placeModel'),
+      removeIcon: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.removeIcon'),
+      removeSectionPlanes: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.removeSectionPlanes'),
+      removeTrimbimModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.removeTrimbimModel'),
+      reset: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.reset'),
+      setCamera: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setCamera'),
+      setObjectState: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setObjectState'),
+      setOpacity: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setOpacity'),
+      setAccessTokens: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setAccessTokens'),
+      setLayersVisibility: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setLayersVisibility'),
+      toggleModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.toggleModel'),
+      toggleModelVersion: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.toggleModelVersion'),
+      getSettings: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSettings'),
+      setSettings: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setSettings'),
+    };
+
+    trimbleWorkspaceAPI = { embed: embedAPI, ui: uiAPI, viewer: viewerAPI } as WorkspaceAPI;
 
     workspaceAPIConnectSpy = spyOn(workspaceAPI, 'connect').and.callFake(() => {
       return Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI);
@@ -47,6 +86,20 @@ describe('ConnectViewerComponent', () => {
       selectedConnectFileId$: of('connectFileId'),
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
+      selectedRowItem$: of(<any>[
+        {
+          id: 'id',
+          itemDescription: 'itemDescription',
+          itemType: 'itemTypeId',
+          origin: OriginType.model3D,
+          estimateId: 'estimateId',
+          referenceId: 'connectFileId',
+          model3DItemIdIndex: {
+            id: 'id',
+            idx: 0,
+          },
+        },
+      ]),
     });
     spyOnAllFunctions(stateService);
     await TestBed.configureTestingModule({
@@ -118,4 +171,41 @@ describe('ConnectViewerComponent', () => {
     connectArgs[1]();
     expect(workspaceAPI.connect).toHaveBeenCalled();
   });
+
+  it('should highlight 3D element if api and selectedRowItem exist', fakeAsync(() => {
+    // Arrange
+    component.wsApi = trimbleWorkspaceAPI;
+    component.connectViewer = jasmine.createSpy('connectViewer');
+    // Act
+    component.ngOnInit();
+    stateService.selectedConnectFileId$ = of('modelConnectFileId');
+    stateService.selectedRowItem$ = of(<any>[
+      {
+        id: 'id',
+        itemDescription: 'itemDescription',
+        itemType: 'itemTypeId',
+        origin: OriginType.model3D,
+        estimateId: 'estimateId',
+        referenceId: 'connectFileId',
+        model3DItemIdIndex: {
+          id: 'id',
+          idx: 0,
+        },
+      },
+    ]);
+    tick();
+    // Assert
+    expect(trimbleWorkspaceAPI.viewer.setSelection).toHaveBeenCalledWith(
+      {
+        modelObjectIds: [
+          {
+            modelId: component.selectedRowItem.referenceId,
+            objectRuntimeIds: [component.selectedRowItem.model3DItemIdIndex.idx],
+          },
+        ],
+      },
+      'set'
+    );
+    expect(component.connectViewer).not.toHaveBeenCalled();
+  }));
 });

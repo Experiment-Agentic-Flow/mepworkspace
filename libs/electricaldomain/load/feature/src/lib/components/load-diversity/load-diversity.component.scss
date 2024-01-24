@@ -1,0 +1,17 @@
+div.table {
+    display: table;
+}
+
+div.row {
+    display: table-row;
+}
+
+div.col {
+    display: table-cell;
+}
+
+.chips-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
