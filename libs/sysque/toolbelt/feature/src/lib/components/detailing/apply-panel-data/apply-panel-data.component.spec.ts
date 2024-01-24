@@ -12,6 +12,7 @@ import { Subscription, of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { PanelDataFacade } from '../../../+state/panel-data/panel-data-facade';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
@@ -238,46 +239,46 @@ describe('ApplyPanelDataComponent', () => {
     expect(applyPanelDataSpy).toHaveBeenCalledWith(component.selectedItem);
   });
 
-  it('should handle storage event and set error flag when receiving error response', () => {
-    const event = new StorageEvent('storage', {
-      key: GlobalConstants.PANEL_DATA_RESPONSE,
-      newValue: JSON.stringify(PanelCircuitDataReturnCodes.Error),
-    });
-    const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
-    component.isError = false;
-
-    component.handleStorageEvent(event);
-
-    expect(component.isError).toBe(true);
-    expect(applyPanelDataSpy).toHaveBeenCalled();
-  });
-
-  it('should handle storage event and set warning flag when receiving no selection response', () => {
-    const event = new StorageEvent('storage', {
-      key: GlobalConstants.PANEL_DATA_RESPONSE,
-      newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
-    });
-    const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
-    component.isWarning = false;
-
-    component.handleStorageEvent(event);
-
-    expect(component.isWarning).toBe(true);
-    expect(applyPanelDataSpy).toHaveBeenCalled();
-  });
-
   it('should handle storage event and do nothing when receiving empty response', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.PANEL_DATA_RESPONSE,
       newValue: '',
     });
-    const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
+    const showSysqueAlertSpy = jest.spyOn(component, 'showSysqueAlert');
+
     component.handleStorageEvent(event);
 
-    expect(component.isSuccess).toBe(false);
-    expect(component.isError).toBe(false);
-    expect(component.isWarning).toBe(false);
-    expect(applyPanelDataSpy).toHaveBeenCalled();
+    expect(showSysqueAlertSpy).not.toHaveBeenCalled();
+  });
+
+  it('should handle storage event and show error alert when receiving error response', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.Error),
+    });
+    const showSysqueAlertSpy = jest.spyOn(component, 'showSysqueAlert');
+
+    component.handleStorageEvent(event);
+
+    expect(showSysqueAlertSpy).toHaveBeenCalledWith(
+      'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.',
+      AlertType.Error
+    );
+  });
+
+  it('should handle storage event and show warning alert when receiving no selection response', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
+    });
+    const showSysqueAlertSpy = jest.spyOn(component, 'showSysqueAlert');
+
+    component.handleStorageEvent(event);
+
+    expect(showSysqueAlertSpy).toHaveBeenCalledWith(
+      'Please Select Fittings to Apply Panel/Circuit Data.',
+      AlertType.Warning
+    );
   });
   it('should show structure selection required alert when receiving no selection response', () => {
     const response = JSON.stringify(PanelCircuitDataReturnCodes.NoSelection);
@@ -300,16 +301,26 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.componentAlertTitle).toBe('Selection Mismatch...');
     expect(component.msgcontent).toBe('Please Select Conduits..and Try Again.');
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, 'Selection Mismatch...');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Please Select Conduits..and Try Again.');
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(
+      GlobalConstants.MSG_CONTENT,
+      'Please Select Conduits..and Try Again.'
+    );
   });
-  it('should validate apply selection and set visible and isValid flags accordingly', () => {
-    const mockResponse = PanelCircuitDataReturnCodes.ValidSelection;
-    jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(mockResponse));
 
+  it('should validate apply selection and set visibility and validity based on response', () => {
+    // Arrange
+    const response = PanelCircuitDataReturnCodes.ValidSelection;
+    jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(response));
+    const showAlertSpy = jest.spyOn(component, 'showAlert');
+
+    // Act
     component.validateApplySelection();
 
+    // Assert
+    expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
     expect(component.visible).toBe(true);
     expect(component.isValid).toBe(true);
+    expect(showAlertSpy).not.toHaveBeenCalled();
   });
 
   it('should close the window and emit the close event', () => {
@@ -325,5 +336,45 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.visible).toBe(false);
     expect(closeWindowSpy).toHaveBeenCalled();
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should show sysque alert with the provided message and alert type', () => {
+    // Arrange
+    const message = 'Test message';
+
+    // Act
+    component.showSysqueAlert(message, AlertType.Warning);
+
+    // Assert
+    expect(component.height).toBe(490);
+    expect(component.warningMessage).toBe(message);
+    expect(component.alertType).toBe(AlertType.Warning);
+  });
+
+  it('should resize window and clear warning message on dismiss click', () => {
+    // Arrange
+    const alertHeight = 440;
+    const windowResizeSpy = jest.spyOn(component, 'windowResize');
+
+    // Act
+    component.onDismissClick();
+
+    // Assert
+    expect(windowResizeSpy).toHaveBeenCalledWith(alertHeight);
+    expect(component.warningMessage).toBe('');
+  });
+
+  it('should handle selection mismatch response and set validity and visibility accordingly', () => {
+    // Arrange
+    const response = PanelCircuitDataReturnCodes.SelectionMismatch;
+    jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(response));
+    const showAlertSpy = jest.spyOn(component, 'showAlert');
+
+    // Act
+    component.validateApplySelection();
+
+    // Assert
+    expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
+    expect(showAlertSpy).toHaveBeenCalledWith(response);
   });
 });

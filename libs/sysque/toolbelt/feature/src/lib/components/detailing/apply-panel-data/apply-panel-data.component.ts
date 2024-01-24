@@ -18,6 +18,7 @@ import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-st
 import { SelectedPanelDataItems } from '../../../models/selected-panelData-items';
 import { select } from '@ngrx/store';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-apply-panel-data',
@@ -26,7 +27,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 })
 export class ApplyPanelDataComponent implements OnInit {
   @Input() data: any;
-  @Input() visible: boolean;
+  @Input() visible: boolean=false;
   @Input() applicationTitle: string;
   @Input() componentTitle: string;
   @Input() width: number;
@@ -60,14 +61,17 @@ export class ApplyPanelDataComponent implements OnInit {
   isShoiwWindow: boolean = false;
   selectedItem: SelectedPanelDataItems;
   selectedCircuit: CircuitList[] = [];
+  warningMessage: string;
+  alertType: string;
+
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
     @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.PANEL_DATA_RESPONSE, '');
-    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE,'');
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, '');
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, '');
     this.validateApplySelection();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
@@ -124,11 +128,13 @@ export class ApplyPanelDataComponent implements OnInit {
       }
       const response = JSON.parse(event.newValue);
       if (response == PanelCircuitDataReturnCodes.Error) {
-        this.isError = true;
+        this.showSysqueAlert(
+          'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.',
+          AlertType.Error
+        );
       } else if (response == PanelCircuitDataReturnCodes.NoSelection) {
-        this.isWarning = true;
+        this.showSysqueAlert('Please Select Fittings to Apply Panel/Circuit Data.', AlertType.Warning);
       }
-      this.windowResize(490);
     }
   }
   ngOnDestroy(): void {
@@ -153,6 +159,17 @@ export class ApplyPanelDataComponent implements OnInit {
     } else {
       this.removeCircuit(circuitName);
     }
+  }
+
+  showSysqueAlert(message: string, alertType: string) {
+    this.windowResize(490);
+    this.warningMessage = message;
+    this.alertType = alertType;
+  }
+
+  onDismissClick() {
+    this.windowResize(440);
+    this.warningMessage = '';
   }
 
   addCircuitIfNotPresent(circuitName: string) {
@@ -183,7 +200,7 @@ export class ApplyPanelDataComponent implements OnInit {
   onProjectValueChanged(event: any) {
     this.project = event.value.projectName;
     this.panel = '';
-
+    this.panelIndex = 0;
     this.circuitCheck = [];
     this.isWarning = false;
     this.getPanelData(false);
@@ -266,12 +283,16 @@ export class ApplyPanelDataComponent implements OnInit {
     this.populateSelectedCircuits();
     this.prepareSelectedItem();
     this.applyPanelData();
-   }
+  }
 
   private handleWarning() {
     if (this.circuitCheck.length === 0) {
       this.isWarning = true;
-   }
+      this.showSysqueAlert('Please Select Fittings to Apply Panel/Circuit Data.', AlertType.Warning);
+    } else {
+      this.isWarning = false;
+      this.windowResize(440);
+    }
   }
 
   private populateSelectedCircuits() {
@@ -290,12 +311,15 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private applyPanelData() {
+    if(this.selectedCircuit.length > 0)
+    {
     this.panelDataFacade.applyPanelData(this.selectedItem);
+    }
   }
 
   validateApplySelection() {
     this.validSelection$ = this.panelDataFacade.validateSelection();
-    this.validSelectionSubscription = this.validSelection$.subscribe((response : string) => {
+    this.validSelectionSubscription = this.validSelection$.subscribe((response: string) => {
       if (response == PanelCircuitDataReturnCodes.ValidSelection.toString()) {
         this.visible = true;
         this.isValid = true;
@@ -313,7 +337,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   showAlert(response: string) {
     switch (JSON.parse(response)) {
-       case PanelCircuitDataReturnCodes.NoSelection:
+      case PanelCircuitDataReturnCodes.NoSelection:
         this.componentAlertTitle = 'Structure Selection Required...';
         this.msgcontent = 'Please Select Some Structure.';
         break;
