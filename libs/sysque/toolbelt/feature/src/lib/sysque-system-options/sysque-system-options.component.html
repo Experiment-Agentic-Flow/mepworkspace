@@ -9,7 +9,7 @@
 
     </div>
     <dx-select-box class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
-      [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)">
+       [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)" [disabled]="disabled" [value]="categories[categoryIndex]">
       <div *dxTemplate="let data of 'item'">
         {{ data.text }}
       </div>

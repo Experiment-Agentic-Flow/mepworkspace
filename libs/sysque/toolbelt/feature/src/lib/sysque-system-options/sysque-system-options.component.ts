@@ -4,6 +4,7 @@ import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
+import { GlobalConstants } from '../constants/global-constants';
 
 @Component({
   selector: 'sysque-system-options',
@@ -33,11 +34,32 @@ export class SysqueSystemOptionsComponent implements OnInit {
   showClose = false;
   selectedCategory: string;
   result: any;
+  systemState: any;
+  categoryIndex: number = -1;
+  disabled: boolean = false;
+  displayExpr: string = '';
   constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade,
     @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
 
   ngOnInit(): void {
     this.toolbeltFacade.showWindow();
+    this.validateApply();
+  }
+
+  validateApply() {
+    if (this.data.buttonLabel === 'Apply') {
+      this.systemState = this.systemOptionsFacade.getLocalStorageItem(GlobalConstants.SYSTEM_STATE);
+      this.systemName = this.oldSystemName = (this.systemState as { selectedSystem?: string; selectedCategory?: string; })?.selectedSystem ?? '';
+      this.selectedCategory = (this.systemState as { selectedSystem?: string; selectedCategory?: string; })?.selectedCategory ?? '';
+      this.displayExpr = this.selectedCategory;
+      this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
+      console.log(this.systemName, this.oldSystemName, this.selectedCategory, this.categoryIndex);
+      if (this.categoryIndex > -1) {        
+        this.disabled = true;
+      } else {
+        this.disabled = false;
+      }
+    }
   }
 
   onUserInputChanged() {
@@ -107,15 +129,16 @@ export class SysqueSystemOptionsComponent implements OnInit {
       this.showAlertSelection()
     }
     else {
-      //TODO: Need to implement the logic for create system
       this.hideAlert();
       console.log(this.systemName, this.selectedCategory);
       this.result = this.requestSystemOptions();
       if (this.result != null) {
+        console.log(this.result);
         if (this.result === SystemOptionsReturnCodes.SystemExists) {
           this.showAlertOnSystemExists()
         }
         else {
+          this.systemOptionsFacade.updateSystemInfo(this.systemName);
           this.closeWindow();
         }
       }
@@ -123,6 +146,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   requestSystemOptions() {
+    debugger;
     const val = this.data.buttonLabel == 'Create'
       ? this.systemOptionsFacade.requestSystemOptions('OnCreateSystemDialogClick', this.systemName, this.selectedCategory)
       : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);
