@@ -388,7 +388,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   setUpToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.showColumnPicker = false;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomHtmlToolbarItem,
