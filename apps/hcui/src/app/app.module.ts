@@ -86,18 +86,12 @@ import {
   HcuiSplitPrimaryDrawingFeatureModule,
   PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/split-primary-drawing/feature';
-import {
-  StateService as SummaryStateServiceInterface,
-} from '@hcworkspace/hcui/summary/data-access';
-import {
-  AssemblyTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import {
-  StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
@@ -437,7 +431,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     {

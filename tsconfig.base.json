@@ -98,6 +98,15 @@
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
       "@hcworkspace/electricaldomain/controlpanel/feature": ["libs/electricaldomain/controlpanel/feature/src/index.ts"],
+      "@hcworkspace/electricaldomain/distributionboard/data-access": [
+        "libs/electricaldomain/distributionboard/data-access/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/distributionboard/feature": [
+        "libs/electricaldomain/distributionboard/feature/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/distributionboard/model": [
+        "libs/electricaldomain/distributionboard/model/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/load/model": ["libs/electricaldomain/load/model/src/index.ts"],
@@ -161,9 +170,6 @@
         "libs/hcui/split-primary-drawing/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/split-primary-drawing/feature": ["libs/hcui/split-primary-drawing/feature/src/index.ts"],
-      "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
-      "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
-      "@hcworkspace/hcui/summary/tokens": ["libs/hcui/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
@@ -194,6 +200,9 @@
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
