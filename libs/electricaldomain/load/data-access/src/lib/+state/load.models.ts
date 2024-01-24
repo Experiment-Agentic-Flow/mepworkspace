@@ -25,6 +25,7 @@ export interface ViewLoad {
   loadType?: LoadType;
   loading?: Loading;
   disconnection?: EarthFaultDisconnectionTime;
+  diversity?: Diversity;
 }
 
 export interface LoadOptions {
@@ -33,6 +34,7 @@ export interface LoadOptions {
   loading?: LoadingOptions;
   disconnection?: EarthFaultDisconnectionTimeOptions;
   regulation?: Regulation;
+  diversity?: DiversityOptions;
   nonEditableProperties: string[];
   unrestrictedProperties: string[];
 }
@@ -88,6 +90,11 @@ export interface Loading {
   current: number;
   powerFactor: number;
   thirdHarmonic: number;
+}
+
+export interface Diversity {
+  diversityFactor: number;
+  isDuty: boolean;
 }
 
 export interface LoadTypeOptions {
@@ -161,6 +168,12 @@ export interface LoadingOptions {
   current: NumberOptions;
   powerFactor: NumberOptions;
   thirdHarmonic: NumberOptions;
+}
+
+export interface DiversityOptions {
+  diversityFactor: NumberOptions;
+  isDuty: BooleanOptions;
+  calculatedDiversityFactor: number;
 }
 
 export interface CalculatedValues {

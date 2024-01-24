@@ -5,7 +5,7 @@ import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/
 import { GlobalConstants } from '../constants/global-constants';
 
 @Component({
-  selector: 'hcworkspace-remove-system',
+  selector: 'sysque-remove-system',
   templateUrl: './remove-system.component.html',
   styleUrls: ['./remove-system.component.scss'],
 })

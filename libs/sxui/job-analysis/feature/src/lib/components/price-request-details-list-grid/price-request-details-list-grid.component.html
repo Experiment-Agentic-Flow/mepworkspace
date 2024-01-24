@@ -21,6 +21,8 @@
       (onCellPrepared)="onCellPrepared($event)"
       [enabled]="false"
     >
+      <dxo-paging [enabled]="true" [pageSize]="allowedPageSizes[0]" [pageIndex]="0"></dxo-paging>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="allowedPageSizes" [showNavigationButtons]="true"></dxo-pager>
       <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
       <dxo-scrolling mode="Standard"></dxo-scrolling>
