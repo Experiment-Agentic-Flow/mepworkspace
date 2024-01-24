@@ -40,10 +40,6 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
         this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
     }
 
-    getLocalStorageUpdate(): Observable<string> {
-        return this.localStorageService.localStorageUpdate$;
-    }
-
     getLocalStorageItem(key: string): string {
         return this.localStorageService.getStorage(key);
     }

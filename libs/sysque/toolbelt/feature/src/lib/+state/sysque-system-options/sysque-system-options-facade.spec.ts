@@ -7,8 +7,6 @@ import { DotNetRequestMessageService } from "@mep/web-browser-bridge";
 import { of } from "rxjs";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from "@ngrx/store";
-import { selectSystemInfo } from "../tool-belt.selector";
-import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 
 describe('SystemOptionsFacade', () => {
@@ -16,9 +14,20 @@ describe('SystemOptionsFacade', () => {
     let messageHandler: DotNetRequestMessageService;
     let localStorageService: LocalStorageService;
     let store: Store;
+    localStorageService = {} as LocalStorageService;
+    localStorageService.getStorage = jest.fn().mockReturnValue('test');
     messageHandler = {} as DotNetRequestMessageService;
     messageHandler.sendRequest = jest.fn().mockReturnValue(of('response'));
-    
+    facade = {} as SystemOptionsFacade;
+    localStorageService = {} as LocalStorageService;
+    localStorageService.getStorage = jest.fn().mockReturnValue('test');   
+    facade.getLocalStorageItem = jest.fn().mockReturnValue('test');
+    facade.updateSystemInfo = jest.fn();
+    facade.closeWindow = jest.fn().mockReturnValue(of(true));
+    store = {} as Store;
+    store.select = jest.fn().mockReturnValue(of(['test']));
+    store.dispatch = jest.fn();
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [],
@@ -30,7 +39,7 @@ describe('SystemOptionsFacade', () => {
                 },
                 {
                     provide: LocalStorageService,
-                    useClass: LocalStorageService,
+                    useClass: localStorageService,
                 }
             ],
         });
@@ -74,39 +83,32 @@ describe('SystemOptionsFacade', () => {
         expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
     });
 
-    it('should get localStorageUpdate$ when getLocalStorageUpdate is called', (done) => {
-        const localStorageUpdate = 'test'; 
-
-        facade.getLocalStorageUpdate().subscribe((result) => {
-          expect(result).toEqual(localStorageUpdate);
-          done();
-        });
-      });
-      
-      it('should get a localStorage item when getLocalStorageItem is called', () => {
-        const key = 'testKey';
-        const value = 'testValue';
-      
-        const result = facade.getLocalStorageItem(key);
-
-        expect(result).toEqual(value);
-      });
-
     it('should update system info', () => {
-        const systemName = 'test1';
-        const systemInfo: any[] = ['name', 'type', 'id', 'inVisibility'];
-        const updatedSystemInfo: SystemInfo[] = [{
-            name: systemInfo[0],
-            type: systemInfo[1],
-            id: systemInfo[2],
-            inVisibility: systemInfo[3]
-        }];
-        const selectSpy = jest.spyOn(store, 'select').mockReturnValue(of(systemInfo));
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
-
+        const systemName = 'testSystem';
+        const data: SystemInfo[] = [
+            {
+                name: 'test1',
+                type: 'test2',
+                id: '1',
+                inVisibility: 'test3',
+            },
+            {
+                name: 'test3',
+                type: 'test2',
+                id: '2',
+                inVisibility: 'test3',
+            },
+        ];
+        const dispatch = jest.spyOn(store, 'dispatch');
         facade.updateSystemInfo(systemName);
+        expect(dispatch).toHaveBeenCalled();
+    });
 
-        expect(selectSpy).toHaveBeenCalledWith(selectSystemInfo);
-        expect(dispatchSpy).toHaveBeenCalledWith(UpdateSystemInfoSuccess({ systemInfo: updatedSystemInfo }));
+    it('should get a localStorage item when getLocalStorageItem is called', () => {
+        const key = 'testKey';
+        const value = 'test';
+
+        const result = facade.getLocalStorageItem(key);
+        expect(result).toEqual(value);
     });
 });

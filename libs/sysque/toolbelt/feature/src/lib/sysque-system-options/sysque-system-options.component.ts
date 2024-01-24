@@ -50,8 +50,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
     if (this.data.buttonLabel === 'Apply') {
       this.systemState = this.systemOptionsFacade.getLocalStorageItem(GlobalConstants.SYSTEM_STATE);
       this.systemName = this.oldSystemName = (this.systemState as { selectedSystem?: string; selectedCategory?: string; })?.selectedSystem ?? '';
-      this.selectedCategory = (this.systemState as { selectedSystem?: string; selectedCategory?: string; })?.selectedCategory ?? '';
-      this.displayExpr = this.selectedCategory;
+      this.selectedCategory = (this.systemState as { selectedSystem?: string; selectedCategory?: string; })?.selectedCategory ?? '';     
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
       console.log(this.systemName, this.oldSystemName, this.selectedCategory, this.categoryIndex);
       if (this.categoryIndex > -1) {        
@@ -139,6 +138,8 @@ export class SysqueSystemOptionsComponent implements OnInit {
         }
         else {
           this.systemOptionsFacade.updateSystemInfo(this.systemName);
+          localStorage.removeItem('systemCreationSuccess');
+          localStorage.setItem('systemCreationSuccess', 'true');
           this.closeWindow();
         }
       }

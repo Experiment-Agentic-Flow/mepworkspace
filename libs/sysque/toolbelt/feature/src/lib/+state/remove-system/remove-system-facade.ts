@@ -38,11 +38,7 @@ export class RemoveSystemFacade implements IRemoveSystemFacade {
         systemInfo.push(sytemName);
         this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
     }
-
-    getLocalStorageUpdate(): Observable<string> {
-        return this.localStorageService.localStorageUpdate$;
-    }
-
+    
     getLocalStorageItem(key: string): string {
         return this.localStorageService.getStorage(key);
     }
