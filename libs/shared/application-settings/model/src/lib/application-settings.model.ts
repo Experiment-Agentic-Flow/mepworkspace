@@ -11,7 +11,6 @@ export class ApplicationSettings {
 }
 
 export type Region = 'UK' | 'US' | 'CA';
-export type RegionLanguage = 'DECH' | 'FRCH';
 export type RegionRecord = Record<Region, string>;
 export type MeasurementUnits = 'UsScale' | 'MetricScale';
 
