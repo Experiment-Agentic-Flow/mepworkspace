@@ -76,22 +76,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureTopazDiscoveryUK$ should return TruEst_TopazDiscoveryUK FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_TopazDiscoveryUK: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureTopazDiscoveryUK$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureHvacDynamicForms$ should return TruEst_Hvac_Dynamic_Forms FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
