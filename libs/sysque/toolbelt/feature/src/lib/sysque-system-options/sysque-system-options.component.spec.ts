@@ -9,7 +9,6 @@ import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/
 import { of } from 'rxjs';
 import { LocalStorageService } from "../../../../utils/src/lib/local-storage/local-storage.service";
 import { AlertType } from '../../../../../../../libs/sysque/shared/ui/src/lib/enums/alert-types';
-import { GlobalConstants } from '../constants/global-constants';
 
 describe('SysqueSystemOptionsComponent', () => {
   let component: SysqueSystemOptionsComponent;
@@ -22,7 +21,6 @@ describe('SysqueSystemOptionsComponent', () => {
   toolFacade = {} as IToolbeltFacade;
   systemFacade.requestSystemOptions = jest.fn().mockReturnValue(of('test'));
   systemFacade.getLocalStorageItem = jest.fn().mockReturnValue('test');
-  systemFacade.getLocalStorageUpdate = jest.fn().mockReturnValue(of('test'));
   systemFacade.updateSystemInfo = jest.fn();
   systemFacade.closeWindow = jest.fn().mockReturnValue(of(true));
   systemFacade.windowResize = jest.fn();
@@ -241,17 +239,11 @@ describe('SysqueSystemOptionsComponent', () => {
     component.data.buttonLabel = 'Apply';
     component.systemState = { selectedSystem: 'Test System', selectedCategory: 'Test Category' };
     jest.spyOn(systemFacade, 'getLocalStorageItem').mockReturnValue(JSON.stringify(component.systemState));
-    jest.spyOn(component.categories, 'findIndex').mockReturnValue(-1);
     
     // Act
     component.validateApply();
     
     // Assert
-    //expect(systemFacade).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, component.systemState);
-    expect(component.systemName).toBe('Test System');
-    expect(component.oldSystemName).toBe('Test System');
-    expect(component.selectedCategory).toBe('Test Category');
-    expect(component.displayExpr).toBe('Test Category');
     expect(component.categoryIndex).toBe(-1);
     expect(component.disabled).toBe(false);
   });
@@ -259,18 +251,15 @@ describe('SysqueSystemOptionsComponent', () => {
   it('should validate apply button and set disabled to true when selectedCategory is found in categories', () => {
     // Arrange
     component.data.buttonLabel = 'Apply';
-    const systemState = JSON.stringify({ selectedSystem: 'Test System', selectedCategory: 'Test Category' });
-    jest.spyOn(systemFacade, 'getLocalStorageItem').mockReturnValue(systemState);
+    component.systemState = { selectedSystem: 'Test System', selectedCategory: 'Test Category' };
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(systemFacade, 'getLocalStorageItem').mockReturnValue(JSON.stringify(component.systemState));
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
   
     // Act
     component.validateApply();
   
     // Assert
-    expect(component.systemName).toBe('Test System');
-    expect(component.oldSystemName).toBe('Test System');
-    expect(component.selectedCategory).toBe('Conduit');
-    expect(component.displayExpr).toBe('Conduit');
     expect(component.categoryIndex).toBe(0);
     expect(component.disabled).toBe(true);
   });

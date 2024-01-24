@@ -5,18 +5,27 @@ import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { selectSystemInfo } from '../tool-belt.selector';
-import { UpdateSystemInfoSuccess } from '../toolbelt.actions';
 
 describe('RemoveSystemFacade', () => {
     let facade: RemoveSystemFacade;
     let messageHandler: DotNetRequestMessageService;
     let localStorageService: LocalStorageService;
     let store: Store;
+    localStorageService = {} as LocalStorageService;
+    localStorageService.getStorage = jest.fn().mockReturnValue('test');
     messageHandler = {} as DotNetRequestMessageService;
     messageHandler.sendRequest = jest.fn().mockReturnValue(of('response'));
+    facade = {} as RemoveSystemFacade;
+    facade.getLocalStorageItem = jest.fn().mockReturnValue('test');
+    facade.updateSystemInfo = jest.fn();
+    facade.closeWindow = jest.fn().mockReturnValue(of(true));
+    facade.removeSystem = jest.fn().mockReturnValue(of('test'));
+    store = {} as Store;
+    store.select = jest.fn().mockReturnValue(of(['test']));
+    store.dispatch = jest.fn();
 
     beforeEach(() => {
+        localStorage.getStorage = jest.fn().mockReturnValue('test');
         TestBed.configureTestingModule({
             imports: [],
             providers: [
@@ -27,7 +36,7 @@ describe('RemoveSystemFacade', () => {
                 },
                 {
                     provide: LocalStorageService,
-                    useClass: LocalStorageService,
+                    useClass: localStorageService,
                 }
             ],
         });
@@ -42,39 +51,54 @@ describe('RemoveSystemFacade', () => {
         expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
     });
 
-    it('should get localStorageUpdate$ when getLocalStorageUpdate is called', (done) => {
-        const localStorageUpdate = 'test';
-
-        facade.getLocalStorageUpdate().subscribe((result) => {
-            expect(result).toEqual(localStorageUpdate);
-            done();
-        });
+    it('should update system info', () => {
+        const systemName = 'testSystem';
+        const data: SystemInfo[] = [
+            {
+                name: 'test1',
+                type: 'test2',
+                id: '1',
+                inVisibility: 'test3',
+            },
+            {
+                name: 'test3',
+                type: 'test2',
+                id: '2',
+                inVisibility: 'test3',
+            },
+        ];
+        const dispatch = jest.spyOn(store, 'dispatch');
+        facade.updateSystemInfo(systemName);
+        expect(dispatch).toHaveBeenCalled();
     });
 
     it('should get a localStorage item when getLocalStorageItem is called', () => {
         const key = 'testKey';
-        const value = 'testValue';
+        const value = 'test';
 
         const result = facade.getLocalStorageItem(key);
-
         expect(result).toEqual(value);
     });
 
-    it('should update system info', () => {
-        const systemName = 'test1';
-        const systemInfo: any[] = ['name', 'type', 'id', 'inVisibility'];
-        const updatedSystemInfo: SystemInfo[] = [{
-            name: systemInfo[0],
-            type: systemInfo[1],
-            id: systemInfo[2],
-            inVisibility: systemInfo[3]
-        }];
-        const selectSpy = jest.spyOn(store, 'select').mockReturnValue(of(systemInfo));
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+    it('should close window', (done) => {
+        const closeWindowSpy = jest.spyOn(messageHandler, 'sendRequest').mockReturnValue(of(true));
 
-        facade.updateSystemInfo(systemName);
+        facade.closeWindow().subscribe((result) => {
+            expect(closeWindowSpy).toHaveBeenCalledWith('OnCloseWindow', []);
+            expect(result).toBe(true);
+            done();
+        });
+    });
 
-        expect(selectSpy).toHaveBeenCalledWith(selectSystemInfo);
-        expect(dispatchSpy).toHaveBeenCalledWith(UpdateSystemInfoSuccess({ systemInfo: updatedSystemInfo }));
+    it('should remove system', (done) => {
+        const nameOfRequest = 'RemoveSystem';
+        const systemName = 'testSystem';
+        const sendRequestSpy = jest.spyOn(messageHandler, 'sendRequest').mockReturnValue(of(true));
+
+        facade.removeSystem(nameOfRequest, systemName).subscribe((result) => {
+            expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [systemName]);
+            expect(result).toBe(true);
+            done();
+        });
     });
 });

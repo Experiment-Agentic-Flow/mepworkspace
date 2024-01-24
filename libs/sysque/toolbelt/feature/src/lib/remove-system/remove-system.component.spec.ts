@@ -20,7 +20,6 @@ describe('RemoveSystemComponent', () => {
   facade = {} as IRemoveSystemFacade;
   toolFacade = {} as IToolbeltFacade;
   facade.getLocalStorageItem = jest.fn().mockReturnValue('test');
-  facade.getLocalStorageUpdate = jest.fn().mockReturnValue(of('test'));
   facade.updateSystemInfo = jest.fn();
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.removeSystem = jest.fn().mockReturnValue(of('test'));

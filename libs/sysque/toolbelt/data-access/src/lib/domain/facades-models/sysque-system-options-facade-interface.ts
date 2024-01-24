@@ -10,7 +10,6 @@ export interface ISystemOptionsFacade {
     closeWindow(): Observable<boolean>;
     windowResize(height: number): void;    
     updateSystemInfo(systemName: string): unknown;
-    getLocalStorageUpdate(): Observable<string>;
     getLocalStorageItem(key:string):string;
 }
 
