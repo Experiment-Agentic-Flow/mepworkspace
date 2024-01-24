@@ -2368,7 +2368,7 @@ describe('ManageEstimateComponent', () => {
     
     const luNECA = [LaborUnits.NECA1Labor, LaborUnits.NECA2Labor, LaborUnits.NECA3Labor];
     const luNECANameKeys = [ "neca1Labor", "neca2Labor", "neca3Labor"] 
-    const luNECANames = [ "NECA Normal Labor", "NECA Difficult Labor", "NECA Vary Difficult Labor"] 
+    const luNECANames = [ "NECA Normal", "NECA Difficult", "NECA Very Difficult"] 
     luNECA.forEach((lu, index) => {
         it('should translate NECA Labor', () => {
         const expectedTranslation = luNECANames[index];

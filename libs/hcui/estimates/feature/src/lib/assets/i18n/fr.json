@@ -36,9 +36,9 @@
     "laborUnitNames": {
       "mcaaLabor": "Main d'oeuvre MCAA",
       "trimbleLabor": "Main d'oeuvre Trimble",
-      "neca1Labor": "Main d'oeuvre NECA normal",      
-      "neca2Labor": "Main d'oeuvre NECA difficile",
-      "neca3Labor": "Main d'oeuvre NECA très difficile"
+      "neca1Labor": "NECA normal",      
+      "neca2Labor": "NECA difficile",
+      "neca3Labor": "NECA très difficile"
     },    
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
