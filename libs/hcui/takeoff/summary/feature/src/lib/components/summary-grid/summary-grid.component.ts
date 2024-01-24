@@ -403,7 +403,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         takeoffLink.href = 'javascript:;';
         takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
         takeoffLink.onclick = () => {
-          this.router.navigate(['/takeoff']);
+          this.router.navigate(['/graphical-takeoff']);
         };
         replaceNoDataSpan.append(takeoffLink);
         replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2_of_2')}`);
