@@ -3,7 +3,7 @@ import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -44,17 +44,22 @@ describe('ContentListTreeComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        DevextremeTestDoublesModule
+      ],
       declarations: [
         ContentListTreeComponent,
         MockComponent(ManageContentListComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         {
           provide: ContentListTreeFacade,
           useFactory: () => contentListTreeFacade,
@@ -973,8 +978,8 @@ describe('ContentListTreeComponent', () => {
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith(
         jasmine.objectContaining({
-          title: `en.${featureScopeName}.contentListsTree.deleteListDialogTitle`,
-          message: `en.${featureScopeName}.contentListsTree.deleteListDialogDescription`,
+          title: `${featureScopeName}.contentListsTree.deleteListDialogTitle`,
+          message: `${featureScopeName}.contentListsTree.deleteListDialogDescription`,
         } as MEPDialogOptions)
       );
     });

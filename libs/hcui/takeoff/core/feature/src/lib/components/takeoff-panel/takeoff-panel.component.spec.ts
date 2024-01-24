@@ -14,7 +14,7 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
@@ -39,7 +39,16 @@ describe('TakeoffPanelComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         TakeoffPanelComponent,
         SliderPanelComponent,
@@ -51,7 +60,6 @@ describe('TakeoffPanelComponent', () => {
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     })
       .overrideComponent(TakeoffPanelComponent, {

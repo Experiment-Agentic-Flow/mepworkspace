@@ -8,7 +8,15 @@ import { featureScopeName } from './transloco.scope';
 describe('OrdersTranslocoLoadService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [OrdersTranslocoLoadService],
     });
   });

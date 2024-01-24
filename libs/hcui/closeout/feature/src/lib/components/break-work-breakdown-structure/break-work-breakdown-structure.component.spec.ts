@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { By } from '@angular/platform-browser';
 import { Breakdown, BreakdownPayloadModel, BreakdownType, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { BreakWorkBreakdownStructureComponent } from './break-work-breakdown-structure.component';
@@ -73,9 +73,17 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         SignedDecimalPipe,
         MockDirective(WorkBreakdownCategoryColorDirective),
       ],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
@@ -159,18 +167,6 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       expect(result).toEqual(component.wbsBreakColumnWidths.fr);
     });
 
-    it('should use the object for German if Swiss German', () => {
-      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de-CH');
-
-      const result = component.determineColumnWidths();
-
-      expect(languageSpy).toHaveBeenCalled();
-      expect(result).toEqual(component.wbsBreakColumnWidths.de);
-    });
-
     it('should set currentColumnWidths.globalAdjHours to 42 if language is English', () => {
       const globalAdjHoursValue = 42;
       fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
@@ -251,7 +247,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     fixture.detectChanges();
 
     const gridHeader = fixture.debugElement.query(By.css('h4')).nativeElement;
-    expect(gridHeader.textContent).toEqual('en.breakdownFactoring.factorGrids.wbsBreakdown');
+    expect(gridHeader.textContent).toEqual('breakdownFactoring.factorGrids.wbsBreakdown');
   });
 
   using

@@ -21,7 +21,7 @@ export class DistributorManagementEffects {
   loadRelationships$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorManagementActions.loadRelationships),
-      switchMap((action) =>
+      concatMap((action) =>
         this.relationshipManagerService.getRelationships(action.pageNumber, action.pageSize, action.status).pipe(
           map((relationships: Paginated<RelationshipResponse>) => {
             relationships.items = relationships.items.map((response: any) =>

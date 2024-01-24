@@ -7,7 +7,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -291,7 +291,13 @@ export async function estCompBeforeEachAsync() {
       UiCommonModule,
       TwineSpreadsheetModule,
       StoreModule.forRoot({}),
-      TranslocoTestingModule,
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+           defaultLang: 'en',
+        }
+      }),
       FormulasModule,
       SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
       SharedLabEqDbFeatureModule,
@@ -320,7 +326,6 @@ export async function estCompBeforeEachAsync() {
     providers: [
       { provide: Store },
       { provide: CostLibraryConfig, useValue: {} },
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
       { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       { provide: StateService, useFactory: () => stateServiceStub },
@@ -1074,7 +1079,7 @@ describe('EstimateComponent', () => {
     component.gotEstimate(eid);
     // Somehow, component.spreadsheet.flexGrid.columns.length=component.viewState.columns.length-1
 
-    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: en.fieldDisplayNames.estimateItem.wbsItem_code');
+    expect(component.views[10].sorts[0].fieldDisplayName).toBe('Est WBS: fieldDisplayNames.estimateItem.wbsItem_code');
     const estimateItems = component.estimate.estimateItems.getAll();
     // Should have 3 wbs items
     const wbsKeys = Object.keys(estimateItems[0].wbsItemsByCode);

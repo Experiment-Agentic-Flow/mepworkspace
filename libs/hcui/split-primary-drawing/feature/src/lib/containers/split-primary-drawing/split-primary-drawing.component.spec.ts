@@ -16,6 +16,7 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimati
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  CANVAS_CALLBACK_NAME,
   COMMAND,
   CanvasCommand,
   TOOL_CATEGORY,
@@ -48,7 +49,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       payload: {
         selectedLineItemId: string;
         itemDescription: string;
-        lineItemType: AnnotationGroupType
+        lineItemType: AnnotationGroupType;
       };
     }>();
     splitPrimaryDrawingFacade.activeTakeoff$ = new Subject<{
@@ -58,7 +59,11 @@ describe('SplitPrimaryDrawingComponent', () => {
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
-
+    splitPrimaryDrawingFacade.cancelTakeoffFromSplitTakeoff$ = new Subject<void>();
+    
+    splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
+      payload: { selectedLineItemId: string };
+    }>();
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
@@ -257,36 +262,13 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
     });
 
-    it('should close the spinner when link LineItem to Annotation failed', () => {
+    it('should cancel current action of canvas on cancel takeoff', () => {
       initComponent();
-      component.isSpinnerVisible = true;
       fixture.detectChanges();
 
-      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
+      (splitPrimaryDrawingFacade.cancelTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
 
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
-    it('should close the spinner when delete takeoff failed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.deleteTakeoffFailed$ as Subject<{ annotationGroupId: string }>).next({
-        annotationGroupId: '1',
-      });
-
-      expect(component.isSpinnerVisible).toEqual(false);
-    });
-
-    it('should close the spinner when delete takeoff completed', () => {
-      initComponent();
-      component.isSpinnerVisible = true;
-      fixture.detectChanges();
-
-      (splitPrimaryDrawingFacade.deleteTakeoffCompleted$ as Subject<void>).next(null);
-
-      expect(component.isSpinnerVisible).toEqual(false);
+      expect(canvasManagerService.cancelRun).toHaveBeenCalledOnceWith(true);
     });
 
     it('should call canvas manager setTakeoffTool with Count takeoff when starting takeoff with measure type count and is a digital drawing', () => {
@@ -379,6 +361,55 @@ describe('SplitPrimaryDrawingComponent', () => {
 
       expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
     });
+
+    it('should close the spinner when link LineItem to Annotation failed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.linkLineItemAnnotationFailed$ as Subject<void>).next(null);
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should close the spinner when delete takeoff failed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.deleteTakeoffFailed$ as Subject<{ annotationGroupId: string }>).next({
+        annotationGroupId: '1',
+      });
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should close the spinner when delete takeoff completed', () => {
+      initComponent();
+      component.isSpinnerVisible = true;
+      fixture.detectChanges();
+
+      (splitPrimaryDrawingFacade.deleteTakeoffCompleted$ as Subject<void>).next(null);
+
+      expect(component.isSpinnerVisible).toEqual(false);
+    });
+
+    it('should set selectedEstimateLineItemId$ with the new selected estimate line item id value from the broadcastedSelectAnnotationByEstimateLineItemId action', () => {
+      initComponent();
+      const selectedLineItemId = 'selected_line_item_id';
+
+      (
+        splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ as Subject<{
+          payload: { selectedLineItemId: string };
+        }>
+      ).next({ payload: { selectedLineItemId: selectedLineItemId } });
+
+      const results = [];
+      component.selectedEstimateLineItemId$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(selectedLineItemId);
+    });
   });
 
   describe('beforeUnloadHandler', () => {
@@ -407,9 +438,8 @@ describe('SplitPrimaryDrawingComponent', () => {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
-        sourceName: "recepticle"
+        sourceName: 'recepticle',
       } as AnnotationGroup;
-
 
       selectedLineItemToBeLinked = {
         payload: {
@@ -454,7 +484,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
         itemDescription: selectedLineItemToBeLinked.payload.itemDescription,
-        annotationSourceName: annotationGroup.sourceName
+        annotationSourceName: annotationGroup.sourceName,
       });
     });
   });
@@ -561,6 +591,32 @@ describe('SplitPrimaryDrawingComponent', () => {
 
       expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).not.toHaveBeenCalledTimes(1);
 
+    });
+  });
+  
+  describe('onCanvasCallback', () => {
+    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is false', () => {
+      initComponent();
+      const data = { isExternal: false };
+      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+    });
+
+    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined', () => {
+      initComponent();
+      const data = { isExternal: undefined, groupId: '1' };
+      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+    });
+
+    it('should not call primaryDrawingFacade.cancelTakeoff when data isExternal is true', () => {
+      initComponent();
+      const data = { isExternal: true }
+      component.onCanvasCallback({name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data});
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
     });
   });
 });

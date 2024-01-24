@@ -292,6 +292,32 @@ const reducer = createReducer(
       }
     });
   }),
+
+  on(LoadActions.setDiversityFactor, (state, { diversityFactor }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        diversity: {
+          ...state.loadEntity?.currentState?.diversity!, diversityFactor: diversityFactor
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setIsDuty, (state, { isDuty }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        diversity: {
+          ...state.loadEntity?.currentState?.diversity!, isDuty: isDuty
+        }
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

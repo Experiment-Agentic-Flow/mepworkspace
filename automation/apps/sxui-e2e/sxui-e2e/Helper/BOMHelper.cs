@@ -12,7 +12,7 @@ using TechTalk.SpecFlow;
 
 namespace sxui_e2e.Helper
 {
-  public class BOMHelper
+  public class BomHelper
   {
     private BOMCreation _bOMCreation;
     private BOMDetailPage _bOMDetailPage;
@@ -24,7 +24,7 @@ namespace sxui_e2e.Helper
     private Spinners _spinner;
     private WebDriverManager _webDriverManager;
 
-    public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
+    public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
       Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WebDriverManager webDriverManager)
     {
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];

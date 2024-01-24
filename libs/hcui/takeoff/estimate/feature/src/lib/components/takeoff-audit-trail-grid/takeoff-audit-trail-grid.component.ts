@@ -9,35 +9,33 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  defaultDeleteToolbarItem,
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
-import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import * as $ from 'jquery';
+import cloneDeep from 'lodash/cloneDeep';
+import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
-import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
-import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
+import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
-import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import cloneDeep from 'lodash/cloneDeep';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -50,7 +48,6 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
     TakeoffAuditTrailGridConfigFactory,
     TakeoffAuditTrailGridNaMechanicalConfig,
     TakeoffAuditTrailGridNaElectricalConfig,
-    TakeoffAuditTrailGridSwissConfig,
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
@@ -79,7 +76,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;
 
-  @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -446,11 +442,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-    combineLatest([this.stateService.updateScaleInformation$, this.stateService.isAnnotationGroupUpdated$])
+    combineLatest([
+      this.stateService.updateScaleInformation$,
+      this.stateService.isAnnotationGroupUpdated$,
+      this.stateService.isAnnotationGroupDeleted$,
+    ])
       .pipe(
         filter(
-          ([updateScaleInformation, isAnnotationGroupUpdated]) =>
-            updateScaleInformation?.success || isAnnotationGroupUpdated
+          ([updateScaleInformation, isAnnotationGroupUpdated, isAnnotationGroupDeleted]) =>
+            updateScaleInformation?.success || isAnnotationGroupUpdated || isAnnotationGroupDeleted
         ),
         takeUntil(this.unsubscribe$)
       )
@@ -515,8 +515,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
     if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      //let graphical takeoff handle deleting the row
-      this.removeRow.emit(selectedRowsData[0]);
+      this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
       return;
@@ -640,7 +639,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   refreshGrid() {
-    this.mepGrid.dxGrid?.instance.refresh();
+    this.mepGrid?.dxGrid?.instance.refresh();
   }
 
   getWbsTreeNameFromDatafield(dataField: string) {

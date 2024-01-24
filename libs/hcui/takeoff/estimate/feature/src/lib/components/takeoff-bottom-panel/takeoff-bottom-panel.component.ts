@@ -18,8 +18,7 @@ export class TakeoffBottomPanelComponent {
   @Input() activePanel: TakeoffBottomPanelType;
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
-  
-  @Output() removeRowFromAuditTrail = new EventEmitter<any>();
+
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
@@ -52,10 +51,6 @@ export class TakeoffBottomPanelComponent {
       })
     );
 
-  }
-
-  onRemoveRow(estimateLineItem) {
-    this.removeRowFromAuditTrail.emit(estimateLineItem);
   }
 
   onSelectItemId(id: string) {
