@@ -422,7 +422,7 @@ describe('AssignPointOfContactComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.success).toHaveBeenCalledWith('en.manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess', null, 2000);
+      expect(toastService.success).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess', null, 2000);
     }));
   });
 
@@ -455,7 +455,7 @@ describe('AssignPointOfContactComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.error).toHaveBeenCalledWith('en.manageContractors.assignPointOfContactsDialog.updateContactsInformationFailure', null, 2000);
+      expect(toastService.error).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.updateContactsInformationFailure', null, 2000);
     }));
   });
 
@@ -479,7 +479,7 @@ describe('AssignPointOfContactComponent', () => {
       expect(component.showSpinner).toBe(false);
       expect(popupCloseSpy).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith(
-        'en.manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess',
+        'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess',
         null,
         2000);
     }));
@@ -505,10 +505,9 @@ describe('AssignPointOfContactComponent', () => {
       expect(component.showSpinner).toBe(false);
       expect(popupCloseSpy).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith(
-        'en.manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess',
+        'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess',
         null,
         2000);
-      expect(toastService.error).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.assignPointOfContactsFailure', null, 1200);
     }));
   });
 

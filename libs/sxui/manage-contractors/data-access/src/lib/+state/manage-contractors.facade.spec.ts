@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { ManageContractorsFacade } from './manage-contractors.facade';
-import { ManageContractorsState } from './manage-contractors.reducer';
 import {
   AssignPopupRequest,
   Contractor,
+  DistributorContactModel,
   DistributorContactOperationsModel,
   DistributorSettings,
   DistributorUserModel,
+  DistributorUserResponseModel,
   EditPopupRequest,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest,
@@ -19,10 +20,14 @@ import { Store } from '@ngrx/store';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('ManageContractorsFacade', () => {
   let actions$: ReplaySubject<any>;
-  let mockDistributorContact: DistributorUserModel;
+  let mockDistributorUser: DistributorUserModel;
+  let mockDistributorContactUser: DistributorUserResponseModel;
+  let mockDistributorContact: DistributorContactModel;
+  let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
 
   const contractorsMockData = {
     branch: 'TSC',
@@ -59,15 +64,33 @@ describe('ManageContractorsFacade', () => {
     value: RelationshipStatusEnum.Approved
   };
 
+  mockDistributorContactUser = { id: 1, name: 'User Name 1' };
 
-  mockDistributorContact = {
+  mockDistributorUser = {
+    userName: 'User Name 1',
+    notificationFlag: true,
     attachmentFlag: true,
     id: 1,
     imageSrc: '/assets/images/profile.svg',
-    notificationFlag: true,
-    userName: 'User Name 1'
+    distributorContactId: 'testId'
   };
-  let store: MockStore<ManageContractorsState>;
+
+  mockDistributorContact = {
+    attachAnalysisToNotification: true,
+    id: 'test1',
+    notifyOfRequests: true,
+    distributorUser: mockDistributorContactUser
+  };
+
+  mockDistributorContactsResponse = {
+    items: [mockDistributorContact],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 100
+  };
+
   actions$ = new ReplaySubject(1);
 
   beforeEach(() => {
@@ -341,10 +364,10 @@ describe('ManageContractorsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
-      subject.updateDistributorContacts(mockDistributorContact, testRelationshipId);
+      subject.updateDistributorContacts(mockDistributorUser, testRelationshipId);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContacts({
-        contact: mockDistributorContact,
+        contact: mockDistributorUser,
         relationshipId: testRelationshipId
       }));
     });
@@ -400,9 +423,22 @@ describe('ManageContractorsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
-      subject.deleteDistributorContact([mockDistributorContact.distributorContactId]);
+      subject.deleteDistributorContact([mockDistributorUser.distributorContactId]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.deleteDistributorContact({contactIds: [mockDistributorContact.distributorContactId]}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.deleteDistributorContact({contactIds: [mockDistributorUser.distributorContactId]}));
+    });
+  });
+
+  describe('isUpdatedRelationshipDetailsSuccess$', () => {
+
+    it('should capture update relation ship details success action', () => {
+      const subject = TestBed.inject(ManageContractorsFacade);
+      const emits = [];
+      subject.isLoadDistributorContactsSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(ManageContractorsActions.loadDistributorContactsSuccess({distributorContacts: mockDistributorContactsResponse}));
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsSuccess({distributorContacts: mockDistributorContactsResponse}));
     });
   });
 });
