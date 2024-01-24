@@ -90,9 +90,10 @@ namespace liveCount_e2e.Hooks
         {
           _projectsPage.WaitUntilCreateButtonVisible();
         }
-        // If test is NOT tagged for projects, wnavigate to jobs page
+        // If test is NOT tagged for projects, navigate to jobs page
         else
         {
+          _projectsPage.IsClickJobsWithoutProjectsVisible();
           _projectsPage.ClickJobsWithoutProjectsLink();
           _jobsPage.IsCreateJobButtonDisplayed();
         }
@@ -108,10 +109,12 @@ namespace liveCount_e2e.Hooks
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
           _projectsPage.WaitUntilCreateButtonVisible();
         }
-        // landing page for next text execution set to Jobs page
+        // landing page for next text execution set to Projects page then Jobs page
         else
         {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+          _projectsPage.IsClickJobsWithoutProjectsVisible();
+          _projectsPage.ClickJobsWithoutProjectsLink();
           _jobsPage.IsCreateJobButtonDisplayed();
         }
       }
@@ -124,7 +127,9 @@ namespace liveCount_e2e.Hooks
       }
       else
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+        _projectsPage.IsClickJobsWithoutProjectsVisible();
+        _projectsPage.ClickJobsWithoutProjectsLink();
         _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
