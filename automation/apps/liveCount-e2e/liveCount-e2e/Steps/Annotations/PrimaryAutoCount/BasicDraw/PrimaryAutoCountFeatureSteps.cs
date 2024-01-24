@@ -245,10 +245,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      Thread.Sleep(150000);
+      Thread.Sleep(120000);
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      Thread.Sleep(150000);
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      //Thread.Sleep(150000);
+      _canvasSnackbarPage.ClickSnackbarNextButton();
       _waitHelper.PowerNap("large");
     }
 
