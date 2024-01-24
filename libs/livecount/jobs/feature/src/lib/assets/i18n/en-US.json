@@ -45,11 +45,11 @@
       "UsScale": "Imperial (feet, inches)"
     },
     "laborUnitNames": {
-      "mcaaLabor": "MCAA Labour",
-      "trimbleLabor": "Trimble Labour",
-      "neca1Labor": "NECA Normal Labour",      
-      "neca2Labor": "NECA Difficult Labour",
-      "neca3Labor": "NECA Very Difficult Labour"
+      "mcaaLabor": "MCAA Labor",
+      "trimbleLabor": "Trimble Labor",
+      "neca1Labor": "NECA Normal Labor",      
+      "neca2Labor": "NECA Difficult Labor",
+      "neca3Labor": "NECA Very Difficult Labor"
     },
     "createEstimateButton": "Create job",
     "nameRequired": "Name is required",
