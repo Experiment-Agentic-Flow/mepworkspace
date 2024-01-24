@@ -43,7 +43,7 @@ export class FavoriteListsFeatureStateService extends StateService {
       this.discoveryNAMechanicalProvider,
       this.dicoveryUKElectricalProvider,
       this.discoveryUKMechanicalProvider,
-      this.itemLibraryProvider
+      this.itemLibraryProvider,
     ]);
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.hvacFeatureEnabled$ = this.licenseFacade.featureHvacIndustry$;
@@ -51,21 +51,15 @@ export class FavoriteListsFeatureStateService extends StateService {
   }
 
   getSearchConfigs(industry: string): Observable<ContentSearchProviderConfig[]> {
-    return combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUK$,
-    ]).pipe(
-      switchMap(([isUKLicense, isCHLicense, isTopazUKEnabled]) => {
+    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
+      switchMap(([isUKLicense, isCHLicense]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
-          if (isTopazUKEnabled) {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
-            }
-            if (industry === DiscriminatorIndustry.Mechanical) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
-            }
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+          }
+          if (industry === DiscriminatorIndustry.Mechanical) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
           }
         } else {
           if (industry === DiscriminatorIndustry.Electrical) {
