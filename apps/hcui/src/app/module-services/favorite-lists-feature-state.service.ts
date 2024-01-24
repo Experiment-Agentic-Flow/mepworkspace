@@ -51,8 +51,8 @@ export class FavoriteListsFeatureStateService extends StateService {
   }
 
   getSearchConfigs(industry: string): Observable<ContentSearchProviderConfig[]> {
-    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
-      switchMap(([isUKLicense, isCHLicense]) => {
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
@@ -74,7 +74,6 @@ export class FavoriteListsFeatureStateService extends StateService {
         configs.push(
           this.itemLibrarySearchConfigFactory.getSearchConfig(
             isUKLicense,
-            isCHLicense,
             industry as DiscriminatorIndustry
           )
         );
