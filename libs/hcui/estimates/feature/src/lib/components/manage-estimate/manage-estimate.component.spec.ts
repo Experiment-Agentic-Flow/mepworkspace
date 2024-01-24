@@ -60,6 +60,7 @@ describe('ManageEstimateComponent', () => {
       }),
       estimateWbsReferenceTrees$: EMPTY,
       featureMCAALabor$: EMPTY,
+      featureNECALabor$: EMPTY,
       mcaaAuthDetails$: of({}),
       applicationId$: of(),
       get allUserProjects$() {
@@ -830,7 +831,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.projectId = 'testId';
         component.selectedProjectId = null;
-
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('testId');
@@ -847,6 +848,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
 
         const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -862,6 +864,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.estimateid = 'testId';
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -882,6 +885,7 @@ describe('ManageEstimateComponent', () => {
         spyOn(component, 'mapViewModelToFormFields').and.returnValue();
 
         const setAllowedLaborUnitsSpy = spyOn(component, 'setAllowedLaborUnits');
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -896,6 +900,7 @@ describe('ManageEstimateComponent', () => {
         component.isNewEstimate = false;
 
         const mapViewModelToFormFieldsSpy = spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -916,6 +921,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         spyOn(component, 'mapViewModelToFormFields').and.returnValue();
         const setAllowedLaborUnitsSpy = spyOn(component, 'setAllowedLaborUnits');
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -1986,6 +1992,24 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
+    it('should show NECA Labor as an option in Labor Units if feature flag is on and Electrical Industry on create', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.isUkLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isNECAFeatureFlag = true;
+
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
+
+      expect(component.allowedLaborUnits.length).toBe(4);
+      expect(component.allowedLaborUnits).toContain(LaborUnits.NECA1Labor);
+      expect(component.allowedLaborUnits).toContain(LaborUnits.NECA2Labor);
+      expect(component.allowedLaborUnits).toContain(LaborUnits.NECA3Labor);
+    });
+
     it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
@@ -1996,7 +2020,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(true);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, true);
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).toContain('MCAA Labor');
@@ -2012,7 +2036,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(true);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, true);
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).not.toContain('UKLabour');
@@ -2026,7 +2050,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(true);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
 
       expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
@@ -2041,7 +2065,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(true);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
 
       expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
@@ -2059,7 +2083,7 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(false);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, false);
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
@@ -2077,7 +2101,7 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(false);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, false);
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).toContain('MCAA Labor');
@@ -2095,7 +2119,7 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(false);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, false);
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).not.toContain('UKLabour');
@@ -2111,7 +2135,7 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(false);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, false);
 
       expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
@@ -2129,12 +2153,27 @@ describe('ManageEstimateComponent', () => {
 
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(false);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, false);
 
       expect(component.currentIndustry.type).toEqual(expected);
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
+  });
+
+  describe('NECA', () => {
+    it('should set isNECAFeatureFlag', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureNECALabor$ = of(true);
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.isNECAFeatureFlag).toBeTruthy();
+    });
   });
 
   describe('MCAA', () => {
@@ -2295,7 +2334,7 @@ describe('ManageEstimateComponent', () => {
         .withArgs('mepEstimates.estimates.doNotCopy' as any)
         .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
       const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('mepEstimates.estimates.mcaaLaborTranslationKey')
+        .withArgs('mepEstimates.estimates.laborUnitNames.mcaaLabor')
         .and.returnValue(expectedTranslation);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2316,7 +2355,7 @@ describe('ManageEstimateComponent', () => {
         .withArgs('mepEstimates.estimates.doNotCopy' as any)
         .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
       const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('mepEstimates.estimates.trimbleLaborTranslationKey')
+        .withArgs('mepEstimates.estimates.laborUnitNames.trimbleLabor')
         .and.returnValue(expectedTranslation);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2325,6 +2364,59 @@ describe('ManageEstimateComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledTimes(1);
       expect(result).toEqual(expectedTranslation);
+    });
+    
+    const luNECA = [LaborUnits.NECA1Labor, LaborUnits.NECA2Labor, LaborUnits.NECA3Labor];
+    const luNECANameKeys = [ "neca1Labor", "neca2Labor", "neca3Labor"] 
+    const luNECANames = [ "NECA Normal Labor", "NECA Difficult Labor", "NECA Vary Difficult Labor"] 
+    luNECA.forEach((lu, index) => {
+        it('should translate NECA Labor', () => {
+        const expectedTranslation = luNECANames[index];
+        const testLaborUnit = lu;
+        const translateService = TestBed.inject(TranslocoService);
+        spyOn(translateService, 'translateObject')
+          .withArgs('mepEstimates.createNewProject' as any)
+          .and.returnValue({ createProject: 'CreateProject' } as any)
+          .withArgs('mepEstimates.estimates.doNotCopy' as any)
+          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+        const translateSpy = spyOn(translateService, 'translate')
+          .withArgs('mepEstimates.estimates.laborUnitNames.' + luNECANameKeys[index])
+          .and.returnValue(expectedTranslation);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+
+        const result = component.getTranslatedLabor(testLaborUnit);
+
+        expect(translateSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(expectedTranslation);
+      });
+    });
+  });
+
+  describe('some utilities', () => {
+    it('should setLaborUnitsReadOnly', () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      component.isNECAFeatureFlag = false;
+      component.isNewEstimate = true;
+      component.estimateViewModel = <any>{ laborUnits: LaborUnits.TrimbleLabor };
+      component.setLaborUnitsReadOnly();
+      expect(component.laborUnitsReadOnly).toEqual(false);
+ 
+      component.isNECAFeatureFlag = true;
+      component.isNewEstimate = false;
+      component.estimateViewModel = <any>{ laborUnits: LaborUnits.NECA1Labor};
+      component.setLaborUnitsReadOnly();
+      expect(component.laborUnitsReadOnly).toEqual(true);
+    });
+
+    it('should isNECALabor', () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      expect(component.isNECALabor(LaborUnits.NECA1Labor)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECA2Labor)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECA3Labor)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.TrimbleLabor)).toEqual(false);
     });
   });
 
@@ -2480,7 +2572,7 @@ describe('ManageEstimateComponent', () => {
 
       expect(component.currentLaborUnit).toEqual(LaborUnits.MCAALabor);
       expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
-      expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
+      expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical, true);
     });
 
     it(`should default labor to the first value available if the new industry does not support the previously selected unit`, () => {
@@ -2499,7 +2591,7 @@ describe('ManageEstimateComponent', () => {
       component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
 
       expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
-      expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
+      expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical, true);
       expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
     });
   });

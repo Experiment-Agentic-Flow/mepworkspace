@@ -33,8 +33,13 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
-    "mcaaLaborTranslationKey": "MCAA Arbeit",
-    "trimbleLaborTranslationKey": "Trimble Arbeit",
+    "laborUnitNames": {
+      "mcaaLabor": "MCAA Arbeit",
+      "trimbleLabor": "Trimble Arbeit",
+      "neca1Labor": "[NECA Normal Labor]",      
+      "neca2Labor": "[NECA Difficult Labor]",
+      "neca3Labor": "[NECA Very Difficult Labor]"
+    },    
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",

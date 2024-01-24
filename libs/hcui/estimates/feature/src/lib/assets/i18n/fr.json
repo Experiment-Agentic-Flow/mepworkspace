@@ -33,8 +33,13 @@
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
-    "mcaaLaborTranslationKey": "Main d'oeuvre MCAA",
-    "trimbleLaborTranslationKey": "Main d'oeuvre Trimble",
+    "laborUnitNames": {
+      "mcaaLabor": "Main d'oeuvre MCAA",
+      "trimbleLabor": "Main d'oeuvre Trimble",
+      "neca1Labor": "Main d'oeuvre NECA normal",      
+      "neca2Labor": "Main d'oeuvre NECA difficile",
+      "neca3Labor": "Main d'oeuvre NECA très difficile"
+    },    
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
