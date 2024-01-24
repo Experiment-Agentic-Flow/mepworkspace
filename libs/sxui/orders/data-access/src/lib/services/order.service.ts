@@ -18,6 +18,7 @@ import {
   Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
+import { environment } from "../../../../../../../apps/sxui/src/environments/environment";
 
 const defaultVersion = "v1";
 const secondVersion = "v2";
@@ -105,12 +106,19 @@ export class OrderService {
   }
 
   sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
-    const sendOrderRequest = {
-      order,
-      orderLines,
+    const sendOrderRequest: SendOrderRequest = {
+      projectId: order.projectId,
+      projectName: order.projectName,
+      bomId: order.bomId,
+      bomName: order.bomName,
+      items: orderLines,
+      erpSync: order.erpSync,
+      applicationName: environment.applicationId,
+      phaseType: order.phaseType,
+      isDigital: order.isDigital,
       emailRequest
-    } as SendOrderRequest;
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/sendorder`, sendOrderRequest);
+    };
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/v2/orders/${order.id}?action=Send`, sendOrderRequest);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
