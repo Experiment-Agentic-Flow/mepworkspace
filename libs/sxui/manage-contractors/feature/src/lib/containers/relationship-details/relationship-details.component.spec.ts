@@ -1,12 +1,19 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { Contractor, RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  Contractor,
+  DistributorContactModel,
+  RelationshipStatusEnum
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { EMPTY, of, Subject } from 'rxjs';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('RelationshipDetailsComponent', () => {
   let component: RelationshipDetailsComponent;
@@ -27,15 +34,51 @@ describe('RelationshipDetailsComponent', () => {
     phone: '(608) 698-9077',
     companyName: 'Trade Service',
     contactPerson: 'Hunter Wagner',
-    supplierCompanyName: 'Innominds Distributor 1',
+    supplierCompanyName: 'Innominds Distributor 1'
   } as Contractor;
+
+  const mockDistributorContacts = [{
+    attachAnalysisToNotification: true,
+    id: 'testDistributor1',
+    notifyOfRequests: true,
+    distributorUser: {
+      id: 1,
+      name: 'User Name 1'
+    }
+  }] as DistributorContactModel[];
+
+  const mockUser = {
+    userName: 'User Name 1',
+    notificationFlag: true,
+    attachmentFlag: true,
+    imageSrc: '/assets/images/profile.svg',
+    distributorContactId: 'testDistributor1'
+  };
+
+  const mockPaginatedDistributorContacts = {
+    items: [...mockDistributorContacts],
+    itemCount: 2,
+    totalPages: 1,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 100
+  } as Paginated<DistributorContactModel>;
 
   beforeEach(waitForAsync(() => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => {},
-      closeAssignPopUp: () => {},
-      openUploadPopUp: () => {},
-      closeUploadPopUp: () => {},
+      openAssignPopUp: () => {
+      },
+      closeAssignPopUp: () => {
+      },
+      openUploadPopUp: () => {
+      },
+      closeUploadPopUp: () => {
+      },
+      loadDistributorContacts: () => {
+      },
+      getDistributorContacts$: EMPTY,
+      isLoadDistributorContactsSuccess$: EMPTY,
+      isLoadDistributorContactFailure$: EMPTY
     });
     TestBed.configureTestingModule({
       declarations: [RelationshipDetailsComponent, MockComponent(ChipComponent)],
@@ -44,15 +87,16 @@ describe('RelationshipDetailsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en'
           }
         }),
         TranslocoLocaleModule, DxScrollViewModule, DxAccordionModule
       ],
       providers: [
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        provideTranslocoLocale(),
+        provideTranslocoLocale()
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RelationshipDetailsComponent);
@@ -69,20 +113,20 @@ describe('RelationshipDetailsComponent', () => {
     const cases = [
       {
         status: RelationshipStatusEnum.Approved,
-        expectedTranslation: 'approved',
+        expectedTranslation: 'approved'
       },
       {
         status: RelationshipStatusEnum.Pending,
-        expectedTranslation: 'pending',
+        expectedTranslation: 'pending'
       },
       {
         status: RelationshipStatusEnum.Rejected,
-        expectedTranslation: 'rejected',
+        expectedTranslation: 'rejected'
       },
       {
         status: 'Unknown',
-        expectedTranslation: 'unknown',
-      },
+        expectedTranslation: 'unknown'
+      }
     ];
 
     cases.forEach((testData) => {
@@ -100,20 +144,20 @@ describe('RelationshipDetailsComponent', () => {
     const cases = [
       {
         index: 0,
-        expectedTranslation: 'contractorDetails',
+        expectedTranslation: 'contractorDetails'
       },
       {
         index: 1,
-        expectedTranslation: 'branchDetails',
+        expectedTranslation: 'branchDetails'
       },
       {
         index: 2,
-        expectedTranslation: 'pointofContact',
+        expectedTranslation: 'pointofContact'
       },
       {
         index: 12,
-        expectedTranslation: 'unknown',
-      },
+        expectedTranslation: 'unknown'
+      }
     ];
 
     cases.forEach((testData) => {
@@ -133,16 +177,16 @@ describe('RelationshipDetailsComponent', () => {
     const cases = [
       {
         index: 0,
-        expectedUrl: basPath + 'user.svg',
+        expectedUrl: basPath + 'user.svg'
       },
       {
         index: 1,
-        expectedUrl: basPath + 'location.svg',
+        expectedUrl: basPath + 'location.svg'
       },
       {
         index: 2,
-        expectedUrl: basPath + 'contact.svg',
-      },
+        expectedUrl: basPath + 'contact.svg'
+      }
     ];
 
     cases.forEach((testData) => {
@@ -161,16 +205,16 @@ describe('RelationshipDetailsComponent', () => {
     const cases = [
       {
         status: RelationshipStatusEnum.Approved,
-        expectedClass: 'relationship-details-approved',
+        expectedClass: 'relationship-details-approved'
       },
       {
         status: RelationshipStatusEnum.Pending,
-        expectedClass: 'relationship-details-contractorrequested',
+        expectedClass: 'relationship-details-contractorrequested'
       },
       {
         status: RelationshipStatusEnum.Rejected,
-        expectedClass: 'relationship-details-rejected',
-      },
+        expectedClass: 'relationship-details-rejected'
+      }
     ];
 
     cases.forEach((testData) => {
@@ -192,5 +236,36 @@ describe('RelationshipDetailsComponent', () => {
 
       expect(result).toEqual('unknown');
     });
+  });
+
+  describe('isLoadDistributorContactsSuccess$', () => {
+    it('should hide spinner and set list of contacts', () => {
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+      manageContractorsFacade.getDistributorContacts$ = of(mockPaginatedDistributorContacts);
+      const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+      const component = fixture.componentInstance;
+      component.rowData = mockContractorList;
+
+      component.ngOnInit();
+      expect(component.assignedContacts).toEqual([
+        jasmine.objectContaining(mockUser)
+      ]);
+      expect(component.showSpinner).toBe(false);
+    });
+  });
+
+  describe('isLoadDistributorContactFailure$', () => {
+    it('should update showSpinner, when loading of the users fails', fakeAsync(() => {
+      let isLoadDistributorContactFailure$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isLoadDistributorContactFailure$ = isLoadDistributorContactFailure$.asObservable();
+      component.ngOnInit();
+      isLoadDistributorContactFailure$.next({ errorMessage: 'error' });
+      tick();
+
+      expect(component.showSpinner).toBe(false);
+    }));
   });
 });

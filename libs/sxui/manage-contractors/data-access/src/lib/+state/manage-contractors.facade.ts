@@ -35,11 +35,11 @@ export class ManageContractorsFacade {
   isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
   isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsFailure));
   isLoadDistributorUsersFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorUsersFailure));
+  isLoadDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorContactsSuccess));
   isLoadDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorContactsFailure));
   isUpdateDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsSuccess));
   isUpdateDistributorContactsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsFailure));
   isUpdateDistributorContactSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactSuccess));
-  isUpdateDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactFailure));
   isDeleteDistributorContactSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.deleteDistributorContactSuccess));
   isDeleteDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.deleteDistributorContactFailure));
 
