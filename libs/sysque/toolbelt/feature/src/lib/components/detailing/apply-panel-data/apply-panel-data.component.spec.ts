@@ -11,6 +11,7 @@ import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/dom
 import { Subscription, of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { PanelDataFacade } from '../../../+state/panel-data/panel-data-facade';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
@@ -237,23 +238,9 @@ describe('ApplyPanelDataComponent', () => {
     expect(applyPanelDataSpy).toHaveBeenCalledWith(component.selectedItem);
   });
 
-  // it('should handle storage event and set success flag when receiving success response', () => {
-  //   const event = new StorageEvent('storage', {
-  //     key: 'applyPanelDataResponse',
-  //     newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
-  //   });
-  //   const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
-  //   component.isSuccess = false;
-
-  //   component.handleStorageEvent(event);
-
-  //   expect(component.isSuccess).toBe(true);
-  //   expect(applyPanelDataSpy).toHaveBeenCalled();
-  // });
-
   it('should handle storage event and set error flag when receiving error response', () => {
     const event = new StorageEvent('storage', {
-      key: 'applyPanelDataResponse',
+      key: GlobalConstants.PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.Error),
     });
     const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
@@ -267,7 +254,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should handle storage event and set warning flag when receiving no selection response', () => {
     const event = new StorageEvent('storage', {
-      key: 'applyPanelDataResponse',
+      key: GlobalConstants.PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
     });
     const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
@@ -281,7 +268,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should handle storage event and do nothing when receiving empty response', () => {
     const event = new StorageEvent('storage', {
-      key: 'applyPanelDataResponse',
+      key: GlobalConstants.PANEL_DATA_RESPONSE,
       newValue: '',
     });
     const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
@@ -300,8 +287,8 @@ describe('ApplyPanelDataComponent', () => {
 
     expect(component.componentAlertTitle).toBe('Structure Selection Required...');
     expect(component.msgcontent).toBe('Please Select Some Structure.');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith('msgTitle', 'Structure Selection Required...');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith('msgContent', 'Please Select Some Structure.');
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, 'Structure Selection Required...');
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Please Select Some Structure.');
   });
 
   it('should show selection mismatch alert when receiving selection mismatch response', () => {
@@ -312,8 +299,8 @@ describe('ApplyPanelDataComponent', () => {
 
     expect(component.componentAlertTitle).toBe('Selection Mismatch...');
     expect(component.msgcontent).toBe('Please Select Conduits..and Try Again.');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith('msgTitle', 'Selection Mismatch...');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith('msgContent', 'Please Select Conduits..and Try Again.');
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, 'Selection Mismatch...');
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Please Select Conduits..and Try Again.');
   });
   it('should validate apply selection and set visible and isValid flags accordingly', () => {
     const mockResponse = PanelCircuitDataReturnCodes.ValidSelection;
@@ -330,10 +317,10 @@ describe('ApplyPanelDataComponent', () => {
     component.visible = true;
     const closeWindowSpy = jest.spyOn(mockPanelDataFacade, 'closeWindow');
     const emitSpy = jest.spyOn(component.close, 'emit');
-  
+
     // Act
     component.closeWindow();
-  
+
     // Assert
     expect(component.visible).toBe(false);
     expect(closeWindowSpy).toHaveBeenCalled();

@@ -27,6 +27,7 @@ export class GlobalConstants {
     public static SYSTEM_INFO: string = "systemInfo";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
+    public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
 
 }
 

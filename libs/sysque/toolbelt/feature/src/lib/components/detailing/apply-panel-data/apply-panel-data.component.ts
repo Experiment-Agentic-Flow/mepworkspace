@@ -17,6 +17,7 @@ import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-i
 import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SelectedPanelDataItems } from '../../../models/selected-panelData-items';
 import { select } from '@ngrx/store';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
   selector: 'sysque-apply-panel-data',
@@ -65,7 +66,9 @@ export class ApplyPanelDataComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.panelDataFacade.localStorageUpdate('applyPanelDataResponse', '');
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.PANEL_DATA_RESPONSE, '');
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE,'');
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, '');
     this.validateApplySelection();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
     if (this.isValid) {
@@ -115,7 +118,7 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'applyPanelDataResponse') {
+    if (event.key === GlobalConstants.PANEL_DATA_RESPONSE) {
       if (event.newValue === '') {
         return;
       }
@@ -218,7 +221,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   private isPanelNameValid(): boolean {
     const panelName = this.panelList[0]?.panelName;
-    return this.panelList.length > 0 && panelName && panelName !== '' && panelName !== '--Select--';
+    return panelName && panelName !== '' && panelName !== '--Select--';
   }
 
   private setActivePanel(): void {
@@ -321,7 +324,7 @@ export class ApplyPanelDataComponent implements OnInit {
       default:
         break;
     }
-    this.panelDataFacade.localStorageUpdate('msgTitle', this.componentAlertTitle);
-    this.panelDataFacade.localStorageUpdate('msgContent', this.msgcontent);
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, this.msgcontent);
   }
 }
