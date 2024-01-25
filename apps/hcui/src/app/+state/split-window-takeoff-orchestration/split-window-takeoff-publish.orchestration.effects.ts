@@ -3,6 +3,7 @@ import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-pr
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -15,7 +16,8 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade
   ) {}
 
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
@@ -117,14 +119,18 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        withLatestFrom(
+          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$,
+          this.coreTakeoffFacade.takeoffStarted$
+        ),
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(([action, _]) => {
+        map(([action, _, takeoffStarted]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
               itemDescription: action.details.description,
               estimateLineItemId: action.details.itemId,
               measureType: action.details.measureType,
+              takeoffIdValue: takeoffStarted.id,
             })
           );
         })
@@ -136,17 +142,10 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.panelCancelled, TakeoffActions.panelClosed),
-        withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$
-        ),
-        filter(
-          ([_, isPrimaryDrawingDetached]) =>
-            isPrimaryDrawingDetached
-        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitTakeoff()
-          );
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitTakeoff());
         })
       ),
     { dispatch: false }
