@@ -15,13 +15,6 @@
     "systems": "Systems",
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
-    "contentLanguage": "Content Language",
-    "contentLanguageRequired": "Content language is required",
-    "contentLanguagePlaceholder": "Select content language",
-    "contentLanguageTypes": {
-      "DECH": "German (Switzerland)",
-      "FRCH": "French (Switzerland)"
-    },
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",

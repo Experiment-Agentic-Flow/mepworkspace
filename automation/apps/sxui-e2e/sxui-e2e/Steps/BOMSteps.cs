@@ -28,7 +28,7 @@ namespace sxui_e2e.Steps
     private BOMCreation _bOMFieldsExcelEstimateTemplate;
     private BOMCreation _bOMFieldsExcelModelTemplate;
     private BOMCreation _bOMFieldsSysqueFabrication;
-    private BOMHelper _bOMHelper;
+    private BomHelper _bOMHelper;
     private BOMListPage _bOMListPage;
     private BOMResults _bOMResults500Items;
     private BOMResults _bOMResultsAccubidAnywhere;
@@ -47,10 +47,11 @@ namespace sxui_e2e.Steps
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
+    private TearDownHelper _tearDownHelper;
 
-    public BOMSteps(BOMHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
-      ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
-      ProjectsPage projectsPage, Spinners spinners)
+    public BOMSteps(BomHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
+      ProjectDetailPage projectDetailPage, ProjectsPage projectsPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
+      Spinners spinners, TearDownHelper tearDownHelper)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -78,10 +79,11 @@ namespace sxui_e2e.Steps
       _bOMResultsSysqueFabrication = _bOMResults[4];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _scenarioContext = scenarioContext;
-      _projectsPage = projectsPage;
       _projectDetailPage = projectDetailPage;
       _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
+      _projectsPage = projectsPage;
       _spinner = spinners;
+      _tearDownHelper = tearDownHelper;
     }
 
     [Then(@"the (.*) BOM is created")]
@@ -121,18 +123,14 @@ namespace sxui_e2e.Steps
           AssertBom(_bOMResultsSysqueFabrication);
           break;
       }
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
+      _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
     [Then(@"the BOM is created")]
     public void ThenTheBOMIsCreated()
     {
       AssertBom(_bOMResultsAccubidClassic, false);
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectsPage.ClickProjectsLink();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
+      _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
     [Then(@"the BOM is deleted")]

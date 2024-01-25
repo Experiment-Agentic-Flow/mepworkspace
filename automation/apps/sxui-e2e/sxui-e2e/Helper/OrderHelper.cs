@@ -23,7 +23,7 @@ namespace sxui_e2e.Helper
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public OrderHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, BOMListPage bOMListPage, MyQuotesOrdersPage myQuotesOrdersPage, NavigationPanelPage navigationPanelPage,
+    public OrderHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, BOMListPage bOMListPage, MyQuotesOrdersPage myQuotesOrdersPage, NavigationPanelPage navigationPanelPage,
                       OrderDetailPage orderDetailPage, ProjectDetailPage projectDetailPage, Spinners spinner, WaitHelper waitHelper)
     {
       _navigationPanelPage = navigationPanelPage;

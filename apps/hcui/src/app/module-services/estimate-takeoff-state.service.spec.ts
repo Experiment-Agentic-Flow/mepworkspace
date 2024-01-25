@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  ContentProvider,
+  Discriminator,
+  DiscriminatorIndustry,
+} from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -28,6 +33,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
@@ -63,9 +69,6 @@ describe('EstimateTakeoffStateService', () => {
         return of(false);
       },
       featureFlagData$: EMPTY,
-      get featureTopazDiscoveryUK$() {
-        return of(false);
-      },
       featureDevFavouritesNewUX$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
     };
@@ -282,6 +285,32 @@ describe('EstimateTakeoffStateService', () => {
         },
       ])
     );
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.assemblyFavoritesContentProviderConfigs$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual([{ providerName: 'favorites' }]);
+  });
+
+  it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevFavouritesNewUX$ = of(true);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
+      of(<any>{ industry: DiscriminatorIndustry.Electrical })
+    );
+    const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
+    spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
+      .withArgs(
+        DiscriminatorIndustry.Electrical,
+        Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+      )
+      .and.returnValue(
+        of({
+          providerName: 'favorites',
+        } as ContentSearchProviderConfig)
+      );
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -808,20 +837,6 @@ describe('EstimateTakeoffStateService', () => {
     service.initializeGraphicalTakeoffStateForSaga();
 
     expect(graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation).toHaveBeenCalledTimes(1);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureTopazDiscoveryUK$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureTopazDiscoveryUK$').and.returnValue(of(testcase));
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureTopazDiscoveryUK$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {

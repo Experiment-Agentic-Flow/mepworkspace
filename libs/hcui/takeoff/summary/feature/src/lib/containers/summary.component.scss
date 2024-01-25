@@ -1,0 +1,33 @@
+@import 'trimbleThemes/core/colors.scss';
+
+:host ::ng-deep .summary-navigation-container .footer {
+  position: absolute;
+}
+
+:host ::ng-deep .dx-template-wrapper {
+  #updatePricesButtonToolbarItem,
+  #sendBomButtonToolbarItem {
+    color: $col_white;
+    &:hover {
+      color: $col_white !important;
+    }
+    &:disabled {
+      color: $col_white !important;
+    }
+    &:focus {
+      color: $col_white !important;
+    }
+  }
+}
+
+.summary-container {
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  background-color: $col_white;
+  position: relative;
+}
+
+.hasBreadcrumbs {
+  height: calc(100% - 33px);
+}
