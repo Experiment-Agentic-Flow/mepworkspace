@@ -6,3 +6,7 @@ export * from './lib/models/alt-item.model';
 export * from './lib/models/export-item.model';
 export * from './lib/models/import-cross-reference-popup';
 export * from './lib/models/product-classification.enum';
+export * from './lib/models/jobs-response.model';
+export * from './lib/models/jobs-response-data-item.model';
+export * from './lib/models/jobs-response-data-item-request.model';
+export * from './lib/models/jobs-response-data-item-response.model';

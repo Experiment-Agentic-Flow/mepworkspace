@@ -137,6 +137,16 @@ describe('AnnotationSerializer', () => {
       expect(annotation['truthy3']).toEqual([]);
     });
 
+    it('should set the sourceName on the annotation group', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          sourceName: "test Source"
+        }),
+      ]);
+      
+      expect(result.sourceName).toEqual("test Source");
+    });
+
     describe('angle', () => {
       [
         { existing: 90 * 0, expected: 90 * 0 },

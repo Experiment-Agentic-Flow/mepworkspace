@@ -14,6 +14,8 @@ describe('CategoryScopeComponent', () => {
   const mockCategoryScopeFacade = {
     tooltipMouseEnter: jest.fn(),
     getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
+    updateMenuItems: jest.fn(),
+    menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }])
   };
 
   const fittingItem1: Item = {
@@ -49,7 +51,13 @@ describe('CategoryScopeComponent', () => {
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
-    tooltipVisible: true
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: ''
   };
 
   const fittingItem2: Item = {
@@ -85,7 +93,13 @@ describe('CategoryScopeComponent', () => {
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
-    tooltipVisible: false
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: ''
   };
 
   beforeEach(async () => {
@@ -203,6 +217,38 @@ describe('CategoryScopeComponent', () => {
   
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
+  });
+
+  it('should add "Copy" and "Duplicate" to defaultItems', () => {
+    component.isMenuUpdated = false;
+    const item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Duplicate' })
+      ])
+    );
+  });
+
+  it('should add "Copy" to defaultItems', () => {
+    component.isMenuUpdated = false;
+    const item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      Shape: "Conduit"
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' })
+      ])
+    );
   });
 
   //#region manage mode styling tests

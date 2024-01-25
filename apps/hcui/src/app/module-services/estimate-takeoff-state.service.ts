@@ -54,7 +54,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
-  isSwissRegion$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
@@ -77,7 +76,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   companySettings$: Observable<CompanySettings>;
-  featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   linkSuccessResult$: Observable<{
@@ -157,7 +155,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.contentViewType$ = this.contentViewTypeService.viewType$;
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
-    this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
@@ -226,7 +223,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
-    this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;

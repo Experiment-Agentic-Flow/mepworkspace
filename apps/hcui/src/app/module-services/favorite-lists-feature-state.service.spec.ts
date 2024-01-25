@@ -28,8 +28,6 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      isCHLicenseFlag$: new BehaviorSubject(false),
-      featureTopazDiscoveryUK$: new BehaviorSubject(false),
       featureHvacIndustry$: EMPTY,
     });
 
@@ -109,7 +107,6 @@ describe('FavoriteListsFeatureStateService', () => {
       const expectedConfigs = [componentConfig, libraryConfig];
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
       licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
@@ -130,7 +127,6 @@ describe('FavoriteListsFeatureStateService', () => {
       const expectedConfigs = [componentConfig, libraryConfig];
 
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
       licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);

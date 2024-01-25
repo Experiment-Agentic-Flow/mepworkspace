@@ -380,9 +380,9 @@ const appRoutes: Routes = [
   {
     path: 'split-window-takeoff',
     loadChildren: () =>
-    import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),          
+      import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: {      
+    data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
           return activatedRouteSnapshot.data.breadcrumbData;
@@ -432,7 +432,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'summary',
-    loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
+    loadChildren: () => import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       //the breadcrumbs are added on the child routes
