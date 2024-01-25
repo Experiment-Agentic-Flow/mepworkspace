@@ -38,6 +38,7 @@ namespace sxui_e2e.Steps
     private BOMResults _bOMResultsExcelEstimateTemplate;
     private BOMResults _bOMResultsExcelModelTemplate;
     private BOMResults _bOMResultsSysqueFabrication;
+    private BOMResults _bOMResultsDeleteBomItem;
     private Messages _messages;
     private PricingHelper _pricingHelper;
     private ProjectDetailPage _projectDetailPage;
@@ -77,6 +78,7 @@ namespace sxui_e2e.Steps
       _bOMResultsExcelEstimateTemplate = _bOMResults[4];
       _bOMResultsExcelModelTemplate = _bOMResults[4];
       _bOMResultsSysqueFabrication = _bOMResults[4];
+      _bOMResultsDeleteBomItem = _bOMResults[7];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _scenarioContext = scenarioContext;
       _projectDetailPage = projectDetailPage;
@@ -145,7 +147,7 @@ namespace sxui_e2e.Steps
     [Then(@"the item is deleted from the BOM")]
     public void ThenTheItemIsDeletedFromTheBOM()
     {
-      Assert.Equal("8 items selected", _bOMDetailPage.ReturnItemCount());
+      Assert.Equal(_bOMResultsDeleteBomItem.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
       _bOMHelper.DeleteBOMByDeleteAllBOMItems();
       _projectsPage.ClickProjectsLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -168,7 +170,7 @@ namespace sxui_e2e.Steps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic, true);
       _bOMDetailPage.WaitUntilCheckBoxClickable();
-      _bOMDetailPage.ClickCheckboxSelectAll();
+      _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.WaitUntilCheckboxChecked();
       _bOMDetailPage.WaitUntilGetPricesButtonClickable();
     }
@@ -251,7 +253,7 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(bOMCreation);
       _bOMDetailPage.WaitUntilCheckBoxClickable();
-      _bOMDetailPage.ClickCheckboxSelectAll();
+      _bOMDetailPage.ClickCheckbox(0);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }

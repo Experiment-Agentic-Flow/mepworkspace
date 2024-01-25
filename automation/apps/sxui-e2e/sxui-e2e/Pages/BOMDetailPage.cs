@@ -33,7 +33,7 @@ namespace sxui_e2e.Pages
     private By _byGridFieldSupplierName = By.CssSelector("[data-test-field='supplierName']");
     private By _byGridFieldSupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
     private By _byItemsSelected = By.Id("showItemsSelected");
-    private By _byModalSubmit = By.Id("modalSubmit");
+    private By _byModalYesDeleteButton = By.Id("modalSubmit");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _byStatusBackground = By.CssSelector(".status-background");
@@ -47,10 +47,9 @@ namespace sxui_e2e.Pages
 
     public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_byBOMDeleteItem);
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
-    public void ClickCheckboxFirstItem() => ActionsHelper.Click(_byCheckbox, index: 1);
-    public void ClickCheckboxSelectAll() => ActionsHelper.Click(_byCheckbox, index: 0);
+    public void ClickCheckbox(int index= 0) => ActionsHelper.Click(_byCheckbox, index);
     public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
-    public void ClickModalSubmitButton() => ActionsHelper.Click(_byModalSubmit);
+    public void ClickYesDeleteButton() => ActionsHelper.Click(_byModalYesDeleteButton);
     public void ClickOrderButton() => ActionsHelper.Click(_byButtonOrder);
 
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);

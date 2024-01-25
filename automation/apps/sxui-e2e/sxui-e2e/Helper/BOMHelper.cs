@@ -69,7 +69,7 @@ namespace sxui_e2e.Helper
       CreateBOM(_bOMCreation);
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.WaitUntilCheckBoxVisible();
-      _bOMDetailPage.ClickCheckboxSelectAll();
+      _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.WaitUntilButtonDisabledInvisible();
       _bOMDetailPage.ClickGetPricesButton();
     }
@@ -102,13 +102,14 @@ namespace sxui_e2e.Helper
 
     public void DeleteFirstItemFromBOM()
     {
-      _bOMDetailPage.ClickCheckboxSelectAll();
-      _bOMDetailPage.ClickCheckboxFirstItem();
+      // de-selects the first checkbox(Select All), which is already selected from previous steps
+      _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.ClickCheckbox(1);
       _bOMDetailPage.ClickBOMDeleteItemButton();
-      _bOMDetailPage.ClickModalSubmitButton();
+      _bOMDetailPage.ClickYesDeleteButton();
       _bOMListPage.WaitUntilToastPopupIsVisible();
       _bOMListPage.WaitUntilToastPopupIsInvisible();
-      _bOMDetailPage.ClickCheckboxSelectAll();
+      _bOMDetailPage.ClickCheckbox(0);
     }
 
     public string ValidateProjectHasNoBom()
