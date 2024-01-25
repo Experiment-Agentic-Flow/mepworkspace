@@ -291,7 +291,7 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
       const results = [];
       subject
-        .sendOrder(mockOrder1,  [mockOrderLine] as OrderLineResponse[], emailRequest)
+        .sendOrder(mockOrder1, emailRequest)
         .subscribe((result) => results.push(result));
 
       const url = `http://procurementorderuri/v2/orders/${mockOrder1.id}?action=Send`;

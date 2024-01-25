@@ -105,16 +105,8 @@ export class OrderService {
     return this.httpClient.put<BatchResponse>(url, updateOrderLineRequest);
   }
 
-  sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
+  sendOrder(order: OrderResponse, emailRequest: OrderEmailRequestModel) {
     const sendOrderRequest: SendOrderRequest = {
-      projectId: order.projectId,
-      projectName: order.projectName,
-      bomId: order.bomId,
-      bomName: order.bomName,
-      items: orderLines,
-      erpSync: order.erpSync,
-      applicationName: environment.applicationId,
-      phaseType: order.phaseType,
       isDigital: order.isDigital,
       emailRequest
     };
