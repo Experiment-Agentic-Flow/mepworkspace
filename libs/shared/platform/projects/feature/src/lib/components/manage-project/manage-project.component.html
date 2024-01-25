@@ -30,12 +30,10 @@
         <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="isNewProject ? onCreateEvent($event) : onUpdateEvent($event)">
           <input type="hidden" name="id" formControlName="id" />
           <div class="row">
-            <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab" [ngClass]="{ hideComponent: !isProjectAddressVisible}">
-              <mat-tab>
-                <ng-template mat-tab-label>
-                  {{t('projects.tab.projectDetails')}}
-                </ng-template>
-                <div class="project-details-container">
+            <div>
+              <modus-tabs [tabs]="tabs" full-width="true" (tabChange)="onTabChange($event)" *ngIf="isProjectAddressVisible"></modus-tabs>
+              <div *ngIf="activeTab === t('projects.tab.projectDetails')">
+              <div class="project-details-container">
                 <div class="col">
                   <div class="custom-input-wrapper">
                     <label class="theme-input-label theme-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
@@ -139,28 +137,24 @@
                   </div>
                 </div>
                 </div>
-              </mat-tab>
+              </div>
 
-
-              <mat-tab *ngIf="isProjectAddressVisible">
-                <ng-template mat-tab-label>
-                  {{t('projects.tab.projectAddress')}}
-                </ng-template>
-                <div class="civic-address-container">
-                  <mep-civic-address
-                    #projectAddress
-                    id="project"
-                    [loadedAddress]="loadedAddress"
-                    [isRequired]="false">
-                  </mep-civic-address>
-                </div>
-              </mat-tab>
-            </mat-tab-group>
+              <div *ngIf="activeTab === t('projects.tab.projectAddress')">
+              <div class="civic-address-container">
+                <mep-civic-address
+                  #projectAddress
+                  id="project"
+                  [loadedAddress]="loadedAddress"
+                  [isRequired]="false">
+                </mep-civic-address>
+              </div>
+              </div>
+            </div>
 
             <div *ngIf="isProjectAddressVisible" class="separator"></div>
 
             <div *ngIf="isProjectAddressVisible" class="project-team-container margin-left-32" id="manageProjectSecondColumnAdditionalFieldsContainer">
-              <header class="title" [ngClass]="{ hideComponent: !isProjectAddressVisible}">
+              <header class="title">
                 <div class="projectTeam">
                     {{t('projects.tab.projectTeam')}}
                 </div>
