@@ -6,7 +6,6 @@ import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyAction, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { catchError, concatMap, map } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { Guid } from 'guid-typescript';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
@@ -32,13 +31,12 @@ export class EstimateAssembliesTakeoffEffects {
       concatMap((action) =>
         this.assemblyTakeoffService.getAssemblyContents(action.content.estimateId, action.content.id).pipe(
           map((content) => {
-            action.content.id = undefined;
             content.forEach((item) => {item.id = undefined});
             const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.content, content);
+            assembly.id = undefined;
 
             let measureType: AssemblyType;
             assembly.items.forEach((item) => {
-              item.assemblyItemId = undefined;
               item.estimateLineItemId = undefined;
 
               if (! measureType) {
