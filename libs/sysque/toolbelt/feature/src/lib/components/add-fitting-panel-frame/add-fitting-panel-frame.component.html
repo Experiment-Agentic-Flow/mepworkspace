@@ -1,0 +1,56 @@
+<div
+  style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%"
+  [ngClass]="{
+    's-panel-frame': true,
+    'addFitting-mode':  true ,
+  }"
+>
+  <div style="display: flex; height: 30px">
+    <sysque-select-system (valueChanged)="onValueChanged($event)"></sysque-select-system>
+    <div class="group-context-menu">
+      <div class="group-btn">
+        <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
+          <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+        </modus-button>
+      </div>
+      <sysque-context-menu
+        #contextMenu
+        target="#modus-button"
+        (contextMenuItemSelected)="handleContextMenuItem($event)"
+        [menuItems]="menuItems"
+      ></sysque-context-menu>
+    </div>
+  </div>
+
+  <div style="display: flex; height: 30px" >
+    <sysque-select-category (valueChanged)="onValueChanged($event)"></sysque-select-category>
+    <div class="group-btn">
+      <modus-button button-style="borderless">
+        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+      </modus-button>
+    </div>
+  </div>
+  <ng-container style="height: 350px">
+
+    <sysque-category-scope
+    
+      [addFittingMode]="true"
+      [manageMode]="false"
+      [categoryList$]="categoryList$"
+      [fittingsList]="fittingsList"
+      [defaultCategory]="defaultCategory"
+      (categoryChanged)="onCategoryChanged($event)"
+    >
+    </sysque-category-scope>
+  </ng-container>
+
+  <div
+    [ngClass]="{
+   
+    'manage-mode-position': true,
+    }"
+  >
+    <sysque-manage-btn ></sysque-manage-btn>
+    <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
+  </div>
+</div>
