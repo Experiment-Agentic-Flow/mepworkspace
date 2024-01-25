@@ -35,6 +35,22 @@
         "IsDefault": false
       },
       {
+        "RegionIndustryId": "LcQaPoovin",
+        "CompanyName": "LcQaPoovin",
+        "UserName": "poovinraj_rajan@trimbleautomation.com",
+        "Password": "QV0JZYsQsesb9VxRCfu2tJpND0XJCzBl",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "LcQaVenkat",
+        "CompanyName": "LcQaVenkat",
+        "UserName": "venkateshkumar_twine@trimbleautomation.com",
+        "Password": "8628D1wwS42FI8PB7trz3T984Q25KVTO",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
         "RegionIndustryId": "LcSeleniumImperial",
         "CompanyName": "LcSeleniumImperial",
         "UserName": "LCSelenium@trimbleautomation.com",

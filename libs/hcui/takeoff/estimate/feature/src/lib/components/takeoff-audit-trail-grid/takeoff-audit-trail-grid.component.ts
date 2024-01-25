@@ -35,7 +35,6 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
-import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 
 @Component({
@@ -49,7 +48,6 @@ import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-tra
     TakeoffAuditTrailGridConfigFactory,
     TakeoffAuditTrailGridNaMechanicalConfig,
     TakeoffAuditTrailGridNaElectricalConfig,
-    TakeoffAuditTrailGridSwissConfig,
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],

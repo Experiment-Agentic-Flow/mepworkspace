@@ -293,19 +293,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
-  readonly autoTakeoffSearchResultsCount$ = combineLatest([
-    this.stateService.activeDrawingSearches$,
-  ]).pipe(
-    map(
-      ([activeDrawingSearches]) => {
-        if (
-          activeDrawingSearches?.some((x) => x.isAutomated === true)
-        ) {
-          return activeDrawingSearches.filter((x) => x.isAutomated === true).length;
-        }
-        return 0;
+  readonly autoTakeoffSearchResultsCount$ = combineLatest([this.stateService.activeDrawingSearches$]).pipe(
+    map(([activeDrawingSearches]) => {
+      if (activeDrawingSearches?.some((x) => x.isAutomated === true)) {
+        const autoMatchesCount = activeDrawingSearches.reduce((count, autoCountSearch) => {
+          return autoCountSearch.isAutomated ? count + autoCountSearch.matches.length : count;
+        }, 0);
+        return autoMatchesCount;
       }
-    ),
+      return 0;
+    }),
     distinctUntilChanged()
   );
 
@@ -313,15 +310,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoTakeoffSearchResultsCount$,
     this.autoTakeOffReviewSnackbarForDrawing$,
     this.annotationsFacade.annotationGroups$,
-    this.activeCanvasService.loadedDrawingId$
+    this.activeCanvasService.loadedDrawingId$,
   ]).pipe(
     map(([count, autoTakeOffReviewSnackbarForDrawing, annotationGroups, loadedDrawingId]) => {
       const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
       if (
         count < 1 ||
         autoTakeOffReviewSnackbarForDrawing === loadedDrawingId ||
-        annotationGroups.length > 0
-        || !isActiveDrawingLoaded
+        annotationGroups.length > 0 ||
+        !isActiveDrawingLoaded
       ) {
         return undefined;
       }
