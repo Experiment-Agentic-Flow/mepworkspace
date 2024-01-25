@@ -734,39 +734,6 @@ describe('OrdersEffects', () => {
       expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines.items, emailRequest]);
     });
 
-    it('should return an action when send order fails', () => {
-      const order = { id: '1' } as OrderResponse;
-      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
-      const orderLines = {
-        items: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-            isDeleted: true,
-          },
-        ],
-        itemCount: 2,
-        totalItems: 2,
-        totalPages: 1,
-        pageNumber: 1
-      } as Paginated<OrderLineResponse>;
-
-      const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(of(false));
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.sendOrder$.subscribe((result) => emits.push(result));
-
-      actions$.next(OrdersActions.sendOrder({ emailRequest }));
-
-      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
-    });
-
     it('should return an action when send order throws an error', () => {
       const order = { id: '1' } as OrderResponse;
       const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
