@@ -243,8 +243,10 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       );
     }
 
-    if (event.removedItems.length) {
-      //TODO: add a case when all items were deleted
+    if (event.removedItems.length && (this.selectedUsers.length === event.removedItems.length && this.selectedUsers.length === this.pointOfContactList.length)) {
+      event.removedItems.forEach((user: DistributorUserModel) => {
+        this.onUserDelete(user.id);
+      });
     }
   }
 
