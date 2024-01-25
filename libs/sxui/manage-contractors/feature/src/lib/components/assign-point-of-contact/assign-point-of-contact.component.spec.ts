@@ -41,7 +41,7 @@ describe('AssignPointOfContactComponent', () => {
     contractorName: 'Trade Service Contract',
     user: 'Peter Smith',
     companyAddress: 'Rancho Bernard',
-    status: 'Pending',
+    status: RelationshipStatusEnum.Pending,
     statusDate: '2012-04-30T02:15:12.356Z',
     priceColumn: 'Test YE',
     requestedDate: '2012-04-30T02:15:12.356Z',
@@ -53,6 +53,7 @@ describe('AssignPointOfContactComponent', () => {
     companyName: 'Trade Service',
     contactPerson: 'Hunter Wagner',
     supplierCompanyName: 'Innominds Distributor 1',
+    relationshipId: 'testRelationshipId',
     users: [
       {
         userName: 'User Name 1',
@@ -155,6 +156,8 @@ describe('AssignPointOfContactComponent', () => {
       },
       loadDistributorContacts: () => {
       },
+      updateRelationshipDetails: () => {
+      },
       assignPopupData$: EMPTY,
       getAllRelationships$: EMPTY,
       getDistributorUsers$: EMPTY,
@@ -164,7 +167,9 @@ describe('AssignPointOfContactComponent', () => {
       isUpdateDistributorContactsFailure$: EMPTY,
       isLoadDistributorContactFailure$: EMPTY,
       isDeleteDistributorContactSuccess$: EMPTY,
-      isUpdateDistributorContactSuccess$: EMPTY
+      isUpdateDistributorContactSuccess$: EMPTY,
+      isUpdatedRelationshipDetailsSuccess$: EMPTY,
+      isUpdatedRelationshipDetailsFailure$: EMPTY
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -180,9 +185,9 @@ describe('AssignPointOfContactComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en'
           }
-        }),
+        })
       ],
       declarations: [AssignPointOfContactComponent],
       providers: [{
@@ -551,7 +556,7 @@ describe('AssignPointOfContactComponent', () => {
     it('should call deleteDistributorContact if there are any selected users', () => {
       component.assignedUsersCopy = mockAssignedContacts;
       component.pointOfContactList = [...mockAssignedContacts];
-      component.deletedUsers = [...mockAssignedContacts]
+      component.deletedUsers = [...mockAssignedContacts];
 
       manageContractorsFacade.assignPopupData$ = of(mockData);
 
@@ -636,6 +641,48 @@ describe('AssignPointOfContactComponent', () => {
       component.onSubmit();
 
       expect(manageContractorsFacade.updateDistributorContact).not.toHaveBeenCalled();
+    });
+
+    it('should call updateRelationshipStatus if status changed', () => {
+      component.relationshipStatus = RelationshipStatusEnum.Rejected;
+
+      component.assignPopupData = mockData;
+
+      spyOn(component, 'updateRelationshipStatus');
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      component.onSubmit();
+
+      expect(component.updateRelationshipStatus).toHaveBeenCalled()
+    });
+  });
+
+  describe('prepareOperationsObject', () => {
+    it('should return an object with op: "replace", value: "False", and path based on the input setting when value is false', () => {
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+      manageContractorsFacade.assignPopupData$ = of(mockData);
+
+      const fixture = TestBed.createComponent(AssignPointOfContactComponent);
+
+      spyOn(manageContractorsFacade, 'updateRelationshipDetails');
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      component.relationshipStatus = RelationshipStatusEnum.Pending;
+      component.updateRelationshipStatus();
+
+      const action = {
+        op: 'add',
+        path: '/Status',
+        value: RelationshipStatusEnum.Pending
+      };
+
+      expect(manageContractorsFacade.updateRelationshipDetails).toHaveBeenCalledWith(mockData.relationshipId, [action]);
     });
   });
 
@@ -837,21 +884,44 @@ describe('AssignPointOfContactComponent', () => {
 
       expect(component.pointOfContactList).toEqual([mockAssignedContacts[1]]);
     });
+  });
 
-    it('should remove item from pointOfContactList', () => {
-      component.pointOfContactList = [...mockAssignedContacts];
+  describe('isUpdatedRelationshipDetailsSuccess$', () => {
+    it('should close popup and stop spinner, if relationship status was successfully updated', fakeAsync(() => {
+      let isUpdatedRelationshipDetailsSuccess$: Subject<any> = new Subject<any>;
 
-      const selectionChangedEvent: SelectionChangedEvent = {
-        component: undefined,
-        element: undefined,
-        addedItems: [],
-        removedItems: [mockAssignedContacts[0]]
-      };
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
-      component.onUserDelete(1);
-      component.onSelectionChange(selectionChangedEvent);
+      manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$ = isUpdatedRelationshipDetailsSuccess$.asObservable();
+      manageContractorsFacade.assignPopupData$ = of(mockData);
 
-      expect(component.pointOfContactList).toEqual([mockAssignedContacts[1]]);
-    });
+      const popupCloseSpy = spyOn(component, 'onAssignPopUpClose');
+      component.ngOnInit();
+      isUpdatedRelationshipDetailsSuccess$.next(true);
+
+      tick();
+
+      component.updatedUsersCopy = [];
+      component.newlyAddedUsersCopy = [];
+      component.deletedUsers = [];
+
+      expect(component.showSpinner).toBe(false);
+      expect(popupCloseSpy).toHaveBeenCalled();
+    }));
+  });
+
+  describe('isUpdatedRelationshipDetailsFailure$', () => {
+    it('should update showSpinner, if update failed', fakeAsync(() => {
+      let isUpdatedRelationshipDetailsFailure$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ = isUpdatedRelationshipDetailsFailure$.asObservable();
+      component.ngOnInit();
+      isUpdatedRelationshipDetailsFailure$.next(true);
+      tick();
+
+      expect(component.showSpinner).toBe(false);
+    }));
   });
 });
