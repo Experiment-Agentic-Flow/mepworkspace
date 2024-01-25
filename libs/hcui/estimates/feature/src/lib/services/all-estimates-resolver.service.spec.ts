@@ -51,7 +51,7 @@ describe('AllEstimatesResolverService', () => {
     expect(stateService.loadCustomerProjects).toHaveBeenCalled();
   });
 
-  it('should emit success when load customer estimates successful', () => {
+  it('should emit success call loadCustomerEstimates when projects are loaded', () => {
 
     stateService.isProjectsLoaded$ = of(true);
     stateService.allUserProjects$ = of([
@@ -66,5 +66,22 @@ describe('AllEstimatesResolverService', () => {
 
     expect(service.resolve()).toBeObservable(expected$);
     expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
+  });
+
+  it('should call loadCustomerProjects when projects are not loaded', () => {
+
+    stateService.isProjectsLoaded$ = of(false);
+    stateService.allUserProjects$ = of([
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+    ]);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    actions$ = hot('-a', { a: EstimateActions.loadCustomerEstimatesSuccess({ allEstimates: [] }) });
+    const expected$ = hot('-(b|)', { b: true });
+
+    expect(service.resolve()).toBeObservable(expected$);
+    expect(stateService.loadCustomerProjects).toHaveBeenCalled();
   });
 });
