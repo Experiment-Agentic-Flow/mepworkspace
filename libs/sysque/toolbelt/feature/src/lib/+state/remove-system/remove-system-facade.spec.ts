@@ -1,5 +1,4 @@
 import { RemoveSystemFacade } from './remove-system-facade';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
@@ -9,21 +8,20 @@ import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 
 describe('RemoveSystemFacade', () => {
     let facade: RemoveSystemFacade;
-    let messageHandler: DotNetRequestMessageService;
     let localStorageService: LocalStorageService;
+    let backendService: BackendService;
     let store: Store;
+
+    facade = {} as RemoveSystemFacade;
+
     localStorageService = {} as LocalStorageService;
     localStorageService.getStorage = jest.fn().mockReturnValue('test');
-    let backendService: BackendService;
+    
     backendService = {} as BackendService;
     backendService.onShowWindow = jest.fn();
-    messageHandler = {} as DotNetRequestMessageService;
-    messageHandler.sendRequest = jest.fn().mockReturnValue(of('response'));
-    facade = {} as RemoveSystemFacade;
-    facade.getLocalStorageItem = jest.fn().mockReturnValue('test');
-    facade.updateSystemInfo = jest.fn();
-    facade.closeWindow = jest.fn().mockReturnValue(of(true));
-    facade.removeSystem = jest.fn().mockReturnValue(of('test'));
+    backendService.messageHandler = {} as any;
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    
     store = {} as Store;
     store.select = jest.fn().mockReturnValue(of(['test']));
     store.dispatch = jest.fn();
@@ -35,10 +33,6 @@ describe('RemoveSystemFacade', () => {
             providers: [
                 RemoveSystemFacade,
                 {
-                    provide: DotNetRequestMessageService,
-                    useValue: messageHandler,
-                },
-                {
                     provide: LocalStorageService,
                     useClass: localStorageService,
                 },
@@ -49,12 +43,12 @@ describe('RemoveSystemFacade', () => {
             ],
         });
 
-        facade = new RemoveSystemFacade(messageHandler, localStorageService, store, backendService);
+        facade = new RemoveSystemFacade(localStorageService, store, backendService);
     });
 
     it('should resize window', () => {
         const height = 500;
-        const sendRequestSpy = jest.spyOn(messageHandler, "sendRequest");
+        const sendRequestSpy = jest.spyOn(backendService.messageHandler, "sendRequest");
         facade.windowResize(height);
         expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
     });
@@ -89,15 +83,15 @@ describe('RemoveSystemFacade', () => {
     });
 
     it('should close window', () => {
-        const sendRequestSpy = jest.spyOn(messageHandler, 'sendRequest');
+        const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
         facade.closeWindow();
         expect(sendRequestSpy).toHaveBeenCalledWith('OnCloseWindow');
-    });
+    }); 
 
     it('should remove system', (done) => {
         const nameOfRequest = 'RemoveSystem';
         const systemName = 'testSystem';
-        const sendRequestSpy = jest.spyOn(messageHandler, 'sendRequest').mockReturnValue(of(true));
+        const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(true));
 
         facade.removeSystem(nameOfRequest, systemName).subscribe((result) => {
             expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [systemName]);
