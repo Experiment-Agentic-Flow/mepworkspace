@@ -92,7 +92,7 @@ describe('HvacSettingsStateService', () => {
       });
 
       it('should set the measurementUnit based on the existing measurementUnit if it exists', () => {
-        applicationSettingsFacade.region$ = hot('a', { a: Discriminator.CH });
+        applicationSettingsFacade.region$ = hot('a', { a: Discriminator.UK });
         sharedUserSettingsFacadeStub.userSettings$ = hot('a', { a: { measurementUnit: 'UsScale' } });
 
         const subject = TestBed.inject(HvacSettingsStateService);

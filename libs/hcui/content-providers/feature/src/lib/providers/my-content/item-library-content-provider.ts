@@ -4,7 +4,7 @@ import {
   ContentItem,
   ContentProvider,
   DiscriminatorIndustry,
-  ItemMeasureType
+  ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   ItemLibrarySearchAdapter,
@@ -38,9 +38,8 @@ export class ItemLibraryContentProvider implements ContentProvider {
     );
 
     translationsLoaded$.subscribe(() => {
-      this.providerName = this.translocoService.translate(`${featureScopeName}.itemLibrary.providerName`)
+      this.providerName = this.translocoService.translate(`${featureScopeName}.itemLibrary.providerName`);
     });
-    
 
     combineLatest([
       this.stateService.featureFlagData$,
@@ -55,11 +54,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
           resultsComponent: {
             componentConfig: {
               gridOptions: createGridOptions({
-                columns: this.getGridColumns(
-                  featureFlags.TruEst_UKLicense,
-                  featureFlags.TruEst_SwissLicense,
-                  selectedEstimate?.industry
-                ),
+                columns: this.getGridColumns(featureFlags.TruEst_UKLicense, selectedEstimate?.industry),
               }),
             },
           },
@@ -68,7 +63,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     });
   }
 
-  getContentDetails(itemId: string) : Observable<ContentItem> {
+  getContentDetails(itemId: string): Observable<ContentItem> {
     return this.itemLibrarySearchService.getItemDetails(itemId).pipe(
       map((itemLibraryItem) => {
         const item = {
@@ -86,14 +81,14 @@ export class ItemLibraryContentProvider implements ContentProvider {
           materialName: itemLibraryItem.material,
           catalog: Catalog.ItemLibrary,
 
-          itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem) || {}
+          itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem) || {},
         };
         return item;
       })
     );
   }
 
-  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry): Array<MEPColumnOptions> {
+  private getGridColumns(isUKLicence, selectedEstimateIndustry): Array<MEPColumnOptions> {
     const allColumns = [
       createColumnOptions({
         dataField: 'catalogNumber',
@@ -144,9 +139,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
       }),
     ];
 
-    if (isCHLicence) {
-      return allColumns.filter((col) => !['material', 'itemType', 'sizeString'].includes(col.dataField));
-    } else if (isUKLicence) {
+    if (isUKLicence) {
       return allColumns.filter((col) => !['material', 'itemType'].includes(col.dataField));
     } else if (selectedEstimateIndustry === DiscriminatorIndustry.Electrical) {
       return allColumns.filter((col) => col.dataField !== 'material');

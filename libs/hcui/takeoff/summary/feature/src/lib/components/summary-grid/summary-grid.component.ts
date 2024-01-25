@@ -47,8 +47,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
 import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
-import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.config';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -62,6 +60,7 @@ import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
 import DataSource from 'devextreme/data/data_source';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -78,7 +77,6 @@ type excelExporterType = { exportDataGrid };
     SummaryGridNaElectricalConfig,
     SummaryGridNaMechanicalConfig,
     SummaryGridUkConfig,
-    SummaryGridSwissConfig,
     SummaryGridColumnDefinition,
   ],
 })
@@ -156,7 +154,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private filteringService: FilteringService,
     private translocoLocaleService: TranslocoLocaleService,
     private summaryFacade: SummaryFacade,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService
   ) {
@@ -403,7 +401,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         takeoffLink.href = 'javascript:;';
         takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
         takeoffLink.onclick = () => {
-          this.router.navigate(['/takeoff']);
+          this.router.navigate(['/graphical-takeoff']);
         };
         replaceNoDataSpan.append(takeoffLink);
         replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2_of_2')}`);
