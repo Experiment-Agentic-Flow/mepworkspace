@@ -18,7 +18,7 @@ import {
   Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
-import { environment } from "../../../../../../../apps/sxui/src/environments/environment";
+import { environment } from 'apps/sxui/src/environments/environment';
 
 const defaultVersion = "v1";
 const secondVersion = "v2";
