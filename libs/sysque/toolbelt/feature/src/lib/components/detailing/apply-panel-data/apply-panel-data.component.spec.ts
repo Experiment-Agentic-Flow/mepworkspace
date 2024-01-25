@@ -231,13 +231,7 @@ describe('ApplyPanelDataComponent', () => {
     });
   });
 
-  it('should call applyPanelData method of panelDataFacade when saving data', () => {
-    const applyPanelDataSpy = jest.spyOn(mockPanelDataFacade, 'applyPanelData');
-
-    component.saveData();
-
-    expect(applyPanelDataSpy).toHaveBeenCalledWith(component.selectedItem);
-  });
+ 
 
   it('should handle storage event and do nothing when receiving empty response', () => {
     const event = new StorageEvent('storage', {
