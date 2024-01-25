@@ -18,7 +18,7 @@ export class AboutDialog implements PopupDialog {
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 700;
-        sysquePopupConfig.height = 570;
+        sysquePopupConfig.height = 515;
         sysquePopupConfig.componentTitle = "";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;
