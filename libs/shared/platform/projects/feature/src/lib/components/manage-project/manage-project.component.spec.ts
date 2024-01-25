@@ -196,6 +196,12 @@ describe('ManageProjectComponent', () => {
       createComponent();
       expect(component.currentUserId).toEqual('userId');
     });
+
+    it('should populate tabs array', () => {
+      createComponent();
+
+      expect(component.tabs.length).toEqual(2);
+    });
   });
 
   describe('onShown()', () => {
@@ -864,6 +870,16 @@ describe('ManageProjectComponent', () => {
         expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
         expect(closePopUpSpy).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('onTabChange()', () => {
+    it('should change activeTab when tab is changed', () => {
+      createComponent();
+
+      component.onTabChange({detail:"PROJECT ADDRESS"});
+
+      expect(component.activeTab).toEqual("PROJECT ADDRESS");
     });
   });
 

@@ -5,8 +5,17 @@
   padding: 2px 16px 42px 16px;
 }
 
+.tabs-container {
+  display: flex;
+  justify-content: space-between;
+}
+
 .order-status-select {
   width: 150px;
+}
+
+.mep-toolbar {
+  margin: 8px 0 0 0;
 }
 
 :host ::ng-deep #detailsContainer {
@@ -24,6 +33,11 @@
     .dx-texteditor-input {
       padding: 2px 9px 8px;
     }
+  }
+
+  button.theme-input-icon{
+    opacity: .6;
+    color: #6a6e79;
   }
 
   .custom-border-theme {

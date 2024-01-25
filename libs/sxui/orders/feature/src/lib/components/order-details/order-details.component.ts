@@ -51,6 +51,8 @@ export class OrderDetailsComponent implements OnInit {
   tooltipText: string;
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
+  tabs = [];
+  activeTab:string = '';
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -172,7 +174,7 @@ export class OrderDetailsComponent implements OnInit {
           { emitEvent: false }
         );
         this.setupToolbar();
-
+        
         this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
             this.translocoService.translate('orders.pickup')
@@ -198,6 +200,21 @@ export class OrderDetailsComponent implements OnInit {
         if(this.order.phaseType === PhaseTypeEnum.Quote) {
           this.loadApprovedRelationships();
         }
+        
+        this.tabs = [
+          {
+            active: true,
+            id: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+            label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+          },
+          {
+            active: false,
+            id: this.translocoService.translate('orders.deliveryDetailsTab'),
+            label: this.translocoService.translate('orders.deliveryDetailsTab'),
+          },
+        ];
+        
+        this.activeTab = this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab');
       });
   }
 
@@ -267,6 +284,10 @@ export class OrderDetailsComponent implements OnInit {
 
   onDelete(){
     this.deleteOrder.emit();
+  }
+
+  onTabChange(event: any) {
+    this.activeTab = event.detail;
   }
 
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {

@@ -91,6 +91,12 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
       this.civicAddress = changes.loadedAddress.currentValue;
       this.loadInformations();
     }
+
+    if(changes?.isReadonly?.currentValue)
+    {
+      this.isReadonly = changes.isReadonly.currentValue;
+      this.disableCivicAddressFields();
+    }
   }
 
   ngOnDestroy(): void {
