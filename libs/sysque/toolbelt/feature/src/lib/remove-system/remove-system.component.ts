@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
 import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
 
 @Component({
@@ -24,21 +23,18 @@ export class RemoveSystemComponent {
   removeSystemName: RemoveSystem;
   storage: any;
   systemState: any;
-  constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade,
-    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
+  constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
 
   ngOnInit(): void {
-    this.toolbeltFacade.showWindow();
+    this.removeSystemFacade.showWindow();
     this.systemState = this.removeSystemFacade.getLocalStorageItem(GlobalConstants.SYSTEM_STATE);
-    this.data.msgSystemName  = (this.systemState as { selectedSystem?: string })?.selectedSystem ?? '';
+    this.data.msgSystemName = (this.systemState as { selectedSystem?: string })?.selectedSystem ?? '';
   }
 
   closeWindow() {
-    const response = this.removeSystemFacade.closeWindow();
-    if (response) {
-      this.visible = false;
-      this.close.emit();
-    }
+    this.removeSystemFacade.closeWindow();
+    this.visible = false;
+    this.close.emit();
   }
 
   removeSystem() {

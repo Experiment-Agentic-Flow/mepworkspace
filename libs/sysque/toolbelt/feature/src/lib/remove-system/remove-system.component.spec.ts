@@ -1,29 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RemoveSystemComponent } from './remove-system.component';
 import { FormsModule } from '@angular/forms';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { RemoveSystem } from '../models/remove-system';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule} from 'devextreme-angular';
 import { of } from 'rxjs';
 import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { LocalStorageService } from "../../../../utils/src/lib/local-storage/local-storage.service";
 
 describe('RemoveSystemComponent', () => {
   let component: RemoveSystemComponent;
   let fixture: ComponentFixture<RemoveSystemComponent>;
   let facade: IRemoveSystemFacade;
-  let toolFacade: IToolbeltFacade;
   const localStorage = <LocalStorageService>{};
   const msgSystemName = "system name";
   facade = {} as IRemoveSystemFacade;
-  toolFacade = {} as IToolbeltFacade;
   facade.getLocalStorageItem = jest.fn().mockReturnValue('test');
   facade.updateSystemInfo = jest.fn();
-  facade.closeWindow = jest.fn().mockReturnValue(of(true));
+  facade.closeWindow = jest.fn().mockReturnValue(of(true))
   facade.removeSystem = jest.fn().mockReturnValue(of('test'));
-  toolFacade.showWindow = jest.fn();
+  facade.showWindow = jest.fn();
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
@@ -35,16 +31,9 @@ describe('RemoveSystemComponent', () => {
           provide: LocalStorageService,
           useValue: localStorage,
         },
-        {
-          provide: DotNetRequestMessageService,
-          useValue: facade,
-        },
         { provide: REMOVE_SYSTEM_FACADE_TOKEN,
           useValue: facade,
-        },
-        { provide: TOOLBELT_FACADE_TOKEN,
-          useValue: toolFacade
-        },
+        }
       ],
     }).compileComponents();
 
@@ -57,9 +46,9 @@ describe('RemoveSystemComponent', () => {
   });
 
   it('should call showWindow method on ngOnInit', () => {
-    jest.spyOn(toolFacade, 'showWindow');
+    jest.spyOn(facade, 'showWindow');
     component.ngOnInit();
-    expect(toolFacade.showWindow).toHaveBeenCalled();
+    expect(facade.showWindow).toHaveBeenCalled();
   });
 
   it('should get systemState from localStorage on ngOnInit', () => {
@@ -81,10 +70,9 @@ describe('RemoveSystemComponent', () => {
     expect(component.data.msgSystemName).toEqual('');
   });
 
-  it('should close the window and emit close event when closeWindow is called and removeSystemFacade returns true', () => {
+  it('should close the window and emit close event when closeWindow is called', () => {
     // Arrange
-    const response = of(true);
-    jest.spyOn(facade, 'closeWindow').mockReturnValue(response);
+    jest.spyOn(facade, 'closeWindow').mockReturnValue(of(true));
     jest.spyOn(component.close, 'emit');
   
     // Act
