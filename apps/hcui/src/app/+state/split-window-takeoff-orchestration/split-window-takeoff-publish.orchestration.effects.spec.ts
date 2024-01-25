@@ -4,7 +4,7 @@ import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-pr
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -14,6 +14,7 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SplitWindowTakeoffPublishOrchestrationEffects } from './split-window-takeoff-publish.orchestration.effects';
 
@@ -22,6 +23,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
   let effects: SplitWindowTakeoffPublishOrchestrationEffects;
   let broadcastService: BroadcastService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
@@ -30,10 +32,16 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
+      id: '12354',
+    } as ActiveTakeoff);
+
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         SplitWindowTakeoffPublishOrchestrationEffects,
         provideMockActions(() => actions$),
       ],
@@ -263,6 +271,8 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
   describe('setActiveTakeoff$', () => {
     it('should publish broadcastSetActiveTakeoff via broadcastService when isPrimaryDrawingDetached', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      const expectedTakeoffIdValue = '0';
+      (coreTakeoffFacade.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({ id: expectedTakeoffIdValue } as ActiveTakeoff);
 
       actions$ = hot('a', {
         a: TakeoffActions.CoreTakeoffAction.detailsLoaded({
@@ -285,6 +295,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
           itemDescription: 'test',
           estimateLineItemId: '1',
           measureType: ItemMeasureType.Length,
+          takeoffIdValue: expectedTakeoffIdValue,
         })
       );
     });
@@ -320,7 +331,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
         actions$ = hot('a', {
           a: action,
         });
-        
+
         effects.cancelTakeoff$.subscribe();
         getTestScheduler().flush();
 
@@ -329,7 +340,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
         );
       });
     });
-    
+
     it(`should NOT publish broadcast cancelTakeoff via broadcastService when isPrimaryDrawingDetached is false`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 

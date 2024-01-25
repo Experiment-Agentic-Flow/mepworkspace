@@ -29,6 +29,7 @@ export class SplitPrimaryDrawingComponent {
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
   isAutomaticFittings: boolean;
+  private estimateLineItemId: string;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -47,6 +48,19 @@ export class SplitPrimaryDrawingComponent {
         if (!isPrimaryDrawingDetached) {
           window.self.close();
           this.focusMainApplicationWindow();
+        }
+      });
+
+    this.primaryDrawingFacade.activeTakeoff$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((activeTakeoff) => !!activeTakeoff)
+      )
+      .subscribe((activeTakeoff) => {
+        if (activeTakeoff.estimateLineItemId) {
+          this.estimateLineItemId = activeTakeoff.estimateLineItemId;
+        } else {
+          this.estimateLineItemId = activeTakeoff.takeoffIdValue;
         }
       });
 
@@ -164,7 +178,7 @@ export class SplitPrimaryDrawingComponent {
             : this.toolsProvider.manualCountTakeoffAnnotation;
         takeoffTool.tool.itemDescription = activeTakeoff.itemDescription;
 
-        this.canvasManager.setTakeoffTool(takeoffTool, activeTakeoff.estimateLineItemId);
+        this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
   }
 
@@ -232,7 +246,7 @@ export class SplitPrimaryDrawingComponent {
             : this.toolsProvider.manualCountTakeoffAnnotation;
         takeoffTool.tool.itemDescription = takeoff.itemDescription;
 
-        this.canvasManager.setTakeoffTool(takeoffTool, takeoff.estimateLineItemId);
+        this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
   }
 }
