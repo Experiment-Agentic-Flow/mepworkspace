@@ -36,6 +36,7 @@ namespace MEP.automation.project.Pages
     private By _byInviteEmail = By.Id("emailDisplayValue");
     private By _byInviteEmailClear = By.CssSelector("[class='ticons ticons-clear']");
     private By _byInviteEmailInput = By.CssSelector("div.ng-input input");
+    private By _byJobsWithoutProjectsLink = By.Id("jobsWithoutProjectsLink");
     private By _byModificationDateHeader = By.CssSelector("[data-test-header='modificationDate']");
     private By _byModifiedByHeader = By.CssSelector("[data-test-header='modifiedBy']");
     private By _byName = By.Id("projectName");
@@ -77,6 +78,8 @@ namespace MEP.automation.project.Pages
 
     public void ClickInviteEmailClear() => ActionsHelper.Click(_byInviteEmailClear);
 
+    public void ClickJobsWithoutProjectsLink() => ActionsHelper.Click(_byJobsWithoutProjectsLink);
+
     public void ClickOnProjectName(string projectName) => ActionsHelper.Click(By.CssSelector("div[title='" + projectName + "']"));
 
     public void ClickOnSelectProjectButton() => ActionsHelper.Click(_bySelectProjectButton);
@@ -84,7 +87,9 @@ namespace MEP.automation.project.Pages
     public void ClickProjectAddressTab() => ActionsHelper.Click(_byProjectAddressTab);
 
     public void ClickProjectAddressTabForEdit() => ActionsHelper.Click(_byProjectAddressTabForEdit);
+
     public void ClickProjectNameInGrid(int index = 0) => ActionsHelper.Click(_byProjectName, index);
+
     public void ClickProjectsLink() => ActionsHelper.Click(_byProjectsLink);
 
     public void ClickSaveButton() => ActionsHelper.Click(_byButtonSave);
@@ -189,11 +194,15 @@ namespace MEP.automation.project.Pages
 
     public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(_byPagePopUpTitle);
 
+    public void IsClickJobsWithoutProjectsVisible() => ActionsHelper.IsElementVisible(_byJobsWithoutProjectsLink);
+
     public bool IsCreateProjectPopUpDisplayed() => ActionsHelper.IsElementDisplayed(_byPagePopUp);
 
     public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
 
     public bool IsProjectDisplayedInGrid(string title) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + title + "']"));
+
+    public string IsProjectNameDisplayedAsEstimateName() => ActionsHelper.ReturnText(_byProjectName);
 
     // todo - fix this or remove
     public void IsProjectsPageVisible()
@@ -201,8 +210,6 @@ namespace MEP.automation.project.Pages
       WaitHelper.WaitUntilElementExists(_byButtonCreateProject);
       WaitHelper.WaitUntilUrlContains("projects");
     }
-
-    public string IsProjectNameDisplayedAsEstimateName() => ActionsHelper.ReturnText(_byProjectName);
 
     public void OpenProject(string projectName) => ActionsHelper.DoubleClick(By.CssSelector("div[title='" + projectName + "']"));
 
@@ -223,12 +230,17 @@ namespace MEP.automation.project.Pages
     public IWebElement ReturnElement(string projectName) => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
 
     public string ReturnEndDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byEndDateTextInput, attributeValue);
+
     public string ReturnEndDateHeader() => ActionsHelper.ReturnText(_byEndDateHeader);
+
     public string ReturnEndDateProjectGrid(int index = 0) => ActionsHelper.ReturnText(_byEndDateProjectGrid, index);
+
     public string ReturnERPJobCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byERPJobCodeInput, attributeValue);
 
     public string ReturnEstimator(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byEstimator, attributeValue);
+
     public string ReturnGridName(int index = 0) => ActionsHelper.ReturnText(_byProjectName, index);
+
     public string ReturnInternalProjectId(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byInternalProjectId, attributeValue);
 
     public string ReturnInviteEmail() => ActionsHelper.ReturnText(_byInviteEmail, index: 0);
@@ -248,11 +260,15 @@ namespace MEP.automation.project.Pages
     public string ReturnPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byPostalCode, attributeValue);
 
     public string ReturnProjectManager(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byProjectManager, attributeValue);
+
     public string ReturnProjectOwnershipHeader() => ActionsHelper.ReturnText(_byProjectOwnershipHeader);
 
     public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStartDateTextInput, attributeValue);
+
     public string ReturnStartDateHeader() => ActionsHelper.ReturnText(_byStartDateHeader);
-    public string ReturnStartDateProjectGrid(int index= 0) => ActionsHelper.ReturnText(_byStartDateProjectGrid, index);
+
+    public string ReturnStartDateProjectGrid(int index = 0) => ActionsHelper.ReturnText(_byStartDateProjectGrid, index);
+
     public string ReturnStateProvince(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStateProvinceEntry, attributeValue);
 
     public void WaitUntilCancelButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonCancel);

@@ -275,11 +275,9 @@ describe('FavoriteItemsComponent', () => {
         { industry: DiscriminatorIndustry.Electrical, region: 'US', expectedResult: true },
         { industry: DiscriminatorIndustry.Electrical, region: 'CA', expectedResult: true },
         { industry: DiscriminatorIndustry.Electrical, region: 'UK', expectedResult: false },
-        { industry: DiscriminatorIndustry.Electrical, region: 'CH', expectedResult: false },
         { industry: DiscriminatorIndustry.Mechanical, region: 'US', expectedResult: false },
         { industry: DiscriminatorIndustry.Mechanical, region: 'CA', expectedResult: false },
         { industry: DiscriminatorIndustry.Mechanical, region: 'UK', expectedResult: false },
-        { industry: DiscriminatorIndustry.Mechanical, region: 'CH', expectedResult: false },
       ].forEach((testCase) => {
         it(`should set to ${testCase.expectedResult} if the industry is ${testCase.industry} and the region is ${testCase.region}`, () => {
           const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);

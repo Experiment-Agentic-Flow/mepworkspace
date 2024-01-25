@@ -15,7 +15,6 @@ describe('SxuiSearchConfigFactory ', () => {
     const componentSearchConfigFactory = MockService(SxSearchConfigFactoryAdapter);
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      featureTopazDiscoveryUK$: new BehaviorSubject(false),
       featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
     });
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
@@ -39,7 +38,6 @@ describe('SxuiSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig];
     const licenseFacade = TestBed.inject(LicenseFacade);
 
-    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
     licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const componentSearchConfigFactory = TestBed.inject(SxSearchConfigFactoryAdapter);
@@ -59,7 +57,6 @@ describe('SxuiSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig];
 
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
     licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const applicationFacade = TestBed.inject(ApplicationSettingsFacade);

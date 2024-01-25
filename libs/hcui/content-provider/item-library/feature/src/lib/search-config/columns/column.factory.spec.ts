@@ -45,29 +45,9 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns(true, false, undefined).subscribe((result) => (columns = result));
+      subject.getColumns(true, undefined).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(columnsUK));
-    });
-  });
-
-  describe('CH Configuration', () => {
-    const columnsCH = ColumnFactory.columns
-      .filter((column) => !['material', 'itemType', 'sizeString'].includes(column.dataField))
-      .map((column) => ({ ...column, caption: '' }));
-
-    it(`should provide the correct column definition`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-        .and.returnValue(of(''));
-
-      const subject = TestBed.inject(ColumnFactory);
-      let columns: MEPColumnOptions[];
-      subject.getColumns(false, true, undefined).subscribe((result) => (columns = result));
-
-      expect(columns).toEqual(jasmine.arrayContaining(columnsCH));
     });
   });
 
@@ -85,7 +65,7 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns(false, false, DiscriminatorIndustry.Electrical).subscribe((result) => (columns = result));
+      subject.getColumns(false, DiscriminatorIndustry.Electrical).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(columnsElecNA));
     });
@@ -103,7 +83,7 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns(false, false, undefined).subscribe((result) => (columns = result));
+      subject.getColumns(false, undefined).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(columnsMechNA));
     });
@@ -125,7 +105,7 @@ describe('ColumnFactory', () => {
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
-        subject.getColumns(false, false, undefined).subscribe((result) => (columns = result));
+        subject.getColumns(false, undefined).subscribe((result) => (columns = result));
 
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;
         expect(actualHeading).toEqual(testCase.expectedHeading);
@@ -139,7 +119,7 @@ describe('ColumnFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns(false, false, DiscriminatorIndustry.Electrical).subscribe();
+    subject.getColumns(false, DiscriminatorIndustry.Electrical).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -153,7 +133,7 @@ describe('ColumnFactory', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns(false, false, DiscriminatorIndustry.Electrical).subscribe();
+    subject.getColumns(false, DiscriminatorIndustry.Electrical).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

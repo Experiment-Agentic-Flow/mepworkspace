@@ -93,8 +93,8 @@ export interface Loading {
 }
 
 export interface Diversity {
-  diversityFactor : number;
-  isDuty : boolean;
+  diversityFactor: number;
+  isDuty: boolean;
 }
 
 export interface LoadTypeOptions {
@@ -170,9 +170,10 @@ export interface LoadingOptions {
   thirdHarmonic: NumberOptions;
 }
 
-export interface DiversityOptions  {
-  diversityFactor : NumberOptions;
-  isDuty : BooleanOptions;
+export interface DiversityOptions {
+  diversityFactor: NumberOptions;
+  isDuty: BooleanOptions;
+  calculatedDiversityFactor: number;
 }
 
 export interface CalculatedValues {

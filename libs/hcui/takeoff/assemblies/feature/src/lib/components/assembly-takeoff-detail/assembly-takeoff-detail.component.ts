@@ -17,7 +17,8 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
-
+  initialDescription: string;
+  changedToEstimateAssembly = false;
   private estimateId: string = null;
   private catalog: string;
 
@@ -49,6 +50,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((catalog) => {
+        if (this.catalog === Catalog.Assemblies && catalog === Catalog.EstimateAssembly) {
+          this.changedToEstimateAssembly = true;
+        }
+
         this.catalog = catalog;
         this.takeoffForm.controls.description.updateValueAndValidity();
       });
@@ -74,6 +79,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((description) => {
+        if ( ! this.initialDescription) {
+          this.initialDescription = description;
+        }
+
         this.takeoffForm.controls.description.setValue(description, { emitEvent: false });
       });
 
@@ -104,8 +113,13 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private customAssemblyDescriptionUnique(control: AbstractControl) {
+    const description = control.value;
+
+    if (this.changedToEstimateAssembly && this.initialDescription === description) {
+      return of({ notUniqueDescription: true });
+    }
+
     if (control.dirty || this.catalog === ContentCatalog.Custom || this.catalog === Catalog.EstimateAssembly) {
-      const description = control.value;
       return this.assemblyTakeoffService
         .assemblyItemExists(this.estimateId, description)
         .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
