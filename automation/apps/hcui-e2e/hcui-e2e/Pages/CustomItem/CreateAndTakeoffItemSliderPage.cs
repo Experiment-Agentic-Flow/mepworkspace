@@ -35,7 +35,7 @@ namespace hcui_e2e.Pages.CustomItem
 
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
-    public void ClickCreateAndCommitButton() => ActionsHelper.Click(_byCreateAndCommitButton, 0, Times.TEN_SECONDS);
+    public void ClickCreateAndCommitButton() => ActionsHelper.Click(_byCreateAndCommitButton);
 
     public void ClickItemIsDropdown() => ActionsHelper.Click(_byItemIsDropdown);
 
