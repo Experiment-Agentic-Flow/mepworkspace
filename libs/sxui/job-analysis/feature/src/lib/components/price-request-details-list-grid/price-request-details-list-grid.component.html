@@ -21,6 +21,7 @@
       (onCellPrepared)="onCellPrepared($event)"
       [enabled]="false"
     >
+      <dxo-filter-row [visible]="true"></dxo-filter-row>
       <dxo-paging [enabled]="true" [pageSize]="allowedPageSizes[0]" [pageIndex]="0"></dxo-paging>
       <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="allowedPageSizes" [showNavigationButtons]="true"></dxo-pager>
       <dxo-sorting mode="multiple"></dxo-sorting>
@@ -46,7 +47,7 @@
         <dxi-column
           dataField="qty"
           caption="{{ t('qty') }}"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           sortOrder="asc"
           filterType="exclude"
           [minWidth]="100"
@@ -54,37 +55,41 @@
           cssClass="qty-column"
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="reqUpc"
           caption="{{ t('upc') }}"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="100"
           [alignment]="'left'"
           cssClass="req-upc-column"
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
-          dataField="parentRequestManufacturer"
+          dataField="reqManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="200"
           cssClass="req-manufacturer-column"
-          cellTemplate="resManufacturerCellTemplate"
+          cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="reqManufacturerCatalogCode"
           caption="{{ t('manufacturerCatalogCode') }}"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="250"
           cssClass="req-manufacturer-catalogCode-column"
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
       </dxi-column>
       <dxi-column caption="{{ t('response') }}">
@@ -93,75 +98,82 @@
           dataField="alt"
           caption="{{ t('alt') }}"
           filterType="exclude"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           [minWidth]="120"
           [alignment]="'left'"
           cellTemplate="altTemplate"
           cssClass="alt-column"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="resUpc"
           caption="{{ t('upc') }}"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="100"
           [alignment]="'left'"
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
-          dataField="parentResponseManufacturer"
+          dataField="resManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="180"
           [alignment]="'left'"
-          cellTemplate="resManufacturerCellTemplate"
+          cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="resManufacturerCatalogCode"
           caption="{{ t('manufacturerCatalogCode') }}"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="250"
           [alignment]="'left'"
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="description"
           caption="{{ t('description') }}"
           filterType="exclude"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           [minWidth]="120"
           [alignment]="'left'"
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="price"
           caption="{{ t('price') }}"
           filterType="exclude"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           [minWidth]="100"
           [alignment]="'left'"
           cellTemplate="customCurrencyCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="uom"
           caption="{{ t('uom') }}"
           filterType="exclude"
-          [allowHeaderFiltering]="false"
+          [allowHeaderFiltering]="true"
           [minWidth]="100"
           [alignment]="'left'"
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
-          dataField="parentMatchStatus"
+          dataField="matchStatus"
           caption="{{ t('matchStatus') }}"
           filterType="exclude"
           [allowHeaderFiltering]="true"
@@ -170,9 +182,10 @@
           cellTemplate="matchStatusCellTemplate"
           cssClass="match-status-column"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
-          dataField="parentResponseStatus"
+          dataField="responseStatus"
           caption="{{ t('responseStatus') }}"
           filterType="exclude"
           [allowHeaderFiltering]="true"
@@ -181,6 +194,7 @@
           cssClass="response-status-column"
           cellTemplate="responseStatusCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="true"
         ></dxi-column>
         <dxi-column
           dataField="actions"
@@ -193,6 +207,7 @@
           [allowSorting]="false"
           cssClass="actions-column"
           headerCellTemplate="headerCustomCellTemplate"
+          [allowFiltering]="false"
         ></dxi-column>
       </dxi-column>
       <div *dxTemplate="let cell of 'headerCustomCellTemplate'" [attr.data-test-field]="cell.column.name + 'Header'">
