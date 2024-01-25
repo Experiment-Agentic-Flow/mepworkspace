@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 
 describe('RemoveSystemFacade', () => {
     let facade: RemoveSystemFacade;
@@ -13,6 +14,9 @@ describe('RemoveSystemFacade', () => {
     let store: Store;
     localStorageService = {} as LocalStorageService;
     localStorageService.getStorage = jest.fn().mockReturnValue('test');
+    let backendService: BackendService;
+    backendService = {} as BackendService;
+    backendService.onShowWindow = jest.fn();
     messageHandler = {} as DotNetRequestMessageService;
     messageHandler.sendRequest = jest.fn().mockReturnValue(of('response'));
     facade = {} as RemoveSystemFacade;
@@ -37,11 +41,15 @@ describe('RemoveSystemFacade', () => {
                 {
                     provide: LocalStorageService,
                     useClass: localStorageService,
+                },
+                {
+                    provide: BackendService,
+                    useClass: backendService,
                 }
             ],
         });
 
-        facade = new RemoveSystemFacade(messageHandler, localStorageService, store);
+        facade = new RemoveSystemFacade(messageHandler, localStorageService, store, backendService);
     });
 
     it('should resize window', () => {
@@ -80,14 +88,10 @@ describe('RemoveSystemFacade', () => {
         expect(result).toEqual(value);
     });
 
-    it('should close window', (done) => {
-        const closeWindowSpy = jest.spyOn(messageHandler, 'sendRequest').mockReturnValue(of(true));
-
-        facade.closeWindow().subscribe((result) => {
-            expect(closeWindowSpy).toHaveBeenCalledWith('OnCloseWindow', []);
-            expect(result).toBe(true);
-            done();
-        });
+    it('should close window', () => {
+        const sendRequestSpy = jest.spyOn(messageHandler, 'sendRequest');
+        facade.closeWindow();
+        expect(sendRequestSpy).toHaveBeenCalledWith('OnCloseWindow');
     });
 
     it('should remove system', (done) => {
@@ -100,5 +104,11 @@ describe('RemoveSystemFacade', () => {
             expect(result).toBe(true);
             done();
         });
+    });
+
+    it('should dispatch show window when is called', () => {
+        const spy = jest.spyOn(backendService, 'onShowWindow');
+        facade.showWindow();
+        expect(spy).toHaveBeenCalled();
     });
 });

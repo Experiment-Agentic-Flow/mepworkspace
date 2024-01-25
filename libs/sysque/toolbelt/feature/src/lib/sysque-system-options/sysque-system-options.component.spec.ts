@@ -5,7 +5,6 @@ import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ISystemOptionsFacade, SYSTEM_OPTIONS_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { LocalStorageService } from "../../../../utils/src/lib/local-storage/local-storage.service";
 import { AlertType } from '../../../../../../../libs/sysque/shared/ui/src/lib/enums/alert-types';
@@ -15,16 +14,14 @@ describe('SysqueSystemOptionsComponent', () => {
   let fixture: ComponentFixture<SysqueSystemOptionsComponent>;
   const buttonLabel = "button label"
   let systemFacade: ISystemOptionsFacade
-  let toolFacade: IToolbeltFacade
   const localStorage = <LocalStorageService>{};
   systemFacade = {} as ISystemOptionsFacade;
-  toolFacade = {} as IToolbeltFacade;
   systemFacade.requestSystemOptions = jest.fn().mockReturnValue(of('test'));
   systemFacade.getLocalStorageItem = jest.fn().mockReturnValue('test');
   systemFacade.updateSystemInfo = jest.fn();
   systemFacade.closeWindow = jest.fn().mockReturnValue(of(true));
   systemFacade.windowResize = jest.fn();
-  toolFacade.showWindow = jest.fn();
+  systemFacade.showWindow = jest.fn();
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
@@ -32,9 +29,14 @@ describe('SysqueSystemOptionsComponent', () => {
       declarations: [SysqueSystemOptionsComponent, SysQuePopupComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
-        { provide: SYSTEM_OPTIONS_FACADE_TOKEN, useValue: systemFacade },
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: toolFacade }
-      ]
+        {
+          provide: LocalStorageService,
+          useValue: localStorage,
+        },
+        { provide: SYSTEM_OPTIONS_FACADE_TOKEN,
+          useValue: systemFacade,
+        }
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSystemOptionsComponent);
@@ -58,15 +60,9 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should close window', () => {
-    component.closeWindow();
-    expect(component.visible).toBeFalsy();
-  });
-
-  it('should close the window and emit close event when closeWindow is called and systemOptionsFacade returns true', () => {
+  it('should close the window and emit close event when closeWindow is called', () => {
     // Arrange
-    const response = of(true);
-    jest.spyOn(systemFacade, 'closeWindow').mockReturnValue(response);
+    jest.spyOn(systemFacade, 'closeWindow').mockReturnValue(of(true));
     jest.spyOn(component.close, 'emit');
   
     // Act

@@ -8,12 +8,14 @@ import { of } from "rxjs";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from "@ngrx/store";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
+import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 
 describe('SystemOptionsFacade', () => {
     let facade: SystemOptionsFacade;
     let messageHandler: DotNetRequestMessageService;
     let localStorageService: LocalStorageService;
     let store: Store;
+    let backendService: BackendService;
     localStorageService = {} as LocalStorageService;
     localStorageService.getStorage = jest.fn().mockReturnValue('test');
     messageHandler = {} as DotNetRequestMessageService;
@@ -27,6 +29,8 @@ describe('SystemOptionsFacade', () => {
     store = {} as Store;
     store.select = jest.fn().mockReturnValue(of(['test']));
     store.dispatch = jest.fn();
+    backendService = {} as BackendService;
+    backendService.onShowWindow = jest.fn();
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -40,11 +44,15 @@ describe('SystemOptionsFacade', () => {
                 {
                     provide: LocalStorageService,
                     useClass: localStorageService,
+                },
+                {
+                    provide: BackendService,
+                    useClass: backendService,
                 }
             ],
         });
 
-        facade = new SystemOptionsFacade(messageHandler, localStorageService, store);
+        facade = new SystemOptionsFacade(messageHandler, localStorageService, store, backendService);
     });
 
     it('should be created', () => {
@@ -69,11 +77,9 @@ describe('SystemOptionsFacade', () => {
     });
 
     it('should close window', () => {
-        jest.spyOn(messageHandler, "sendRequest").mockReturnValue(of(true));
-        facade.closeWindow().subscribe(result => {
-            expect(result).toBe(true);
-        });
-        expect(messageHandler.sendRequest).toHaveBeenCalledWith('OnCloseWindow', []);
+        const sendRequestSpy = jest.spyOn(messageHandler, 'sendRequest');
+        facade.closeWindow();
+        expect(sendRequestSpy).toHaveBeenCalledWith('OnCloseWindow');
     });
 
     it('should resize window', () => {
@@ -110,5 +116,11 @@ describe('SystemOptionsFacade', () => {
 
         const result = facade.getLocalStorageItem(key);
         expect(result).toEqual(value);
+    });
+
+    it('should dispatch show window when is called', () => {
+        const spy = jest.spyOn(backendService, 'onShowWindow');
+        facade.showWindow();
+        expect(spy).toHaveBeenCalled();
     });
 });
