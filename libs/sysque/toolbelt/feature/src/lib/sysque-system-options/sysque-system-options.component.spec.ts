@@ -62,7 +62,7 @@ describe('SysqueSystemOptionsComponent', () => {
 
   it('should close the window and emit close event when closeWindow is called', () => {
     // Arrange
-    jest.spyOn(systemFacade, 'closeWindow').mockReturnValue(of(true));
+    jest.spyOn(systemFacade, 'closeWindow').mockReturnValue();
     jest.spyOn(component.close, 'emit');
   
     // Act

@@ -72,7 +72,7 @@ describe('RemoveSystemComponent', () => {
 
   it('should close the window and emit close event when closeWindow is called', () => {
     // Arrange
-    jest.spyOn(facade, 'closeWindow').mockReturnValue(of(true));
+    jest.spyOn(facade, 'closeWindow').mockReturnValue();
     jest.spyOn(component.close, 'emit');
   
     // Act

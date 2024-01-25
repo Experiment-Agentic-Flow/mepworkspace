@@ -25,7 +25,7 @@ export class GlobalConstants {
     public static SELECTED_TAB_CURATE_SEARCH: string = "Curate Search";
     public static SELECTED_TAB_TREE_VIEW: string = "Tree View";
     public static SYSTEM_INFO: string = "systemInfo";
-
+    public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
 }
 
 // map between routing and the dialog name

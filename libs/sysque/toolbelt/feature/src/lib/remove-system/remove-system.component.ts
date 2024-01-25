@@ -20,8 +20,6 @@ export class RemoveSystemComponent {
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   result: any;
-  removeSystemName: RemoveSystem;
-  storage: any;
   systemState: any;
   constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
 

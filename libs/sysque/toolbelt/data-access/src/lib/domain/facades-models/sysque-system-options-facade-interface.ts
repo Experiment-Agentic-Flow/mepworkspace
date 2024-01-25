@@ -7,9 +7,9 @@ import { Observable } from 'rxjs';
 
 export interface ISystemOptionsFacade {
     requestSystemOptions(nameOfRequest: string, systemName: string, selectedCategory: string, oldSystemName?: string): Observable<any>;
-    closeWindow(): any;
+    closeWindow(): void;
     windowResize(height: number): void;    
-    updateSystemInfo(systemName: string): unknown;
+    updateSystemInfo(systemName: string): void;
     getLocalStorageItem(key:string):string;
     showWindow(): any;
 }

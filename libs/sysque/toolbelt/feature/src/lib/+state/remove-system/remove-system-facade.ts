@@ -3,7 +3,6 @@
  */
 
 import { Injectable } from "@angular/core";
-import { DotNetRequestMessageService } from "@mep/web-browser-bridge";
 import { IRemoveSystemFacade } from "../../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface";
 import { Observable } from "rxjs";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
@@ -16,20 +15,19 @@ import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
     providedIn: 'root'
 })
 export class RemoveSystemFacade implements IRemoveSystemFacade {
-    constructor(public messageHandler: DotNetRequestMessageService,
-        private localStorageService: LocalStorageService,
+    constructor(private localStorageService: LocalStorageService,
          public store: Store, public backendService:BackendService) { }
          
     removeSystem(nameOfRequest: string, systemName: string): Observable<any> {
-        return this.messageHandler.sendRequest(nameOfRequest, [systemName]);
+        return this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName]);
     }
 
     closeWindow() {
-        this.messageHandler.sendRequest('OnCloseWindow');
+        this.backendService.messageHandler.sendRequest('OnCloseWindow');
     }
 
     windowResize(height: number) {
-        this.messageHandler.sendRequest('ChangeHeight', [height]);
+        this.backendService.messageHandler.sendRequest('ChangeHeight', [height]);
     }
 
     updateSystemInfo(sytemName: string) {

@@ -131,8 +131,8 @@ export class SysqueSystemOptionsComponent implements OnInit {
         }
         else {
           this.systemOptionsFacade.updateSystemInfo(this.systemName);
-          localStorage.removeItem('systemCreationSuccess');
-          localStorage.setItem('systemCreationSuccess', 'true');
+          localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
+          localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
           this.closeWindow();
         }
       }
@@ -140,10 +140,9 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   requestSystemOptions() {
-    const val = this.data.buttonLabel == 'Create'
+    return this.data.buttonLabel == 'Create'
       ? this.systemOptionsFacade.requestSystemOptions('OnCreateSystemDialogClick', this.systemName, this.selectedCategory)
-      : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);
-    return val;
+      : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);   
   }
 
   closeWindow() {
