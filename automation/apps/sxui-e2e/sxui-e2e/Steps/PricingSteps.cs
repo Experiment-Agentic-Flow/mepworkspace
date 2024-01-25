@@ -143,12 +143,8 @@ namespace sxui_e2e.Steps
 
     private void DeleteBOMDeleteProject()
     {
-
-      _bOMDetailPage.ClickCheckboxSelectAll();
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
-//      _bOMDetailPage.ClickCheckbox();
-//      _tearDownHelper.DeleteBomDeleteAllProjects();
+      _bOMDetailPage.ClickCheckbox(0);
+      _tearDownHelper.DeleteBomDeleteAllProjects();
     }
   }
 }
