@@ -118,7 +118,7 @@ export class OrderService {
       isDigital: order.isDigital,
       emailRequest
     };
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/v2/orders/${order.id}?action=Send`, sendOrderRequest);
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
