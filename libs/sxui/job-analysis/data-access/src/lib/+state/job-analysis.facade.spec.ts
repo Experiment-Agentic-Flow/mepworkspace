@@ -1,8 +1,10 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { StoreModule, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { CrossReferencePopUp, ImportCrossReferencePopup, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
-import { JobAnalysisFacade, JobAnalysisState } from '@hcworkspace/sxui/job-analysis/data-access';
+import {
+  JobAnalysisFacade,
+  JobAnalysisState,
+} from '@hcworkspace/sxui/job-analysis/data-access';
 import * as JobAnalysisActions from './job-analysis.actions';
 import * as JobAnalysisSelectors from './job-analysis.selectors';
 import { EMPTY, of } from 'rxjs';
@@ -115,6 +117,78 @@ describe('JobAnalysisFacade', () => {
       const emits = [];
       subject.crossReferencePopUpData$.subscribe((data) => emits.push(data));
       expect(emits[0]).toEqual(crossReferenceMockData);
+    });
+  });
+
+  describe('jobsByPriceRequestId$', () => {
+    const jobsResponseMockData = {
+      groupCount: 0,
+      summary: null,
+      totalCount: 0,
+      data: [
+        {
+          id: 'id',
+          priceRequestId: 'priceRequestId',
+          request: {
+            source: 'source',
+            identifier: 'identifier',
+            manufacturerName: 'manufacturerName',
+            manufacturerCatalogCode: 'manufacturerCatalogCode',
+            quantity: '80'
+          },
+          response: {
+            source: 'source',
+            identifier: 'identifier',
+            manufacturerName: 'manufacturerName',
+            manufacturerCatalogCode: 'manufacturerCatalogCode',
+            itemDescription: 'itemDescription',
+            price: '124',
+            uom: 'uom'
+          },
+          matchStatus: 'Main Price',
+          responseStatus: 'responseStatus',
+          altItems: [
+            {
+              source: 'source',
+              identifier: 'identifier',
+              manufacturerName: 'manufacturerName',
+              manufacturerCatalogCode: 'manufacturerCatalogCode',
+              itemDescription: 'itemDescription',
+              price: '156',
+              uom: 'uom'
+            }
+          ]
+        }
+      ]
+    };
+
+    it('should return jobs by price request id', () => {
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === JobAnalysisSelectors.getJobsByPriceRequestId) {
+          return of(jobsResponseMockData);
+        }
+        return EMPTY;
+      });
+      const subject = TestBed.inject(JobAnalysisFacade);
+      const emits = [];
+      subject.jobs$.subscribe((data) => emits.push(data));
+      expect(emits[0]).toEqual(jobsResponseMockData);
+    });
+  });
+
+  describe('getJobsByPriceRequestId', () => {
+    it('should get jobs by price request id', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(JobAnalysisFacade);
+      subject.getJobsByPriceRequestId('priceRequestId', 0);
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobAnalysisActions.loadJobsByPriceRequestId({
+            priceRequestId: 'priceRequestId',
+            skip: 0
+          })
+      );
     });
   });
 });

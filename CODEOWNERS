@@ -69,7 +69,7 @@ libs/hcui/item-manager/	                            @@Phoenix
 libs/hcui/legacy/	                                @@EstimationMepGroup
 libs/hcui/mcaa/	                                    @@EstimationMepGroup
 libs/hcui/projects/	                                @@Beethoven @@Phoenix
-libs/hcui/summary/	                                @@Willow
+libs/hcui/takeoff/summary/	                        @@Willow
 libs/hcui/takeoff/	                                @@EstimationMepGroup
 libs/hcui/takeoff/assemblies/                       @@Phoenix
 libs/hcui/takeoff/automatic-fittings/               @@Quantum

@@ -16,8 +16,8 @@
             <label *ngIf="!isValidDesignCurrent" class="sub-text error">Design Current must be a number with
                 a maximum of
                 {{loadingOptions!.current.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.current.minValue | number: '1.2-2'}} A &le; Design Current &ge;
-                {{loadingOptions!.current.maxValue| number: '1.2-2'}} A.</label>
+                {{loadingOptions!.current.minValue | number: '1.2-2'}} A &le; Design Current &le;
+                {{loadingOptions!.current.maxValue | number: '1.2-2'}} A.</label>
         </div>
 
         <!--Power Factor-->
@@ -32,8 +32,8 @@
             <label *ngIf="!isValidPowerFactor" class="sub-text error">Power Factor must be a number with
                 a maximum of
                 {{loadingOptions!.powerFactor.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.powerFactor.minValue | number: '1.2-2'}} &le; Power Factor &ge;
-                {{loadingOptions!.powerFactor.maxValue| number: '1.2-2'}}.</label>
+                {{loadingOptions!.powerFactor.minValue | number: '1.2-2'}} &le; Power Factor &le;
+                {{loadingOptions!.powerFactor.maxValue | number: '1.2-2'}}.</label>
         </div>
 
         <!--Third Harmonic-->
@@ -48,8 +48,8 @@
             <label *ngIf="!isValidThirdHarmonic" class="sub-text error">Third Harmonic must be a number with
                 a maximum of
                 {{loadingOptions!.thirdHarmonic.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.thirdHarmonic.minValue | number: '1.2-2'}} % &le; Third Harmonic &ge;
-                {{loadingOptions!.thirdHarmonic.maxValue| number: '1.2-2'}} %.</label>
+                {{loadingOptions!.thirdHarmonic.minValue | number: '1.2-2'}} % &le; Third Harmonic &le;
+                {{loadingOptions!.thirdHarmonic.maxValue | number: '1.2-2'}} %.</label>
         </div>
     </div>
 </div>
