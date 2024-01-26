@@ -85,7 +85,13 @@ describe('SystemPanelFrameComponent', () => {
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
-      description: ""
+      description: "",
+      itemType: "",
+      isEditViewSettings: false,
+      isHanger: "",
+      isSysQueConnectOn: false,
+      offSetType: "",
+      bendType: "" 
     };
     const tooltipItems = component.getTooltipItemInfo(fittingItem);
     expect(tooltipItems.length).toBeGreaterThan(0);
@@ -194,7 +200,13 @@ describe('SystemPanelFrameComponent', () => {
           errorHangerColor: '',
           rodDiameter: '',
           noOverride: false,
-          description: ''
+          description: '',
+          itemType: "",
+          isEditViewSettings: false,
+          isHanger: "",
+          isSysQueConnectOn: false,
+          offSetType: "",
+          bendType: "" 
         }
       ];
 

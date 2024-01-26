@@ -99,6 +99,19 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastCancelTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.cancelTakeoff),
+        map(() =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
   broadcastDeleteLineItemsByAnnotations$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -137,6 +150,21 @@ export class SplitPrimaryDrawingBroadcastEffects {
             this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.success')
           );
         })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastSetCurrentAnnotationGroup$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.setCurrentAnnotationGroup),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+              currentAnnotation: action.payload.currentAnnotation,
+            })
+          )
+        )
       ),
     { dispatch: false }
   );

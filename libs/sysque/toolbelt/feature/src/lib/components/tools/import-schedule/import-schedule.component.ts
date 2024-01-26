@@ -57,6 +57,10 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   onBrowseClick() {
     this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule();
     this.selectedFileNameSub = this.selectedFileName$.subscribe((response) => {
+      if(response === ImportScheduleReturnCodes[ImportScheduleReturnCodes.NoFileSelected]){
+        return;
+      }
+
       this.selectedFileName = response;
       const fileExtension = this.selectedFileName.split('.').pop();
       const allowedExtensions = ['.xls', '.xlsx'];
@@ -125,7 +129,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
       } else if (result == ImportScheduleReturnCodes.DataNotFound) {
         this.showAlert('<b>Alert</b>&nbsp File does not contain importable data', AlertType.Warning);
       } else if (result == ImportScheduleReturnCodes.DuplicateName) {
-        this.showAlert('<b>Alert</b>&nbsp <b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name', AlertType.Warning);
+        this.showAlert('<b>Alert</b>&nbsp <b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name', AlertType.WarningNextLine);
       } else if (result == ImportScheduleReturnCodes.GeneralError) {
         this.showAlert('<b>Alert</b>&nbsp Something went wrong, please try again', AlertType.Warning);
       }

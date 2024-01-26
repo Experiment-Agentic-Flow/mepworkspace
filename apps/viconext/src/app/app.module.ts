@@ -128,6 +128,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
+
 @NgModule({
   declarations: [AppComponent],
   imports: [

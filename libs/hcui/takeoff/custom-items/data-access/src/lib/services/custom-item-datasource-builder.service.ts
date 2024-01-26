@@ -37,6 +37,7 @@ export class CustomItemDataSourceBuilderService {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
+        options.cache = true;
         errorHandler = (error) => this.onErrorHandler(method, error);
         return this.stateService.accessToken$
           .pipe(
