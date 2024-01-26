@@ -12,7 +12,6 @@ export abstract class StateService {
   abstract loadAllSymbolPoints();
   abstract loadSelectedSymbolPointIds();
   abstract updateSelectedSymbolPointIds(selectedSymbolPointIds);
-  abstract isEUContent$: Observable<boolean>;
 
   abstract userSettings$: Observable<any>;
 

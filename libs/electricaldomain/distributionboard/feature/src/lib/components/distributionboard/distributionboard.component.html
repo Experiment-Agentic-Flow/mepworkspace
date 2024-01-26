@@ -1,0 +1,54 @@
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+    <div style="width:100%">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+            <span class="common-toolbar-text">Distribution Board settings</span>
+            <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
+    </div>
+
+    <div class="common-contentarea" style="width:100%">
+        <mat-sidenav-container class="common-side-nav">
+            <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
+                <mat-nav-list>
+                    <mat-list-item routerLink="details" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Details
+                    </mat-list-item>
+                    <mat-list-item routerLink="boardloadingmethod" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Board Loading method
+                    </mat-list-item>
+                    <mat-list-item routerLink="earthing" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Earthing
+                    </mat-list-item>
+                    <mat-list-item routerLink="protection" class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        Protection
+                    </mat-list-item>
+                </mat-nav-list>
+            </mat-sidenav>
+        </mat-sidenav-container>
+        <mat-sidenav-container class="common-nav-content-area" style="width:100%">
+            <mat-sidenav-content opened="true" style="width:100%">
+                <router-outlet></router-outlet>
+            </mat-sidenav-content>
+        </mat-sidenav-container>
+    </div>
+
+    <div class="common-footer">
+        <div class="common-footer-button-container">
+            <!-- <button class="common-footer-button" style="width: 100%;" (click)="saveDb(projectId,dbId,db)"
+                [disabled]="!(isApplyEnabled$ | async)">
+                <span *ngIf="(isApplying$ | async)">
+                    <modus-spinner color="white" size=".5rem"></modus-spinner>
+                    &nbsp;Applying...
+                </span>
+                <span *ngIf="!(isApplying$ | async)">Apply</span>
+            </button> -->
+            <!--Replace with above when state details have been added-->
+            <button class="common-footer-button" style="width: 100%;"
+                [disabled]="true">Apply</button>
+        </div>
+    </div>
+</div>

@@ -48,7 +48,7 @@ describe('SubquoteComponent', () => {
     fixture = TestBed.createComponent(SubquoteComponent);
     component = fixture.componentInstance;
     component.subContractor = foo;
-    component.currencySymbol$ = of('CHF');
+    component.currencySymbol$ = of('USD');
     fixture.detectChanges();
   });
 
