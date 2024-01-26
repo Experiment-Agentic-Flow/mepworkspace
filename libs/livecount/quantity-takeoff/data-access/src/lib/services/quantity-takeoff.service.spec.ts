@@ -12,7 +12,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
