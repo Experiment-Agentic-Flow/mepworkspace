@@ -232,7 +232,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       );
     });
   });
-  
+
   describe('broadcastCancelTakeoff$', () => {
     it('should publish broadcastCancelTakeoffFromSplitDrawing action when cancelTakeoff action has been dispatched', () => {
       const action = SplitPrimaryDrawingActions.cancelTakeoff();
