@@ -3,7 +3,6 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -12,7 +11,6 @@ import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-GraphicalTakeoffActions
 
 @Injectable()
 export class SplitWindowTakeoffPublishOrchestrationEffects {
@@ -21,7 +19,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     private broadcastService: BroadcastService,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private coreTakeoffFacade: CoreTakeoffFacade
-  ) {}
+  ) { }
 
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
@@ -228,9 +226,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
         withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
-          this.broadcastService.publish(
-            this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure());
-          );
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure());
         })
       ),
     { dispatch: false }

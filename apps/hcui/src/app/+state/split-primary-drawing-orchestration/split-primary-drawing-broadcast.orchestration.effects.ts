@@ -18,7 +18,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     private actions$: Actions,
     private toastService: MepToastService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   broadcastLinkLineItemAnnotation$ = createEffect(() =>
     this.actions$.pipe(
@@ -97,8 +97,6 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
       })
     )
   );
-  
-  
 
   broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
