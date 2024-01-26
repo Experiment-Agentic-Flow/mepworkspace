@@ -1,14 +1,15 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Observable, Subscription } from 'rxjs';
-import { selectManageMode, selectSystemInfo } from '../../+state/tool-belt.selector';
-import { UpdateSystemInfoSuccess } from '../../+state/toolbelt.actions';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, NgZone, OnDestroy, OnInit, Output } from '@angular/core';
+import { Observable, Subscription, of } from 'rxjs';
 import { SystemState } from '../../models/system-state';
 import { GlobalConstants } from '../../constants/global-constants';
-import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-select-system',
+  selector: 'sysque-select-system',
   templateUrl: './select-system.component.html'
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {
@@ -25,18 +26,18 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   isManageModeSubscription: Subscription;
   selectedSystem: string = "";
   systemState: SystemState;
-  constructor(private store: Store, private localStorageService: LocalStorageService) {}
+  constructor(@Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade, private zone: NgZone) { }
 
   ngOnInit(): void {
-    this.isManageMode$ = this.store.select(selectManageMode);
+    this.isManageMode$ = this.selectSystemFacade.selectManageMode();
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "490px" : "323px";
     });
-    this.systemInfo$ = this.store.select(selectSystemInfo);
+    this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-    this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
+    this.systemState = this.selectSystemFacade.getSystemState();
     this.selectedSystem = this.systemState?.selectedSystem ?? "";
-  }
+  }     
 
   onValueChanged(e: any) {
     this.valueChanged.emit(e);
@@ -45,7 +46,8 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.isManageModeSubscription) {
       this.isManageModeSubscription.unsubscribe();
-    }  
+    }
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   handleStorageEvent(event: StorageEvent) {
@@ -57,9 +59,11 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event.key === 'systemInfo') {
+    if (event.key === GlobalConstants.SYSTEM_INFO) {
       const data = JSON.parse(event.newValue);
-      this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: data }));
+      this.zone.run(() => {
+        this.systemInfo$ = of(data);
+      });
     }
   }
 }

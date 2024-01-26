@@ -16,7 +16,7 @@ import {
   CostLibraryService,
   CostLibraryDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -67,8 +67,14 @@ describe(CreateCostlibraryComponent.name, () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'libraries/costs/1', component: CostLibraryComponent }
@@ -85,7 +91,6 @@ describe(CreateCostlibraryComponent.name, () => {
         MockComponent(PrimaryButtonComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },

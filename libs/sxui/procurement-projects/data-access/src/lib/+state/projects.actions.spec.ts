@@ -2,16 +2,6 @@ import { JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model'
 import * as fromProjects from './projects.actions';
 
 describe('Projects Actions', () => {
-  it('should return loadProjectDistributors action', () => {
-    expect(fromProjects.loadProjectDistributors([]).type).toBe('[Procurement Projects] Load Distributors');
-  });
-
-  it('should return deleteProjectDistributor action', () => {
-    expect(fromProjects.deleteProjectDistributor('relationshipId').type).toBe(
-      '[Procurement Projects] Delete Distributor'
-    );
-  });
-
   it('should return loadBoms action', () => {
     expect(fromProjects.loadBoms.type).toBe('[Procurement Projects] Load Boms');
   });
@@ -176,6 +166,10 @@ describe('Projects Actions', () => {
   it('should return refreshBoms action', () => {
     expect(fromProjects.refreshBoms.type).toBe('[Procurement Projects] Refresh Boms');
   });
+
+  it('should return bomImportStarted action', () => {
+    expect(fromProjects.bomImportStarted.type).toBe('[Procurement Projects] Bom Import Started');
+  })
 
   it('should return assignProject action', () => {
     expect(fromProjects.assignProject('bomId', 'projectId').type).toBe('[Projects] Assign Project');

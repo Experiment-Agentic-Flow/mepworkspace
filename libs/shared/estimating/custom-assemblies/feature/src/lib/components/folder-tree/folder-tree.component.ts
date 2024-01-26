@@ -2,7 +2,7 @@ import { AfterViewInit, Component, Inject, Input, OnDestroy, OnInit, TemplateRef
 import { CommonModule } from '@angular/common';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { TranslocoModule, TranslocoService, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
 
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -24,7 +24,7 @@ export const ROOT_FOLDER = 'root';
 @Component({
   standalone: true,
   imports: [
-    TranslocoModule,
+    TranslocoDirective,
     CommonModule,
     DxTreeListModule,
     ManageFolderComponent,

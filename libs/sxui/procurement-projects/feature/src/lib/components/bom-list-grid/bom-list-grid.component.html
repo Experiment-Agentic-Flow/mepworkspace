@@ -5,6 +5,14 @@
   mepSpinnerSize="large">
   <div id="bomGridContainer" class="mep-grid mep-grid-list">
     <mep-grid id="bomGrid" (selectedRowEvent)="onRowSelect($event)" [gridOptions]="gridOptions"></mep-grid>
+    <footer class="bom-footer" *ngIf="isBomImportLoading" id="bomGridFooter">
+      <div
+      [mepSpinner]="isBomImportLoading"
+      mepSpinnerSize="small"
+      mepSpinnerPosition="centre"
+      [mepSpinnerText]="spinnerText">
+      </div>
+    </footer>
   </div>
 </div>
 

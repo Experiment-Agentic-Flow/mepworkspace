@@ -16,7 +16,10 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
   [Binding]
   public class ManualTakeoffWithHardcodedQuantitiesStepDefinitions
   {
+    public string TakeoffItemDescription = "VicoNext " + id;
+    private static Guid id = Guid.NewGuid();
     private AddTakeoffItemSidePanelHelper _addTakeoffItemSidePanelHelper;
+    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
     private LC_AssertHelper _assertHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private TakeoffManagerHelper _takeoffManagerHelper;
@@ -29,7 +32,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       AddTakeoffItemSidePanelHelper addTakeoffItemSidePanelHelper,
       LC_AssertHelper assertHelper,
       CanvasSetupHelper canvasSetupHelper,
-      TakeoffManagerHelper takeoffManagerHelper)
+      TakeoffManagerHelper takeoffManagerHelper,
+      AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _addTakeoffItemSidePanelHelper = addTakeoffItemSidePanelHelper;
@@ -37,6 +41,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _canvasSetupHelper = canvasSetupHelper;
       _takeoffManagerHelper = takeoffManagerHelper;
       _windowBasedTakeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithHardcodedQuantities/TakeoffItemData.json"));
+      _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
     }
 
     [Given(@"created a new job, uploaded the drawing, set the scale, and navigated to the Quantity Takeoff page")]
@@ -44,6 +49,15 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _takeoffManagerHelper.ClickQuantityTakeoffLink();
+    }
+
+    [Given(@"opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and manually entered a value in the Count quantity field")]
+    public void GivenOpenedTheAddTakeoffItemSidePanelEnteredTheItemDescriptionSelectedWindowFromTheItemTypeDropdownAndManuallyEnteredAValueInTheCountQuantityField()
+    {
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      _addTakeoffItemSidePanelPage.EnterTakeoffItemDescription(TakeoffItemDescription);
+      _addTakeoffItemSidePanelPage.SelectItemType(ItemType.Window);
+      _addTakeoffItemSidePanelHelper.EnterValueIntoQuantityField(Quantity.count, 3);
     }
 
     [Given(@"performed a takeoff for a Window-based Item with manually entered quantity values")]

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -23,7 +23,15 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() {} });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         CustomItemsTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
@@ -34,7 +42,6 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(TakeoffPricingAndLaborComponent)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -56,7 +63,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   it('should set the translated panel title', () => {
     initComponent();
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('coreTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
   it('should send takeoffForm to detail component', () => {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { WorkbenchAssembliesMechanicalContentProvider } from './workbench-assemblies-mechanical-content-provider';
@@ -51,10 +51,17 @@ describe('WorkbenchAssembliesMechanicalContentProvider', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         WorkbenchAssembliesMechanicalContentProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },

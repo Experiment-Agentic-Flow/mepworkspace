@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as AutomaticFittingsAction from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -14,7 +13,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of, ReplaySubject } from 'rxjs';
+import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchestrator.effect';
 
 describe('GenerateLineItemOrchestratorEffects', () => {
@@ -28,6 +27,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
+      featureAutomaticFittings$: of(true),
+      annotationGroups$: of([]),
       currentAnnotation$: of(<any>{
         id: '',
         annotations: [],
@@ -160,6 +161,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
         annotations: [{ id: '5678' }],
+        sourceName: 'recepticle',
       });
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
@@ -212,13 +214,17 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
-              estimateId: 'est_1234',
+              estimateId: 'est_1234',              
+              annotationProperties: {
+                annotationSourceName: 'recepticle'
+              }
             }),
           ],
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
             description: 'description',
+            sourceName: 'recepticle',
           },
         })
       );
@@ -391,7 +397,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroup: <any>{
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
-            description: 'description'
+            description: 'description',
           },
         })
       );
@@ -642,6 +648,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const estimateId = 'est_456';
       const annotationGroupId = 'ann_789';
       const lineItemPipeId = 'pipe_444';
+      const sourceName = 'recepticle';
 
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
       stateService.selectedEstimateId$ = of(estimateId);
@@ -655,6 +662,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       stateService.currentAnnotation$ = of(<any>{
         id: annotationGroupId,
         annotations: drawnAnnotations,
+        sourceName: sourceName,
       });
 
       stateService.selectedDrawing$ = of(<any>{
@@ -747,7 +755,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               priceTotal: 7.77,
               quantity: undefined,
               unitPrice: 4.7,
-              children: null,
+              children: null,              
+              annotationProperties: {
+                annotationSourceName: 'recepticle'
+              }
             },
             <any>{
               isAutomaticFitting: fittingSolution1.isAutomaticFitting,
@@ -782,13 +793,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           ],
           annotationGroup: <any>{
             id: annotationGroupId,
+            sourceName: 'recepticle',
             annotations: [
               { id: '111', takeoffId: lineItemPipeId, type: 'line' }, //pipe
               { id: '222', takeoffId: fittingSolution1.id, type: 'circle' }, //bend 45
               { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
               { id: '444', takeoffId: fittingSolution2.id, type: 'circle' }, //bend 90
             ],
-            description: pipeDescription
+            description: pipeDescription,
           },
         })
       );

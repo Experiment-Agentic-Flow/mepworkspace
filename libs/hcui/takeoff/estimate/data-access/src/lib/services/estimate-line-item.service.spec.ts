@@ -6,7 +6,7 @@ import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { RequestOptions } from '../models/request-options';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
@@ -38,7 +38,15 @@ describe('EstimateLineItemService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         EstimateLineItemService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },

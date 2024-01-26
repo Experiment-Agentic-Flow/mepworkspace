@@ -11,10 +11,9 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
   selector: 'mep-indirectlabor',
   templateUrl: './indirectlabor.component.html',
   styleUrls: ['./indirectlabor.component.scss'],
-  providers: [GridRowManagerService]
+  providers: [GridRowManagerService],
 })
 export class IndirectlaborComponent implements AfterViewInit {
-
   @ViewChild('indirectLaborGrid') dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
@@ -23,11 +22,10 @@ export class IndirectlaborComponent implements AfterViewInit {
   @Input() set payloadModel(updatedPayload) {
     if (!this._payloadModel) {
       this._payloadModel = updatedPayload;
-    }
-    else {
+    } else {
       // We will end up with the inconsistent totals here if a second user is also making updates.
       // Need a strategy to handle concurrent updates.
-      updatedPayload.indirectLaborCrewItemList.forEach(latest => {
+      updatedPayload.indirectLaborCrewItemList.forEach((latest) => {
         this.gridService.applyHotUpdate(latest.id, (current) => {
           current.hourlyCost = latest.hourlyCost;
           current.total = latest.total;
@@ -41,8 +39,12 @@ export class IndirectlaborComponent implements AfterViewInit {
   updatedLaborPayload: LaborPayloadModel;
   rateTypesData: any;
 
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService,
-    private gridService: GridRowManagerService<IndirectLaborCrewItemModel>, private translocoService: TranslocoService) {
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private stateService: CloseoutStateService,
+    private gridService: GridRowManagerService<IndirectLaborCrewItemModel>,
+    private translocoService: TranslocoService
+  ) {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
 
@@ -61,13 +63,12 @@ export class IndirectlaborComponent implements AfterViewInit {
   }
 
   private generatePayload(item: IndirectLaborCrewItemModel) {
-    const targetIndex = this._payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
-    const newPayloadModel = { ...this._payloadModel }
+    const targetIndex = this._payloadModel.indirectLaborCrewItemList.findIndex((x) => x.id == item.id);
+    const newPayloadModel = { ...this._payloadModel };
     const newIndirectLaborCrewItemList = [...newPayloadModel.indirectLaborCrewItemList];
     if (targetIndex === -1) {
       newIndirectLaborCrewItemList.push(item);
-    }
-    else {
+    } else {
       newIndirectLaborCrewItemList[targetIndex] = item;
     }
     newPayloadModel.indirectLaborCrewItemList = newIndirectLaborCrewItemList;
@@ -76,18 +77,13 @@ export class IndirectlaborComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.stateService.featureFlagData$.pipe(
-      take(1)
-    )
-      .subscribe(featureFlagData => {
-        if (featureFlagData.TruEst_UKLicense) {
-          this.dataGrid.instance.columnOption("burden", "visible", false);
-          this.dataGrid.instance.columnOption("fringe", "visible", false);
-          this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
-        } else if (featureFlagData.TruEst_SwissLicense) {
-          this.dataGrid.instance.columnOption("fringe", "visible", false);
-        }
-      });
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
+      if (featureFlagData.TruEst_UKLicense) {
+        this.dataGrid.instance.columnOption('burden', 'visible', false);
+        this.dataGrid.instance.columnOption('fringe', 'visible', false);
+        this.dataGrid.instance.columnOption('hourlyCost', 'visible', false);
+      }
+    });
 
     const config = new NewRowConfig<IndirectLaborCrewItemModel>();
     config.newRowPosition = 'top';
@@ -99,7 +95,7 @@ export class IndirectlaborComponent implements AfterViewInit {
       fringe: 0,
       hourlyCost: 0,
       total: 0,
-      delete: false
+      delete: false,
     };
 
     const noDataText = this.translocoService.translate('closeout.grid.noData');
@@ -118,10 +114,10 @@ export class IndirectlaborComponent implements AfterViewInit {
 
   deleteIndirectLabor = (e) => {
     this.gridService.deleteRow(e.row.key.id);
-  }
+  };
 
   validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
-  }
+  };
 }

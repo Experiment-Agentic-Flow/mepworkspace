@@ -8,7 +8,7 @@ import {
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
@@ -27,10 +27,17 @@ describe('AnnotationFiltersService', () => {
     annotationsFacade.isEstimatingFilteringEnabled$ = new Subject<boolean>();
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],
     });
@@ -363,21 +370,21 @@ describe('AnnotationFiltersService', () => {
         annotationTypes = [];
         showNonTakeoff = {
           id: 'showNonTakeoff',
-          name: 'en.sharedAnnotations.filters.nonTakeoff',
+          name: 'sharedAnnotations.filters.nonTakeoff',
           isChecked: true,
         };
         annotationTypes.push(showNonTakeoff);
 
         showUnlinked = {
           id: 'showUnlinked',
-          name: 'en.sharedAnnotations.filters.unlinked',
+          name: 'sharedAnnotations.filters.unlinked',
           isChecked: true,
         };
         annotationTypes.push(showUnlinked);
 
         showLinked = {
           id: 'showLinked',
-          name: 'en.sharedAnnotations.filters.linked',
+          name: 'sharedAnnotations.filters.linked',
           isChecked: true,
         };
         annotationTypes.push(showLinked);
@@ -456,21 +463,21 @@ describe('AnnotationFiltersService', () => {
         annotationTypes = [];
         const showNonTakeoff: AnnotationBaseFilter = {
           id: 'showNonTakeoff',
-          name: 'en.sharedAnnotations.filters.nonTakeoff',
+          name: 'sharedAnnotations.filters.nonTakeoff',
           isChecked: true,
         };
         annotationTypes.push(showNonTakeoff);
 
         const showUnlinked: AnnotationBaseFilter = {
           id: 'showUnlinked',
-          name: 'en.sharedAnnotations.filters.unlinked',
+          name: 'sharedAnnotations.filters.unlinked',
           isChecked: true,
         };
         annotationTypes.push(showUnlinked);
 
         const showLinked: AnnotationBaseFilter = {
           id: 'showLinked',
-          name: 'en.sharedAnnotations.filters.linked',
+          name: 'sharedAnnotations.filters.linked',
           isChecked: true,
         };
         annotationTypes.push(showLinked);
@@ -594,21 +601,21 @@ describe('AnnotationFiltersService', () => {
         annotationTypes = [];
         const showNonTakeoff: AnnotationBaseFilter = {
           id: 'showNonTakeoff',
-          name: 'en.sharedAnnotations.filters.nonTakeoff',
+          name: 'sharedAnnotations.filters.nonTakeoff',
           isChecked: true,
         };
         annotationTypes.push(showNonTakeoff);
 
         const showUnlinked: AnnotationBaseFilter = {
           id: 'showUnlinked',
-          name: 'en.sharedAnnotations.filters.unlinked',
+          name: 'sharedAnnotations.filters.unlinked',
           isChecked: true,
         };
         annotationTypes.push(showUnlinked);
 
         const showLinked: AnnotationBaseFilter = {
           id: 'showLinked',
-          name: 'en.sharedAnnotations.filters.linked',
+          name: 'sharedAnnotations.filters.linked',
           isChecked: true,
         };
         annotationTypes.push(showLinked);

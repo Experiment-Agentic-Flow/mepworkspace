@@ -2,7 +2,8 @@
  * Interface for the 'Load' data
  */
 
-import { BooleanOptions, NumberOptions, Phase, Regulation, SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, Regulation,
+  SelectionOptions} from "../../../../../common/data-access/src/lib/common.models";
 
 export interface LoadEntity {
   currentState?: ViewLoad | null;
@@ -23,13 +24,17 @@ export interface ViewLoad {
   hasNeutral?: boolean;
   loadType?: LoadType;
   loading?: Loading;
+  disconnection?: EarthFaultDisconnectionTime;
+  diversity?: Diversity;
 }
 
 export interface LoadOptions {
   phase?: SelectionOptions<Phase>;
   loadType?: LoadTypeOptions;
   loading?: LoadingOptions;
+  disconnection?: EarthFaultDisconnectionTimeOptions;
   regulation?: Regulation;
+  diversity?: DiversityOptions;
   nonEditableProperties: string[];
   unrestrictedProperties: string[];
 }
@@ -85,6 +90,11 @@ export interface Loading {
   current: number;
   powerFactor: number;
   thirdHarmonic: number;
+}
+
+export interface Diversity {
+  diversityFactor: number;
+  isDuty: boolean;
 }
 
 export interface LoadTypeOptions {
@@ -158,6 +168,12 @@ export interface LoadingOptions {
   current: NumberOptions;
   powerFactor: NumberOptions;
   thirdHarmonic: NumberOptions;
+}
+
+export interface DiversityOptions {
+  diversityFactor: NumberOptions;
+  isDuty: BooleanOptions;
+  calculatedDiversityFactor: number;
 }
 
 export interface CalculatedValues {

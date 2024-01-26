@@ -18,70 +18,66 @@ using Xunit;
 namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
 {
   [Binding]
-  class RectangularWorkspaceBasicDrawFeatureSteps
+  internal class RectangularWorkspaceBasicDrawFeatureSteps
   {
+    #region Private Variables
 
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
-
-    //Annotation Properties Data - Imperial
-    AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
-    ImperialWorkspace imperialRectangularWorkspaceDefaults = JsonConvert.DeserializeObject<List<ImperialWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Imperial.json"))[0];
-    ImperialWorkspace imperialRectangularWorkspaceCustom = JsonConvert.DeserializeObject<List<ImperialWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Imperial.json"))[1];
-    Imperial imperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[2];
-
-    //Annotation Properties Data - Metric
-    MetricWorkspace metricRectangularWorkspaceDefaults = JsonConvert.DeserializeObject<List<MetricWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Metric.json"))[0];
-    MetricWorkspace metricRectangularWorkspaceCustom = JsonConvert.DeserializeObject<List<MetricWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Metric.json"))[1];
-    Metric metricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[2];
-
-    private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
-    private HeaderPage _headerPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private SettingsStyleHelper _settingsStyleHelper;
-    private WaitHelper _waitHelper;
+
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static List<ImperialWorkspace> imperial = JsonConvert.DeserializeObject<List<ImperialWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Imperial.json"));
+    private static List<MetricWorkspace> metric = JsonConvert.DeserializeObject<List<MetricWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Metric.json"));
+    private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
+    private Imperial imperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[2];
+    private ImperialWorkspace imperialRectangularWorkspaceCustom = imperial[1];
+    private ImperialWorkspace imperialRectangularWorkspaceDefaults = imperial[0];
+    private Metric metricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[2];
+    private MetricWorkspace metricRectangularWorkspaceCustom = metric[1];
+    private MetricWorkspace metricRectangularWorkspaceDefaults = metric[0];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public RectangularWorkspaceBasicDrawFeatureSteps
       (
-        CanvasLayerHelper canvasLayerHelper,
+        CanvasContextMenuHelper canvasContextMenuHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         CanvasSetupHelper canvasSetupHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
-        HeaderPage headerpage,
-        LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-        SettingsStyleHelper settingsStyleHelper,
-        WaitHelper waitHelper
+        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper
       )
     {
-
-      _canvasLayerHelper = canvasLayerHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
-      _headerPage = headerpage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _settingsStyleHelper = settingsStyleHelper;
-      _waitHelper = waitHelper;
     }
 
-    [When(@"the estimator draws a rectangular workspace with default name and scale on default layer with default style")]
-    public void WhenTheEstimatorDrawsARectangularWorkspaceWithDefaultNameAndScaleOnDefaultLayerWithDefaultStyle()
+    #endregion Constructor
+
+    [Then(@"the estimator validates the rectangular workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithCustomNameAndDefaultScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
     {
-      DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters();
+      Assert.Equal(imperialRectangularWorkspaceCustom.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
     }
 
-    [Then(@"the estimator validates the rectangular workspace with default name and scale drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithDefaultNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the rectangular workspace with custom name and scale drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithCustomNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       Assert.Equal(annotationPropertiesImperial.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(annotationPropertiesImperial.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
@@ -91,7 +87,6 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-
           Assert.Equal(imperialRectangularWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
@@ -104,10 +99,28 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
           break;
       }
     }
-    [When(@"the estimator draws a rectangular workspace with default name and scale on custom layer with custom style")]
-    public void WhenTheEstimatorDrawsARectangularWorkspaceWithDefaultNameAndScaleOnCustomLayerWithCustomStyle()
+
+    [Then(@"the estimator validates the rectangular workspace with default name and custom scale drawn on custom layer and style via the Annotation Properties Side Panelfor (.*)")]
+    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithDefaultNameAndCustomScaleDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelfor(string unitOfMeasure)
     {
-      DrawBasicRectangularWorkspaceOnCustomLayerStyleWithParameters();
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(imperialRectangularWorkspaceCustom.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(metricCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(metricCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(metricRectangularWorkspaceCustom.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
     }
 
     [Then(@"the estimator validates the rectangular workspace with default name and scale drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
@@ -135,9 +148,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       }
     }
 
-
-    [Then(@"the estimator validates the rectangular workspace with custom name and scale drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithCustomNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the rectangular workspace with default name and scale drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithDefaultNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       Assert.Equal(annotationPropertiesImperial.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(annotationPropertiesImperial.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
@@ -147,6 +159,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
+
           Assert.Equal(imperialRectangularWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
@@ -160,16 +173,23 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       }
     }
 
+    [When(@"the estimator draws a rectangular workspace with custom name and custom (.*)scale on default layer with default style")]
+    public void WhenTheEstimatorDrawsARectangularWorkspaceWithCustomNameAndCustomScaleOnDefaultLayerWithDefaultStyle(string unitOfMeasure)
+    {
+      if (unitOfMeasure == "Imperial (feet, inches)")
+      {
+        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1/32\" = 1'");
+      }
+      else
+      {
+        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1 : 2500");
+      }
+    }
+
     [When(@"the estimator draws a rectangular workspace with custom name and default scale on default layer with default style")]
     public void WhenTheEstimatorDrawsARectangularWorkspaceWithCustomNameAndDefaultScaleOnDefaultLayerWithDefaultStyle()
     {
       DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS");
-    }
-
-    [Then(@"the estimator validates the rectangular workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithCustomNameAndDefaultScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
-    {
-      Assert.Equal(imperialRectangularWorkspaceCustom.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
     }
 
     [When(@"the estimator draws a rectangular workspace with default name and custom (.*)scale on custom layer with custom style")]
@@ -185,62 +205,50 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       }
     }
 
-    [Then(@"the estimator validates the rectangular workspace with default name and custom scale drawn on custom layer and style via the Annotation Properties Side Panelfor (.*)")]
-    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithDefaultNameAndCustomScaleDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelfor(string unitOfMeasure)
+    [When(@"the estimator draws a rectangular workspace with default name and scale on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsARectangularWorkspaceWithDefaultNameAndScaleOnCustomLayerWithCustomStyle()
     {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(imperialRectangularWorkspaceCustom.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(metricCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(metricCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(metricRectangularWorkspaceCustom.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-    [When(@"the estimator draws a rectangular workspace with custom name and custom (.*)scale on default layer with default style")]
-    public void WhenTheEstimatorDrawsARectangularWorkspaceWithCustomNameAndCustomScaleOnDefaultLayerWithDefaultStyle(string unitOfMeasure)
-    {
-      if (unitOfMeasure == "Imperial (feet, inches)")
-      {
-        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1/32\" = 1'");
-      }
-      else
-      {
-        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1 : 2500");
-      }
+      DrawBasicRectangularWorkspaceOnCustomLayerStyleWithParameters();
     }
 
-    private void DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters(string name = null, string scale = null)
+    [When(@"the estimator draws a rectangular workspace with default name and scale on default layer with default style")]
+    public void WhenTheEstimatorDrawsARectangularWorkspaceWithDefaultNameAndScaleOnDefaultLayerWithDefaultStyle()
+    {
+      DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters();
+    }
+
+    [When(@"the estimator locks the rectangular workspace annotation via the context menu")]
+    public void WhenTheEstimatorLocksTheRectangularWorkspaceAnnotationViaTheContextMenu()
     {
       int[] xyCoords = {
-
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
-      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
+      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawBasicRectangularWorkspaceOnCustomLayerStyleWithParameters(string name = null, string scale = null)
     {
       int[] xyCoords = {
-
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
       };
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
+      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
+    }
+
+    private void DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters(string name = null, string scale = null)
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
+      };
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }

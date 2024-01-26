@@ -1,5 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DocumentToConvert,
@@ -16,6 +17,7 @@ import { DrawingsService } from './drawings.service';
 describe('DrawingService', () => {
   let drawingsDataAccessConfig: DrawingsDataAccessConfig;
   const serverlessUrl = 'http://service/conversionserverless';
+  const annotationsBaseUri = 'http://annotations.service/annotationservice';
 
   beforeEach(() => {
     const store: Store<any> = <any>{
@@ -32,6 +34,7 @@ describe('DrawingService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         DrawingsService,
+        { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
         { provide: DrawingsDataAccessConfig, useValue: drawingsDataAccessConfig },
         { provide: Store, useFactory: () => store },
       ],
@@ -430,16 +433,12 @@ describe('DrawingService', () => {
 
   describe('getDrawingsWithAnnotations', () => {
     it('should return the drawing Ids which has annotations when successfully fetched from API endpoint', () => {
-      const config: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      const uri = 'http://annotations.service/annotationservice';
-      config.annotationsURI = uri;
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
       subject.getDrawingsWithAnnotations(null).subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/annotations/drawinghasannotations/null');
+      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/drawinghasannotations/null`);
       expect(req.request.method).toEqual('GET');
     });
   });

@@ -9,35 +9,33 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  defaultDeleteToolbarItem,
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
-import * as $ from 'jquery';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import $ from 'jquery';
+import cloneDeep from 'lodash/cloneDeep';
+import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
-import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
-import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
+import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
-import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import cloneDeep from 'lodash/cloneDeep';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -50,7 +48,6 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
     TakeoffAuditTrailGridConfigFactory,
     TakeoffAuditTrailGridNaMechanicalConfig,
     TakeoffAuditTrailGridNaElectricalConfig,
-    TakeoffAuditTrailGridSwissConfig,
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
@@ -79,7 +76,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;
 
-  @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -89,20 +85,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     isOpen: boolean;
     lineItem: EstimateLineItem;
     isAnnotationDetailsPanelVisible: boolean;
+    lineItemType: AnnotationGroupType;
   }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
-    private toastService: ToastService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
-    private assemblyTakeoffService: AssemblyTakeoffService,
-
+    private assemblyTakeoffService: AssemblyTakeoffService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -190,16 +185,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          this.canEditAssembly(selectedAssembly.estimateId,selectedAssembly.id)
-            .subscribe(canEdit => {
-              if (canEdit){
-                this.editSelectedRowClicked.emit(selectedAssembly);
-                this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
-              }
-              else{
-                this.showCannotEditAssemblyMessage.next(true);
-              }
-            });
+          this.canEditAssembly(selectedAssembly.estimateId, selectedAssembly.id).subscribe((canEdit) => {
+            if (canEdit) {
+              this.editSelectedRowClicked.emit(selectedAssembly);
+              this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
+            } else {
+              this.showCannotEditAssemblyMessage.next(true);
+            }
+          });
         },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
@@ -323,7 +316,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private canEditAssembly(estimateId: string, assemblyId: string) {
-    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(take(1),
+    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(
+      take(1),
       map((content) => {
         return !!content[0]?.assemblyProperties?.itemFrequency;
       }),
@@ -411,10 +405,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
+          const lineItemType = this.getLineItemType(linkedLineItem);
           var linkSnackBarDetails = {
             isOpen: false,
             lineItem: linkedLineItem,
             isAnnotationDetailsPanelVisible: true,
+            lineItemType,
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
@@ -444,6 +440,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
+      });
+
+    combineLatest([
+      this.stateService.updateScaleInformation$,
+      this.stateService.isAnnotationGroupUpdated$,
+      this.stateService.isAnnotationGroupDeleted$,
+    ])
+      .pipe(
+        filter(
+          ([updateScaleInformation, isAnnotationGroupUpdated, isAnnotationGroupDeleted]) =>
+            updateScaleInformation?.success || isAnnotationGroupUpdated || isAnnotationGroupDeleted
+        ),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.refreshGrid();
       });
   }
 
@@ -503,8 +515,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
     if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      //let graphical takeoff handle deleting the row
-      this.removeRow.emit(selectedRowsData[0]);
+      this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
       return;
@@ -536,12 +547,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
-    var linkSnackBarDetails = {
+    const lineItem = this.selectedRows.value[0];
+    const lineItemType = this.getLineItemType(lineItem);
+    const linkSnackBarDetails = {
       isOpen: true,
-      lineItem: this.selectedRows.value[0],
+      lineItem,
       isAnnotationDetailsPanelVisible: false,
+      lineItemType,
     };
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
+  }
+
+  private getLineItemType(lineItem: EstimateLineItem): AnnotationGroupType {
+    if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
+      lineItem.measureType === ItemMeasureType.Count
+    ) {
+      return AnnotationGroupType.manualCountTakeoff;
+    } else if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
+      lineItem.measureType === ItemMeasureType.Length
+    ) {
+      return AnnotationGroupType.lengthTakeoff;
+    }
   }
 
   openAttachmentsPanel() {
@@ -610,7 +639,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   refreshGrid() {
-    this.mepGrid.dxGrid?.instance.refresh();
+    this.mepGrid?.dxGrid?.instance.refresh();
   }
 
   getWbsTreeNameFromDatafield(dataField: string) {

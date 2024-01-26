@@ -73,8 +73,9 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -121,7 +122,6 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
-import { TranslocoRootModule } from './transloco-root.module';
 import { AppEndpointModule } from './app-endpoint.module';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
@@ -153,8 +153,7 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
-    TranslocoRootModule,
+    TranslocoLocaleModule,
     SharedPlatformGainsightUtilModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedDrawingsFeatureModule,
@@ -194,6 +193,11 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

@@ -15,17 +15,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/hvac/hvac-settings/feature/src/test.ts",
-        "tsConfig": "libs/shared/hvac/hvac-settings/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/hvac/hvac-settings/feature/karma.conf.js",
-        "styles": ["apps/csui/src/styles.scss"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["apps/csui/src/styles"]
+        "jestConfig": "libs/shared/hvac/hvac-settings/feature/jest.config.ts"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-hvac-hvac-settings-feature"]
+      "outputs": [
+        "{workspaceRoot}/testreports/shared-hvac-hvac-settings-feature"
+      ]
     }
   },
   "generators": {

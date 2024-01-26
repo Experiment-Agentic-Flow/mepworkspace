@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { TitleBarDropdownComponent } from './titlebar-dropdown.component';
@@ -19,12 +19,17 @@ describe(TitleBarDropdownComponent.name, () => {
       imports: [
         FormsModule,
         RouterTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        TranslocoTestingModule,
+        TranslocoLocaleModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         UiCommonModule
       ],
       declarations: [TitleBarDropdownComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
       .compileComponents();
   }));

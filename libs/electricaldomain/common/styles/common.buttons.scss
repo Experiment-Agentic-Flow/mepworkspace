@@ -1,0 +1,12 @@
+.common-override-button-container {
+    display: flex;
+    width: 48px;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+}
+
+.common-override-button {
+    height: 16px;
+    flex: 1 0 0;
+}

@@ -40,7 +40,7 @@
 
 
   <button
-    id="showMoreBnt"
+    id="showMoreBnt" *ngIf="resultInformation.length > 0  && showMoreBtn()"
     [ngClass]="resultInformation.length === 0 ||  resultInformation.length % 100 > 0 ? 'show-more-button' : 'show-more-button-enable'"
     [disabled]="resultInformation.length === 0 || resultInformation.length % 100 > 0"
     (click)="getNext()"

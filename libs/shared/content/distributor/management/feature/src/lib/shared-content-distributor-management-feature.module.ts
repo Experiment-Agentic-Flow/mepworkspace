@@ -14,7 +14,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
-import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
+import { RelationshipStatusCellTemplateComponent } from './components/distributors-grid/templates/relationship-status-cell-template.component';
 import { DistributorDistanceCellTemplateComponent } from './components/add-distributor/templates/distributor-distance-cell-template.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
 import { SharedContentDistributorSharedLegacyUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
@@ -24,6 +24,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DistributorActionsCellTemplateComponent } from './components/distributors-grid/templates/distributor-actions-cell-template.component';
 import { EditRelationshipComponent } from './components/edit-relationship-dialog/edit-relationship-dialog.component';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -76,6 +77,7 @@ export const distributorsFeatureRoutes: Route[] = [
     SharedContentDistributorSharedLegacyUiModule,
     SharedUserInterfaceMepChipsModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedContactsUiModule,
     DxPopupModule,
     DxScrollViewModule,
     DxSelectBoxModule
@@ -84,7 +86,7 @@ export const distributorsFeatureRoutes: Route[] = [
     DistributorManagementComponent,
     DistributorsGridComponent,
     DistributorsSelectComponent,
-    DistributorStatusCellTemplateComponent,
+    RelationshipStatusCellTemplateComponent,
     DistributorActionsCellTemplateComponent,
     DistributorDistanceCellTemplateComponent,
     AddDistributorComponent,

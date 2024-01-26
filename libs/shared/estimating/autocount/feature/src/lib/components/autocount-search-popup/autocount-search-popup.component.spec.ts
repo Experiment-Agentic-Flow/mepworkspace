@@ -16,7 +16,6 @@ import {
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
   ProviderScope,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
   TranslocoConfig,
   TranslocoService,
@@ -56,7 +55,16 @@ describe('AutocountSearchPopupComponent', () => {
     spyOn(translocoService, 'translate').and.callFake((key) => `${key}` as any);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        NgSelectModule, FormsModule
+      ],
       declarations: [
         DxPopupTestDoubleComponent,
         DxSliderTestDoubleComponent,
@@ -65,7 +73,6 @@ describe('AutocountSearchPopupComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useValue: translocoService },
         {
           provide: AutocountFacade,

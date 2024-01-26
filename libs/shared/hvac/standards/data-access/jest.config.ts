@@ -1,7 +1,8 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
 import baseConfig from '../../../../../jest.config';
+
+const libName = "shared-hvac-standards-data-access";
+const workspacePath = "../../../../../"; // Same as baseConfig
+const jestJunitPath = "../../";
 
 export default {
   ...baseConfig,
@@ -14,9 +15,10 @@ export default {
   },
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
-    "^@hcworkspace/(.*)$": '<rootDir>../../../../../libs/$1/src/index.ts',
+    '^flat': '<rootDir>../../../../../node_modules/flat/index.js',
+    "^@hcworkspace/(.*)$": `<rootDir>${workspacePath}libs/$1/src/index.ts`,
   },
-  coverageDirectory: '<rootDir>../../../../../testreports/shared-hvac-standards-data-access/coverage',
+  coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {
       branches: 100,
@@ -31,14 +33,14 @@ export default {
     [
       'jest-html-reporter',
       {
-        outputPath: '<rootDir>../../../../../testreports/shared-hvac-standards-data-access/shared-hvac-standards-data-access.html',
+        outputPath: `<rootDir>${workspacePath}testreports/${libName}/${libName}.html`,
       }
     ],
     [
       'jest-junit',
       {
-        outputDirectory: '<rootDir>../../testreports/shared-hvac-standards-data-access',
-        outputName: 'shared-hvac-standards-data-access.xml',
+        outputDirectory: `<rootDir>${jestJunitPath}testreports/${libName}`,
+        outputName: `${libName}.xml`,
       }
     ]
   ]

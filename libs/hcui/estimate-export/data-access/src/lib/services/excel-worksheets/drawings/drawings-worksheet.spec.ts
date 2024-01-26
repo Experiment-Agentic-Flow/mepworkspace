@@ -1,5 +1,5 @@
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -11,10 +11,18 @@ import { DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.mod
 describe('DrawingsWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         DrawingsWorksheet,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -72,7 +80,7 @@ describe('DrawingsWorksheet', () => {
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(drawingData.drawingName.translatedHeader);
       expect(worksheet.getCell('B1').value).toEqual(drawingData.uploadedDate.translatedHeader);
-      expect(worksheet.name).toEqual('en.estimateExport.drawings.drawingsSheet');
+      expect(worksheet.name).toEqual('estimateExport.drawings.drawingsSheet');
       let i = 0;
       worksheet.eachRow((row, rowNumber) => {
         const uploadDateCell = worksheet.getCell('B' + rowNumber);
