@@ -1,11 +1,10 @@
 import {
-  ComputedNewPricesAssemblyLineItems,
-  ComputedNewPricesForEstimateLineItems,
-  EstimateLineItemsRetrieved,
-  NewPricesRetrieved,
+  CheckingPrices,
+  ApplyingPrices,
   PricingUpdateCompleted,
   SummaryAction,
   SummaryActionTypes,
+  PricingUpdateFailed,
 } from './summary.actions';
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -63,43 +62,21 @@ export function summaryReducer(
       break;
     }
 
-    case SummaryActionTypes.EstimateLineItemsRetrieved: {
+    case SummaryActionTypes.CheckingPrices: {
       state = {
         ...state,
         pricingUpdateStatus: {
-          progress: 20,
-          progressText: EstimateLineItemsRetrieved.name,
+          progress: 30,
+          progressText: CheckingPrices.name,
         },
       };
       break;
     }
 
-    case SummaryActionTypes.NewPricesRetrieved: {
+    case SummaryActionTypes.ApplyingPrices: {
       state = {
         ...state,
-        pricingUpdateStatus: { progress: 40, progressText: NewPricesRetrieved.name },
-      };
-      break;
-    }
-
-    case SummaryActionTypes.ComputedNewPricesForEstimateLineItems: {
-      state = {
-        ...state,
-        pricingUpdateStatus: {
-          progress: 60,
-          progressText: ComputedNewPricesForEstimateLineItems.name,
-        },
-      };
-      break;
-    }
-
-    case SummaryActionTypes.ComputedNewPricesAssemblyLineItems: {
-      state = {
-        ...state,
-        pricingUpdateStatus: {
-          progress: 80,
-          progressText: ComputedNewPricesAssemblyLineItems.name,
-        },
+        pricingUpdateStatus: { progress: 70, progressText: ApplyingPrices.name },
       };
       break;
     }
@@ -110,6 +87,17 @@ export function summaryReducer(
         pricingUpdateStatus: {
           progress: 100,
           progressText: PricingUpdateCompleted.name,
+        },
+      };
+      break;
+    }
+
+    case SummaryActionTypes.PricingUpdateFailed: {
+      state = {
+        ...state,
+        pricingUpdateStatus: {
+          progress: state.pricingUpdateStatus.progress,
+          progressText: PricingUpdateFailed.name,
         },
       };
       break;

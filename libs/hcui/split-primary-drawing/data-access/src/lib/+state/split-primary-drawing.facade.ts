@@ -1,13 +1,12 @@
-import { Actions, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
-import { Store } from '@ngrx/store';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
-import { Observable } from 'rxjs';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -26,6 +25,7 @@ export class SplitPrimaryDrawingFacade {
       selectedLineItemId: string;
     };
   }>;
+  takeoffQuantityCleared$: Observable<void>;
 
   selectedLineItemToBeLinked$: Observable<{
     payload: {
@@ -57,6 +57,13 @@ export class SplitPrimaryDrawingFacade {
 
     this.cancelTakeoffFromSplitTakeoff$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffFromSplitTakeoff)
+    );
+
+    this.takeoffQuantityCleared$ = this.actions$.pipe(
+      ofType(
+        SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared,
+        SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared
+      )
     );
 
     this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitPrimaryDrawingActions.deleteTakeoffCompleted));
@@ -115,5 +122,9 @@ export class SplitPrimaryDrawingFacade {
 
   cancelTakeoff() {
     this.store.dispatch(SplitPrimaryDrawingActions.cancelTakeoff());
+  }
+
+  setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
+    this.store.dispatch(SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation }));
   }
 }

@@ -23,10 +23,13 @@ namespace liveCount_e2e.Hooks
     private ScenarioContext _scenarioContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
 
-    public RegionHooks(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
+    public RegionHooks
+      (
+      ScenarioContext scenarioContext,
+      ISpecFlowOutputHelper specFlowOutputHelper,
+      WebDriverManager webDriverManager)
     {
       _scenarioContext = scenarioContext;
-      _specFlowOutputHelper = specFlowOutputHelper;
       _webDriverManager = webDriverManager;
     }
 
@@ -50,8 +53,13 @@ namespace liveCount_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
-      ITestOutputHelper outputHelper)
+    public static void BeforeScenarioRun
+      (
+      FeatureContext featureContext,
+      ScenarioContext scenarioContext,
+      WebDriverManager webDriverManager,
+      ITestOutputHelper outputHelper
+      )
     {
       const string defaultRegionIndustry = "LcSelenium";
       var scenarioRegionIndustry = scenarioContext.GetRegionIndustry() ?? defaultRegionIndustry;
@@ -77,14 +85,16 @@ namespace liveCount_e2e.Hooks
 
         new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
 
-        // If you are logged in as a projects user, wait for projects to be visible
-        if (scenarioRegionIndustry == "LcSeleniumProject")
+        // If test is tagged for projects, wait for projects to be visible
+        if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
         {
           _projectsPage.WaitUntilCreateButtonVisible();
         }
-        // if you are not a projects user, wait for jobs
+        // If test is NOT tagged for projects, navigate to jobs page
         else
         {
+          _projectsPage.IsClickJobsWithoutProjectsVisible();
+          _projectsPage.ClickJobsWithoutProjectsLink();
           _jobsPage.IsCreateJobButtonDisplayed();
         }
 
@@ -94,28 +104,32 @@ namespace liveCount_e2e.Hooks
       else
       {
         // landing page for next text execution set to Projects page
-        if (scenarioRegionIndustry == "LcSeleniumProject")
+        if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
         {
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
           _projectsPage.WaitUntilCreateButtonVisible();
         }
-        // landing page for next text execution set to Jobs page
+        // landing page for next text execution set to Projects page then Jobs page
         else
         {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+          _projectsPage.IsClickJobsWithoutProjectsVisible();
+          _projectsPage.ClickJobsWithoutProjectsLink();
           _jobsPage.IsCreateJobButtonDisplayed();
         }
       }
 
       // Safety Net : in case something goes wrong, you will be set to the proper landing page
-      if (scenarioRegionIndustry == "LcSeleniumProject")
+      if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
       {
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
         _projectsPage.WaitUntilCreateButtonVisible();
       }
       else
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+        _projectsPage.IsClickJobsWithoutProjectsVisible();
+        _projectsPage.ClickJobsWithoutProjectsLink();
         _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
@@ -152,5 +166,3 @@ namespace liveCount_e2e.Hooks
     }
   }
 }
-
-

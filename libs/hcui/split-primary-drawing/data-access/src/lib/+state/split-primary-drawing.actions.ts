@@ -38,6 +38,11 @@ export const startDeleteTakeoff = createAction(
 
 export const deleteTakeoffCompleted = createAction('[Split Primary Drawing] Delete Takeoff Completed');
 
+export const setCurrentAnnotationGroup = createAction(
+  '[Split Primary Drawing] Set Current Annotation',
+  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
+);
+
 export const cancelTakeoff = createAction('[Split Primary Drawing] Cancel Takeoff');
 
 export const updateLineItemByChangingAnnotationGroup = createAction(
