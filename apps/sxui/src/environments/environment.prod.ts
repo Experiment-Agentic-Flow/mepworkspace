@@ -15,9 +15,6 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
-  contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
-  distributorPricingURI: 'https://cloud.api.trimble.com/supplier-xchange/contentpricingmanager/v1/distributorpricing',
-  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-integration/v3',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
@@ -36,7 +33,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://supplierxchange.trimble.com/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_sxui_prod&response_type=code&redirect_uri=',

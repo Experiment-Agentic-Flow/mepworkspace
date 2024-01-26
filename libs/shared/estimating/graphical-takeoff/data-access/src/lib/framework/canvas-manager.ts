@@ -33,6 +33,7 @@ import {
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
+  FabricObjectWith,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
@@ -65,7 +66,7 @@ import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer from './core/data-serializer';
+import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { ObjectFactory } from './core/object-factory';
@@ -2000,6 +2001,7 @@ export class CanvasManager {
         options.left = coords.x;
         options.top = coords.y;
         options.ordinal += 1;
+        options.sourceName = results.sourceName;
         // build a new shape and add to canvas for each object in results
         const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
         this.utilities.setObjectSpecialStyle(newShape);
@@ -2138,16 +2140,26 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, options);
   }
 
-  toggleLockAndSaveGroup(objToLock) {
-    const locked = !objToLock.locked;
+  updateLockAndSaveGroups(groupsToLock: FabricObjectWith<'groupId'>[][], locked: boolean) {
+    const saveObjects: AnnotationGroupSaveData[] = [];
 
-    const group = Selector.getGroupByObject(objToLock);
-    group.forEach((obj) => {
-      obj.locked = locked;
-      this.utilities.setObjectSelectionBehavior(obj);
+    groupsToLock.forEach((group) => {
+      if (!this.annotationObjectInfo.supportsLock(group[0])) {
+        return;
+      }
+
+      group.forEach((obj: FabricObjectWith<'locked'>) => {
+        obj.locked = locked;
+        this.utilities.setObjectSelectionBehavior(obj);
+      });
+
+      saveObjects.push({
+        group,
+        crudOperation: CrudOperation.save,
+      });
     });
 
-    this.saveObjects(group, {});
+    this.dataSerializer.saveAnnotationGroups(saveObjects, {});
   }
 
   connectObject(object: any, connections: ObjectConnection[]) {

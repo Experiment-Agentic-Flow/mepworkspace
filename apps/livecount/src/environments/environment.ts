@@ -21,11 +21,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },
-  get annotationsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotations';
-    //return 'http://localhost:12485/annotations';
-  },
-
   get licenseURIv3() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
     // return "http://localhost:5000/licenses/v3";
@@ -74,7 +69,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:35663/extendedprojects/project";
   },
   get profilesURI() {
-    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles'
+    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles';
   },
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
@@ -86,7 +81,7 @@ export const environment: IEnvironment = {
     //return "https://localhost:59445/copyjoborchestrators";
   },
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
@@ -115,7 +110,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false
+    isProjectAddressVisible: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
@@ -126,6 +121,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
-  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
+  psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   quantityTakeoffURI: 'https://dev-services.trimbleplatform.ninja/quantitytakeoff',
 };

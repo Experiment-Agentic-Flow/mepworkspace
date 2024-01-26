@@ -39,8 +39,7 @@ describe('PressureClassesComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

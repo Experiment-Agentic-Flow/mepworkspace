@@ -1,17 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { using } from 'jasmine-test-cases';
 import { of, throwError } from 'rxjs';
 import { HttpinterceptService } from './httpintercept.service';
 
 describe('HttpinterceptService', () => {
-  const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any>{
@@ -25,11 +23,18 @@ describe('HttpinterceptService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         HttpinterceptService,
-        { provide: WbsConfig, useFactory: () => wbsConfig },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
@@ -139,7 +144,7 @@ describe('HttpinterceptService', () => {
     );
 
     expect(nextHandlerStub.handle).toHaveBeenCalled();
-    
+
   });
 
   // See note on licence in ts file for why this has been disabled.

@@ -1,11 +1,11 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ElementRef, Input } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 import { AddEstimateBrowseType, AddEstimateItemComponent } from './add-estimate-item.component';
 
@@ -203,7 +203,13 @@ describe('AddEstimateItemComponent', () => {
         HttpClientModule,
         UiCommonModule,
         StoreModule.forRoot({}),
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         RouterTestingModule.withRoutes([
           { path: 'estimates', component: EstimateComponent }
         ])
@@ -217,7 +223,6 @@ describe('AddEstimateItemComponent', () => {
         EstimateWbsItemContainerComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         {
           provide: SystemwbsesFacade,
@@ -267,8 +272,8 @@ describe('AddEstimateItemComponent', () => {
     expect(fixture.debugElement.query(By.css('#itemsSelectGuide')).nativeElement).toBeTruthy();
     expect((fixture.debugElement.query(By.css('#add-item-add-buttonButton')).nativeElement as HTMLButtonElement).disabled).toBeTruthy();
     //expect((fixture.debugElement.query(By.css('#search-buttonButton')).nativeElement as HTMLButtonElement).disabled).toBeTruthy();
-    expect((fixture.debugElement.query(By.css('#search-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("en.searchButton");
-    expect((fixture.debugElement.query(By.css('#add-item-add-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("en.addButton");
+    expect((fixture.debugElement.query(By.css('#search-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("searchButton");
+    expect((fixture.debugElement.query(By.css('#add-item-add-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("addButton");
   });
 
   it('should check keypress', () => {

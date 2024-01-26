@@ -34,7 +34,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     const licenseFacadeStub = {
       featureItemManager$: of(true),
       featureHvacIndustry$: of(false),
-      featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
@@ -53,7 +52,15 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     assembliesFacade.isRootFoldersLoaded$ = of(false);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssembliesTakeoffSearchConfigFactory,
         {

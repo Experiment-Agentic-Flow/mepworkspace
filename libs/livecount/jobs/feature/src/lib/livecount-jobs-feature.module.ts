@@ -26,6 +26,7 @@ import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-s
 import { JobsComponent } from './containers/jobs/jobs.component';
 import { JobsResolverService } from './services/jobs-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 
 export const jobsRoutes: Route[] = [
   {
@@ -47,7 +48,7 @@ export const jobsRoutes: Route[] = [
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     FormsModule,
     ReactiveFormsModule,
     DxPopupModule,
@@ -57,6 +58,7 @@ export const jobsRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatesDataAccessModule,
     SharedEstimatingEstimatesFeatureModule,
+    SharedPlatformProjectsFeatureModule,
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([EstimatesEffects]),
   ],

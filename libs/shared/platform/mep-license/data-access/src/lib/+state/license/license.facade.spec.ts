@@ -76,22 +76,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureTopazDiscoveryUK$ should return TruEst_TopazDiscoveryUK FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_TopazDiscoveryUK: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureTopazDiscoveryUK$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureHvacDynamicForms$ should return TruEst_Hvac_Dynamic_Forms FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
@@ -146,21 +130,6 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([value]);
     });
-  });
-
-  it('isCHLicenseFlag$ should return whether the current user has the TruEst_SwissLicense feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>(<unknown>{ TruEst_SwissLicense: true }));
-      }
-    });
-    const facade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.isCHLicenseFlag$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
   });
 
   it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
@@ -373,21 +342,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('featureImproveFavorites$ should return whether the current user has the TruEst_ImproveFavorites feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_OverlaySettings: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureOverlaySettings$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
   it('featureHvacIndustry$ should return whether the current user has the TruEst_HVAC feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -408,7 +362,7 @@ describe('LicenseFacade', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
@@ -419,26 +373,11 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
-    it('should return isEUContent$ as true whether the current user has the Swiss License', () => {
+    it('should return isEUContent$ as false whether the current user has other than UK', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_UKLicense: false, TruEst_SwissLicense: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.isEUContent$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('should return isEUContent$ as false whether the current user has other than UK or Swiss License ', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_UKLicense: false, TruEst_SwissLicense: false });
+          return of(<FeatureToggleData>{ TruEst_UKLicense: false });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
@@ -451,11 +390,11 @@ describe('LicenseFacade', () => {
   });
 
   describe('isNALicenseFlag$ ', () => {
-    it('should return true if not a uk license and not a swiss license', () => {
+    it('should return true if not a uk license', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_UKLicense: false, TruEst_SwissLicense: false });
+          return of(<FeatureToggleData>{ TruEst_UKLicense: false });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
@@ -466,29 +405,21 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
-    [
-      { isSwissLicense: true, isUKLicense: false },
-      { isSwissLicense: false, isUKLicense: true },
-      { isSwissLicense: true, isUKLicense: true },
-    ].forEach((value) =>
-      it(`should return false when UKLicense is ${value.isUKLicense} and SwissLicense is ${value.isSwissLicense}`, () => {
-        const mockStore = TestBed.inject(Store);
-        spyOn(mockStore, 'select').and.callFake((selector) => {
-          if (selector === licenseQuery.getFlagsData) {
-            return of(<FeatureToggleData>{
-              TruEst_UKLicense: value.isUKLicense,
-              TruEst_SwissLicense: value.isSwissLicense,
-            });
-          }
-        });
-        const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+    it('should return false if a uk license', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
 
-        const emits = [];
-        facade.isNALicenseFlag$.subscribe((data) => emits.push(data));
+      const emits = [];
+      facade.isNALicenseFlag$.subscribe((data) => emits.push(data));
 
-        expect(emits).toEqual([false]);
-      })
-    );
+      expect(emits).toEqual([false]);
+    });
+    
   });
 
   [true, false].forEach((value) => {

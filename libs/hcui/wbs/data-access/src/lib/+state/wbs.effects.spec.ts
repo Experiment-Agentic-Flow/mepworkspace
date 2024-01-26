@@ -5,7 +5,7 @@ import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-mod
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
@@ -17,10 +17,10 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { WbsService } from '../services/wbs.service';
-import { WbsConfig } from './../config/wbsConfig';
 import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('WbsEffects', () => {
   let actions$;
@@ -32,11 +32,6 @@ describe('WbsEffects', () => {
     createTreeWithRetry() {},
     listTrees() {},
     bulkUpdateNodes() {},
-  };
-
-  const wbsConfig: WbsConfig = <any>{
-    organizerURI: 'https://org-test.uri.com/v1/',
-    environmentType: 'test',
   };
 
   const logsFacadeStub = <any>{
@@ -88,17 +83,24 @@ describe('WbsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         WbsEffects,
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: ToastService, useFactory: () => toasterServiceStub },
         { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
-        { provide: WbsConfig, useFactory: () => wbsConfig },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: WbsStateService, useFactory: () => wbsStateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });
@@ -982,8 +984,9 @@ describe('WbsEffects', () => {
           referenceTreeIdNameList: referenceTreeIdNameList,
         }),
       });
+      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
 
-      const forestId = `MepWbsCustomerForest_${customerId}_${wbsConfig.environmentType}`;
+      const forestId = `MepWbsCustomerForest_${customerId}_${environmentType}`;
       const existingTrees = [
         <any>{
           id: referenceTree1.treeId,

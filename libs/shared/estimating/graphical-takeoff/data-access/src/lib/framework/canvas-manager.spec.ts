@@ -31,12 +31,18 @@ import {
   ConnectableLine,
   ConnectedObject,
   DecorationSpecialTypes,
+  FABRIC_LEGEND_ID,
   FabricDecoration,
+  FabricFreehandHighlighterAnnotation,
+  FabricLegend,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  FabricManualCountTakeoffAnnotation,
   FabricObject,
+  FabricObjectWith,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
+  MiscFabricGroupType,
   MultiPageRunInfo,
   ObjectConnection,
   ToolStyle,
@@ -1597,37 +1603,69 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('toggleAnnotationLock()', () => {
+  describe('updateLockAndSaveGroups()', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
     });
 
-    it('should lock a unlocked annotation and every other one in the group', () => {
-      const obj1 = { id: 'test-id-1', selectable: false, locked: false, hoverCursor: '' };
-      const obj2 = { id: 'test-id-2', selectable: false, locked: false, hoverCursor: '' };
-      (Selector.getGroupByObject as jasmine.Spy).and.returnValue([obj1, obj2]);
+    it('should save locked objects for groups that support it', () => {
+      const unsupportedGroup = [{ id: FABRIC_LEGEND_ID, groupType: MiscFabricGroupType.legend }] as FabricLegend[];
+      const supportedGroup1 = [
+        { id: 'test-id-1-1', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+        { id: 'test-id-1-2', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+      ] as FabricManualCountTakeoffAnnotation[];
+      const supportedGroup2 = [
+        { id: 'test-id-2-1', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+        { id: 'test-id-2-2', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+      ] as FabricFreehandHighlighterAnnotation[];
+      (annotationObjectInfo.supportsLock as jasmine.Spy).and.callFake(
+        (x) => x.groupType !== MiscFabricGroupType.legend
+      );
 
-      canvasManager.toggleLockAndSaveGroup(obj1);
+      canvasManager.updateLockAndSaveGroups([unsupportedGroup, supportedGroup1, supportedGroup2], true);
 
-      expect(obj1.locked).toEqual(true);
-      expect(obj2.locked).toEqual(true);
-      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledWith(obj1);
+      expect(supportedGroup1[0].locked).toEqual(true);
+      expect(supportedGroup1[1].locked).toEqual(true);
+      expect(supportedGroup2[0].locked).toEqual(true);
+      expect(supportedGroup2[1].locked).toEqual(true);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([obj1, obj2], {});
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        [
+          { group: supportedGroup1, crudOperation: CrudOperation.save },
+          { group: supportedGroup2, crudOperation: CrudOperation.save },
+        ],
+        {}
+      );
     });
 
-    it('should unlock a locked annotation and every other one in the group', () => {
-      const obj1 = { id: 'test-id-1', selectable: false, locked: true, hoverCursor: '' };
-      const obj2 = { id: 'test-id-2', selectable: false, locked: true, hoverCursor: '' };
-      (Selector.getGroupByObject as jasmine.Spy).and.returnValue([obj1, obj2]);
+    it('should save unlocked objects for groups that support it', () => {
+      const unsupportedGroup = [{ id: FABRIC_LEGEND_ID, groupType: MiscFabricGroupType.legend }] as FabricLegend[];
+      const supportedGroup1 = [
+        { id: 'test-id-1-1', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+        { id: 'test-id-1-2', locked: true, groupType: AnnotationGroupType.manualCountTakeoff },
+      ] as FabricManualCountTakeoffAnnotation[];
+      const supportedGroup2 = [
+        { id: 'test-id-2-1', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+        { id: 'test-id-2-2', locked: false, groupType: AnnotationGroupType.freehandHighlighter },
+      ] as FabricFreehandHighlighterAnnotation[];
+      (annotationObjectInfo.supportsLock as jasmine.Spy).and.callFake(
+        (x) => x.groupType !== MiscFabricGroupType.legend
+      );
 
-      canvasManager.toggleLockAndSaveGroup(obj1);
+      canvasManager.updateLockAndSaveGroups([unsupportedGroup, supportedGroup1, supportedGroup2], false);
 
-      expect(obj1.locked).toEqual(false);
-      expect(obj2.locked).toEqual(false);
-      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledWith(obj1);
+      expect(supportedGroup1[0].locked).toEqual(false);
+      expect(supportedGroup1[1].locked).toEqual(false);
+      expect(supportedGroup2[0].locked).toEqual(false);
+      expect(supportedGroup2[1].locked).toEqual(false);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([obj1, obj2], {});
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        [
+          { group: supportedGroup1, crudOperation: CrudOperation.save },
+          { group: supportedGroup2, crudOperation: CrudOperation.save },
+        ],
+        {}
+      );
     });
   });
 
@@ -3330,6 +3368,7 @@ describe('CanvasManager', () => {
           symbolPointId: 'id1',
         },
         layerId: 'layerId',
+        sourceName: "recepticle"
       };
     });
 
@@ -3388,6 +3427,45 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
+            sourceName: "recepticle"
+          };
+
+          expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+        });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('drawSearchResults: should set the sourceName on the shape from the results to draw', () => {
+        canvasManager.drawSearchResults(resultsToDraw);
+
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
+        resultsToDraw.matches.forEach((result) => {
+          const options = {
+            baseFill: 'red',
+            baseStroke: 'blue',
+            strokeWidth: 1,
+            baseVertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
+            searchId: resultsToDraw.searchId,
+            groupId: resultsToDraw.searchId,
+            groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+            ordinal: 4,
+            version: 1,
+            left: coords.x,
+            top: coords.y,
+            layerId: resultsToDraw.layerId,
+            sourceName: "recepticle"
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3430,6 +3508,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
+            sourceName: "recepticle"
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3589,7 +3668,7 @@ describe('CanvasManager', () => {
       canvasManager.showAnnotations();
 
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-    })
+    });
 
     it('should not show annotations on canvas when review on drawing mode is active', () => {
       autocountFacade.inReviewOnDrawing$ = of(true);
@@ -3597,8 +3676,8 @@ describe('CanvasManager', () => {
       canvasManager.showAnnotations();
 
       expect(Utilities.showAnnotations).not.toHaveBeenCalled();
-    })
-  })
+    });
+  });
 
   describe('removeReviewAnnotations', () => {
     it('should set review on drawing on false', () => {

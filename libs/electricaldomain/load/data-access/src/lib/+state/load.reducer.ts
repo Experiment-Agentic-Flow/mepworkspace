@@ -260,6 +260,64 @@ const reducer = createReducer(
     }
   })),
   on(LoadActions.getIsAfddRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(LoadActions.setMaxDisconnectionTimeMode, (state, { maxDisconnectionTimeMode }) => {
+    //console.log("LoadActions.setMaxDisconnectionTimeMode -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+          }
+        }
+      }
+    });
+  }),
+
+  on(LoadActions.setDisconnectionTime, (state, { disconnectionTime }) => {
+    //console.log("LoadActions.setDisconnectionTime -> inside load.reducer.ts");
+    return ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          disconnection: {
+            ...state.loadEntity?.currentState?.disconnection!, disconnectionTime: disconnectionTime
+          }
+        }
+      }
+    });
+  }),
+
+  on(LoadActions.setDiversityFactor, (state, { diversityFactor }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        diversity: {
+          ...state.loadEntity?.currentState?.diversity!, diversityFactor: diversityFactor
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setIsDuty, (state, { isDuty }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        diversity: {
+          ...state.loadEntity?.currentState?.diversity!, isDuty: isDuty
+        }
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

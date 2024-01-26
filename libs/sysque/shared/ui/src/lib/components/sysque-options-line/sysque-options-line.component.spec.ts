@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueOptionsLineComponent } from './sysque-options-line.component';
+import { CableTrayComponent } from '../../../../../../toolbelt/feature/src/lib/components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
 
 describe('SysqueOptionsLineComponent', () => {
   let component: SysqueOptionsLineComponent;
@@ -19,13 +20,13 @@ describe('SysqueOptionsLineComponent', () => {
 
   it('should create items from sysqueOption array', () => {
     component.sysqueOption = [
-      { title: 'title1', content: 'content1', expended:false, enabled: true},
-      { title: 'title2', content: 'content2', expended:true, enabled: false }
+      { title: 'title1', content: CableTrayComponent, expended:false, enabled: true},
+      { title: 'title2', content: CableTrayComponent, expended:true, enabled: false }
     ];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
-    expect(component.items[0]).toEqual({title: 'title1', content: 'content1', expanded: false, enabled: true});
-    expect(component.items[1]).toEqual({title: 'title2', content: 'content2', expanded: true, enabled: false});
+    expect(component.items[0]).toEqual({title: 'title1', content: CableTrayComponent, expanded: false, enabled: true});
+    expect(component.items[1]).toEqual({title: 'title2', content: CableTrayComponent, expanded: true, enabled: false});
   });
 
   it('should not expand a disabled item', () => {

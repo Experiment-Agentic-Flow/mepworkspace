@@ -30,7 +30,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     DxTooltipModule,
     DxTreeListModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     FormsModule,
     SharedLegacyUiModule,
     NgSelectModule,

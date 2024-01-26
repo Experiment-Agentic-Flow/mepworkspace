@@ -36,7 +36,7 @@ export const takeoffEstimateAssembliesFeatureRoutes: Route[] = [
     HcuiTakeoffEstimateAssembliesDataAccessModule,
     ReactiveFormsModule,
     SharedEstimatingUserInterfaceContentModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     RouterModule.forChild(takeoffEstimateAssembliesFeatureRoutes),
     HcuiTakeoffAssembliesFeatureModule,
   ],
