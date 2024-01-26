@@ -17,8 +17,4 @@ export abstract class StateService {
 
   abstract saveUserSettings(settings);
   abstract updateUserSettings(propertyPath: string, data: any);
-
-  abstract selectedCompanySymbolPointIds$: Observable<string[]>;
-  abstract selectedCompanyDefaultSymbolPointIds$: Observable<string[]>;
-  abstract saveCompanySelectedSymbolPointIds(selectedSymbolPointIds: string[], areDefaultSymbolPointIds: boolean);
 }
