@@ -10,10 +10,10 @@ import { CreateRelationshipRequest, UpdateRelationshipRequest } from '@hcworkspa
 @Injectable()
 export class DistributorManagementFacade {
   relationships$ = this.store.select(distributorManagementQuery.getRelationships);
-  distributor$ = this.store.select(distributorManagementQuery.getDistributor);
   erpVendors$ = this.store.select(distributorManagementQuery.getErpVendors);
   selectedRelationshipId$ = this.store.select(distributorManagementQuery.getSelectedRelationshipId);
 
+  isLoadedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.loadRelationshipsFailure));
   isCreatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipSuccess));
   isCreatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipFailure));
   isUpdatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipSuccess));
@@ -25,10 +25,6 @@ export class DistributorManagementFacade {
 
   loadRelationships(pageNumber = 1, pageSize= 100, status = '',) {
     this.store.dispatch(DistributorManagementActions.loadRelationships({ pageNumber, pageSize, status }));
-  }
-
-  loadDistributor(distributorId: string) {
-    this.store.dispatch(DistributorManagementActions.loadDistributor({ distributorId }));
   }
 
   loadErpVendors(pageNumber = 1, pageSize = 100) {
