@@ -29,8 +29,12 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private AutoCountProperties autoCountNinetyRotationPropertiesMetric = autoCount[3];
     private AutoCountProperties autoCountOriginalRotationPropertiesImperial = autoCount[0];
     private AutoCountProperties autoCountOriginalRotationPropertiesMetric = autoCount[1];
-    private AutoCountProperties autotakeoff = autoCount[11];
+    private AutoCountProperties DuplexGFCI = autoCount[11];
+    private AutoCountProperties DuplexStandard = autoCount[12];
+    private AutoCountProperties DuplexWeatherproofGFCI = autoCount[13];
     private ValuesSliderAutoCount endSliderHandle = slider[2];
+    private AutoCountProperties QuadruplexStandard = autoCount[14];
+    private AutoCountProperties SingleplexStandard = autoCount[15];
     private ValuesSliderAutoCount sliderConfidence = slider[0];
     private ValuesSliderAutoCount sliderInterval = slider[3];
     private ToasterSnackBarMessaging snackBarMessaging = message[0];
@@ -96,8 +100,25 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator validates the returned automated takeoff search results")]
     public void ThenTheEstimatorValidatesTheReturnedAutomatedTakeoffSearchResults()
     {
-      Assert.Equal(autotakeoff.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-      Assert.Equal(autotakeoff.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
+      // Duplex - GFCI
+      Assert.Equal(DuplexGFCI.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+      Assert.Equal(DuplexGFCI.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
+
+      //Duplex - Standard
+      Assert.Equal(DuplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(1));
+      Assert.Equal(DuplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(1));
+
+      // Duplex - Weatherproof-GFCI
+      Assert.Equal(DuplexWeatherproofGFCI.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(2));
+      Assert.Equal(DuplexWeatherproofGFCI.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(2));
+
+      // Quadruplex - Standard
+      Assert.Equal(QuadruplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(3));
+      Assert.Equal(QuadruplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(3));
+
+      // Singleplex - Standard
+      Assert.Equal(SingleplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(4));
+      Assert.Equal(SingleplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(4));
     }
 
     [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and (.*)")]
@@ -243,12 +264,13 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [When(@"the estimator views auto count side panel")]
     public void WhenTheEstimatorViewsAutoCountSidePanel()
     {
-      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _canvasSetupHelper.CreateJobUploadDrawing("AutomatedTakeoff");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      Thread.Sleep(120000);
+      // a sleep of this size is necessary to allow the automated takeoff process to scan drawing and return results - this will be refactored when progress indicator is implemented
+      Thread.Sleep(150000);
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      //Thread.Sleep(150000);
-      _canvasSnackbarPage.ClickSnackbarNextButton();
+      _canvasSnackbarPage.IsReviewSnackbarButtonVisible();
+      _canvasSnackbarPage.ClickReviewSnackbarButton();
       _waitHelper.PowerNap("large");
     }
 
