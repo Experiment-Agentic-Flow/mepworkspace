@@ -144,8 +144,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
 
     if (noDataSpan.length > 0) {
-      console.log('addNoDataText noDataSpan found', noDataSpan);
-
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
       const noData = `${featureScopeName}.noDataText`;
@@ -153,8 +151,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       replaceNoDataSpan.append(`${this.translocoService.translate(noData)}`);
 
       setTimeout(() => {
-        console.log('addNoDataText setTimeout inner');
-
         noDataSpan.html(replaceNoDataSpan);
       }, 100);
     }
