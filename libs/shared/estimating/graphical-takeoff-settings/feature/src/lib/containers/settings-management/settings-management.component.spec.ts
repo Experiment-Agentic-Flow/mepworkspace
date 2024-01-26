@@ -10,7 +10,7 @@ import {
   PolarSettings,
   SegmentLengths,
   VerticalLengths,
-  verticalLength
+  verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,6 +21,7 @@ import { StateService } from '../../application-services/state.service';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
 import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/maximum-zoom-level.component';
 import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
+import { SymbolPointsOverviewComponent } from '../../components/symbol-points-overview/symbol-points-overview.component';
 import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
 import { SettingsManagementComponent } from './settings-management.component';
 
@@ -92,8 +93,8 @@ describe('SettingsManagementComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         DevextremeTestDoublesModule,
@@ -108,6 +109,7 @@ describe('SettingsManagementComponent', () => {
         MockComponent(SettingsToolbarComponent),
         MockComponent(ScalesSettingsComponent),
         MockComponent(MaximumZoomLevelComponent),
+        MockComponent(SymbolPointsOverviewComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },

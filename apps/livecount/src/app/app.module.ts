@@ -88,7 +88,10 @@ import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-a
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import {
+  StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
+  SharedSymbolPointsDataAccessModule,
+} from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -185,6 +188,7 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -366,6 +370,10 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
     { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
+    {
+      provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
+    },
   ],
   bootstrap: [AppComponent],
 })

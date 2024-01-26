@@ -43,7 +43,9 @@
     "search": "Suchen",
     "noDataFound": "Keine Daten gefunden",
     "symbolPointsUpdated": "Symbol Punkte aktualisiert",
-    "symbolPointsCouldNotBeUpdated": "Symbol Punkte konnten nicht aktualisiert werden"
+    "symbolPointsCouldNotBeUpdated": "Symbol Punkte konnten nicht aktualisiert werden",
+    "companySymbols": "Company Symbols",
+    "defaultSymbols": "Default Symbols"
   },
   "performanceSettings": {
     "performance": "Leistung",

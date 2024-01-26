@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract allSymbolPoints$: Observable<SymbolPoint[]>;
-  abstract selectedSymbolPointIds$: Observable<any>;
+  abstract selectedSymbolPointIds$: Observable<string[]>;
   abstract enableAddersElevationFeature$: Observable<boolean>;
   abstract enableSymbolPointsFeature$: Observable<boolean>;
   abstract enableCustomSymbolPointsFeature$: Observable<boolean>;
@@ -18,4 +18,8 @@ export abstract class StateService {
 
   abstract saveUserSettings(settings);
   abstract updateUserSettings(propertyPath: string, data: any);
+
+  abstract selectedCompanySymbolPointIds$: Observable<string[]>;
+  abstract selectedCompanyDefaultSymbolPointIds$: Observable<string[]>;
+  abstract saveCompanySelectedSymbolPointIds(selectedSymbolPointIds: string[], areDefaultSymbolPointIds: boolean);
 }

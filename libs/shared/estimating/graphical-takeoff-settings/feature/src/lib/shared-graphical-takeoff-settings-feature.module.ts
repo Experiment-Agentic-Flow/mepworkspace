@@ -3,9 +3,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedScalesFeatureModule } from '@hcworkspace/shared/estimating/drawing-scales/feature';
-import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
@@ -31,6 +31,7 @@ import { MaximumZoomLevelComponent } from './components/maximum-zoom-level/maxim
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
 import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
+import { SymbolPointsOverviewComponent } from './components/symbol-points-overview/symbol-points-overview.component';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
 import { featureScopeFactory } from './transloco.scope';
@@ -80,6 +81,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     PerformanceSettingsComponent,
     KeyboardShortcutsManagementComponent,
     MaximumZoomLevelComponent,
+    SymbolPointsOverviewComponent,
   ],
   exports: [SettingsManagementComponent, RouterModule],
   providers: [

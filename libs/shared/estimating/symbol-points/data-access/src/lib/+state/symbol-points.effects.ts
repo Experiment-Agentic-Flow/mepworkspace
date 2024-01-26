@@ -1,16 +1,17 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import * as SymbolPointsActions from './symbol-points.actions';
-import { of } from 'rxjs';
-import { map, switchMap, catchError } from 'rxjs/operators';
-import { SymbolPointsService } from '../services/symbol-points.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
+  CompanySymbolPointsIds,
   DefaultSymbolPointIds,
   SymbolPointIds,
   SymbolPoints,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { SymbolPointsService } from '../services/symbol-points.service';
+import * as SymbolPointsActions from './symbol-points.actions';
 
 @Injectable()
 export class SymbolPointsEffects {
@@ -35,12 +36,31 @@ export class SymbolPointsEffects {
     this.actions$.pipe(
       ofType(SymbolPointsActions.loadSelectedSymbolPointIds),
       switchMap(() => {
-        return this.symbolPointsService.getSelectedSymbolPoints().pipe(
+        return this.symbolPointsService.getSelectedSymbolPointsIds().pipe(
           map((response: SymbolPointIds) =>
             SymbolPointsActions.loadSelectedSymbolPointIdsSuccess({ payload: response.data.chosenSymbolPointIds })
           ),
           catchError(() => {
             return of(SymbolPointsActions.loadSelectedSymbolPointIdsFailure());
+          })
+        );
+      })
+    )
+  );
+
+  loadCompanySelectedSymbolPoints$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.loadCompanySelectedSymbolPointIds),
+      switchMap(() => {
+        return this.symbolPointsService.getCompanySelectedSymbolPointsIds().pipe(
+          map((response: CompanySymbolPointsIds) =>
+            SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess({
+              chosenDefaultSymbolPointIds: response.data.chosenDefaultSymbolPointIds,
+              chosenSymbolPointIds: response.data.chosenSymbolPointIds,
+            })
+          ),
+          catchError(() => {
+            return of(SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure());
           })
         );
       })
@@ -69,6 +89,29 @@ export class SymbolPointsEffects {
       })
     )
   );
+
+  saveCompanySelectedSymbolPointIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.saveCompanySelectedSymbolPointIds),
+      switchMap((action) => {
+        return this.symbolPointsService
+          .saveCompanySelectedSymbolPointIds(action.chosenSymbolPointIds, action.areDefaultSymbolPointIds)
+          .pipe(
+            map((savedCompanySymbolPointIds: CompanySymbolPointsIds) => {
+              this.toastService.success(this.translocoService.translate('settings.symbolPoints.symbolPointsUpdated'));
+              return SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess(savedCompanySymbolPointIds.data);
+            }),
+            catchError(() => {
+              this.toastService.error(
+                this.translocoService.translate('settings.symbolPoints.symbolPointsCouldNotBeUpdated')
+              );
+              return of(SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure());
+            })
+          );
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
     private toastService: ToastService,
