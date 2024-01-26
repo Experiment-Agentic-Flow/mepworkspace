@@ -107,7 +107,7 @@ describe('HvacSettingsStateService', () => {
   describe('saveUserSettings', () => {
     it('should call sharedUserSettingsFacade.saveUserSettings', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
-      spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings').and.callThrough();
+      jest.spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings').mockReturnValue();
 
       const subject = TestBed.inject(HvacSettingsStateService);
       subject.saveUserSettings(<any>{});
