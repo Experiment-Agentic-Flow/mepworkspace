@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -8,8 +10,6 @@ import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { SplitPrimaryDrawingFacade } from './split-primary-drawing.facade';
 import { PrimaryDrawingPartialState, initialState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('PrimaryDrawingFacade', () => {
   let facade: SplitPrimaryDrawingFacade;
@@ -267,6 +267,53 @@ describe('PrimaryDrawingFacade', () => {
       SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup({
         itemIds: ['1'],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+      })
+    );
+  });
+
+  describe('takeoffQuantityCleared$', () => {
+    it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared and takeoffQuantityCleared$ should return the action', () => {
+      facade = TestBed.inject(SplitPrimaryDrawingFacade);
+      const emits = [];
+
+      facade.takeoffQuantityCleared$.subscribe((completed) => emits.push(completed));
+
+      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared());
+
+      expect(emits[0]).toEqual({
+        type: '[Broadcast Takeoff Measure] Count Cleared',
+      });
+    });
+
+    it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared and takeoffQuantityCleared$ should return the action', () => {
+      facade = TestBed.inject(SplitPrimaryDrawingFacade);
+      const emits = [];
+
+      facade.takeoffQuantityCleared$.subscribe((completed) => emits.push(completed));
+
+      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared());
+
+      expect(emits[0]).toEqual({
+        type: '[Broadcast Takeoff Measure] Length Cleared',
+      });
+    });
+  });
+
+  it('setCurrentAnnotationGroup should dispatch SplitPrimaryDrawingActions.setCurrentAnnotationGroup action', () => {
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.setCurrentAnnotationGroup(annotation);
+
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.setCurrentAnnotationGroup({
+        currentAnnotation: annotation,
       })
     );
   });

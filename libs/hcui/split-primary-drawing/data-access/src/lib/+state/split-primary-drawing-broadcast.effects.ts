@@ -156,4 +156,19 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastSetCurrentAnnotationGroup$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.setCurrentAnnotationGroup),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+              currentAnnotation: action.payload.currentAnnotation,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
 }

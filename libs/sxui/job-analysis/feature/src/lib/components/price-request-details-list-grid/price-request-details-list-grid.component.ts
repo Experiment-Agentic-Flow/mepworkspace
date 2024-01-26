@@ -16,6 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked, OnDestroy {
   priceRequestDetailsDataSource: DataSource;
+  allowedPageSizes: number[] = [25, 50, 100];
   breadcrumbList: Breadcrumb[] = [];
   isCrossReferencePopUpVisible$: Observable<boolean>;
   @ViewChild('priceRequestDetailTreeListGrid', { static: false }) dataGrid: DxTreeListComponent;
@@ -71,7 +72,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
       skip = 0,
   ): Promise<{ data: JobsResponseDataItemModel[]; totalCount: number }> {
     return new Promise((resolve) => {
-      this.jobAnalysisFacade.getJobsByPriceRequestId('91024cad-5cdd-444e-a8b8-b834cf85ebec', skip * 100);
+      this.jobAnalysisFacade.getJobsByPriceRequestId('0cc2ddef-cdf4-4343-bc6e-e98bf3cf6fe3', skip * 100);
       this.jobAnalysisFacade.jobs$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
         if (response && response.data) {
           resolve({ data: response.data, totalCount: response.totalCount });

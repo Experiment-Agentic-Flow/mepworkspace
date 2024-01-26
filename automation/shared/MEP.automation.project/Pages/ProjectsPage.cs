@@ -23,12 +23,12 @@ namespace MEP.automation.project.Pages
     private By _byCountry = By.CssSelector(".country-item");
     private By _byCountryDropDownArrow = By.Id("dropDownProjectCountry");
     private By _byCountryEntry = By.Id("inputProjectCountry");
-    private By _byDataTestFieldName = By.CssSelector("div[data-test-field=name]");
     private By _byDeleteIcon = By.Id("deleteButton");
     private By _byDescription = By.Id("projectDescription");
     private By _byEditIcon = By.Id("editButton");
     private By _byEndDateClear = By.CssSelector("#endDate .dx-icon.dx-icon-clear");
     private By _byEndDateHeader = By.CssSelector("[data-test-header='endDate']");
+    private By _byEndDateProjectGrid = By.CssSelector("[data-test-field='endDate']");
     private By _byEndDateTextInput = By.CssSelector("#endDate .dx-texteditor-input");
     private By _byERPJobCodeInput = By.Id("inputErpJobCode");
     private By _byEstimator = By.Id("estimator");
@@ -36,6 +36,7 @@ namespace MEP.automation.project.Pages
     private By _byInviteEmail = By.Id("emailDisplayValue");
     private By _byInviteEmailClear = By.CssSelector("[class='ticons ticons-clear']");
     private By _byInviteEmailInput = By.CssSelector("div.ng-input input");
+    private By _byJobsWithoutProjectsLink = By.Id("jobsWithoutProjectsLink");
     private By _byModificationDateHeader = By.CssSelector("[data-test-header='modificationDate']");
     private By _byModifiedByHeader = By.CssSelector("[data-test-header='modifiedBy']");
     private By _byName = By.Id("projectName");
@@ -53,6 +54,7 @@ namespace MEP.automation.project.Pages
     private By _bySelectProjectButton = By.Id("selectToolbarButton");
     private By _byStartDateClear = By.CssSelector("#startDate .dx-icon.dx-icon-clear");
     private By _byStartDateHeader = By.CssSelector("[data-test-header='startDate']");
+    private By _byStartDateProjectGrid = By.CssSelector("[data-test-field='startDate']");
     private By _byStartDateTextInput = By.CssSelector("#startDate .dx-texteditor-input");
     private By _byStateDropDownArrow = By.Id("dropDownProjectState");
     private By _byStateProvince = By.CssSelector(".state-item");
@@ -74,9 +76,9 @@ namespace MEP.automation.project.Pages
 
     public void ClickEditIcon() => ActionsHelper.Click(_byEditIcon);
 
-    public void ClickFirstProjectNameDisplayed() => ActionsHelper.Click(_byDataTestFieldName, index: 0);
-
     public void ClickInviteEmailClear() => ActionsHelper.Click(_byInviteEmailClear);
+
+    public void ClickJobsWithoutProjectsLink() => ActionsHelper.Click(_byJobsWithoutProjectsLink);
 
     public void ClickOnProjectName(string projectName) => ActionsHelper.Click(By.CssSelector("div[title='" + projectName + "']"));
 
@@ -85,6 +87,8 @@ namespace MEP.automation.project.Pages
     public void ClickProjectAddressTab() => ActionsHelper.Click(_byProjectAddressTab);
 
     public void ClickProjectAddressTabForEdit() => ActionsHelper.Click(_byProjectAddressTabForEdit);
+
+    public void ClickProjectNameInGrid(int index = 0) => ActionsHelper.Click(_byProjectName, index);
 
     public void ClickProjectsLink() => ActionsHelper.Click(_byProjectsLink);
 
@@ -190,11 +194,15 @@ namespace MEP.automation.project.Pages
 
     public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(_byPagePopUpTitle);
 
+    public void IsClickJobsWithoutProjectsVisible() => ActionsHelper.IsElementVisible(_byJobsWithoutProjectsLink);
+
     public bool IsCreateProjectPopUpDisplayed() => ActionsHelper.IsElementDisplayed(_byPagePopUp);
 
     public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
 
     public bool IsProjectDisplayedInGrid(string title) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + title + "']"));
+
+    public string IsProjectNameDisplayedAsEstimateName() => ActionsHelper.ReturnText(_byProjectName);
 
     // todo - fix this or remove
     public void IsProjectsPageVisible()
@@ -202,8 +210,6 @@ namespace MEP.automation.project.Pages
       WaitHelper.WaitUntilElementExists(_byButtonCreateProject);
       WaitHelper.WaitUntilUrlContains("projects");
     }
-
-    public string IsProjectNameDisplayedAsEstimateName() => ActionsHelper.ReturnText(_byProjectName);
 
     public void OpenProject(string projectName) => ActionsHelper.DoubleClick(By.CssSelector("div[title='" + projectName + "']"));
 
@@ -227,9 +233,13 @@ namespace MEP.automation.project.Pages
 
     public string ReturnEndDateHeader() => ActionsHelper.ReturnText(_byEndDateHeader);
 
+    public string ReturnEndDateProjectGrid(int index = 0) => ActionsHelper.ReturnText(_byEndDateProjectGrid, index);
+
     public string ReturnERPJobCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byERPJobCodeInput, attributeValue);
 
     public string ReturnEstimator(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byEstimator, attributeValue);
+
+    public string ReturnGridName(int index = 0) => ActionsHelper.ReturnText(_byProjectName, index);
 
     public string ReturnInternalProjectId(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byInternalProjectId, attributeValue);
 
@@ -245,7 +255,7 @@ namespace MEP.automation.project.Pages
 
     public string ReturnNoItemsMessage() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
-    public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(_byDataTestFieldName, 5000);
+    public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(_byProjectName, 5000);
 
     public string ReturnPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byPostalCode, attributeValue);
 
@@ -256,6 +266,8 @@ namespace MEP.automation.project.Pages
     public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStartDateTextInput, attributeValue);
 
     public string ReturnStartDateHeader() => ActionsHelper.ReturnText(_byStartDateHeader);
+
+    public string ReturnStartDateProjectGrid(int index = 0) => ActionsHelper.ReturnText(_byStartDateProjectGrid, index);
 
     public string ReturnStateProvince(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStateProvinceEntry, attributeValue);
 

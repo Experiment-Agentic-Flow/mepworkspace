@@ -15,11 +15,10 @@ import {
   GetReplacedItemDetailSuccess,
   AlternateItemSelected,
   ManufacturerPricingUpdate,
-  EstimateLineItemsRetrieved,
-  NewPricesRetrieved,
-  ComputedNewPricesForEstimateLineItems,
-  ComputedNewPricesAssemblyLineItems,
+  CheckingPrices,
+  ApplyingPrices,
   PricingUpdateCompleted,
+  PricingUpdateFailed,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -35,35 +34,19 @@ describe('Summary Reducer', () => {
         newPricingUpdateStatus: { progress: 0, progressText: '' },
       },
       {
-        action: new EstimateLineItemsRetrieved(),
+        action: new CheckingPrices(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
-          progress: 20,
-          progressText: EstimateLineItemsRetrieved.name,
+          progress: 30,
+          progressText: CheckingPrices.name,
         },
       },
       {
-        action: new NewPricesRetrieved(),
+        action: new ApplyingPrices(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
-          progress: 40,
-          progressText: NewPricesRetrieved.name,
-        },
-      },
-      {
-        action: new ComputedNewPricesForEstimateLineItems(),
-        currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: {
-          progress: 60,
-          progressText: ComputedNewPricesForEstimateLineItems.name,
-        },
-      },
-      {
-        action: new ComputedNewPricesAssemblyLineItems(),
-        currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: {
-          progress: 80,
-          progressText: ComputedNewPricesAssemblyLineItems.name,
+          progress: 70,
+          progressText: ApplyingPrices.name,
         },
       },
       {
@@ -72,6 +55,14 @@ describe('Summary Reducer', () => {
         newPricingUpdateStatus: {
           progress: 100,
           progressText: PricingUpdateCompleted.name,
+        },
+      },
+      {
+        action: new PricingUpdateFailed(),
+        currentPricingUpdateStatus: { progress: 70, progressText: '' },
+        newPricingUpdateStatus: {
+          progress: 70,
+          progressText: PricingUpdateFailed.name,
         },
       },
     ].forEach((input) => {

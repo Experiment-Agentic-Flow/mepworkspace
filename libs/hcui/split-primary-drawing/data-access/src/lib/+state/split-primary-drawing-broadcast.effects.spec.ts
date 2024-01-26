@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { provideMockStore } from '@ngrx/store/testing';
 
 describe('SplitPrimaryDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -208,6 +209,30 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
+  describe('broadcastSetCurrentAnnotationGroup$', () => {
+    it('should publish broadcastSetCurrentAnnotationGroup action when setCurrentAnnotationGroup action has been dispatched', () => {
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      } as AnnotationGroup;
+
+      const action = SplitPrimaryDrawingActions.setCurrentAnnotationGroup({
+        currentAnnotation: annotation,
+      });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastSetCurrentAnnotationGroup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+          currentAnnotation: annotation,
+        })
+      );
+    });
+  });
+  
   describe('broadcastCancelTakeoff$', () => {
     it('should publish broadcastCancelTakeoffFromSplitDrawing action when cancelTakeoff action has been dispatched', () => {
       const action = SplitPrimaryDrawingActions.cancelTakeoff();
