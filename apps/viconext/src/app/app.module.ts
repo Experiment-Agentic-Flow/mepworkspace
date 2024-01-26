@@ -122,7 +122,6 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
-import { TranslocoRootModule } from './transloco-root.module';
 import { AppEndpointModule } from './app-endpoint.module';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
@@ -155,7 +154,6 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     QuantityTakeoffFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    TranslocoRootModule,
     SharedPlatformGainsightUtilModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedDrawingsFeatureModule,

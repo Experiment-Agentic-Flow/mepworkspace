@@ -544,6 +544,7 @@ describe('ManageProjectComponent', () => {
         usersToAdd: mockUsersToAdd,
         usersToRemove: mockUsersToRemove,
         currentUserRole: 'TEST_ADMIN',
+        resetProject: true,
       };
 
       component.onUpdateEvent();
