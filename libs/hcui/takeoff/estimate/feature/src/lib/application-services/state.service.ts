@@ -4,6 +4,7 @@ import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -38,7 +39,6 @@ export abstract class StateService {
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureLineItemAttachments$: Observable<boolean>;
-  abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract linkSuccessResult$: Observable<{
@@ -81,4 +81,7 @@ export abstract class StateService {
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
+  abstract currentAnnotationLinkedQty$: Observable<Quantities>;
+  abstract updateTakeoffCount(quantity: number);
+  abstract updateTakeoffLength(quantity: number);
 }

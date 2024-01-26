@@ -1,0 +1,857 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  amberCellNotificationOption,
+  createExtensionMethods,
+  createSelectionOptions,
+  greenCellNotificationOption,
+  MEPGridComponent,
+  MEPGridOptions,
+  createScrollOptions,
+  addOrRemoveReadOnlyCSS,
+  createMEPCellNotification,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  EstimateLineItemSummaryService,
+  MantaEmailRequestModel,
+  QuoteCreateRequestModel,
+  SummaryFacade,
+  SummaryRequestOptions,
+  StateService,
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
+import $ from 'jquery';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { formatDate } from '@angular/common';
+import { NumberStyles, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
+import { Column } from 'devextreme/ui/data_grid';
+import { FilteringService } from '../../services/filtering.service';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
+import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
+import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { NotificationService } from '../../services/notification.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { exportDataGrid } from 'devextreme/excel_exporter';
+import { Workbook } from 'exceljs';
+import saveAs from 'file-saver';
+import DataSource from 'devextreme/data/data_source';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
+type fileSaverType = { saveAs: Function };
+type excelExporterType = { exportDataGrid };
+
+@Component({
+  selector: 'mep-summary-grid',
+  templateUrl: './summary-grid.component.html',
+  styleUrls: ['./summary-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  //imported all configs as providers in order to create a new instance of each of them so the grid options (and columns)
+  //will get updated when the component is initialized
+  providers: [
+    SummaryGridConfigFactory,
+    SummaryGridNaElectricalConfig,
+    SummaryGridNaMechanicalConfig,
+    SummaryGridUkConfig,
+    SummaryGridColumnDefinition,
+  ],
+})
+export class SummaryGridComponent implements OnDestroy, OnInit {
+  @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
+  @Output() quoteContactFormChanged = new EventEmitter();
+  @Output() gridSelectionChanged = new EventEmitter();
+  @Output() emptyGridStatus = new EventEmitter<boolean>();
+
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
+  @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+
+  gridOptions: MEPGridOptions;
+  groupByColumns$;
+  requestOptions: SummaryRequestOptions = {
+    estimateId: undefined,
+    authorizationToken: undefined,
+  };
+  supplierPricingEnabled$: Observable<boolean>;
+  supplierPricingUKEnabled$: Observable<boolean>;
+  supplierPricingNAMechEnabled$: Observable<boolean>;
+  workBreakdownTrees: WorkBreakdownTree[] = [];
+  isGridLoadPanelDisabled = true;
+  isBusy = false;
+  newQuoteModel: MantaEmailRequestModel;
+  isQuotePanelVisible = false;
+  selectedRows$ = new BehaviorSubject<any[]>([]);
+
+  hideNotifications$: Observable<boolean>;
+  hideGetPriceButton$: Observable<boolean>;
+  disableGetPriceButton$: Observable<boolean>;
+  tooltipTextGetPriceButton$: Observable<string>;
+  private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingLaborHeading') : ''))
+  );
+  private missingPriceItemsFiltered$ = this.summaryFacade.areMissingPriceItemsFiltered$.pipe(
+    map((filtered) => (filtered ? this.translocoService.translate('newSummary.notifications.missingPriceHeading') : ''))
+  );
+  private pricingUpdateItemsFiltered$ = this.summaryFacade.arePricingUpdateItemsFiltered$.pipe(
+    map((filtered) =>
+      filtered ? this.translocoService.translate('newSummary.notifications.pricingUpdateHeading') : ''
+    )
+  );
+  notificationFilteredLabel$ = combineLatest([
+    this.missingLaborItemsFiltered$,
+    this.missingPriceItemsFiltered$,
+    this.pricingUpdateItemsFiltered$,
+  ]).pipe(
+    map((filtered: string[]) => {
+      const filteredLabel = filtered.filter((filteredLabel) => !!filteredLabel);
+      return filteredLabel.length > 0 ? filteredLabel[0] : '';
+    })
+  );
+  hideNotificationsFilteredLabel$ = this.notificationFilteredLabel$.pipe(map((filteredLabel) => !filteredLabel));
+  fileSaver: fileSaverType = { saveAs };
+  excelExporter: excelExporterType = { exportDataGrid };
+
+  private estimate: Estimate;
+  private applicationId = 'mep'; // Need to inject this as a token
+  private unsubscribe$ = new Subject<void>();
+  private priceUpdateItems: { [key: string]: boolean } = {};
+  private updatePropertyName = '';
+  private isColumnFilterActive = false;
+  private allDrawings: Drawing[] = [];
+  private estimatePhysicalDrawings: PhysicalDrawing[] = [];
+
+  constructor(
+    private stateService: StateService,
+    private gridConfigFactory: SummaryGridConfigFactory,
+    private translocoService: TranslocoService,
+    private router: Router,
+    private summaryGridColumnDefinition: SummaryGridColumnDefinition,
+    private estimateLineItemSummaryService: EstimateLineItemSummaryService,
+    private filteringService: FilteringService,
+    private translocoLocaleService: TranslocoLocaleService,
+    private summaryFacade: SummaryFacade,
+    private toastService: MepToastService,
+    private cd: ChangeDetectorRef,
+    private notificationService: NotificationService
+  ) {
+    this.stateService.selectedEstimate$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((estimate) => (this.estimate = estimate));
+
+    this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
+    this.supplierPricingUKEnabled$ = stateService.isSupplierPricingUKEnabled$;
+    this.supplierPricingNAMechEnabled$ = stateService.isSupplierPricingNAMechEnabled$;
+  }
+
+  ngOnInit() {
+    this.hideNotifications$ = this.notificationService.notifications$.pipe(
+      startWith([]),
+      map((notifications) => notifications.length === 0)
+    );
+    this.setupGetPriceButtonOptions();
+    this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
+      this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+
+      this.setupGridOptions();
+      this.setupToolbarOptions();
+    });
+
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([selectedEstimateId, accessToken]) => selectedEstimateId != null && accessToken != null)
+      )
+      .subscribe(([selectedEstimateId, sessionToken]) => {
+        this.requestOptions.estimateId = selectedEstimateId;
+        this.requestOptions.authorizationToken = sessionToken.accessToken;
+        const dataSourceConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions);
+        this.gridOptions.dataSource = dataSourceConfig.dataSource;
+      });
+
+    this.summaryFacade.priceUpdateEstimateLineItems$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        withLatestFrom(this.summaryFacade.priceUpdateEstimateLineItemsLoaded$),
+        filter(([_, isLoaded]) => isLoaded)
+      )
+      .subscribe(([priceUpdateItems, _]) => {
+        this.priceUpdateItems = {};
+        (priceUpdateItems || []).forEach((priceUpdateItem) => {
+          this.priceUpdateItems[priceUpdateItem.itemId] = true;
+        });
+        this.mepGrid.dxGrid?.instance.repaint();
+      });
+
+    this.summaryFacade.summaryGridLoaded$
+      .pipe(
+        filter((loaded) => !loaded),
+        switchMap(() => this.filteringService.filter$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((filter) => {
+        this.mepGrid.dxGrid?.instance.filter(filter);
+      });
+
+    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+
+    this.stateService.allDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawings) => {
+      this.allDrawings = drawings;
+    });
+
+    this.stateService.estimatePhysicalDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((physicalDrawings) => {
+      this.estimatePhysicalDrawings = physicalDrawings;
+    });
+
+    this.stateService.estimateWbsTrees$
+      .pipe(
+        switchMap((estimateWbsTreeList) => {
+          const wbsTreeList = cloneDeep(estimateWbsTreeList);
+          return this.stateService.getWorkBreakdownTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+            map((data) => {
+              wbsTreeList.forEach((wbsTree) => {
+                wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
+              });
+              return wbsTreeList;
+            })
+          );
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((wbsTreeList) => {
+        this.workBreakdownTrees = wbsTreeList;
+      });
+  }
+
+  loadCellLookupData = (cell) => {
+    const wbsColumn = this.summaryGridColumnDefinition.workBreakdownExtendedColumns.find(
+      (wbsColumn) => wbsColumn.dataField === cell.column.dataField
+    );
+
+    switch (cell.column.dataField) {
+      case this.summaryGridColumnDefinition.drawing.dataField:
+        return this.getDrawingDetails(cell.data.key);
+      case wbsColumn.dataField:
+        const tree = this.getTreeBywbsDataField(wbsColumn.dataField);
+
+        return {
+          color: tree?.color,
+        };
+    }
+  };
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
+  private downloadBom() {
+    this.exportDataGrid(this.selectedRows$.value.length > 0);
+  }
+
+  exportDataGrid(areSelectedRows: boolean) {
+    /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue.
+    Temporarily disabling remoteOperations for filtering.*/
+    (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
+
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet();
+    // outlineLevelRow = 1 -> groups are collapsed
+    // outlineLevelRow = 2 -> groups are expanded
+    worksheet.properties.outlineLevelRow = 2;
+
+    this.excelExporter
+      .exportDataGrid({
+        component: this.mepGrid.dxGrid.instance,
+        worksheet,
+        customizeCell: (options) => {
+          this.customizeExcelCell(options);
+        },
+        selectedRowsOnly: areSelectedRows,
+      })
+      .then(() => {
+        (this.mepGrid.dxGrid.remoteOperations as any).filtering = true;
+        worksheet.spliceRows(1, 0, [this.translocoService.translate('summary.grid.laborUnfactored')]);
+        worksheet.getCell('A1').alignment = { horizontal: 'center' };
+        worksheet.getCell('A1').font = { italic: true, bold: true };
+        worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
+        worksheet.views = [{ state: 'frozen', ySplit: 2 }];
+
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(
+            new Blob([buffer], { type: 'application/octet-stream' }),
+            `${this.translocoService.translate('summary.grid.pricedItems')} ${formatDate(
+              new Date(),
+              'yyyy-MM-dd-HH-mm',
+              'en'
+            )}.xlsx`
+          );
+        });
+      });
+  }
+
+  private reloadGridData() {
+    this.mepGrid.dxGrid?.instance.refresh(true);
+  }
+
+  private getDrawingDetails(drawingId) {
+    const drawing = this.allDrawings.find((drawing) => drawing.id === drawingId);
+
+    //when a real drawing is not found, check against the estimate's Physical Drawings (which will work for MBE items also)
+    const drawingName = drawing?.name ?? this.estimatePhysicalDrawings.find((dr) => dr.id === drawingId)?.name;
+
+    return {
+      estimateId: this.requestOptions.estimateId,
+      drawingName: drawingName,
+    };
+  }
+
+  private getTreeBywbsDataField(wbsDataField) {
+    if (wbsDataField === 'workBreakdown1') {
+      return this.workBreakdownTrees.find((wbsTree) => wbsTree.name === 'Work Breakdown');
+    } else {
+      return this.workBreakdownTrees.find(
+        (wbsTree) => wbsTree.name.charAt(0).toLowerCase() + wbsTree.name.slice(1) === wbsDataField
+      );
+    }
+  }
+
+  private onRowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    const newValue = event.newData[updatePropertyName];
+    const previousValue = event.oldData[updatePropertyName];
+
+    if (!newValue || !previousValue) {
+      this.updatePropertyName = updatePropertyName;
+    }
+  };
+
+  private onRowUpdated = (event) => {
+    if (this.updatePropertyName) {
+      this.emptyValueChanged.emit(<keyof EstimateLineItem>this.updatePropertyName);
+      this.updatePropertyName = '';
+    }
+  };
+
+  private onContentReady = (event) => {
+    this.addNoDataText(event);
+    const dataSources = this.gridOptions.dataSource as DataSource;
+    this.emptyGridStatus.emit(dataSources?.items().length === 0);
+  };
+
+  private onEditorPreparing = (event) => {
+    if (event.dataField === 'discountMultiplier' && event.row?.data.unitPrice === 0) {
+      event.component.cancelEditData();
+    }
+  };
+
+  private onOptionChanged = (event) => {
+    if (event.fullName.match(/columns\[\d+].sortOrder/)) {
+      event.component.instance().columnOption(this.summaryGridColumnDefinition.itemId.dataField, {
+        sortOrder: 'asc',
+        sortIndex: this.summaryGridColumnDefinition.itemId.sortIndex,
+      });
+    } else if (event.fullName.match(/columns\[\d+].filterValue/)) {
+      this.isColumnFilterActive = event.value !== null;
+    }
+  };
+
+  private onSelectionChanged = (event) => {
+    this.selectedRows$.next(event.selectedRowsData || []);
+    this.gridSelectionChanged.emit(event.selectedRowsData.length > 0);
+  };
+
+  private addNoDataText(event: any) {
+    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+    if (noDataSpan.length > 0) {
+      const replaceNoDataSpan = document.createElement('span');
+      replaceNoDataSpan.id = 'noDataSpan';
+
+      if (this.isColumnFilterActive) {
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataClearFiltersText')}`);
+      } else {
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1_of_2')} `);
+
+        const takeoffLink = document.createElement('a');
+        takeoffLink.id = 'noDataSpanTakeoffLink';
+        takeoffLink.style.cursor = 'pointer';
+        takeoffLink.style.fontWeight = 'bold';
+        takeoffLink.href = 'javascript:;';
+        takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
+        takeoffLink.onclick = () => {
+          this.router.navigate(['/graphical-takeoff']);
+        };
+        replaceNoDataSpan.append(takeoffLink);
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2_of_2')}`);
+      }
+      setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
+    }
+  }
+
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
+    switch (cell.column.dataField) {
+      case this.summaryGridColumnDefinition.unitPrice.dataField:
+        return this.showPricingUpdateCellNotification(cell);
+
+      case this.summaryGridColumnDefinition.labor.dataField:
+        return this.showMissingValueCellNotification(cell);
+
+      case this.summaryGridColumnDefinition.netPrice.dataField: {
+        if (cell.data.priceOrigin === PriceOrigin.UserDefined) {
+          return this.showNetPriceCellNotification();
+        }
+        if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
+          return this.showSupplierPricedCellNotification();
+        }
+        return this.showMissingValueCellNotification(cell);
+      }
+    }
+  };
+
+  private showPricingUpdateCellNotification(cell) {
+    const notification = greenCellNotificationOption;
+    notification.visible = this.priceUpdateItems[cell.data.itemId];
+    return notification;
+  }
+
+  private showMissingValueCellNotification(cell) {
+    const notification = amberCellNotificationOption;
+    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    return notification;
+  }
+
+  private showSupplierPricedCellNotification() {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/truck.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
+      visible: true,
+    });
+  }
+
+  private showNetPriceCellNotification() {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/net-price-cell-notification.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
+      visible: true,
+    });
+  }
+
+  private localizeNumber = (
+    value: any,
+    type: NumberStyles,
+    minimumFractionDigits: number,
+    maximumFractionDigits: number
+  ) => {
+    return this.translocoLocaleService.localizeNumber(value, type, undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
+  };
+
+  private setupSummaryTotals() {
+    return {
+      totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
+      groupItems: [
+        {
+          column: this.summaryGridColumnDefinition.priceTotal.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        },
+        {
+          column: this.summaryGridColumnDefinition.laborTotal.dataField,
+          summaryType: 'sum',
+          showInGroupFooter: false,
+          alignByColumn: true,
+          showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
+        },
+      ],
+      totalItems: [
+        {
+          column: this.summaryGridColumnDefinition.priceTotal.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.localizeNumber(e.value, 'currency', 2, 2),
+        },
+        {
+          column: this.summaryGridColumnDefinition.laborTotal.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
+        },
+      ],
+    };
+  }
+
+  private setupGridOptions() {
+    // config
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.filterRow.visible = true;
+    this.gridOptions.remoteOperations = {
+      filtering: true,
+      paging: true,
+      grouping: true,
+      sorting: true,
+      summary: true,
+    };
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
+    });
+    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.sorting.mode = 'multiple';
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always',
+      allowSelectAll: true,
+    });
+    this.gridOptions.extensionMethods = createExtensionMethods({
+      showCellNotification: this.showCellNotification,
+      loadCellLookupData: this.loadCellLookupData,
+    });
+    this.gridOptions.summary = this.setupSummaryTotals();
+
+    // event handlers
+    this.gridOptions.onContentReady = this.onContentReady;
+    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onOptionChanged = this.onOptionChanged;
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+    this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
+  }
+
+  private setupToolbarOptions() {
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnGrouping = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'summary-download-bom',
+        itemClicked: () => {
+          this.downloadBom();
+        },
+        iconOnly: true,
+        templateCssClass: 'ticons ticons-file_download',
+        tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        id: 'summary-send-for-quote',
+        itemClicked: () => {
+          if (!this.isQuotePanelVisible) {
+            this.initializeNewQuoteModel();
+            this.toggleQuotePanelVisible(true);
+          }
+        },
+        imageSrc: 'assets/images/send-quote.svg',
+        tooltipText$: this.selectedRows$.asObservable().pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              rows.length > 0 ? 'newSummary.sendQuote.sendForQuote' : 'newSummary.sendQuote.sendForQuoteDisabled'
+            );
+          })
+        ),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: this.disableGetPriceButton$,
+        hideItem$: this.hideGetPriceButton$,
+        id: 'summary-get-supplier-prices',
+        itemClicked: () => {
+          this.onGetPricesClicked();
+        },
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate('newSummary.pricing.getPrice'),
+        tooltipText$: this.tooltipTextGetPriceButton$,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.hideNotifications$,
+        id: 'summary-notifications-toolbar-item',
+        imageSrc: 'assets/images/warning.svg',
+        location: 'before',
+        popupTemplateRef: this.notificationsTemplate,
+        showPopupOnClick: true,
+        tooltipText: this.translocoService.translate('newSummary.notifications.notificationsHeading'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        hideItem$: this.hideNotificationsFilteredLabel$,
+        id: 'summary-notifications-filter-applied-toolbar-item',
+        location: 'before',
+        htmlTemplateRef: this.notificationsFilterApplied,
+      },
+    ];
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
+  }
+
+  clearNotificationsFilter() {
+    this.summaryFacade.clearNotificationsFilter();
+  }
+
+  private onGetPricesClicked() {
+    this.toggleBusySpinner(true);
+
+    this.stateService.publishItemsForDistributorPricing(
+      this.applicationId,
+      this.estimate?.id,
+      <PricingItem[]>(
+        this.selectedRows$.value
+          .filter((item) => item.catalog !== Catalog.Custom && item.catalog !== Catalog.BuildingData)
+          .map(this.mapDistributorPricingItem.bind(this))
+      )
+    );
+
+    this.stateService.isPublishItemsForDistributorPricingSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.router.navigate(['/summary/pricing']);
+        this.toggleBusySpinner(false);
+      });
+
+    this.stateService.isPublishItemsForDistributorPricingFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(this.translocoService.translate('newSummary.pricing.getPriceRequestFailedMessage'));
+        this.toggleBusySpinner(false);
+      });
+  }
+
+  private mapDistributorPricingItem(item): PricingItem {
+    const pricingItem: PricingItem = {
+      itemDescription: item.itemDescription,
+      quantity: item.quantity,
+      size: item.sizeString,
+      uom: item.priceQuantity,
+      budget: item.priceTotal,
+      identifier: item.itemId,
+      source: undefined,
+      componentInstanceIds: [...item.id],
+    };
+    switch (item.catalog) {
+      case Catalog.UpcCode:
+        pricingItem.source = IdentifierSource.UPCCODE;
+        break;
+      default:
+        pricingItem.source = IdentifierSource.TOPAZID;
+    }
+    return pricingItem;
+  }
+
+  customizeExcelCell(options): any {
+    if (options.gridCell.rowType === 'data') {
+      switch (options.gridCell.column.dataField) {
+        case 'discountMultiplier':
+          if (options.gridCell.data.unitPrice === 0) {
+            options.excelCell.value = null;
+          }
+          options.excelCell.numFmt = '0.000';
+          break;
+      }
+    } else if (options.gridCell.rowType === 'group') {
+      switch (options.gridCell.column.dataField) {
+        case 'drawingId':
+          const drawingId = options.gridCell.value;
+          const drawingDetails = this.getDrawingDetails(drawingId);
+
+          if (!drawingDetails.drawingName || drawingDetails.estimateId === drawingId) {
+            const noDrawingTranslation = this.translocoService.translate('summary.grouping.noDrawing');
+            options.excelCell.value = `${options.gridCell.column.caption}: ${noDrawingTranslation}`;
+          } else {
+            options.excelCell.value = `${options.gridCell.column.caption}: ${drawingDetails.drawingName}`;
+          }
+          break;
+      }
+    }
+  }
+
+  onPricingStatusHidden(e: { isSuccess: boolean; isPartialSuccess: boolean; isFinal: boolean }) {
+    if (e.isSuccess && !e.isFinal) return;
+
+    this.isGridLoadPanelDisabled = false;
+
+    if (e.isSuccess) {
+      this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
+      this.reloadGridData();
+    } else if (e.isPartialSuccess) {
+      this.toastService.error(`${this.translocoService.translate('summary.grid.priceUpdatePartialSuccessMessage')}`);
+      this.reloadGridData();
+    } else {
+      this.toastService.error(`${this.translocoService.translate('summary.grid.priceUpdateFailedMessage')}`);
+    }
+  }
+
+  onQuotePanelSendQuoteClicked(sendQuoteModel) {
+    // Flatten the selected item Ids into a single array
+    const itemIds: string[] = [];
+    this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
+
+    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+      .pipe(
+        take(1),
+        map(([customer, estimate]) => {
+          const createQuoteModel: QuoteCreateRequestModel = {
+            attachments: sendQuoteModel.attachments,
+            customerName: customer.accountName,
+            isSplitPriceLabourUnitEnabled: true,
+            dueDate: estimate.dueDate,
+            estimateId: estimate.id,
+            estimateLineItemIds: itemIds,
+            estimateName: estimate.name,
+            estimateNumber: estimate.estimateid,
+            fromAddress: sendQuoteModel.fromAddress,
+            fromName: sendQuoteModel.fromName,
+            htmlContent: sendQuoteModel.htmlContent,
+            quoteName: sendQuoteModel.subject,
+            suppliers: sendQuoteModel.vendors.map((vendor) => ({
+              supplierName: vendor.vendorName,
+              supplierEmail: vendor.vendorEmail,
+            })),
+          };
+          return createQuoteModel;
+        }),
+        concatMap((quoteCreateRequest) => this.estimateLineItemSummaryService.createAndSendQuote(quoteCreateRequest))
+      )
+      .subscribe({
+        next: () => {
+          this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
+          this.reloadGridData();
+        },
+        error: () => {
+          this.toastService.error(this.translocoService.translate('newSummary.sendQuote.quoteRequestFailedMessage'));
+        },
+      });
+
+    this.toggleQuotePanelVisible(false);
+  }
+
+  onQuotePanelCloseClicked() {
+    this.toggleQuotePanelVisible(false);
+  }
+
+  private initializeNewQuoteModel() {
+    this.stateService.sessionToken$
+      .pipe(
+        take(1),
+        map((user) => {
+          return <MantaEmailRequestModel>{
+            subject: '',
+            fromName: user.name,
+            fromAddress: user.email,
+            vendors: [{ vendorName: '', vendorEmail: '' }],
+            htmlContent: null,
+            attachments: [],
+          };
+        })
+      )
+      .subscribe((quoteModel) => {
+        this.newQuoteModel = quoteModel;
+      });
+  }
+
+  onContactsPanelFormChanged(event) {
+    this.quoteContactFormChanged.emit(event);
+  }
+
+  private toggleQuotePanelVisible(isVisible: boolean) {
+    this.isQuotePanelVisible = isVisible;
+    this.cd.markForCheck();
+  }
+
+  private toggleBusySpinner(isBusy: boolean) {
+    this.isBusy = isBusy;
+    this.cd.markForCheck();
+  }
+
+  private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.requestOptions.groupKeys = [...groupKeys];
+
+    const isGroupingApplied = groupKeys.length > 0;
+    const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
+    const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+
+    if (editingOptions.allowUpdating !== !isGroupingApplied) {
+      editingOptions.allowUpdating = !isGroupingApplied;
+      this.mepGrid.dxGrid.instance.beginUpdate();
+      columns
+        .filter((column) => column.allowEditing)
+        .forEach((column) => {
+          this.mepGrid.dxGrid.instance.columnOption(
+            column.dataField,
+            'cssClass',
+            addOrRemoveReadOnlyCSS(<boolean>editingOptions.allowUpdating, column.cssClass)
+          );
+        });
+      this.mepGrid.dxGrid.instance.endUpdate();
+    }
+  }
+
+  private setupGetPriceButtonOptions() {
+    this.hideGetPriceButton$ = combineLatest([
+      this.stateService.contentViewType$,
+      this.supplierPricingEnabled$,
+      this.supplierPricingUKEnabled$,
+      this.supplierPricingNAMechEnabled$,
+    ]).pipe(
+      map(([viewType, isSupplierPricingEnabled, isSupplierPricingUKEnabled, isSupplierPricingNAMechEnabled]) => {
+        switch (viewType) {
+          case ContentViewType.NAElectrical:
+            return !isSupplierPricingEnabled;
+          case ContentViewType.NAMechanical:
+            return !isSupplierPricingNAMechEnabled;
+          case ContentViewType.UK:
+            return !isSupplierPricingUKEnabled;
+          default:
+            return true;
+        }
+      }),
+      takeUntil(this.unsubscribe$)
+    );
+
+    this.disableGetPriceButton$ = this.selectedRows$.asObservable().pipe(
+      map((rows) => {
+        return !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
+      }),
+      takeUntil(this.unsubscribe$)
+    );
+
+    this.tooltipTextGetPriceButton$ = this.selectedRows$.asObservable().pipe(
+      map((rows) => {
+        return this.translocoService.translate(
+          rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+            ? 'newSummary.pricing.getPrice'
+            : 'newSummary.pricing.selectToGetPrice'
+        );
+      }),
+      takeUntil(this.unsubscribe$)
+    );
+  }
+}
