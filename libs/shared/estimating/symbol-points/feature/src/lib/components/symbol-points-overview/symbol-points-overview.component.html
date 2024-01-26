@@ -9,7 +9,7 @@
     </ng-container>
   </div>
   <div id="symbol-points-content">
-    <section *transloco="let t; read: 'settings'">
+    <section *transloco="let t; read: 'symbolPoints'">
       <div>
         <dx-list
           #symbolPointList
@@ -17,9 +17,9 @@
           [dataSource]="dataSource"
           [searchEnabled]="true"
           itemTemplate="item"
-          noDataText="{{ t('symbolPoints.noDataFound') }}"
+          noDataText="{{ t('noDataFound') }}"
           [searchExpr]="['name']"
-          [selectionMode]="multiple"
+          [selectionMode]="'multiple'"
           [showSelectionControls]="true"
           class="large-checkbox"
           [selectedItemKeys]="selectedSymbolPointIds"
@@ -40,15 +40,15 @@
             </mep-point-style-viewer>
             <span> {{ item.name }}</span>
           </div>
-          <dxo-search-editor-options placeholder="{{ t('symbolPoints.search') }}"> </dxo-search-editor-options>
+          <dxo-search-editor-options placeholder="{{ t('search') }}"> </dxo-search-editor-options>
         </dx-list>
         <div class="actions-section">
           <button
             class="btn btn-primary"
             [disabled]="disabledApplyButton"
-            (click)="onUpdateSymbolPoints(symbolPointList?.selectedItemKeys)"
+            (click)="onUpdateSymbolPoints(symbolPointList.selectedItemKeys)"
           >
-            {{ t('symbolPoints.applyChanges') }}
+            {{ t('applyChanges') }}
           </button>
         </div>
       </div>

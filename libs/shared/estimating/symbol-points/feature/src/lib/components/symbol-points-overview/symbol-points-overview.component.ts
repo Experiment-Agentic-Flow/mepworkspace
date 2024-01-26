@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint, SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -20,20 +20,20 @@ export class SymbolPointsOverviewComponent {
   }
 
   tabs: { id: SymbolPointLevel; label: string }[] = [];
-  dataSource: DataSource;
-  selectedSymbolPointIds: string[];
+  dataSource: DataSource = new DataSource({});
+  selectedSymbolPointIds: string[] = [];
   disabledApplyButton = true;
 
-  constructor(private stateService: StateService, private translocoService: TranslocoService) {
+  constructor(private symbolPointsFacade: SymbolPointsFacade, private translocoService: TranslocoService) {
     this.tabs = [
       {
         id: SymbolPointLevel.Default,
-        label: this.translocoService.translate(`${featureScopeName}.symbolPoints.defaultSymbols`),
+        label: this.translocoService.translate(`${featureScopeName}.defaultSymbols`),
       },
 
       {
         id: SymbolPointLevel.Company,
-        label: this.translocoService.translate(`${featureScopeName}.symbolPoints.companySymbols`),
+        label: this.translocoService.translate(`${featureScopeName}.companySymbols`),
       },
     ];
 
@@ -46,7 +46,7 @@ export class SymbolPointsOverviewComponent {
   }
 
   onUpdateSymbolPoints(selectedSymbolPointIds: string[]) {
-    this.stateService.saveCompanySelectedSymbolPointIds(
+    this.symbolPointsFacade.saveCompanySelectedSymbolPointIds(
       selectedSymbolPointIds,
       this.activeTab === SymbolPointLevel.Default
     );
@@ -55,15 +55,15 @@ export class SymbolPointsOverviewComponent {
   private setupDataSource(symbolPointLevel: SymbolPointLevel) {
     const selectedSymbolPointIds$ =
       symbolPointLevel === SymbolPointLevel.Default
-        ? this.stateService.selectedCompanyDefaultSymbolPointIds$
-        : this.stateService.selectedCompanySymbolPointIds$;
+        ? this.symbolPointsFacade.selectedCompanyDefaultSymbolPointIds$
+        : this.symbolPointsFacade.selectedCompanySymbolPointIds$;
 
     selectedSymbolPointIds$.pipe(take(1)).subscribe((selectedSymbolPointIds) => {
       this.selectedSymbolPointIds = selectedSymbolPointIds;
     });
 
     let symbolPointsSource: SymbolPoint[] = [];
-    this.stateService.allSymbolPoints$.pipe(take(1)).subscribe((allSymbolPoints) => {
+    this.symbolPointsFacade.allSymbolPoints$.pipe(take(1)).subscribe((allSymbolPoints) => {
       symbolPointsSource = this.sortByName(
         allSymbolPoints.filter((s) => (symbolPointLevel === SymbolPointLevel.Default ? s.isDefault : !s.isDefault))
       );

@@ -25,9 +25,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;
 
-  selectedCompanySymbolPointIds$ = this.symbolPointsFacade.selectedCompanySymbolPointIds$;
-  selectedCompanyDefaultSymbolPointIds$ = this.symbolPointsFacade.selectedCompanyDefaultSymbolPointIds$;
-
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
     private licenseFacade: LicenseFacade,
@@ -122,9 +119,5 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
   updateUserSettings(propertyPath: string, data: any) {
     this.sharedUserSettingsFacade.updateUserSettings(propertyPath, data);
-  }
-
-  saveCompanySelectedSymbolPointIds(selectedSymbolPointIds: string[], areDefaultSymbolPointIds: boolean) {
-    this.symbolPointsFacade.saveCompanySelectedSymbolPointIds(selectedSymbolPointIds, areDefaultSymbolPointIds);
   }
 }

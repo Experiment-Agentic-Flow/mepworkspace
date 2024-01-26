@@ -74,15 +74,13 @@ export class SymbolPointsEffects {
       switchMap((action) => {
         return this.symbolPointsService.saveSelectedSymbolPoints(action.payload).pipe(
           map((updatedSymbolPoints: SymbolPointIds) => {
-            this.toastService.success(this.translocoService.translate('settings.symbolPoints.symbolPointsUpdated'));
+            this.toastService.success(this.translocoService.translate('symbolPoints.symbolPointsUpdated'));
             return SymbolPointsActions.loadUpdatedSymbolPointIdsSuccess({
               payload: updatedSymbolPoints.data.chosenSymbolPointIds,
             });
           }),
           catchError(() => {
-            this.toastService.error(
-              this.translocoService.translate('settings.symbolPoints.symbolPointsCouldNotBeUpdated')
-            );
+            this.toastService.error(this.translocoService.translate('symbolPoints.symbolPointsCouldNotBeUpdated'));
             return of(SymbolPointsActions.loadUpdatedSymbolPointIdsFailure());
           })
         );
@@ -98,13 +96,11 @@ export class SymbolPointsEffects {
           .saveCompanySelectedSymbolPointIds(action.chosenSymbolPointIds, action.areDefaultSymbolPointIds)
           .pipe(
             map((savedCompanySymbolPointIds: CompanySymbolPointsIds) => {
-              this.toastService.success(this.translocoService.translate('settings.symbolPoints.symbolPointsUpdated'));
+              this.toastService.success(this.translocoService.translate('symbolPoints.symbolPointsUpdated'));
               return SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess(savedCompanySymbolPointIds.data);
             }),
             catchError(() => {
-              this.toastService.error(
-                this.translocoService.translate('settings.symbolPoints.symbolPointsCouldNotBeUpdated')
-              );
+              this.toastService.error(this.translocoService.translate('symbolPoints.symbolPointsCouldNotBeUpdated'));
               return of(SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure());
             })
           );
