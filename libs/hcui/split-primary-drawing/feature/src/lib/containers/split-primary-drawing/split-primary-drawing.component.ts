@@ -1,18 +1,18 @@
 import { Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { BehaviorSubject, filter, take } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { BehaviorSubject, distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-primary-drawing',
@@ -21,6 +21,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
 })
 export class SplitPrimaryDrawingComponent {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
@@ -28,6 +29,7 @@ export class SplitPrimaryDrawingComponent {
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
   isAutomaticFittings: boolean;
+  private estimateLineItemId: string;
 
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
@@ -49,8 +51,22 @@ export class SplitPrimaryDrawingComponent {
         }
       });
 
+    this.primaryDrawingFacade.activeTakeoff$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((activeTakeoff) => !!activeTakeoff)
+      )
+      .subscribe((activeTakeoff) => {
+        if (activeTakeoff.estimateLineItemId) {
+          this.estimateLineItemId = activeTakeoff.estimateLineItemId;
+        } else {
+          this.estimateLineItemId = activeTakeoff.takeoffIdValue;
+        }
+      });
+
     this.prepareAnnotationLink();
     this.setTakeoffTool();
+    this.resetRunOnTakeoffQuantityCleared();
 
     this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
@@ -82,11 +98,15 @@ export class SplitPrimaryDrawingComponent {
       this.canvasManager.cancelRun(true);
     });
     this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
-      .pipe(
-        takeUntilDestroyed(),
-      )
+      .pipe(takeUntilDestroyed())
       .subscribe((action) => {
         this.selectedEstimateLineItemId$.next(action.payload.selectedLineItemId);
+      });
+
+    this.stateService.currentAnnotation$
+      .pipe(takeUntilDestroyed(), distinctUntilChanged())
+      .subscribe((currentAnnotation) => {
+        this.primaryDrawingFacade.setCurrentAnnotationGroup(currentAnnotation);
       });
 
     this.stateService.selectedEstimateId$
@@ -114,7 +134,7 @@ export class SplitPrimaryDrawingComponent {
       }
     }
   }
-  
+
   private prepareAnnotationLink() {
     this.primaryDrawingFacade.selectedLineItemToBeLinked$
       .pipe(
@@ -158,7 +178,7 @@ export class SplitPrimaryDrawingComponent {
             : this.toolsProvider.manualCountTakeoffAnnotation;
         takeoffTool.tool.itemDescription = activeTakeoff.itemDescription;
 
-        this.canvasManager.setTakeoffTool(takeoffTool, activeTakeoff.estimateLineItemId);
+        this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
   }
 
@@ -183,7 +203,7 @@ export class SplitPrimaryDrawingComponent {
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
-      annotationSourceName: this.selectedAnnotationGroup.sourceName
+      annotationSourceName: this.selectedAnnotationGroup.sourceName,
     });
   }
 
@@ -213,6 +233,20 @@ export class SplitPrimaryDrawingComponent {
 
       this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
     }
+  }
 
+  private resetRunOnTakeoffQuantityCleared() {
+    // Reset the current run when takeoff quantity is cleared
+    this.primaryDrawingFacade.takeoffQuantityCleared$
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
+      .subscribe(([_, takeoff]) => {
+        const takeoffTool =
+          takeoff.measureType === ItemMeasureType.Length
+            ? this.toolsProvider.lengthTakeoffAnnotation
+            : this.toolsProvider.manualCountTakeoffAnnotation;
+        takeoffTool.tool.itemDescription = takeoff.itemDescription;
+
+        this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
+      });
   }
 }
