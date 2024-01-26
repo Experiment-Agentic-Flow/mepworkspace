@@ -30,6 +30,7 @@ import {
   SystemPanelFrameFacade,
   AppShellFacade,
   AddFittingPopupFacade,
+  AddFittingPanelFrameFacade,
 
 
 } from '@hcworkspace/sysque/toolbelt/feature';
@@ -38,7 +39,7 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { AuthGuard } from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager } from '@hcworkspace/sysque/toolbelt/utils';
 import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 import { ImportScheduleFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-schedule/import-schedule-facade';
@@ -51,7 +52,7 @@ import { PanelDataFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/pan
 import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/panel-data-facade';
 import { RootPathSelectorFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/root-path-selector/root-path-selector-facade';
 import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
-import { ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
 import { AddFittingTabFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-tab/add-fitting-tab-facade';
 import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-reducer';
 import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-tree-view/fitting-tree-view-reducer';
@@ -119,6 +120,7 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
     BuildingDataApiService,
     CurateSearchService,
     LocalStorageService,
+    SystemStateManager,
     { provide: CURATE_SEARCH_FACADE_TOKEN, useClass: CurateSearchFacade },
     { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },
     { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: FittingTreeViewFacade },
@@ -137,7 +139,9 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
     { provide: ABOUT_DIALOG_FACADE_TOKEN, useClass: AboutDialogFacade },
     { provide: SYSTEM_OPTIONS_FACADE_TOKEN, useClass: SystemOptionsFacade },
     { provide: CATEGORY_SCOPE_FACADE_TOKEN, useClass: CategoryScopeFacade },
-    { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useClass: SysqueTooltipFacade }
+    { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useClass: SysqueTooltipFacade },
+    { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useClass: AddFittingPanelFrameFacade },
+
   ],
   bootstrap: [AppComponent],
 })

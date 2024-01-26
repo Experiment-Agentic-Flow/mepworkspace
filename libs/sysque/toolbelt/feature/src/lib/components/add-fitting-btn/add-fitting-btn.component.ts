@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { sendPopupRoutingAction, setAddFittingModeAction } from '../../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -13,8 +13,9 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 export class AddFittingBtnComponent {
   rootPathValue = "";
   constructor(private store: Store) { }
-
+  @Output() notify = new EventEmitter();
   setAddFittingMode() {
+    this.notify.emit();
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, "Add Fittings");
     this.store.dispatch(setAddFittingModeAction({ mode: true }))

@@ -1,10 +1,10 @@
 import { Inject } from '@angular/core';
-import { GlobalConstants } from '../../../../toolbelt/feature/src/lib/constants/global-constants';
+import { GlobalConstants } from '../../../feature/src/lib/constants/global-constants';
 import { BehaviorSubject } from 'rxjs';
 import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 Inject({ providedIn: 'root' });
 export class SystemStateManager {
-  addFittingFlowTrigger: BehaviorSubject<string> = new BehaviorSubject<string>('');
+  stateChangeTrigger: BehaviorSubject<string> = new BehaviorSubject<string>('');
   dockedModeState!: SysqueElectricalState;
   addFittingModeState!: SysqueElectricalState;
   manageModeState!: SysqueElectricalState;
@@ -37,7 +37,7 @@ export class SystemStateManager {
     this.dockedModeState = state && JSON.parse(state) ;
     this.addFittingModeState = this.dockedModeState;
     localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE, JSON.stringify(this.addFittingModeState));
-    this.addFittingFlowTrigger.next(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    this.stateChangeTrigger.next(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
   }
 
   fromAddFittingModeToDockedMode() {
@@ -45,7 +45,7 @@ export class SystemStateManager {
     this.addFittingModeState = state && JSON.parse(state) ;
     this.dockedModeState = this.addFittingModeState;
     localStorage.setItem(GlobalConstants.DOCKED_SYSTEM_STATE, JSON.stringify(this.dockedModeState));
-    this.addFittingFlowTrigger.next(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.stateChangeTrigger.next(GlobalConstants.DOCKED_SYSTEM_STATE);
   }
 
   fromAddFittingModeToManageMode() {
@@ -53,7 +53,7 @@ export class SystemStateManager {
     this.addFittingModeState = state && JSON.parse(state) ;
     this.manageModeState = this.addFittingModeState;
     localStorage.setItem(GlobalConstants.MANAGE_MODE_SYSTEM_STATE, JSON.stringify(this.manageModeState));
-    this.addFittingFlowTrigger.next(GlobalConstants.MANAGE_MODE_SYSTEM_STATE);
+    this.stateChangeTrigger.next(GlobalConstants.MANAGE_MODE_SYSTEM_STATE);
   }
 
   fromManageModeToAddFittingMode() {
@@ -61,7 +61,7 @@ export class SystemStateManager {
     this.manageModeState = state && JSON.parse(state) ;
     this.addFittingModeState = this.manageModeState;
     localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE,JSON.stringify(this.addFittingModeState));
-    this.addFittingFlowTrigger.next(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    this.stateChangeTrigger.next(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
   }
 
   resetFittingMode() {
@@ -90,4 +90,5 @@ export class SystemStateManager {
     this.manageModeState = state && JSON.parse(state) ;
     return this.manageModeState;
   }
+
 }

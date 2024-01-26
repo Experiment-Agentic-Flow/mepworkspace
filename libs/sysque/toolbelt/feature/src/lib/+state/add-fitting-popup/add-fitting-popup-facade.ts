@@ -4,12 +4,14 @@ import { Store } from "@ngrx/store";
 import { Observable } from "rxjs";
 import { InitializeSystemInfo, sendClosePopupAction, setManageModeAction } from "../toolbelt.actions";
 import { selectManageMode } from "../tool-belt.selector";
+import { SystemStateManager } from "@hcworkspace/sysque/toolbelt/utils";
+import { GlobalConstants } from "../../constants/global-constants";
 
 
 @Injectable({providedIn:'root'})
 export class AddFittingPopupFacade implements IAddFittingPopupFacade{
 
-    constructor(public store: Store){ }
+    constructor(public store: Store, private stateManager: SystemStateManager){ }
 
     selectManageMode(): Observable<boolean> {
         return this.store.select(selectManageMode);
@@ -22,6 +24,7 @@ export class AddFittingPopupFacade implements IAddFittingPopupFacade{
         this.store.dispatch(setManageModeAction({mode: value}))
     }
     sendClosePopupAction(arg0: boolean) {
+      this.stateManager.saveChanges(GlobalConstants.Fitting2Docked);  
       this.store.dispatch(sendClosePopupAction());
     }
 
