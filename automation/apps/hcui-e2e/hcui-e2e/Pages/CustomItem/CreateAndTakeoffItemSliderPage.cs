@@ -75,7 +75,7 @@ namespace hcui_e2e.Pages.CustomItem
       ActionsHelper.ClickOnEqualText(_byItemIsComboBox, itemIs);
     }
 
-    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
+    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"));
 
     #endregion methods
   }
