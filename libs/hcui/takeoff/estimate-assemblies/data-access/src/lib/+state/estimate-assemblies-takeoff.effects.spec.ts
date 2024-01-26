@@ -156,6 +156,68 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       expect(passedItemId).toBe('item-id-1');
     });
 
+    it(`should set the assembly type to count when assembly items are all count`, () => {
+      const assembly = mockAssembly(1);
+      assembly.assemblyType = undefined;
+      assembly.items[0].measureType = ItemMeasureType.Count;
+      assembly.items[1].measureType = ItemMeasureType.Count;
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      spyOn(mockMapper, 'mapEstimateLineItemToAssembly').and.returnValue(assembly);
+
+      const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
+      const emits = [];
+      effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { content: {catalog: 'test-catalog', itemId: 'item-id' } as any };
+      actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected(selectedContent));
+      
+      // Assert
+      console.log(emits[0].assembly);
+      expect(emits[0].assembly.assemblyType).toEqual(AssemblyType.Count);
+    });
+
+    it(`should set the assembly type to length when assembly items are all length`, () => {
+      const assembly = mockAssembly(1);
+      assembly.assemblyType = undefined;
+      assembly.items[0].measureType = ItemMeasureType.Length;
+      assembly.items[1].measureType = ItemMeasureType.Length;
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      spyOn(mockMapper, 'mapEstimateLineItemToAssembly').and.returnValue(assembly);
+
+      const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
+      const emits = [];
+      effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { content: {catalog: 'test-catalog', itemId: 'item-id' } as any };
+      actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected(selectedContent));
+      
+      // Assert
+      expect(emits[0].assembly.assemblyType).toEqual(AssemblyType.Length);
+    });
+
+    it(`should set the assembly type to Length and count when assembly items are length and count`, () => {
+      const assembly = mockAssembly(1);
+      assembly.assemblyType = undefined;
+      assembly.items[0].measureType = ItemMeasureType.Length;
+      assembly.items[1].measureType = ItemMeasureType.Count;
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      spyOn(mockMapper, 'mapEstimateLineItemToAssembly').and.returnValue(assembly);
+
+      const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
+      const emits = [];
+      effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { content: {catalog: 'test-catalog', itemId: 'item-id' } as any };
+      actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected(selectedContent));
+      
+      // Assert
+      console.log(emits[0].assembly);
+      expect(emits[0].assembly.assemblyType).toEqual(AssemblyType.LengthAndCount);
+    });
+    
     it('should dispatch an assembly loaded action containing the assembly with Count item first', () => {
       const assembly = mockAssembly(1);
       const mockMapper = TestBed.inject(AssemblyMapperService);
