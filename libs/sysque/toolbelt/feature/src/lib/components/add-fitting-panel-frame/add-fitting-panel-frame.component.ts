@@ -1,4 +1,4 @@
-import { Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -9,13 +9,15 @@ import { SystemState } from '../../models/system-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
   templateUrl: './add-fitting-panel-frame.component.html',
   styleUrls: ['./add-fitting-panel-frame.component.scss'],
 })
-export class AddFittingPanelFrameComponent  implements OnInit {
+export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   isPanelSystem = true;
   // tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   system: string = '';
@@ -30,9 +32,12 @@ export class AddFittingPanelFrameComponent  implements OnInit {
   @Input() fittingsList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() showRootPath: boolean;
+  
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
-  fittingsList: Item[];
+  //fittingsList: Item[];
+  addFittingState = new SysqueElectricalState(); 
+  systemInfo$: Observable<import("c:/sysque/web/mepworkspace/libs/sysque/toolbelt/data-access/src/lib/domain/system-info").SystemInfo[]>;
 
   // //as sample data
   // checkBoxConfigs: CheckBoxConfig[] = [
@@ -64,53 +69,79 @@ export class AddFittingPanelFrameComponent  implements OnInit {
   // ];
 
   constructor(
-            @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade) {
+            @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
+  ngAfterViewInit(): void {
+    // this.addFittingState = this.facade.getAddFittingState();
+    // console.log('add state', this.addFittingState);
+    // this.systemInfo$ = of(this.addFittingState.systemList);
+    // this.fittingsList$ = of(this.addFittingState.fittingList)
+    // this.categoryList$ = of(this.addFittingState.categoryList)
+    
+    this.addFittingState = this.facade.getDockedState();
+    console.log('add state', this.addFittingState);
+    this.systemInfo$ = of(this.addFittingState.systemList);
+    this.fittingsList$ = of(this.addFittingState.fittingList)
+    this.categoryList$ = of(this.addFittingState.categoryList)
+  //   this.addFittingState.fittingList = [];
+  //   this.fittingsList$.subscribe((data) => {
+  //     data.forEach((item) => {
+  //       item.tooltipItems = this.getTooltipItemInfo(item);
+  //       this.addFittingState.fittingList.push(item);
+  //     });
+  // });
+}
   ngOnInit(): void {
-    this.system = '';
-    this.isPanelSystem = true;
-    this.fittingsList$ = this.facade.selectFitting()
-    this.fittingsList$.subscribe((data) => {
-      data.forEach((item) => {
-        item.tooltipItems = this.getTooltipItemInfo(item);
-        this.fittingsList.push(item);
-      });
-    });
+
+    window.addEventListener('storage', this.storageEventListener.bind(this));
   }
+    // this.system = '';
+    // this.isPanelSystem = true;
+    // this.fittingsList$.subscribe((data) => {
+    //   data.forEach((item) => {
+    //     item.tooltipItems = this.getTooltipItemInfo(item);
+    //     this.fittingsList.push(item);
+    //   });
+    // });
+    // this.addFittingState = this.facade.getAddFittingState();
+    // this.fittingsList$ = of(this.addFittingState.fittingList)
+    // this.categoryList$ = of(this.addFittingState.categoryList)
+
+    // this.addFittingState = this.facade.getAddFittingState();
+    // console.log('add state', this.addFittingState);
+    // this.systemInfo$ = of(this.addFittingState.systemList);
+    // this.fittingsList$ = of(this.addFittingState.fittingList)
+    // this.categoryList$ = of(this.addFittingState.categoryList)
+   // this.addFittingState = this.facade.getAddFittingState();
+
+
+    // this.systemInfo$ = of(this.addFittingState.systemList);
+    // this.fittingsList$ = of(this.addFittingState.fittingList)
+    // this.categoryList$ = of(this.addFittingState.categoryList)
+  //}
  
   onValueChanged(e: any) {
-    this.fittingsList$ = of([]);
-    this.fittingsList = [];
-    this.categoryList$ = of([]);
-    
-    this.isPanelSystem = !this.isPanelSystem;
-    if (e.value) {
-      this.showAddFittingBtn = true;
-      this.system = e.value;
-      this.systemState.selectedSystem = e.value;
-      this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
-    }
-
+    if(e.value === undefined) return;
+      this.addFittingState.selectedSystem = e.value;
+      this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
-    this.facade.notifyGetCategoryListAction(e.value as string)
-    this.categoryList$ = this.facade.selectCategories();
-    
-
+    this.categoryList$ =this.facade.notifyGetCategoryListAction(e.value as string)
+    this.categoryList$.subscribe(categories => {
+      this.addFittingState.categoryList = categories;
+    });
     this.setDefaultCategoryAndFittingList();
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+
   }
 
   setDefaultCategoryAndFittingList(){
     this.categoryList$.subscribe(categories => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
+        this.addFittingState.selectedCategory =  this.defaultCategory
       }
     });
-    if(this.defaultCategory !== undefined) {
-      this.facade.notifyGetFittingsListAction(this.system, this.defaultCategory)
-      this.systemState.selectedCategory = this.defaultCategory;
-      this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
-    }
   }
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
@@ -133,11 +164,24 @@ export class AddFittingPanelFrameComponent  implements OnInit {
   }
 
   onCategoryChanged(e: any) {
+    if(e.value === undefined) return;
     this.fittingsList$ = of([]);
-    this.fittingsList = [];
-    this.facade.notifyGetFittingsListAction(this.system, e.value)
-    this.systemState.selectedCategory = e.value;
-    this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+    // this.fittingsList = [];
+    
+    this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value))
+    // this.systemState.selectedCategory = e.value;
+    // this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+    this.addFittingState.selectedCategory = e.value;
+    this.addFittingState.fittingList = [];
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.getTooltipItemInfo(item);
+        this.addFittingState.fittingList.push(item);
+      });
+  });
+
   }
 
   handleContextMenuItem(item: string) {
@@ -170,5 +214,20 @@ export class AddFittingPanelFrameComponent  implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, new SystemState());
   }
 
+  manageModeClicked(){
+    this.facade.saveChanges(GlobalConstants.Fitting2Manage);
+  }
+
+  doneClicked(){
+    this.facade.saveChanges(GlobalConstants.Fitting2Docked);
+    this.facade.resetManageState();
+    this.facade.resetFittingModeState();
+    this.cdr.detectChanges();
+  }
+
+  private storageEventListener(event: StorageEvent) {
+   console.log('storage event', event);
+   
+  }
  
 }

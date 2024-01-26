@@ -18,6 +18,7 @@ export * from './lib/models/about-info';
 export * from './lib/models/tool-item-group';
 export * from './lib/models/sysque-popup-config';
 export * from './lib/models/result-information';
+export * from './lib/models/sysque-electrical-state';
 export * from './lib/+state/tool-belt.reducer';
 export * from './lib/+state/tool-belt.selector';
 export * from './lib/+state/toolbelt.actions';
@@ -67,6 +68,8 @@ export * from './lib/+state/system-panel-frame/system-panel-frame-facade';
 export * from './lib/+state/toolbelt/toolbelt-facade';
 export * from './lib/+state/app-shell/app-shell-facade';
 export * from './lib/+state/add-fitting-popup/add-fitting-popup-facade';
+export * from './lib/+state/add-fitting-panel-frame/add-fitting-panel-frame-facade';
+
 
 
 

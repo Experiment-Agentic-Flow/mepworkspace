@@ -1,4 +1,4 @@
-import { Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -9,6 +9,8 @@ import { SystemState } from '../../models/system-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -35,7 +37,7 @@ export class SystemPanelFrameComponent  implements OnInit {
   @Input() showRootPath: boolean;
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
-
+  dockedState = new SysqueElectricalState()
   //as sample data
   checkBoxConfigs: CheckBoxConfig[] = [
     CheckBoxConfig.create('11', true),
@@ -65,10 +67,17 @@ export class SystemPanelFrameComponent  implements OnInit {
     CheckBoxConfig.create('7', true),
   ];
 
+  systemInfo$: Observable<SystemInfo[]>;
+
+  stateSystemInfo$: Observable<SystemInfo[]>;
+  stateCategoryList$: Observable<TabDescription[]>;
+  stateFittingsList$: Observable<Item[]>;
+
   constructor(
-            @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade) {
+            @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
   ngOnInit(): void {
+    window.addEventListener('storage', this.storageEventListener.bind(this));
     this.system = '';
     this.isPanelSystem = true;
     this.fittingsList$ = this.facade.selectFitting()
@@ -76,11 +85,27 @@ export class SystemPanelFrameComponent  implements OnInit {
       data.forEach((item) => {
         item.tooltipItems = this.getTooltipItemInfo(item);
         this.fittingsList.push(item);
+        this.dockedState.fittingList.push(item);
       });
+      this.dockedState.fittingList = data;
     });
+  
+    this.systemInfo$ = this.facade.selectSystems();
+    this.stateSystemInfo$ = this.facade.selectSystems();
+    this.systemInfo$.subscribe((data) => {
+      this.dockedState.systemList = data;
+
+    });
+
+
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    
   }
  
   onValueChanged(e: any) {
+    if(e.value === undefined) return;
+    console.log('onValueChanged', e);
+    
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
@@ -90,6 +115,7 @@ export class SystemPanelFrameComponent  implements OnInit {
       this.showAddFittingBtn = true;
       this.system = e.value;
       this.systemState.selectedSystem = e.value;
+      this.dockedState.selectedSystem = e.value;
       this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
     }
 
@@ -97,7 +123,12 @@ export class SystemPanelFrameComponent  implements OnInit {
     this.menuItems[2].disabled = this.system === '';
     this.facade.notifyGetCategoryListAction(e.value as string)
     this.categoryList$ = this.facade.selectCategories();
-    
+    this.stateCategoryList$ = this.facade.selectCategories();
+    this.categoryList$.subscribe(categories => {
+      console.log('categories', categories);
+      
+      this.dockedState.categoryList = categories;
+    });
 
     this.setDefaultCategoryAndFittingList();
   }
@@ -113,6 +144,9 @@ export class SystemPanelFrameComponent  implements OnInit {
       this.systemState.selectedCategory = this.defaultCategory;
       this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
     }
+    this.dockedState.selectedCategory =  this.defaultCategory;
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState)
+
   }
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
@@ -135,11 +169,15 @@ export class SystemPanelFrameComponent  implements OnInit {
   }
 
   onCategoryChanged(e: any) {
+    if(e.value === undefined) return;
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.facade.notifyGetFittingsListAction(this.system, e.value)
     this.systemState.selectedCategory = e.value;
+    this.dockedState.selectedCategory = e.value;
+    this.dockedState.fittingList = this.fittingsList;
     this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState)
   }
 
   handleContextMenuItem(item: string) {
@@ -170,5 +208,38 @@ export class SystemPanelFrameComponent  implements OnInit {
     console.log('By refreshing this page you may lost all data.');
     this.showAddFittingBtn = false;
     this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, new SystemState());
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, new SysqueElectricalState());
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, new SysqueElectricalState());
+    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SYSTEM_STATE, new SysqueElectricalState());
   }
+
+
+  addFittingClickedNotification(){
+    console.log('add fitting clicked');
+    
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState);
+  }
+
+  private storageEventListener(event: StorageEvent) {
+    if(event && event.key === GlobalConstants.DOCKED_SYSTEM_STATE){
+      this.dockedState = event.newValue && JSON.parse(event.newValue);
+      this.setDockedStateSystemsAsObservable;
+      this.setDockedStateCategoriesAsObservable;
+      this.cdr.detectChanges();
+    }
+    
+   }
+
+   setDockedStateSystemsAsObservable(){
+    this.stateSystemInfo$=  of(this.dockedState.systemList)
+   }
+
+   setDockedStateCategoriesAsObservable(){
+    this.stateCategoryList$ =  of(this.dockedState.categoryList)
+   }
+
+   setDockedStateFittingAsObservable(){
+    this.stateFittingsList$ =  of(this.dockedState.fittingList)
+   }
 }
