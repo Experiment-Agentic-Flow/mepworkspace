@@ -151,7 +151,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
         tick(100);
 
-        expect(noDataSpan.innerText).toEqual('noData');
+        expect(noDataSpan.innerHTML).toEqual('<span id=\"noDataSpan\">noData</span>');
       }));
 
       it('should not show the no data text when grid have items', () => {
@@ -335,8 +335,6 @@ describe('AssemblyDetailsGridComponent', () => {
         const grid = document.createElement('div');
         const noDataSpan : HTMLSpanElement = document.createElement('span');
         noDataSpan.className = 'dx-datagrid-nodata';
-        noDataSpan.id = 'dummy-no-data-span';
-        noDataSpan.innerText = 'dummy text';
         grid.append(noDataSpan);
   
         fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
@@ -351,14 +349,10 @@ describe('AssemblyDetailsGridComponent', () => {
           }
         };
 
-        const spyInstance = jest.spyOn(component.mepGrid.dxGrid.instance, 'element');
-
         window.dispatchEvent(new Event('resize'));
         tick(100);
 
-        expect(spyInstance).toHaveBeenCalled();
-        expect(noDataSpan.id).toEqual('dummy-no-data-span');
-        expect(noDataSpan.innerText).toEqual('noDataText');
+        expect(noDataSpan.innerHTML).toEqual('<span id=\"noDataSpan\">noDataText</span>');
       }));
     });
 
