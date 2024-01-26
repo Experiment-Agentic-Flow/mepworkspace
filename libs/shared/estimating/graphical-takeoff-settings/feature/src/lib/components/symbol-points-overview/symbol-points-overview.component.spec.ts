@@ -1,0 +1,222 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
+import { SymbolPoint, SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { SymbolPointsOverviewComponent } from './symbol-points-overview.component';
+
+describe('SymbolPointsOverviewComponent', () => {
+  let component: SymbolPointsOverviewComponent;
+  let fixture: ComponentFixture<SymbolPointsOverviewComponent>;
+  let stateService: StateService;
+
+  beforeEach(async () => {
+    stateService = MockService(StateService, {
+      allSymbolPoints$: EMPTY,
+      selectedCompanySymbolPointIds$: EMPTY,
+      selectedCompanyDefaultSymbolPointIds$: EMPTY,
+      saveCompanySelectedSymbolPointIds: () => {},
+    });
+    spyOnAllFunctions(stateService);
+
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoLocaleModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        DevextremeTestDoublesModule,
+      ],
+      declarations: [SymbolPointsOverviewComponent, MockComponent(PointStyleViewerComponent)],
+      providers: [{ provide: StateService, useValue: stateService }],
+    }).compileComponents();
+
+    // reset created component so that the one from a previous test is not used accidentally
+    component = undefined;
+    fixture = undefined;
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(SymbolPointsOverviewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    return component;
+  }
+
+  it('should create', () => {
+    expect(createComponent()).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should set the correct tabs', () => {
+      createComponent();
+
+      expect(component.tabs).toEqual([
+        {
+          id: SymbolPointLevel.Default,
+          label: 'settings.symbolPoints.defaultSymbols',
+        },
+        {
+          id: SymbolPointLevel.Company,
+          label: 'settings.symbolPoints.companySymbols',
+        },
+      ]);
+    });
+
+    it('should set the correct active tab', () => {
+      createComponent();
+
+      expect(component.activeTab).toBe(SymbolPointLevel.Default);
+    });
+
+    it('should set the correct data source', () => {
+      const allSymbolPoints: SymbolPoint[] = [
+        { id: '1', name: 'test1', isDefault: true } as SymbolPoint,
+        { id: '2', name: 'test2', isDefault: false } as SymbolPoint,
+        { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
+      ];
+
+      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      createComponent();
+
+      expect(component.dataSource).toBeTruthy();
+      component.dataSource.load();
+      expect(component.dataSource.items()).toEqual([allSymbolPoints[0], allSymbolPoints[2]]);
+    });
+
+    it('should set the correct selected symbol point ids', () => {
+      stateService.selectedCompanyDefaultSymbolPointIds$ = of(['1', '2']);
+      createComponent();
+
+      expect(component.selectedSymbolPointIds).toEqual(['1', '2']);
+    });
+
+    it('should set the correct disabled apply button', () => {
+      createComponent();
+
+      expect(component.disabledApplyButton).toBe(true);
+    });
+
+    it('should set the correct disabled apply button when there are symbol points', () => {
+      const allSymbolPoints: SymbolPoint[] = [
+        { id: '1', name: 'test1', isDefault: true } as SymbolPoint,
+        { id: '2', name: 'test2', isDefault: false } as SymbolPoint,
+        { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
+      ];
+
+      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      createComponent();
+
+      expect(component.disabledApplyButton).toBe(false);
+    });
+
+    it('should set the correct disabled apply button when there are no symbol points', () => {
+      const allSymbolPoints: SymbolPoint[] = [];
+
+      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      createComponent();
+
+      expect(component.disabledApplyButton).toBe(true);
+    });
+
+    it('should set the correct disabled apply button when there are no symbol points for the active tab ', () => {
+      const allSymbolPoints: SymbolPoint[] = [{ id: '2', name: 'test2', isDefault: false } as SymbolPoint];
+
+      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      createComponent();
+
+      expect(component.disabledApplyButton).toBe(true);
+    });
+
+    it('should sort the symbol points by name', () => {
+      const allSymbolPoints: SymbolPoint[] = [
+        { id: '2', name: 'test2', isDefault: false } as SymbolPoint,
+        { id: '1', name: 'test3', isDefault: true } as SymbolPoint,
+        { id: '1', name: 'test4', isDefault: true } as SymbolPoint,
+        { id: '3', name: 'test1', isDefault: true } as SymbolPoint,
+      ];
+
+      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      createComponent();
+
+      expect(component.dataSource).toBeTruthy();
+      component.dataSource.load();
+      expect(component.dataSource.items()).toEqual([allSymbolPoints[3], allSymbolPoints[1], allSymbolPoints[2]]);
+    });
+  });
+
+  describe('onTabChange', () => {
+    it('should set the correct active tab', () => {
+      createComponent();
+
+      component.onTabChange({ id: SymbolPointLevel.Company, label: 'test' });
+
+      expect(component.activeTab).toBe(SymbolPointLevel.Company);
+    });
+
+    it('should set the correct data source for Default Symbols tab', () => {
+      const allSymbolPoints: SymbolPoint[] = [
+        { id: '1', name: 'test1', isDefault: true } as SymbolPoint,
+        { id: '2', name: 'test2', isDefault: false } as SymbolPoint,
+        { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
+      ];
+
+      stateService.selectedCompanyDefaultSymbolPointIds$ = of(['3']);
+      stateService.allSymbolPoints$ = of(allSymbolPoints);
+
+      createComponent();
+
+      component.onTabChange({ id: SymbolPointLevel.Default, label: 'test' });
+
+      expect(component.dataSource).toBeTruthy();
+      component.dataSource.load();
+      expect(component.dataSource.items()).toEqual([allSymbolPoints[0], allSymbolPoints[2]]);
+      expect(component.selectedSymbolPointIds).toEqual(['3']);
+    });
+
+    it('should set the correct data source for Company Symbols tab', () => {
+      const allSymbolPoints: SymbolPoint[] = [
+        { id: '1', name: 'test1', isDefault: true } as SymbolPoint,
+        { id: '2', name: 'test2', isDefault: false } as SymbolPoint,
+        { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
+      ];
+
+      stateService.selectedCompanySymbolPointIds$ = of(['2']);
+      stateService.allSymbolPoints$ = of(allSymbolPoints);
+
+      createComponent();
+
+      component.onTabChange({ id: SymbolPointLevel.Company, label: 'test' });
+
+      expect(component.dataSource).toBeTruthy();
+      component.dataSource.load();
+      expect(component.dataSource.items()).toEqual([allSymbolPoints[1]]);
+      expect(component.selectedSymbolPointIds).toEqual(['2']);
+    });
+  });
+
+  describe('onUpdateSymbolPoints', () => {
+    [SymbolPointLevel.Default, SymbolPointLevel.Company].forEach((symbolPointLevel) => {
+      it(`should call saveCompanySelectedSymbolPointIds with correct parameters for ${symbolPointLevel} Symbols tab`, () => {
+        createComponent();
+        component.activeTab = symbolPointLevel;
+
+        component.onUpdateSymbolPoints(['1', '2']);
+
+        expect(stateService.saveCompanySelectedSymbolPointIds).toHaveBeenCalledWith(
+          ['1', '2'],
+          symbolPointLevel === SymbolPointLevel.Default
+        );
+      });
+    });
+  });
+});
