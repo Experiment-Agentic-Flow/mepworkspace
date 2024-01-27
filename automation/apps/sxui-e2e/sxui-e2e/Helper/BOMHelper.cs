@@ -110,6 +110,7 @@ namespace sxui_e2e.Helper
       _bOMListPage.WaitUntilToastPopupIsVisible();
       _bOMListPage.WaitUntilToastPopupIsInvisible();
       _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.WaitUntilCheckboxChecked();
     }
 
     public string ValidateProjectHasNoBom()
