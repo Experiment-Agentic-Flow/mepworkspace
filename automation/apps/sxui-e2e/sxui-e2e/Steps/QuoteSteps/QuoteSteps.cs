@@ -1,7 +1,6 @@
-using MEP.automation.core;
 using sxui_e2e.Helper;
-using sxui_e2e.Pages;
 using TechTalk.SpecFlow;
+
 // ReSharper disable IdentifierTypo
 // ReSharper disable InconsistentNaming
 
@@ -13,8 +12,7 @@ public class QuoteSteps
   private readonly QuoteHelper _quoteHelper;
   private readonly ScenarioContext _scenarioContext;
 
-  public QuoteSteps( OrderHelper orderHelper, QuoteHelper quoteHelper,
-    QuoteDetailPage quoteDetailPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
+  public QuoteSteps(QuoteHelper quoteHelper, ScenarioContext scenarioContext)
   {
     _quoteHelper = quoteHelper;
     _scenarioContext = scenarioContext;
@@ -35,14 +33,13 @@ public class QuoteSteps
   [When(@"the user creates a quote")]
   public void WhenTheUserCreatesAQuote()
   {
-    _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title + " Project");
+    _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title);
   }
 
   [When(@"the user sends a quote")]
   public void WhenTheUserSendsAQuote()
   {
-    _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title + " Project");
+    _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title);
     _quoteHelper.SubmitQuote();
-
   }
 }
