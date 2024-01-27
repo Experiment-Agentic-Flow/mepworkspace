@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableConfig, CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
+import { CableConfig, CableEuroClassification, CableLength, InstallationMethod, ReducedNeutral } from './cable.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -53,6 +53,8 @@ export class CableFacade {
 
   thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
   phase$ = this.store.pipe(select(CableSelectors.phase));
+
+  length$ = this.store.pipe(select(CableSelectors.length));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -108,6 +110,10 @@ export class CableFacade {
 
   updatePhase(phase: Phase) : void {
     this.store.dispatch(CableActions.setPhase({phase}));
+  }
+
+  updateCableLength(cableLength: CableLength): void {
+    this.store.dispatch(CableActions.setCableLength({cableLength}));
   }
 
 }

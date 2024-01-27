@@ -1,0 +1,51 @@
+@import '../../../../../../common/styles/common.styles.scss';
+
+.length-container {
+    display: flex;
+    padding: 0px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+}
+
+.length-section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.length-section-header-text {
+    @extend .length-section-header;
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-family: "Open Sans";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px;
+    /* 133.333% */
+    letter-spacing: 0.018px;
+}
+
+.length-details-section {
+    display: flex;
+    padding: 0px 16px;
+    align-items: flex-start;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.length-inputtext-header {
+    display: flex;
+    padding: 7px 0px;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+}
+
+.length-allowance-container {
+    display: flex;
+    padding-left: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+}

@@ -6,6 +6,7 @@ import { CableInstallationMethodUi } from '../cable-installation-method/cable-in
 import { CableNeutralConductorSizingUi } from '../cable-neutral-conductor-sizing/cable-neutral-conductor-sizing.ui';
 import { CableTemperatureUi } from '../cable-temperature/cable-temperature.ui';
 import { CableTypeUi } from '../cable-type/cable-type.ui';
+import { CableLengthUi } from '../cable-length/cable-length.ui';
 
 @Component({
   selector: 'mep-cable-details',
@@ -19,6 +20,7 @@ import { CableTypeUi } from '../cable-type/cable-type.ui';
     CableInstallationMethodUi,
     CableConfigurationUi,
     CableTemperatureUi,
+    CableLengthUi,
   ],
   templateUrl: './cable-details.component.html',
   styleUrls: ['./cable-details.component.scss'],
