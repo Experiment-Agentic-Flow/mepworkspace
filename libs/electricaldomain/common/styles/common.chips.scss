@@ -49,3 +49,9 @@
 .common-chip:active {
     background: transparent !important;
 }
+
+.common-chips-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
