@@ -11,19 +11,19 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byAddItemsButton = By.Id("bomOpenSearchPage");
     private By _byBOMDeleteItem = By.Id("bom-delete-item");
     private By _byBreadcrumbBOMName = By.Id("bomName");
     private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
     private By _byBreadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
     private By _byBreadcrumbProjectName = By.Id("projectName");
-    private By _byButtonAddNewItems = By.Id("bomOpenSearchPage");
+    private By _byButtonAddItems = By.Id("bomOpenSearchPage");
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byButtonOrder = By.Id("bomOpenOrderPage");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byCheckboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _byColumnGrouping = By.Id("columnGroupingContainer");
+    private By _byCreateQuoteButton = By.Id("bomOpenQuotePage");
     private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridFieldItemDescription = By.CssSelector("[data-test-field='description']");
     private By _byGridFieldManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
@@ -42,13 +42,15 @@ namespace sxui_e2e.Pages
 
     #region Methods
 
-    public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddNewItems);
+    public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddItems);
 
     public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_byBOMDeleteItem);
 
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
 
     public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
+
+    public void ClickCreateQuoteButton() => ActionsHelper.Click(_byCreateQuoteButton);
 
     public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
 
@@ -82,7 +84,7 @@ namespace sxui_e2e.Pages
 
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_byGridFieldSupplierPrice);
 
-    public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddItemsButton);
+    public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonAddItems);
 
     public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byBOMDeleteItem);
 
@@ -97,6 +99,8 @@ namespace sxui_e2e.Pages
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
+
+    public void WaitUntilCreateQuoteButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byCreateQuoteButton);
 
     public void WaitUntilGetPricesButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byButtonGetPricesButton);
 

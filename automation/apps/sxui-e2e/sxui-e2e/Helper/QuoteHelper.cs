@@ -9,6 +9,7 @@ using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using sxui_e2e.TestData.QuotesData;
 using Xunit;
+
 // ReSharper disable IdentifierTypo
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable InconsistentNaming
@@ -17,15 +18,10 @@ namespace sxui_e2e.Helper;
 
 public class QuoteHelper : BasePageModel
 {
-
   private readonly BOMCreation _bOMCreation;
   private readonly BOMDetailPage _bOMDetailPage;
   private readonly BomHelper _bOMHelper;
   private readonly Dictionary<QuotesFields, int> _itemsInQuote = new();
-  private readonly OrderHelper _orderHelper;
-  private readonly ProjectFields _projectFields;
-  private readonly ProjectHelper _projectHelper;
-  private readonly QuoteDetailPage _quoteDetailPage;
   private readonly QuotesFields _itemsInQuoteRow1;
   private readonly QuotesFields _itemsInQuoteRow2;
   private readonly QuotesFields _itemsInQuoteRow3;
@@ -35,12 +31,14 @@ public class QuoteHelper : BasePageModel
   private readonly QuotesFields _itemsInQuoteRow7;
   private readonly QuotesFields _itemsInQuoteRow8;
   private readonly QuotesFields _itemsInQuoteRow9;
-  private readonly QuotesFields _quotesFields;
   private readonly OrderFieldsData _orderFieldsData;
+  private readonly OrderHelper _orderHelper;
   private readonly PricingFields _pricingFields;
+  private readonly ProjectFields _projectFields;
+  private readonly ProjectHelper _projectHelper;
+  private readonly QuoteDetailPage _quoteDetailPage;
+  private readonly QuotesFields _quotesFields;
   private readonly Spinners _spinner;
-  private readonly WebDriverManager _webDriverManager;
-
 
   public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
     QuoteDetailPage quoteDetailPage, Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
@@ -71,7 +69,6 @@ public class QuoteHelper : BasePageModel
     _quoteDetailPage = quoteDetailPage;
     _quotesFields = quotesFieldsDataAll[0];
     _spinner = spinner;
-    _webDriverManager = webDriverManager;
   }
 
   public void AssertQuoteDetailPage()
@@ -97,18 +94,19 @@ public class QuoteHelper : BasePageModel
     const string status = "Submitted";
     Assert.Equal(status, ActionsHelper.ReturnText(_quoteDetailPage._byQuoteStatus));
   }
+
   public void CreateQuote(string projectName)
   {
-    _webDriverManager.WebDriver.Manage().Window.Maximize();
     _projectHelper.CreateProject(projectName, _projectFields);
     _bOMHelper.CreateBOM(_bOMCreation);
     _bOMDetailPage.WaitUntilBOMGroupingVisible();
     _bOMDetailPage.WaitUntilCheckBoxVisible();
     _bOMDetailPage.ClickCheckbox();
-    _quoteDetailPage.WaitUntilCreateQuoteButtonClickable();
-    _quoteDetailPage.ClickCreateQuoteButton();
+    _bOMDetailPage.WaitUntilCreateQuoteButtonClickable();
+    _bOMDetailPage.ClickCreateQuoteButton();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
   }
+
   public void SubmitQuote()
   {
     _quoteDetailPage.SelectSupplier(_pricingFields.ManualSupplierName);
@@ -147,5 +145,5 @@ public class QuoteHelper : BasePageModel
     }
   }
 
-  #endregion
+  #endregion Private Methods
 }
