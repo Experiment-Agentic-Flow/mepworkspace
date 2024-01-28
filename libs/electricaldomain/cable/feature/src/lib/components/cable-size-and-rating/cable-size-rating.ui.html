@@ -1,0 +1,39 @@
+<div class="size-rating-container" *ngIf="{ setting: size$ | async, opts: sizeOptions$ | async} as cableSize">
+    <div class="size-rating-label-icon-container"
+        *ngIf="cableSize.setting !== undefined && cableSize.opts !== undefined">
+        <label class="cable-label-text" style="width: 200px;">Size and Rating</label>
+        <div class="override-button-container">
+            <mep-electricaldomain-override-button [shouldOverride]="!cableSize.setting.isAuto"
+                (updateOverride)="onUpdateAuto($event)">
+            </mep-electricaldomain-override-button>
+        </div>
+
+    </div>
+    <div class="dropdown-container" style="width: 224px;">
+        <div class="dropdown-input-container" [ngClass]="{'disabled' : cableSize.setting.isAuto}" style="width: 224px;">
+            <mat-select id="sizerating" class="dropdown-input-text dropdown-icon-16" [(ngModel)]="cableSize.setting.id"
+                (selectionChange)="onUpdateSizeId($event,cableSize.opts.id)"
+                [ngClass]="{'disabled' : cableSize.setting.isAuto}"
+                [disabled]="cableSize.setting.isAuto">
+                <mat-option class="dropdown-input-text dropdown-option-notick"
+                    *ngFor="let item of cableSize.opts.id.availableOptions" [value]="item.value" >
+                    <!-- <span class="dropdown-size-rating-container">
+                        <span style="display: flex; align-items: center;">
+                            <label class="dropdown-size-label">{{item.size}}</label>
+                            <span class="dropdown-size-unit-container">
+                                <label class="dropdown-size-unit-label">mm²</label>
+                            </span>
+                        </span>
+                        <span style="display: flex; align-items: center;">
+                            <label class="dropdown-size-label">{{item.rating}}</label>
+                            <span class="dropdown-size-unit-container">
+                                <label class="dropdown-size-unit-label" style="width: 16px; text-align: center;">A</label>
+                            </span>
+                        </span>
+                    </span> -->
+                    {{item.size}}&nbsp;mm²&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{item.rating}}&nbsp;A
+                </mat-option>
+            </mat-select>
+        </div>
+    </div>
+</div>

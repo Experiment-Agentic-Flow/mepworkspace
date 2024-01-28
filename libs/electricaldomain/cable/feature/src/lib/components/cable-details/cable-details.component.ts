@@ -7,6 +7,7 @@ import { CableNeutralConductorSizingUi } from '../cable-neutral-conductor-sizing
 import { CableTemperatureUi } from '../cable-temperature/cable-temperature.ui';
 import { CableTypeUi } from '../cable-type/cable-type.ui';
 import { CableLengthUi } from '../cable-length/cable-length.ui';
+import { CableSizeRatingUi } from '../cable-size-and-rating/cable-size-rating.ui';
 
 @Component({
   selector: 'mep-cable-details',
@@ -21,6 +22,7 @@ import { CableLengthUi } from '../cable-length/cable-length.ui';
     CableConfigurationUi,
     CableTemperatureUi,
     CableLengthUi,
+    CableSizeRatingUi
   ],
   templateUrl: './cable-details.component.html',
   styleUrls: ['./cable-details.component.scss'],
