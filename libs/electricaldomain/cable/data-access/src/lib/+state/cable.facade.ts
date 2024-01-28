@@ -55,6 +55,7 @@ export class CableFacade {
   phase$ = this.store.pipe(select(CableSelectors.phase));
 
   length$ = this.store.pipe(select(CableSelectors.length));
+  size$ = this.store.pipe(select(CableSelectors.size));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -114,6 +115,14 @@ export class CableFacade {
 
   updateCableLength(cableLength: CableLength): void {
     this.store.dispatch(CableActions.setCableLength({cableLength}));
+  }
+
+  updateSizeIsAuto(isSizeAuto: boolean) : void {
+    this.store.dispatch(CableActions.setSizeIsAuto({ sizeIsAuto: isSizeAuto}));
+  }
+
+  updateSizeId(sizeId : number): void {
+    this.store.dispatch(CableActions.setSizeId({ sizeId }));
   }
 
 }

@@ -1,0 +1,35 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Observable } from 'rxjs';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'mep-cable-size-rating-ui',
+  standalone: true,
+  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule],
+  templateUrl: './cable-size-rating.ui.html',
+  styleUrls: ['./cable-size-rating.ui.scss'],
+})
+export class CableSizeRatingUi {
+
+  size$: Observable<CableSize | undefined>;
+  sizeOptions$: Observable<CableSizeOptions | undefined>;
+
+  constructor(private cableFacade: CableFacade) {
+    this.size$ = cableFacade.size$;
+    this.sizeOptions$ = cableFacade.fetchedSizeOptions$;
+
+  }
+
+  onUpdateAuto(isAuto: boolean): void {
+    this.cableFacade.updateSizeIsAuto(!isAuto);
+  }
+
+  onUpdateSizeId(event: MatSelectChange, opts: CableSizeSelectionOptions) {
+
+  }
+
+}
