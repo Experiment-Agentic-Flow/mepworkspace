@@ -8,13 +8,14 @@ import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/
 import { BehaviorSubject } from "rxjs";
 import { RightClickMenuUpdater } from "./right-click-menu-updater";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { BackendService } from "@hcworkspace/sysque/toolbelt/utils";
 
 @Injectable({
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
     menuUpdater = new RightClickMenuUpdater();
-    constructor(private localStorageService: LocalStorageService) { }
+    constructor(private localStorageService: LocalStorageService, private backendService: BackendService) { }
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
@@ -22,5 +23,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     menuItemsUpdate(item: Item, defaultCategory: string): any{
         return this.menuUpdater.menuItemsUpdate(item, defaultCategory);
+    }
+
+    downloadFitting(item: Item): void {
+        this.backendService.downloadFitting(item);
     }
 }

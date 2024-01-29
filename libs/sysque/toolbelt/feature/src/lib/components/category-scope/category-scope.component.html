@@ -51,6 +51,7 @@
             target="#modus-button-{{ i }}"
             (onShowing)="onContextMenuShowing($event)"
             (onShown)="updateMenuItems(item)"
+            (onItemClick)="onContextMenuItemClick($event, item)"
           >
             <div *dxTemplate="let e of 'item'">
               <div class="item-container" style="display: flex; align-items: center">
@@ -62,6 +63,20 @@
               </div>
             </div>
           </dx-context-menu>
+
+          <div *ngIf="isLoading" class="loading-overlay">
+            <sysque-alert class="info-bar"
+              [alertType]="alertType" 
+              [message]="alertMessage" 
+              [isDissmisible]="showClose">
+            </sysque-alert>
+            <dx-progress-bar 
+              [min]="0"
+              [max]="100"
+              [value]="49"
+              [showStatus]="false">
+            </dx-progress-bar>
+          </div>
         </div>
       </div>
     </div>
