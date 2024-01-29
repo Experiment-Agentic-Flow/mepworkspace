@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { BackendService } from '../../../../../../utils/src/lib/sysque-backend/backend.service';
 
 @Component({
-  selector: 'hcworkspace-convert-options',
+  selector: 'sysque-convert-options',
   templateUrl: './convert-options.component.html',
   styleUrls: ['./convert-options.component.scss'],
 })

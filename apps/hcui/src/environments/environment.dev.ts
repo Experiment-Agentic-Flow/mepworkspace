@@ -91,8 +91,6 @@ export const environment: IEnvironment = {
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
-  luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

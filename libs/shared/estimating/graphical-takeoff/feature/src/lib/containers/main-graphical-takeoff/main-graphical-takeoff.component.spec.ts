@@ -90,7 +90,7 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { FeatureSnackbarConfig, SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -752,6 +752,121 @@ describe('MainGraphicalTakeoffComponent', () => {
       {
         const result = await firstValueFrom(component.multipleAnnotationGroupsSelectedConfig$);
         expect(result.content).toEqual('3 sharedGraphicalTakeoffFeature.annotationGroupsSelected');
+      }
+    });
+  });
+
+  describe('autoTakeoffSearchResultsCount$', () => {
+    it('should emit count of autoTakeoffSearch results if all conditions are met', async () => {
+      const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
+      stateService.activeDrawingSearches$ = activeDrawingSearches$;
+
+      const match = {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.8,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+      };
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [match, match],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+        isAutomated: false,
+      };
+
+      createComponent();
+
+      // no searches, should emit count 0
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(0);
+      }
+
+      // for searches without the automatic boolean checked should emit count 0
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(0);
+      }
+
+      // for searches with the automatic boolean checked should emit count 2
+      searchResult.isAutomated = true;
+      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        expect(result).toEqual(2);
+      }
+    });
+  });
+
+  describe('autoTakeoffReviewConfig$', () => {
+    it('should emit feature snackbar config if all conditions are met', async () => {
+      const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      autocountFacade.activeContext$ = activeContext$;
+      annotationsFacade.annotationGroups$ = annotationGroups$;
+
+      const featureSnackbarConfig: FeatureSnackbarConfig = {
+        id: 'featureSnackbar',
+        type: 'snack-feature',
+        okBtnText: 'automateTakeoff.toast.reviewBtn',
+        icon: 'stars',
+        label: 'automateTakeoff.toast.label',
+      };
+
+      createComponent();
+
+      // happy: automated found and drawing has no annotations
+      activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
+      annotationGroups$.next([] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toEqual(featureSnackbarConfig);
+      }
+
+      // automated found, but drawing has annotations
+      activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
+      annotationGroups$.next([{}] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
+      }
+
+      // drawing has no annotations, but automated not found either
+      activeContext$.next({ type: AutocountContextType.None });
+      annotationGroups$.next([] as AnnotationGroup[]);
+      {
+        const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
+        expect(result).toBeUndefined();
       }
     });
   });

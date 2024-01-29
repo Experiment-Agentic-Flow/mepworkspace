@@ -454,3 +454,16 @@
 <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
   <mep-snackbar [config]="config"></mep-snackbar>
 </ng-container>
+
+<ng-container *ngIf="autoTakeoffReviewConfig$ | async as featureConfig">
+  <mep-feature-snackbar
+    *transloco="let t; read: 'automateTakeoff'"
+    [config]="featureConfig"
+    (snackbarCancel)="onAutoTakeoffReviewCancelled()"
+    (snackbarOk)="onAutoTakeoffReviewOpened()"
+  >
+    {{ t('toast.autoTakeoffReviewOnDrawingPart1') }}
+    <b>{{ autoTakeoffSearchResultsCount$ | async }} {{ t('toast.autoTakeoffReviewOnDrawingUM') }}</b>
+    {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
+  </mep-feature-snackbar>
+</ng-container>
