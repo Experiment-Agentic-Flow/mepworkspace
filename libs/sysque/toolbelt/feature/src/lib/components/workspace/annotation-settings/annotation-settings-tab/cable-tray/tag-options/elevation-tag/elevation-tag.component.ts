@@ -13,9 +13,9 @@ export class ElevationTagComponent {
   placeholder: string = 'Default';
   selectedValue: string = "";
   dropdownItems: string[] = [
-    'test1',
-    'test2',
-    'test3'
+    'Above',
+    'Center',
+    'Below'
   ];
 
   offsetLabel: string = 'Offset';
