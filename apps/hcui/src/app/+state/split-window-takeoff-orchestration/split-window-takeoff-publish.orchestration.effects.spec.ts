@@ -566,7 +566,7 @@ describe('SplitWindowTakeoffPublish.OrchestrationEffects', () => {
         );
       });
 
-      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed via broadcastService
+      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
       when isPrimaryDrawingDetached is false and ${testCase.action} is dispatched`, () => {
         (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
