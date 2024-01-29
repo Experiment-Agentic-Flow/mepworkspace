@@ -107,7 +107,7 @@ export class SplitPrimaryDrawingFacade {
     );
   }
 
-  deleteLineItemsByAnnotations(
+  updateLineItemByChangingAnnotationGroup(
     itemIds: string[],
     annotationDetails: {
       annotationGroup: AnnotationGroup;
@@ -115,7 +115,9 @@ export class SplitPrimaryDrawingFacade {
       countedLength: number;
     }
   ) {
-    this.store.dispatch(SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
+    this.store.dispatch(
+      SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails })
+    );
   }
 
   cancelTakeoff() {

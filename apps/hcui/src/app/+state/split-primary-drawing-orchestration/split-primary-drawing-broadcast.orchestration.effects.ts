@@ -18,7 +18,7 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     private actions$: Actions,
     private toastService: MepToastService,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   broadcastLinkLineItemAnnotation$ = createEffect(() =>
     this.actions$.pipe(
@@ -98,13 +98,13 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     )
   );
 
-  broadcastDeleteLineItemsByAnnotations$ = createEffect(() =>
+  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations),
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup),
       map((action) => {
         const itemIds = action.payload.itemIds;
         const annotationDetails = action.payload.annotationDetails;
-        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+        return GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
           itemIds: itemIds,
           annotationDetails: annotationDetails,
         });
