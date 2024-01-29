@@ -955,6 +955,16 @@ describe('OrdersComponent', () => {
 
         expect(isDigital).toBeFalsy();
       });
+
+      it('should send order when saveBeforeSend=true', () => {
+        (component as any).saveBeforeSend = true;
+        const sendOrderSpy = spyOn((component as any), 'sendOrder');
+        component.saveOrder();
+        saveSuccessSubject.next(true);
+
+        expect(sendOrderSpy).toHaveBeenCalled();
+        expect((component as any).saveBeforeSend).toBeFalse();
+      });
     });
 
     describe('Failure', () => {
@@ -1917,19 +1927,6 @@ describe('OrdersComponent', () => {
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeFalsy();
       });
-
-      it('should set isDigital', fakeAsync(() => {
-        component.orderDetailsComponent.supplierWasChanged = true;
-        component.order = { id: 'id-1', isDigital: null } as OrderResponse;
-        const hasErpRegistrationsSpy = spyOn((component as any), 'hasErpRegistrations').and.returnValue(of(true));
-
-        (component as any).sendOrder();
-
-        tick(100);
-
-        expect(hasErpRegistrationsSpy).toHaveBeenCalled();
-        expect(component.order.isDigital).toBeTrue();
-      }));
 
       [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
         it(`should show toast message when click on send ${phaseType.toLowerCase}`, () => {
