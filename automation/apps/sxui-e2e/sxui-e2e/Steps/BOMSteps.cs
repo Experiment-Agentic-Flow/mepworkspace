@@ -3,6 +3,7 @@ using System.IO;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
+using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
@@ -37,18 +38,20 @@ namespace sxui_e2e.Steps
     private BOMResults _bOMResultsExcelEstimateTemplate;
     private BOMResults _bOMResultsExcelModelTemplate;
     private BOMResults _bOMResultsSysqueFabrication;
+    private BOMResults _bOMResultsDeleteBomItem;
     private Messages _messages;
     private PricingHelper _pricingHelper;
     private ProjectDetailPage _projectDetailPage;
     private ProjectDetailsData _projectDetailsData;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
+    private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private TearDownHelper _tearDownHelper;
 
     public BOMSteps(BomHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
-      ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
+      ProjectDetailPage projectDetailPage, ProjectsPage projectsPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
       Spinners spinners, TearDownHelper tearDownHelper)
     {
       _bOMHelper = bOMHelper;
@@ -75,10 +78,12 @@ namespace sxui_e2e.Steps
       _bOMResultsExcelEstimateTemplate = _bOMResults[4];
       _bOMResultsExcelModelTemplate = _bOMResults[4];
       _bOMResultsSysqueFabrication = _bOMResults[4];
+      _bOMResultsDeleteBomItem = _bOMResults[7];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _scenarioContext = scenarioContext;
       _projectDetailPage = projectDetailPage;
       _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
+      _projectsPage = projectsPage;
       _spinner = spinners;
       _tearDownHelper = tearDownHelper;
     }
@@ -139,6 +144,16 @@ namespace sxui_e2e.Steps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the item is deleted from the BOM")]
+    public void ThenTheItemIsDeletedFromTheBOM()
+    {
+      Assert.Equal(_bOMResultsDeleteBomItem.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectsPage.ClickProjectsLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
@@ -155,7 +170,7 @@ namespace sxui_e2e.Steps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic, true);
       _bOMDetailPage.WaitUntilCheckBoxClickable();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.WaitUntilCheckboxChecked();
       _bOMDetailPage.WaitUntilGetPricesButtonClickable();
     }
@@ -213,6 +228,13 @@ namespace sxui_e2e.Steps
       _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     }
 
+    [When(@"the user deletes an item from a BOM")]
+    public void WhenTheUserDeletesAnItemFromABOM()
+    {
+      SetupBOM(_bOMFieldsAccubidClassic);
+      _bOMHelper.DeleteFirstItemFromBOM();
+    }
+
     private void AssertBom(BOMResults bomResults, bool checkProjectName = true)
     {
       Assert.Equal(bomResults.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
@@ -231,7 +253,7 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(bOMCreation);
       _bOMDetailPage.WaitUntilCheckBoxClickable();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckbox(0);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
