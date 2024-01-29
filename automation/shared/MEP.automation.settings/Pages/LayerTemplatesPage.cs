@@ -49,7 +49,7 @@ namespace MEP.automation.settings.Pages
 
     public void ClickLayerTemplateListRow(string layerTemplate) => ActionsHelper.ClickOnEqualText(_byLayerTemplateListRow, layerTemplate);
 
-    public void ClickLayerTemplatesLink() => ActionsHelper.Click(_byLayerTemplatesLink, index: 5);
+    public void ClickLayerTemplatesLink() => ActionsHelper.Click(_byLayerTemplatesLink, index: 6);
 
     public void ClickSaveTemplateButton() => ActionsHelper.Click(_bySaveTemplateButton, index: 1);
 

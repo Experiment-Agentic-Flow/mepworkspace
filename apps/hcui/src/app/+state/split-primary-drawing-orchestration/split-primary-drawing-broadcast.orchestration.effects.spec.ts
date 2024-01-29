@@ -1,19 +1,19 @@
-
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { getTestScheduler, hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './split-primary-drawing-broadcast.orchestration.effects';
-import { TestBed, } from '@angular/core/testing';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { TestBed } from '@angular/core/testing';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import {CoreTakeoffAction} from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './split-primary-drawing-broadcast.orchestration.effects';
 
 describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
   let actions$;
@@ -57,7 +57,7 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
-        annotationSourceName: 'recepticle'
+        annotationSourceName: 'recepticle',
       };
 
       actions$ = hot('a', {
@@ -178,23 +178,27 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
     });
   });
-  
+
   describe('broadcastDeleteLineItemsByAnnotations$', () => {
     it('should call GraphicalTakeoffActions.deleteLineItemsByAnnotations on broadcastDeleteLineItemsByAnnotations action ', () => {
       actions$ = hot('a', {
         a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
-          itemIds:[],
-          annotationDetails: {annotationGroup :null, countedCount: 0, countedLength: 0}}),
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+        }),
       });
 
       const expected = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds:[], annotationDetails: {annotationGroup :null, countedCount: 0, countedLength: 0}}),
+        a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+        }),
       });
 
       expect(effects.broadcastDeleteLineItemsByAnnotations$).toBeObservable(expected);
     });
   });
-  
+
   describe('broadcastCancelTakeoff$', () => {
     it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
@@ -206,6 +210,22 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
 
       expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastSetCurrentAnnotationGroup$', () => {
+    it('should call AnnotationAction.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+          currentAnnotation: null,
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationAction.setCurrentAnnotationGroup(null),
+      });
+
+      expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);
     });
   });
 });

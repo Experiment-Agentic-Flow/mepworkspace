@@ -61,7 +61,8 @@ export class LoadDiversityComponent implements OnInit {
   showDiversity(): boolean {
     return this.diversityOptions !== undefined &&
       this.diversityOptions.diversityFactor !== undefined && this.diversityOptions.diversityFactor.available &&
-      this.diversityOptions.isDuty !== undefined && this.diversityOptions.isDuty.available;
+      this.diversityOptions.isDuty !== undefined && this.diversityOptions.isDuty.available &&
+      this.diversityOptions!.calculatedDiversityFactor !== undefined;
   }
 
   //
@@ -96,12 +97,22 @@ export class LoadDiversityComponent implements OnInit {
   // "Diversity Factor" region
   //
 
+  isDiversityFactorEnabled(): boolean {
+    return this.isDuty();
+  }
+
   get diversityFactor(): number {
-    var uiDiversityFactor = decimalPlaceFormatter(this.diversity!.diversityFactor, this.diversityOptions!.diversityFactor.decimalPlaces);
+    var diversityFactorValue = this.isDiversityFactorEnabled()
+      ? this.diversity!.diversityFactor
+      : this.diversityOptions!.calculatedDiversityFactor;
+
+    var uiDiversityFactor = decimalPlaceFormatter(diversityFactorValue, this.diversityOptions!.diversityFactor.decimalPlaces);
     return uiDiversityFactor;
   }
   set diversityFactor(value: number) {
-    this.diversity!.diversityFactor = value;
+    if (this.isDiversityFactorEnabled()) {
+      this.diversity!.diversityFactor = value;
+    }
   }
 
   onUpdateDiversityFactor(): void {

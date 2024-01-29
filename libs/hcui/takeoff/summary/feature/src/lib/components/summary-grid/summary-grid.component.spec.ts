@@ -16,7 +16,6 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -32,6 +31,7 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import DataSource from 'devextreme/data/data_source';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -125,7 +125,7 @@ describe('SummaryGridComponent', () => {
       filter$: EMPTY,
     });
 
-    const toastServiceStub = MockService(ToastService);
+    const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -154,7 +154,7 @@ describe('SummaryGridComponent', () => {
         { provide: Router, useFactory: () => routerStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: FilteringService, useFactory: () => filteringServiceStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         provideTranslocoLocale(),
       ],
@@ -626,7 +626,7 @@ describe('SummaryGridComponent', () => {
 
       noDataSpan.getElementsByTagName('a')[0].click();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/takeoff']);
+      expect(router.navigate).toHaveBeenCalledWith(['/graphical-takeoff']);
     }));
 
     it('should not show the customized no data message when the grid has items', () => {
@@ -1489,7 +1489,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should show a success message when the pricing request completes successfully', () => {
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -1546,7 +1546,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should show an error message when the pricing request completes unsuccessfully', () => {
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -1572,7 +1572,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should show a partial success message when the pricing request contains some failures', () => {
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -1692,30 +1692,6 @@ describe('SummaryGridComponent', () => {
         isSupplierPricingEnabled: true,
         isSupplierPricingUKEnabled: true,
         expected: false,
-      },
-      {
-        region: ContentViewType.Swiss,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.Swiss,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.Swiss,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: true,
-        expected: true,
-      },
-      {
-        region: ContentViewType.Swiss,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: true,
-        expected: true,
       },
     ].forEach((testCase) =>
       it(`should ${testCase.expected ? 'hide' : 'show'} get prices button when SupplierPricing feature flag is ${
@@ -2062,7 +2038,7 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should show error toast if publish items for distributor pricing is failure', () => {
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -2206,7 +2182,7 @@ describe('SummaryGridComponent', () => {
               ],
             })
             .and.returnValue(of(''));
-          const toastService = TestBed.inject(ToastService);
+          const toastService = TestBed.inject(MepToastService);
           spyOn(toastService, 'success');
           const translocoService = TestBed.inject(TranslocoService);
           spyOn(translocoService, 'translate')
@@ -2260,7 +2236,7 @@ describe('SummaryGridComponent', () => {
               ],
             })
             .and.returnValue(throwError('error'));
-          const toastService = TestBed.inject(ToastService);
+          const toastService = TestBed.inject(MepToastService);
           spyOn(toastService, 'error');
           const translocoService = TestBed.inject(TranslocoService);
           spyOn(translocoService, 'translate')

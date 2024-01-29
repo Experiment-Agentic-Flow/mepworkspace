@@ -4,6 +4,7 @@
   "distributorsGrid": {
     "deleteDistributorSuccess": "Le fournisseur a été supprimé avec succès",
     "deleteDistributorFailure": "Erreur lors de la suppression d'un fournisseur",
+    "loadDistributorsFailure": "Failed to load suppliers",
     "deleteTooltip": "Supprimer un fournisseur",
     "disableDeleteTooltip": "Sélectionner un fournisseur à supprimer",
     "disableDeleteTooltipOnSubmittedStatus": "Les fournisseurs soumis ne peuvent pas être supprimés",
