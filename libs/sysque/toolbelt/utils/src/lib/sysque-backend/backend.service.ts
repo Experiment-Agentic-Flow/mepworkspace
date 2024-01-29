@@ -9,6 +9,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
 import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemToFileOrFolder } from '../file-folder.utils';
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Injectable({
   providedIn: 'root',
@@ -83,6 +84,11 @@ export class BackendService {
   updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
     const result = this.messageHandler.sendRequest('UpdateNodeOnExpansionChanged', [convertTreeViewItemToFileOrFolder(treeViewItem)]);
     return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
+  }
+
+  downloadFitting(item: Item) {
+    this.messageHandler.sendRequest('DownloadFitting', [item]);
+    return of('OK');
   }
 
   //#region Apply ID

@@ -67,6 +67,7 @@ import { ConduitSettingsComponent } from './components/workspace/annotation-sett
 import { ElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/elevation-tag.component';
 import { ItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/item-number-tag.component';
 import { SpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/spool-tag.component';
+import { DxProgressBarModule } from "devextreme-angular";
 
 @NgModule({
   imports: [
@@ -93,7 +94,7 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     DxSwitchModule,
     DxTooltipModule,
     DxTextBoxModule,
-    DxTooltipModule
+    DxProgressBarModule
   ],
   declarations: [
     ShiftSegmentComponent,

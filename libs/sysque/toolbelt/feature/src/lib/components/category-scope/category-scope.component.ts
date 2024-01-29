@@ -4,6 +4,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
+import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -21,6 +22,11 @@ export class CategoryScopeComponent {
   defaultItems: any;
   isSelectBoxVisible = false;
   isMenuUpdated = false;
+  isLoading = false;
+  loadingMessage = '';
+  alertType: string;
+  alertMessage: string;
+  showClose = false;
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade) {}
 
@@ -62,6 +68,25 @@ export class CategoryScopeComponent {
         contextMenu.visible = false;
       }
     });
+  }
+
+  onContextMenuItemClick($event, item: Item) {
+    switch ($event.itemData.text) {
+      case 'Download Latest Fitting': {
+        this.isLoading = true;
+        this.loadingMessage = item.description;
+        this.showClose = false;
+        this.alertType = AlertType.Info;
+        this.alertMessage = "<strong>Downloading</strong>" + "  " + item.description;
+        this.categoryFacade.downloadFitting(item);
+        console.log(this.defaultCategory);
+        this.onCategoryChanged({ value: this.defaultCategory });
+        setTimeout(() => {
+          this.isLoading = false;
+        }, 3000);
+        break;
+      }
+    }
   }
 
   onCategoryChanged(e: any) {
