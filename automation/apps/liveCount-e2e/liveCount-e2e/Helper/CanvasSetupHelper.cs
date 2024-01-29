@@ -130,6 +130,25 @@ namespace liveCount_e2e.Helper
       LaunchCanvasSetActualSize();
     }
 
+    public void CreateJobUploadDrawingToTrimbleConnect(string drawingName)
+    {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _jobsHelper.CreateJob("Imperial (feet, inches)");
+      _jobsPage.IsFirstJobDisplayed();
+      _jobsPage.ClickFirstJobDisplayed();
+      _jobsPage.DoubleClickFirstJobDisplayed();
+      _leftHandNavigationPanelPage.ClickByDocumentManagerLink();
+    }
+
     public void CreateJobUploadMultipleDrawings()
     {
       int scale = 14;

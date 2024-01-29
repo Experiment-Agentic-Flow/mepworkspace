@@ -12,10 +12,10 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
   [Binding]
   public class DrawingUploadFeatureSteps
   {
-    private JobsPage _jobsPage;
-    private JobsHelper _jobsHelper;
-    private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
+    private DrawingsPage _drawingsPage;
+    private JobsHelper _jobsHelper;
+    private JobsPage _jobsPage;
     private Spinners _spinner;
 
     public DrawingUploadFeatureSteps
@@ -49,6 +49,13 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _jobsPage.DoubleClickFirstJobDisplayed();
     }
 
+    [Then(@"the named drawings populate the drawings list")]
+    public void ThenTheNamedDrawingsPopulateTheDrawingsList()
+    {
+      string[] ExpectedDrawingNames = { "MultiPageDrawing1", "MultiPageDrawing2", "MultiPageDrawing3", "MultiPageDrawing4" };
+      Assert.Equal(ExpectedDrawingNames, _drawingsHelper.ReturnTextActualDrawingNames());
+    }
+
     [Then(@"the single page drawing populates the drawings list")]
     public void ThenTheSinglePageDrawingPopulatesTheDrawingsList()
     {
@@ -63,13 +70,6 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       Assert.Equal(uploadedDate, _drawingsPage.ReturnTextUploadedDate(0));
     }
 
-    [Then(@"the named drawings populate the drawings list")]
-    public void ThenTheNamedDrawingsPopulateTheDrawingsList()
-    {
-      string[] ExpectedDrawingNames = { "MultiPageDrawing1", "MultiPageDrawing2", "MultiPageDrawing3", "MultiPageDrawing4" };
-      Assert.Equal(ExpectedDrawingNames, _drawingsHelper.ReturnTextActualDrawingNames());
-    }
-
     [Then(@"the uploaded date is defined for each drawing")]
     public void ThenTheUploadedDateIsDefinedForEachDrawing()
     {
@@ -77,6 +77,12 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       string uploadedDate = date.ToString("MM/dd/yyyy");
       string[] ExpectedUploadedDate = { uploadedDate, uploadedDate, uploadedDate, uploadedDate };
       Assert.Equal(ExpectedUploadedDate, _drawingsHelper.ReturnTextActualUploadedDate());
+    }
+
+    [When(@"the estimator uploads single page drawing from document manager")]
+    public void WhenTheEstimatorUploadsSinglePageDrawingFromDocumentManager()
+    {
+      throw new PendingStepException();
     }
   }
 }
