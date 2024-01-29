@@ -20,7 +20,6 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isDraft: boolean;
   @Input() isDigital: boolean;
   @Input() isRequired: boolean;
-  @Input() isQuote: boolean;
 
   @Input() sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
@@ -142,7 +141,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setupRequiredField() {
-    return (this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital) && !this.isQuote;
+    return (this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital);
   }
   
   displayErrorMessage() {
@@ -283,7 +282,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
     const value = control?.value;
     const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
 
-    if (isEmpty && !this.isQuote) {
+    if (isEmpty) {
       return { required: true };
     }
     return null;

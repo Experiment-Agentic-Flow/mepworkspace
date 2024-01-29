@@ -14,11 +14,9 @@ import {
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
   ManufacturerPricingUpdateDisconnected,
-  EstimateLineItemsRetrieved,
+  CheckingPrices,
+  ApplyingPrices,
   PricingUpdateFailed,
-  NewPricesRetrieved,
-  ComputedNewPricesForEstimateLineItems,
-  ComputedNewPricesAssemblyLineItems,
   PricingUpdateCompleted,
   SummaryLoaded,
   SummaryUnloaded,
@@ -140,18 +138,10 @@ describe('SummaryEffects', () => {
   describe('listenToPricingUpdateEvents$', () => {
     [
       {
-        eventName: EstimateLineItemsRetrieved.name,
-        action: new EstimateLineItemsRetrieved(),
+        eventName: CheckingPrices.name,
+        action: new CheckingPrices(),
       },
-      { eventName: NewPricesRetrieved.name, action: new NewPricesRetrieved() },
-      {
-        eventName: ComputedNewPricesForEstimateLineItems.name,
-        action: new ComputedNewPricesForEstimateLineItems(),
-      },
-      {
-        eventName: ComputedNewPricesAssemblyLineItems.name,
-        action: new ComputedNewPricesAssemblyLineItems(),
-      },
+      { eventName: ApplyingPrices.name, action: new ApplyingPrices() },
       {
         eventName: PricingUpdateCompleted.name,
         action: new PricingUpdateCompleted(),

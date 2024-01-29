@@ -98,6 +98,15 @@
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
       "@hcworkspace/electricaldomain/controlpanel/feature": ["libs/electricaldomain/controlpanel/feature/src/index.ts"],
+      "@hcworkspace/electricaldomain/distributionboard/data-access": [
+        "libs/electricaldomain/distributionboard/data-access/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/distributionboard/feature": [
+        "libs/electricaldomain/distributionboard/feature/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/distributionboard/model": [
+        "libs/electricaldomain/distributionboard/model/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/load/model": ["libs/electricaldomain/load/model/src/index.ts"],
@@ -129,11 +138,6 @@
       "@hcworkspace/hcui/content-provider/item-library/model": [
         "libs/hcui/content-provider/item-library/model/src/index.ts"
       ],
-      "@hcworkspace/hcui/content-provider/luckins/data-access": [
-        "libs/hcui/content-provider/luckins/data-access/src/index.ts"
-      ],
-      "@hcworkspace/hcui/content-provider/luckins/feature": ["libs/hcui/content-provider/luckins/feature/src/index.ts"],
-      "@hcworkspace/hcui/content-provider/luckins/model": ["libs/hcui/content-provider/luckins/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
@@ -149,7 +153,6 @@
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/model": ["libs/hcui/item-manager/model/src/index.ts"],
-      "@hcworkspace/hcui/legacy/content-data": ["libs/hcui/legacy/content-data/src/index.ts"],
       "@hcworkspace/hcui/mcaa/data-access": ["libs/hcui/mcaa/data-access/src/index.ts"],
       "@hcworkspace/hcui/mcaa/feature": ["libs/hcui/mcaa/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],

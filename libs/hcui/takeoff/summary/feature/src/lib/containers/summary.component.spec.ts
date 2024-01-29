@@ -1,9 +1,15 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { StateService, SummaryFacade, ProcurementService } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import {
+  StateService,
+  SummaryFacade,
+  ProcurementService,
+  PricingUpdateCompleted,
+  PricingUpdateFailed,
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
@@ -12,6 +18,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -44,6 +51,7 @@ describe('SummaryComponent', () => {
     };
 
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
+    const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
@@ -53,19 +61,11 @@ describe('SummaryComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
-      imports: [
-        RouterTestingModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-        TranslocoLocaleModule,
-      ],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
     }).compileComponents();
   }));
 
@@ -214,15 +214,38 @@ describe('SummaryComponent', () => {
       expect(startPricingUpdateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should close progress dialog after progress is 100%', () => {
+    it('should close progress dialog after progress is 100% and display a success toast message', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: 'PricingUpdateCompleted' });
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: PricingUpdateCompleted.name });
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.componentInstance.progressDialogRef = { close: jasmine.createSpy('close') } as any;
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(
+        `summaryFeature.${PricingUpdateCompleted.name}`
+      );
+    });
+
+    it('should close progress dialog when pricing updated failed and display an error toast message', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 70, progressText: PricingUpdateFailed.name });
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.componentInstance.progressDialogRef = { close: jasmine.createSpy('close') } as any;
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(
+        `summaryFeature.${PricingUpdateFailed.name}`
+      );
     });
   });
 
@@ -313,34 +336,6 @@ describe('SummaryComponent', () => {
         expected: false,
       },
       {
-        region: 'CH',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: false,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: false,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
         region: 'UK',
         industry: 'HVAC',
         featureDevTopazDiscoveryNAMech: true,
@@ -383,20 +378,6 @@ describe('SummaryComponent', () => {
         expected: true,
       },
       {
-        region: 'CH',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: false,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
         region: 'UK',
         industry: 'Electrical',
         featureDevTopazDiscoveryNAMech: true,
@@ -412,13 +393,6 @@ describe('SummaryComponent', () => {
       },
       {
         region: 'CA',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: false,
-        expected: true,
-      },
-      {
-        region: 'CH',
         industry: 'Electrical',
         featureDevTopazDiscoveryNAMech: true,
         devTopazDiscoveryPriceUpdate: false,
@@ -446,13 +420,6 @@ describe('SummaryComponent', () => {
         expected: true,
       },
       {
-        region: 'CH',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: false,
-        expected: true,
-      },
-      {
         region: 'UK',
         industry: 'HVAC',
         featureDevTopazDiscoveryNAMech: true,
@@ -468,13 +435,6 @@ describe('SummaryComponent', () => {
       },
       {
         region: 'CA',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: false,
-        expected: true,
-      },
-      {
-        region: 'CH',
         industry: 'HVAC',
         featureDevTopazDiscoveryNAMech: true,
         devTopazDiscoveryPriceUpdate: false,
