@@ -67,7 +67,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   selectedTab: number;
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
   tabs = [];
-  activeTab:string = '';
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -111,16 +110,15 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.tabs = [
       {
         active: true,
-        id: this.translocoService.translate('projects.tab.projectDetails'),
+        id: 'projectDetailsTab',
         label: this.translocoService.translate('projects.tab.projectDetails')
       },
       {
         active: false,
-        id: this.translocoService.translate('projects.tab.projectAddress'),
+        id: 'projectAddressTab',
         label: this.translocoService.translate('projects.tab.projectAddress')
       }
     ];
-    this.activeTab = this.translocoService.translate('projects.tab.projectDetails');
   }
 
   onCreateEvent() {
@@ -137,7 +135,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
   
   onTabChange(event: any) {
-    this.activeTab = event.detail;
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
   }
 
   private onCreateWithAddress() {

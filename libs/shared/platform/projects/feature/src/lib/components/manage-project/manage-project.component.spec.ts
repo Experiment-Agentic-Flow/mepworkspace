@@ -874,12 +874,12 @@ describe('ManageProjectComponent', () => {
   });
 
   describe('onTabChange()', () => {
-    it('should change activeTab when tab is changed', () => {
+    it('should change tab', () => {
       createComponent();
 
-      component.onTabChange({detail:"PROJECT ADDRESS"});
+      component.onTabChange({detail:"projectAddressTab"});
 
-      expect(component.activeTab).toEqual("PROJECT ADDRESS");
+      expect(component.tabs[1].active).toEqual(true);
     });
   });
 
