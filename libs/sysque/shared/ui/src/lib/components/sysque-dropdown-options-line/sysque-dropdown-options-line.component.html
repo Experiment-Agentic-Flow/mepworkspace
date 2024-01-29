@@ -1,0 +1,14 @@
+<div class="dropdown-container">
+        <label class="dropdown-label">{{label}}</label>
+        <sysque-select-box class="dropdown-select-box"
+            [data]="data" 
+            [disabled]="disabled" 
+            [showClearButton]="showClearButton"
+            [placeholder]="placeholder" 
+            [width]="width" 
+            [height]="height" 
+            (onValueChanged)="onValueChanged($event)"
+            [(value)]="selectedValue">
+            [ngClass]="cssClass"
+        </sysque-select-box>
+</div>
