@@ -48,6 +48,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region Methods
 
+    public static double ConvertRange(
+      double originalStart, double originalEnd,
+      double newStart, double newEnd,
+      double value)
+    {
+      double scale = (newEnd - newStart) / (originalEnd - originalStart);
+      return newStart + ((value - originalStart) * scale);
+    }
+
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
     public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton, index: 2);
@@ -100,27 +109,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.MoveToElement(_byDeleteAutoCountButton);
       _actions.MoveByOffset(25, 0).Click().Build().Perform();
-    }
-
-    private void MoveConfidenceSliderToPercent(By locatorToClickOn, int confidencePercent)
-    {
-      int sliderWidth = 314;
-      int max = sliderWidth / 2;
-      int min = -sliderWidth / 2;
-
-      int targetX = (int) ConvertRange(1, 100,  min, max, confidencePercent);
-
-      ActionsHelper.MoveToElement(locatorToClickOn);
-      _actions.MoveByOffset(targetX, 0).Click().Build().Perform();
-    }
-
-    public static double ConvertRange(
-      double originalStart, double originalEnd,
-      double newStart, double newEnd, 
-      double value) 
-    {
-      double scale = (newEnd - newStart) / (originalEnd - originalStart);
-      return newStart + ((value - originalStart) * scale);
     }
 
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
@@ -177,6 +165,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
 
+    private void MoveConfidenceSliderToPercent(By locatorToClickOn, int confidencePercent)
+    {
+      int sliderWidth = 314;
+      int max = sliderWidth / 2;
+      int min = -sliderWidth / 2;
+
+      int targetX = (int)ConvertRange(1, 100, min, max, confidencePercent);
+
+      ActionsHelper.MoveToElement(locatorToClickOn);
+      _actions.MoveByOffset(targetX, 0).Click().Build().Perform();
+    }
 
     private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")
     {

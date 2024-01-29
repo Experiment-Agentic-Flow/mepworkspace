@@ -59,6 +59,11 @@ describe('Projects Actions', () => {
     expect(fromProjects.editProjectSuccess(payload).type).toBe('[Projects] Edit Project Success');
   });
 
+  it('should return editProjectSuccessWithReset action', () => {
+    const payload: ProjectResponse = <any>{};
+    expect(fromProjects.editProjectSuccessWithReset(payload).type).toBe('[Projects] Edit Success And Reset Project');
+  });
+
   it('should return editProjectFailure action', () => {
     expect(fromProjects.editProjectError().type).toBe('[Projects] Edit Project Error');
   });

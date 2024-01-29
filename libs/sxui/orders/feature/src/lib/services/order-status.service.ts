@@ -32,7 +32,7 @@ export class OrderStatusService {
       orderStatuses.push(
         {
           key: OrderStatusEnum.ChangesPending,
-          translation: this.translocoService.translateObject('orders.orderStatuses.changesPending'),
+          translation: this.translocoService.translateObject('orders.orderStatuses.review'),
         },
         {
           key: OrderStatusEnum.Resubmitted,

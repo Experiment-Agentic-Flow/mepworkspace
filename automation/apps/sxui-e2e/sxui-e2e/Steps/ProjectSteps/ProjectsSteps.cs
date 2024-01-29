@@ -1,11 +1,11 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -26,7 +26,6 @@ namespace sxui_e2e.Steps.ProjectSteps
 
     public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
                                 ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner)
-
     {
       _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;
@@ -61,12 +60,30 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Project List page is valid")]
+    public void ThenTheProjectListPageIsValid()
+    {
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _projectsPage.ReturnGridName());
+      Assert.Equal(_projectFields.StartDate, _projectsPage.ReturnStartDateProjectGrid());
+      Assert.Equal(_projectFields.EndDate, _projectsPage.ReturnEndDateProjectGrid());
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"the user creates a project")]
     public void WhenTheUserCreatesAProject()
     {
       SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
       _projectDetailPage.ClickEditIcon();
       _projectsPage.WaitUntilInviteEmailIsVisible();
+    }
+
+    [When(@"the user creates a new project")]
+    public void WhenTheUserCreatesANewProject()
+    {
+      SetUpProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
+      _projectDetailPage.WaitUntilProjectDetailsPanelIsVisible();
+      _projectsPage.ClickProjectsLink();
+      _projectsPage.WaitUntilCreateButtonVisible();
     }
 
     [When(@"the user deletes all projects")]

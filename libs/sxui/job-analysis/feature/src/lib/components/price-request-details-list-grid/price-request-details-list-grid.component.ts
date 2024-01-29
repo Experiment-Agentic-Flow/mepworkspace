@@ -1,11 +1,10 @@
-import { AfterContentChecked, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
-import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
+import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { JobsResponseDataItemModel } from '@hcworkspace/sxui/job-analysis/model';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import mockData from './../../assets/json/mockdata.json';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,13 +14,15 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './price-request-details-list-grid.component.html',
   styleUrls: ['./price-request-details-list-grid.component.scss'],
 })
-export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked {
+export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked, OnDestroy {
   priceRequestDetailsDataSource: DataSource;
-  priceRequestDetails: PriceRequestDetails[] = mockData.priceRequestDetailMockData;
+  allowedPageSizes: number[] = [25, 50, 100];
   breadcrumbList: Breadcrumb[] = [];
   isCrossReferencePopUpVisible$: Observable<boolean>;
   @ViewChild('priceRequestDetailTreeListGrid', { static: false }) dataGrid: DxTreeListComponent;
   parentRowsCount: string;
+  private readonly unsubscribe = new Subject<void>();
+
 
   constructor(
     private router: Router,
@@ -29,13 +30,6 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
     private cdref: ChangeDetectorRef,
     private translocoService: TranslocoService
   ) {
-    this.priceRequestDetailsDataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: this.priceRequestDetails,
-      }),
-      requireTotalCount: true,
-    });
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
     if(!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
@@ -46,6 +40,63 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
 
   ngOnInit(): void {
     this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
+    this.getJobsByPriceRequestId().then((jobsResponse) => {
+      this.priceRequestDetailsDataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: this.mapJobsResponseData(jobsResponse),
+        }),
+        requireTotalCount: true,
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+
+  async getJobsByPriceRequestId(): Promise<JobsResponseDataItemModel[]> {
+    let jobs: JobsResponseDataItemModel[] = [];
+    const response = await this.loadJobs();
+    jobs = [...response.data];
+
+    for (let index = 1; jobs.length < response.totalCount; index++) {
+      const nextPageResponse = await this.loadJobs(index);
+      jobs = jobs.concat(nextPageResponse.data);
+    }
+
+    return jobs;
+  }
+
+  async loadJobs(
+      skip = 0,
+  ): Promise<{ data: JobsResponseDataItemModel[]; totalCount: number }> {
+    return new Promise((resolve) => {
+      this.jobAnalysisFacade.getJobsByPriceRequestId('0cc2ddef-cdf4-4343-bc6e-e98bf3cf6fe3', skip * 100);
+      this.jobAnalysisFacade.jobs$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+        if (response && response.data) {
+          resolve({ data: response.data, totalCount: response.totalCount });
+        }
+      });
+    });
+  }
+
+  mapJobsResponseData(jobsResponseData: JobsResponseDataItemModel[]) {
+    return jobsResponseData.map(data => ({
+      jobId: data.id,
+      id: data.id,
+      qty: data.request.quantity,
+      reqManufacturer: data.request.manufacturerName,
+      reqManufacturerCatalogCode: data.request.manufacturerCatalogCode,
+      resManufacturer: data.response.manufacturerName,
+      resManufacturerCatalogCode: data.response.manufacturerCatalogCode,
+      price: data.response.price,
+      uom: data.response.uom,
+      matchStatus: data.matchStatus,
+      responseStatus: data.responseStatus,
+      altItems: data.altItems,
+      alt: data.altItems.length,
+    }));
   }
 
   getTranslation(count: number) {

@@ -14,7 +14,7 @@ import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
-} from '@hcworkspace/hcui/summary/data-access';
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -83,8 +83,8 @@ describe('Orchestration effects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -658,7 +658,7 @@ describe('Orchestration effects', () => {
           expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
             'takeoff.assemblyLibraryUnavailable',
           ]);
-          expect(router.navigate).toHaveBeenCalledWith(['current url'])
+          expect(router.navigate).toHaveBeenCalledWith(['current url']);
         });
       }
     );
