@@ -24,3 +24,13 @@ Scenario: Upload Multiple Page pdf
     | regionIndustry   | unitOfMeasure                |
     | LcSelenium       | Imperial (feet, inches)      |
     | LcSelenium       | Metric (centimeters, meters) |
+
+Scenario: Upload Single Page Drawing from Document Manager
+  Given the estimator for LcSelenium has logged in
+  When the estimator uploads single page drawing from document manager
+  Then the single page drawing populates the drawings list
+
+      Examples: 
+    | regionIndustry   | unitOfMeasure                |
+    | LcSelenium       | Imperial (feet, inches)      |
+    | LcSelenium       | Metric (centimeters, meters) |

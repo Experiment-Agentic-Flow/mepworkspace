@@ -14,21 +14,26 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
 
     #region By Locators
 
+    private By _byDocumentManagerLink = By.Id("menuDocumentManager");
     private By _drawingsLink = By.Id("menuDrawings");
-    private By _takeoffLink = By.Id("menuGraphicalTakeoff");
-    private By _settingsLink = By.Id("menuSettings");
     private By _quantityTakeoffLink = By.Id("menuQuantityTakeoff");
+    private By _settingsLink = By.Id("menuSettings");
+    private By _takeoffLink = By.Id("menuGraphicalTakeoff");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
+    public void ClickByDocumentManagerLink() => ActionsHelper.Click(_byDocumentManagerLink);
+
     public void ClickDrawingsLink() => ActionsHelper.Click(_drawingsLink);
-    public void ClickTakeoffLink() => ActionsHelper.Click(_takeoffLink);
-    public void ClickSettingsLink() => ActionsHelper.Click(_settingsLink);
+
     public void ClickQuantityTakeoffLink() => ActionsHelper.Click(_quantityTakeoffLink);
 
-    #endregion
+    public void ClickSettingsLink() => ActionsHelper.Click(_settingsLink);
+
+    public void ClickTakeoffLink() => ActionsHelper.Click(_takeoffLink);
+
+    #endregion Methods
   }
 }
-
