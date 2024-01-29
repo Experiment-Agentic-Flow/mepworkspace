@@ -21,7 +21,7 @@ export const environment: IEnvironment = {
   productId: '3a7124ae-532e-4403-b9be-4943c90ffce5',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   trimbleConnectEnvironment: 'stage',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
 
   features: {
     addersElevation: false,

@@ -14,10 +14,6 @@
       "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
       "disabledButton": "Trimble-provided lists cannot be updated"
     },
-    "languages": {
-      "languageGermanSwitzerland": "German (Switzerland)",
-      "languageFrenchSwitzerland": "French (Switzerland)"
-    },
     "addFavoriteListError": "An error occured while saving the favourite list. Please try again.",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Failed to add item to the list",

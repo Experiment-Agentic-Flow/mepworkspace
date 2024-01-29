@@ -30,7 +30,6 @@ describe('Item Library Provider Config', () => {
       isLicenseLoaded$: of(true),
       featureFlagData$: of({
         TruEst_UKLicense: false,
-        TruEst_SwissLicense: false,
       }),
     };
 
@@ -101,23 +100,9 @@ describe('Item Library Provider Config', () => {
           mockStateService = TestBed.inject(StateService);
         });
 
-        it("should not return 'material', 'itemType' and 'size' columns if licence is Swiss", () => {
-          mockStateService.featureFlagData$ = of({
-            TruEst_UKLicense: false,
-            TruEst_SwissLicense: true,
-          });
-
-          const subject = TestBed.inject(ItemLibraryContentProvider);
-          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
-
-          const columns = columnDefs.filter((col) => ['material', 'itemType', 'size'].includes(col.dataField));
-          expect(columns.length).toEqual(0);
-        });
-
         it("should not return 'material' and 'itemType' if licence is UK", () => {
           mockStateService.featureFlagData$ = of({
             TruEst_UKLicense: true,
-            TruEst_SwissLicense: false,
           });
 
           const subject = TestBed.inject(ItemLibraryContentProvider);
