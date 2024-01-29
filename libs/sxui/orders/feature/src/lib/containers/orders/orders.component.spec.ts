@@ -961,7 +961,9 @@ describe('OrdersComponent', () => {
         component.saveOrder(false, true);
         saveSuccessSubject.next(true);
 
+        fixture.detectChanges();
         tick(100);
+        fixture.detectChanges();
 
         expect(sendOrderSpy).toHaveBeenCalled();
       }));
