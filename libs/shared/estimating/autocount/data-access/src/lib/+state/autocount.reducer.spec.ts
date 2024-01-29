@@ -78,6 +78,7 @@ describe('Autocount Reducer', () => {
       { previous: AutocountContextType.EditingSearch, expected: AutocountContextType.ReviewingInGrid },
 
       { previous: AutocountContextType.ListingResults, expected: AutocountContextType.None },
+      { previous: AutocountContextType.NotifyingAutomatedFound, expected: AutocountContextType.None },
       { previous: AutocountContextType.None, expected: AutocountContextType.None },
     ].forEach(({ previous, expected }) => {
       it(`should set context to ${expected} if context was ${previous}`, () => {
@@ -225,6 +226,7 @@ describe('Autocount Reducer', () => {
         { previous: AutocountContextType.DrawingPrimarySearch, expected: AutocountContextType.ListingResults },
         { previous: AutocountContextType.DrawingSecondarySearch, expected: AutocountContextType.ListingResults },
         { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.ListingResults },
+        { previous: AutocountContextType.NotifyingAutomatedFound, expected: AutocountContextType.None },
       ].forEach(({ previous, expected }) => {
         it(`should set context to ${expected} if context was ${previous}`, () => {
           state.activeDrawingUrl = 'old-url';
@@ -260,12 +262,10 @@ describe('Autocount Reducer', () => {
 
   describe('on loadSearchesSuccess', () => {
     it('should update activeDrawingSearches if url is active', () => {
-      const state = {
-        activeDrawingUrl: 'test-url',
-        activeDrawingSearches: [{ name: 'old search', matches: [] }],
-        selectedMatches: [],
-        deletedSearchIds: [],
-      } as AutocountState;
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [{ name: 'old search', matches: [] }] as SearchResult[];
+      state.selectedMatches = [];
+      state.deletedSearchIds = [];
       const updatedSearches = [{ name: 'new search', matches: [] }] as SearchResult[];
 
       const result = autocountReducer(
@@ -281,11 +281,9 @@ describe('Autocount Reducer', () => {
     });
 
     it('should filter activeDrawingSearches if deletedSearchIds has items', () => {
-      const state = {
-        activeDrawingUrl: 'test-url',
-        activeDrawingSearches: [{ name: 'old search', matches: [] }],
-        deletedSearchIds: ['search-Id1'],
-      } as AutocountState;
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [{ name: 'old search', matches: [] }] as SearchResult[];
+      state.deletedSearchIds = ['search-Id1'];
 
       const updatedSearches = [
         { searchId: 'search-Id1', name: 'new search 1', matches: [] },
@@ -308,11 +306,10 @@ describe('Autocount Reducer', () => {
 
     it('should NOT update activeDrawingSearches if url is NOT active', () => {
       const activeDrawingSearches = [{ name: 'old search' }] as SearchResult[];
-      const state = {
-        activeDrawingUrl: 'test-url',
-        activeDrawingSearches,
-        deletedSearchIds: [],
-      } as AutocountState;
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = activeDrawingSearches;
+      state.deletedSearchIds = [];
+
       const updatedSearches = [{ name: 'new search' }] as SearchResult[];
 
       const result = autocountReducer(
@@ -328,12 +325,10 @@ describe('Autocount Reducer', () => {
     });
 
     it('should set isCountedUpdated on false', () => {
-      const state = {
-        activeDrawingUrl: 'test-url',
-        activeDrawingSearches: [],
-        deletedSearchIds: [],
-        isCountedUpdated: true,
-      } as AutocountState;
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [];
+      state.deletedSearchIds = [];
+      state.isCountedUpdated = true;
       const updatedSearches = [] as SearchResult[];
 
       const result = autocountReducer(
@@ -376,12 +371,10 @@ describe('Autocount Reducer', () => {
         },
       ] as SearchResult[];
 
-      const state = {
-        activeDrawingUrl: 'test-url',
-        activeDrawingSearches: [],
-        deletedSearchIds: [],
-        isCountedUpdated: true,
-      } as AutocountState;
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [];
+      state.deletedSearchIds = [];
+      state.isCountedUpdated = true;
 
       const result = autocountReducer(
         state,
@@ -397,36 +390,30 @@ describe('Autocount Reducer', () => {
     });
 
     it('should retain selected values in selected search matches', () => {
-      const state = {
-        activeDrawingUrl: 'test-url',
-        activeDrawingSearches: [
-          {
-            searchId: 's1',
-            totalCounted: 0,
-            matches: [
-              { className: 'c1', selected: true },
-              { className: 'c2', selected: true },
-              { className: 'c3', selected: true },
-            ],
-            isDone: true,
-          },
-          {
-            searchId: 's2',
-            totalCounted: 0,
-            matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }],
-            isDone: true,
-          },
-          { searchId: 's3', totalCounted: 0, matches: [], isDone: false },
-        ],
-        deletedSearchIds: [],
-        selectedSearchId: 's1',
-        selectedMatches: [
-          { searchId: 's1', className: 'c1', selected: true },
-          { searchId: 's1', className: 'c2', selected: false },
-          { searchId: 's1', className: 'c3', selected: true },
-        ],
-        isCountedUpdated: false,
-      } as AutocountState;
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [
+        {
+          searchId: 's1',
+          totalCounted: 0,
+          matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }],
+          isDone: true,
+        },
+        {
+          searchId: 's2',
+          totalCounted: 0,
+          matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }],
+          isDone: true,
+        },
+        { searchId: 's3', totalCounted: 0, matches: [], isDone: false },
+      ] as SearchResult[];
+      state.deletedSearchIds = [];
+      state.selectedSearchId = 's1';
+      state.selectedMatches = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c2', selected: false },
+        { searchId: 's1', className: 'c3', selected: true },
+      ];
+      state.isCountedUpdated = false;
 
       const loadedSearchResults = [
         { searchId: 's1', matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }], isDone: true },
@@ -441,41 +428,57 @@ describe('Autocount Reducer', () => {
         })
       );
 
-      expect(result).toEqual({
-        activeDrawingUrl: 'test-url',
-        activeDrawingSearches: [
-          {
-            searchId: 's1',
-            totalCounted: 0,
-            matches: [
-              { className: 'c1', selected: true },
-              { className: 'c2', selected: false },
-              { className: 'c3', selected: true },
-            ],
-            isDone: true,
-          },
-          {
-            searchId: 's2',
-            totalCounted: 0,
-            matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }],
-            isDone: true,
-          },
-          {
-            searchId: 's3',
-            totalCounted: 0,
-            matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }],
-            isDone: true,
-          },
-        ],
-        deletedSearchIds: [],
-        selectedSearchId: 's1',
-        selectedMatches: [
-          { searchId: 's1', className: 'c1', selected: true },
-          { searchId: 's1', className: 'c2', selected: false },
-          { searchId: 's1', className: 'c3', selected: true },
-        ],
-        isCountedUpdated: false,
-      } as AutocountState);
+      expect(result.activeDrawingUrl).toEqual('test-url');
+      expect(result.activeDrawingSearches).toEqual([
+        {
+          searchId: 's1',
+          totalCounted: 0,
+          matches: [
+            { className: 'c1', selected: true },
+            { className: 'c2', selected: false },
+            { className: 'c3', selected: true },
+          ],
+          isDone: true,
+        },
+        {
+          searchId: 's2',
+          totalCounted: 0,
+          matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }],
+          isDone: true,
+        },
+        {
+          searchId: 's3',
+          totalCounted: 0,
+          matches: [{ className: 'c1' }, { className: 'c2' }, { className: 'c3' }],
+          isDone: true,
+        },
+      ] as SearchResult[]);
+      expect(result.deletedSearchIds).toEqual([]);
+      expect(result.selectedSearchId).toEqual('s1');
+      expect(result.selectedMatches).toEqual([
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c2', selected: false },
+        { searchId: 's1', className: 'c3', selected: true },
+      ]);
+      expect(result.isCountedUpdated).toEqual(false);
+    });
+
+    it('should set context to notifying automated found if context was "None", 1 search is automated while there were previously none', () => {
+      state.activeDrawingUrl = 'test-drawing-url';
+      state.activeContext = { type: AutocountContextType.None };
+      state.activeDrawingSearches = [];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-drawing-url',
+          searchResults: [
+            { searchId: 'search-Id1', matches: [{ className: 'match1', counted: true }], isAutomated: true },
+          ] as SearchResult[],
+        })
+      );
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.NotifyingAutomatedFound });
     });
   });
 

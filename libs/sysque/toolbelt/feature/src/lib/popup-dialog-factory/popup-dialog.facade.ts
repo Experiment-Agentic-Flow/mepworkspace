@@ -3,7 +3,7 @@
  */
 
 import { SysquePopupConfig } from "../models/sysque-popup-config";
-import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,PanelDataDialogCreator, ConfigurationLocationDialogCreator, PlaceCouplingDialogCreator, ConvertSystemDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, AddFittingsDialogCreator, ElectricalSettingsDialogCreator} from "./popup-dialog.creator";
+import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,PanelDataDialogCreator, ConfigurationLocationDialogCreator, PlaceCouplingDialogCreator, ConvertSystemDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, AddFittingsDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator} from "./popup-dialog.creator";
 
 import { PopupDialog } from "./popup-dialog.interface";
 import { GlobalConstants } from "../constants/global-constants";
@@ -24,6 +24,7 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
         case GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG: return create(new ApplyEquipmentIdDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ADD_FITTING_DIALOG: return create(new AddFittingsDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ELECTRIC_SETTINGS_DIALOG: return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.ANNOTATION_SETTINGS_DIALOG: return create(new AnnotationSettingsDialogCreator(), sysquePopupConfig);
 
         default: return null;
     }

@@ -9,6 +9,7 @@ export enum AutocountContextType {
   None = 'None',
 
   ListingResults = 'Listing Results',
+  NotifyingAutomatedFound = 'Notifying Automated Found',
 
   DrawingPrimarySearch = 'Drawing Primary Search',
   DefiningPrimarySearch = 'Defining Primary Search',
@@ -30,6 +31,9 @@ export type AutocountContext =
     }
   | {
       type: AutocountContextType.ListingResults;
+    }
+  | {
+      type: AutocountContextType.NotifyingAutomatedFound;
     }
   | {
       type: AutocountContextType.DrawingPrimarySearch;

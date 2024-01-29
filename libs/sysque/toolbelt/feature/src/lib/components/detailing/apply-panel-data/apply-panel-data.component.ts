@@ -16,7 +16,7 @@ import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-re
 import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
 
 @Component({
-  selector: 'hcworkspace-apply-panel-data',
+  selector: 'sysque-apply-panel-data',
   templateUrl: './apply-panel-data.component.html',
   styleUrls: ['./apply-panel-data.component.scss'],
 })

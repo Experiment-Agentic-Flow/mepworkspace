@@ -163,9 +163,15 @@ const reducer = createReducer(
         selectedMatches: [],
       };
 
-      // if drawing changed, close review, search, etc.
-      // if results panel was open/closed, keep it open/closed
-      if (state.activeContext.type !== AutocountContextType.None && state.activeContext.type !== AutocountContextType.ListingResults) {
+      if (state.activeContext.type === AutocountContextType.NotifyingAutomatedFound) {
+        // if drawing changed, hide notification
+        state.activeContext = { type: AutocountContextType.None };
+      } else if (
+        state.activeContext.type !== AutocountContextType.None &&
+        state.activeContext.type !== AutocountContextType.ListingResults
+      ) {
+        // if drawing changed, close review, search, etc.
+        // if results panel was open/closed, keep it open/closed
         state.activeContext = { type: AutocountContextType.ListingResults };
       }
     }
@@ -185,8 +191,18 @@ const reducer = createReducer(
       const selectedSearch = searchResults.find((search) => search.searchId === state.selectedSearchId);
       const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
 
+      let activeContext = state.activeContext;
+      if (
+        activeContext.type === AutocountContextType.None &&
+        state.activeDrawingSearches.length === 0 &&
+        searchResults.some((search) => search.isAutomated)
+      ) {
+        activeContext = { type: AutocountContextType.NotifyingAutomatedFound };
+      }
+
       state = {
         ...state,
+        activeContext,
         activeDrawingSearches: searchResults,
         deletedSearchIds: [...toDeleteIds],
         isCountedUpdated: false,

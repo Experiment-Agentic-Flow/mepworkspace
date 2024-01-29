@@ -68,7 +68,7 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SnackbarConfig, FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -285,6 +285,36 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
+  readonly autoTakeoffSearchResultsCount$ = this.stateService.activeDrawingSearches$.pipe(
+    map((activeDrawingSearches) => {
+      if (!activeDrawingSearches) {
+        return 0;
+      }
+
+      const autoMatchesCount = activeDrawingSearches.reduce((count, autoCountSearch) => {
+        return autoCountSearch.isAutomated ? count + autoCountSearch.matches.length : count;
+      }, 0);
+      return autoMatchesCount;
+    }),
+    distinctUntilChanged()
+  );
+  readonly autoTakeoffReviewConfig$: Observable<FeatureSnackbarConfig> = combineLatest([
+    this.autocountContextType$,
+    this.annotationsFacade.annotationGroups$,
+  ]).pipe(
+    map(([contextType, annotationGroups]) => {
+      if (contextType !== AutocountContextType.NotifyingAutomatedFound || annotationGroups.length > 0) {
+        return undefined;
+      }
+      return {
+        id: 'featureSnackbar',
+        type: 'snack-feature',
+        okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
+        icon: 'stars',
+        label: this.translocoService.translate('automateTakeoff.toast.label'),
+      };
+    })
+  );
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -1444,6 +1474,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
     this.cancelMerge();
     this.cancelSplit();
+  }
+
+  onAutoTakeoffReviewCancelled(): void {
+    this.autocountFacade.closeContext();
+  }
+
+  onAutoTakeoffReviewOpened(): void {
+    this.autocountFacade.toggleListingResults();
   }
 
   onAutoCountPanelCancelled(): void {
