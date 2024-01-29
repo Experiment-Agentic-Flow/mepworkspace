@@ -92,7 +92,7 @@ namespace MEP.automation.project.Helper
       {
         _projectsPage.WaitUntilCreateButtonVisible();
         _projectsPage.WaitUntilProjectNameVisible();
-        _projectsPage.ClickFirstProjectNameDisplayed();
+        _projectsPage.ClickProjectNameInGrid();
         _projectsPage.ClickDeleteIcon();
         _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
         _spinner.WaitForBigBlueSpinnerToBeInvisible();

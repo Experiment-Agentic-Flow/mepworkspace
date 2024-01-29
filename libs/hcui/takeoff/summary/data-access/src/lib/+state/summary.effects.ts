@@ -15,10 +15,8 @@ import {
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
-  EstimateLineItemsRetrieved,
-  NewPricesRetrieved,
-  ComputedNewPricesForEstimateLineItems,
-  ComputedNewPricesAssemblyLineItems,
+  CheckingPrices,
+  ApplyingPrices,
   PricingUpdateFailed,
 } from './summary.actions';
 import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter } from 'rxjs/operators';
@@ -92,27 +90,15 @@ export class SummaryEffects {
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onEstimateLineItemsRetrieved$ = hub.on(EstimateLineItemsRetrieved.name).pipe(
+        const onCheckingPrices$ = hub.on(CheckingPrices.name).pipe(
           map(() => {
-            return new EstimateLineItemsRetrieved();
+            return new CheckingPrices();
           })
         );
 
-        const onNewPricesRetrieved$ = hub.on(NewPricesRetrieved.name).pipe(
+        const onApplyingPrices$ = hub.on(ApplyingPrices.name).pipe(
           map(() => {
-            return new NewPricesRetrieved();
-          })
-        );
-
-        const onComputedNewPricesForEstimateLineItems$ = hub.on(ComputedNewPricesForEstimateLineItems.name).pipe(
-          map(() => {
-            return new ComputedNewPricesForEstimateLineItems();
-          })
-        );
-
-        const onComputedNewPricesAssemblyLineItems$ = hub.on(ComputedNewPricesAssemblyLineItems.name).pipe(
-          map(() => {
-            return new ComputedNewPricesAssemblyLineItems();
+            return new ApplyingPrices();
           })
         );
 
@@ -129,10 +115,8 @@ export class SummaryEffects {
         );
 
         return merge(
-          onEstimateLineItemsRetrieved$,
-          onNewPricesRetrieved$,
-          onComputedNewPricesForEstimateLineItems$,
-          onComputedNewPricesAssemblyLineItems$,
+          onCheckingPrices$,
+          onApplyingPrices$,
           onPricingUpdateCompleted$,
           onPricingUpdateFailed$,
           of(ngrxSignalr.startSignalRHub(hub))

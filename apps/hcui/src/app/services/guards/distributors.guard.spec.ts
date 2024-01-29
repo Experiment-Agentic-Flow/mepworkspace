@@ -142,27 +142,6 @@ describe('DistributorsGuard', () => {
       featureDistributorManagementUK: false,
       featureDistributorManagementNAMech: true,
     },
-    {
-      region: 'CH',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      featureDistributorManagementNAMech: false,
-    },
-    {
-      region: 'CH',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: true,
-      featureDistributorManagementUK: true,
-      featureDistributorManagementNAMech: true,
-    },
-    {
-      region: 'CH',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: true,
-      featureDistributorManagementUK: false,
-      featureDistributorManagementNAMech: false,
-    },
   ].forEach((testCase) => {
     describe('canActivate', () => {
       it(`should NOT activate the route when CX_Distributor_Management feature flag is ${
@@ -171,7 +150,7 @@ describe('DistributorsGuard', () => {
         testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
       }, CX_Distributor_Management_NAMech feature flag is ${
         testCase.featureDistributorManagementNAMech ? 'enabled' : 'not enabled'
-      } for ${testCase.region} ${ testCase.industry }`, () => {
+      } for ${testCase.region} ${testCase.industry}`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
         licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);

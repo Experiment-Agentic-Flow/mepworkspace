@@ -25,7 +25,6 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   gridDisabled: boolean;
   alive = true;
   isUkLicense: boolean;
-  isChLicense: boolean;
 
   constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) { }
 
@@ -48,7 +47,6 @@ export class CrewrateComponent implements OnInit, OnDestroy {
 
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isUkLicense = featureFlagData.TruEst_UKLicense;
-      this.isChLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 
