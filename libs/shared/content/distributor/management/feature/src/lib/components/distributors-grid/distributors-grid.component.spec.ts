@@ -1,4 +1,4 @@
-import { DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
@@ -41,21 +41,6 @@ describe('DistributorsGridComponent', () => {
       }
     }
   ];
-
-  const mockDistributor = {
-    id: '1',
-    name: 'Distributor test',
-    branchName: 'Branch name',
-    phone: '123456789',
-    address: {
-      address1: 'address1',
-      address2: 'address2',
-      city: 'city',
-      stateProvince: 'state',
-      postalCode: 'postalCode',
-      country: 'country'
-    }
-  } as DistributorResponse;
 
   const mockResponse = {
     items : mockRelationships,
@@ -101,12 +86,11 @@ describe('DistributorsGridComponent', () => {
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
         relationships$: EMPTY,
-        distributor$: EMPTY,
         erpVendors$: EMPTY,
+        isLoadedRelationshipFailure$: EMPTY,
         isDeletedRelationshipSuccess$: EMPTY,
         isDeletedRelationshipFailure$: EMPTY,
         loadRelationships() {},
-        loadDistributor() {},
         deleteRelationship() {},
       });
 
@@ -216,14 +200,12 @@ describe('DistributorsGridComponent', () => {
   describe('Load Relationships', () => {
     [{}, {pageNumber:1, pageSize: 20}].forEach((pagination) => {
       it(`should call the loadRelationships with pageNumber=${pagination.pageNumber} and pageSize=${pagination.pageSize}`, () => {
-        let loadRelationshipsSpy, loadDistributorSpy;
+        let loadRelationshipsSpy;
         const fixture = TestBed.createComponent(DistributorsGridComponent);
         const component = fixture.componentInstance;
 
         const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-
-        loadDistributorSpy = spyOn(distributorManagementFacade, 'loadDistributor');
-        distributorManagementFacade.distributor$ = of(mockDistributor);
+        distributorManagementFacade.isCreatedRelationshipFailure$ = EMPTY;
 
         if(pagination.pageNumber && pagination.pageSize) {
           loadRelationshipsSpy = spyOn(distributorManagementFacade, "loadRelationships")
@@ -247,8 +229,6 @@ describe('DistributorsGridComponent', () => {
         } else {
           expect(loadRelationshipsSpy).toHaveBeenCalledWith(1, 100);
         }
-
-        expect(loadDistributorSpy).toHaveBeenCalled();
       });
     });
 
@@ -272,6 +252,32 @@ describe('DistributorsGridComponent', () => {
             totalCount: 0,
           } as any);
         });
+    });
+
+    it('should stop the spinner and display a tost error message when the GET relationship operation failed', () => {
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+      let isLoadedRelationshipFailureSubject: Subject<any>;
+
+      fixture.detectChanges();
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+
+      isLoadedRelationshipFailureSubject = new Subject();
+      distributorManagementFacade.isLoadedRelationshipFailure$ = isLoadedRelationshipFailureSubject.asObservable();
+
+      spyOn(distributorManagementFacade, 'loadRelationships');
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.loadDistributorsFailure' as any)
+        .and.returnValue(<any>'Failed to load distributors');
+      spyOn(toastService, 'error');
+
+      component.loadRelationships({skip: 0, take: 100} as any);
+      isLoadedRelationshipFailureSubject.next(true);
+
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
     });
   });
 

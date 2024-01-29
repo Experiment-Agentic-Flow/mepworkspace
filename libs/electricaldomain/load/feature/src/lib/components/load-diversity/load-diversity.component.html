@@ -19,7 +19,7 @@
             <div class="col" style="padding-top:8px; padding-left:25px;">
                 <!-- Diversity -->
                 <div class="modus-text-input" style="width:160px;"
-                    [ngClass]="{'disabled' : isStandby()}">
+                    [ngClass]="{'disabled' : !isDiversityFactorEnabled()}">
                     <div>
                         <label class="label-text-normal">{{getStringDiversity()}}</label>
                     </div>

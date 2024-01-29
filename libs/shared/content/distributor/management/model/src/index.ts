@@ -11,4 +11,3 @@ export * from './lib/update-relationship-request.model';
 export * from './lib/create-relationship-request.model';
 export * from './lib/relationship-response.model';
 export * from './lib/summary-view.model';
-export * from './lib/distributor-response.model';

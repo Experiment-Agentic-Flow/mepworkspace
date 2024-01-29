@@ -14,6 +14,7 @@ import {
   AutomaticFittingsToggleFacade,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -26,6 +27,7 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -62,7 +64,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
-  isSwissRegion$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
@@ -85,7 +86,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   companySettings$: Observable<CompanySettings>;
-  featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   linkSuccessResult$: Observable<{
@@ -103,6 +103,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
+  currentAnnotationLinkedQty$: Observable<Quantities>;
   isFittingGenerationEnabled$ = this.automaticFittingsToggleFacade.isFittingGenerationEnabled$;
   measureTypeChanged$ = this.coreTakeoffFacade.measureTypeChanged$;
   takeoffQuantityCleared$ = this.coreTakeoffFacade.takeoffQuantityCleared$;
@@ -171,7 +172,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.contentViewType$ = this.contentViewTypeService.viewType$;
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
-    this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
@@ -240,7 +240,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
-    this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
@@ -253,6 +252,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
+    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -297,6 +297,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
     this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
+  }
+
+  updateTakeoffCount(quantity: number) {
+    this.coreTakeofFacade.updateTakeoffCount(quantity);
+  }
+
+  updateTakeoffLength(quantity: number) {
+    this.coreTakeofFacade.updateTakeoffLength(quantity);
   }
 
   addConnector(

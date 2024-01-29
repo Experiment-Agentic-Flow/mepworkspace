@@ -188,7 +188,13 @@ describe('ToolBelt Reducer', () => {
         errorRodLength: '',
         errorHangerColor: '',
         rodDiameter: '', 
-        noOverride: false
+        noOverride: false,
+        itemType: '',
+        isEditViewSettings: false,
+        isHanger: '',
+        isSysQueConnectOn: false,
+        offSetType: '',
+        bendType: ''
       }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });

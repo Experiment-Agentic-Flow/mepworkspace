@@ -1,6 +1,6 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -23,25 +23,9 @@ describe('DistributorManagement Reducer', () => {
     totalPages: 1
   } as Paginated<ErpVendorResponse>;
 
-  const mockDistributor = {
-    id: '1',
-    name: 'Distributor test',
-    branchName: 'Branch name',
-    phone: '123456789',
-    address: {
-      address1: 'address1',
-      address2: 'address2',
-      city: 'city',
-      stateProvince: 'state',
-      postalCode: 'postalCode',
-      country: 'country'
-    }
-  } as DistributorResponse;
-
   beforeEach(() => {
     initialState = {
       relationships: undefined,
-      distributor: undefined,
       erpVendors: undefined,
       selectedRelationshipId: undefined
     };
@@ -143,33 +127,6 @@ describe('DistributorManagement Reducer', () => {
           ]
         } as Paginated<RelationshipResponse>
       );
-    });
-  });
-
-  describe('loadDistributor', () => {
-    it('should clear the distributor object on loadDistributor action', () => {
-      const action = DistributorManagementActions.loadDistributor({ distributorId: '1' });
-
-      const result = distributorManagementReducer(
-        {
-          ...initialState,
-          distributor: mockDistributor,
-        },
-        action
-      );
-
-      expect(result.distributor).toEqual(undefined);
-    });
-
-    it('Should set distributor object on loadDistributorSuccess acction', () => {
-      const initialState = {
-        distributor: undefined,
-      };
-
-      const action = DistributorManagementActions.loadDistributorSuccess({ distributor: mockDistributor });
-      const result = distributorManagementReducer(initialState as any, action);
-
-      expect(result.distributor).toEqual(mockDistributor);
     });
   });
 
