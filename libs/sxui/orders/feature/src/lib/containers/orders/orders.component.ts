@@ -636,7 +636,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private sendOrder() {
+  private async sendOrder() {
+    if (this.orderDetailsComponent.supplierWasChanged) {
+      const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
+      this.order.isDigital = isDigital;
+      this.ordersFacade.orderDetailsChanged(this.order);
+    }
     this.isBusy = true;
     const language = this.translocoService.getActiveLang();
     const emailRequest: OrderEmailRequestModel = {
