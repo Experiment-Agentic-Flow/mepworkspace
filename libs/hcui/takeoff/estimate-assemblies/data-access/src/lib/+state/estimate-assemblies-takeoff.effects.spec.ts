@@ -156,6 +156,20 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       expect(passedItemId).toBe('item-id-1');
     });
 
+    it('should load additional content details from the estimate when a multiple instance estimate assembly has been selected for takeoff', () => {
+      const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
+      const emits = [];
+      effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', estimateId: 'estimate-id-1', id: ['item-id-1', 'item-id-2'] };
+      actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected( { content: selectedContent as any } ));
+
+      // Assert
+      expect(passedEstimateId).toBe('estimate-id-1');
+      expect(passedItemId).toBe('item-id-1');
+    });
+
     it(`should set the assembly type to count when assembly items are all count`, () => {
       const assembly = mockAssembly(1);
       assembly.assemblyType = undefined;
