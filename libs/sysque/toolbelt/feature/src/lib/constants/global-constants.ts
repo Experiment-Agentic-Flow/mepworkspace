@@ -25,7 +25,16 @@ export class GlobalConstants {
     public static SELECTED_TAB_CURATE_SEARCH: string = "Curate Search";
     public static SELECTED_TAB_TREE_VIEW: string = "Tree View";
     public static SYSTEM_INFO: string = "systemInfo";
+    public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
+    public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
+    public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
+
+    // System State Manager Keys
+    public static Docked2Fitting: string  = "FromDockedModeToAddFittingMode";
+    public static Fitting2Docked: string  = "FromAddFittingModeToDockedMode";
+    public static Fitting2Manage: string    = "FromFittingModeToManageMode";
+    public static Manage2Fitting: string    = "FromManageModeToAddFittingMode";    
 }
 
 // map between routing and the dialog name

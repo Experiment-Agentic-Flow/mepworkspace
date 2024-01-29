@@ -100,6 +100,7 @@ export class EstimateLineItemSummaryService {
     options.headers = {
       Authorization: `Bearer ${requestOptions.authorizationToken}`,
     };
+    options.cache = true;
 
     if (method === 'load') {
       options.url = `${options.url}?rollUpKeys=${JSON.stringify([

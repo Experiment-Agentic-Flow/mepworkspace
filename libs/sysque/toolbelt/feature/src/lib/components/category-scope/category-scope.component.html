@@ -50,6 +50,7 @@
             [dataSource]="defaultItems"
             target="#modus-button-{{ i }}"
             (onShowing)="onContextMenuShowing($event)"
+            (onShown)="updateMenuItems(item)"
           >
             <div *dxTemplate="let e of 'item'">
               <div class="item-container" style="display: flex; align-items: center">
