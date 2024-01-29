@@ -1,4 +1,5 @@
+import { InjectionToken } from "@angular/core";
 
 export class LivecountJobsConfig {
-  copyJobOrchestratorURI = "";
+  copyJobOrchestratorURI: InjectionToken<string>;
 }

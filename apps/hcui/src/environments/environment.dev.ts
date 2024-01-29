@@ -57,11 +57,6 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
-  copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
-  copyJobSagaHubConfig: {
-    hubName: 'DuplicateHub',
-    url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
-  },
   distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
