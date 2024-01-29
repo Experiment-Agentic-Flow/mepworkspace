@@ -43,6 +43,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   userId$: Observable<string>;
   trimbleConnectLicenseId$: Observable<string>;
 	isProjectsLoaded$: Observable<boolean>;
+  lastDuplicateEstimateId$: Observable<string>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,

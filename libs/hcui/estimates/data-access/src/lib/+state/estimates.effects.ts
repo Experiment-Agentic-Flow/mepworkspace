@@ -92,7 +92,11 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .duplicateEstimate(action.estimateIdToCopyFrom, action.estimate, action.isNewProject, action.projectInfo)
           .pipe(
             switchMap(() => {
-              return EMPTY;
+              return of(
+                HcuiEstimateActions.setLastDuplicateEstimateId({
+                  lastDuplicateEstimateId: action.estimateIdToCopyFrom
+                })
+              );
             }),
             catchError((error) => {
               return of(

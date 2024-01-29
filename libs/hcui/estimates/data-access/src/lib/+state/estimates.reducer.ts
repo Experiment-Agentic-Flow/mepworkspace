@@ -31,7 +31,8 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
   hasEstimatesWithoutProject: false,
-  duplicateEstimateInformation: null
+  duplicateEstimateInformation: null,
+  lastDuplicateEstimateId: null
 };
 
 const estimatesReducer = createReducer(
@@ -95,6 +96,10 @@ const estimatesReducer = createReducer(
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
+  })),
+  on(HcuiEstimateActions.setLastDuplicateEstimateId, (state, action) => ({
+    ...state,
+    lastDuplicateEstimateId: action.lastDuplicateEstimateId
   })),
   on(HcuiEstimateActions.loadCustomerEstimates, (state) => ({ ...state, loaded: false })),
   on(HcuiEstimateActions.loadCustomerEstimatesSuccess, (state, action) => ({

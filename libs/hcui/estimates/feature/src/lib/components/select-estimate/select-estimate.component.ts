@@ -28,8 +28,17 @@ export class SelectEstimateComponent implements OnInit {
       .pipe(takeUntil(this.ngUnsubscribe$))
       .subscribe((allEstimates) => {
         const estimatesCopy = cloneDeep(allEstimates);
-        this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));;
+        this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));
       });
+  }
+
+  ngOnChanges() {
+    if (this.selectedEstimateForCopy?.id?.length >= 0 && this.selectedEstimateForCopy.name == '') {
+        const duplicatedEstimate = this.allEstimates.find(element => element.id === this.selectedEstimateForCopy.id)
+        if (duplicatedEstimate) {
+          this.selectedEstimateForCopy.name = duplicatedEstimate.name
+        }
+    }
   }
 
   ngOnDestroy(): void {
