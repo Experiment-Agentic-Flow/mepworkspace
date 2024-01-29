@@ -52,7 +52,6 @@ export class OrderDetailsComponent implements OnInit {
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
   tabs = [];
-  activeTab:string = '';
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -204,17 +203,15 @@ export class OrderDetailsComponent implements OnInit {
         this.tabs = [
           {
             active: true,
-            id: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+            id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
             label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
           },
           {
             active: false,
-            id: this.translocoService.translate('orders.deliveryDetailsTab'),
+            id: 'deliveryDetailsTab',
             label: this.translocoService.translate('orders.deliveryDetailsTab'),
           },
         ];
-        
-        this.activeTab = this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab');
       });
   }
 
@@ -287,7 +284,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onTabChange(event: any) {
-    this.activeTab = event.detail;
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
   }
 
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {

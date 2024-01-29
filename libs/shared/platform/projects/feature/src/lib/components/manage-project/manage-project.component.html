@@ -32,122 +32,124 @@
           <div class="row">
             <div>
               <modus-tabs [tabs]="tabs" full-width="true" (tabChange)="onTabChange($event)" *ngIf="isProjectAddressVisible"></modus-tabs>
-              <div *ngIf="activeTab === t('projects.tab.projectDetails')">
-              <div class="project-details-container">
-                <div class="col">
-                  <div class="custom-input-wrapper">
-                    <label class="theme-input-label theme-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
-                    <input
-                      #projectName
-                      id="projectName"
-                      class="theme-input input-with-clear custom-theme"
-                      [class.invalid]="projectForm.get('projectName').invalid && isFormSubmitted"
-                      name="projectName"
-                      formControlName="projectName"
-                      [placeholder]="t('projects.projectNamePlaceholder')"
-                      mepClearButton
-                      maxlength="255"
-                    />
-                    <div>
-                      <label class="theme-input-error-message" *ngIf="projectForm.get('projectName').invalid && isFormSubmitted">
-                        {{ t('projects.projectNameRequired') }}
-                      </label>
+              <div *ngFor="let tab of tabs">
+                <div *ngIf="tab.active && tab.id == 'projectDetailsTab'">
+                <div class="project-details-container">
+                  <div class="col">
+                    <div class="custom-input-wrapper">
+                      <label class="theme-input-label theme-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
+                      <input
+                        #projectName
+                        id="projectName"
+                        class="theme-input input-with-clear custom-theme"
+                        [class.invalid]="projectForm.get('projectName').invalid && isFormSubmitted"
+                        name="projectName"
+                        formControlName="projectName"
+                        [placeholder]="t('projects.projectNamePlaceholder')"
+                        mepClearButton
+                        maxlength="255"
+                      />
+                      <div>
+                        <label class="theme-input-error-message" *ngIf="projectForm.get('projectName').invalid && isFormSubmitted">
+                          {{ t('projects.projectNameRequired') }}
+                        </label>
+                      </div>
+                    </div>
+
+                    <ng-content select="[manageProjectFirstColumnAdditionalFieldsUnderProjectName]"></ng-content>
+
+                    <div class="form-group">
+                      <div class="fx-layout-align-space-between-center">
+                        <label class="theme-input-label margin-bottom-10">{{ t('projects.projectDescription') }} </label>
+                        <label class="theme-input-label margin-top-8">
+                          {{ projectForm.get('projectDescription').value?.length || 0 }} / {{ PROJECT_DESCRIPTION_MAX_LENGTH }}</label>
+                      </div>
+                      <textarea
+                        id="projectDescription"
+                        class="theme-input custom-theme"
+                        name="projectDescription"
+                        formControlName="projectDescription"
+                        [placeholder]="t('projects.projectDescriptionPlaceholder')"
+                        maxlength="{{ PROJECT_DESCRIPTION_MAX_LENGTH }}"
+                      >
+                      </textarea>
+                    </div>
+
+                    <ng-content select="[manageProjectFirstColumnAdditionalFields]"></ng-content>
+
+                    <div class="form-group">
+                      <label class="theme-input-label">{{ t('projects.startDate') }}</label>
+                      <dx-date-box
+                        id="startDate"
+                        name="startDate"
+                        class="custom-date-theme"
+                        formControlName="startDate"
+                        type="date"
+                        placeholder="{{ t('projects.datePlaceholder') }}"
+                        (onValueChanged)="onStartDateChanged()"
+                        [useMaskBehavior]="true"
+                        displayFormat="{{ t('projects.dateDisplayFormat') }}"
+                        pickerType="calendar"
+                        applyValueMode="useButtons"
+                        cancelButtonText="{{ t('projects.cancel') }}"
+                        [showClearButton]="true"
+                      >
+                      </dx-date-box>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="theme-input-label">{{ t('projects.endDate') }}</label>
+                      <dx-date-box
+                        id="endDate"
+                        name="endDate"
+                        class="custom-date-theme"
+                        formControlName="endDate"
+                        type="date"
+                        placeholder="{{ t('projects.datePlaceholder') }}"
+                        [useMaskBehavior]="true"
+                        displayFormat="{{ t('projects.dateDisplayFormat') }}"
+                        pickerType="calendar"
+                        applyValueMode="useButtons"
+                        cancelButtonText="{{ t('projects.cancel') }}"
+                        [showClearButton]="true"
+                      >
+                      </dx-date-box>
+
+                      <div>
+                        <label class="theme-input-error-message" *ngIf="projectForm.get('endDate').errors?.invalidEndDate">
+                          {{ t('projects.invalidEndDateValidationError') }}
+                        </label>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
+                      <mep-email-input
+                        [formControl]="projectForm.controls['projectUsers']"
+                        placeholderText="{{ t('projects.addPeopleByEmail') }}"
+                        maxHeight="70px"
+                      >
+                      </mep-email-input>
+
+                      <div>
+                        <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
+                          {{ t('projects.invalidEmailValidationError') }}
+                        </label>
+                      </div>
                     </div>
                   </div>
-
-                  <ng-content select="[manageProjectFirstColumnAdditionalFieldsUnderProjectName]"></ng-content>
-
-                  <div class="form-group">
-                    <div class="fx-layout-align-space-between-center">
-                      <label class="theme-input-label margin-bottom-10">{{ t('projects.projectDescription') }} </label>
-                      <label class="theme-input-label margin-top-8">
-                        {{ projectForm.get('projectDescription').value?.length || 0 }} / {{ PROJECT_DESCRIPTION_MAX_LENGTH }}</label>
-                    </div>
-                    <textarea
-                      id="projectDescription"
-                      class="theme-input custom-theme"
-                      name="projectDescription"
-                      formControlName="projectDescription"
-                      [placeholder]="t('projects.projectDescriptionPlaceholder')"
-                      maxlength="{{ PROJECT_DESCRIPTION_MAX_LENGTH }}"
-                    >
-                    </textarea>
-                  </div>
-
-                  <ng-content select="[manageProjectFirstColumnAdditionalFields]"></ng-content>
-
-                  <div class="form-group">
-                    <label class="theme-input-label">{{ t('projects.startDate') }}</label>
-                    <dx-date-box
-                      id="startDate"
-                      name="startDate"
-                      class="custom-date-theme"
-                      formControlName="startDate"
-                      type="date"
-                      placeholder="{{ t('projects.datePlaceholder') }}"
-                      (onValueChanged)="onStartDateChanged()"
-                      [useMaskBehavior]="true"
-                      displayFormat="{{ t('projects.dateDisplayFormat') }}"
-                      pickerType="calendar"
-                      applyValueMode="useButtons"
-                      cancelButtonText="{{ t('projects.cancel') }}"
-                      [showClearButton]="true"
-                    >
-                    </dx-date-box>
-                  </div>
-
-                  <div class="form-group">
-                    <label class="theme-input-label">{{ t('projects.endDate') }}</label>
-                    <dx-date-box
-                      id="endDate"
-                      name="endDate"
-                      class="custom-date-theme"
-                      formControlName="endDate"
-                      type="date"
-                      placeholder="{{ t('projects.datePlaceholder') }}"
-                      [useMaskBehavior]="true"
-                      displayFormat="{{ t('projects.dateDisplayFormat') }}"
-                      pickerType="calendar"
-                      applyValueMode="useButtons"
-                      cancelButtonText="{{ t('projects.cancel') }}"
-                      [showClearButton]="true"
-                    >
-                    </dx-date-box>
-
-                    <div>
-                      <label class="theme-input-error-message" *ngIf="projectForm.get('endDate').errors?.invalidEndDate">
-                        {{ t('projects.invalidEndDateValidationError') }}
-                      </label>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
-                    <mep-email-input
-                      [formControl]="projectForm.controls['projectUsers']"
-                      placeholderText="{{ t('projects.addPeopleByEmail') }}"
-                      maxHeight="70px"
-                    >
-                    </mep-email-input>
-
-                    <div>
-                      <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
-                        {{ t('projects.invalidEmailValidationError') }}
-                      </label>
-                    </div>
                   </div>
                 </div>
-                </div>
-              </div>
 
-              <div *ngIf="activeTab === t('projects.tab.projectAddress')">
-              <div class="civic-address-container">
-                <mep-civic-address
-                  #projectAddress
-                  id="project"
-                  [loadedAddress]="loadedAddress"
-                  [isRequired]="false">
-                </mep-civic-address>
-              </div>
+                <div *ngIf="tab.active && tab.id === 'projectAddressTab'">
+                <div class="civic-address-container">
+                  <mep-civic-address
+                    #projectAddress
+                    id="project"
+                    [loadedAddress]="loadedAddress"
+                    [isRequired]="false">
+                  </mep-civic-address>
+                </div>
+                </div>
               </div>
             </div>
 
