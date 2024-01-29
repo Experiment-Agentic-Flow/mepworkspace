@@ -29,7 +29,7 @@ export class EstimateAssembliesTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateAssembliesTakeoffContainerAction.contentSelected),
       concatMap((action) =>
-        this.assemblyTakeoffService.getAssemblyContents(action.content.estimateId, action.content.id).pipe(
+        this.assemblyTakeoffService.getAssemblyContents(action.content.estimateId, (typeof action.content.id === 'object' && action.content.id && action.content.id[0]) ? action.content.id[0] : action.content.id).pipe(
           map((content) => {
             content.forEach((item) => {item.id = undefined});
             const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.content, content);
