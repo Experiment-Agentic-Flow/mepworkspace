@@ -85,7 +85,7 @@
   }
 
   #projectDetailsShowMoreContainer {
-    margin-top: 24px;
+    margin-top: 16px;
 
     .label-pair {
       padding: 0 8px;
@@ -164,4 +164,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
+}
+
+::ng-deep {
+  mep-show-more {
+    .show-more-wrapper {
+      padding: 0 !important;
+    }
+  }
 }

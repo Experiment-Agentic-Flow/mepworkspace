@@ -64,41 +64,13 @@
       </div>
 
       <div [formGroup]="projectDateForm" class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none" id="projectDateForm">
-        <div class="fx-flex-47">
+        <div class="fx-flex-46">
           <div id="startDateTitle" class="label-text">{{ t('projectDetails.startDate') }}</div>
-          <dx-date-box
-            id="startDate"
-            name="startDate"
-            class="custom-date-theme"
-            formControlName="startDate"
-            type="date"
-            placeholder="{{ t('projectDetails.datePlaceholder') }}"
-            [useMaskBehavior]="true"
-            displayFormat="{{ t('projectDetails.dateDisplayFormat') }}"
-            pickerType="calendar"
-            applyValueMode="useButtons"
-            cancelButtonText="{{ t('projectDetails.cancel') }}"
-            [showClearButton]="true"
-          >
-          </dx-date-box>
+          <div id="startDate" class="project-details-value">{{projectDetails.startDate | date: t('dateFormat')}}</div>
         </div>
-        <div class="fx-flex-47">
+        <div class="fx-flex-54">
           <div id="completionDateTitle" class="label-text">{{ t('projectDetails.completionDate') }}</div>
-          <dx-date-box
-            id="completionDate"
-            name="completionDate"
-            class="custom-date-theme"
-            formControlName="completionDate"
-            type="date"
-            placeholder="{{ t('projectDetails.datePlaceholder') }}"
-            [useMaskBehavior]="true"
-            displayFormat="{{ t('projectDetails.dateDisplayFormat') }}"
-            pickerType="calendar"
-            applyValueMode="useButtons"
-            cancelButtonText="{{ t('projectDetails.cancel') }}"
-            [showClearButton]="true"
-          >
-          </dx-date-box>
+          <div id="completionDate" class="project-details-value">{{projectDetails.completionDate | date: t('dateFormat')}}</div>
         </div>
       </div>
 
