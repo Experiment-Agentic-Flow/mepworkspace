@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ItemManagerEffects } from './item-manager.effects';
@@ -13,6 +12,7 @@ import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { MockService } from 'ng-mocks';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('Item Manager Effects', () => {
   let actions$: ReplaySubject<any>;
@@ -65,9 +65,6 @@ describe('Item Manager Effects', () => {
     const featureApiService = {
       region$: of('region'),
     };
-    const mockToastService = {
-      error: () => {},
-    };
 
     TestBed.configureTestingModule({
       imports: [],
@@ -77,7 +74,7 @@ describe('Item Manager Effects', () => {
         { provide: ItemManagerService, useFactory: () => itemManagerService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: MepFeatureApi, useFactory: () => featureApiService },
-        { provide: ToastService, useFacotry: () => MockService(ToastService) },
+        { provide: MepToastService, useFacotry: () => MockService(MepToastService) },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -752,7 +749,7 @@ describe('Item Manager Effects', () => {
   describe('saveFavoriteListItem$', () => {
     it('should make an API request to save the favourite list item and show a success toast', () => {
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       spyOn(toastService, 'success');
       spyOn(toastService, 'error');
@@ -777,7 +774,7 @@ describe('Item Manager Effects', () => {
 
     it('should dispatch the action saveFavoriteFailed when getting a favorite fails and show a failure toast', () => {
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
 
       spyOn(toastService, 'error');
       spyOn(toastService, 'success');

@@ -24,7 +24,7 @@ describe('AssembliesDataAccessStateService', () => {
 
   beforeEach(() => {
     licenseFacade.featureFlagData$ = EMPTY;
-    estimateFacade.currency$ = of(Currency.CHF);
+    estimateFacade.currency$ = of(Currency.USD);
     (estimateFacade.selectedEstimateId$ = of('123456')), spyOnAllFunctions(assembliesTakeoffSearchConfigFactory);
     spyOnAllFunctions(libraryTakeoffSearchConfigFactory);
 
@@ -74,7 +74,7 @@ describe('AssembliesDataAccessStateService', () => {
 
       subject.currency$.subscribe((x) => emits.push(x));
 
-      expect(emits[0]).toEqual(Currency.CHF);
+      expect(emits[0]).toEqual(Currency.USD);
     });
   });
 

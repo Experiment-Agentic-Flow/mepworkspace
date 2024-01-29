@@ -27,7 +27,7 @@ export const environment: IEnvironment = {
   productId: '54293f71-d243-4087-bce4-d12196da027f',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
-  regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   region: 'NA',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
