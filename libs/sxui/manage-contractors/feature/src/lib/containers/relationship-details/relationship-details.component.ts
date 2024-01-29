@@ -12,11 +12,6 @@ import { Subject } from 'rxjs';
 export class RelationshipDetailsComponent implements OnInit, OnDestroy {
   @Input() rowData: Contractor;
 
-  defaultPageSize = 100;
-  paginationConfig = {
-    page: 1,
-    pageSize: this.defaultPageSize
-  };
   assignedContacts: DistributorUserModel[] = [];
   showSpinner = true;
   readonly translationBaseSelector = 'manageContractors.contractorsListGrid';
@@ -26,7 +21,7 @@ export class RelationshipDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.manageContractorsFacade.loadDistributorContacts(this.paginationConfig.page, this.paginationConfig.pageSize, this.rowData.relationshipId);
+    this.manageContractorsFacade.loadDistributorContacts(1, 100, this.rowData.relationshipId);
 
     this.manageContractorsFacade.getDistributorContacts$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributorContacts) => {
       if (distributorContacts !== null) {
