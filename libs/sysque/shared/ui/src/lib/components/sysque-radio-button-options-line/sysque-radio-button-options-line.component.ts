@@ -16,7 +16,6 @@ export class SysqueRadioButtonOptionsLineComponent implements OnInit{
   
   ngOnInit(): void {
     for(let value of this.radioGroupItems){
-      console.log(value);
       this.items.push(value.label);
     }
     this.value = this.radioGroupItems.find(x => x.isChecked).label;

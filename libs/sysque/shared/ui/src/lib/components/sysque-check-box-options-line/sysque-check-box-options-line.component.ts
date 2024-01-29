@@ -13,7 +13,6 @@ export class SysqueCheckboxOptionsLineComponent implements OnInit{
 
   ngOnInit(): void {
       for(let value of this.checkboxItems){
-        console.log(value);
         this.items.push({label: value.label, isChecked: value.isChecked});
       }
   }
