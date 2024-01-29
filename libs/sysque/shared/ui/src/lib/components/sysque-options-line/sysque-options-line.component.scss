@@ -4,11 +4,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 28px;
 }
 
 .header {
   display: flex;
   width: 100%;
+  height: 50px !important;
 }
 
 .expander-item {
@@ -109,10 +111,10 @@ i {
 
 .content {
   display: flex;
-  padding: 7px 47px;
   flex-direction: column;
   align-items: center;
   align-self: stretch;
+  width: fit-content;
 }
 
 .expender-title {
