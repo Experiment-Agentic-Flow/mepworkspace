@@ -35,7 +35,7 @@ namespace hcui_e2e.Pages.CustomItem
 
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
-    public void ClickCreateAndCommitButton() => ActionsHelper.Click(_byCreateAndCommitButton, 0, Times.TEN_SECONDS);
+    public void ClickCreateAndCommitButton() => ActionsHelper.Click(_byCreateAndCommitButton);
 
     public void ClickItemIsDropdown() => ActionsHelper.Click(_byItemIsDropdown);
 
@@ -75,7 +75,7 @@ namespace hcui_e2e.Pages.CustomItem
       ActionsHelper.ClickOnEqualText(_byItemIsComboBox, itemIs);
     }
 
-    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
+    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"));
 
     #endregion methods
   }
