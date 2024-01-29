@@ -14,7 +14,6 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit{
   items: any[] = [];
   ngOnInit(): void {
     for(let value of this.numberBoxItems){
-      console.log(value);
       this.items.push({label: value.label, value: value.value, isMetric: value.isMetric, unit: value.isMetric? '#mm' : '#"'});
     }
   }
