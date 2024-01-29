@@ -14,7 +14,6 @@ import {
   AutomaticFittingsToggleFacade,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -300,11 +299,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }
 
   updateTakeoffCount(quantity: number) {
-    this.coreTakeofFacade.updateTakeoffCount(quantity);
+    this.coreTakeoffFacade.updateTakeoffCount(quantity);
   }
 
   updateTakeoffLength(quantity: number) {
-    this.coreTakeofFacade.updateTakeoffLength(quantity);
+    this.coreTakeoffFacade.updateTakeoffLength(quantity);
   }
 
   addConnector(
