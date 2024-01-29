@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
+using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -62,7 +63,6 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.ItemDescription);
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.MeasureType);
-      _createAndTakeoffItemSliderPage.IsQuantityTextBoxEnabled();
       _createAndTakeoffItemSliderPage.EnterQuantity(customItemData.Quantity);
 
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))

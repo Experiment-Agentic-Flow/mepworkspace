@@ -42,8 +42,7 @@ describe('BlendedrateComponent', () => {
   }
 
   const featureToggleData: any = {
-    TruEst_UKLicense: true,
-    TruEst_SwissLicense: false
+    TruEst_UKLicense: true
   };
 
   const stateServiceStub = {
@@ -104,7 +103,7 @@ describe('BlendedrateComponent', () => {
     describe('Defaults', () => {
       it('should show "Burden" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -120,7 +119,7 @@ describe('BlendedrateComponent', () => {
 
       it('should show "Fringe" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -136,7 +135,7 @@ describe('BlendedrateComponent', () => {
 
       it('should show "Total" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -152,7 +151,7 @@ describe('BlendedrateComponent', () => {
 
       it('should align the cost column based on data type', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -167,28 +166,10 @@ describe('BlendedrateComponent', () => {
       });
     });
 
-    describe('CH License', () => {
-      it('should hide "Fringe" column', () => {
-        const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: true, TruEst_UKLicense: false })
-
-        fixture = TestBed.createComponent(BlendedrateComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'fringe');
-
-        expect(column.visible).toBeFalsy();
-      });
-    });
-
     describe('UK License', () => {
       it('should hide "Burden" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -204,7 +185,7 @@ describe('BlendedrateComponent', () => {
 
       it('should hide "Fringe" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -220,7 +201,7 @@ describe('BlendedrateComponent', () => {
 
       it('should hide "Total" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -236,7 +217,7 @@ describe('BlendedrateComponent', () => {
 
       it('should align the cost column to the left', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;

@@ -9,4 +9,6 @@ export class ApplyPanelDataActionsNames {
     static ValidatePanelCircuitDataSuccess = (): string => '[ApplyPanelData] ValidatePanelCircuitData Success';
     static ChangeApplyPanelDialogSize = (): string => '[ApplyPanelData] ChangeApplyPanelDialogSize';
     static ChangeApplyPanelDialogSizeSuccess = (): string => '[ApplyPanelData] ChangeApplyPanelDialogSize Success';
+    static ApplyPanelDataClick = (): string => '[ApplyPanelData] ApplyPanelDataClick';
+    static ApplyPanelDataClickSuccess = (): string => '[ApplyPanelData] ApplyPanelDataClick Success';
 }
