@@ -10,6 +10,7 @@ import { Store } from "@ngrx/store";
 import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
 import { selectSystemInfo } from "../tool-belt.selector";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
+import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-system-options.component";
 
 @Injectable({
     providedIn: 'root'
@@ -18,7 +19,7 @@ export class RemoveSystemFacade implements IRemoveSystemFacade {
     constructor(private localStorageService: LocalStorageService,
          public store: Store, public backendService:BackendService) { }
          
-    removeSystem(nameOfRequest: string, systemName: string): Observable<any> {
+    removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
         return this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName]);
     }
 

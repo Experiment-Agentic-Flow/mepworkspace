@@ -3,10 +3,11 @@
  */
 
 import { InjectionToken } from '@angular/core';
+import { SystemOptionsReturnCodes } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
 
 export interface IRemoveSystemFacade {
-    removeSystem(nameOfRequest: string, systemName: string): Observable<any>;
+    removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes>;
     closeWindow(): void;
     windowResize(height: number): void;
     updateSystemInfo(systemName: string): void;

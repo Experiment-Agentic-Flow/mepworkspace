@@ -16,24 +16,16 @@ describe('SystemOptionsFacade', () => {
     let store: Store;
 
     facade = {} as SystemOptionsFacade;
-
     localStorageService = {} as LocalStorageService;
-    localStorageService.getStorage = jest.fn().mockReturnValue('test');
-    
     backendService = {} as BackendService;
-    backendService.onShowWindow = jest.fn();
     backendService.messageHandler = {} as any;
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-
     store = {} as Store;
-    store.select = jest.fn().mockReturnValue(of(['test']));
-    store.dispatch = jest.fn();
-    
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [],
             providers: [
-                SystemOptionsFacade,                
+                SystemOptionsFacade,
                 {
                     provide: LocalStorageService,
                     useClass: localStorageService,
@@ -55,6 +47,7 @@ describe('SystemOptionsFacade', () => {
     it('should request system options Create', () => {
         const systemName = 'test1'
         const selectedCategory = 'test2'
+        backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
         const selectSpy = jest.spyOn(backendService.messageHandler, "sendRequest")
         facade.requestSystemOptions('test', systemName, selectedCategory);
         expect(selectSpy).toHaveBeenCalledWith('test', [systemName, selectedCategory]);
@@ -64,12 +57,14 @@ describe('SystemOptionsFacade', () => {
         const systemName = 'test1';
         const selectedCategory = 'test2';
         const oldSystemName = 'oldTest';
+        backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
         const selectSpy = jest.spyOn(backendService.messageHandler, "sendRequest");
         facade.requestSystemOptions('test', systemName, selectedCategory, oldSystemName);
         expect(selectSpy).toHaveBeenCalledWith('test', [systemName, oldSystemName, selectedCategory]);
     });
 
     it('should close window', () => {
+        backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
         const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
         facade.closeWindow();
         expect(sendRequestSpy).toHaveBeenCalledWith('OnCloseWindow');
@@ -77,12 +72,15 @@ describe('SystemOptionsFacade', () => {
 
     it('should resize window', () => {
         const height = 500;
+        backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
         const sendRequestSpy = jest.spyOn(backendService.messageHandler, "sendRequest");
         facade.windowResize(height);
         expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
     });
 
     it('should update system info', () => {
+        store.select = jest.fn().mockReturnValue(of(['test']));
+        store.dispatch = jest.fn();
         const systemName = 'testSystem';
         const data: SystemInfo[] = [
             {
@@ -104,6 +102,7 @@ describe('SystemOptionsFacade', () => {
     });
 
     it('should get a localStorage item when getLocalStorageItem is called', () => {
+        localStorageService.getStorage = jest.fn().mockReturnValue('test');
         const key = 'testKey';
         const value = 'test';
 
@@ -112,6 +111,7 @@ describe('SystemOptionsFacade', () => {
     });
 
     it('should dispatch show window when is called', () => {
+        backendService.onShowWindow = jest.fn();
         const spy = jest.spyOn(backendService, 'onShowWindow');
         facade.showWindow();
         expect(spy).toHaveBeenCalled();

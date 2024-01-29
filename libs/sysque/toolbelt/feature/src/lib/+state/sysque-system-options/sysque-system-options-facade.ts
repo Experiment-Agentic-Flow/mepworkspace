@@ -10,6 +10,7 @@ import { Store } from "@ngrx/store";
 import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
 import { selectSystemInfo } from "../tool-belt.selector";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
+import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-system-options.component";
 
 @Injectable({
     providedIn: 'root'
@@ -18,7 +19,7 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
     constructor(private localStorageService: LocalStorageService,
          public store: Store, public backendService:BackendService) { }
 
-    requestSystemOptions(nameOfRequest: string, systemName: string, selectedCategory: string, oldSystemName?: string): Observable<any> {
+    requestSystemOptions(nameOfRequest: string, systemName: string, selectedCategory: string, oldSystemName?: string): Observable<SystemOptionsReturnCodes> {
         return oldSystemName == undefined ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
             : this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedCategory]);
     }
