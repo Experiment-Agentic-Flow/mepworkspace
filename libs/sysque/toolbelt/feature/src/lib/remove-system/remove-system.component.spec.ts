@@ -84,9 +84,8 @@ describe('RemoveSystemComponent', () => {
   });
   
   it('should call removeSystemFacade.removeSystem, updateSystemInfo, and closeWindow when removeSystem is called and result is not null', () => {
-    // Arrange
-    const result = of('test');
-    jest.spyOn(facade, 'removeSystem').mockReturnValue(result);
+    // Arrange    
+    jest.spyOn(facade, 'removeSystem');
     jest.spyOn(facade, 'updateSystemInfo');
     jest.spyOn(component, 'closeWindow');
     
