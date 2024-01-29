@@ -633,67 +633,35 @@ describe('OrdersEffects', () => {
   });
 
   describe('sendOrder$', () => {
-    it('should return a succeeded action when send order succeeds', () => {
-      const order = { id: '1' } as OrderResponse;
-      const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
+    const order = { id: '1' } as OrderResponse;
+    const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
+    let orderService: OrderService;
+    let ordersFacade: OrdersFacade;
 
-      const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, emailRequest).and.returnValue(of(true));
-      const ordersFacade = TestBed.inject(OrdersFacade);
+    beforeEach(() => {
+      orderService = TestBed.inject(OrderService);
+      ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
+      ordersFacade.orderLines$ = new BehaviorSubject(mockOrderLineResponse).asObservable();
+      spyOn(orderService, 'updateOrder').withArgs(order).and.returnValue(of({} as HttpResponse<Object>));
+      spyOn(orderService, 'updateOrderLine').withArgs(order.id, mockOrderLineResponse).and.returnValue(of(batchResponseMock));
+    });
+
+    it('should return a succeeded action when send order succeeds', () => {
+      spyOn(orderService, 'sendOrder').withArgs(order, emailRequest).and.returnValue(of(true));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
-
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
     });
 
-    it('should trigger the save order service call when the order is not digital', () => {
-      const order = { id: '1' } as OrderResponse;
-      const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
-
-      const orderService = TestBed.inject(OrderService);
-      const sendOrderSpy = spyOn(orderService, 'sendOrder').and.returnValue(of(true));
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.sendOrder$.subscribe((result) => emits.push(result));
-
-      actions$.next(OrdersActions.sendOrder({ emailRequest }));
-
-      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, emailRequest]);
-    });
-
-    it('should trigger the save digital order service call when the order is digital', () => {
-      const order = { id: '1', isDigital: true } as OrderResponse;
-      const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
-      const orderService = TestBed.inject(OrderService);
-      const sendDigitalOrderSpy = spyOn(orderService, 'sendOrder').and.returnValue(of(true));
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.sendOrder$.subscribe((result) => emits.push(result));
-
-      actions$.next(OrdersActions.sendOrder({ emailRequest }));
-
-      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, emailRequest]);
-    });
-
     it('should return an action when send order throws an error', () => {
-      const order = { id: '1' } as OrderResponse;
-      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
-      const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'sendOrder').withArgs(order, emailRequest).and.returnValue(throwError('error'));
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
-
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());

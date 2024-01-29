@@ -1,5 +1,5 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
@@ -1917,6 +1917,19 @@ describe('OrdersComponent', () => {
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeFalsy();
       });
+
+      it('should set isDigital', fakeAsync(() => {
+        component.orderDetailsComponent.supplierWasChanged = true;
+        component.order = { id: 'id-1', isDigital: null } as OrderResponse;
+        const hasErpRegistrationsSpy = spyOn((component as any), 'hasErpRegistrations').and.returnValue(of(true));
+
+        (component as any).sendOrder();
+
+        tick(100);
+
+        expect(hasErpRegistrationsSpy).toHaveBeenCalled();
+        expect(component.order.isDigital).toBeTrue();
+      }));
 
       [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
         it(`should show toast message when click on send ${phaseType.toLowerCase}`, () => {
