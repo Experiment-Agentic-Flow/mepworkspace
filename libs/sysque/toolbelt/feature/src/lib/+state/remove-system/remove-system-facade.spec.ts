@@ -11,8 +11,7 @@ describe('RemoveSystemFacade', () => {
     let localStorageService: LocalStorageService;
     let backendService: BackendService;
     let store: Store;
-
-    facade = {} as RemoveSystemFacade;
+   
     localStorageService = {} as LocalStorageService;
     backendService = {} as BackendService;
     backendService.messageHandler = {} as any;

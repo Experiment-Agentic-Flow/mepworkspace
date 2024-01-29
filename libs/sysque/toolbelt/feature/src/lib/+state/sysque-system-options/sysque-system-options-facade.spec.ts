@@ -14,8 +14,7 @@ describe('SystemOptionsFacade', () => {
     let localStorageService: LocalStorageService;
     let backendService: BackendService;
     let store: Store;
-
-    facade = {} as SystemOptionsFacade;
+    
     localStorageService = {} as LocalStorageService;
     backendService = {} as BackendService;
     backendService.messageHandler = {} as any;
