@@ -269,7 +269,6 @@ import { closeoutConfig } from './module-configs/closeout.config';
 import { contentDataConfig } from './module-configs/content-data.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
-import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorConfig } from './module-configs/disrtibutor.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
@@ -676,7 +675,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
-    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
+    HcuiEstimatesDataAccessModule,
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
   ],

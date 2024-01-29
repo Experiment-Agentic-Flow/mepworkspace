@@ -34,8 +34,6 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly copyJobOrchestratorURI: string;
-  readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorURI: string;
   readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
@@ -142,7 +140,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  copyJobOrchestratorURI = null;
   copyJobSagaHubConfig = null;
   distributorURI = null;
   relationshipManagerURI = null;
