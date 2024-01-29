@@ -10,7 +10,7 @@ import {
   OnChanges
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 

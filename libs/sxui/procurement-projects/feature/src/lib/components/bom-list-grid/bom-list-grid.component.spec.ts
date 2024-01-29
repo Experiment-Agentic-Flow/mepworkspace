@@ -14,7 +14,7 @@ import {
   SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomLineResponse, BomModel, OrderLineModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import {
@@ -318,8 +318,16 @@ describe('BomListGridComponent', () => {
     });
 
     it('should set the "No Data" message when there is no data available', () => {
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+
+      projectsFacade.boms$ = of(undefined);
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('procurementProjects.projectDetails.bomListGrid.noData');
+      expect(component.isLoading).toEqual(false)
     });
 
     it('should handle create new bom click from the toolbar', () => {
@@ -357,6 +365,19 @@ describe('BomListGridComponent', () => {
         expect(gridTitle.visible).toEqual(testCase.exepected);
       });
     });
+
+      it('should not show the default load panel', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = true;
+        fixture.detectChanges();
+
+        const loadPanel = fixture.componentInstance.gridOptions.loadPanel;
+
+        expect(loadPanel).toBeTruthy();
+        expect(loadPanel.enabled).toEqual(false);
+      });
 
     [
       { defaultConfiguration: true, exepected: false },

@@ -12,7 +12,7 @@ import {
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockService } from 'ng-mocks';
 import CustomStore from 'devextreme/data/custom_store';
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 describe('DistributorPricingService', () => {
   const getStore = (options: any) => {

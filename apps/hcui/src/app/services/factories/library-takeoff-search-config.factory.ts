@@ -31,10 +31,9 @@ export class LibraryTakeoffSearchConfigFactory {
         map((estimate) => estimate.industry)
       ),
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
     ]).pipe(
-      switchMap(([industry, isUKLicense, isCHLicense, isTopazDiscoveryNAMechEnabled]) => {
+      switchMap(([industry, isUKLicense, isTopazDiscoveryNAMechEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
@@ -43,7 +42,6 @@ export class LibraryTakeoffSearchConfigFactory {
           if (industry === DiscriminatorIndustry.Mechanical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
           }
-        } else if (isCHLicense) {
         } else {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
@@ -56,7 +54,7 @@ export class LibraryTakeoffSearchConfigFactory {
           }
         }
 
-        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, isCHLicense, industry));
+        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, industry));
 
         return forkJoin(configs);
       })

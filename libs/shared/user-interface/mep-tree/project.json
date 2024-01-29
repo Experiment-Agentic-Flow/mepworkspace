@@ -15,13 +15,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/mep-tree/src/test.ts",
-        "tsConfig": "libs/shared/user-interface/mep-tree/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-tree/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-tree/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-tree"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/shared-user-interface-mep-tree"
+      ]
     }
   },
   "tags": []
