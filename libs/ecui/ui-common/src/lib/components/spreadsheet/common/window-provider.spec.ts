@@ -1,5 +1,5 @@
 import { WindowProvider, WindowWrapper } from './window-provider'
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 describe('WindowWrapper', () => {
 

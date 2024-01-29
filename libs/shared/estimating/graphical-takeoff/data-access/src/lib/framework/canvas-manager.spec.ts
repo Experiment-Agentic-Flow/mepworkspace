@@ -3368,6 +3368,7 @@ describe('CanvasManager', () => {
           symbolPointId: 'id1',
         },
         layerId: 'layerId',
+        sourceName: "recepticle"
       };
     });
 
@@ -3426,6 +3427,45 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
+            sourceName: "recepticle"
+          };
+
+          expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+        });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('drawSearchResults: should set the sourceName on the shape from the results to draw', () => {
+        canvasManager.drawSearchResults(resultsToDraw);
+
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
+        resultsToDraw.matches.forEach((result) => {
+          const options = {
+            baseFill: 'red',
+            baseStroke: 'blue',
+            strokeWidth: 1,
+            baseVertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
+            searchId: resultsToDraw.searchId,
+            groupId: resultsToDraw.searchId,
+            groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+            ordinal: 4,
+            version: 1,
+            left: coords.x,
+            top: coords.y,
+            layerId: resultsToDraw.layerId,
+            sourceName: "recepticle"
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3468,6 +3508,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
+            sourceName: "recepticle"
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
