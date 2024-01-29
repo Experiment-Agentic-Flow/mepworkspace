@@ -336,34 +336,6 @@ describe('SummaryComponent', () => {
         expected: false,
       },
       {
-        region: 'CH',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: false,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: false,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
         region: 'UK',
         industry: 'HVAC',
         featureDevTopazDiscoveryNAMech: true,
@@ -406,20 +378,6 @@ describe('SummaryComponent', () => {
         expected: true,
       },
       {
-        region: 'CH',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
-        region: 'CH',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: false,
-        devTopazDiscoveryPriceUpdate: true,
-        expected: true,
-      },
-      {
         region: 'UK',
         industry: 'Electrical',
         featureDevTopazDiscoveryNAMech: true,
@@ -435,13 +393,6 @@ describe('SummaryComponent', () => {
       },
       {
         region: 'CA',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: false,
-        expected: true,
-      },
-      {
-        region: 'CH',
         industry: 'Electrical',
         featureDevTopazDiscoveryNAMech: true,
         devTopazDiscoveryPriceUpdate: false,
@@ -469,13 +420,6 @@ describe('SummaryComponent', () => {
         expected: true,
       },
       {
-        region: 'CH',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: false,
-        expected: true,
-      },
-      {
         region: 'UK',
         industry: 'HVAC',
         featureDevTopazDiscoveryNAMech: true,
@@ -491,13 +435,6 @@ describe('SummaryComponent', () => {
       },
       {
         region: 'CA',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: true,
-        devTopazDiscoveryPriceUpdate: false,
-        expected: true,
-      },
-      {
-        region: 'CH',
         industry: 'HVAC',
         featureDevTopazDiscoveryNAMech: true,
         devTopazDiscoveryPriceUpdate: false,

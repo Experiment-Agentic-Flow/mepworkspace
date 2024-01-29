@@ -11,4 +11,3 @@ export * from './lib/models/custom-item-form.model';
 export * from './lib/models/index';
 
 export * from './lib/config/item-manager.config';
-export * from './lib/application-services/state.service';
