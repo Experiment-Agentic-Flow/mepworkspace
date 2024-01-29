@@ -53,7 +53,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private contractorContactDetails: string;
   private numberOfItems: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
-  private saveBeforeSend: boolean = false;
 
   order: OrderResponse;
   isOrdered: boolean;
@@ -601,8 +600,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.saveBeforeSend = true;
-        this.saveOrder();
+        this.saveOrder(false, true);
       });
   }
 
@@ -681,7 +679,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  async saveOrder(isConvertedToOrder = false) {
+  async saveOrder(isConvertedToOrder = false, sendAfterSave = false) {
     const number = this.order.number;
     this.isBusy = true;
 
@@ -703,15 +701,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       } else {
         this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteSuccess': 'saveOrderSuccess'}`), null, 1000);
       }
-      if (this.saveBeforeSend) {
+      if (sendAfterSave) {
         this.sendOrder();
-        this.saveBeforeSend = false;
       }
     });
 
     this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.saveBeforeSend = false;
       if(isConvertedToOrder) {
         this.toastService.error(this.translocoService.translateObject('orders.convertToOrderFailure', { number }), null, 1000);
       } else {
