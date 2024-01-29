@@ -1,5 +1,5 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
@@ -956,15 +956,15 @@ describe('OrdersComponent', () => {
         expect(isDigital).toBeFalsy();
       });
 
-      it('should send order when saveBeforeSend=true', () => {
-        (component as any).saveBeforeSend = true;
+      it('should send order when after save', fakeAsync(() => {
         const sendOrderSpy = spyOn((component as any), 'sendOrder');
-        component.saveOrder();
+        component.saveOrder(false, true);
         saveSuccessSubject.next(true);
 
+        tick(100);
+
         expect(sendOrderSpy).toHaveBeenCalled();
-        expect((component as any).saveBeforeSend).toBeFalse();
-      });
+      }));
     });
 
     describe('Failure', () => {
