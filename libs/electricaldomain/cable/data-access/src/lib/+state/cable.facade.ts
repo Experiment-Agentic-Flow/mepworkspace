@@ -57,6 +57,8 @@ export class CableFacade {
   length$ = this.store.pipe(select(CableSelectors.length));
   size$ = this.store.pipe(select(CableSelectors.size));
 
+  complianceRules$ = this.store.pipe(select(CableSelectors.complianceRules));
+
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     console.log("Facade dispatching setCableTypeId with value:", typeId);
@@ -123,6 +125,18 @@ export class CableFacade {
 
   updateSizeId(sizeId : number): void {
     this.store.dispatch(CableActions.setSizeId({ sizeId }));
+  }
+
+  updateComplies201204(doesComply: boolean) : void {
+    this.store.dispatch(CableActions.setCompliesTo5226201Or5226204({ compliesTo5226201Or5226204: doesComply}));
+  }
+
+  updateComplies202203(doesComply: boolean) : void {
+    this.store.dispatch(CableActions.setCompliesTo5226202Or5226203({ compliesTo5226202Or5226203: doesComply}));
+  }
+
+  updateComplies204(doesComply: boolean) : void {
+    this.store.dispatch(CableActions.setCompliesTo5226204({ compliesTo5226204: doesComply}));
   }
 
 }

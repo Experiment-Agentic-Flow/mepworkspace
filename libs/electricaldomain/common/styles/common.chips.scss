@@ -1,22 +1,3 @@
-.mat-mdc-standard-chip.mat-mdc-chip-highlighted.mat-primary {
-    --mdc-chip-disabled-label-text-color: #171C1E !important;
-    // --mdc-chip-elevated-container-color: #DCEDF9 !important;
-    --mdc-chip-elevated-disabled-container-color: #3f51b5;
-    --mdc-chip-focus-state-layer-color: black;
-    --mdc-chip-focus-state-layer-opacity: 0.12;
-
-    --mdc-chip-label-text-color: #171C1E;
-    --mdc-chip-with-icon-icon-color: white;
-    --mdc-chip-with-icon-disabled-icon-color: white;
-    --mdc-chip-with-icon-selected-icon-color: white;
-    --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: white;
-    --mdc-chip-with-trailing-icon-trailing-icon-color: white;
-
-    border-radius: 9999px;
-    border: 1.5px solid var(--blue-blue-light, #217CBB);
-    background: var(--blue-blue-pale, #DCEDF9) !important;
-}
-
 .mat-mdc-standard-chip {
     border-radius: 9999px !important;
     --mdc-chip-label-text-color: var(--neutral-gray-10, #171C1E);
@@ -40,10 +21,34 @@
     border: 1px solid var(--neutral-gray-4, #90939F);
 }
 
+.common-chip.mat-mdc-chip-highlighted {
+    --mdc-chip-disabled-label-text-color: #171C1E !important;
+    // --mdc-chip-elevated-container-color: #DCEDF9 !important;
+    --mdc-chip-elevated-disabled-container-color: #3f51b5;
+    --mdc-chip-focus-state-layer-color: black;
+    --mdc-chip-focus-state-layer-opacity: 0.12;
+
+    --mdc-chip-label-text-color: #171C1E;
+    --mdc-chip-with-icon-icon-color: white;
+    --mdc-chip-with-icon-disabled-icon-color: white;
+    --mdc-chip-with-icon-selected-icon-color: white;
+    --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: white;
+    --mdc-chip-with-trailing-icon-trailing-icon-color: white;
+
+    border-radius: 9999px;
+    border: 1.5px solid var(--blue-blue-light, #217CBB);
+    background: var(--blue-blue-pale, #DCEDF9) !important;
+}
+
 .common-chip:hover {
     border-radius: 9999px;
     border: 1px solid var(--blue-blue-light, #217CBB) !important;
     background: var(--blue-blue-pale, #DCEDF9) !important;
+}
+
+.common-chip.highlighted {
+    border: 1px solid var(--blue-blue-light, #bb2121) !important;
+    background: var(--blue-blue-pale, #f9f6dc) !important;
 }
 
 .common-chip:active {
