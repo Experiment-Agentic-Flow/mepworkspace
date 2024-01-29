@@ -2,23 +2,13 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import {
-  AssemblyType,
-  Catalog,
-  DiscriminatorIndustry,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
-import {
-  AutomaticFittingsFacade,
-  AutomaticFittingsToggleFacade,
-} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  Annotation,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -26,11 +16,7 @@ import {
   DescriptionByTakeoffIds,
   SnackbarNames,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  Quantities,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -57,7 +43,7 @@ import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackb
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { SharedTakeoffService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -71,6 +57,7 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+  let sharedTakeoffService: SharedTakeoffService;
 
   let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
@@ -98,10 +85,10 @@ describe('GraphicalTakeoffComponent', () => {
     const toastService = MockService(MepToastService);
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
-      takeoffStarted$: takeoffSubject.asObservable(),
+      //takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
-      takeoffFinished$: takeoffFinishedSubject.asObservable(),
+      //takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
 
     stateService = MockService(StateService, {
@@ -163,12 +150,6 @@ describe('GraphicalTakeoffComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    const annotationObjectInfo = MockService(AnnotationObjectInfo, {
-      canGroupBeLinkedWithEstimating() {
-        return false;
-      },
-    });
-
     activeCanvasService = MockService(ActiveCanvasService, {
       nextTakeoff$: of(null),
     });
@@ -228,15 +209,9 @@ describe('GraphicalTakeoffComponent', () => {
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
-    const automaticFittingsFacade = MockService(AutomaticFittingsFacade, {
-      clearSolutionsFromState() {},
-      addConnector() {},
-      removeLastConnector() {},
-    });
-
-    const automaticFittingsToggleFacade = MockService(AutomaticFittingsToggleFacade, {
-      isFittingGenerationEnabled$: of(false),
-    });
+    sharedTakeoffService = MockService(SharedTakeoffService);
+    sharedTakeoffService.takeoffStarted$ = takeoffSubject;
+    sharedTakeoffService.takeoffFinished$ = takeoffFinishedSubject;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -244,10 +219,10 @@ describe('GraphicalTakeoffComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         GraphicalTakeoffComponent,
@@ -271,15 +246,13 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-        { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
-        { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
+        { provide: SharedTakeoffService, useValue: sharedTakeoffService },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1250,16 +1223,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should set isAutomaticFittings from StateService', () => {
-    stateService.featureAutomaticFittings$ = of(false);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isAutomaticFittings).toEqual(false);
-  });
-
   describe('onToggleSpinner()', () => {
     it('should show the spinner', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2085,478 +2048,6 @@ describe('GraphicalTakeoffComponent', () => {
       routerEventsSubject.next(navigationStartEvent);
 
       expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(0);
-    });
-  });
-
-  describe('automatic fittings preview', () => {
-    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled from the toggle, item is not assembly and the measure type is length when takeoff started', () => {
-      stateService.featureAutomaticFittings$ = of(true);
-      stateService.currentAnnotation$ = of(<any>{});
-
-      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-
-      expect(component.automaticFittingsEnabled).toEqual(true);
-    });
-
-    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled, item is not assembly and measure type changes to length', () => {
-      stateService.featureAutomaticFittings$ = of(true);
-      stateService.currentAnnotation$ = of(<any>{});
-
-      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Count, catalog: Catalog.TopazComponent });
-      measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
-
-      expect(component.automaticFittingsEnabled).toEqual(true);
-    });
-
-    it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {
-      stateService.featureAutomaticFittings$ = of(true);
-      stateService.currentAnnotation$ = of(<any>{});
-
-      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
-
-      fixture.detectChanges();
-
-      takeoffSubject.next(<any>{ id: '1', catalog: Catalog.TopazComponent });
-
-      expect(component.automaticFittingsEnabled).toEqual(false);
-      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled on changing measure type to count', () => {
-      stateService.featureAutomaticFittings$ = of(true);
-      stateService.currentAnnotation$ = of(<any>{});
-
-      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
-
-      fixture.detectChanges();
-
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-      measureTypeChangedSubject.next({ measureType: ItemMeasureType.Count });
-
-      expect(component.automaticFittingsEnabled).toEqual(false);
-      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
-    });
-
-    [Catalog.Assemblies, Catalog.AssemblyLibrary].forEach((assembly) => {
-      it('should set automaticFittingsEnabled to false when the takeoff item is an assembly', () => {
-        stateService.featureAutomaticFittings$ = of(true);
-        stateService.currentAnnotation$ = of(<any>{});
-
-        const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-        automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(false);
-
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
-
-        fixture.detectChanges();
-
-        takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: assembly });
-
-        expect(component.automaticFittingsEnabled).toEqual(false);
-        expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
-      });
-
-      [
-        [ItemMeasureType.Count, ItemMeasureType.Length],
-        [ItemMeasureType.Length, ItemMeasureType.Count],
-      ].forEach(([actualMeasureType, nextMeasureType]) => {
-        it(`should set automaticFittingsEnabled to false and clear solutions from state when the automatic fittings process is enabled, item is assembly and measure type changes to ${nextMeasureType}`, () => {
-          stateService.featureAutomaticFittings$ = of(true);
-          stateService.currentAnnotation$ = of(<any>{});
-
-          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          takeoffSubject.next(<any>{ id: '1', measureType: actualMeasureType, isAssembly: true });
-          measureTypeChangedSubject.next({ measureType: nextMeasureType });
-
-          expect(component.automaticFittingsEnabled).toEqual(false);
-        });
-      });
-    });
-
-    describe('drawing a line segment', () => {
-      [
-        {
-          previous: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [],
-          },
-          current: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12', counted: true },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-            ],
-          },
-        },
-        {
-          previous: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12', counted: true },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-            ],
-          },
-          current: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12', counted: true },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-              <any>{ id: '14', counted: true },
-              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }], counted: true },
-            ],
-          },
-        },
-      ].forEach((testCase) => {
-        it('should call addConnector with the last circle and line drawn when the automatic fittings process is enabled and both are counted elements', () => {
-          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
-
-          stateService.featureAutomaticFittings$ = of(true);
-          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
-
-          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          const addConnectorSpy = spyOn(automaticFittingsFacade, 'addConnector');
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          fixture.componentInstance;
-          fixture.detectChanges();
-
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-
-          currentAnnotationSubject.next(testCase.previous);
-
-          const length = testCase.current.annotations.length;
-          const expectedCircle = testCase.current.annotations[length - 1];
-          const expectedLine = testCase.current.annotations[length - 2];
-          currentAnnotationSubject.next(testCase.current);
-
-          expect(addConnectorSpy).toHaveBeenCalledOnceWith(expectedCircle, expectedLine, {
-            id: testCase.current.id,
-            description: testCase.current.description,
-          });
-        });
-      });
-
-      [
-        {
-          previous: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [],
-          },
-          current: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-            ],
-          },
-        },
-        {
-          previous: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-            ],
-          },
-          current: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-              <any>{ id: '14', counted: true },
-              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }] },
-            ],
-          },
-        },
-      ].forEach((testCase) => {
-        it('should not call addConnector when the automatic fittings process is enabled and one of the drawn elements is not counted', () => {
-          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
-
-          stateService.featureAutomaticFittings$ = of(true);
-          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
-
-          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          const addConnectorSpy = spyOn(automaticFittingsFacade, 'addConnector');
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          fixture.componentInstance;
-          fixture.detectChanges();
-
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-
-          currentAnnotationSubject.next(testCase.previous);
-          currentAnnotationSubject.next(testCase.current);
-
-          expect(addConnectorSpy).not.toHaveBeenCalled();
-        });
-      });
-    });
-
-    describe('undo of a line segment', () => {
-      [
-        {
-          previous: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12', counted: true },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-            ],
-          },
-          current: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [],
-          },
-        },
-        {
-          previous: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12', counted: true },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-              <any>{ id: '14', counted: true },
-              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }], counted: true },
-            ],
-          },
-          current: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12', counted: true },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-            ],
-          },
-        },
-      ].forEach((testCase) => {
-        it('should call removeLastConnector on undo of a line segment when the automatic fittings process is enabled and undone elements are counted', () => {
-          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
-
-          stateService.featureAutomaticFittings$ = of(true);
-          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
-
-          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          const removeLastConnectorSpy = spyOn(automaticFittingsFacade, 'removeLastConnector');
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          fixture.componentInstance;
-          fixture.detectChanges();
-
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-
-          currentAnnotationSubject.next(testCase.previous);
-          currentAnnotationSubject.next(testCase.current);
-
-          expect(removeLastConnectorSpy).toHaveBeenCalledTimes(1);
-        });
-      });
-
-      [
-        {
-          previous: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12', counted: true },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
-            ],
-          },
-          current: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [],
-          },
-        },
-        {
-          previous: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [
-              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
-            ],
-          },
-          current: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [],
-          },
-        },
-      ].forEach((testCase) => {
-        it('should not call removeLastConnector when the automatic fittings process is enabled but one of the undone elements is not counted', () => {
-          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
-
-          stateService.featureAutomaticFittings$ = of(true);
-          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
-
-          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          const removeLastConnectorSpy = spyOn(automaticFittingsFacade, 'removeLastConnector');
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          fixture.componentInstance;
-          fixture.detectChanges();
-
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-
-          currentAnnotationSubject.next(testCase.previous);
-          currentAnnotationSubject.next(testCase.current);
-
-          expect(removeLastConnectorSpy).not.toHaveBeenCalled();
-        });
-      });
-
-      [
-        {
-          previous: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [<any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] }],
-          },
-          current: <any>{
-            id: '3',
-            description: 'description',
-            annotations: [],
-          },
-        },
-        {
-          previous: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [],
-          },
-          current: <any>{
-            id: '2',
-            description: 'description',
-            annotations: [],
-          },
-        },
-      ].forEach((testCase) => {
-        it('should not call removeLastConnector when the automatic fittings process is enabled but one of the undone elements is undefined', () => {
-          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
-
-          stateService.featureAutomaticFittings$ = of(true);
-          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
-
-          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          const removeLastConnectorSpy = spyOn(automaticFittingsFacade, 'removeLastConnector');
-
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          fixture.componentInstance;
-          fixture.detectChanges();
-
-          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-
-          currentAnnotationSubject.next(testCase.previous);
-          currentAnnotationSubject.next(testCase.current);
-
-          expect(removeLastConnectorSpy).not.toHaveBeenCalled();
-        });
-      });
-    });
-
-    it('should unsubscribe AF events when takeoffFinished$ emits and automaticFittingsEnabled is true', () => {
-      stateService.featureAutomaticFittings$ = of(true);
-      stateService.currentAnnotation$ = of(<any>{});
-
-      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
-      fixture.detectChanges();
-
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length, catalog: Catalog.TopazComponent });
-      expect(component.automaticFittingsEnabled).toEqual(true);
-
-      takeoffFinishedSubject.next();
-      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it('should clear solutions from state when the quantity is cleared, the automatic fittings process is enabled and solutions are generated', () => {
-      stateService.featureAutomaticFittings$ = of(true);
-      stateService.currentAnnotation$ = of(<any>{});
-
-      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
-
-      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.automaticFittingsEnabled = true;
-      takeoffQtyClearedSubject.next();
-
-      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
   });
 
