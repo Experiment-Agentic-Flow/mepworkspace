@@ -12,6 +12,7 @@ import {
   VerticalLengths,
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -21,7 +22,6 @@ import { StateService } from '../../application-services/state.service';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
 import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/maximum-zoom-level.component';
 import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
-import { SymbolPointsOverviewComponent } from '../../components/symbol-points-overview/symbol-points-overview.component';
 import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
 import { SettingsManagementComponent } from './settings-management.component';
 

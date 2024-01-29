@@ -1,27 +1,37 @@
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint, SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { SymbolPointsOverviewComponent } from './symbol-points-overview.component';
 
 describe('SymbolPointsOverviewComponent', () => {
   let component: SymbolPointsOverviewComponent;
   let fixture: ComponentFixture<SymbolPointsOverviewComponent>;
-  let stateService: StateService;
+  let symbolPointsFacade: SymbolPointsFacade;
+
+  @Component({ selector: 'mep-point-style-viewer', template: '' })
+  class PointStyleViewerStubComponent {
+    @Input() circleStyle: string = '';
+    @Input() symbolPointId: string = '';
+    @Input() fill: string = '';
+    @Input() strokeColor: string = '';
+    @Input() strokeWidth: number = 0;
+    @Input() radius: number = 0;
+    @Input() height = 44;
+    @Input() width = 44;
+  }
 
   beforeEach(async () => {
-    stateService = MockService(StateService, {
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
       allSymbolPoints$: EMPTY,
       selectedCompanySymbolPointIds$: EMPTY,
       selectedCompanyDefaultSymbolPointIds$: EMPTY,
-      saveCompanySelectedSymbolPointIds: () => {},
     });
-    spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -35,8 +45,9 @@ describe('SymbolPointsOverviewComponent', () => {
         }),
         DevextremeTestDoublesModule,
       ],
-      declarations: [SymbolPointsOverviewComponent, MockComponent(PointStyleViewerComponent)],
-      providers: [{ provide: StateService, useValue: stateService }],
+      // MockComponent(PointStyleViewerStubComponent), doesn't work
+      declarations: [SymbolPointsOverviewComponent, PointStyleViewerStubComponent],
+      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade }],
     }).compileComponents();
 
     // reset created component so that the one from a previous test is not used accidentally
@@ -63,11 +74,11 @@ describe('SymbolPointsOverviewComponent', () => {
       expect(component.tabs).toEqual([
         {
           id: SymbolPointLevel.Default,
-          label: 'settings.symbolPoints.defaultSymbols',
+          label: 'symbolPoints.defaultSymbols',
         },
         {
           id: SymbolPointLevel.Company,
-          label: 'settings.symbolPoints.companySymbols',
+          label: 'symbolPoints.companySymbols',
         },
       ]);
     });
@@ -85,7 +96,7 @@ describe('SymbolPointsOverviewComponent', () => {
         { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
       ];
 
-      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
       expect(component.dataSource).toBeTruthy();
@@ -94,7 +105,7 @@ describe('SymbolPointsOverviewComponent', () => {
     });
 
     it('should set the correct selected symbol point ids', () => {
-      stateService.selectedCompanyDefaultSymbolPointIds$ = of(['1', '2']);
+      symbolPointsFacade.selectedCompanyDefaultSymbolPointIds$ = of(['1', '2']);
       createComponent();
 
       expect(component.selectedSymbolPointIds).toEqual(['1', '2']);
@@ -113,7 +124,7 @@ describe('SymbolPointsOverviewComponent', () => {
         { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
       ];
 
-      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
       expect(component.disabledApplyButton).toBe(false);
@@ -122,7 +133,7 @@ describe('SymbolPointsOverviewComponent', () => {
     it('should set the correct disabled apply button when there are no symbol points', () => {
       const allSymbolPoints: SymbolPoint[] = [];
 
-      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
       expect(component.disabledApplyButton).toBe(true);
@@ -131,7 +142,7 @@ describe('SymbolPointsOverviewComponent', () => {
     it('should set the correct disabled apply button when there are no symbol points for the active tab ', () => {
       const allSymbolPoints: SymbolPoint[] = [{ id: '2', name: 'test2', isDefault: false } as SymbolPoint];
 
-      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
       expect(component.disabledApplyButton).toBe(true);
@@ -145,12 +156,49 @@ describe('SymbolPointsOverviewComponent', () => {
         { id: '3', name: 'test1', isDefault: true } as SymbolPoint,
       ];
 
-      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
       expect(component.dataSource).toBeTruthy();
       component.dataSource.load();
       expect(component.dataSource.items()).toEqual([allSymbolPoints[3], allSymbolPoints[1], allSymbolPoints[2]]);
+    });
+
+    it('should sort the symbol points by name when name is not defined for second item', () => {
+      const allSymbolPoints: SymbolPoint[] = [
+        { id: '2', name: 'test2', isDefault: true } as SymbolPoint,
+        { id: '1', isDefault: true } as SymbolPoint,
+        { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
+      ];
+
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
+      createComponent();
+
+      expect(component.dataSource).toBeTruthy();
+      component.dataSource.load();
+      expect(component.dataSource.items()).toEqual([allSymbolPoints[0], allSymbolPoints[2], allSymbolPoints[1]]);
+    });
+
+    it('should sort the symbol points by name when name is not defined for first item', () => {
+      const allSymbolPoints: SymbolPoint[] = [
+        { id: '1', isDefault: true } as SymbolPoint,
+        { id: '2', name: 'test2', isDefault: true } as SymbolPoint,
+      ];
+
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
+      createComponent();
+
+      expect(component.dataSource).toBeTruthy();
+      component.dataSource.load();
+      expect(component.dataSource.items()).toEqual([allSymbolPoints[1], allSymbolPoints[0]]);
+    });
+  });
+
+  describe('SymbolPointLevel', () => {
+    it('should have the correct values', () => {
+      createComponent();
+      expect(component.SymbolPointLevel.Default).toBe('Default');
+      expect(component.SymbolPointLevel.Company).toBe('Company');
     });
   });
 
@@ -170,8 +218,8 @@ describe('SymbolPointsOverviewComponent', () => {
         { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
       ];
 
-      stateService.selectedCompanyDefaultSymbolPointIds$ = of(['3']);
-      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      symbolPointsFacade.selectedCompanyDefaultSymbolPointIds$ = of(['3']);
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
 
       createComponent();
 
@@ -190,8 +238,8 @@ describe('SymbolPointsOverviewComponent', () => {
         { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
       ];
 
-      stateService.selectedCompanySymbolPointIds$ = of(['2']);
-      stateService.allSymbolPoints$ = of(allSymbolPoints);
+      symbolPointsFacade.selectedCompanySymbolPointIds$ = of(['2']);
+      symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
 
       createComponent();
 
@@ -207,12 +255,14 @@ describe('SymbolPointsOverviewComponent', () => {
   describe('onUpdateSymbolPoints', () => {
     [SymbolPointLevel.Default, SymbolPointLevel.Company].forEach((symbolPointLevel) => {
       it(`should call saveCompanySelectedSymbolPointIds with correct parameters for ${symbolPointLevel} Symbols tab`, () => {
+        jest.spyOn(symbolPointsFacade, 'saveCompanySelectedSymbolPointIds');
+
         createComponent();
         component.activeTab = symbolPointLevel;
 
         component.onUpdateSymbolPoints(['1', '2']);
 
-        expect(stateService.saveCompanySelectedSymbolPointIds).toHaveBeenCalledWith(
+        expect(symbolPointsFacade.saveCompanySelectedSymbolPointIds).toHaveBeenCalledWith(
           ['1', '2'],
           symbolPointLevel === SymbolPointLevel.Default
         );
