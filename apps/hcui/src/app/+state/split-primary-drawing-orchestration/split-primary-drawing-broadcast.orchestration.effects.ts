@@ -20,104 +20,105 @@ export class SplitPrimaryDrawingBroadcastOrchestrationEffects {
     private translocoService: TranslocoService
   ) {}
 
-  broadcastLinkLineItemAnnotation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation),
-      map((action) => {
-        return TakeoffOrchestratorActions.linkLineItemAnnotation({
-          linkItem: action.payload.linkItem,
-        });
-      })
-    )
-  );
+  // broadcastLinkLineItemAnnotation$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation),
+  //     map((action) => {
+  //       return TakeoffOrchestratorActions.linkLineItemAnnotation({
+  //         linkItem: action.payload.linkItem,
+  //       });
+  //     })
+  //   )
+  // );
 
-  broadcastLinkAnnotationSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationBroadcastActions.broadcastLinkAnnotationSuccess),
-      map(() => {
-        return SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted();
-      })
-    )
-  );
+  // broadcastLinkAnnotationSuccess$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(AnnotationBroadcastActions.broadcastLinkAnnotationSuccess),
+  //     map(() => {
+  //       return SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted();
+  //     })
+  //   )
+  // );
 
-  broadcastUpdateScale$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale),
-      map((action) => {
-        return TakeoffOrchestratorActions.updateScale({
-          drawingId: action.payload.drawingId,
-          scaleMultiplierRatio: action.payload.scaleMultiplier,
-        });
-      })
-    )
-  );
+  // broadcastUpdateScale$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale),
+  //     map((action) => {
+  //       return TakeoffOrchestratorActions.updateScale({
+  //         drawingId: action.payload.drawingId,
+  //         scaleMultiplierRatio: action.payload.scaleMultiplier,
+  //       });
+  //     })
+  //   )
+  // );
 
-  broadcastStartDeleteTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff),
-      map((action) => {
-        const deleteItem = {
-          estimateLineItemId: action.payload.estimateLineItemId,
-          annotationGroupId: action.payload.annotationGroupId,
-          estimateId: action.payload.estimateId,
-        };
-        return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem });
-      })
-    )
-  );
+  // broadcastStartDeleteTakeoff$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff),
+  //     map((action) => {
+  //       const deleteItem = {
+  //         estimateLineItemId: action.payload.estimateLineItemId,
+  //         annotationGroupId: action.payload.annotationGroupId,
+  //         estimateId: action.payload.estimateId,
+  //       };
+  //       return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem });
+  //     })
+  //   )
+  // );
 
-  broadcastDeleteTakeoffFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed),
-        map((action) => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
-          return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
-            groupId: action.payload.annotationGroupId,
-          });
-        })
-      ),
-    { dispatch: false }
-  );
+  // broadcastDeleteTakeoffFailure$ = createEffect(
+  //   () =>
+  //     this.actions$.pipe(
+  //       ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed),
+  //       map((action) => {
+  //         this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
+  //         return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
+  //           groupId: action.payload.annotationGroupId,
+  //         });
+  //       })
+  //     ),
+  //   { dispatch: false }
+  // );
 
-  broadcastDeleteTakeoffSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
-      map(() => {
-        return SplitPrimaryDrawingActions.deleteTakeoffCompleted();
-      })
-    )
-  );
+  // broadcastDeleteTakeoffSuccess$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
+  //     map(() => {
+  //       return SplitPrimaryDrawingActions.deleteTakeoffCompleted();
+  //     })
+  //   )
+  // );
 
-  broadcastCancelTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
-      map(() => {
-        return CoreTakeoffAction.cancelTakeoff();
-      })
-    )
-  );
+  // broadcastCancelTakeoff$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
+  //     map(() => {
+  //       return CoreTakeoffAction.cancelTakeoff();
+  //     })
+  //   )
+  // );
 
-  broadcastDeleteLineItemsByAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations),
-      map((action) => {
-        const itemIds = action.payload.itemIds;
-        const annotationDetails = action.payload.annotationDetails;
-        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-          itemIds: itemIds,
-          annotationDetails: annotationDetails,
-        });
-      })
-    )
-  );
+  // broadcastDeleteLineItemsByAnnotations$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations),
+  //     map((action) => {
+  //       const itemIds = action.payload.itemIds;
+  //       const annotationDetails = action.payload.annotationDetails;
+  //       return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+  //         itemIds: itemIds,
+  //         annotationDetails: annotationDetails,
+  //       });
+  //     })
+  //   )
+  // );
 
-  broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
-      map((action) => {
-        return AnnotationAction.setCurrentAnnotationGroup(action.payload.currentAnnotation);
-      })
-    )
-  );
+  // broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
+  //   //in takeoff orchestator sa il pui
+  //   this.actions$.pipe(
+  //     ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
+  //     map((action) => {
+  //       return AnnotationAction.setCurrentAnnotationGroup(action.payload.currentAnnotation);
+  //     })
+  //   )
+  // );
 }
