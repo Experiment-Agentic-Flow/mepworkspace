@@ -103,7 +103,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickSelectSizeDropdown() => ActionsHelper.Click(_bySelectSizeDropdown);
 
-    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown, Times.THREE_SECONDS);
+    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown);
 
     public void ClickTakeoffButton()
     {
@@ -116,11 +116,11 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void EnterDataInContentSourceSearchTextbox(string data) => ActionsHelper.SendKeys(_byContentSearchInput, data);
 
-    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data, 0, Times.THREE_SECONDS);
+    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
 
-    public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data, 0, Times.THREE_SECONDS);
+    public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
 
-    public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data, 0, Times.THREE_SECONDS);
+    public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data);
 
     public bool IsCountQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.THREE_SECONDS);
 

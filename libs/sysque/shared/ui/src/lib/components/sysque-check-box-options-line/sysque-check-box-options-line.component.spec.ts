@@ -1,0 +1,35 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SysqueCheckboxOptionsLineComponent } from './sysque-check-box-options-line.component';
+import { SysqueCheckBoxVM } from '../../models/sysque-check-box-vm';
+
+
+describe('SysqueCheckboxOptionsLineComponent', () => {
+  let component: SysqueCheckboxOptionsLineComponent;
+  let fixture: ComponentFixture<SysqueCheckboxOptionsLineComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [SysqueCheckboxOptionsLineComponent],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SysqueCheckboxOptionsLineComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should create items for checkboxItems in ngOnInit', () => {
+    component.checkboxItems = [
+      {label: 'title1', isChecked: false},
+      {label: 'title2', isChecked: true}
+    ] as SysqueCheckBoxVM[];
+    component.ngOnInit();
+    expect(component.items.length).toBe(2);
+    expect(component.items[0]).toEqual({label: 'title1', isChecked: false});
+    expect(component.items[1]).toEqual({label: 'title2', isChecked: true});
+  });
+});
