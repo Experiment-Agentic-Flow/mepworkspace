@@ -33,11 +33,11 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private TearDownHelper _tearDownHelper;
+    private SetUpTearDownHelper _tearDownHelper;
 
     public PricingSteps(BomHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, PickSuppliersPage pickSuppliersPage,
                         PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                        PricingResultsPage pricingResultsPage, PriceHelper pricingSupporter, TearDownHelper tearDownHelper)
+                        PricingResultsPage pricingResultsPage, PriceHelper pricingSupporter, SetUpTearDownHelper tearDownHelper)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
