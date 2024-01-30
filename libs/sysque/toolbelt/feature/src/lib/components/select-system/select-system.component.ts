@@ -36,10 +36,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "490px" : "323px";
     });
-   // this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-    // this.systemState = this.selectSystemFacade.getSystemState();
-    // this.selectedSystem = this.systemState?.selectedSystem ?? "";
   }     
 
   onValueChanged(e: any) {

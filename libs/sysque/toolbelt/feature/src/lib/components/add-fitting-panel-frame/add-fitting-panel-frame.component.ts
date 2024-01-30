@@ -1,5 +1,4 @@
 import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
-import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -8,9 +7,9 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { SystemState } from '../../models/system-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
-import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -19,7 +18,6 @@ import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } fro
 })
 export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   isPanelSystem = true;
-  // tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   system: string = '';
   menuItems: any[] = [
     { label: 'Create System', disabled: false },
@@ -35,90 +33,30 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
-  //fittingsList: Item[];
   addFittingState = new SysqueElectricalState(); 
-  systemInfo$: Observable<import("c:/sysque/web/mepworkspace/libs/sysque/toolbelt/data-access/src/lib/domain/system-info").SystemInfo[]>;
+  systemInfo$: Observable<SystemInfo[]>;
 
-  // //as sample data
-  // checkBoxConfigs: CheckBoxConfig[] = [
-  //   CheckBoxConfig.create('11', true),
-  //   CheckBoxConfig.create('22', false),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('1', false),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('11', true),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('10', true),
-  //   CheckBoxConfig.create('7', true),
-  //   CheckBoxConfig.create('1', false),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('11', true),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('10', true),
-  //   CheckBoxConfig.create('7', true),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('10', true),
-  //   CheckBoxConfig.create('7', true),
-  //   CheckBoxConfig.create('1', false),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('11', true),
-  //   CheckBoxConfig.create('12', false),
-  //   CheckBoxConfig.create('10', true),
-  //   CheckBoxConfig.create('7', true),
-  // ];
-
-  constructor(
+  
+  constructor( private cdRef: ChangeDetectorRef   ,
             @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
   ngAfterViewInit(): void {
-    // this.addFittingState = this.facade.getAddFittingState();
-    // console.log('add state', this.addFittingState);
-    // this.systemInfo$ = of(this.addFittingState.systemList);
-    // this.fittingsList$ = of(this.addFittingState.fittingList)
-    // this.categoryList$ = of(this.addFittingState.categoryList)
-    
-    this.addFittingState = this.facade.getDockedState();
+    this.addFittingState = this.facade.getAddFittingState();
     console.log('add state', this.addFittingState);
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
-  //   this.addFittingState.fittingList = [];
-  //   this.fittingsList$.subscribe((data) => {
-  //     data.forEach((item) => {
-  //       item.tooltipItems = this.getTooltipItemInfo(item);
-  //       this.addFittingState.fittingList.push(item);
-  //     });
-  // });
-}
+    this.cdRef.detectChanges(); 
+  }
+
+
   ngOnInit(): void {
 
     window.addEventListener('storage', this.storageEventListener.bind(this));
+   
   }
-    // this.system = '';
-    // this.isPanelSystem = true;
-    // this.fittingsList$.subscribe((data) => {
-    //   data.forEach((item) => {
-    //     item.tooltipItems = this.getTooltipItemInfo(item);
-    //     this.fittingsList.push(item);
-    //   });
-    // });
-    // this.addFittingState = this.facade.getAddFittingState();
-    // this.fittingsList$ = of(this.addFittingState.fittingList)
-    // this.categoryList$ = of(this.addFittingState.categoryList)
+   
 
-    // this.addFittingState = this.facade.getAddFittingState();
-    // console.log('add state', this.addFittingState);
-    // this.systemInfo$ = of(this.addFittingState.systemList);
-    // this.fittingsList$ = of(this.addFittingState.fittingList)
-    // this.categoryList$ = of(this.addFittingState.categoryList)
-   // this.addFittingState = this.facade.getAddFittingState();
-
-
-    // this.systemInfo$ = of(this.addFittingState.systemList);
-    // this.fittingsList$ = of(this.addFittingState.fittingList)
-    // this.categoryList$ = of(this.addFittingState.categoryList)
-  //}
  
   onValueChanged(e: any) {
     if(e.value === undefined) return;
@@ -126,12 +64,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
-    this.categoryList$ =this.facade.notifyGetCategoryListAction(e.value as string)
+    this.categoryList$ =this.facade.notifyGetCategoryListAction(e.value as string);
     this.categoryList$.subscribe(categories => {
       this.addFittingState.categoryList = categories;
     });
     this.setDefaultCategoryAndFittingList();
-    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
 
   }
 
@@ -165,16 +102,10 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   onCategoryChanged(e: any) {
     if(e.value === undefined) return;
-    this.fittingsList$ = of([]);
-    // this.fittingsList = [];
-    
+    this.fittingsList$ = of([]);    
     this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value))
-    // this.systemState.selectedCategory = e.value;
-    // this.facade.updateLocalStorage(GlobalConstants.SYSTEM_STATE, this.systemState);
     this.addFittingState.selectedCategory = e.value;
     this.addFittingState.fittingList = [];
-    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
-
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
         item.tooltipItems = this.getTooltipItemInfo(item);
@@ -225,8 +156,14 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  private storageEventListener(event: StorageEvent) {
+  storageEventListener(event: StorageEvent) {
    console.log('storage event', event);
+
+
+   if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
+    const data = JSON.parse(event.newValue);
+    this.addFittingState = data;
+  }
    
   }
  

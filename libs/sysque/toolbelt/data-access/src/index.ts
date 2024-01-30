@@ -15,3 +15,4 @@ export * from './lib/domain/facades-models/toolbelt-facade-interface';
 export * from './lib/domain/facades-models/app-shell-facade-interface';
 export * from './lib/domain/facades-models/add-fitting-popup-facade-interface';
 export * from './lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
+export * from './lib/domain/facades-models/manage-mode-panel-frame-facade-interface';

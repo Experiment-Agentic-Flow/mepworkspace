@@ -28,7 +28,8 @@ export class GlobalConstants {
 
     public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
     public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
-    public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
+    public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
+    public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
 
 
     // System State Manager Keys

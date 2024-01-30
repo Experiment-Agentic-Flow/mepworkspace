@@ -7,54 +7,49 @@ import { of } from 'rxjs';
 import { selectCategories, selectFittings } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AddFittingPanelFrameFacade } from './add-fitting-panel-frame-facade';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 
 describe('AddFittingPanelFrameFacade', () => {
   let store: MockStore;
   let facade: AddFittingPanelFrameFacade;
   let localStorageService: LocalStorageService;
+  let stateManager:SystemStateManager ;;
+  let backendService: BackendService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         AddFittingPanelFrameFacade,
         provideMockStore(),
-        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } }
+        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() }} ,
+        {provide: SystemStateManager, useValue: {saveChanges : jest.fn()}},
+        {provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() }}}
       ],
     });
 
     store = TestBed.inject(MockStore);
     facade = TestBed.inject(AddFittingPanelFrameFacade);
     localStorageService = TestBed.inject(LocalStorageService);
+    stateManager = TestBed.inject(SystemStateManager);
+    backendService = TestBed.inject(BackendService);
   });
 
-  it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
-    const system = 'testSystem';
-    const value = 'testValue';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.notifyGetFittingsListAction(system, value);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value }));
-  });
-
-  it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
-    const system = 'testSystem';
-    const value = 'testValue';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.notifyGetFittingsListAction(system, value);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value }));
-  });
-
-  it('should dispatch getCategoryListAction when notifyGetCategoryListAction is called', () => {
+  it('should send request to get category list when notifyGetCategoryListAction is called', (done) => {
     const systemName = 'testSystem';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.notifyGetCategoryListAction(systemName);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(getCategoryListAction({ systemName }));
+    const categories: TabDescription[] = [];
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(categories);
+  
+    facade.notifyGetCategoryListAction(systemName).subscribe((result) => {
+      expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetCategories', [systemName]);
+      expect(result).toEqual(categories);
+      done();
+    });
   });
+  
 
   it('should select categories when selectCategories is called', (done) => {
     const categories = [{ /* your TabDescription here */ }];
