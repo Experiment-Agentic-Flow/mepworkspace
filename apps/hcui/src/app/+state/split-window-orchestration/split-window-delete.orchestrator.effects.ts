@@ -1,18 +1,15 @@
 import { Injectable } from '@angular/core';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class SplitWindowDeleteOrchestratorEffects {
@@ -61,20 +58,6 @@ export class SplitWindowDeleteOrchestratorEffects {
     )
   );
 
-  broadcastDeleteLineItemsByAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations),
-      map((action) => {
-        const itemIds = action.payload.itemIds;
-        const annotationDetails = action.payload.annotationDetails;
-        return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-          itemIds: itemIds,
-          annotationDetails: annotationDetails,
-        });
-      })
-    )
-  );
-
   deleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -103,36 +86,6 @@ export class SplitWindowDeleteOrchestratorEffects {
             SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
               annotationGroupId: action.deleteErrorInformation.annotationGroupId,
             })
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
-  deleteLineItemsByAnnotationsFailed$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.estimateTakeoffError),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(() => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed()
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
-  deleteLineItemsByAnnotationsSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(() => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess()
           );
         })
       ),

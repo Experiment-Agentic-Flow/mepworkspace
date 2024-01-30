@@ -14,7 +14,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
     private broadcastService: BroadcastService,
     private translocoService: TranslocoService,
     private toastService: MepToastService
-  ) { }
+  ) {}
 
   combinePrimaryDrawing$ = createEffect(
     () =>
@@ -104,21 +104,19 @@ export class SplitPrimaryDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingActions.cancelTakeoff),
         map(() =>
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
-          )
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing())
         )
       ),
     { dispatch: false }
   );
 
-  broadcastDeleteLineItemsByAnnotations$ = createEffect(
+  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingActions.deleteLineItemsByAnnotations),
+        ofType(SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup),
         map((action) =>
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
+            SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
               itemIds: action.payload.itemIds,
               annotationDetails: action.payload.annotationDetails,
             })
@@ -128,26 +126,31 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastDeleteLineItemsByAnnotationsFailed$ = createEffect(
+  broadcastUpdateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed),
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess),
+
         map(() => {
-          this.toastService.error(
-            this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.failed')
+          this.toastService.success(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
+            )
           );
         })
       ),
     { dispatch: false }
   );
 
-  broadcastDeleteLineItemsByAnnotationsSuccess$ = createEffect(
+  broadcastUpdateLineItemByChangingAnnotationGroupFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess),
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure),
         map(() => {
-          this.toastService.success(
-            this.translocoService.translate('splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.success')
+          this.toastService.error(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
+            )
           );
         })
       ),
