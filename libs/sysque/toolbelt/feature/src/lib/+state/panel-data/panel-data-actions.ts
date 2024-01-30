@@ -1,6 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { ApplyPanelDataActionsNames } from './panel-data-action-name';
 import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
+import { SelectedPanelDataItems } from '../../models/selected-panelData-items';
 
 export const InitializeProjectData = createAction(ApplyPanelDataActionsNames.InitializeProjectData());
 
@@ -37,4 +38,14 @@ export const ChangeApplyPanelDialogSize = createAction(
 export const ChangeApplyPanelDialogSizeSuccess = createAction(
   ApplyPanelDataActionsNames.ChangeApplyPanelDialogSizeSuccess(),
   props<{ response: string }>()
+);
+
+export const ApplyPanelData = createAction(
+  ApplyPanelDataActionsNames.ApplyPanelDataClick(),
+  props<{ item:SelectedPanelDataItems }>()
+);
+
+export const ApplyPanelDataSuccess = createAction(
+  ApplyPanelDataActionsNames.ApplyPanelDataClickSuccess(),
+  props<{ response: any }>()
 );

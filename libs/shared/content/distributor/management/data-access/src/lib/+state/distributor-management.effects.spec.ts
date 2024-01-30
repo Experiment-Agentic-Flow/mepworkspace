@@ -8,10 +8,8 @@ import * as DistributorManagementActions from './distributor-management.actions'
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import {
   CreateRelationshipRequest,
-  DistributorResponse,
   ErpVendorResponse,
   Paginated,
-  RelationshipResponse,
   RelationshipStatus,
   UpdateRelationshipRequest,
 } from '@hcworkspace/shared/content/distributor/management/model';
@@ -22,7 +20,6 @@ import { DistributorService } from '../services/distributor.service';
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
   let mockRelationships;
-  let mockDistributor;
   let mockErpVendorsResponse;
 
   beforeEach(() => {
@@ -90,21 +87,6 @@ describe('DistributorManagementEffects', () => {
       pageSize: 1,
     } as any;
 
-    mockDistributor = {
-      id: '1',
-      name: 'Distributor test',
-      branchName: 'Branch name',
-      phone: '123456789',
-      address: {
-        address1: 'address1',
-        address2: 'address2',
-        city: 'city',
-        stateProvince: 'state',
-        postalCode: 'postalCode',
-        country: 'country',
-      },
-    } as DistributorResponse;
-
     mockErpVendorsResponse = {
       itemCount: 2,
       items: [
@@ -134,17 +116,12 @@ describe('DistributorManagementEffects', () => {
       deleteRelationship: () => EMPTY,
     });
 
-    const distributorService = MockService(DistributorService, {
-      getDistributor: () => EMPTY,
-    });
-
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         DistributorManagementEffects,
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationService },
         { provide: RelationshipManagerService, useFactory: () => relationshipManagerService },
-        { provide: DistributorService, useFactory: () => distributorService },
         provideMockActions(() => actions$),
       ],
     });
@@ -320,40 +297,6 @@ describe('DistributorManagementEffects', () => {
           relationships: dummyRelationshipsReturn as any,
         })
       );
-    });
-  });
-
-  describe('loadDistributor', () => {
-    it('should GET distributor and dispatch loadDistributorSuccess action', () => {
-      const service = TestBed.inject(DistributorService);
-      const effects = TestBed.inject(DistributorManagementEffects);
-
-      const expectedResult = mockDistributor;
-      service.getDistributor = jasmine.createSpy('getDistributor').and.returnValue(of(mockDistributor));
-
-      let result;
-      effects.loadDistributor$.subscribe((action) => (result = action));
-
-      actions$.next(DistributorManagementActions.loadDistributor({ distributorId: '1' }));
-
-      expect(service.getDistributor).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(DistributorManagementActions.loadDistributorSuccess({ distributor: expectedResult }));
-    });
-
-    it('should dispatch loadDistributorFailure action when error is thrown from getDistributor on the service ', () => {
-      const service = TestBed.inject(DistributorService);
-      const effects = TestBed.inject(DistributorManagementEffects);
-
-      service.getDistributor = jasmine.createSpy('getDistributor').and.returnValue(throwError('error'));
-      spyOn<any>(console, 'error');
-
-      let result;
-      effects.loadDistributor$.subscribe((action) => (result = action));
-
-      actions$.next(DistributorManagementActions.loadDistributor({ distributorId: '1' }));
-
-      expect(service.getDistributor).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(DistributorManagementActions.loadDistributorFailure({ errorMessage: 'error' }));
     });
   });
 
