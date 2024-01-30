@@ -15,8 +15,6 @@ import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphica
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitWindowDeleteOrchestratorEffects', () => {
   let actions$;
@@ -25,7 +23,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   let translocoServiceStub: TranslocoService;
   let mepToastServiceStub: MepToastService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
@@ -37,11 +34,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
-      id: '12354',
-    } as ActiveTakeoff);
-
     translocoServiceStub = MockService(TranslocoService);
 
     await TestBed.configureTestingModule({
@@ -50,7 +42,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         SplitWindowDeleteOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
