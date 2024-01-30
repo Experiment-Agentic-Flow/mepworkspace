@@ -28,15 +28,15 @@ namespace hcui_e2e.Pages.WBS
 
     #region Methods
 
-    public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon, 0, Times.THREE_SECONDS);
+    public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon);
 
     public void ClickDeleteWbsIcon() => ActionsHelper.Click(_byDeleteWbsIcon);
 
-    public void ClickEmptyAddWbsTag() => ActionsHelper.Click(_byEmptyAddWbsTag, 0, Times.THREE_SECONDS);
+    public void ClickEmptyAddWbsTag() => ActionsHelper.Click(_byEmptyAddWbsTag);
 
-    public void ClickManageWbsButton() => ActionsHelper.Click(_byManageWbsButton, 0, Times.THREE_SECONDS);
+    public void ClickManageWbsButton() => ActionsHelper.Click(_byManageWbsButton);
 
-    public void ClickWbsDropDownList() => ActionsHelper.Click(_bySelectWbsComboBox, 0, Times.THREE_SECONDS);
+    public void ClickWbsDropDownList() => ActionsHelper.Click(_bySelectWbsComboBox);
 
     public void ClickWbsName(int index) => ActionsHelper.Click(_byWbsName, index);
 
@@ -44,17 +44,19 @@ namespace hcui_e2e.Pages.WBS
     {
       try
       {
-        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1, Times.THREE_SECONDS);
+        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
       }
       catch (StaleElementReferenceException)
       {
-        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1, Times.THREE_SECONDS);
+        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
       }
     }
 
-    public void EnterWBSTagName(string wbsTagName) => ActionsHelper.SendKeys(_byNewWbsRowInputBox, wbsTagName + Keys.Enter, 0, Times.THREE_SECONDS);
+    public void EnterWBSTagName(string wbsTagName) => ActionsHelper.SendKeys(_byNewWbsRowInputBox, wbsTagName + Keys.Enter);
 
-    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.THREE_SECONDS);
+    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag);
+
+    public bool IsWbsComboBoxDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectWbsComboBox);
 
     public bool IsSelectedTagChipDisplayed(string tagName)
     {

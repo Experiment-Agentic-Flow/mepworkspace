@@ -874,7 +874,7 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrderSummaries$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.loadOrderSummaries({ pageNumber:1, pageSize:1 }));
+      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber:1, pageSize:1 }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesSuccess({ orderSummaries: mockOrderSummaries }));
     });
@@ -887,53 +887,9 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrderSummaries$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.loadOrderSummaries({ pageNumber:1, pageSize:1 }));
+      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber:1, pageSize:1 }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesFailure());
-    });
-  });
-
-  describe('loadOrderSummariesByProjectId$', () => {
-    it('should return an action when load order summaries by projectId got success', () => {
-      const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrderSummaries').withArgs(1, 1, '1').and.returnValue(of(mockOrderSummaries));
-
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.loadOrderSummariesByProjectId$.subscribe((result) => emits.push(result));
-
-      actions$.next(
-        OrdersActions.loadOrderSummariesByProjectId({
-          projectId: '1',
-          pageNumber: 1,
-          pageSize: 1
-        })
-      );
-
-      expect(emits[0]).toEqual(
-        OrdersActions.loadOrderSummariesByProjectIdSuccess({
-          orderSummaries: mockOrderSummaries
-        })
-      );
-    });
-
-    it('should return failure action when get order summaries by projectId got failure', () => {
-      const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrderSummaries').withArgs(1, 1, '1').and.returnValue(throwError('error'));
-
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.loadOrderSummariesByProjectId$.subscribe((result) => emits.push(result));
-
-      actions$.next(
-        OrdersActions.loadOrderSummariesByProjectId({
-          projectId: '1',
-           pageNumber: 1,
-           pageSize: 1
-        })
-      );
-
-      expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesByProjectIdFailure());
     });
   });
 

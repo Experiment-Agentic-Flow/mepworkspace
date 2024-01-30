@@ -11,7 +11,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { BehaviorSubject, distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -28,7 +28,6 @@ export class SplitPrimaryDrawingComponent {
   isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
-  isAutomaticFittings: boolean;
   private estimateLineItemId: string;
 
   constructor(
@@ -112,10 +111,6 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
-
-    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
-      this.isAutomaticFittings = featureAutomaticFittings;
-    });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
@@ -224,15 +219,12 @@ export class SplitPrimaryDrawingComponent {
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
-    if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
-      const annotationDetails = {
-        annotationGroup: annotationGroup,
-        countedCount: countedCount,
-        countedLength: countedLength,
-      };
-
-      this.primaryDrawingFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
-    }
+    const annotationDetails = {
+      annotationGroup: annotationGroup,
+      countedCount: countedCount,
+      countedLength: countedLength,
+    };
+    this.primaryDrawingFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
   }
 
   private resetRunOnTakeoffQuantityCleared() {
