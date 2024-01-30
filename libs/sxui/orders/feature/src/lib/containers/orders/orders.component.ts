@@ -49,7 +49,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private contractorName: string;
-  private requestorName: string;
+  private requesterName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
@@ -131,7 +131,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
       this.contractorContactDetails = sessionToken.email;
-      this.requestorName = sessionToken.name;
+      this.requesterName = sessionToken.name;
     });
 
     this.ordersFacade.activeOrderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeOrderLines) => {
@@ -600,7 +600,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.sendOrder();
+        this.saveOrder(false, true);
       });
   }
 
@@ -651,14 +651,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         })
       ),
       subject: this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.emailSubject`),
-      fromDetails: {
-        fromAddress: this.ADDRESS,
-        fromName: this.translocoService.translate('orders.sendOrder.emailFromName', {
-          name: this.ADDRESS,
-        }),
-        contractorName: this.contractorName,
-        requestorName: this.requestorName,
-      },
+      contractorName: this.contractorName,
+      requesterName: this.requesterName,
+      fromAddress: this.ADDRESS,
+      fromName: this.translocoService.translate('orders.sendOrder.emailFromName', {
+        name: this.ADDRESS,
+      }),
     };
 
     this.ordersFacade.sendOrder(emailRequest);
@@ -681,7 +679,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  async saveOrder(isConvertedToOrder = false) {
+  async saveOrder(isConvertedToOrder = false, sendAfterSave = false) {
     const number = this.order.number;
     this.isBusy = true;
 
@@ -702,6 +700,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
       } else {
         this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteSuccess': 'saveOrderSuccess'}`), null, 1000);
+      }
+      if (sendAfterSave) {
+        this.sendOrder();
       }
     });
 
