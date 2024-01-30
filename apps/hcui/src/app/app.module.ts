@@ -228,12 +228,10 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
-// import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './+state/split-primary-drawing-orchestration/split-primary-drawing-broadcast.orchestration.effects';
 import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
 import { SplitWindowLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-link-unlink.orchestrator.effects';
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
 import { SplitWindowUpdateScaleOrchestratorEffects } from './+state/split-window-orchestration/split-window-update-scale.orchestrator.effects';
-// import { SplitWindowTakeoffPublishOrchestrationEffects } from './+state/split-window-takeoff-orchestration/split-window-takeoff-publish.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -577,12 +575,10 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
-      //SplitPrimaryDrawingBroadcastOrchestrationEffects,
       SplitWindowDeleteOrchestratorEffects,
       SplitWindowLinkUnlinkOrchestratorEffects,
       SplitWindowTakeOffOrchestratorEffects,
       SplitWindowUpdateScaleOrchestratorEffects,
-      //SplitWindowTakeoffPublishOrchestrationEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
