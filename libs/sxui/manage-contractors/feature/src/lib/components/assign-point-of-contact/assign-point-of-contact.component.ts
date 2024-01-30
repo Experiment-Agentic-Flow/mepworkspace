@@ -193,14 +193,14 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         this.showSpinner = false;
         this.toastService.success(this.translocoService.translate('distributorManagement.updateRelationshipSuccess'), null, 2000);
         this.onAssignPopUpClose();
-
-        this.changeRelationshipStatus.emit({
-          updatedData: {
-            status: this.relationshipStatus
-          },
-          relationshipId: this.assignPopupData.relationshipId
-        });
       }
+
+      this.changeRelationshipStatus.emit({
+        updatedData: {
+          status: this.relationshipStatus
+        },
+        relationshipId: this.assignPopupData.relationshipId
+      });
     });
 
     this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
