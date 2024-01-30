@@ -24,7 +24,7 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
 
     #region Methods
 
-    public void ClickByDocumentManagerLink() => ActionsHelper.Click(_byDocumentManagerLink);
+    public void ClickDocumentManagerLink() => ActionsHelper.Click(_byDocumentManagerLink);
 
     public void ClickDrawingsLink() => ActionsHelper.Click(_drawingsLink);
 
