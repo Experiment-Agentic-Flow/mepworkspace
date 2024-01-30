@@ -4,6 +4,7 @@ using MEP.automation.core;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
+using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
@@ -19,13 +20,14 @@ namespace sxui_e2e.Helper
     private BOMListPage _bOMListPage;
     private NavigationPanelPage _navigationPanelPage;
     private ProjectDetailPage _projectDetailPage;
+    private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private WebDriverManager _webDriverManager;
 
     public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
-      Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WebDriverManager webDriverManager)
+      Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WebDriverManager webDriverManager, ProjectHelper projectHelper)
     {
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _bOMDetailPage = bOMDetailPage;
@@ -36,6 +38,7 @@ namespace sxui_e2e.Helper
       _scenarioContext = scenarioContext;
       _spinner = spinner;
       _webDriverManager = webDriverManager;
+      _projectHelper = projectHelper;
     }
 
     public void ClickMyBOMsLink()
@@ -98,6 +101,14 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickConfirmBomDeleteButton();
       _bOMListPage.WaitUntilToastPopupIsVisible();
       _bOMListPage.WaitUntilToastPopupIsInvisible();
+    }
+
+    public void SelectAllItemsInBOM()
+    {
+      _bOMDetailPage.WaitUntilCheckBoxClickable();
+      _bOMDetailPage.ClickCheckbox();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
 
     public string ValidateProjectHasNoBom()

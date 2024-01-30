@@ -30,10 +30,10 @@ namespace sxui_e2e.Steps
     private SearchHelper _searchHelper;
     private SearchPage _searchPage;
     private Spinners _spinner;
-    private TearDownHelper _tearDownHelper;
+    private SetUpTearDownHelper _tearDownHelper;
 
     public SearchSteps(BomHelper bOMHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, NavigationPanelPage navigationPanelPage,
-                    ScenarioContext scenarioContext, SearchPage searchPage, Spinners spinner, SearchHelper searchHelper, TearDownHelper tearDownHelper)
+                    ScenarioContext scenarioContext, SearchPage searchPage, Spinners spinner, SearchHelper searchHelper, SetUpTearDownHelper tearDownHelper)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
