@@ -142,8 +142,8 @@ export class OrdersEffects {
   loadOrderSummaries$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrderSummaries),
-      switchMap((action) =>
-        this.orderService.getOrderSummaries(action.pageNumber, action.pageSize).pipe(
+      concatMap((action) =>
+        this.orderService.getOrderSummaries(action.projectId, action.pageNumber, action.pageSize).pipe(
           map((orderSummaries: ProcurementPage<OrderSummaryResponse>) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
           catchError(() => {
             return of(OrdersActions.loadOrderSummariesFailure());
@@ -232,22 +232,6 @@ export class OrdersEffects {
           }),
           catchError(() => {
             return of(OrdersActions.sendOrderFailure());
-          })
-        );
-      })
-    )
-  );
-
-  loadOrderSummariesByProjectId$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrdersActions.loadOrderSummariesByProjectId),
-      switchMap((action) => {
-        return this.orderService.getOrderSummaries(action.pageNumber, action.pageSize, action.projectId).pipe(
-          map((orderSummaries: ProcurementPage<OrderSummaryResponse>) =>
-            OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries })
-          ),
-          catchError(() => {
-            return of(OrdersActions.loadOrderSummariesByProjectIdFailure());
           })
         );
       })
