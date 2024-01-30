@@ -11,10 +11,12 @@ export class SysqueAlertComponent {
   @Input() isDissmisible: boolean;
   @Input() alertType: string;
   @Input() isShow: boolean;
+  @Input() alertName?: string;
 
   imagePath: string;
   classList: string;
   altText: string;
+
   @Output() closeButtonClicked = new EventEmitter();
 
   onCloseButtonClicked() {
@@ -69,6 +71,17 @@ export class SysqueAlertComponent {
       [AlertType.InfoNextLine]: 'info'
     };
 
+    const alertTypeToModifierName = {
+      [AlertType.Success]: 'Success',
+      [AlertType.Error]: 'Failure',
+      [AlertType.Warning]: 'Alert',
+      [AlertType.Info]: 'Hint',
+      [AlertType.SuccessNextLine]: 'Success',
+      [AlertType.ErrorNextLine]: 'Failure',
+      [AlertType.WarningNextLine]: 'Alert',
+      [AlertType.InfoNextLine]: 'Hint'
+    };
+
     const classList = alertTypeToClassMap[this.alertType];
     const imageList = alertImageToClassMap[this.alertType];
     const altList = alertAltToClassMap[this.alertType];
@@ -76,6 +89,10 @@ export class SysqueAlertComponent {
     this.imagePath = imageList;
     this.altText = altList;
     this.classList = `sysque-alert-content ${classList}`;
+    if(!this.alertName){
+      this.alertName = alertTypeToModifierName[this.alertType];
+    }
+    
 
     return this.classList;
   }
