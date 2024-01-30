@@ -12,43 +12,25 @@ import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-pr
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowLinkUnlinkOrchestratorEffects;
   let broadcastService: BroadcastService;
-  let translocoServiceStub: TranslocoService;
-  let mepToastServiceStub: MepToastService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
 
-    mepToastServiceStub = MockService(MepToastService);
-    spyOnAllFunctions(mepToastServiceStub);
-
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
-
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
-      id: '12354',
-    } as ActiveTakeoff);
-
-    translocoServiceStub = MockService(TranslocoService);
 
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
-        { provide: MepToastService, useValue: mepToastServiceStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         SplitWindowLinkUnlinkOrchestratorEffects,
         provideMockActions(() => actions$),
       ],

@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { SplitWindowTakeOffOrchestratorEffects } from './split-window-takeoff.orchestrator.effects';
@@ -21,17 +19,12 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowTakeOffOrchestratorEffects;
   let broadcastService: BroadcastService;
-  let translocoServiceStub: TranslocoService;
-  let mepToastServiceStub: MepToastService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
-
-    mepToastServiceStub = MockService(MepToastService);
-    spyOnAllFunctions(mepToastServiceStub);
 
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -41,13 +34,9 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       id: '12354',
     } as ActiveTakeoff);
 
-    translocoServiceStub = MockService(TranslocoService);
-
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
-        { provide: MepToastService, useValue: mepToastServiceStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         SplitWindowTakeOffOrchestratorEffects,
