@@ -5,12 +5,16 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
   let localStorageServiceMock: any;
+  let backendServiceMock: any;
 
   beforeEach(() => {
     localStorageServiceMock = {
       localStorageUpdate$: new BehaviorSubject<string>('test'),
     };
-    facade = new CategoryScopeFacade(localStorageServiceMock);
+    backendServiceMock = {
+      downloadFitting: jest.fn()
+    }
+    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock);
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -67,5 +71,52 @@ describe('CategoryScopeFacade', () => {
       expect.objectContaining({ text: 'Delete' }),
       expect.objectContaining({ text: 'Download latest fitting' })
     ]));
+  });
+
+  it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
+    const item: Item = {
+      description: 'test description',
+      id: '12314',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+
+    facade.downloadFitting(item);
+
+    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(item);
   });
 });

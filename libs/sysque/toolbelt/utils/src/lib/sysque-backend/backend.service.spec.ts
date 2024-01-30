@@ -8,6 +8,7 @@ import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -114,6 +115,55 @@ describe('BackendService', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getMaterialTypes();
     expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
+  });
+
+  it('should call messageHandler.sendRequest with the correct arguments when downloadFitting is called', () => {
+    const item : Item= {
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    }; 
+    
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.downloadFitting(item);
+
+    expect(spy).toHaveBeenCalledWith('DownloadFitting', [item]);
   });
 
   it('should send ChangeHeight notification', () => {

@@ -8,7 +8,7 @@ import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/
 import { BehaviorSubject } from "rxjs";
 import { RightClickMenuUpdater } from "./right-click-menu-updater";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { BackendService } from "@hcworkspace/sysque/toolbelt/utils";
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 
 @Injectable({
     providedIn: 'root'

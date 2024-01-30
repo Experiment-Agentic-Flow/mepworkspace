@@ -4,7 +4,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
-import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-category-scope',

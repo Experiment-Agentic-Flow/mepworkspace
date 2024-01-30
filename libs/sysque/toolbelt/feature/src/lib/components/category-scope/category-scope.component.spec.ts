@@ -15,7 +15,9 @@ describe('CategoryScopeComponent', () => {
     tooltipMouseEnter: jest.fn(),
     getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
     updateMenuItems: jest.fn(),
-    menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }])
+    menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }]),
+    onContextMenuItemClick: jest.fn(),
+    downloadFitting: jest.fn(),
   };
 
   const fittingItem1: Item = {
@@ -249,6 +251,57 @@ describe('CategoryScopeComponent', () => {
         expect.objectContaining({ text: 'Copy' })
       ])
     );
+  });
+
+  it('should call onContextMenuItemClick method', () => {
+    const item : Item = {
+      description: 'test description',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    }; 
+    const $event = { itemData: { text: 'Download Latest Fitting' } };
+
+    const spy = jest.spyOn(mockCategoryScopeFacade, 'downloadFitting');
+
+    component.onContextMenuItemClick($event, item);
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.loadingMessage).toBe(item.description);
   });
 
   //#region manage mode styling tests
