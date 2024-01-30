@@ -6,7 +6,7 @@ import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
 import { distributorManagementQuery } from './distributor-management.selectors';
-import { CreateRelationshipRequest, DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { CreateRelationshipRequest, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('DistributorManagementFacade', () => {
@@ -30,21 +30,6 @@ describe('DistributorManagementFacade', () => {
     totalItems: 2,
     totalPages: 1
   } as Paginated<ErpVendorResponse>;
-
-  const mockDistributor = {
-    id: '1',
-    name: 'Distributor test',
-    branchName: 'Branch name',
-    phone: '123456789',
-    address: {
-      address1: 'address1',
-      address2: 'address2',
-      city: 'city',
-      stateProvince: 'state',
-      postalCode: 'postalCode',
-      country: 'country'
-    }
-  } as DistributorResponse;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -113,37 +98,6 @@ describe('DistributorManagementFacade', () => {
             .loadRelationships({pageNumber: 1, pageSize: 100, status: ''}));
         }
       });
-    });
-  });
-
-  describe('loadDistributor', () => {
-    it('should dispatch an action to load distributor', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(DistributorManagementFacade);
-      subject.loadDistributor('1');
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorManagementActions.loadDistributor({ distributorId: '1' })
-      );
-    });
-  });
-
-  describe('distributor$', () => {
-    it('should return distributorResponse', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === distributorManagementQuery.getDistributor) {
-          return of(mockDistributor);
-        }
-        return EMPTY;
-      });
-      const facade = TestBed.inject(DistributorManagementFacade);
-      let expectedDistributor: DistributorResponse = undefined;
-
-      facade.distributor$.subscribe((distributor) => (expectedDistributor = distributor));
-
-      expect(expectedDistributor).toEqual(mockDistributor);
     });
   });
 
@@ -287,6 +241,18 @@ describe('DistributorManagementFacade', () => {
       actions$.next(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(DistributorManagementActions.updateRelationshipFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isLoadedRelationshipFailure$', () => {
+    it('should capture load relationship failure action', () => {
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const emits = [];
+      subject.isLoadedRelationshipFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(DistributorManagementActions.loadRelationshipsFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.loadRelationshipsFailure({ errorMessage: 'error' }));
     });
   });
 
