@@ -137,7 +137,7 @@ namespace sxui_e2e.Helper
     {
       _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.ClickOrderButton();
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

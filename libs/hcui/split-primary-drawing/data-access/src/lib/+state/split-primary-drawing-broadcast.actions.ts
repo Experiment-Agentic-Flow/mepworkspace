@@ -84,18 +84,18 @@ export const broadcastCountCleared = createAction('[Broadcast Takeoff Measure] C
 
 export const broadcastLengthCleared = createAction('[Broadcast Takeoff Measure] Length Cleared');
 
-export const broadcastDeleteLineItemsByAnnotations = createAction(
-  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations',
+export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item By Changing Annotation Group',
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
   }) => ({ payload })
 );
 
-export const broadcastDeleteLineItemsByAnnotationsFailed = createAction(
-  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Failed'
+export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Success'
 );
 
-export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
-  '[Split Primary Drawing Broadcast] Delete LineItems By Annotations Success'
+export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );

@@ -44,7 +44,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
         this.bomsService.loadAllBoms(selectedProject.id, 1, 25);
-        this.stateService.loadOrderSummariesByProjectId(selectedProject.id, 1, 25);
+        this.stateService.loadOrderSummaries(selectedProject.id, 1, 25);
 
         this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
           if(result) {
