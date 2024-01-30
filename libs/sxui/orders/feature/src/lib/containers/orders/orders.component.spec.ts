@@ -904,6 +904,23 @@ describe('OrdersComponent', () => {
         expect(component.isOrderSaved).toBe(true);
       });
 
+      it('should send order when it was successfully saved', () => {
+        initComponent();
+        component['setupToolbar']();
+        const sendOrderSpy = spyOn((component as any), 'sendOrder');
+        component.hasUnsavedChanges$.next(false);
+        const dialogFacade = TestBed.inject(MepDialogService);
+        spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+        saveSuccessSubject.next(true);
+
+        const sendToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendButton');
+        sendToolbarItem.itemClicked({});
+
+        fixture.detectChanges();
+
+        expect(sendOrderSpy).toHaveBeenCalled();
+      });
+
       it('should return true when supplierName is on database', () => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, 'loadErpRegistrations');
@@ -954,15 +971,6 @@ describe('OrdersComponent', () => {
         const isDigital = emits[0];
 
         expect(isDigital).toBeFalsy();
-      });
-
-      it('should send order when after save', () => {
-        const sendOrderSpy = spyOn((component as any), 'sendOrder');
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
-        component.saveOrder(false, true);
-        saveSuccessSubject.next(true);
-        expect(sendOrderSpy).toHaveBeenCalled();
       });
     });
 
