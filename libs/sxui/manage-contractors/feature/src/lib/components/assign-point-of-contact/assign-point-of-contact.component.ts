@@ -15,6 +15,7 @@ import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
+import isEqual from 'lodash/isEqual';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -140,9 +141,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.newlyAddedUsersCopy = [];
-
-      if (!this.updatedUsersCopy.length && !this.deletedUsers.length) {
+      if (!this.updatedUsersCopy.length && !this.deletedUsers.length || (!this.deletedUsers.length && isEqual(this.updatedUsersCopy, this.newlyAddedUsersCopy))) {
         this.showSpinner = false;
         this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
           ),
@@ -151,6 +150,8 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
         this.onAssignPopUpClose();
       }
+
+      this.newlyAddedUsersCopy = [];
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -190,6 +191,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (!this.updatedUsersCopy.length && !this.deletedUsers.length && !this.newlyAddedUsersCopy.length) {
         this.showSpinner = false;
+        this.toastService.success(this.translocoService.translate('distributorManagement.updateRelationshipSuccess'), null, 2000);
         this.onAssignPopUpClose();
 
         this.changeRelationshipStatus.emit({
@@ -203,6 +205,8 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
     this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
+
+      this.toastService.error(this.translocoService.translate('distributorManagement.updateRelationshipFailure'), null, 2000);
     });
   }
 
