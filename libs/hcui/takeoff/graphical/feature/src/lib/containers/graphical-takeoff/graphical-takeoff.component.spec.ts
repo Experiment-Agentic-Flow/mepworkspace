@@ -127,9 +127,8 @@ describe('GraphicalTakeoffComponent', () => {
       updateScale: () => {},
     });
 
-    graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
-      saveAnnotationsSuccess$: of(false),
-    });
+    graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
+    graphicalTakeoffFacade.saveAnnotationsSuccess$ = new BehaviorSubject<boolean>(false);
     spyOnAllFunctions(graphicalTakeoffFacade);
 
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
@@ -284,6 +283,18 @@ describe('GraphicalTakeoffComponent', () => {
     createComponent();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('saveAnnotationsSuccess', () => {
+    it('should call openAndEnableBottomPanel when saveAnnotation was successful', () => {
+      createComponent();
+      spyOn(component, 'openAndEnableBottomPanel');
+
+      (graphicalTakeoffFacade.saveAnnotationsSuccess$ as BehaviorSubject<boolean>).next(true);
+
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+      expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
+    });
   });
 
   describe('showHvacTakeoff$', () => {
