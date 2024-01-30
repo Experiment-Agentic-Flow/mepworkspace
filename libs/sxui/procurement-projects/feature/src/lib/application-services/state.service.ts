@@ -26,7 +26,7 @@ export abstract class StateService {
 
   abstract loadRelationships(pageNumber: number, pageSize: number, status: string);
   abstract deleteRelationship(relationshipId:string);
-  abstract loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number);
+  abstract loadOrderSummaries(projectId: string, pageNumber: number, pageSize: number);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   abstract createOrders(createOrdersRequest: CreateOrdersRequest);
 }
