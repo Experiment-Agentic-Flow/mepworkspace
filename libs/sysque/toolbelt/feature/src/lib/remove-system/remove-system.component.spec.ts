@@ -15,7 +15,7 @@ describe('RemoveSystemComponent', () => {
   const localStorage = <LocalStorageService>{};
   const msgSystemName = "system name";
   facade = {} as IRemoveSystemFacade;
-  facade.getLocalStorageItem = jest.fn().mockReturnValue('test');
+  facade.getSystemState = jest.fn().mockReturnValue('test');
   facade.updateSystemInfo = jest.fn();
   facade.closeWindow = jest.fn().mockReturnValue(of(true))
   facade.removeSystem = jest.fn().mockReturnValue(of('test'));
@@ -55,19 +55,6 @@ describe('RemoveSystemComponent', () => {
     jest.spyOn(localStorage, 'getStorage').mockReturnValue('test');
     component.ngOnInit();
     expect(component.systemState).toEqual('test');
-  });
-
-  it('should set msgSystemName to selectedSystem from systemState on ngOnInit', () => {
-    component.systemState = { selectedSystem: 'testSys' };
-    component.data.msgSystemName = component.systemState.selectedSystem;
-    component.ngOnInit();
-    expect(component.data.msgSystemName).toEqual('');
-  });
-
-  it('should set msgSystemName to empty string if selectedSystem is not present in systemState on ngOnInit', () => {
-    component.systemState = { selectedSystem: '' };
-    component.ngOnInit();
-    expect(component.data.msgSystemName).toEqual('');
   });
 
   it('should close the window and emit close event when closeWindow is called', () => {

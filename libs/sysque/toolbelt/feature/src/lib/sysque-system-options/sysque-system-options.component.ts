@@ -4,6 +4,8 @@ import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
+import { Observable } from 'rxjs';
+import { SystemState } from '../models/system-state';
 
 @Component({
   selector: 'sysque-system-options',
@@ -32,8 +34,8 @@ export class SysqueSystemOptionsComponent implements OnInit {
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
-  result: any;
-  systemState: any;
+  result: Observable<SystemOptionsReturnCodes>;
+  systemState: SystemState;
   categoryIndex: number = -1;
   disabled: boolean = false;
   displayExpr: string = '';
@@ -46,9 +48,9 @@ export class SysqueSystemOptionsComponent implements OnInit {
 
   validateApply() {
     if (this.data.buttonLabel === 'Apply') {
-      this.systemState = this.systemOptionsFacade.getLocalStorageItem(GlobalConstants.SYSTEM_STATE);
-      this.systemName = this.oldSystemName = (this.systemState as { selectedSystem?: string; selectedCategory?: string; })?.selectedSystem ?? '';
-      this.selectedCategory = (this.systemState as { selectedSystem?: string; selectedCategory?: string; })?.selectedCategory ?? '';
+      this.systemState = this.systemOptionsFacade.getSystemState();
+      this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
+      this.selectedCategory = this.systemState?.selectedCategory;
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
       if (this.categoryIndex > -1) {
         this.disabled = true;
@@ -124,18 +126,16 @@ export class SysqueSystemOptionsComponent implements OnInit {
     }
     else {
       this.hideAlert();
-      this.result = this.requestSystemOptions();
-      if (this.result != null) {
-        if (this.result === SystemOptionsReturnCodes.SystemExists) {
-          this.showAlertOnSystemExists()
-        }
-        else {
+      this.requestSystemOptions().subscribe((result) => {
+        if (result === SystemOptionsReturnCodes.SystemExists) {
+          this.showAlertOnSystemExists();
+        } else {
           this.systemOptionsFacade.updateSystemInfo(this.systemName);
           localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
           localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
           this.closeWindow();
         }
-      }
+      });
     }
   }
 
