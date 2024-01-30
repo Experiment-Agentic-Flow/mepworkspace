@@ -14,8 +14,7 @@ export class DistributorManagementEffects {
   constructor(
     private actions$: Actions,
     private contractorIntegrationService: ContractorIntegrationService,
-    private relationshipManagerService: RelationshipManagerService,
-    private distributorService: DistributorService
+    private relationshipManagerService: RelationshipManagerService
     ) {}
 
   loadRelationships$ = createEffect(() =>
@@ -40,22 +39,6 @@ export class DistributorManagementEffects {
       )
     )
   ));
-
-  loadDistributor$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(DistributorManagementActions.loadDistributor),
-      concatMap((action) => {
-        return this.distributorService.getDistributor(action.distributorId).pipe(
-          map((distributor) => {
-            return DistributorManagementActions.loadDistributorSuccess({ distributor: distributor });
-          }),
-          catchError((error) => {
-            return of(DistributorManagementActions.loadDistributorFailure({ errorMessage: error }));
-          })
-        );
-      })
-    )
-  );
 
   loadErpVendors$ = createEffect(() =>
     this.actions$.pipe(

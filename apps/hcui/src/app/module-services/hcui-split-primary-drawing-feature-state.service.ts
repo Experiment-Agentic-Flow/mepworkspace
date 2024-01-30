@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { PrimaryDrawingStateService } from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, map } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Observable, map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,8 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
   selectedEstimateId$: Observable<string>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureAutomaticFittings$: Observable<boolean>;
+  currentAnnotation$: Observable<AnnotationGroup>;
+  currentAnnotationLinkedQty$: Observable<Quantities>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -36,6 +38,7 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
+    this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   }
 }

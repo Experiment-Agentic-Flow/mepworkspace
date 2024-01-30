@@ -1,17 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
-import { StateService } from '../../application-services/state.service';
-import { EMPTY, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -31,6 +32,8 @@ describe('SplitWindowTakeoffComponent', () => {
       'disconnectTakeoffHub',
       'createTakeoffHubConnection',
       'showLinkLineItemSnackbar',
+      'updateTakeoffCount',
+      'updateTakeoffLength',
     ]);
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
 
@@ -58,6 +61,7 @@ describe('SplitWindowTakeoffComponent', () => {
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
     stateService.disconnectTakeoffHub.and.callFake(() => {});
+    stateService.currentAnnotationLinkedQty$ = EMPTY;
 
     fixture.detectChanges();
   });
@@ -154,6 +158,58 @@ describe('SplitWindowTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call stateService.updateTakeoffCount with updated quantity when currentAnnotationLinkedQty emits', () => {
+      const expectedCount = 1;
+      const expectedLenght = 2;
+      const mockQuantity = {
+        countedCount: expectedCount,
+        countedLength: expectedLenght,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(stateService.updateTakeoffCount).toHaveBeenCalledOnceWith(expectedCount);
+    });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call stateService.updateTakeoffCount with null when currentAnnotationLinkedQty emits without countedCount', () => {
+      const expectedLenght = 2;
+      const mockQuantity = {
+        countedLength: expectedLenght,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(stateService.updateTakeoffCount).toHaveBeenCalledOnceWith(null);
+    });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call stateService.updateTakeoffLength with updated quantity when currentAnnotationLinkedQty emits', () => {
+      const expectedCount = 1;
+      const expectedLenght = 2;
+      const mockQuantity = {
+        countedCount: expectedCount,
+        countedLength: expectedLenght,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(stateService.updateTakeoffLength).toHaveBeenCalledOnceWith(expectedLenght);
+    });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call stateService.updateTakeoffLength with null when currentAnnotationLinkedQty emits without countedLenght', () => {
+      const expectedCount = 1;
+      const mockQuantity = {
+        countedCount: expectedCount,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(stateService.updateTakeoffLength).toHaveBeenCalledOnceWith(null);
     });
   });
 
