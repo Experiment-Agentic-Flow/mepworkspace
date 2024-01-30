@@ -58,6 +58,7 @@ export class CableFacade {
   size$ = this.store.pipe(select(CableSelectors.size));
 
   complianceRules$ = this.store.pipe(select(CableSelectors.complianceRules));
+  inGroudProperties$ = this.store.pipe(select(CableSelectors.inGroundProperties));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -138,5 +139,11 @@ export class CableFacade {
   updateComplies204(doesComply: boolean) : void {
     this.store.dispatch(CableActions.setCompliesTo5226204({ compliesTo5226204: doesComply}));
   }
+
+  depthOfLayUpdated(dol: number) : void { this.store.dispatch(CableActions.setDepthOfLay({ depthOfLay: dol })); }
+
+  overrideCdUpdated(overrideCd: number): void { this.store.dispatch(CableActions.setOverrideCd({ overrideCd })); }
+
+  updateShouldOverrideCd(shouldOverrideCd: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCd({ shouldOverrideCd })); }
 
 }
