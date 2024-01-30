@@ -60,13 +60,13 @@ export class CableLengthUi {
   }
 
   checkIfDesignLengthValid(length: number, opts: NumberOptions): boolean {
-    this.isDesignLengthValid = isNumberValid(length, opts);
+    this.isDesignLengthValid = length !== null && isNumberValid(length, opts);
     return this.isDesignLengthValid;
   }
 
   checkIfDesignAllowanceValid(allowance: number, opts: NumberOptions): boolean {
 
-    this.isDesignAllowanceValid = isNumberValid(allowance, opts);
+    this.isDesignAllowanceValid = allowance !== null && isNumberValid(allowance, opts);
     return this.isDesignAllowanceValid;
   }
 
