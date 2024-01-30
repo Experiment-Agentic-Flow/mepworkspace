@@ -134,6 +134,7 @@ describe('EditRelationshipComponent', () => {
       isUpdatedRelationshipDetailsFailure$: of(),
       updateRelationshipDetails: () => {
       },
+      clearEditRelationshipPriceColumnData: () => {},
       openEditPopUp: () => {
       },
       closeEditPopUp: () => {
