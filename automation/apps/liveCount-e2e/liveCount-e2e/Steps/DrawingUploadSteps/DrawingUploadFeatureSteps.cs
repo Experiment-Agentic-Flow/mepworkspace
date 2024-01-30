@@ -1,6 +1,8 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Pages;
+using MEP.automation.documentManager.Helper;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using System;
@@ -12,25 +14,34 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
   [Binding]
   public class DrawingUploadFeatureSteps
   {
+    private CanvasSetupHelper _canvasSetupHelper;
+    private DocumentManagerHelper _documentManagerHelper;
     private DrawingsHelper _drawingsHelper;
     private DrawingsPage _drawingsPage;
     private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private Spinners _spinner;
 
     public DrawingUploadFeatureSteps
       (
+      CanvasSetupHelper canvasSetupHelper,
+      DocumentManagerHelper documentManagerHelper,
       JobsPage jobsPage,
       JobsHelper jobsHelper,
       DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       Spinners spinner
       )
     {
+      _canvasSetupHelper = canvasSetupHelper;
+      _documentManagerHelper = documentManagerHelper;
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
       _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _spinner = spinner;
     }
 
@@ -82,7 +93,10 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [When(@"the estimator uploads single page drawing from document manager")]
     public void WhenTheEstimatorUploadsSinglePageDrawingFromDocumentManager()
     {
-      throw new PendingStepException();
+      _canvasSetupHelper.CreateJobWithTrimbleConnect();
+      _documentManagerHelper.UploadDrawingToDocumentManager("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _documentManagerHelper.UploadFromDocumentManagerToJob("SinglePage");
     }
   }
 }
