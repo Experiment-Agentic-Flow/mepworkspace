@@ -67,6 +67,8 @@ import { ConduitSettingsComponent } from './components/workspace/annotation-sett
 import { ElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/elevation-tag.component';
 import { ItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/item-number-tag.component';
 import { SpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/spool-tag.component';
+import { ConduitFilterComponent } from './components/circuit-parameter-container/conduit-filter/conduit-filter.component';
+import { ContainmentFilterComponent } from './components/circuit-parameter-container/containment-filter/containment-filter.component';
 
 @NgModule({
   imports: [
@@ -139,7 +141,9 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     ConduitSettingsComponent,
     ElevationTagComponent,
     ItemNumberTagComponent,
-    SpoolTagComponent
+    SpoolTagComponent,
+    ConduitFilterComponent,
+    ContainmentFilterComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -180,7 +184,9 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     ConduitSettingsComponent,
     ElevationTagComponent,
     ItemNumberTagComponent,
-    SpoolTagComponent
+    SpoolTagComponent,
+    ConduitFilterComponent,
+    ContainmentFilterComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
