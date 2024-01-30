@@ -1,6 +1,12 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { Contractor, ContractorStatusEnum, DistributorContactModel } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  Contractor,
+  DistributorContactModel,
+  DistributorSettings,
+  DistributorUserModel,
+  RelationshipStatusEnum
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
@@ -9,6 +15,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
 
 describe('AssignPointOfContactComponent', () => {
   let component: AssignPointOfContactComponent;
@@ -16,19 +23,15 @@ describe('AssignPointOfContactComponent', () => {
 
   const statusMockData = [
     {
-      status: ContractorStatusEnum.Approved,
+      status: RelationshipStatusEnum.Approved,
       expectedValue: 'approved'
     },
     {
-      status: ContractorStatusEnum.Pending,
+      status: RelationshipStatusEnum.Pending,
       expectedValue: 'pending'
     },
     {
-      status: ContractorStatusEnum.NeedPriceFile,
-      expectedValue: 'pricefile'
-    },
-    {
-      status: ContractorStatusEnum.Rejected,
+      status: RelationshipStatusEnum.Rejected,
       expectedValue: 'rejected'
     }
   ];
@@ -38,7 +41,7 @@ describe('AssignPointOfContactComponent', () => {
     contractorName: 'Trade Service Contract',
     user: 'Peter Smith',
     companyAddress: 'Rancho Bernard',
-    status: 'Pending',
+    status: RelationshipStatusEnum.Pending,
     statusDate: '2012-04-30T02:15:12.356Z',
     priceColumn: 'Test YE',
     requestedDate: '2012-04-30T02:15:12.356Z',
@@ -50,6 +53,7 @@ describe('AssignPointOfContactComponent', () => {
     companyName: 'Trade Service',
     contactPerson: 'Hunter Wagner',
     supplierCompanyName: 'Innominds Distributor 1',
+    relationshipId: 'testRelationshipId',
     users: [
       {
         userName: 'User Name 1',
@@ -73,13 +77,15 @@ describe('AssignPointOfContactComponent', () => {
     notificationFlag: true,
     attachmentFlag: true,
     id: 1,
-    imageSrc: '/assets/images/profile.svg'
+    imageSrc: '/assets/images/profile.svg',
+    distributorContactId: 'testDistributor1'
   }, {
     userName: 'User Name 2',
     notificationFlag: true,
     attachmentFlag: true,
     id: 2,
-    imageSrc: '/assets/images/profile.svg'
+    imageSrc: '/assets/images/profile.svg',
+    distributorContactId: 'testDistributor2'
   }];
 
   const mockDistributorContactWithAssignedUser = [{
@@ -104,17 +110,26 @@ describe('AssignPointOfContactComponent', () => {
     }
   }];
 
-  const mockPaginatedDistributorContacts = {
-    items: [...mockAssignedContacts],
-    itemCount: 2,
-    totalPages: 1,
-    totalItems: 2,
-    pageNumber: 1,
-    pageSize: 100
-  } as Paginated<DistributorContactModel>;
+  const mockDistributorContacts = [{
+    attachAnalysisToNotification: true,
+    id: 'testDistributor1',
+    notifyOfRequests: true,
+    distributorUser: {
+      id: 1,
+      name: 'User Name 1'
+    }
+  }, {
+    attachAnalysisToNotification: true,
+    id: 'testDistributor2',
+    notifyOfRequests: true,
+    distributorUser: {
+      id: 2,
+      name: 'User Name 2'
+    }
+  }] as DistributorContactModel[];
 
-  const mockDistributorContactsWithAssignedUser = {
-    items: [mockDistributorContactWithAssignedUser[0], mockDistributorContactWithAssignedUser[1]],
+  const mockPaginatedDistributorContacts = {
+    items: [...mockDistributorContacts],
     itemCount: 2,
     totalPages: 1,
     totalItems: 2,
@@ -129,7 +144,7 @@ describe('AssignPointOfContactComponent', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 100
-  } as Paginated<DistributorContactModel>;
+  } as Paginated<DistributorUserModel>;
 
   beforeEach(async () => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
@@ -141,13 +156,20 @@ describe('AssignPointOfContactComponent', () => {
       },
       loadDistributorContacts: () => {
       },
+      updateRelationshipDetails: () => {
+      },
       assignPopupData$: EMPTY,
       getAllRelationships$: EMPTY,
       getDistributorUsers$: EMPTY,
       getDistributorContacts$: EMPTY,
       isLoadDistributorUsersFailure$: EMPTY,
       isUpdateDistributorContactsSuccess$: EMPTY,
-      isUpdateDistributorContactsFailure$: EMPTY
+      isUpdateDistributorContactsFailure$: EMPTY,
+      isLoadDistributorContactFailure$: EMPTY,
+      isDeleteDistributorContactSuccess$: EMPTY,
+      isUpdateDistributorContactSuccess$: EMPTY,
+      isUpdatedRelationshipDetailsSuccess$: EMPTY,
+      isUpdatedRelationshipDetailsFailure$: EMPTY
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -163,15 +185,15 @@ describe('AssignPointOfContactComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en'
           }
-        }),
+        })
       ],
       declarations: [AssignPointOfContactComponent],
       providers: [{
         provide: ManageContractorsFacade,
         useFactory: () => manageContractorsFacadeStub
-      }, 
+      },
         { provide: MepToastService, useFactory: () => toastServiceStub }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -185,22 +207,13 @@ describe('AssignPointOfContactComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onGettingupdatedUserList', () => {
-    it('should get updated User List', () => {
-      const fixture = TestBed.createComponent(AssignPointOfContactComponent);
-      const component = fixture.componentInstance;
-      component.users = mockAssignedContacts;
-      component.updatedUserList(component.users);
-    });
-  });
-
-  describe('getStatusClass', () => {
+  describe('getStatus', () => {
     statusMockData.forEach((testData) => {
       it(`should get the class for status : ${testData.status}`, () => {
         const fixture = TestBed.createComponent(AssignPointOfContactComponent);
         const component = fixture.componentInstance;
-        spyOn(component, 'getStatusClass').and.callThrough();
-        const result = component.getStatusClass(testData.status);
+        spyOn(component, 'getStatus').and.callThrough();
+        const result = component.getStatus(testData.status);
         expect(result).toEqual(testData.expectedValue);
       });
     });
@@ -217,7 +230,7 @@ describe('AssignPointOfContactComponent', () => {
 
   describe('isNewlyAddedContacts', () => {
     it('should return newly added contacts', () => {
-      component.assignedContactsCopy = mockAssignedContacts;
+      component.assignedUsersCopy = mockAssignedContacts;
 
       const selectedUserNotInAssignedContacts = {
         userName: 'User Name 3',
@@ -227,11 +240,67 @@ describe('AssignPointOfContactComponent', () => {
         imageSrc: '/assets/images/profile.svg'
       };
 
-      component.selectedUsers = [...mockAssignedContacts, selectedUserNotInAssignedContacts];
+      component.pointOfContactList = [...mockAssignedContacts, selectedUserNotInAssignedContacts];
 
-      const newlyAddedContacts = component.isNewlyAddedContacts;
+      const newlyAddedContacts = component.newlyAddedContacts;
 
       expect(newlyAddedContacts).toEqual([selectedUserNotInAssignedContacts]);
+    });
+  });
+
+  describe('changedContacts', () => {
+    it('should return all pointOfContactList if assignedUsersCopy is empty', () => {
+      component.assignedUsersCopy = [];
+
+      const result = component.changedContacts;
+
+      expect(result).toEqual(component.pointOfContactList);
+    });
+
+    it('should return only changed contacts when assignedUsersCopy is not empty', () => {
+      component.assignedUsersCopy = mockAssignedContacts;
+
+      const changedUser: DistributorUserModel = {
+        userName: 'User Name 1',
+        notificationFlag: !mockAssignedContacts[0].notificationFlag,
+        attachmentFlag: !mockAssignedContacts[0].attachmentFlag,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg'
+      };
+
+      component.pointOfContactList = [...mockAssignedContacts, changedUser];
+
+      const result = component.changedContacts;
+
+      expect(result).toEqual([changedUser]);
+    });
+
+    it('should return empty array when no changes are detected', () => {
+      component.assignedUsersCopy = mockAssignedContacts;
+
+      component.pointOfContactList = [...mockAssignedContacts];
+
+      const result = component.changedContacts;
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return contacts with notificationFlag or attachmentFlag when assignedUsersCopy is empty', () => {
+      component.assignedUsersCopy = [];
+
+      const userWithFlags: DistributorUserModel = {
+        userName: 'User Name 1',
+        notificationFlag: false,
+        attachmentFlag: true,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg'
+      };
+
+      component.pointOfContactList = [userWithFlags];
+
+      const result = component.changedContacts;
+
+      expect(result).toEqual([userWithFlags]);
     });
   });
 
@@ -301,7 +370,7 @@ describe('AssignPointOfContactComponent', () => {
     it('should set assigned users ids', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
       manageContractorsFacade.getDistributorUsers$ = of(mockPaginatedDistributorUsers);
-      manageContractorsFacade.getDistributorContacts$ = of(mockDistributorContactsWithAssignedUser);
+      manageContractorsFacade.getDistributorContacts$ = of(mockPaginatedDistributorContacts);
 
       const fixture = TestBed.createComponent(AssignPointOfContactComponent);
 
@@ -309,10 +378,23 @@ describe('AssignPointOfContactComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.users).toEqual(mockPaginatedDistributorUsers.items);
-      expect(component.selectedUsersIds).toEqual([mockDistributorContactWithAssignedUser[0].distributorUser.id, mockDistributorContactWithAssignedUser[1].distributorUser.id]);
-      expect(component.selectedUsers).toEqual(mockPaginatedDistributorUsers.items);
-      expect(component.assignedContactsCopy).toEqual(mockPaginatedDistributorUsers.items);
+      expect(component.selectedUsersIds).toEqual([mockDistributorContacts[0].distributorUser.id, mockDistributorContacts[1].distributorUser.id]);
+    });
+
+    it('should set assigned users with distributorContactId', () => {
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+      manageContractorsFacade.getDistributorUsers$ = of(mockPaginatedDistributorUsers);
+      manageContractorsFacade.getDistributorContacts$ = of(mockPaginatedDistributorContacts);
+
+      const fixture = TestBed.createComponent(AssignPointOfContactComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(component.users).toEqual([{
+        ...mockPaginatedDistributorUsers.items[0]
+      }]);
     });
   });
 
@@ -323,14 +405,11 @@ describe('AssignPointOfContactComponent', () => {
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
       manageContractorsFacade.isLoadDistributorUsersFailure$ = isLoadDistributorUsersFailure$.asObservable();
-      const toastService = TestBed.inject(MepToastService);
-      toastService.error = jasmine.createSpy('error');
       component.ngOnInit();
       isLoadDistributorUsersFailure$.next({ errorMessage: 'error' });
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.error).toHaveBeenCalledWith('error', null, 1200);
     }));
   });
 
@@ -348,7 +427,22 @@ describe('AssignPointOfContactComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.success).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.assignPointOfContactsSuccess', null, 1200);
+      expect(toastService.success).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess', null, 2000);
+    }));
+  });
+
+  describe('isLoadDistributorContactFailure', () => {
+    it('should update showSpinner when update distributor contacts failed', fakeAsync(() => {
+      let isLoadDistributorContactFailure$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isLoadDistributorContactFailure$ = isLoadDistributorContactFailure$.asObservable();
+      component.ngOnInit();
+      isLoadDistributorContactFailure$.next(true);
+      tick();
+
+      expect(component.showSpinner).toBe(false);
     }));
   });
 
@@ -366,28 +460,73 @@ describe('AssignPointOfContactComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.error).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.assignPointOfContactsFailure', null, 1200);
+      expect(toastService.error).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.updateContactsInformationFailure', null, 2000);
+    }));
+  });
+
+  describe('isDeleteDistributorContactSuccess$', () => {
+    it('should close popup and show success toast, if contact was successfully updated', fakeAsync(() => {
+      let isDeleteDistributorContactSuccess$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isDeleteDistributorContactSuccess$ = isDeleteDistributorContactSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      const popupCloseSpy = spyOn(component, 'onAssignPopUpClose');
+      component.ngOnInit();
+      isDeleteDistributorContactSuccess$.next(true);
+      tick();
+
+      component.updatedUsersCopy = [];
+      component.newlyAddedUsersCopy = [];
+
+      expect(component.showSpinner).toBe(false);
+      expect(popupCloseSpy).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith(
+        'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess',
+        null,
+        2000);
+    }));
+  });
+
+  describe('isUpdateDistributorContactSuccess$', () => {
+    it('should close popup and show success toast, if contact was successfully deleted', fakeAsync(() => {
+      let isUpdateDistributorContactSuccess$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isUpdateDistributorContactSuccess$ = isUpdateDistributorContactSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      const popupCloseSpy = spyOn(component, 'onAssignPopUpClose');
+      component.ngOnInit();
+      isUpdateDistributorContactSuccess$.next(true);
+      tick();
+
+      component.updatedUsersCopy = [];
+      component.newlyAddedUsersCopy = [];
+
+      expect(component.showSpinner).toBe(false);
+      expect(popupCloseSpy).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith(
+        'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess',
+        null,
+        2000);
     }));
   });
 
   describe('onSubmit', () => {
-    it('should return if no newly added contacts', () => {
-      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-      const fixture = TestBed.createComponent(AssignPointOfContactComponent);
+    let manageContractorsFacade: ManageContractorsFacade;
 
-      fixture.detectChanges();
-
-      component.selectedUsers = [];
-      spyOn(manageContractorsFacade, 'updateDistributorContacts');
-
-      component.onSubmit();
-      expect(manageContractorsFacade.updateDistributorContacts).not.toHaveBeenCalled();
+    beforeEach(() => {
+      fixture = TestBed.createComponent(AssignPointOfContactComponent);
+      component = fixture.componentInstance;
+      manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
     });
 
     it('should call updateDistributorContacts if there are any selected users', () => {
-      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-
-      component.assignedContactsCopy = mockAssignedContacts;
+      component.assignedUsersCopy = mockAssignedContacts;
 
       const selectedUserNotInAssignedContacts = {
         userName: 'User Name 3',
@@ -397,22 +536,392 @@ describe('AssignPointOfContactComponent', () => {
         imageSrc: '/assets/images/profile.svg'
       };
 
-      component.selectedUsers = [...mockAssignedContacts, selectedUserNotInAssignedContacts];
+      component.pointOfContactList = [...mockAssignedContacts, selectedUserNotInAssignedContacts];
 
       manageContractorsFacade.assignPopupData$ = of(mockData);
 
       spyOn(manageContractorsFacade, 'updateDistributorContacts');
 
-      const fixture = TestBed.createComponent(AssignPointOfContactComponent);
       fixture.detectChanges();
 
       component.ngOnInit();
 
       component.onSubmit();
 
-      component.isNewlyAddedContacts.forEach((val, index) => {
-        expect(manageContractorsFacade.updateDistributorContacts).toHaveBeenCalledWith(component.isNewlyAddedContacts[index], mockData.relationshipId)
-      })
+      component.newlyAddedContacts.forEach((val, index) => {
+        expect(manageContractorsFacade.updateDistributorContacts).toHaveBeenCalledWith(component.newlyAddedContacts[index], mockData.relationshipId);
+      });
     });
+
+    it('should call deleteDistributorContact if there are any selected users', () => {
+      component.assignedUsersCopy = mockAssignedContacts;
+      component.pointOfContactList = [...mockAssignedContacts];
+      component.deletedUsers = [...mockAssignedContacts];
+
+      manageContractorsFacade.assignPopupData$ = of(mockData);
+
+      spyOn(manageContractorsFacade, 'deleteDistributorContact');
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      component.onSubmit();
+
+      expect(manageContractorsFacade.deleteDistributorContact).toHaveBeenCalledWith(
+        [mockAssignedContacts[0].distributorContactId, mockAssignedContacts[1].distributorContactId]
+      );
+    });
+
+    it('should call updateDistributorContacts if there are any changed users', () => {
+      component.assignedUsersCopy = mockAssignedContacts;
+
+      component.pointOfContactList = [...mockAssignedContacts];
+
+      manageContractorsFacade.assignPopupData$ = of(mockData);
+
+      spyOn(manageContractorsFacade, 'updateDistributorContacts');
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      component.onSubmit();
+
+      component.newlyAddedContacts.forEach((val, index) => {
+        expect(manageContractorsFacade.updateDistributorContacts).toHaveBeenCalledWith(component.newlyAddedContacts[index], mockData.relationshipId);
+      });
+    });
+
+    it('should call updateDistributorContact for each changed contact with different attachmentFlag', () => {
+      component.assignedUsersCopy = mockAssignedContacts;
+      component.pointOfContactList = [...mockAssignedContacts];
+
+      const changedUser: DistributorUserModel = {
+        userName: 'User Name 1',
+        notificationFlag: !mockAssignedContacts[0].notificationFlag,
+        attachmentFlag: !mockAssignedContacts[0].attachmentFlag,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg',
+        distributorContactId: 'testDistributor1'
+      };
+
+      component.pointOfContactList.push(changedUser);
+
+      spyOn(manageContractorsFacade, 'updateDistributorContact');
+
+      component.onSubmit();
+      expect(manageContractorsFacade.updateDistributorContact)
+        .toHaveBeenCalledWith([{
+          contactId: 'testDistributor1',
+          operation: { 'op': 'replace', 'value': 'False', 'path': '/details/AttachAnalysisToNotification' }
+        }, {
+          contactId: 'testDistributor1',
+          operation: { 'op': 'replace', 'value': 'False', 'path': '/details/NotifyOfRequests' }
+        }]);
+    });
+
+    it('should not call updateDistributorContact if no changes in attachmentFlag or notificationFlag', () => {
+      component.assignedUsersCopy = mockAssignedContacts;
+      component.pointOfContactList = [...mockAssignedContacts];
+
+      const unchangedUser: DistributorUserModel = {
+        userName: 'User Name 1',
+        notificationFlag: mockAssignedContacts[0].notificationFlag,
+        attachmentFlag: mockAssignedContacts[0].attachmentFlag,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg',
+        distributorContactId: 'testDistributor1'
+      };
+
+      component.pointOfContactList.push(unchangedUser);
+
+      spyOn(manageContractorsFacade, 'updateDistributorContact');
+
+      component.onSubmit();
+
+      expect(manageContractorsFacade.updateDistributorContact).not.toHaveBeenCalled();
+    });
+
+    it('should call updateRelationshipStatus if status changed', () => {
+      component.relationshipStatus = RelationshipStatusEnum.Rejected;
+
+      component.assignPopupData = mockData;
+
+      spyOn(component, 'updateRelationshipStatus');
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      component.onSubmit();
+
+      expect(component.updateRelationshipStatus).toHaveBeenCalled()
+    });
+  });
+
+  describe('prepareOperationsObject', () => {
+    it('should return an object with op: "replace", value: "False", and path based on the input setting when value is false', () => {
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+      manageContractorsFacade.assignPopupData$ = of(mockData);
+
+      const fixture = TestBed.createComponent(AssignPointOfContactComponent);
+
+      spyOn(manageContractorsFacade, 'updateRelationshipDetails');
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      component.relationshipStatus = RelationshipStatusEnum.Pending;
+      component.updateRelationshipStatus();
+
+      const action = {
+        op: 'add',
+        path: '/Status',
+        value: RelationshipStatusEnum.Pending
+      };
+
+      expect(manageContractorsFacade.updateRelationshipDetails).toHaveBeenCalledWith(mockData.relationshipId, [action]);
+    });
+  });
+
+  describe('prepareOperationsObject', () => {
+    it('should return an object with op: "replace", value: "True", and path based on the input setting when value is true', () => {
+      const component = TestBed.createComponent(AssignPointOfContactComponent).componentInstance;
+
+      const result = component.prepareOperationsObject(DistributorSettings.NotifyOfRequests, true);
+
+      expect(result).toEqual({
+        op: 'replace',
+        value: 'True',
+        path: `/details/${DistributorSettings.NotifyOfRequests}`
+      });
+    });
+
+    it('should return an object with op: "replace", value: "False", and path based on the input setting when value is false', () => {
+      const component = TestBed.createComponent(AssignPointOfContactComponent).componentInstance;
+
+      const result = component.prepareOperationsObject(DistributorSettings.AttachAnalysisToNotification, false);
+
+      expect(result).toEqual({
+        op: 'replace',
+        value: 'False',
+        path: `/details/${DistributorSettings.AttachAnalysisToNotification}`
+      });
+    });
+  });
+
+  describe('onUserDelete', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(AssignPointOfContactComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should delete user and update related properties', () => {
+      const userIdToDelete = 1;
+
+      component.pointOfContactList = [...mockAssignedContacts];
+      component.selectedUsers = [...mockAssignedContacts];
+      component.selectedUsersIds = mockAssignedContacts.map(user => user.id);
+
+      component.onUserDelete(userIdToDelete);
+
+      expect(component.pointOfContactList.some(user => user.id === userIdToDelete)).toBeFalse();
+      expect(component.selectedUsers.some(user => user.id === userIdToDelete)).toBeFalse();
+      expect(component.selectedUsersIds.includes(userIdToDelete)).toBeFalse();
+    });
+
+    it('should add deleted user to deletedUsers if assignedUsersCopy is not empty', () => {
+      const userIdToDelete = 1;
+
+      component.pointOfContactList = [...mockAssignedContacts];
+      component.selectedUsers = [...mockAssignedContacts];
+      component.selectedUsersIds = mockAssignedContacts.map(user => user.id);
+      component.assignedUsersCopy = [...mockAssignedContacts];
+
+      component.onUserDelete(userIdToDelete);
+
+      const deletedUser = mockAssignedContacts.find(user => user.id === userIdToDelete);
+      expect(component.deletedUsers.includes(deletedUser)).toBeTrue();
+    });
+
+    it('should not add deleted user to deletedUsers if assignedUsersCopy is empty', () => {
+      const userIdToDelete = 1;
+
+      component.pointOfContactList = [...mockAssignedContacts];
+      component.selectedUsers = [...mockAssignedContacts];
+      component.selectedUsersIds = mockAssignedContacts.map(user => user.id);
+      component.assignedUsersCopy = [];
+
+      component.onUserDelete(userIdToDelete);
+
+      const deletedUser = mockAssignedContacts.find(user => user.id === userIdToDelete);
+      expect(component.deletedUsers.includes(deletedUser)).toBeFalse();
+    });
+
+    it('should not add deleted user to deletedUsers if assignedUsersCopy is not empty and user is already present', () => {
+      const userIdToDelete = 1;
+
+      component.pointOfContactList = [...mockAssignedContacts];
+      component.selectedUsers = [...mockAssignedContacts];
+      component.selectedUsersIds = mockAssignedContacts.map(user => user.id);
+      component.assignedUsersCopy = [...mockAssignedContacts];
+
+      const existingDeletedUser = {
+        id: userIdToDelete,
+        userName: 'User Name 1',
+        notificationFlag: true,
+        attachmentFlag: true,
+        imageSrc: '/assets/images/profile.svg'
+      };
+
+      component.deletedUsers = [existingDeletedUser];
+
+      component.onUserDelete(userIdToDelete);
+
+      const deletedUser = mockAssignedContacts.find(user => user.id === userIdToDelete);
+      expect(component.deletedUsers.includes(deletedUser)).toBeFalse();
+      expect(component.deletedUsers.length).toBe(1);
+    });
+  });
+
+  describe('onUserSettingChange', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(AssignPointOfContactComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should update user settings in pointOfContactList', () => {
+      const updatedUser: DistributorUserModel = mockAssignedContacts[0];
+
+      component.pointOfContactList = [...mockAssignedContacts];
+
+      component.onUserSettingChange(updatedUser);
+
+      const userAfterUpdate = component.pointOfContactList.find(user => user.id === updatedUser.id);
+      expect(userAfterUpdate).toEqual(updatedUser);
+    });
+
+    it('should not update user settings for non-existent user in pointOfContactList', () => {
+      const nonExistentUser: DistributorUserModel = {
+        id: 999,
+        userName: 'Non-existent User',
+        notificationFlag: true,
+        attachmentFlag: false,
+        imageSrc: '/assets/images/profile.svg'
+      };
+
+      component.pointOfContactList = [...mockAssignedContacts];
+
+      component.onUserSettingChange(nonExistentUser);
+
+      const userAfterUpdate = component.pointOfContactList.find(user => user.id === nonExistentUser.id);
+      expect(userAfterUpdate).toBeUndefined();
+    });
+  });
+
+  describe('onSelectionChange', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(AssignPointOfContactComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should add new items to pointOfContactList and update deletedUsers', () => {
+      const addedUser: DistributorUserModel = mockAssignedContacts[0];
+
+      component.pointOfContactList = [...mockAssignedContacts];
+      component.deletedUsers = [...mockDistributorContactWithAssignedUser];
+
+      component.onSelectionChange({
+        component: undefined, element: undefined,
+        addedItems: [addedUser],
+        removedItems: []
+      });
+
+      expect(component.pointOfContactList.includes(addedUser)).toBeTrue();
+      expect(component.deletedUsers.some(contact => contact.id === addedUser.id)).toBeFalse();
+    });
+
+    it('should add new items to pointOfContactList and update deletedUsers', () => {
+      const addedUser: DistributorUserModel = {
+        id: 999,
+        userName: 'New User',
+        notificationFlag: true,
+        attachmentFlag: false,
+        imageSrc: '/assets/images/profile.svg'
+      };
+
+      component.pointOfContactList = [...mockAssignedContacts];
+      component.deletedUsers = [...mockDistributorContactWithAssignedUser];
+
+      component.onSelectionChange({
+        addedItems: [addedUser],
+        removedItems: [],
+        component: null,
+        element: null
+      });
+
+      expect(component.pointOfContactList.includes(addedUser)).toBeTrue();
+      expect(component.deletedUsers.some(contact => contact.id === addedUser.id)).toBeFalse();
+    });
+
+    it('should remove item from pointOfContactList', () => {
+      component.pointOfContactList = [...mockAssignedContacts];
+
+      const selectionChangedEvent: SelectionChangedEvent = {
+        component: undefined,
+        element: undefined,
+        addedItems: [],
+        removedItems: [mockAssignedContacts[0]]
+      };
+
+      component.onUserDelete(1);
+      component.onSelectionChange(selectionChangedEvent);
+
+      expect(component.pointOfContactList).toEqual([mockAssignedContacts[1]]);
+    });
+  });
+
+  describe('isUpdatedRelationshipDetailsSuccess$', () => {
+    it('should close popup and stop spinner, if relationship status was successfully updated', fakeAsync(() => {
+      let isUpdatedRelationshipDetailsSuccess$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$ = isUpdatedRelationshipDetailsSuccess$.asObservable();
+      manageContractorsFacade.assignPopupData$ = of(mockData);
+
+      const popupCloseSpy = spyOn(component, 'onAssignPopUpClose');
+      component.ngOnInit();
+      isUpdatedRelationshipDetailsSuccess$.next(true);
+
+      tick();
+
+      component.updatedUsersCopy = [];
+      component.newlyAddedUsersCopy = [];
+      component.deletedUsers = [];
+
+      expect(component.showSpinner).toBe(false);
+      expect(popupCloseSpy).toHaveBeenCalled();
+    }));
+  });
+
+  describe('isUpdatedRelationshipDetailsFailure$', () => {
+    it('should update showSpinner, if update failed', fakeAsync(() => {
+      let isUpdatedRelationshipDetailsFailure$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ = isUpdatedRelationshipDetailsFailure$.asObservable();
+      component.ngOnInit();
+      isUpdatedRelationshipDetailsFailure$.next(true);
+      tick();
+
+      expect(component.showSpinner).toBe(false);
+    }));
   });
 });
