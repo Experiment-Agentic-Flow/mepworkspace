@@ -112,16 +112,16 @@
 
 .compliance-chip.compliant {
     @extend .compliance-chip;
-    border: 1.5px solid var(--compliant-border, #aefdab);
-    background: var(--Red-Red-Pale, #aefdd7) !important;
+    border: 1.5px solid var(--compliant-border, #E0ECCF);
+    background: var(--Red-Red-Pale, #E0ECCF) !important;
 }
 
 .compliance-chip.compliant.mat-mdc-chip-highlighted {
 
     @extend .compliance-chip;
     border-radius: 9999px;
-    border: 1.5px solid var(--compliant-border, #aefdab);
-    background: var(--Red-Red-Pale, #aefdd7) !important;
+    border: 1.5px solid var(--compliant-border, #E0ECCF);
+    background: var(--Red-Red-Pale, #E0ECCF) !important;
 }
 
 .compliance-text {

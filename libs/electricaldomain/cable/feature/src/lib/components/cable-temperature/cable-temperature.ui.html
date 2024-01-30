@@ -5,7 +5,7 @@
             <div class="cable-temp-sub-container">
                 <div class="modus-text-input cable-temp-label-inputtext-container">
                     <div class="label-container">
-                        <label class="label-text-normal">Ambient temperature (°C)</label>
+                        <label class="label-text-normal" style="line-height: 32px;">Ambient temperature (°C)</label>
                     </div>
                     <div class="input-container medium"
                         [ngClass]="{'error' : checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature) === false }">
@@ -22,7 +22,7 @@
 
                 <div class="modus-text-input cable-temp-label-inputtext-container">
                     <div class="label-container">
-                        <label class="label-text-normal" style="width: 184px;">Ca</label>
+                        <label class="label-text-normal" style="width: 184px; line-height: 32px;">Ca</label>
                         <div class="override-button-container">
                             <mep-electricaldomain-override-button [shouldOverride]="cableTemp.settings.shouldOverrideCa"
                                 (updateOverride)="onUpdateShouldOverrideCa($event)">
