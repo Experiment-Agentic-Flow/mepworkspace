@@ -23,7 +23,6 @@ namespace hcui_e2e.Helpers.WBS
         _wbsComboAndSliderPage.ClickWbsDropDownList();
         _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
         _wbsComboAndSliderPage.ClickManageWbsButton();
-        DeleteAllWBSTags();
       }
       else
       {
