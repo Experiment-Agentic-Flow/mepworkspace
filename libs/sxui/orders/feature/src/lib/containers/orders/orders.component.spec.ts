@@ -908,6 +908,10 @@ describe('OrdersComponent', () => {
         initComponent();
         component['setupToolbar']();
         const sendOrderSpy = spyOn((component as any), 'sendOrder');
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
         component.hasUnsavedChanges$.next(false);
         const dialogFacade = TestBed.inject(MepDialogService);
         spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
