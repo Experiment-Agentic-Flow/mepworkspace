@@ -15,10 +15,12 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitWindowTakeOffOrchestratorEffects } from './split-window-takeoff.orchestrator.effects';
+import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitWindowUpdateScaleOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowUpdateScaleOrchestratorEffects;
+  let takeoffEffects: SplitWindowTakeOffOrchestratorEffects;
   let broadcastService: BroadcastService;
   let translocoServiceStub: TranslocoService;
   let mepToastServiceStub: MepToastService;
@@ -50,10 +52,12 @@ describe('SplitWindowUpdateScaleOrchestratorEffects', () => {
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         SplitWindowUpdateScaleOrchestratorEffects,
+        SplitWindowTakeOffOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
     });
 
+    takeoffEffects = TestBed.inject(SplitWindowTakeOffOrchestratorEffects);
     effects = TestBed.inject(SplitWindowUpdateScaleOrchestratorEffects);
   });
 
@@ -97,15 +101,13 @@ describe('SplitWindowUpdateScaleOrchestratorEffects', () => {
     it(`should NOT publish broadcastChangeMeasureType via broadcastService when MeasureTakeoffAction.measureTypeSelected isPrimaryDrawingDetached is false`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
-      const effectsTakeOff = TestBed.inject(SplitWindowTakeOffOrchestratorEffects);
-
       actions$ = hot('a', {
         a: TakeoffActions.MeasureTakeoffAction.measureTypeSelected({
           measureType: ItemMeasureType.Length,
         }),
       });
 
-      effectsTakeOff.setActiveTakeoff$.subscribe();
+      takeoffEffects.setActiveTakeoff$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
@@ -134,15 +136,69 @@ describe('SplitWindowUpdateScaleOrchestratorEffects', () => {
     it(`should NOT publish broadcastChangeMeasureType via broadcastService when CoreTakeoffAction.measureTypeChanged and isPrimaryDrawingDetached is false`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
-      const effectsTakeOff = TestBed.inject(SplitWindowTakeOffOrchestratorEffects);
-
       actions$ = hot('a', {
         a: TakeoffActions.CoreTakeoffAction.measureTypeChanged({
           measureType: ItemMeasureType.Length,
         }),
       });
 
-      effectsTakeOff.setActiveTakeoff$.subscribe();
+      takeoffEffects.setActiveTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('lengthCleared$', () => {
+    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastLengthCleared via broadcastService when isPrimaryDrawingDetached', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      actions$ = hot('a', {
+        a: TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared(),
+      });
+
+      effects.lengthCleared$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastLengthCleared()
+      );
+    });
+
+    it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastLengthCleared via broadcastService when isPrimaryDrawingDetached is false`, () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+      actions$ = hot('a', {
+        a: TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared(),
+      });
+      effects.lengthCleared$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('countCleared$', () => {
+    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastCountCleared via broadcastService when isPrimaryDrawingDetached', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      actions$ = hot('a', {
+        a: TakeoffMeasureActions.MeasureTakeoffAction.countCleared(),
+      });
+
+      effects.countCleared$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastCountCleared()
+      );
+    });
+
+    it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastCountCleared via broadcastService when isPrimaryDrawingDetached is false`, () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+      actions$ = hot('a', {
+        a: TakeoffMeasureActions.MeasureTakeoffAction.countCleared(),
+      });
+      effects.countCleared$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
