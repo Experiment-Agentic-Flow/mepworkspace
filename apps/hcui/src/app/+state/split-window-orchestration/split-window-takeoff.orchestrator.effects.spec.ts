@@ -4,16 +4,17 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { SplitWindowTakeOffOrchestratorEffects } from './split-window-takeoff.orchestrator.effects';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { BehaviorSubject } from 'rxjs';
-import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { getTestScheduler, hot } from 'jasmine-marbles';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { BehaviorSubject } from 'rxjs';
 
 describe('SplitWindowTakeOffOrchestratorEffects', () => {
   let actions$;
@@ -183,6 +184,99 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
         SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
       );
+    });
+  });
+
+  describe('updateLineItemByChangingAnnotationGroupSuccess$', () => {
+    [
+      { action: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess },
+      { action: GraphicalTakeoffActions.updateAnnotationGroupSuccess },
+    ].forEach((testCase) => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isPrimaryDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+        actions$ = hot('a', {
+          a: testCase.action({
+            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          }),
+        });
+
+        effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
+        );
+      });
+
+      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
+ isPrimaryDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: testCase.action({
+            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          }),
+        });
+        effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('updateLineItemByChangingAnnotationGroupFailure$', () => {
+    [
+      { action: EstimateTakeoffActions.estimateTakeoffError },
+      { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
+    ].forEach((testCase) => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isPrimaryDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+        actions$ = hot('a', {
+          a: testCase.action,
+        });
+
+        effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
+        );
+      });
+
+      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
+      when isPrimaryDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: testCase.action,
+        });
+
+        effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
+    it('should call GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action ', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+        }),
+      });
+
+      const expected = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+        }),
+      });
+
+      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(expected);
     });
   });
 });

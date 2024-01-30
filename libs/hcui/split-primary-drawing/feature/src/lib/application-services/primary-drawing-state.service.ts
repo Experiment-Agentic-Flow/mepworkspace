@@ -10,7 +10,6 @@ export abstract class PrimaryDrawingStateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  abstract featureAutomaticFittings$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
 }

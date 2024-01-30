@@ -9,6 +9,7 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 
 @Injectable()
 export class SplitWindowTakeOffOrchestratorEffects {
@@ -73,6 +74,20 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
+  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup),
+      map((action) => {
+        const itemIds = action.payload.itemIds;
+        const annotationDetails = action.payload.annotationDetails;
+        return GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+          itemIds: itemIds,
+          annotationDetails: annotationDetails,
+        });
+      })
+    )
+  );
+
   selectAnnotationByEstimateLineItemId$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -82,6 +97,39 @@ export class SplitWindowTakeOffOrchestratorEffects {
             SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({
               selectedLineItemId: action.selectedLineItemId,
             })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess,
+          GraphicalTakeoffActions.updateAnnotationGroupSuccess
+        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(() => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  updateLineItemByChangingAnnotationGroupFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.estimateTakeoffError, GraphicalTakeoffActions.updateAnnotationGroupFailure),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(() => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
           );
         })
       ),
