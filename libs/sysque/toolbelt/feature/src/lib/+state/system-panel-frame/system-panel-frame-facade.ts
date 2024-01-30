@@ -1,4 +1,4 @@
-import { ISystemPanelFrameFacade } from "@hcworkspace/sysque/toolbelt/data-access";
+import { ISystemPanelFrameFacade } from "../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
 
 import { Store } from "@ngrx/store";
 import { Injectable } from "@angular/core";
@@ -9,7 +9,7 @@ import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/
 import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
-import { SystemStateManager } from "@hcworkspace/sysque/toolbelt/utils";
+import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({providedIn:'root'})

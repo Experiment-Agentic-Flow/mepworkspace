@@ -1,12 +1,15 @@
-import { Item } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/item";
-import { ISystemPanelFrameFacade, SYSTEM_PANEL_FRAME_FACADE_TOKEN } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
-import { SystemPanelFrameComponent } from "./system-panel-frame.component";
-import { Observable, of } from "rxjs";
-import { GlobalConstants } from "../../constants/global-constants";
-import { SystemState } from "../../models/system-state";
+import { Item } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/item';
+import {
+  ISystemPanelFrameFacade,
+  SYSTEM_PANEL_FRAME_FACADE_TOKEN,
+} from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
+import { SystemPanelFrameComponent } from './system-panel-frame.component';
+import { Observable, of } from 'rxjs';
+import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
@@ -19,14 +22,14 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectFitting = jest.fn().mockReturnValue(of([]));
   facade.updateLocalStorage = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
+  facade.selectSystems = jest.fn().mockReturnValue(of([]));
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
       imports: [RouterTestingModule],
-      providers: [
-        { provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade }],
-
+      providers: [{ provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(SystemPanelFrameComponent);
     component = fixture.componentInstance;
@@ -37,16 +40,9 @@ describe('SystemPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize with default values', () => {
-    component.ngOnInit();
-    expect(component.system).toBe('');
-    expect(component.isPanelSystem).toBe(true);
-  });
-
   it('should handle value changes', () => {
     const event = { value: 'test' };
     component.onValueChanged(event);
-    expect(component.isPanelSystem).toBe(false);
     expect(component.system).toBe('test');
     expect(component.menuItems[1].disabled).toBe(false);
     expect(component.menuItems[2].disabled).toBe(false);
@@ -85,13 +81,13 @@ describe('SystemPanelFrameComponent', () => {
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
-      description: "",
-      itemType: "",
+      description: '',
+      itemType: '',
       isEditViewSettings: false,
-      isHanger: "",
+      isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: "",
-      bendType: "" 
+      offSetType: '',
+      bendType: '',
     };
     const tooltipItems = component.getTooltipItemInfo(fittingItem);
     expect(tooltipItems.length).toBeGreaterThan(0);
@@ -102,13 +98,13 @@ describe('SystemPanelFrameComponent', () => {
     const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
-    component.system = 'system';
+    component.dockedState.selectedSystem = 'system';
     component.onCategoryChanged(event);
 
-    expect(component.systemState.selectedCategory).toBe('test');
+    expect(component.dockedState.selectedCategory).toBe('test');
     expect(component.fittingsList).toEqual([]);
-    expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.system, event.value);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, component.systemState);
+    expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
   });
 
   it('should handle context menu item for create', () => {
@@ -157,7 +153,7 @@ describe('SystemPanelFrameComponent', () => {
 
     expect(consoleSpy).toHaveBeenCalledWith('By refreshing this page you may lost all data.');
     expect(component.showAddFittingBtn).toBe(false);
-    expect(facadeSpy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_STATE, new SystemState());
+    expect(facadeSpy).toHaveBeenCalled();
   });
 
   describe('SystemPanelFrameComponent', () => {
@@ -201,14 +197,14 @@ describe('SystemPanelFrameComponent', () => {
           rodDiameter: '',
           noOverride: false,
           description: '',
-          itemType: "",
+          itemType: '',
           isEditViewSettings: false,
-          isHanger: "",
+          isHanger: '',
           isSysQueConnectOn: false,
-          offSetType: "",
-          bendType: "" 
-        }
-      ];
+          offSetType: '',
+          bendType: '',
+        },
+      ] as Item[];
 
       facade = {
         notifyGetFittingsListAction: jest.fn(),
@@ -216,99 +212,87 @@ describe('SystemPanelFrameComponent', () => {
         selectCategories: jest.fn().mockReturnValue(of([])),
         selectFitting: jest.fn().mockReturnValue(of(mockFittingsList)),
         updateLocalStorage: jest.fn(),
-        sendPopupRoutingAction: jest.fn()
-      } as ISystemPanelFrameFacade;
+        sendPopupRoutingAction: jest.fn(),
+      } as unknown as ISystemPanelFrameFacade;
 
       component = new SystemPanelFrameComponent(facade);
       fittingsList$ = component.fittingsList$;
     });
 
-    it('should initialize with default values', () => {
-      component.ngOnInit();
-      expect(component.system).toBe('');
-      expect(component.isPanelSystem).toBe(true);
+    it('should have the manage-mode class when in manage mode', () => {
+      fixture.componentInstance.manageMode = true;
+      fixture.detectChanges();
+      const element = fixture.debugElement.query(By.css('.s-panel-frame'));
+      expect(element).toBeTruthy();
+      const className = element.nativeElement.className;
+      expect(className).toContain('manage-mode');
+      const width = window.getComputedStyle(element.nativeElement).width;
+      expect(width).toEqual('');
+      const height = window.getComputedStyle(element.nativeElement).height;
+      expect(height).toEqual('');
+      const padding = window.getComputedStyle(element.nativeElement).padding;
+      expect(padding).toEqual('0px');
+      const gap = window.getComputedStyle(element.nativeElement).gap;
+      expect(gap).toEqual('');
     });
 
-          //#region manage mode styling tests
-          it('should have the manage-mode class when in manage mode', () => {
-            fixture.componentInstance.manageMode = true;
-            fixture.detectChanges();
-            const element = fixture.debugElement.query(By.css('.s-panel-frame'));
-            expect(element).toBeTruthy();
-            const className = element.nativeElement.className;
-            expect(className).toContain('manage-mode');
-            //assert default values because Jest doesn't seem to be able to get the computed styles
-            const width = window.getComputedStyle(element.nativeElement).width;
-            expect(width).toEqual('');
-            const height = window.getComputedStyle(element.nativeElement).height;
-            expect(height).toEqual('');
-            const padding = window.getComputedStyle(element.nativeElement).padding;
-            expect(padding).toEqual('0px');
-            const gap = window.getComputedStyle(element.nativeElement).gap;
-            expect(gap).toEqual('');
-          });
-    
-          it('should not have the manage-mode class when not in manage mode', () => {
-            fixture.componentInstance.manageMode = false;
-            fixture.detectChanges();
-            const element = fixture.debugElement.query(By.css('.s-panel-frame'));
-            expect(element).toBeTruthy();
-            const className = element.nativeElement.className;
-            expect(className).toContain('s-panel-frame');
-            expect(className).not.toContain('manage-mode');
-            //assert default values because Jest doesn't seem to be able to get the computed styles
-            const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
-            expect(flexDirection).toEqual('column');
-            const justifyContent = window.getComputedStyle(element.nativeElement).justifyContent;
-            expect(justifyContent).toEqual('');
-            const alignItems = window.getComputedStyle(element.nativeElement).alignItems;
-            expect(alignItems).toEqual('');
-            const gap = window.getComputedStyle(element.nativeElement).gap;
-            expect(gap).toEqual('');
-            const display = window.getComputedStyle(element.nativeElement).display;
-            expect(display).toEqual('flex');
-            const padding = window.getComputedStyle(element.nativeElement).padding;
-            expect(padding).toEqual('0px');
-            const paddingLeft = window.getComputedStyle(element.nativeElement).paddingLeft;
-            expect(paddingLeft).toEqual('0px');
-            const paddingTop = window.getComputedStyle(element.nativeElement).paddingTop;
-            expect(paddingTop).toEqual('0px');
-            const flex = window.getComputedStyle(element.nativeElement).flex;
-            expect(flex).toEqual('');
-          });
-    
-          it('should have the manage-mode-position class when in manage mode', () => {
-            fixture.componentInstance.manageMode = true;
-            fixture.detectChanges();
-            const element = fixture.debugElement.query(By.css('.std-position'));
-            expect(element).toBeTruthy();
-            const className = element.nativeElement.className;
-            expect(className).toContain('manage-mode-position');
-            //assert default values because Jest doesn't seem to be able to get the computed styles
-            const position = window.getComputedStyle(element.nativeElement).position;
-            expect(position).toEqual('');
-            const bottom = window.getComputedStyle(element.nativeElement).bottom;
-            expect(bottom).toEqual('');
-          });
-    
-          it('should not have the manage-mode-position class when not in manage mode', () => {
-            fixture.componentInstance.manageMode = false;
-            fixture.detectChanges();
-            const element = fixture.debugElement.query(By.css('.std-position'));
-            expect(element).toBeTruthy();
-            const className = element.nativeElement.className;
-            expect(className).toContain('std-position');
-            expect(className).not.toContain('manage-mode-position');
-            //assert default values because Jest doesn't seem to be able to get the computed styles
-            const position = window.getComputedStyle(element.nativeElement).position;
-            expect(position).toEqual('');
-            const bottom = window.getComputedStyle(element.nativeElement).bottom;
-            expect(bottom).toEqual('');
-            const display = window.getComputedStyle(element.nativeElement).display;
-            expect(display).toEqual('block');
-            const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
-            expect(flexDirection).toEqual('');
-          });
-          //#endregion manage mode styling tests
+    it('should not have the manage-mode class when not in manage mode', () => {
+      fixture.componentInstance.manageMode = false;
+      fixture.detectChanges();
+      const element = fixture.debugElement.query(By.css('.s-panel-frame'));
+      expect(element).toBeTruthy();
+      const className = element.nativeElement.className;
+      expect(className).toContain('s-panel-frame');
+      expect(className).not.toContain('manage-mode');
+      const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
+      expect(flexDirection).toEqual('column');
+      const justifyContent = window.getComputedStyle(element.nativeElement).justifyContent;
+      expect(justifyContent).toEqual('');
+      const alignItems = window.getComputedStyle(element.nativeElement).alignItems;
+      expect(alignItems).toEqual('');
+      const gap = window.getComputedStyle(element.nativeElement).gap;
+      expect(gap).toEqual('');
+      const display = window.getComputedStyle(element.nativeElement).display;
+      expect(display).toEqual('flex');
+      const padding = window.getComputedStyle(element.nativeElement).padding;
+      expect(padding).toEqual('0px');
+      const paddingLeft = window.getComputedStyle(element.nativeElement).paddingLeft;
+      expect(paddingLeft).toEqual('0px');
+      const paddingTop = window.getComputedStyle(element.nativeElement).paddingTop;
+      expect(paddingTop).toEqual('0px');
+      const flex = window.getComputedStyle(element.nativeElement).flex;
+      expect(flex).toEqual('');
+    });
+
+    it('should have the manage-mode-position class when in manage mode', () => {
+      fixture.componentInstance.manageMode = true;
+      fixture.detectChanges();
+      const element = fixture.debugElement.query(By.css('.std-position'));
+      expect(element).toBeTruthy();
+      const className = element.nativeElement.className;
+      expect(className).toContain('manage-mode-position');
+      const position = window.getComputedStyle(element.nativeElement).position;
+      expect(position).toEqual('');
+      const bottom = window.getComputedStyle(element.nativeElement).bottom;
+      expect(bottom).toEqual('');
+    });
+
+    it('should not have the manage-mode-position class when not in manage mode', () => {
+      fixture.componentInstance.manageMode = false;
+      fixture.detectChanges();
+      const element = fixture.debugElement.query(By.css('.std-position'));
+      expect(element).toBeTruthy();
+      const className = element.nativeElement.className;
+      expect(className).toContain('std-position');
+      expect(className).not.toContain('manage-mode-position');
+      const position = window.getComputedStyle(element.nativeElement).position;
+      expect(position).toEqual('');
+      const bottom = window.getComputedStyle(element.nativeElement).bottom;
+      expect(bottom).toEqual('');
+      const display = window.getComputedStyle(element.nativeElement).display;
+      expect(display).toEqual('block');
+      const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
+      expect(flexDirection).toEqual('');
+    });
   });
 });

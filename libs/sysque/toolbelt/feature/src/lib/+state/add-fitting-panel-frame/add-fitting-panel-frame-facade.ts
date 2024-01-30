@@ -6,11 +6,11 @@ import { selectCategories, selectFittings } from "../tool-belt.selector";
 import { Observable, of } from "rxjs";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
-import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from "../toolbelt.actions";
+import { sendPopupRoutingAction } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
-import { GlobalConstants } from "../../constants/global-constants";
-import { BackendService, SystemStateManager } from "@hcworkspace/sysque/toolbelt/utils";
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 
 @Injectable({providedIn:'root'})
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
@@ -25,7 +25,6 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
     
     getAddFittingState(): SysqueElectricalState {
         return this.stateManager.getAddFittingModeState();
-       // return this.localStorageService.getStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     }
 
 
