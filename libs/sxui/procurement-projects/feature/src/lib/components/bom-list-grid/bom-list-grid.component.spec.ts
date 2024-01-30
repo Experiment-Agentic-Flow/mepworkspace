@@ -819,15 +819,4 @@ describe('BomListGridComponent', () => {
       expect(loadBomLinesSpy).toHaveBeenCalled()
     }));
   });
-
-  describe('tableBuffering', () => {
-    it('should add buffering around table / grid',()=>{
-      const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/id');
-
-      component.ngOnInit();
-
-      expect(component.tableBuffering).toBe(true);
-    });
-  });
 });

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
+import { HotObservable } from 'jest-marbles/typings/src/rxjs/hot-observable';
 import { Observable, of } from 'rxjs';
 
 import {
@@ -15,9 +16,7 @@ import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platf
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { TestObservable } from 'jasmine-marbles/src/test-observables';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
@@ -27,7 +26,7 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
     } as any;
 
     const customerFacadeStub = {
@@ -37,7 +36,7 @@ describe('LoginOrchestrationEffects', () => {
     } as any;
 
     const applicationSettingsFacadeStub = {
-      buildApplicationSettingsByRegion: () => {},
+      buildApplicationSettingsByRegion: () => { },
     } as any;
 
     TestBed.configureTestingModule({
@@ -59,20 +58,22 @@ describe('LoginOrchestrationEffects', () => {
   describe('sameCustomerSelection$', () => {
     it('should navigate to home page', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
-      expect(subject.sameCustomerSelection$).toBeObservable(actions$ as TestObservable);
-      expect(routerSpy).toHaveBeenCalledWith(['/home']);
+      expect(subject.sameCustomerSelection$).toSatisfyOnFlush(() => {
+        expect(subject.sameCustomerSelection$).toBeObservable(actions$ as HotObservable);
+        expect(routerSpy).toHaveBeenCalledWith(['/home']);
+      });
     });
   });
 
   it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -137,19 +138,21 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should redirect to region page on selectRegionForApplicationSettings action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
     actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
 
-    expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
-    expect(routerSpy).toHaveBeenCalledWith(['region']);
+    expect(subject.selectRegion$).toSatisfyOnFlush(() => {
+      expect(subject.selectRegion$).toBeObservable(actions$ as HotObservable);
+      expect(routerSpy).toHaveBeenCalledWith(['region']);
+    });
   });
 
   it('should dispatch updateApplicationSettingsLoading and loadFeatureFlagsByGroup on saveApplicationSettingsSuccess action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = {
@@ -159,13 +162,15 @@ describe('LoginOrchestrationEffects', () => {
       a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
     });
 
-    expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(ab)', {
-        a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
-        b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-      })
-    );
-    expect(routerSpy).toHaveBeenCalledWith(['/home']);
+    expect(subject.fetchFlagsByRegion$).toSatisfyOnFlush(() => {
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(ab)', {
+          a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
+          b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        })
+      );
+      expect(routerSpy).toHaveBeenCalledWith(['/home']);
+    });
   });
 
   it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
@@ -178,7 +183,6 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    const payload = FeatureFlagsData.initialFeatureData;
 
     actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({} as any) });
 
@@ -190,7 +194,7 @@ describe('LoginOrchestrationEffects', () => {
   it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
     const customer = { id: '1234', sku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const trimbleLicense: TrimbleLicense = {
@@ -214,10 +218,10 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
+      jest.spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
 
       const appSettings = {
-        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]
+        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]
       } as ApplicationSettings;
 
       actions$ = hot('a', {
@@ -225,23 +229,25 @@ describe('LoginOrchestrationEffects', () => {
       });
 
       subject.ensureHVACIndustryIsSelected$.subscribe();
-      getTestScheduler().flush();
 
-      const expectedAppSettings = {
-        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC]
-      } as ApplicationSettings;
+      expect(subject.ensureHVACIndustryIsSelected$).toSatisfyOnFlush(() => {
+        const expectedAppSettings = {
+          selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC]
+        } as ApplicationSettings;
 
-      expect(applicationSettingsFacade.buildApplicationSettingsByRegion).toHaveBeenCalledWith(expectedAppSettings);
+        expect(applicationSettingsFacade.buildApplicationSettingsByRegion).toHaveBeenCalledWith(expectedAppSettings);
+      });
+
     });
 
     it('should not call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action if HVAC industry is already selected', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
+      jest.spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
 
       const appSettings = {
-        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]
+        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]
       } as ApplicationSettings;
 
       actions$ = hot('a', {
@@ -249,15 +255,16 @@ describe('LoginOrchestrationEffects', () => {
       });
 
       subject.ensureHVACIndustryIsSelected$.subscribe();
-      getTestScheduler().flush();
 
-      expect(applicationSettingsFacade.buildApplicationSettingsByRegion).not.toHaveBeenCalled();
+      expect(subject.ensureHVACIndustryIsSelected$).toSatisfyOnFlush(() => {
+        expect(applicationSettingsFacade.buildApplicationSettingsByRegion).not.toHaveBeenCalled();
+      });
     });
   });
 
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = {
