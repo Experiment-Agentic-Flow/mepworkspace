@@ -49,9 +49,7 @@ describe('SymbolPointsEffects', () => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
       const mockSymbolIDs = { data: ['1', '2'] };
       const mockSymbolPoints = [<any>{ id: '1' }];
-      const getDefaultIdsSpy = spyOn(symbolPointsService, 'getDefaultIds').and.returnValues(
-        <any>of({ data: mockSymbolIDs })
-      );
+      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValues(<any>of({ data: mockSymbolIDs }));
       const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>of({ data: mockSymbolPoints }));
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
@@ -64,14 +62,14 @@ describe('SymbolPointsEffects', () => {
           }),
         })
       );
-      expect(getDefaultIdsSpy).toHaveBeenCalled();
+      expect(getAllIdsSpy).toHaveBeenCalled();
       expect(getByIdsSpy).toHaveBeenCalled();
     });
 
-    it('should call getDefaultIds() dispatch the action loadSymbolPointsFailure()', () => {
+    it('should call getAllIds() dispatch the action loadSymbolPointsFailure()', () => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
-      const getDefaultIdsSpy = spyOn(symbolPointsService, 'getDefaultIds').and.returnValues(<any>throwError(EMPTY));
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
+      spyOn(symbolPointsService, 'getAllIds').and.returnValues(<any>throwError(EMPTY));
+      spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
       const subject = TestBed.inject<SymbolPointsEffects>(SymbolPointsEffects);
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
@@ -79,18 +77,16 @@ describe('SymbolPointsEffects', () => {
       expect(subject.loadSymbolPoints$).toBeObservable(hot('a', { a: SymbolPointsActions.loadSymbolPointsFailure() }));
     });
 
-    it('should call getDefaultIds() and success dispatch and getByIds() dispatch the action loadSymbolPointsFailure()', () => {
+    it('should call getAllIds() and success dispatch and getByIds() dispatch the action loadSymbolPointsFailure()', () => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
       const mockSymbolIDs = { data: ['1', '2'] };
-      const getDefaultIdsSpy = spyOn(symbolPointsService, 'getDefaultIds').and.returnValues(
-        <any>of({ data: mockSymbolIDs })
-      );
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
+      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValues(<any>of({ data: mockSymbolIDs }));
+      spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
       const subject = TestBed.inject<SymbolPointsEffects>(SymbolPointsEffects);
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
       effects = TestBed.inject(SymbolPointsEffects);
       expect(subject.loadSymbolPoints$).toBeObservable(hot('a', { a: SymbolPointsActions.loadSymbolPointsFailure() }));
-      expect(getDefaultIdsSpy).toHaveBeenCalled();
+      expect(getAllIdsSpy).toHaveBeenCalled();
     });
   });
 
@@ -184,7 +180,7 @@ describe('SymbolPointsEffects', () => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
       const selectedSymbolPoints = { payload: ['1', '2'] };
       actions$ = hot('a', { a: SymbolPointsActions.loadUpdatedSymbolPointIds(selectedSymbolPoints) });
-      const serviceSpy = spyOn(symbolPointsService, 'saveSelectedSymbolPoints').and.returnValue(<any>throwError(''));
+      spyOn(symbolPointsService, 'saveSelectedSymbolPoints').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(SymbolPointsEffects);
       expect(effects.saveSymbolPoints$).toBeObservable(
         hot('a', { a: SymbolPointsActions.loadUpdatedSymbolPointIdsFailure() })

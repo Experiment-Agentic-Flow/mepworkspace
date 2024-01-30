@@ -19,7 +19,7 @@ export class SymbolPointsEffects {
     this.actions$.pipe(
       ofType(SymbolPointsActions.loadSymbolPoints),
       switchMap(() => {
-        return this.symbolPointsService.getDefaultIds().pipe(
+        return this.symbolPointsService.getAllIds().pipe(
           switchMap((IdsResponse: DefaultSymbolPointIds) => {
             return this.symbolPointsService.getByIds(IdsResponse.data).pipe(
               map((response: SymbolPoints) => SymbolPointsActions.loadSymbolPointsSuccess({ payload: response.data })),
