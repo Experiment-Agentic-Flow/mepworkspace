@@ -1,1 +1,45 @@
-<p>cable-tray-elevation-tag works!</p>
+<div class="ct-elevation-tag-container">
+    <sysque-dropdown-options-line 
+        [label]="dropdownLabel" 
+        [placeholder]="placeholder" 
+        [selectedValue]="selectedValue"
+        [data]="dropdownItems">
+    </sysque-dropdown-options-line>
+    <div class="offset-container">
+        <sysque-number-box-options-line 
+            [label]="offsetLabel" 
+            [numberBoxItems]="offsetItems"
+            [showSpinButtons]="showOffsetSpinButtons">
+        </sysque-number-box-options-line>
+    </div>
+    <div class="h-line"></div>
+    <sysque-radio-button-options-line 
+        [label]="occurenceLabel" 
+        [radioGroupItems]="occurenceItems">
+    </sysque-radio-button-options-line>
+    <div class="h-line"></div>
+    <sysque-check-box-options-line 
+        [label]="propertiesLabel" 
+        [checkboxItems]="propertiesItems">    
+    </sysque-check-box-options-line>
+    <div class="h-line"></div>
+    <sysque-number-box-options-line 
+        [label]="ignoreStraightsLabel" 
+        [numberBoxItems]="ignoreStraightsItems"
+        [showSpinButtons]="ignoreStraightsSpinButtons">
+    </sysque-number-box-options-line>
+    <div class="h-line"></div>
+    <div class="location1-options-line">
+        <sysque-location-options-line
+             [label]="locationLabel"
+             [placeholder]="locationPlaceholder">
+        </sysque-location-options-line>
+    </div>
+    <div class="h-line"></div>
+    <div class="location2-options-line">
+    <sysque-location-options-line
+        [label]="fittingLocationLabel"
+        [placeholder]="fittingLocationPlaceholder">
+    </sysque-location-options-line>
+    </div>
+</div>

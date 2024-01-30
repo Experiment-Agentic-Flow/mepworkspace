@@ -8,9 +8,9 @@ import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-addre
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       class="text-truncate"
-      [title]="getDistributorAddress(cell.data.address ?? cell.data.distributor.address)"
+      [title]="getDistributorAddress(cell.data.address ?? cell.data.distributor.civicAddress)"
     >
-      {{ getDistributorAddress(cell.data.address ?? cell.data.distributor.address) }}
+      {{ getDistributorAddress(cell.data.address ?? cell.data.distributor.civicAddress) }}
     </div>
   `,
 })

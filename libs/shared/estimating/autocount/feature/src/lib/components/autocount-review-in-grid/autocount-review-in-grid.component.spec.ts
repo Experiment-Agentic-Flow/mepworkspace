@@ -15,11 +15,11 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
-import { AutoCountSearchResultComponent } from './autocount-search-result.component';
+import { AutoCountReviewInGridComponent } from './autocount-review-in-grid.component';
 
-describe('AutoCountSearchResultComponent', () => {
-  let component: AutoCountSearchResultComponent;
-  let fixture: ComponentFixture<AutoCountSearchResultComponent>;
+describe('AutoCountReviewInGridComponent', () => {
+  let component: AutoCountReviewInGridComponent;
+  let fixture: ComponentFixture<AutoCountReviewInGridComponent>;
   let autocountFacade: AutocountFacade;
   let searchResultService: SearchResultService;
   let mepDialogService: MepDialogService;
@@ -52,7 +52,7 @@ describe('AutoCountSearchResultComponent', () => {
         FormsModule
       ],
       declarations: [
-        AutoCountSearchResultComponent,
+        AutoCountReviewInGridComponent,
         MockComponent(AutocountResultMatchesComponent),
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
@@ -84,7 +84,7 @@ describe('AutoCountSearchResultComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+    fixture = TestBed.createComponent(AutoCountReviewInGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     return component;
@@ -162,11 +162,10 @@ describe('AutoCountSearchResultComponent', () => {
   describe('onEditSearch', () => {
     it('should emit editSearch', () => {
       createComponent();
-      const editSearchSpy = spyOn(component.editSearch, 'emit');
 
       component.onEditSearch();
 
-      expect(editSearchSpy).toHaveBeenCalled();
+      expect(autocountFacade.editSearch).toHaveBeenCalled();
     });
   });
 
