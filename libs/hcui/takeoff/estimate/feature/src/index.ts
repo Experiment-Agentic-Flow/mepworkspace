@@ -5,7 +5,7 @@ export * from './lib/components/takeoff-item-to-replace-grid/takeoff-item-to-rep
 export * from './lib/hcui-takeoff-estimate-feature.module';
 export * from './lib/hcui-takeoff-split-window-feature.module';
 export * from './lib/services/estimate-v2.guard';
-export * from './lib/services/shared.takeoff.service';
+export * from './lib/services/takeoff-automatic-fitting.service';
 export * from './lib/services/takeoff-content.service';
 export * from './lib/services/wbs-nodes-resolver.service';
 export * from './lib/transloco.scope';

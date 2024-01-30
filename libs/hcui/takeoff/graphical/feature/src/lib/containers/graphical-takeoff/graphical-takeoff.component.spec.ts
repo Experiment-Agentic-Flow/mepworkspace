@@ -43,7 +43,7 @@ import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackb
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { SharedTakeoffService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAutomaticFittingService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -57,7 +57,7 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
-  let sharedTakeoffService: SharedTakeoffService;
+  let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
 
   let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
@@ -208,9 +208,9 @@ describe('GraphicalTakeoffComponent', () => {
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
-    sharedTakeoffService = MockService(SharedTakeoffService);
-    sharedTakeoffService.takeoffStarted$ = takeoffSubject;
-    sharedTakeoffService.takeoffFinished$ = takeoffFinishedSubject;
+    takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
+    takeoffAutomaticFittingService.takeoffStarted$ = takeoffSubject;
+    takeoffAutomaticFittingService.takeoffFinished$ = takeoffFinishedSubject;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -251,7 +251,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: SharedTakeoffService, useValue: sharedTakeoffService },
+        { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {

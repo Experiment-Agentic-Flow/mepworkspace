@@ -4,10 +4,10 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { SharedTakeoffService } from './shared.takeoff.service';
+import { TakeoffAutomaticFittingService } from './takeoff-automatic-fitting.service';
 
-describe('SharedTakeoffService', () => {
-  let sharedService: SharedTakeoffService;
+describe('AutomaticFittingService', () => {
+  let automaticFittingService: TakeoffAutomaticFittingService;
   let stateService: StateService;
 
   beforeEach(() => {
@@ -29,17 +29,17 @@ describe('SharedTakeoffService', () => {
       providers: [{ provide: StateService, useValue: stateService }],
     });
 
-    sharedService = TestBed.inject(SharedTakeoffService);
+    automaticFittingService = TestBed.inject(TakeoffAutomaticFittingService);
   });
 
   it('should be created', () => {
-    expect(sharedService).toBeTruthy();
+    expect(automaticFittingService).toBeTruthy();
   });
 
   it('should set isAutomaticFittings from StateService', () => {
     (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
 
-    expect(sharedService.isAutomaticFittings).toEqual(true);
+    expect(automaticFittingService.isAutomaticFittings).toEqual(true);
   });
 
   [
@@ -49,13 +49,13 @@ describe('SharedTakeoffService', () => {
     { measureType: ItemMeasureType.Length, isAssemblyItemTakeoff: false, generateFitting: true },
   ].forEach((testData) => {
     it('should call next on shouldGenerateFittings when measureTypeChanged to length and takeoff item is not assembly', () => {
-      sharedService.isAssemblyItemTakeoff = testData.isAssemblyItemTakeoff;
+      automaticFittingService.isAssemblyItemTakeoff = testData.isAssemblyItemTakeoff;
       (stateService.measureTypeChanged$ as Subject<{ measureType: ItemMeasureType }>).next({
         measureType: testData.measureType,
       });
 
       let emits = [];
-      sharedService.shouldGenerateFittings$.subscribe((shouldGenerateFittings) => {
+      automaticFittingService.shouldGenerateFittings$.subscribe((shouldGenerateFittings) => {
         emits.push(shouldGenerateFittings);
       });
       expect(emits[0]).toEqual(testData.generateFitting);
@@ -64,7 +64,7 @@ describe('SharedTakeoffService', () => {
     it('should unsubscribe AF events when takeoffFinished$ emits and automaticFittingsEnabled is true', () => {
       (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
       (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-      const unsubscribeAutomaticFittingsSpy = spyOn(sharedService.unsubscribeAutomaticFittings$, 'next');
+      const unsubscribeAutomaticFittingsSpy = spyOn(automaticFittingService.unsubscribeAutomaticFittings$, 'next');
 
       (stateService.takeoffStarted$ as Subject<ActiveTakeoff>).next({
         id: '1',
@@ -72,7 +72,7 @@ describe('SharedTakeoffService', () => {
         catalog: Catalog.TopazComponent,
       } as ActiveTakeoff);
 
-      expect(sharedService.automaticFittingsEnabled).toEqual(true);
+      expect(automaticFittingService.automaticFittingsEnabled).toEqual(true);
 
       (stateService.takeoffFinished$ as Subject<void>).next();
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
@@ -107,7 +107,7 @@ describe('SharedTakeoffService', () => {
           measureType: ItemMeasureType.Length,
         });
 
-        expect(sharedService.automaticFittingsEnabled).toEqual(true);
+        expect(automaticFittingService.automaticFittingsEnabled).toEqual(true);
       });
 
       it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled, item is not assembly and measure type changes to length', () => {
@@ -125,21 +125,21 @@ describe('SharedTakeoffService', () => {
           measureType: ItemMeasureType.Length,
         });
 
-        expect(sharedService.automaticFittingsEnabled).toEqual(true);
+        expect(automaticFittingService.automaticFittingsEnabled).toEqual(true);
       });
 
       it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next({} as AnnotationGroup);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
-        const unsubscribeAutomaticFittingsSpy = spyOn(sharedService.unsubscribeAutomaticFittings$, 'next');
+        const unsubscribeAutomaticFittingsSpy = spyOn(automaticFittingService.unsubscribeAutomaticFittings$, 'next');
 
         (stateService.takeoffStarted$ as Subject<ActiveTakeoff>).next({
           id: '1',
           catalog: Catalog.TopazComponent,
         } as ActiveTakeoff);
 
-        expect(sharedService.automaticFittingsEnabled).toEqual(false);
+        expect(automaticFittingService.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
       });
 
@@ -147,7 +147,7 @@ describe('SharedTakeoffService', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next({} as AnnotationGroup);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-        const unsubscribeAutomaticFittingsSpy = spyOn(sharedService.unsubscribeAutomaticFittings$, 'next');
+        const unsubscribeAutomaticFittingsSpy = spyOn(automaticFittingService.unsubscribeAutomaticFittings$, 'next');
 
         (stateService.takeoffStarted$ as Subject<ActiveTakeoff>).next({
           id: '1',
@@ -158,7 +158,7 @@ describe('SharedTakeoffService', () => {
           measureType: ItemMeasureType.Count,
         });
 
-        expect(sharedService.automaticFittingsEnabled).toEqual(false);
+        expect(automaticFittingService.automaticFittingsEnabled).toEqual(false);
         expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
       });
 
@@ -167,7 +167,7 @@ describe('SharedTakeoffService', () => {
           (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
           (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next({} as AnnotationGroup);
           (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
-          const unsubscribeAutomaticFittingsSpy = spyOn(sharedService.unsubscribeAutomaticFittings$, 'next');
+          const unsubscribeAutomaticFittingsSpy = spyOn(automaticFittingService.unsubscribeAutomaticFittings$, 'next');
 
           (stateService.takeoffStarted$ as Subject<ActiveTakeoff>).next({
             id: '1',
@@ -175,7 +175,7 @@ describe('SharedTakeoffService', () => {
             catalog: assembly,
           } as ActiveTakeoff);
 
-          expect(sharedService.automaticFittingsEnabled).toEqual(false);
+          expect(automaticFittingService.automaticFittingsEnabled).toEqual(false);
           expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
         });
       });
@@ -198,7 +198,7 @@ describe('SharedTakeoffService', () => {
             measureType: nextMeasureType,
           });
 
-          expect(sharedService.automaticFittingsEnabled).toEqual(false);
+          expect(automaticFittingService.automaticFittingsEnabled).toEqual(false);
         });
       });
     });

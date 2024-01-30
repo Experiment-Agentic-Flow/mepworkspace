@@ -3,19 +3,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
-  LengthTakeoffCircleAnnotation,
-  LengthTakeoffLineAnnotation,
+    LengthTakeoffCircleAnnotation,
+    LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { BehaviorSubject, Subject, combineLatest, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class SharedTakeoffService {
-  isAssemblyItemTakeoff: boolean = false;
-  isAutomaticFittings: boolean = false;
-  automaticFittingsEnabled: boolean = false;
+@Injectable()
+export class TakeoffAutomaticFittingService {
+  isAssemblyItemTakeoff = false;
+  isAutomaticFittings = false;
+  automaticFittingsEnabled = false;
   shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   unsubscribeAutomaticFittings$ = new Subject<void>();
   takeoffStarted$ = new Subject<ActiveTakeoff>();
