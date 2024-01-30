@@ -6,6 +6,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { BehaviorSubject } from 'rxjs';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -253,7 +254,7 @@ describe('CategoryScopeComponent', () => {
     );
   });
 
-  it('should call onContextMenuItemClick method', () => {
+  it('should call onContextMenuItemClick method for Download latest fitting case', () => {
     const item : Item = {
       description: 'test description',
       id: '',
@@ -301,6 +302,7 @@ describe('CategoryScopeComponent', () => {
     component.onContextMenuItemClick($event, item);
 
     expect(spy).toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Info);
     expect(component.loadingMessage).toBe(item.description);
   });
 
