@@ -1,10 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 
 import { HvacStandardsFeatureStateService } from './hvac-standards-feature-state.service';
+
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => { }),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
 
 describe('HvacStandardsFeatureStateService', () => {
   const mockCustomer = {accountName: 'DummyCustomerAccountName'};
