@@ -4,6 +4,7 @@
   "distributorsGrid": {
     "deleteDistributorSuccess": "Lieferant wurde erfolgreich entfernt",
     "deleteDistributorFailure": "Lieferant konnte nicht entfernt werden",
+    "loadDistributorsFailure": "Failed to load suppliers",
     "deleteTooltip": "Lieferanten entfernen",
     "disableDeleteTooltip": "Wählen Sie einen Lieferanten, der entfernt werden soll",
     "disableDeleteTooltipOnSubmittedStatus": "Eingereichte Lieferanten können nicht entfernt werden",

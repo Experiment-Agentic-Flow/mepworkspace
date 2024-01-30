@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { QuantityTakeoffConfig } from '../config/quantity-takeoff.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -12,7 +12,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
@@ -29,13 +29,20 @@ describe('QuantityTakeoffService', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         QuantityTakeoffService,
         { provide: QuantityTakeoffConfig, useFactory: () => configStub },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore(),
       ],
     });

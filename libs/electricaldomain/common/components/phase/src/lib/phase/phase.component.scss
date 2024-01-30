@@ -1,0 +1,15 @@
+@import "../../../../../styles/common.styles.scss";
+
+.phase-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    align-self: stretch;
+}
+
+.chips-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}

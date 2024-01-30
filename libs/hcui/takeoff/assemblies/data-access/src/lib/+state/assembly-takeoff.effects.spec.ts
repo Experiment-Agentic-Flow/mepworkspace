@@ -4,7 +4,7 @@ import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/ta
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -48,12 +48,19 @@ describe('AssemblyTakeoffEffects', () => {
     let initialState = {} as any;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssemblyTakeoffEffects,
         { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
       ],
@@ -314,6 +321,21 @@ describe('AssemblyTakeoffEffects', () => {
     it('should dispatch the takeoff orchestrator generateLineItem action', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { assemblyItems: [] } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffCommitted);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+    });
+
+    it('should dispatch the takeoff orchestrator generateLineItem action with catalog from AssemblyTakeoffQuery', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { assemblyItems: [], contentCatalog: 'test-catalog' } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];

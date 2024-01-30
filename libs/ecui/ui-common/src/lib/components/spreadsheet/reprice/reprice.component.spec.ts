@@ -3,7 +3,7 @@ import { CostDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shar
 import { CostItem, Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { RepriceComponent } from './reprice.component';
 import { RepriceMode } from './helpers/reprice-mode';
@@ -27,11 +27,16 @@ describe('RepriceComponent', () => {
     };
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
       ],
       declarations: [RepriceComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ],
     }).compileComponents();

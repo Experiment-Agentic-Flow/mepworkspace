@@ -14,7 +14,7 @@ import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
-} from '@hcworkspace/hcui/summary/data-access';
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -78,7 +78,15 @@ describe('Orchestration effects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
@@ -648,9 +656,9 @@ describe('Orchestration effects', () => {
           getTestScheduler().flush();
 
           expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
-            'en.takeoff.assemblyLibraryUnavailable',
+            'takeoff.assemblyLibraryUnavailable',
           ]);
-          expect(router.navigate).toHaveBeenCalledWith(['current url'])
+          expect(router.navigate).toHaveBeenCalledWith(['current url']);
         });
       }
     );

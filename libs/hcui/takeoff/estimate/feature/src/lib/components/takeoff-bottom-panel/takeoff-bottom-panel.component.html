@@ -27,7 +27,6 @@
 
 <div id="auditTrailContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">
   <mep-takeoff-audit-trail
-    (removeRow)="onRemoveRow($event)"
     (selectedItemId)="onSelectItemId($event)"
     (duplicateItemPanelOpenChange)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
     (onLinkAnnotationClicked)="onLinkChange($event)"

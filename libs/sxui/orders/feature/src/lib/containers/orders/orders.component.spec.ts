@@ -1,5 +1,5 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
@@ -7,7 +7,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
@@ -245,7 +245,16 @@ describe('OrdersComponent', () => {
     const orderTemplateService = MockService(OrderTemplateService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, RouterTestingModule
+      ],
       declarations: [
         OrdersComponent,
         MockComponent(OrderDetailsComponent),
@@ -256,7 +265,6 @@ describe('OrdersComponent', () => {
         MockComponent(OrderSelectionComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
@@ -441,10 +449,10 @@ describe('OrdersComponent', () => {
 
           // Assert
           expect(dialogService.customDialog).toHaveBeenCalledWith({
-            title: `en.orders.delete${phaseType}Confirmation.title`,
-            message: `en.orders.delete${phaseType}Confirmation.message`,
-            primaryButtonText: `en.orders.delete${phaseType}Confirmation.continue`,
-            secondaryButtonText: `en.orders.delete${phaseType}Confirmation.cancel`,
+            title: `orders.delete${phaseType}Confirmation.title`,
+            message: `orders.delete${phaseType}Confirmation.message`,
+            primaryButtonText: `orders.delete${phaseType}Confirmation.continue`,
+            secondaryButtonText: `orders.delete${phaseType}Confirmation.cancel`,
             isCloseDisabled: defaultDialogOptions.isCloseDisabled,
             dialogHeight: defaultDialogOptions.dialogHeight,
             dialogMinHeight: defaultDialogOptions.dialogMinHeight,
@@ -515,7 +523,7 @@ describe('OrdersComponent', () => {
 
           [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
             it(`should show toast message when ${phaseType.toLowerCase} is successfully deleted`, () => {
-              mockTranslateObject(`en.orders.delete${phaseType}Success`, `Delete ${phaseType} Success`);
+              mockTranslateObject(`orders.delete${phaseType}Success`, `Delete ${phaseType} Success`);
               const toastService = TestBed.inject(MepToastService);
               toastService.success = jasmine.createSpy('success');
               initComponent();
@@ -559,7 +567,7 @@ describe('OrdersComponent', () => {
 
           [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
             it(`should show toast message when ${phaseType} deletion failed`, () => {
-              mockTranslateObject(`en.orders.delete${phaseType}Failure`, `Delete ${phaseType} Failure`);
+              mockTranslateObject(`orders.delete${phaseType}Failure`, `Delete ${phaseType} Failure`);
               const toastService = TestBed.inject(MepToastService);
               toastService.error = jasmine.createSpy('success');
               initComponent();
@@ -777,7 +785,7 @@ describe('OrdersComponent', () => {
           saveToolbarItem.itemClicked({});
 
           // Assert
-          const translationKey = `en.${featureScopeName}.zeroQtyItems${phaseType}Dialog.`;
+          const translationKey = `${featureScopeName}.zeroQtyItems${phaseType}Dialog.`;
           expect(dialogService.customDialog).toHaveBeenCalledWith({
             title: translationKey + 'title',
             message: translationKey + 'message',
@@ -894,6 +902,27 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         expect(component.isOrderSaved).toBe(true);
+      });
+
+      it('should send order when it was successfully saved', () => {
+        initComponent();
+        component['setupToolbar']();
+        const sendOrderSpy = spyOn((component as any), 'sendOrder');
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+        component.hasUnsavedChanges$.next(false);
+        const dialogFacade = TestBed.inject(MepDialogService);
+        spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+        saveSuccessSubject.next(true);
+
+        const sendToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendButton');
+        sendToolbarItem.itemClicked({});
+
+        fixture.detectChanges();
+
+        expect(sendOrderSpy).toHaveBeenCalled();
       });
 
       it('should return true when supplierName is on database', () => {
@@ -1039,7 +1068,7 @@ describe('OrdersComponent', () => {
             templateCssClass: 'theme-button-primary',
           };
 
-          mockTranslateObject(`en.orders.send${phaseType}.buttonLabel`, `Send ${phaseType}`);
+          mockTranslateObject(`orders.send${phaseType}.buttonLabel`, `Send ${phaseType}`);
 
           initComponent();
           component['setupToolbar']();
@@ -1068,7 +1097,7 @@ describe('OrdersComponent', () => {
           } as OrderResponse);
           initComponent();
 
-          mockTranslateObject(`en.orders.${phaseType}.confirmBtnLabel`, `Confirm ${phaseType}`);
+          mockTranslateObject(`orders.${phaseType}.confirmBtnLabel`, `Confirm ${phaseType}`);
 
           initComponent();
           component['setupToolbar']();
@@ -1090,7 +1119,7 @@ describe('OrdersComponent', () => {
           templateCssClass: 'theme-button-primary',
         };
 
-        mockTranslateObject('en.orders.convertToOrder.buttonLabel', 'Convert Quote to Order');
+        mockTranslateObject('orders.convertToOrder.buttonLabel', 'Convert Quote to Order');
 
         initComponent();
         component['setupToolbar']();
@@ -1192,7 +1221,7 @@ describe('OrdersComponent', () => {
           it(`should be disabled with tooltip for ${phaseType.toLowerCase} when the email to supplier option has not been checked`, () => {
             const expectedStatus = {
               isDisabled: true,
-              tooltipText: `en.orders.send${phaseType}.disabledButtonTooltipWithoutEmailToSupplier`,
+              tooltipText: `orders.send${phaseType}.disabledButtonTooltipWithoutEmailToSupplier`,
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
@@ -1224,7 +1253,7 @@ describe('OrdersComponent', () => {
           it(`should be enabled with tooltip for ${phaseType.toLowerCase} when the email to supplier option has been checked`, () => {
             const expectedStatus = {
               isDisabled: false,
-              tooltipText: `en.orders.send${phaseType}.enabledButtonTooltip`,
+              tooltipText: `orders.send${phaseType}.enabledButtonTooltip`,
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
@@ -1352,7 +1381,7 @@ describe('OrdersComponent', () => {
           it('should be enabled with tooltip', () => {
             const expectedStatus = {
               isDisabled: false,
-              tooltipText: `en.orders.send${phaseType}.enabledButtonTooltip`,
+              tooltipText: `orders.send${phaseType}.enabledButtonTooltip`,
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
@@ -1422,7 +1451,7 @@ describe('OrdersComponent', () => {
             it(`should be disabled with tooltip for ${phaseType.toLowerCase} when changes pending status and there is at least an order line with resolution changes pending`, () => {
               const expectedStatus = {
                 isDisabled: true,
-                tooltipText: `en.orders.send${phaseType}.disabledButtonTooltipConfirmOrder`,
+                tooltipText: `orders.send${phaseType}.disabledButtonTooltipConfirmOrder`,
               };
 
               const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
@@ -1448,7 +1477,7 @@ describe('OrdersComponent', () => {
             it(`should be enabled with tooltip for ${phaseType.toLowerCase} when changes pending status and there is no order line with resolution changes pending`, () => {
               const expectedStatus = {
                 isDisabled: false,
-                tooltipText: `en.orders.send${phaseType}.confirmBtnLabel`,
+                tooltipText: `orders.send${phaseType}.confirmBtnLabel`,
               };
 
               const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
@@ -1612,7 +1641,7 @@ describe('OrdersComponent', () => {
           });
 
           it('should display confirmation dialog', () => {
-            const translationKey = 'en.orders.convertToOrderDialog';
+            const translationKey = 'orders.convertToOrderDialog';
 
             dialogConfirmation.next(true);
             convertToOrderButton.itemClicked({});
@@ -1632,7 +1661,7 @@ describe('OrdersComponent', () => {
           it('should be enabled with tooltip when for all items were setup a resolution', () => {
             const expectedStatus = {
               isDisabled: false,
-              tooltipText: 'en.orders.convertToOrder.buttonLabel',
+              tooltipText: 'orders.convertToOrder.buttonLabel',
             };
 
             let actualDisabled;
@@ -1647,7 +1676,7 @@ describe('OrdersComponent', () => {
           it('should be disabled with tooltip when all items has the declined resolutions', () => {
             const expectedStatus = {
               isDisabled: true,
-              tooltipText: 'en.orders.convertToOrder.allDeclinedTooltip',
+              tooltipText: 'orders.convertToOrder.allDeclinedTooltip',
             };
 
             mockOrderLinesResponse.items[0].resolution = ResolutionEnum.Declined;
@@ -1666,7 +1695,7 @@ describe('OrdersComponent', () => {
           it('should be disabled with tooltip when all items has the noAction resolutions', () => {
             const expectedStatus = {
               isDisabled: true,
-              tooltipText: 'en.orders.convertToOrder.noResolutionTooltip',
+              tooltipText: 'orders.convertToOrder.noResolutionTooltip',
             };
 
             mockOrderLinesResponse.items[0].resolution = ResolutionEnum.NoAction;
@@ -2068,7 +2097,7 @@ describe('OrdersComponent', () => {
     it('should be enabled with tooltip when changes pending status', () => {
       const expectedStatus = {
         isDisabled: false,
-        tooltipText: 'en.orders.applyChanges.applyChangesBtnLabel',
+        tooltipText: 'orders.applyChanges.applyChangesBtnLabel',
       };
 
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -2099,7 +2128,7 @@ describe('OrdersComponent', () => {
     it('should be disabled with tooltip when no resolution is selected', () => {
       const expectedStatus = {
         isDisabled: true,
-        tooltipText: 'en.orders.applyChanges.disabledButtonTooltipApplyChanges',
+        tooltipText: 'orders.applyChanges.disabledButtonTooltipApplyChanges',
       };
 
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -2364,7 +2393,7 @@ describe('OrdersComponent', () => {
     [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
       it('should setup breadcrumbs with current page name', () => {
         const pageName = phaseType === PhaseTypeEnum.Quote ? 'quoting' : 'ordering'
-        mockTranslateObject(`en.orders.${pageName}`, pageName);
+        mockTranslateObject(`orders.${pageName}`, pageName);
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of({ id: '1', status: { value: OrderStatusEnum.Draft }, phaseType: phaseType } as OrderResponse);
         ordersFacade.ordersBreadcrumbs$ = of([
@@ -2425,7 +2454,7 @@ describe('OrdersComponent', () => {
 
         component.onOrderSelected('1');
 
-        const translationKey = `en.${featureScopeName}.unsaved${phaseType}ChangesWarningDialog.`;
+        const translationKey = `${featureScopeName}.unsaved${phaseType}ChangesWarningDialog.`;
         expect(dialogService.customDialog).toHaveBeenCalledWith({
           title: translationKey + 'title',
           message: translationKey + 'message',
@@ -2452,7 +2481,7 @@ describe('OrdersComponent', () => {
 
         component.onOrderSelected('1');
 
-        const translationKey = `en.${featureScopeName}.unsaved${phaseType}ChangesWarningDialog.`;
+        const translationKey = `${featureScopeName}.unsaved${phaseType}ChangesWarningDialog.`;
         expect(dialogService.customDialog).toHaveBeenCalledWith({
           title: translationKey + 'title',
           message: translationKey + 'message',

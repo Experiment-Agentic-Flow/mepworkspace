@@ -20,7 +20,7 @@ namespace sxui_e2e.Steps
     private static List<ProjectFields> _projectFieldsDataAll;
     private BOMCreation _bOMCreation;
     private BOMDetailPage _bomdetailPage;
-    private BOMHelper _bOMHelper;
+    private BomHelper _bOMHelper;
     private BOMResults _bOMResults;
     private Messages _messages;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
@@ -35,7 +35,7 @@ namespace sxui_e2e.Steps
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
+    public OrderSteps(BomHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
                       BOMDetailPage bomdetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
                       WebDriverManager webDriverManager, PriceHelper pricingSupporter)
     {
