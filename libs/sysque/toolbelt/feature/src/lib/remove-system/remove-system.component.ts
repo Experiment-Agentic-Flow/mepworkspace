@@ -2,6 +2,9 @@ import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
 import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
+import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system-options.component';
+import { Observable } from 'rxjs';
+import { SystemState } from '../models/system-state';
 
 @Component({
   selector: 'sysque-remove-system',
@@ -19,14 +22,14 @@ export class RemoveSystemComponent {
   @Input() data: RemoveSystem;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
-  result: any;
-  systemState: any;
+  result: Observable<SystemOptionsReturnCodes>;
+  systemState: SystemState;
   constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
 
   ngOnInit(): void {
     this.removeSystemFacade.showWindow();
-    this.systemState = this.removeSystemFacade.getLocalStorageItem(GlobalConstants.SYSTEM_STATE);
-    this.data.msgSystemName = (this.systemState as { selectedSystem?: string })?.selectedSystem ?? '';
+    this.systemState = this.removeSystemFacade.getSystemState();
+    this.data.msgSystemName = this.systemState?.selectedSystem;
   }
 
   closeWindow() {
@@ -36,7 +39,6 @@ export class RemoveSystemComponent {
   }
 
   removeSystem() {
-    //TODO: Need to implement the logic for remove system
     this.result = this.removeSystemFacade.removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName);
     if (this.result != null) {
       this.removeSystemFacade.updateSystemInfo(this.data.msgSystemName);

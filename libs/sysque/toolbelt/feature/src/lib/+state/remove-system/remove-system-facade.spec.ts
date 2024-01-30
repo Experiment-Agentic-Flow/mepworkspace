@@ -69,11 +69,10 @@ describe('RemoveSystemFacade', () => {
     });
 
     it('should get a localStorage item when getLocalStorageItem is called', () => {
-        const key = 'testKey';
         const value = 'test';
         localStorageService.getStorage = jest.fn().mockReturnValue('test');
 
-        const result = facade.getLocalStorageItem(key);
+        const result = facade.getSystemState();
         expect(result).toEqual(value);
     });
 

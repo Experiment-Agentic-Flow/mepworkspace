@@ -17,7 +17,7 @@ describe('SysqueSystemOptionsComponent', () => {
   const localStorage = <LocalStorageService>{};
   systemFacade = {} as ISystemOptionsFacade;
   systemFacade.requestSystemOptions = jest.fn().mockReturnValue(of('test'));
-  systemFacade.getLocalStorageItem = jest.fn().mockReturnValue('test');
+  systemFacade.getSystemState = jest.fn().mockReturnValue('test');
   systemFacade.updateSystemInfo = jest.fn();
   systemFacade.closeWindow = jest.fn().mockReturnValue(of(true));
   systemFacade.windowResize = jest.fn();
@@ -230,26 +230,11 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(spy).toHaveBeenCalledWith('OnRenameSystemDialogClick', component.systemName, component.selectedCategory, component.oldSystemName);
   });
 
-  it('should validate apply button when buttonLabel is "Apply"', () => {
-    // Arrange
-    component.data.buttonLabel = 'Apply';
-    component.systemState = { selectedSystem: 'Test System', selectedCategory: 'Test Category' };
-    jest.spyOn(systemFacade, 'getLocalStorageItem').mockReturnValue(JSON.stringify(component.systemState));
-    
-    // Act
-    component.validateApply();
-    
-    // Assert
-    expect(component.categoryIndex).toBe(-1);
-    expect(component.disabled).toBe(false);
-  });
-  
   it('should validate apply button and set disabled to true when selectedCategory is found in categories', () => {
     // Arrange
     component.data.buttonLabel = 'Apply';
-    component.systemState = { selectedSystem: 'Test System', selectedCategory: 'Test Category' };
     component.selectedCategory = 'Test Category';
-    jest.spyOn(systemFacade, 'getLocalStorageItem').mockReturnValue(JSON.stringify(component.systemState));
+    jest.spyOn(systemFacade, 'getSystemState');
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
   
     // Act
@@ -258,6 +243,20 @@ describe('SysqueSystemOptionsComponent', () => {
     // Assert
     expect(component.categoryIndex).toBe(0);
     expect(component.disabled).toBe(true);
+  });
+
+  it('should validate apply button and set disabled to false when selectedCategory is not found in categories', () => {
+    // Arrange
+    component.data.buttonLabel = 'Apply';
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(component.categories, 'findIndex').mockReturnValue(-1);
+  
+    // Act
+    component.validateApply();
+  
+    // Assert
+    expect(component.categoryIndex).toBe(-1);
+    expect(component.disabled).toBe(false);
   });
 
   it('should show alert on system exists', () => {
@@ -313,3 +312,4 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component.requestSystemOptions).not.toHaveBeenCalled();
   });  
 });
+

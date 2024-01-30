@@ -11,16 +11,19 @@ import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
 import { selectSystemInfo } from "../tool-belt.selector";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-system-options.component";
+import { SystemInfo } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/system-info";
+import { SystemState } from "../../models/system-state";
+import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({
     providedIn: 'root'
 })
 export class SystemOptionsFacade implements ISystemOptionsFacade {
     constructor(private localStorageService: LocalStorageService,
-         public store: Store, public backendService:BackendService) { }
+        public store: Store, public backendService: BackendService) { }
 
     requestSystemOptions(nameOfRequest: string, systemName: string, selectedCategory: string, oldSystemName?: string): Observable<SystemOptionsReturnCodes> {
-        return oldSystemName == undefined ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
+        return (nameOfRequest === 'OnCreateSystemDialogClick') ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
             : this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedCategory]);
     }
 
@@ -34,7 +37,7 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
 
     updateSystemInfo(sytemName: string) {
         let systemInfo = [];
-        this.store.select(selectSystemInfo).subscribe((data: any) => {
+        this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
             systemInfo = data;
         });
 
@@ -42,8 +45,8 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
         this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
     }
 
-    getLocalStorageItem(key: string): string {
-        return this.localStorageService.getStorage(key);
+    getSystemState(): SystemState {
+        return this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
     }
 
     showWindow() {

@@ -48,8 +48,8 @@ describe('SystemOptionsFacade', () => {
         const selectedCategory = 'test2'
         backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
         const selectSpy = jest.spyOn(backendService.messageHandler, "sendRequest")
-        facade.requestSystemOptions('test', systemName, selectedCategory);
-        expect(selectSpy).toHaveBeenCalledWith('test', [systemName, selectedCategory]);
+        facade.requestSystemOptions('OnCreateSystemDialogClick', systemName, selectedCategory);
+        expect(selectSpy).toHaveBeenCalledWith('OnCreateSystemDialogClick', [systemName, selectedCategory]);
     });
 
     it('should request system options Rename/Apply', () => {
@@ -100,12 +100,11 @@ describe('SystemOptionsFacade', () => {
         expect(dispatch).toHaveBeenCalled();
     });
 
-    it('should get a localStorage item when getLocalStorageItem is called', () => {
+    it('should get a systemState item when getSystemState is called', () => {
         localStorageService.getStorage = jest.fn().mockReturnValue('test');
-        const key = 'testKey';
         const value = 'test';
 
-        const result = facade.getLocalStorageItem(key);
+        const result = facade.getSystemState();
         expect(result).toEqual(value);
     });
 
