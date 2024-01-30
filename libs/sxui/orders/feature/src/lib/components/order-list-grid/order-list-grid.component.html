@@ -1,7 +1,14 @@
 <div class="container-fluid h-100">
   <div id="orderGridContainer" class="mep-grid mep-grid-list">
     <mep-applied-result-filter id="orderGridApplayFilter" [gridOptions]="gridOptions"></mep-applied-result-filter>
-    <mep-grid id="orderGrid" [gridOptions]="gridOptions"></mep-grid>
+    <mep-grid
+      id="orderGrid"
+      mepSpinnerSize="large"
+      mepSpinnerPosition="centre"
+      [gridOptions]="gridOptions"
+      [isLoadPanelDisabled]="defaultConfiguration"
+      [mepSpinner]="isLoading">
+    </mep-grid>
   </div>
 </div>
 

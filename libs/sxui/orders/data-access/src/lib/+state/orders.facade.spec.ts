@@ -512,9 +512,9 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrderSummaries(1, 1);
+      subject.loadOrderSummaries('1', 1, 1);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 1 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber: 1, pageSize: 1 }));
     });
 
     it('should dispatch an action to load order summaries with default pageNumber and pageSize', () => {
@@ -525,7 +525,7 @@ describe('OrdersFacade', () => {
       subject.loadOrderSummaries();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 100 })
+        OrdersActions.loadOrderSummaries({ projectId: '', pageNumber: 1, pageSize: 100 })
       );
     });
   });
@@ -551,32 +551,6 @@ describe('OrdersFacade', () => {
       subject.loadOrdersByOrderIds(['1', '2']);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
-    });
-  });
-
-  describe('loadOrderSummariesByProjectId', () => {
-    it('should dispatch an action to load order summaries by projectId with provided projectId, pageNumber and pageSize', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrderSummariesByProjectId('1', 1, 1);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.loadOrderSummariesByProjectId({ projectId: '1', pageNumber: 1, pageSize: 1 })
-      );
-    });
-
-    it('should dispatch an action to load order summaries by projectId with default projectId, pageNumber and pageSize', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrderSummariesByProjectId();
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.loadOrderSummariesByProjectId({ projectId: '', pageNumber: 1, pageSize: 100 })
-      );
     });
   });
 
