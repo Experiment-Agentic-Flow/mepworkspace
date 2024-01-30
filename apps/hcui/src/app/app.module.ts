@@ -60,7 +60,6 @@ import {
   HcuiSplitPrimaryDrawingFeatureModule,
   PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/split-primary-drawing/feature';
-import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/data-access';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -73,6 +72,7 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
 import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
