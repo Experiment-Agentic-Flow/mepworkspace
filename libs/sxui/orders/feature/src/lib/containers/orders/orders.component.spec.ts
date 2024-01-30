@@ -956,17 +956,14 @@ describe('OrdersComponent', () => {
         expect(isDigital).toBeFalsy();
       });
 
-      it('should send order when after save', fakeAsync(() => {
+      it('should send order when after save', () => {
         const sendOrderSpy = spyOn((component as any), 'sendOrder');
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
         component.saveOrder(false, true);
         saveSuccessSubject.next(true);
-
-        fixture.detectChanges();
-        tick(100);
-        fixture.detectChanges();
-
         expect(sendOrderSpy).toHaveBeenCalled();
-      }));
+      });
     });
 
     describe('Failure', () => {
