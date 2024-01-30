@@ -26,7 +26,7 @@ describe('AutomaticFittingService', () => {
     stateService.currentAnnotation$ = new Subject<AnnotationGroup>();
 
     TestBed.configureTestingModule({
-      providers: [{ provide: StateService, useValue: stateService }],
+      providers: [TakeoffAutomaticFittingService, { provide: StateService, useValue: stateService }],
     });
 
     automaticFittingService = TestBed.inject(TakeoffAutomaticFittingService);
