@@ -33,7 +33,7 @@ public class SearchHelper
     _searchPage.WaitUntilToastSuccessAddItemIsInvisible();
     _bomDetailPage.WaitUntilManufacturerVisible();
     _bomDetailPage.WaitUntilCheckBoxClickable();
-    _bomDetailPage.ClickCheckbox();
+    _bomDetailPage.ClickCheckbox(0);
     _bomDetailPage.WaitUntilCheckboxChecked();
     _bomDetailPage.WaitUntilGetPricesButtonClickable();
   }

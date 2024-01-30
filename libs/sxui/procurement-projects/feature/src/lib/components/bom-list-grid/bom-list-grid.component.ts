@@ -120,15 +120,27 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`;
     this.gridOptions.pager.visible = this.defaultConfiguration;
 
+    if(this.defaultConfiguration) {
+      this.gridOptions.loadPanel = { enabled: false };
+    }
   }
 
   setupDatasource(): void {
+    this.isLoading = true;
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      this.gridOptions.dataSource = response?.items;
-      this.totalBoms = response?.totalItems ?? 0;
+      if(response === undefined || response.items.length === 0) {
+        this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`;
+        this.isLoading = false;
+      } else {
+        this.gridOptions.dataSource = response?.items;
+        this.totalBoms = response?.totalItems;
+
+        if(response.pageNumber === response.totalPages) {
+          this.isLoading = false;
+        }
+      }
     });
   }
 
