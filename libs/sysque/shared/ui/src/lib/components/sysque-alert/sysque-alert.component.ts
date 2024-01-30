@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AlertType } from '../../enums/alert-types';
 
 @Component({
@@ -6,7 +6,7 @@ import { AlertType } from '../../enums/alert-types';
   templateUrl: './sysque-alert.component.html',
   styleUrls: ['./sysque-alert.component.scss'],
 })
-export class SysqueAlertComponent {
+export class SysqueAlertComponent implements OnInit {
   @Input() message: string;
   @Input() isDissmisible: boolean;
   @Input() alertType: string;
@@ -18,6 +18,10 @@ export class SysqueAlertComponent {
   altText: string;
 
   @Output() closeButtonClicked = new EventEmitter();
+
+  ngOnInit() {
+    this.alertName = '';
+  }
 
   onCloseButtonClicked() {
     this.closeButtonClicked.emit();
@@ -33,11 +37,13 @@ export class SysqueAlertComponent {
     this.imagePath = '';
     this.classList = '';
     this.alertType = '';
+    this.alertName = '';
     this.isShow = false;
     this.isDissmisible = false;
   }
 
   getClassType() {
+    this.alertName = '';
     const alertTypeToClassMap = {
       [AlertType.Success]: 'success msg-single',
       [AlertType.Error]: 'error msg-single',
@@ -89,11 +95,10 @@ export class SysqueAlertComponent {
     this.imagePath = imageList;
     this.altText = altList;
     this.classList = `sysque-alert-content ${classList}`;
-    if(!this.alertName){
+    if (!this.alertName) {
       this.alertName = alertTypeToModifierName[this.alertType];
     }
     
-
     return this.classList;
   }
 }
