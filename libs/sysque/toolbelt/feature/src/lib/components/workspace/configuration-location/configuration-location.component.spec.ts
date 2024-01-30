@@ -89,9 +89,9 @@ describe('ConfigurationLocationComponent', () => {
 
   it('should show the alert message when showAlert is called', () => {
     const windowResize = jest.spyOn(mockConfigurationLocationFacade, 'windowResize');
-    const message = "<b>Failure</b>&nbsp Specified path doesn't contain configuration files. Please select another path.";
+    const message = "Specified path doesn't contain configuration files. Please select another path.";
     component.showAlert(message, AlertType.WarningNextLine);
-    expect(windowResize).toHaveBeenCalledWith(350);
+    expect(windowResize).toHaveBeenCalledWith(330);
     expect(component.warningMessage).toBe(message);
   });
 
@@ -138,7 +138,7 @@ describe('ConfigurationLocationComponent', () => {
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
-    expect(alertSpy).toHaveBeenCalledWith("<b>Failure</b>&nbsp Specified path doesn't contain configuration files. Please select another path.", AlertType.WarningNextLine);
+    expect(alertSpy).toHaveBeenCalledWith("Specified path doesn't contain configuration files. Please select another path.", AlertType.Warning);
   });
 
   it('should not found the directory', () => {
@@ -150,7 +150,7 @@ describe('ConfigurationLocationComponent', () => {
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
-    expect(alertSpy).toHaveBeenCalledWith("<b>Failure</b>&nbsp Directory does not exist.", AlertType.Warning);
+    expect(alertSpy).toHaveBeenCalledWith("Directory does not exist.", AlertType.Warning);
   });
 
   it('should not have the permission in the directory', () => {
@@ -162,7 +162,7 @@ describe('ConfigurationLocationComponent', () => {
     jest.spyOn(mockConfigurationLocationFacade, "folderSelection").mockReturnValue(response);
     const alertSpy = jest.spyOn(component, 'showAlert');
     component.onFileSelected();
-    expect(alertSpy).toHaveBeenCalledWith("<b>Failure</b>&nbsp Directory requires administrative privileges", AlertType.Warning);
+    expect(alertSpy).toHaveBeenCalledWith("Directory requires administrative privileges", AlertType.Warning);
   });
 
   it('should set the new folder path', () => {

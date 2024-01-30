@@ -74,7 +74,7 @@
       </div>
     </dx-drawer>
   </div>
-  <mep-sxui-assign-point-of-contact *ngIf='isAssignPopupVisible$ | async'></mep-sxui-assign-point-of-contact>
+  <mep-sxui-assign-point-of-contact *ngIf='isAssignPopupVisible$ | async' (changeRelationshipStatus)='onUpdate($event)'></mep-sxui-assign-point-of-contact>
 
   <mep-sxui-upload-price-file *ngIf='isUploadPopupVisible$ | async'></mep-sxui-upload-price-file>
   <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'

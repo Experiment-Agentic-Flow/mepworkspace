@@ -185,6 +185,8 @@ import { ManageModePanelFrameComponent } from './components/manage-mode-panel-fr
     ElevationTagComponent,
     ItemNumberTagComponent,
     SpoolTagComponent,
+    RangeNumberBoxComponent,
+    ApplyPanelDataComponent,
     AddFittingPanelFrameComponent,
     ManageModePanelFrameComponent
   ],
