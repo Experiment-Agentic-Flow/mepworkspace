@@ -14,8 +14,8 @@ import { SymbolPointsConfig } from '../config/symbolPointsConfig';
 })
 export class SymbolPointsService {
   constructor(private http: HttpClient, @Inject(SymbolPointsConfig) private env: SymbolPointsConfig) {}
-  getDefaultIds(): Observable<DefaultSymbolPointIds> {
-    return this.http.get<DefaultSymbolPointIds>(this.env.symbolPointsURI + '/default/ids');
+  getAllIds(): Observable<DefaultSymbolPointIds> {
+    return this.http.get<DefaultSymbolPointIds>(this.env.symbolPointsURI + '/all/ids');
   }
 
   getByIds(IDs: string[]): Observable<SymbolPoints> {

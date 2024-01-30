@@ -22,13 +22,13 @@ describe('SymbolPointsService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getDefaultIds', () => {
-    it('should call getDefaultIds and httpclient with correct data url', () => {
+  describe('getAllIds', () => {
+    it('should call getAllIds and httpclient with correct data url', () => {
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const results = [];
 
-      service.getDefaultIds().subscribe((result) => {
+      service.getAllIds().subscribe((result) => {
         results.push(result);
       });
 
@@ -36,30 +36,30 @@ describe('SymbolPointsService', () => {
         value: 'mock user data',
       };
 
-      const testRequest = httpTestingController.expectOne(config.symbolPointsURI + '/default/ids');
+      const testRequest = httpTestingController.expectOne(config.symbolPointsURI + '/all/ids');
       expect(testRequest.request.method).toEqual('GET');
       testRequest.flush(resultToReturn);
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(resultToReturn);
-      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/default/ids');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/all/ids');
     });
 
     it('should catchError when httpClient GET returns error', () => {
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const errors = [];
-      service.getDefaultIds().subscribe({
+      service.getAllIds().subscribe({
         error: (result) => {
           errors.push(result);
         },
       });
-      const testRequest = httpTestingController.expectOne(config.symbolPointsURI + '/default/ids');
+      const testRequest = httpTestingController.expectOne(config.symbolPointsURI + '/all/ids');
       const message = 'server error';
       const statusCode = 500;
       testRequest.flush(null, { status: statusCode, statusText: `${message}` });
       expect(testRequest.request.method).toEqual('GET');
       expect(errors.length).toEqual(1);
-      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/default/ids');
+      expect(testRequest.request.url).toEqual(config.symbolPointsURI + '/all/ids');
     });
   });
 
