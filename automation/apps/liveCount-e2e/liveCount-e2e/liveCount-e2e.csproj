@@ -659,6 +659,7 @@
     <Folder Include="Features\Annotations\LinkedLength\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
+    <Folder Include="Features\Annotations\AutomatedTakeoff\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\CopyPaste\" />
     <Folder Include="Features\Annotations\UnlinkedArea\Delete\" />

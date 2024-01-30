@@ -179,26 +179,6 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
     });
   });
 
-  describe('broadcastDeleteLineItemsByAnnotations$', () => {
-    it('should call GraphicalTakeoffActions.deleteLineItemsByAnnotations on broadcastDeleteLineItemsByAnnotations action ', () => {
-      actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
-          itemIds: [],
-          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
-        }),
-      });
-
-      const expected = hot('a', {
-        a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
-          itemIds: [],
-          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
-        }),
-      });
-
-      expect(effects.broadcastDeleteLineItemsByAnnotations$).toBeObservable(expected);
-    });
-  });
-
   describe('broadcastCancelTakeoff$', () => {
     it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
@@ -226,6 +206,26 @@ describe('SplitPrimaryDrawingBroadcastOrchestrationEffects', () => {
       });
 
       expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
+    it('should call GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action ', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+        }),
+      });
+
+      const expected = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+        }),
+      });
+
+      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(expected);
     });
   });
 });

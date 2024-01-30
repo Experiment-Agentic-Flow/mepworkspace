@@ -128,7 +128,7 @@ describe('LandingPageComponent', () => {
       const stateServiceStub = MockService(StateService, {
         orderSummaries$: EMPTY,
         address$: EMPTY,
-        loadOrderSummariesByProjectId() {}
+        loadOrderSummaries() {}
       });
 
       TestBed.configureTestingModule({
@@ -205,7 +205,7 @@ describe('LandingPageComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       stateService.orderSummaries$ = of(mockOrderSummaries);
-      spyOn(stateService, 'loadOrderSummariesByProjectId');
+      spyOn(stateService, 'loadOrderSummaries');
 
       const bomsService = TestBed.inject(BomsService);
       spyOn(bomsService, 'loadAllBoms');
@@ -220,7 +220,7 @@ describe('LandingPageComponent', () => {
         expect(orderSummaries).toEqual(mockOrderSummaries.items);
       });
 
-      expect(stateService.loadOrderSummariesByProjectId).toHaveBeenCalledWith(currentProject.id, 1, 25);
+      expect(stateService.loadOrderSummaries).toHaveBeenCalledWith(currentProject.id, 1, 25);
       expect(bomsService.loadAllBoms).toHaveBeenCalledWith(currentProject.id, 1, 25);
     });
 

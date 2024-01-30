@@ -54,6 +54,14 @@ export const deleteLineItemsByAnnotations = createAction(
   }>()
 );
 
+export const updateLineItemByChangingAnnotationGroup = createAction(
+  '[GraphicalTakeoff] Update Line Item By Changing Annotation Group',
+  props<{
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }>()
+);
+
 export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeoff Completed');
 
 export const initializeStateForCreateLineItemsAnnotation = createAction(

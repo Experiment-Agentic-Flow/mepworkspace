@@ -637,27 +637,10 @@ describe('OrdersEffects', () => {
       const order = { id: '1' } as OrderResponse;
       const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
 
-      const orderLines = {
-        items: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-            isDeleted: true,
-          },
-        ],
-        itemCount: 2,
-        totalItems: 2,
-        totalPages: 1,
-        pageNumber: 1
-      } as Paginated<OrderLineResponse>;
-
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(of(true));
+      spyOn(orderService, 'sendOrder').withArgs(order, emailRequest).and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
@@ -671,126 +654,42 @@ describe('OrdersEffects', () => {
       const order = { id: '1' } as OrderResponse;
       const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
 
-      const orderLines = {
-        items: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-            isDeleted: true,
-          },
-        ],
-        itemCount: 2,
-        totalItems: 2,
-        totalPages: 1,
-        pageNumber: 1
-      } as Paginated<OrderLineResponse>;
-
       const orderService = TestBed.inject(OrderService);
       const sendOrderSpy = spyOn(orderService, 'sendOrder').and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
-      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, orderLines.items, emailRequest]);
+      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, emailRequest]);
     });
 
     it('should trigger the save digital order service call when the order is digital', () => {
       const order = { id: '1', isDigital: true } as OrderResponse;
       const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
-      const orderLines = {
-        items: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-            isDeleted: true,
-          },
-        ],
-        itemCount: 2,
-        totalItems: 2,
-        totalPages: 1,
-        pageNumber: 1
-      } as Paginated<OrderLineResponse>;
-
       const orderService = TestBed.inject(OrderService);
       const sendDigitalOrderSpy = spyOn(orderService, 'sendOrder').and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
-      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines.items, emailRequest]);
-    });
-
-    it('should return an action when send order fails', () => {
-      const order = { id: '1' } as OrderResponse;
-      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
-      const orderLines = {
-        items: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-            isDeleted: true,
-          },
-        ],
-        itemCount: 2,
-        totalItems: 2,
-        totalPages: 1,
-        pageNumber: 1
-      } as Paginated<OrderLineResponse>;
-
-      const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(of(false));
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.sendOrder$.subscribe((result) => emits.push(result));
-
-      actions$.next(OrdersActions.sendOrder({ emailRequest }));
-
-      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
+      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, emailRequest]);
     });
 
     it('should return an action when send order throws an error', () => {
       const order = { id: '1' } as OrderResponse;
       const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
-      const orderLines = {
-        items: [
-          {
-            id: '1',
-          },
-          {
-            id: '2',
-            isDeleted: true,
-          },
-        ],
-        itemCount: 2,
-        totalItems: 2,
-        totalPages: 1,
-        pageNumber: 1
-      } as Paginated<OrderLineResponse>;
-
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(throwError('error'));
+      spyOn(orderService, 'sendOrder').withArgs(order, emailRequest).and.returnValue(throwError('error'));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
-      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
@@ -874,7 +773,7 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrderSummaries$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.loadOrderSummaries({ pageNumber:1, pageSize:1 }));
+      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber:1, pageSize:1 }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesSuccess({ orderSummaries: mockOrderSummaries }));
     });
@@ -887,53 +786,9 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrderSummaries$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.loadOrderSummaries({ pageNumber:1, pageSize:1 }));
+      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber:1, pageSize:1 }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesFailure());
-    });
-  });
-
-  describe('loadOrderSummariesByProjectId$', () => {
-    it('should return an action when load order summaries by projectId got success', () => {
-      const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrderSummaries').withArgs(1, 1, '1').and.returnValue(of(mockOrderSummaries));
-
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.loadOrderSummariesByProjectId$.subscribe((result) => emits.push(result));
-
-      actions$.next(
-        OrdersActions.loadOrderSummariesByProjectId({
-          projectId: '1',
-          pageNumber: 1,
-          pageSize: 1
-        })
-      );
-
-      expect(emits[0]).toEqual(
-        OrdersActions.loadOrderSummariesByProjectIdSuccess({
-          orderSummaries: mockOrderSummaries
-        })
-      );
-    });
-
-    it('should return failure action when get order summaries by projectId got failure', () => {
-      const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrderSummaries').withArgs(1, 1, '1').and.returnValue(throwError('error'));
-
-      const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.loadOrderSummariesByProjectId$.subscribe((result) => emits.push(result));
-
-      actions$.next(
-        OrdersActions.loadOrderSummariesByProjectId({
-          projectId: '1',
-           pageNumber: 1,
-           pageSize: 1
-        })
-      );
-
-      expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesByProjectIdFailure());
     });
   });
 

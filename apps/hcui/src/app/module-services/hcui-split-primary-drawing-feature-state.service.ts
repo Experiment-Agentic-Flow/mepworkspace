@@ -20,7 +20,6 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
   selectedEstimateId$: Observable<string>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureAutomaticFittings$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
   currentAnnotationLinkedQty$: Observable<Quantities>;
 
@@ -39,7 +38,6 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   }
