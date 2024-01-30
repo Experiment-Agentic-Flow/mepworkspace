@@ -1,4 +1,4 @@
-import { DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { distributorManagementQuery } from './distributor-management.selectors';
 
 describe('DistributorManagement Selectors', () => {
@@ -56,21 +56,6 @@ describe('DistributorManagement Selectors', () => {
     totalItems: 3
   } as Paginated<RelationshipResponse>;
 
-  const mockDistributor = {
-    id: '1',
-    name: 'Distributor test',
-    branchName: 'Branch name',
-    phone: '123456789',
-    address: {
-      address1: 'address1',
-      address2: 'address2',
-      city: 'city',
-      stateProvince: 'state',
-      postalCode: 'postalCode',
-      country: 'country'
-    }
-  } as DistributorResponse;
-
   beforeEach(() => {
     storeState = {
       distributorManagement: {
@@ -92,18 +77,6 @@ describe('DistributorManagement Selectors', () => {
     });
 
     expect(result).toEqual(mockRelationships);
-  });
-
-  it('getDistributor() should return the distributor', () => {
-    const result = distributorManagementQuery.getDistributor({
-      ...storeState,
-      distributorManagement: {
-        ...storeState.distributorManagement,
-        distributor: mockDistributor,
-      },
-    });
-
-    expect(result).toEqual(mockDistributor);
   });
 
   it('getErpVendors() should return the erpVendors', () => {
