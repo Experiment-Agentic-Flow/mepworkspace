@@ -1,8 +1,8 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -18,7 +18,7 @@ export const environment: IEnvironment = {
   productId: 'f91db49a-fa71-4be8-8925-a3bb266290b3',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   trimbleConnectEnvironment: 'prod',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   features: {
     addersElevation: false,
     settings: true,
@@ -44,7 +44,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   patternURI: 'https://euservices.trimbleplatform.com/autocount',
-  annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
@@ -90,8 +89,6 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
-  luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',

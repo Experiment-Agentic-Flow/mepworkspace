@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ItemDescriptionCellTemplateComponent } from './item-description-cell-template.component';
 import { Component } from '@angular/core';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { AlternateDialogComponent } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 
@@ -27,11 +27,17 @@ describe('ItemDescriptionCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule, TranslocoTestingModule],
-        declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        imports: [
+          DxDataGridModule, DxTemplateModule, DxTooltipModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
         ],
+        declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
       }).compileComponents();
     })
   );

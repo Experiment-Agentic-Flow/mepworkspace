@@ -15,3 +15,5 @@ export const fetchedPhaseOptions = createSelector(getLoadState, (state: LoadStat
 export const is30mARcdRequired = createSelector(getLoadState, (state: LoadState) => state.calculatedValues?.is30mARcdRequired);
 export const isAfddRequired = createSelector(getLoadState, (state: LoadState) => state.calculatedValues?.isAfddRequired);
 export const earthFaultDisconnectionTimeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.disconnection);
+export const diversityOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.diversity);
+export const phase = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.phase); 

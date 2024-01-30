@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
 
 import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
@@ -44,14 +44,22 @@ describe('PriceSettingsComponent', () => {
     ];
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)
+      ],
       declarations: [
         PriceSettingsComponent,
         MockComponent(DistributorsSelectComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],

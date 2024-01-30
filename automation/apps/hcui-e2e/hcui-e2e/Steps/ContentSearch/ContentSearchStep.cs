@@ -582,13 +582,13 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator takes off the NA Mech count based Trade Service content")]
     public void WhenTheEstimatorTakesOffTheNAMechCountBasedTradeServiceContent()
     {
-      _contentSearchHelper.TakeoffContent(_naMechCountBasedMCAATradeServiceItem, quantity, true);
+      _contentSearchHelper.TakeoffContent(_naMechCountBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
     }
 
     [When(@"the estimator takes off the NA Mech length based Trade Service content")]
     public void WhenTheEstimatorTakesOffTheNAMechLengthBasedTradeServiceContent()
     {
-      _contentSearchHelper.TakeoffContent(_naMechLengthBasedMCAATradeServiceItem, quantity, true);
+      _contentSearchHelper.TakeoffContent(_naMechLengthBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
     }
 
     [When(@"the estimator take off the item")]
@@ -667,7 +667,7 @@ namespace hcui_e2e.Steps.ContentSearch
       for (int i = 0; i < 2; i++)
       {
         _contentSearchHelper.SearchForContent(_naMechCountBasedTradeServiceItem.Source, _naMechCountBasedTradeServiceItem.SearchString);
-        _contentSearchHelper.TakeoffContent(_naMechCountBasedTradeServiceItem, _naMechCountBasedTradeServiceItem.Quantity, true);
+        _contentSearchHelper.TakeoffContent(_naMechCountBasedTradeServiceItem, _naMechCountBasedTradeServiceItem.Quantity, true, _scenarioRegionIndustry);
       }
     }
 
@@ -678,7 +678,7 @@ namespace hcui_e2e.Steps.ContentSearch
       for (int i = 0; i < 2; i++)
       {
         _contentSearchHelper.SearchForContent(_naMechLengthBasedTradeServiceItem.Source, _naMechLengthBasedTradeServiceItem.SearchString);
-        _contentSearchHelper.TakeoffContent(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true);
+        _contentSearchHelper.TakeoffContent(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true, _scenarioRegionIndustry);
       }
     }
 

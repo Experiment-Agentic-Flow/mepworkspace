@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { IntegrationSettingsComponent } from './integration-settings.component';
 import { FormBuilder } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -170,11 +170,16 @@ describe('IntegrationSettingsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [IntegrationSettingsComponent],
       imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },

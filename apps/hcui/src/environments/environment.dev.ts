@@ -2,8 +2,8 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
-import { IEnvironment } from './ienvironment';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   productId: 'c4e42f71-eb61-4a73-8830-e1180d3bf5d4',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   trimbleConnectEnvironment: 'stage',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   features: {
     addersElevation: false,
     settings: true,
@@ -46,7 +46,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
@@ -92,8 +91,6 @@ export const environment: IEnvironment = {
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
-  luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

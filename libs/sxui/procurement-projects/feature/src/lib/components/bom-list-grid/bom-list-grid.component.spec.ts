@@ -7,14 +7,14 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
   SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomLineResponse, BomModel, OrderLineModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import {
@@ -24,7 +24,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { Navigation, NavigationExtras, NavigationStart, Router } from '@angular/router';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -165,10 +165,17 @@ describe('BomListGridComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [BomListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
         { provide: DialogService, useFactory: () => dialogServiceStub },
@@ -206,6 +213,39 @@ describe('BomListGridComponent', () => {
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
+    });
+
+    [
+      { defaultConfiguration: true, unsubscribed: false },
+      { defaultConfiguration: false, unsubscribed: true },
+    ].forEach((testCase) => {
+      it('should unsubscribe when navigating to another page and !defaultConfiguration', fakeAsync(() => {
+        const router = TestBed.inject(Router);
+        const routerEventsSubject = new Subject<any>();
+        spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
+
+        const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+        sxuiProjectsFacade.boms$ = of(mockBoms);
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+        component.defaultConfiguration = testCase.defaultConfiguration;
+
+        let unsubscribed = false;
+        component.unsubscribe$.subscribe(() => {
+          if (!unsubscribed) {
+            unsubscribed = true;
+          }
+        });
+
+        fixture.detectChanges();
+
+        const navigationStartEvent = new NavigationStart(1, '/myboms');
+        routerEventsSubject.next(navigationStartEvent);
+
+        tick(100);
+
+        expect(unsubscribed).toEqual(testCase.unsubscribed);
+      }));
     });
 
      it('should get count of boms from state', () => {
@@ -278,8 +318,16 @@ describe('BomListGridComponent', () => {
     });
 
     it('should set the "No Data" message when there is no data available', () => {
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+
+      projectsFacade.boms$ = of(undefined);
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
+      expect(mepGrid.gridOptions.noDataText).toEqual('procurementProjects.projectDetails.bomListGrid.noData');
+      expect(component.isLoading).toEqual(false)
     });
 
     it('should handle create new bom click from the toolbar', () => {
@@ -317,6 +365,19 @@ describe('BomListGridComponent', () => {
         expect(gridTitle.visible).toEqual(testCase.exepected);
       });
     });
+
+      it('should not show the default load panel', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = true;
+        fixture.detectChanges();
+
+        const loadPanel = fixture.componentInstance.gridOptions.loadPanel;
+
+        expect(loadPanel).toBeTruthy();
+        expect(loadPanel.enabled).toEqual(false);
+      });
 
     [
       { defaultConfiguration: true, exepected: false },
@@ -440,10 +501,10 @@ describe('BomListGridComponent', () => {
       const dialogService = TestBed.inject(MepDialogService);
       const dialogSpy = spyOn(dialogService, 'customDialog');
       const dialogOptions = {
-        title: `en.${component.bomListGridTranslationKey}.deleteBom`,
-        message: `en.${component.bomListGridTranslationKey}.deleteBomPermanently`,
-        primaryButtonText: `en.${component.bomListGridTranslationKey}.yesDelete`,
-        secondaryButtonText: `en.${component.bomListGridTranslationKey}.cancel`,
+        title: `${component.bomListGridTranslationKey}.deleteBom`,
+        message: `${component.bomListGridTranslationKey}.deleteBomPermanently`,
+        primaryButtonText: `${component.bomListGridTranslationKey}.yesDelete`,
+        secondaryButtonText: `${component.bomListGridTranslationKey}.cancel`,
       }
 
       component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
@@ -464,10 +525,10 @@ describe('BomListGridComponent', () => {
       const dialogService = TestBed.inject(MepDialogService);
       const dialogSpy = spyOn(dialogService, 'customDialog');
       const dialogOptions = {
-        title: `en.${component.bomListGridTranslationKey}.cannotDeleteBOM`,
-        message: `en.${component.bomListGridTranslationKey}.deleteBomWarning`,
+        title: `${component.bomListGridTranslationKey}.cannotDeleteBOM`,
+        message: `${component.bomListGridTranslationKey}.deleteBomWarning`,
         primaryButtonText: '',
-        secondaryButtonText: `en.${component.bomListGridTranslationKey}.close`,
+        secondaryButtonText: `${component.bomListGridTranslationKey}.close`,
       }
 
       component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
@@ -509,7 +570,7 @@ describe('BomListGridComponent', () => {
       component.ngOnInit();
       isDeleteBomSuccessSubject.next(SxuiProjectsActions.deleteBomSuccess);
       tick()
-      expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
+      expect(toastService.success).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMSuccessMessage`);
       expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
     }));
   });
@@ -525,7 +586,7 @@ describe('BomListGridComponent', () => {
       component.ngOnInit();
       isDeleteBomFailureSubject.next(SxuiProjectsActions.deleteBomFailure);
       tick()
-      expect(toastService.error).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMFailed`);
+      expect(toastService.error).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMFailed`);
     }));
   });
 
@@ -757,16 +818,5 @@ describe('BomListGridComponent', () => {
 
       expect(loadBomLinesSpy).toHaveBeenCalled()
     }));
-  });
-
-  describe('tableBuffering', () => {
-    it('should add buffering around table / grid',()=>{
-      const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/id');
-
-      component.ngOnInit();
-
-      expect(component.tableBuffering).toBe(true);
-    });
   });
 });

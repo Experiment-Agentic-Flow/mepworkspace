@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-circuit-parameter-container',
+  selector: 'sysque-circuit-parameter-container',
   templateUrl: './circuit-parameter-container.component.html',
   styleUrls: ['./circuit-parameter-container.component.scss'],
 })

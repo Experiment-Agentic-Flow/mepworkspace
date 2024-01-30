@@ -23,7 +23,6 @@ export interface IEnvironment {
 
   readonly ampURI: string;
   readonly patternURI: string;
-  readonly annotationsURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
@@ -66,8 +65,6 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
-  readonly luckinsURI: string;
-  readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
@@ -132,7 +129,6 @@ export class IEnvironmentTest implements IEnvironment {
 
   ampURI = null;
   patternURI = null;
-  annotationsURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
@@ -170,8 +166,6 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  luckinsURI = null;
-  luckinsURIv2 = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
   organizerURI = null;

@@ -10,7 +10,7 @@ import { WbsType } from '../data/WbsType';
 import { CostType } from '../data/CostType';
 import { WbsItemFlags } from '../data/WbsItemFlags';
 import { EstimateDataSource } from '../data/EstimateDataSource';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
@@ -52,15 +52,20 @@ describe('DefaultTwineViews', () => {
       await TestBed.configureTestingModule({
         imports: [
             RouterTestingModule,
-            TranslocoTestingModule,
-            TranslocoLocaleModule.forRoot(),
+            TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+            TranslocoLocaleModule,
             StoreModule.forRoot({}),
             EffectsModule.forRoot([]),
             FormulasModule
         ],
         providers: [TranslocoHelper.provide(),
-            { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-            { provide: FormulaService, useFactory: () => formulaServiceStub },
+                { provide: FormulaService, useFactory: () => formulaServiceStub },
             { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
             { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
         ]

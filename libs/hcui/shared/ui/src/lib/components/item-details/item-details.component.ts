@@ -10,7 +10,6 @@ import { sizeType } from '../../models/size-type';
 })
 export class ItemDetailsComponent implements OnInit {
   @Input() industry: DiscriminatorIndustry;
-  @Input() isSwissRegion: boolean;
   @Input() isEUContent: boolean;
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];

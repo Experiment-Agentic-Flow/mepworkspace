@@ -19,7 +19,7 @@ import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -36,7 +36,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
   @Input() defaultConfiguration = true;
   @Input() isMyBomsPage: boolean = false;
-  tableBuffering: boolean;
   gridOptions: MEPGridOptions;
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
   deleteTooltipText$ = new BehaviorSubject('');
@@ -45,7 +44,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   selectedBom: BomModel;
   readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   selectedProjectId: string;
-  private unsubscribe$: Subject<void>;
+  readonly unsubscribe$ = new Subject<void>();
   totalBoms: number = 0;
   spinnerText: string;
 
@@ -60,13 +59,23 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private router: Router,
     private signalRService: CreateBomSignalRReceiverService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
-    this.unsubscribe$ = new Subject<void>();
     this.setupGridOptions();
     this.setupDatasource();
     this.setupToolbarOptions();
+
+    if (!this.defaultConfiguration) {
+      this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe(
+        (event) => {
+          if (event instanceof NavigationStart) {
+           //when navigating away from bom list page and we are not in default configuration (so we are in the project details page)
+            //we need to unsubscribe from the bom lines observable to avoid clearing the grid when navigating away to project boms or my boms
+           this.unsubscribe$.next();
+          }
+        });
+    }
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
@@ -90,16 +99,11 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       this.isLoading = false;
     });
 
-    if (this.router.url.includes('projects')) {
-      this.tableBuffering = true;
-    }
-
     this.projectsFacade.bomImportStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((isBomImportStarted) => {
-      if(isBomImportStarted){
+      if (isBomImportStarted) {
         this.projectsFacade.startBomImport(false);
         this.handleCreateBomSignalREvents();
       }
-
     })
   }
 
@@ -110,15 +114,27 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`;
     this.gridOptions.pager.visible = this.defaultConfiguration;
 
+    if(this.defaultConfiguration) {
+      this.gridOptions.loadPanel = { enabled: false };
+    }
   }
 
   setupDatasource(): void {
+    this.isLoading = true;
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      this.gridOptions.dataSource = response?.items;
-      this.totalBoms = response?.totalItems ?? 0;
+      if(response === undefined || response.items.length === 0) {
+        this.gridOptions.noDataText = `${this.translocoService.translate(`${this.bomListGridTranslationKey}.noData`)}`;
+        this.isLoading = false;
+      } else {
+        this.gridOptions.dataSource = response?.items;
+        this.totalBoms = response?.totalItems;
+
+        if(response.pageNumber === response.totalPages) {
+          this.isLoading = false;
+        }
+      }
     });
   }
 
@@ -183,9 +199,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         visible: !this.defaultConfiguration,
         url: '/bomlist',
         itemClicked: () => {
-          //no need to listen to other obeservables because we are leaving this page
-          this.unsubscribe$.next();
-
           let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
           let previousRoute = { route: route };
 
@@ -225,7 +238,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
             }
           });
       }
-    }).finally(() =>  this.isLoading = false)
+    }).finally(() => this.isLoading = false)
   }
 
   async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
@@ -254,7 +267,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
       this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
 
-        if(response === null) {
+        if (response === null) {
           resolve({ bomLines: [], totalPages: 0 });
         }
 
@@ -266,7 +279,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewBomClicked(): void {
-    this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any,any,ComponentRef<CreateBomComponent>>;
+    this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   }
 
   displayDialog(title: string, message: string, primaryButtonText: string, secondaryButtonText: string) {
@@ -293,41 +306,41 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
     this.isBomImportLoading = true;
 
-    this.spinnerText = this.translocoService.translate(`${this.bomListGridTranslationKey}.preparingBomTable`,{count: 0})
+    this.spinnerText = this.translocoService.translate(`${this.bomListGridTranslationKey}.preparingBomTable`, { count: 0 })
 
-      this.signalRService.createBomProgressUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((progress) => {
-        if (progress) {
-          this.spinnerText = this.translocoService.translate(`${this.bomListGridTranslationKey}.preparingBomTable`,{count: progress})
-        }
-      })
+    this.signalRService.createBomProgressUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((progress) => {
+      if (progress) {
+        this.spinnerText = this.translocoService.translate(`${this.bomListGridTranslationKey}.preparingBomTable`, { count: progress })
+      }
+    })
 
     this.signalRService.createBomSuccess$
-     .pipe(takeUntil(this.unsubscribe$)).subscribe((bomId) => {
-      if (bomId) {
-        this.signalRService.createBomRequest.next(undefined);
-        this.signalRService.createBomSuccessSubject.next(undefined);
+      .pipe(takeUntil(this.unsubscribe$)).subscribe((bomId) => {
+        if (bomId) {
+          this.signalRService.createBomRequest.next(undefined);
+          this.signalRService.createBomSuccessSubject.next(undefined);
 
-        this.isBomImportLoading = false;
+          this.isBomImportLoading = false;
 
-        this.toastService.success(
-          `${this.translocoService.translate('procurementProjects.createBomDialog.uploadComplete')}`
-        );
-        this.navigateToBOM(bomId);
-      }
-    });
+          this.toastService.success(
+            `${this.translocoService.translate('procurementProjects.createBomDialog.uploadComplete')}`
+          );
+          this.navigateToBOM(bomId);
+        }
+      });
 
     this.signalRService.createBomFailed$
       .pipe(takeUntil(this.unsubscribe$)).subscribe((reason) => {
-       if (reason) {
-        this.signalRService.createBomRequest.next(undefined);
-        this.signalRService.createBomFailedSubject.next(undefined);
+        if (reason) {
+          this.signalRService.createBomRequest.next(undefined);
+          this.signalRService.createBomFailedSubject.next(undefined);
 
-        this.isBomImportLoading = false;
-        this.toastService.error(
-          `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
-        );
+          this.isBomImportLoading = false;
+          this.toastService.error(
+            `${this.translocoService.translate('procurementProjects.createBomDialog.processError')}`
+          );
         }
-    });
+      });
   }
 
   private navigateToBOM(id: string) {

@@ -32,13 +32,17 @@ export class GraphicalTakeoffFacade {
     );
   }
 
-  deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
+  updateLineItemByChangingAnnotationGroup(itemIds: string[], annotationDetails: any) {
     this.store.dispatch(
-      GraphicalTakeoffActions.deleteTakeoff({
-        estimateLineItemId: estimateLineItemId,
-        itemDescription: itemDescription,
+      GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+        itemIds: itemIds,
+        annotationDetails: annotationDetails,
       })
     );
+  }
+  
+  deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
+    this.store.dispatch(GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId, itemDescription }));
   }
 
   deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
@@ -56,5 +60,4 @@ export class GraphicalTakeoffFacade {
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
-
 }

@@ -1,4 +1,4 @@
-﻿import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { RequestUtils } from '../utils/request-utils';
 import { SvgRenderer } from './svg-renderer';
 import { fabric } from 'fabric';

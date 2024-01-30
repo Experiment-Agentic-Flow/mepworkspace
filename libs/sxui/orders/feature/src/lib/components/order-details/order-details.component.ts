@@ -2,7 +2,7 @@ import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projec
 import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, Subject } from 'rxjs';
-import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
+import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
@@ -51,6 +51,7 @@ export class OrderDetailsComponent implements OnInit {
   tooltipText: string;
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
+  isStatusDisabled: boolean;
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -140,7 +141,6 @@ export class OrderDetailsComponent implements OnInit {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
 
-        this.getErpJobCode(order);
 
         this.addressesAreValid();
         this.addressesAreEqual();
@@ -177,11 +177,7 @@ export class OrderDetailsComponent implements OnInit {
         this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
             this.translocoService.translate('orders.pickup')
-          ]
-
-        if(this.order.phaseType === PhaseTypeEnum.Quote) {
-          this.loadApprovedRelationships();
-        }
+          ];
       });
 
     const changeOrder$ = this.ordersFacade.order$.pipe(
@@ -195,6 +191,19 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(() => {
         this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
+      });
+
+      this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((_) => {
+        this.getErpJobCode(this.order);
+
+        if(this.order.phaseType === PhaseTypeEnum.Quote) {
+          this.loadApprovedRelationships();
+        }
+
+        if(!this.supplierControl.value && this.isQuote && this.isDraft){
+          this.statusControl.disable();
+          this.isStatusDisabled = true;
+        }
       });
   }
 
@@ -288,6 +297,23 @@ export class OrderDetailsComponent implements OnInit {
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
     this.validate();
+  }
+
+  onSupplierChanged(event: any) {
+
+    let isDraftQuote = this.isDraft && this.isQuote;
+
+    switch(true) {
+      case event.value && isDraftQuote:
+        this.statusControl.enable();
+        this.isStatusDisabled = false;
+        break;
+      case !event.value && isDraftQuote:
+        this.statusControl.disable();
+        this.isStatusDisabled = true;
+        break;
+    }
+
   }
 
   onSelectedContactsChange(contacts) {
@@ -398,7 +424,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private getErpJobCode(order: OrderResponse) {
-    let erpJobCode = order.erpSync.erpJobCode;
+    let erpJobCode = order?.erpSync?.erpJobCode;
 
     if(erpJobCode) {
       this.erpJobCode = erpJobCode;
@@ -449,7 +475,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpSync.erpJobCode = this.erpJobCodeControl.value;
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
-        this.order.supplierId = supplierId;
+        this.order.supplierId = supplierId ?? this.order.supplierId;
         this.order.supplierName = this.supplierControl.value;
         if(!this.order.isDigital) {
           this.order.status.value = this.statusControl.value;

@@ -6,7 +6,7 @@ import { DataEntryComponent } from './data-entry.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { DataEntryLogic, DataEntryInfo } from './data-entry-logic';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BsCheckBoxComboBoxComponent } from '../bs-combobox/bs-checkbox-combobox/bs-checkbox-combobox.component';
 import { TextInputComponent } from '../textinput/textinput.component';
@@ -34,8 +34,14 @@ describe(DataEntryComponent.name, () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
       ],
       declarations: [
         DataEntryComponent,
@@ -48,7 +54,6 @@ describe(DataEntryComponent.name, () => {
         TextInputErrorComponent,
         ErrorMessagesComponent
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   });
 

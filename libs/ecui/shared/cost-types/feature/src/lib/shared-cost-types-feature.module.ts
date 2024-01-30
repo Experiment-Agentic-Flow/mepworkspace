@@ -20,7 +20,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     UtilsCommonModule,
     TranslocoModule,
     DragDropModule,
-    TranslocoLocaleModule.forRoot()
+    TranslocoLocaleModule
   ],
   declarations: [CostTypeRowComponent, CostTypeTableComponent]
 })
