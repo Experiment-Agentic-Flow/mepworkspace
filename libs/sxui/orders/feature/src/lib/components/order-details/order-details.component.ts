@@ -303,13 +303,17 @@ export class OrderDetailsComponent implements OnInit {
 
     let isDraftQuote = this.isDraft && this.isQuote;
 
-    if(event.value && isDraftQuote){
-      this.statusControl.enable();
-      this.isStatusDisabled = false;
-    }else if(!event.value && isDraftQuote){
-      this.statusControl.disable();
-      this.isStatusDisabled = true;
+    switch(true) {
+      case event.value && isDraftQuote:
+        this.statusControl.enable();
+        this.isStatusDisabled = false;
+        break;
+      case !event.value && isDraftQuote:
+        this.statusControl.disable();
+        this.isStatusDisabled = true;
+        break;
     }
+
   }
 
   onSelectedContactsChange(contacts) {
