@@ -219,20 +219,11 @@ export class OrdersEffects {
   sendOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.sendOrder),
-      withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
-      switchMap(([action, order, orderLines]) => {
-        const response = this.orderService.sendOrder(order, orderLines.items, action.emailRequest);
-        return response.pipe(
-          map((isSaved) => {
-            if (isSaved) {
-              return OrdersActions.sendOrderSuccess();
-            } else {
-              return OrdersActions.sendOrderFailure();
-            }
-          }),
-          catchError(() => {
-            return of(OrdersActions.sendOrderFailure());
-          })
+        withLatestFrom(this.ordersFacade.order$),
+        switchMap(([action, order]) => {
+          return this.orderService.sendOrder(order, action.emailRequest).pipe(
+            map(() => OrdersActions.sendOrderSuccess()),
+            catchError(() => of(OrdersActions.sendOrderFailure()))
         );
       })
     )
