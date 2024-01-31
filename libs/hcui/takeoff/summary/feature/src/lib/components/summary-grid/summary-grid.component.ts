@@ -244,6 +244,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .subscribe((wbsTreeList) => {
         this.workBreakdownTrees = wbsTreeList;
       });
+
+    this.summaryFacade.pricingUpdateStatus$
+      .pipe(
+        filter((status) => status?.progress == 100),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.mepGrid.dxGrid?.instance.refresh();
+      });
   }
 
   loadCellLookupData = (cell) => {
