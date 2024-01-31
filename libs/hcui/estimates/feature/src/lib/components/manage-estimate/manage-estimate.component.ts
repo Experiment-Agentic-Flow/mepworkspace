@@ -54,7 +54,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentStatus: { type: string; name: any };
   allowedLaborUnits: any;
   isUkLicense: boolean;
-  allLaborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
+  laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   region: Region;
   laborUnitsReadOnly = false;  
   currentLaborUnit: LaborUnits;
@@ -275,11 +275,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isProjectRequired =
       this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
 
-    if (this.isUkLicense)
-      this.allowedLaborUnits = [];
-    else
-      this.setAllowedLaborUnits(this.currentIndustry.type, this.isNewEstimate);
-
     if (this.isNewEstimate) {
       this.setDefaultValues();
       if (this.estimateViewModel.name) {
@@ -292,6 +287,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       this.mapViewModelToFormFields();
     }
+
+    if (this.isUkLicense)
+      this.allowedLaborUnits = [];
+    else
+      this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
   }
 
   onShown() {
@@ -425,7 +425,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isNECALabor(laborUnit: LaborUnits) {
-    return laborUnit === LaborUnits.NECA1Labor || laborUnit === LaborUnits.NECA2Labor || laborUnit === LaborUnits.NECA3Labor;
+    return laborUnit === LaborUnits.NECANormal || laborUnit === LaborUnits.NECADifficult || laborUnit === LaborUnits.NECAVeryDifficult;
   }
 
   isEstimateDataFormInvalid(): boolean {
@@ -450,7 +450,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
-    this.allowedLaborUnits = this.allLaborUnits.filter((laborUnit) => {
+    this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       if (laborUnit === LaborUnits.MCAALabor) {
         if (isCreate) {
           return this.isMechanicalNA;
@@ -477,12 +477,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.mcaaLabor');
       case LaborUnits.TrimbleLabor:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLabor');
-      case LaborUnits.NECA1Labor:
-        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.neca1Labor');
-      case LaborUnits.NECA2Labor:
-        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.neca2Labor');
-      case LaborUnits.NECA3Labor:
-        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.neca3Labor');
+      case LaborUnits.NECANormal:
+        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.necaNormal');
+      case LaborUnits.NECADifficult:
+        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.necaDifficult');
+      case LaborUnits.NECAVeryDifficult:
+        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.necaVeryDifficult');
     }
   }
 
@@ -495,7 +495,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
   }
-
+  
   onIndustryChanged(e: { type: DiscriminatorIndustry}) {
     this.setIsMechanicalNA(e.type);
 
@@ -508,7 +508,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.currentLaborUnit = this.allowedLaborUnits[0];
     }
   }
-
+  
   setIsMechanicalNA(industry: DiscriminatorIndustry) {
     this.isMechanicalNA = industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
   }

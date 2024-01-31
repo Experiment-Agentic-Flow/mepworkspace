@@ -1986,7 +1986,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.setAllowedLaborUnits(true);
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, true);
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
@@ -1995,7 +1995,6 @@ describe('ManageEstimateComponent', () => {
     it('should show NECA Labor as an option in Labor Units if feature flag is on and Electrical Industry on create', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
-      stateServiceStub.isCHLicense$ = of(false);
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2005,9 +2004,9 @@ describe('ManageEstimateComponent', () => {
       component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
 
       expect(component.allowedLaborUnits.length).toBe(4);
-      expect(component.allowedLaborUnits).toContain(LaborUnits.NECA1Labor);
-      expect(component.allowedLaborUnits).toContain(LaborUnits.NECA2Labor);
-      expect(component.allowedLaborUnits).toContain(LaborUnits.NECA3Labor);
+      expect(component.allowedLaborUnits).toContain(LaborUnits.NECANormal);
+      expect(component.allowedLaborUnits).toContain(LaborUnits.NECADifficult);
+      expect(component.allowedLaborUnits).toContain(LaborUnits.NECAVeryDifficult);
     });
 
     it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings on create', () => {
@@ -2166,7 +2165,6 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureNECALabor$ = of(true);
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -2366,8 +2364,8 @@ describe('ManageEstimateComponent', () => {
       expect(result).toEqual(expectedTranslation);
     });
     
-    const luNECA = [LaborUnits.NECA1Labor, LaborUnits.NECA2Labor, LaborUnits.NECA3Labor];
-    const luNECANameKeys = [ "neca1Labor", "neca2Labor", "neca3Labor"] 
+    const luNECA = [LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult];
+    const luNECANameKeys = [ "necaNormal", "necaDifficult", "necaVeryDifficult"] 
     const luNECANames = [ "NECA Normal", "NECA Difficult", "NECA Very Difficult"] 
     luNECA.forEach((lu, index) => {
         it('should translate NECA Labor', () => {
@@ -2405,7 +2403,7 @@ describe('ManageEstimateComponent', () => {
  
       component.isNECAFeatureFlag = true;
       component.isNewEstimate = false;
-      component.estimateViewModel = <any>{ laborUnits: LaborUnits.NECA1Labor};
+      component.estimateViewModel = <any>{ laborUnits: LaborUnits.NECANormal};
       component.setLaborUnitsReadOnly();
       expect(component.laborUnitsReadOnly).toEqual(true);
     });
@@ -2413,9 +2411,9 @@ describe('ManageEstimateComponent', () => {
     it('should isNECALabor', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      expect(component.isNECALabor(LaborUnits.NECA1Labor)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.NECA2Labor)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.NECA3Labor)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECANormal)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECADifficult)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECAVeryDifficult)).toEqual(true);
       expect(component.isNECALabor(LaborUnits.TrimbleLabor)).toEqual(false);
     });
   });
