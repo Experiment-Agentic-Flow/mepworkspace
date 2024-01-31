@@ -10,7 +10,8 @@
   justify-content: space-between;
 }
 
-.order-status-select {
+.order-status-select,
+.order-status-select-disabled{
   width: 150px;
 }
 
@@ -22,6 +23,11 @@
   .order-status-select.ng-select .ng-select-container .ng-value-container {
     justify-content: center;
   }
+
+  .order-status-select-disabled.ng-select .ng-select-container .ng-value-container {
+    justify-content: center;
+  }
+
 
   .height {
     max-height: 32px;
@@ -49,6 +55,12 @@
     background-color: $col_blue_light;
     color: white;
   }
+
+  .order-status-select-disabled.ng-select .ng-select-container {
+    background-color: $col_blue_light_2;
+    color: white;
+  }
+
 
   .order-status-select.ng-select .ng-arrow-wrapper .ng-arrow {
     border-color: white transparent transparent;

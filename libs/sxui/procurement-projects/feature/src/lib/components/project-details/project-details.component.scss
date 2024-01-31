@@ -34,7 +34,7 @@
   }
 
   .label-text {
-    font-weight: $font-weight-bold;
+    font-weight: $font-weight-bold !important;
     font-size: $font-size-small;
     line-height: 21px;
   }
@@ -85,7 +85,7 @@
   }
 
   #projectDetailsShowMoreContainer {
-    margin-top: 24px;
+    margin-top: 16px;
 
     .label-pair {
       padding: 0 8px;
@@ -100,8 +100,11 @@
         line-height: 26px;
       }
 
-      .label-pair-value {
+      .label-pair-title {
         font-weight: $font-weight-bold;
+      }
+
+      .label-pair-value {
         float: right;
       }
     }
@@ -119,9 +122,16 @@
     display: none !important;
   }
 
-  :host ::ng-deep .dx-toolbar {
-    .dx-toolbar-items-container {
-      height: 36px !important;
+  :host ::ng-deep {
+    .dx-toolbar {
+      .dx-toolbar-items-container {
+        height: 36px !important;
+      }
+    }
+
+    .dx-texteditor-input {
+      color: $col_gray_13 !important;
+      font-weight: $font-weight-regular;
     }
   }
 }
@@ -154,4 +164,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
+}
+
+::ng-deep {
+  mep-show-more {
+    .show-more-wrapper {
+      padding: 0 !important;
+    }
+  }
 }

@@ -3,7 +3,6 @@
   "boms": "Stücklisten",
   "bom": "Stückliste",
   "projectDetails": {
-    "projectIdTitle": "Project ID",
     "projectDescription": "Description",
     "startDate": "Startdatum",
     "completionDate": "Abschlussdatum",

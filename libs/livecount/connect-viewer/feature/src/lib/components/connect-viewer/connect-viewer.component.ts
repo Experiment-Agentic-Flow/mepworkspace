@@ -46,9 +46,9 @@ export class ConnectViewerComponent implements OnInit {
           (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
-        if (this.wsApi && selectedRowItem) {
-          this.selectedRowItem = selectedRowItem[0];
-          if (this.selectedRowItem) this.highlight3DElement();
+        if (this.wsApi) {
+          this.selectedRowItem = selectedRowItem ? selectedRowItem[0] : undefined;
+          this.highlight3DElement();
         } else this.connectViewer();
       });
   }
@@ -75,8 +75,8 @@ export class ConnectViewerComponent implements OnInit {
       {
         modelObjectIds: [
           {
-            modelId: this.selectedRowItem.referenceId,
-            objectRuntimeIds: [this.selectedRowItem.model3DItemIdIndex?.idx],
+            modelId: this.selectedRowItem ? this.selectedRowItem.referenceId : this.modelId,
+            objectRuntimeIds: this.selectedRowItem ? [this.selectedRowItem.model3DItemIdIndex?.idx] : null,
           },
         ],
       },

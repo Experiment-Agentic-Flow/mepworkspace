@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -14,7 +15,6 @@ import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model'
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { hot } from 'jasmine-marbles';
-import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
@@ -37,14 +37,14 @@ describe('AnnotationStyleInputsComponent', () => {
       fileType: 'svg',
       tags: [],
       url: 'mockUrl',
-    },
+    } as SymbolPoint,
     {
       id: 'mock-symbol2',
       name: 'mock-symbol2',
       fileType: 'svg',
       tags: [],
       url: 'mockUrl',
-    },
+    } as SymbolPoint,
   ];
 
   beforeEach(async () => {
@@ -65,8 +65,8 @@ describe('AnnotationStyleInputsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         FormsModule,
         MockModule(DxSelectBoxModule),
