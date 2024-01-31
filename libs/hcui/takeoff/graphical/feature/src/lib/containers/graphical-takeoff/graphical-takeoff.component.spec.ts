@@ -85,10 +85,8 @@ describe('GraphicalTakeoffComponent', () => {
     const toastService = MockService(MepToastService);
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
-      //takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
-      //takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
 
     stateService = MockService(StateService, {
