@@ -7,24 +7,28 @@ import { getFittingsListAction, getCategoryListAction, sendPopupRoutingAction } 
 import { of } from 'rxjs';
 import { selectCategories, selectFittings } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
+import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
   let facade: SystemPanelFrameFacade;
   let localStorageService: LocalStorageService;
+  let stateManager: SystemStateManager
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SystemPanelFrameFacade,
         provideMockStore(),
-        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } }
+        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
+        { provide: SystemStateManager, useValue: { updateState: jest.fn() } },
       ],
     });
 
     store = TestBed.inject(MockStore);
     facade = TestBed.inject(SystemPanelFrameFacade);
     localStorageService = TestBed.inject(LocalStorageService);
+    stateManager = TestBed.inject(SystemStateManager);
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {

@@ -1,3 +1,4 @@
+export * from './lib/autocount-context';
 export * from './lib/count.model';
 export * from './lib/match-extended';
 export * from './lib/match-selection.model';

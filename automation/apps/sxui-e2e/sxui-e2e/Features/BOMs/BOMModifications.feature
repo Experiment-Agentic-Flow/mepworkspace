@@ -22,3 +22,14 @@ Following the setup of a BOM to be deleted, an operation to delete a BOM
   Examples:
     | user         |
     | ProjectOwner |
+
+
+  @BOM
+  Scenario: Delete an item from a BOM
+    Given the <user> has logged in
+    When the user deletes an item from a BOM
+    Then the item is deleted from the BOM
+
+  Examples:
+    | user         |
+    | ProjectOwner |

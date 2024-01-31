@@ -142,8 +142,8 @@ export class OrdersEffects {
   loadOrderSummaries$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrderSummaries),
-      switchMap((action) =>
-        this.orderService.getOrderSummaries(action.pageNumber, action.pageSize).pipe(
+      concatMap((action) =>
+        this.orderService.getOrderSummaries(action.projectId, action.pageNumber, action.pageSize).pipe(
           map((orderSummaries: ProcurementPage<OrderSummaryResponse>) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
           catchError(() => {
             return of(OrdersActions.loadOrderSummariesFailure());
@@ -219,36 +219,11 @@ export class OrdersEffects {
   sendOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.sendOrder),
-      withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
-      switchMap(([action, order, orderLines]) => {
-        const response = this.orderService.sendOrder(order, orderLines.items, action.emailRequest);
-        return response.pipe(
-          map((isSaved) => {
-            if (isSaved) {
-              return OrdersActions.sendOrderSuccess();
-            } else {
-              return OrdersActions.sendOrderFailure();
-            }
-          }),
-          catchError(() => {
-            return of(OrdersActions.sendOrderFailure());
-          })
-        );
-      })
-    )
-  );
-
-  loadOrderSummariesByProjectId$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrdersActions.loadOrderSummariesByProjectId),
-      switchMap((action) => {
-        return this.orderService.getOrderSummaries(action.pageNumber, action.pageSize, action.projectId).pipe(
-          map((orderSummaries: ProcurementPage<OrderSummaryResponse>) =>
-            OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries })
-          ),
-          catchError(() => {
-            return of(OrdersActions.loadOrderSummariesByProjectIdFailure());
-          })
+        withLatestFrom(this.ordersFacade.order$),
+        switchMap(([action, order]) => {
+          return this.orderService.sendOrder(order, action.emailRequest).pipe(
+            map(() => OrdersActions.sendOrderSuccess()),
+            catchError(() => of(OrdersActions.sendOrderFailure()))
         );
       })
     )
