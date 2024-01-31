@@ -8,21 +8,12 @@ import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { of } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { Directive, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 describe('HcuiAllEstimateGridComponent', () => {
-  @Directive({ selector: '[mepSpinner]' })
-  class MepSpinnerDirectiveStub {
-    @Input() mepSpinner;
-    @Input() mepSpinnerSize;
-    @Input() mepSpinnerPosition;
-  }
 
   beforeEach(() => {
     const gridConfigFactoryStub = {
@@ -76,7 +67,6 @@ describe('HcuiAllEstimateGridComponent', () => {
         HcuiAllEstimateGridComponent,
         MockComponent(EstimateGridComponent),
         MockComponent(MepToolbarComponent),
-        MepSpinnerDirectiveStub,
         MockDirective(SpinnerDirective),
       ],
       providers: [
