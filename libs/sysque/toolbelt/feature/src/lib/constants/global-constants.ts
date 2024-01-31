@@ -33,12 +33,16 @@ export class GlobalConstants {
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
 
+    public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
+    public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
+
 
     // System State Manager Keys
     public static Docked2Fitting: string  = "FromDockedModeToAddFittingMode";
     public static Fitting2Docked: string  = "FromAddFittingModeToDockedMode";
     public static Fitting2Manage: string    = "FromFittingModeToManageMode";
-    public static Manage2Fitting: string    = "FromManageModeToAddFittingMode";    
+    public static Manage2Fitting: string    = "FromManageModeToAddFittingMode";
+
 }
 
 // map between routing and the dialog name

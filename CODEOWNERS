@@ -43,6 +43,9 @@ apps/sysque-electrical/                             @@SysQue
 apps/viconext/                                      @@BlackPanthers
 
 automation/                                         @@EstimationQAGroup
+automation/apps/liveCount-e2e/                      @@EstimationQAGroup @@PinkPanther
+automation/shared/MEP.automation.drawingUpload/     @@EstimationQAGroup @@PinkPanther
+automation/shared/MEP.automation.graphicalTakeoff/  @@EstimationQAGroup @@PinkPanther
 
 assets/estimation/                                  @@EstimationMepGroup
 
