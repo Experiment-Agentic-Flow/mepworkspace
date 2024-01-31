@@ -32,7 +32,7 @@
                 <div>
                     <mat-chip-list class="common-chips-section"
                         *ngIf="cableLength.opts.overrideDesignAllowanceType !== null && cableLength.opts.overrideDesignAllowanceType.available === true">
-                        <mat-chip id="allowance_{{opt.value}}" class="common-chip"
+                        <mat-chip ngDefaultControl id="allowance_{{opt.value}}" class="common-chip"
                             *ngFor="let opt of cableLength.opts.overrideDesignAllowanceType.availableOptions"
                             [editable]="false" [disabled]="cableLength.setting.shouldOverrideDesignAllowance === false"
                             disableRipple="true"
