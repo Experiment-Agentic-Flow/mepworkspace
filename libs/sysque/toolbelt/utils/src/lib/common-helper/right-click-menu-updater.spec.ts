@@ -59,7 +59,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Edit" and "Download latest fitting" to menu items', () => {
+  it('should add "Copy", "Edit" and "Download Latest Fitting" to menu items', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "ElectricalTypeItems",
@@ -107,7 +107,7 @@ describe('MenuUpdater', () => {
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
         expect.objectContaining({ text: 'Edit' }),
-        expect.objectContaining({ text: 'Download latest fitting' })
+        expect.objectContaining({ text: 'Download Latest Fitting' })
       ])
     );
   });

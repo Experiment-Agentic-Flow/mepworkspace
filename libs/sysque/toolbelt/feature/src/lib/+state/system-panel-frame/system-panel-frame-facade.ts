@@ -12,7 +12,7 @@ import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
-import { TooltipItemInfo } from "libs/sysque/toolbelt/utils/src/lib/common-helper/tooltip-item-info";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
 
 @Injectable({providedIn:'root'})
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{

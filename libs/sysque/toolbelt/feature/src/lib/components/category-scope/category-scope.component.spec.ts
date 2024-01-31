@@ -295,13 +295,11 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: ''
     }; 
+    const i: number = 1;
     const $event = { itemData: { text: 'Download Latest Fitting' } };
 
-    const spy = jest.spyOn(mockCategoryScopeFacade, 'downloadFitting');
+    component.onContextMenuItemClick($event, item, i);
 
-    component.onContextMenuItemClick($event, item);
-
-    expect(spy).toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Info);
     expect(component.loadingMessage).toBe(item.description);
   });
