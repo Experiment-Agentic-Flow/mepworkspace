@@ -147,7 +147,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { jobsConfig } from './module-configs/jobs.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -229,7 +228,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(patternConfig),
-    LivecountJobsDataAccessModule.forRoot(jobsConfig),
+    LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config

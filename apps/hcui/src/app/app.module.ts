@@ -255,7 +255,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
-import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorConfig } from './module-configs/disrtibutor.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
@@ -653,7 +652,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
-    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
+    HcuiEstimatesDataAccessModule,
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
   ],

@@ -97,17 +97,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
   },
-  get copyJobOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    //return 'https://localhost:59445/copyjoborchestrators'
-  },
-  get copyJobSagaHubConfig() {
-    return {
-      hubName: 'DuplicateHub',
-      url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
-    };
-    //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
-  },
   get distributorURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
     //return 'https://localhost:10025/distributor';
