@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { EmbedAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
 import { AttachmentsComponent, workspaceAPI } from './attachments.component';
+import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { hot } from 'jasmine-marbles';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('AttachmentsComponent', () => {
   let fixture: ComponentFixture<AttachmentsComponent>;
@@ -25,9 +28,9 @@ describe('AttachmentsComponent', () => {
         .and.returnValue(Promise.resolve(true)),
       initProjectList: jasmine.createSpy('TrimbleWorkspaceAPI.embed.initProjectList'),
       configFileExplorer: jasmine
-      .createSpy('TrimbleWorkspaceAPI.embed.configFileExplorer')
-      .and.returnValue(Promise.resolve(true)),
-    init3DViewer: jasmine.createSpy('TrimbleWorkspaceAPI.embed.init3DViewer').and.returnValue(Promise.resolve(true)),
+        .createSpy('TrimbleWorkspaceAPI.embed.configFileExplorer')
+        .and.returnValue(Promise.resolve(true)),
+      init3DViewer: jasmine.createSpy('TrimbleWorkspaceAPI.embed.init3DViewer').and.returnValue(Promise.resolve(true)),
     };
 
     trimbleWorkspaceAPI = { embed: embedAPI } as WorkspaceAPI;
@@ -43,7 +46,7 @@ describe('AttachmentsComponent', () => {
     spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
-      declarations: [AttachmentsComponent],
+      declarations: [AttachmentsComponent, MockComponent(LinkEstimateWithoutProjectComponent)],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: AttachmentsConfig, useValue: attachmentsConfigStub },
@@ -116,5 +119,58 @@ describe('AttachmentsComponent', () => {
     component.messageController({ action: 'file.selected', data: [{ link: 'testUrl' }] });
 
     expect(openSpy).toHaveBeenCalledWith('testUrl', '_blank');
+  });
+
+  describe('projectIsSet$', () => {
+    it('should set value to true when connectProject$ emits a valid project', () => {
+      stateService.connectProject$ = of({
+        id: 'connectProjectId',
+        name: 'connectProjectName',
+        rootId: 'connectProjectRootId',
+      });
+
+      createComponent();
+
+      component.projectIsSet$.subscribe((isSet) => expect(isSet).toBeTrue());
+    });
+
+    it('should set value to false when connectProject$ emits a project without id', () => {
+      stateService.connectProject$ = of({ id: 'noproject', name: '', rootId: '' });
+
+      createComponent();
+
+      component.projectIsSet$.subscribe((isSet) => expect(isSet).toBeFalse());
+    });
+
+    it('should update value after selecting or creating a project and initialize file explorer', fakeAsync(async () => {
+      const connectProject$ = new BehaviorSubject({ id: 'noproject', name: '', rootId: '' } as ProjectResponse);
+      stateService.connectProject$ = connectProject$;
+
+      createComponent();
+
+      {
+        const result = await firstValueFrom(component.projectIsSet$);
+        expect(result).toBeFalse();
+      }
+
+      connectProject$.next({
+        id: 'connectProjectId',
+        name: 'connectProjectName',
+        rootId: 'connectProjectRootId',
+      } as ProjectResponse);
+      {
+        const result = await firstValueFrom(component.projectIsSet$);
+        expect(result).toBeTrue();
+      }
+
+      tick();
+
+      expect(workspaceAPI.connect).toHaveBeenCalled();
+      expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
+      expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalledWith({
+        projectId: 'connectProjectId',
+        folderId: 'connectProjectRootId',
+      });
+    }));
   });
 });

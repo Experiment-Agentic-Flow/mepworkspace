@@ -6,6 +6,7 @@ export * from './lib/components/drawing-grid/configuration/drawing-grid-column-d
 export * from './lib/components/drawing-rotation/drawing-rotation.component';
 export * from './lib/components/drawing-selection/drawing-selection.component';
 export * from './lib/components/drawing-tab/drawing-tab.component';
+export * from '../../../estimates/feature/src/lib/components/set-project/set-project.component';
 export * from './lib/components/takeoff-options/takeoff-options.component';
 export * from './lib/resolvers/drawings.resolver';
 export * from './lib/services/scales.service';

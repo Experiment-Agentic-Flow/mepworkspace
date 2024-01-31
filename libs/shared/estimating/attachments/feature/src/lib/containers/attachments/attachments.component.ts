@@ -1,6 +1,7 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, ViewChild } from '@angular/core';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Subject, combineLatest } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { map, take, takeUntil } from 'rxjs/operators';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
@@ -15,51 +16,66 @@ export const workspaceAPI = {
   templateUrl: './attachments.component.html',
   styleUrls: ['./attachments.component.scss'],
 })
-export class AttachmentsComponent implements OnInit, OnDestroy {
+export class AttachmentsComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('explorerIframe') explorerIframe: ElementRef;
+
   private readonly unsubscribe = new Subject<void>();
+  projectIsSet$ = this.stateService.connectProject$.pipe(
+    map((connectProject) => Boolean(connectProject.id && connectProject.id !== 'noproject'))
+  );
 
   constructor(
     private stateService: StateService,
     @Inject(AttachmentsConfig) private attachmentsConfig: AttachmentsConfig
   ) {}
 
-  ngOnInit(): void {
-    const connectEnvironment = this.attachmentsConfig.trimbleConnectEnvironment as ConnectEnvironment;
+  ngAfterViewInit(): void {
+    this.projectIsSet$.pipe(takeUntil(this.unsubscribe)).subscribe((isSet) => {
+      if (!isSet) {
+        return;
+      }
 
-    combineLatest([this.stateService.accessToken$, this.stateService.connectProject$])
-      .pipe(
-        filter(([_, connectProject]) => Boolean(connectProject)),
-        takeUntil(this.unsubscribe)
+      combineLatest([this.stateService.accessToken$, this.stateService.connectProject$])
+        .pipe(take(1))
+        .subscribe(([token, connectProject]) => {
+          const connectEnvironment = this.attachmentsConfig.trimbleConnectEnvironment as ConnectEnvironment;
+          this.initializeConnectIframe(connectEnvironment, token, connectProject);
+        });
+    });
+  }
+
+  private initializeConnectIframe(
+    connectEnvironment: ConnectEnvironment,
+    token: string,
+    connectProject: ProjectResponse
+  ) {
+    var currentIframe = this.explorerIframe.nativeElement as HTMLIFrameElement;
+
+    currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
+    currentIframe.hidden = false;
+
+    const tokenConfig = {
+      accessToken: token,
+    };
+
+    const projectId = connectProject.id;
+    const folderId = connectProject.rootId;
+    const explorerConfig = {
+      projectId,
+      folderId,
+    };
+
+    workspaceAPI
+      .connect(
+        currentIframe,
+        (_event: any, args: any): void => {
+          this.messageController(args);
+        },
+        30000
       )
-      .subscribe(([token, connectProject]) => {
-        var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
-
-        currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
-        currentIframe.hidden = false;
-
-        const tokenConfig = {
-          accessToken: token,
-        };
-
-        const projectId = connectProject.id;
-        const folderId = connectProject.rootId;
-        const explorerConfig = {
-          projectId,
-          folderId,
-        };
-
-        workspaceAPI
-          .connect(
-            currentIframe,
-            (_event: any, args: any): void => {
-              this.messageController(args);
-            },
-            30000
-          )
-          .then(async (API) => {
-            await API.embed.setTokens({ ...tokenConfig });
-            await API.embed.initFileExplorer({ ...explorerConfig });
-          });
+      .then(async (API) => {
+        await API.embed.setTokens({ ...tokenConfig });
+        await API.embed.initFileExplorer({ ...explorerConfig });
       });
   }
 
