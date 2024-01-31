@@ -4,7 +4,8 @@ import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
-import { Subject } from 'rxjs';
+import { Subject, take } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-select-estimate',
@@ -19,10 +20,11 @@ export class SelectEstimateComponent implements OnInit {
   @Output() notCopyFromEstimateOptionClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() estimateSelectionChanged: EventEmitter<EstimateInfo> = new EventEmitter();
   allEstimates: EstimateInfo[];
-
+  stateUserId: string;
   ngUnsubscribe$ = new Subject<void>();
 
-  constructor(private estimateFacade: HcuiEstimatesFacade) { }
+  constructor(private estimateFacade: HcuiEstimatesFacade,
+    private estimateStateService: StateService) { }
   ngOnInit(): void {
     this.estimateFacade.allEstimatesInfo$
       .pipe(takeUntil(this.ngUnsubscribe$))
@@ -30,6 +32,10 @@ export class SelectEstimateComponent implements OnInit {
         const estimatesCopy = cloneDeep(allEstimates);
         this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));
       });
+
+    this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
+      this.stateUserId = userId;
+    });
   }
 
   ngOnChanges() {
@@ -37,6 +43,8 @@ export class SelectEstimateComponent implements OnInit {
         const duplicatedEstimate = this.allEstimates.find(element => element.id === this.selectedEstimateForCopy.id)
         if (duplicatedEstimate) {
           this.selectedEstimateForCopy.name = duplicatedEstimate.name
+        } else {
+          localStorage.removeItem('lastDuplicateEstimateId-' + this.stateUserId);
         }
     }
   }
