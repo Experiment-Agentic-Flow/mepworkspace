@@ -118,52 +118,13 @@ describe('BackendService', () => {
   });
 
   it('should call messageHandler.sendRequest with the correct arguments when downloadFitting is called', () => {
-    const item : Item= {
-      description: '',
-      id: '',
-      isDefault: false,
-      displayPosition: '',
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: ''
-    }; 
+    const itemId : string= ''; 
     
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
 
-    service.downloadFitting(item);
+    service.downloadFitting(itemId);
 
-    expect(spy).toHaveBeenCalledWith('DownloadFitting', [item]);
+    expect(spy).toHaveBeenCalledWith('DownloadFitting', [itemId]);
   });
 
   it('should send ChangeHeight notification', () => {

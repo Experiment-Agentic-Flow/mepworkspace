@@ -23,6 +23,7 @@ export class CategoryScopeComponent {
   isSelectBoxVisible = false;
   isMenuUpdated = false;
   isLoading = false;
+  isError = false;
   loadingMessage = '';
   alertType: string;
   alertMessage: string;
@@ -78,15 +79,23 @@ export class CategoryScopeComponent {
         this.showClose = false;
         this.alertType = AlertType.Info;
         this.alertMessage = "<strong>Downloading</strong>" + "  " + item.description;
-        this.categoryFacade.downloadFitting(item);
-        console.log(this.defaultCategory);
-        this.onCategoryChanged({ value: this.defaultCategory });
-        setTimeout(() => {
+        this.isError = this.categoryFacade.downloadFitting(item.id);
+        if(!this.isError){
+          this.onCategoryChanged({ value: this.defaultCategory });
+          setTimeout(() => {
+            this.isLoading = false;
+          }, 3000);
+        }else{
           this.isLoading = false;
-        }, 3000);
+        }
+        
         break;
       }
     }
+  }
+
+  onOkClick(){
+    this.isError = false;
   }
 
   onCategoryChanged(e: any) {

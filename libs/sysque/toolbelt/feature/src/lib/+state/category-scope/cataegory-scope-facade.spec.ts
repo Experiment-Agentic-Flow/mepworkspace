@@ -74,49 +74,10 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
-    const item: Item = {
-      description: 'test description',
-      id: '12314',
-      isDefault: false,
-      displayPosition: '',
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: ''
-    };
+    const itemId: string = '';
 
-    facade.downloadFitting(item);
+    facade.downloadFitting(itemId);
 
-    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(item);
+    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(itemId);
   });
 });
