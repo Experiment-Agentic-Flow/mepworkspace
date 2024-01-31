@@ -7,11 +7,10 @@
         <div class="container-label">
           <label class="label">Source System</label>
         </div>
-        <sysque-system-panel-frame
-          [addFittingMode]="true"
-          [manageMode]="true"
+        <sysque-manage-mode-panel-frame
+          [isSystemSource]="true"
           [showRootPath]="true"
-        ></sysque-system-panel-frame>
+        ></sysque-manage-mode-panel-frame>
       </div>
 
       <div [ngClass]="{ 'v-line': true, 'v-line-manage-mode': true }" ></div>
@@ -20,11 +19,10 @@
         <div class="container-label">
           <label class="label">Destination System</label>
         </div>
-        <sysque-system-panel-frame
-          [addFittingMode]="true"
-          [manageMode]="true"
+        <sysque-manage-mode-panel-frame
+          [isSystemSource]="false"
           [showRootPath]="false"
-        ></sysque-system-panel-frame>
+        ></sysque-manage-mode-panel-frame>
       </div>
     </div>
     <div [ngClass]="{'done-scope': true,

@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
+import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import {
   clearApplicationSettings,
   loadApplicationSettings,
   loadApplicationSettingsSuccess,
   saveApplicationSettingsSuccess,
   selectRegionForApplicationSettings,
-  updateApplicationSettingsLoading
+  updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -14,19 +16,16 @@ import {
   DrawingsActionTypes,
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess
+  UpdateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -107,6 +106,16 @@ export class OrchestrationEffects {
       ofType(
         SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
         SymbolPointsActions.loadSelectedSymbolPointIdsFailure
+      ),
+      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+    )
+  );
+
+  loadCompanySelectedSymbolPointIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
+        SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure
       ),
       map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
     )
@@ -207,18 +216,18 @@ export class OrchestrationEffects {
   );
 
   createJobWhenNewProjectWasCreated$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
-    withLatestFrom(this.livecountJobsFacade.pendingJob$),
-    mergeMap(([action, pendingJob]) => {
-      const newPendingJob = { ...pendingJob };
+    this.actions$.pipe(
+      ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
+      withLatestFrom(this.livecountJobsFacade.pendingJob$),
+      mergeMap(([action, pendingJob]) => {
+        const newPendingJob = { ...pendingJob };
         newPendingJob.projectId = action.payload.id;
         pendingJob = newPendingJob;
         return [
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.createEstimate({ estimate: pendingJob }),
         ];
-    })
-  )
-);
+      })
+    )
+  );
 }

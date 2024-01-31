@@ -10,8 +10,9 @@ import {
   PolarSettings,
   SegmentLengths,
   VerticalLengths,
-  verticalLength
+  verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -92,8 +93,8 @@ describe('SettingsManagementComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         DevextremeTestDoublesModule,
@@ -108,6 +109,7 @@ describe('SettingsManagementComponent', () => {
         MockComponent(SettingsToolbarComponent),
         MockComponent(ScalesSettingsComponent),
         MockComponent(MaximumZoomLevelComponent),
+        MockComponent(SymbolPointsOverviewComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
