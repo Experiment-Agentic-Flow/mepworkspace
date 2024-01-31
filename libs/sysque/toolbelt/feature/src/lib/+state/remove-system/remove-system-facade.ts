@@ -3,7 +3,6 @@
  */
 
 import { Injectable } from "@angular/core";
-import { IRemoveSystemFacade } from "../../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface";
 import { Observable } from "rxjs";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { Store } from "@ngrx/store";
@@ -14,6 +13,8 @@ import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-sys
 import { SystemInfo } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { SystemState } from "../../models/system-state";
 import { GlobalConstants } from "../../constants/global-constants";
+import { IRemoveSystemFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/remove-system-facade-interface";
+import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({
     providedIn: 'root'
@@ -44,8 +45,8 @@ export class RemoveSystemFacade implements IRemoveSystemFacade {
         this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
     }
     
-    getSystemState(): SystemState {
-        return this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
+    getSystemState(): SysqueElectricalState {
+        return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     }
 
     showWindow() {

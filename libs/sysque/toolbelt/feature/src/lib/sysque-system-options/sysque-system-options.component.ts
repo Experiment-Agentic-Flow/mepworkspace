@@ -6,6 +6,7 @@ import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../d
 import { GlobalConstants } from '../constants/global-constants';
 import { Observable } from 'rxjs';
 import { SystemState } from '../models/system-state';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-system-options',
@@ -36,10 +37,12 @@ export class SysqueSystemOptionsComponent implements OnInit {
   showClose = false;
   selectedCategory: string;
   result: Observable<SystemOptionsReturnCodes>;
-  systemState: SystemState;
+  systemState: SysqueElectricalState;
   categoryIndex: number = -1;
   disabled: boolean = false;
   displayExpr: string = '';
+  categories = SystemCategories.getSystemCategories();
+  
   constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade) { }
 
   ngOnInit(): void {
@@ -155,7 +158,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
     this.close.emit();
   }
 
-  categories = SystemCategories.getSystemCategories();
+  
 }
 
 export enum SystemOptionsReturnCodes {

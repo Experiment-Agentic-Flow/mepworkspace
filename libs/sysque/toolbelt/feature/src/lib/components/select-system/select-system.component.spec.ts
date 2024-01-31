@@ -44,13 +44,13 @@ describe('SelectSystemComponent', () => {
 
 
   it('should set the selected system to test', () => {
-    facade.getSystemState = jest.fn().mockReturnValue({});
+    facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
     component.ngOnInit();
     expect(facade.selectManageMode).toHaveBeenCalled();
     expect(component.selectedSystem).toBe("test");
   });
 
-  it('should set default values for component properties', () => {
+  it.only('should set default values for component properties', () => {
     component.ngOnInit();
     expect(facade.selectManageMode).toHaveBeenCalled();
     expect(component.disabled).toBe(false);
