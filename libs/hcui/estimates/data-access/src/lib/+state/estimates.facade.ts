@@ -23,7 +23,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
-  lastDuplicateEstimateId$ = this.store.select(hcuiEstimatesQuery.getLastDuplicateEstimateId);
 
   constructor(
     @Inject(CopyJobOrchestratorConfig) private copyJobOrchestratorConfig: CopyJobOrchestratorConfig,
