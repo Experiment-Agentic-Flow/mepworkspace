@@ -11,23 +11,12 @@ import { StateService } from '../application-services/state.service';
 export class AllEstimatesResolverService {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
-    private stateService: StateService,
     private actions$: Actions
-  ) {}
+  ) { }
 
   resolve() {
-    combineLatest([this.stateService.allUserProjects$, this.stateService.isProjectsLoaded$])
-      .pipe(
-        distinctUntilChanged((prev, curr) => prev[0] !== curr[0] || prev[1] !== curr[1])
-      )
-      .subscribe(([allUserProjects, isProjectsLoaded]) => {
-        if (!isProjectsLoaded) {
-          this.stateService.loadCustomerProjects();
-        } else {
-          const projectsIds = allUserProjects.map((project) => project.id);
-          this.estimatesFacade.loadCustomerEstimates(projectsIds);
-        }
-      });
+
+    this.estimatesFacade.loadCustomerEstimates();
 
     const success$ =
       this.estimatesFacade.loaded$ ||

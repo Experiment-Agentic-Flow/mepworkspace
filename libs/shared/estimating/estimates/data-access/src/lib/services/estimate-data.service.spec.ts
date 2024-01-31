@@ -32,7 +32,7 @@ describe('EstimateDataService', () => {
 
   describe('getEstimates', () => {
     it('should return all estimates from the server', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
@@ -51,7 +51,7 @@ describe('EstimateDataService', () => {
     });
 
     it('should make a httpClient GET request with "X-Application" in headers', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
       config.applicationId = 'test-app-id';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -69,7 +69,7 @@ describe('EstimateDataService', () => {
     });
 
     it('should make a httpClient GET request with default application id in headers', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
       config.applicationId = null;
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -207,7 +207,7 @@ describe('EstimateDataService', () => {
   describe('getEstimate', () => {
     it('should return the specified from the server', () => {
       const testId = 'testId';
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
@@ -228,7 +228,7 @@ describe('EstimateDataService', () => {
 
   describe('getEstimateForUsersCustomers', () => {
     it('should still call getForUsersCustomers if no license features are specified', (done) => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
       config.licenseFeatures = undefined;
 
       const httpTestController = TestBed.inject(HttpTestingController);
@@ -247,7 +247,7 @@ describe('EstimateDataService', () => {
     });
 
     it('should call getForUsersCustomers endpoint with specified license features are specified', (done) => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
       config.licenseFeatures = [
         { coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed },
         { coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
@@ -318,35 +318,35 @@ describe('EstimateDataService', () => {
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const estimateId: string = 'estimateId';
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
 
       const result = service.deleteEstimate(estimateId);
       expect(result).toBeTruthy();
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/' + estimateId, null);
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/estimate/' + estimateId, null);
       expect(testRequest.request.method).toEqual('DELETE');
-      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/' + estimateId, null);
+      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/estimate/' + estimateId, null);
     });
 
     it('should return an observable that emits the result.', () => {
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const estimateId: string = 'estimateId';
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
       let deleteStatus: boolean;
 
       service.deleteEstimate(estimateId).subscribe((result) => (deleteStatus = result));
 
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/' + estimateId, null);
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/estimate/' + estimateId, null);
       testRequest.flush(estimateId);
 
       expect(deleteStatus).toBeTruthy();
     });
 
     it('should call deleteEstimate() and httpClient delete with "X-Application" header', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
       config.applicationId = 'test-app-id';
 
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
@@ -358,9 +358,9 @@ describe('EstimateDataService', () => {
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/' + estimateId, null);
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/estimate/' + estimateId, null);
       expect(testRequest.request.method).toEqual('DELETE');
-      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/' + estimateId, null);
+      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/estimate/' + estimateId, null);
       expect(testRequest.request.headers.get('X-Application')).toEqual(config.applicationId);
     });
   });
@@ -370,28 +370,28 @@ describe('EstimateDataService', () => {
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const projectId: string = 'proj_id';
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
 
       const result = service.deleteAllEstimatesForProject(projectId);
       expect(result).toBeTruthy();
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/project/' + projectId, null);
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/estimate/project/' + projectId, null);
       expect(testRequest.request.method).toEqual('DELETE');
-      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/project/' + projectId, null);
+      expect(testRequest.request.url).toEqual(config.estimateDataURI + '/estimate/project/' + projectId, null);
     });
 
     it('should return an observable that emits the result.', () => {
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const projectId: string = 'proj_id';
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
       let deleteStatus: boolean;
 
       service.deleteAllEstimatesForProject(projectId).subscribe((result) => (deleteStatus = result));
 
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/project/' + projectId, null);
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/estimate/project/' + projectId, null);
       testRequest.flush(projectId);
 
       expect(deleteStatus).toBeTruthy();
@@ -427,16 +427,16 @@ describe('EstimateDataService', () => {
         projectId: '',
       };
 
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
 
       const result = service.updateEstimate(estimate);
       expect(result).toBeTruthy();
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI, null);
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/estimate', null);
       expect(testRequest.request.method).toEqual('PUT');
-      expect(testRequest.request.url).toEqual(config.estimateDataURI, null);
+      expect(testRequest.request.url).toEqual(config.estimateDataURI +'/estimate', null);
     });
 
     it('should return an observable that emits the result.', () => {
@@ -467,12 +467,12 @@ describe('EstimateDataService', () => {
         projectId: '',
       };
 
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service';
       let resultingEstimate: Estimate;
 
       service.updateEstimate(estimate).subscribe((result) => (resultingEstimate = result));
 
-      const testRequest = httpTestingController.expectOne(config.estimateDataURI, null);
+      const testRequest = httpTestingController.expectOne(config.estimateDataURI + '/estimate', null);
       const expected = <any>{ payload: estimate };
 
       testRequest.flush(expected);
@@ -515,22 +515,20 @@ describe('EstimateDataService', () => {
 
   describe('loadCustomerEstimates', () => {
     it('should return the estimates for customer from the server', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURI = 'http://service/estimatedata';
 
       const subject = TestBed.inject(EstimateDataService);
-
-      const url = `${config.estimateDataURI}/allEstimates/`;
-      const expectedUrlWithParams = `${url}?ProjectId=123&ProjectId=456`;
+      const url = `${config.estimateDataURI}/estimateinfo/allEstimates`;
       const emissions = [];
-      subject.loadCustomerEstimates(['123','456']).subscribe((result) =>{
+      subject.loadCustomerEstimates().subscribe((result) =>{
         emissions.push(result);
       });
 
       const req = httpTestingController.expectOne({
-        url: expectedUrlWithParams,
+        url: url,
         method: 'GET',
       });
-
+      
       req.flush(<EstimateInfo[]>[{ id: 'id1' }]);
       expect(emissions[0]).toEqual([<EstimateInfo>{ id: 'id1' }]);
     });
