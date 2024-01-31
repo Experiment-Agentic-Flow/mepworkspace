@@ -159,8 +159,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
  loadCustomerEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.loadCustomerEstimates),
-      switchMap((action) => {
-        return this.estimateDataService.loadCustomerEstimates(action.allUserProjects).pipe(
+      switchMap(() => {
+        return this.estimateDataService.loadCustomerEstimates().pipe(
           map((estimatesList) => {
             return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesList });
           }),
