@@ -732,7 +732,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    //this.takeoffAutomaticFittingService.unsubscribe$.next();
     this.unsubscribe$.next();
   }
 }

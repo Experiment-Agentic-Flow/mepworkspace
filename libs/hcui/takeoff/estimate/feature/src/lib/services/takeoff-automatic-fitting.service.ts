@@ -3,21 +3,23 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
-    LengthTakeoffCircleAnnotation,
-    LengthTakeoffLineAnnotation,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { BehaviorSubject, Subject, combineLatest, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class TakeoffAutomaticFittingService {
-  isAssemblyItemTakeoff = false;
+  private isAssemblyItemTakeoff = false;
   isAutomaticFittings = false;
   automaticFittingsEnabled = false;
   shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   unsubscribeAutomaticFittings$ = new Subject<void>();
-  takeoffStarted$ = new Subject<ActiveTakeoff>();
-  takeoffFinished$ = new Subject<void>();
+  private takeoffStarted = new Subject<ActiveTakeoff>();
+  takeoffStarted$ = this.takeoffStarted.asObservable();
+  private takeoffFinished = new Subject<void>();
+  takeoffFinished$ = this.takeoffFinished.asObservable();
 
   constructor(private stateService: StateService) {
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
@@ -59,7 +61,7 @@ export class TakeoffAutomaticFittingService {
     //createRunOnTakeoffStartedSubscription
     this.stateService.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
       //emit takeoffStarted event, graphical-takeoff must take some additional actions
-      this.takeoffStarted$.next(takeoff);
+      this.takeoffStarted.next(takeoff);
 
       this.isAssemblyItemTakeoff = takeoff.isAssembly === true;
 
@@ -73,7 +75,7 @@ export class TakeoffAutomaticFittingService {
     //resetOnTakeoffFinishedSubscription
     this.stateService.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       //emit takeoffFinished event; graphical-takeoff must take some additional actions
-      this.takeoffFinished$.next();
+      this.takeoffFinished.next();
 
       if (this.automaticFittingsEnabled && this.isAutomaticFittings) {
         this.unsubscribeAutomaticFittings$.next();
