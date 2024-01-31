@@ -104,9 +104,9 @@ export const appRoutes: Route[] = [
     //loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
     component: LoadComponent,
     children: [
-      { path: "Details", component: LoadDetailsComponent },
-      { path: "Connection", component: LoadConnectionComponent },
-      { path: "VoltageDrop", component: LoadVoltageDropComponent }
+      { path: "details", component: LoadDetailsComponent },
+      { path: "connection", component: LoadConnectionComponent },
+      { path: "voltageDrop", component: LoadVoltageDropComponent }
     ],
     canActivate : [DesktopAccessTokenGuard]
   },
