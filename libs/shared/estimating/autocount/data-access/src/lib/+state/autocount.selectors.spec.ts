@@ -3,6 +3,7 @@ import {
   MatchSelection,
   MatchExtended,
   ResultsToDraw,
+  AutocountContextType,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
 import {
@@ -623,14 +624,20 @@ describe('Autocount Selectors', () => {
   });
 
   describe('getInReviewOnDrawing', () => {
-    [true, false].forEach((value) => {
-      it('should return inReviewOnDrawing', () => {
-        state[AUTOCOUNT_FEATURE_KEY].inReviewOnDrawing = value;
+    it('should return true if context is reviewing on drawing', () => {
+      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ReviewingOnDrawing };
 
-        const result = getInReviewOnDrawing(state);
+      const result = getInReviewOnDrawing(state);
 
-        expect(result).toEqual(value);
-      });
+      expect(result).toEqual(true);
+    });
+
+    it('should return false if context is reviewing in grid', () => {
+      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ReviewingInGrid };
+
+      const result = getInReviewOnDrawing(state);
+
+      expect(result).toEqual(false);
     });
   });
 
@@ -687,7 +694,7 @@ describe('Autocount Selectors', () => {
       state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
       state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
       state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
-      state[AUTOCOUNT_FEATURE_KEY].inReviewOnDrawing = true;
+      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ReviewingOnDrawing };
 
       const result = getResultsToReviewOnDrawing(state);
 
@@ -774,7 +781,7 @@ describe('Autocount Selectors', () => {
       state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
       state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
       state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
-      state[AUTOCOUNT_FEATURE_KEY].inReviewOnDrawing = false;
+      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ListingResults };
 
       const result = getResultsToReviewOnDrawing(state);
 

@@ -30,6 +30,11 @@ export const initialState: OrchestrationState = {
       action: SymbolPointsAction.loadSelectedSymbolPointIds(),
       isExecuted: false,
     },
+    {
+      flag: 'TruEst_LC_CustomSymbolPoints',
+      action: SymbolPointsAction.loadCompanySelectedSymbolPointIds(),
+      isExecuted: false,
+    },
   ],
 };
 

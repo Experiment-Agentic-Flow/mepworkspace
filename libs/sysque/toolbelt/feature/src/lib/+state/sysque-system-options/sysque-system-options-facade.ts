@@ -4,7 +4,7 @@
 
 import { Injectable } from "@angular/core";
 import { ISystemOptionsFacade } from "../../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface";
-import { Observable } from "rxjs";
+import { Observable, of } from "rxjs";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { Store } from "@ngrx/store";
 import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
@@ -23,8 +23,9 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
         public store: Store, public backendService: BackendService) { }
 
     requestSystemOptions(nameOfRequest: string, systemName: string, selectedCategory: string, oldSystemName?: string): Observable<SystemOptionsReturnCodes> {
-        return (nameOfRequest === 'OnCreateSystemDialogClick') ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
+        const result = (nameOfRequest === 'OnCreateSystemDialogClick') ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
             : this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedCategory]);
+        return of(result) as Observable<SystemOptionsReturnCodes>;
     }
 
     closeWindow() {

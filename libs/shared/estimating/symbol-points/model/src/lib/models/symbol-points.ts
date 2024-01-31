@@ -4,6 +4,7 @@ export interface SymbolPoint {
   fileType: string;
   tags: string[];
   url: string;
+  isDefault: boolean;
 }
 
 export interface SymbolPoints {
@@ -22,6 +23,15 @@ export interface DefaultSymbolPointIds {
   status: string;
   message: string;
   data: string[];
+}
+
+export interface CompanySymbolPointsIds {
+  status: string;
+  message: string;
+  data: {
+    chosenDefaultSymbolPointIds: string[];
+    chosenSymbolPointIds: string[];
+  };
 }
 
 export interface chosenSymbolPointIDs {
