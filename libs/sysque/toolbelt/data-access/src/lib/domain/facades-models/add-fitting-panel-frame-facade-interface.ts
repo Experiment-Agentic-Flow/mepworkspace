@@ -1,0 +1,34 @@
+import { InjectionToken } from "@angular/core";
+import { Observable } from "rxjs";
+import { Item } from "../item";
+import { TabDescription } from "../tab-description";
+import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
+
+export interface IAddFittingPanelFrameFacade{
+    getDockedState(): SysqueElectricalState;
+
+    getAddFittingState(): SysqueElectricalState;
+    
+    notifyGetFittingsListAction(system: string, value: string): Item[];
+
+    notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]>;
+
+    selectCategories(): Observable<TabDescription[]>;
+
+    updateLocalStorage(key: string, value: any):any;
+
+    sendPopupRoutingAction(route:string, width:number, height:number):any;
+
+    selectFitting():Observable<Item[]>;
+
+    saveChanges(Fitting2Manage: string): void;
+
+    resetFittingModeState(): void;
+    
+    resetManageState(): void;
+    
+    resetDockedState(): void;
+
+}
+
+export const ADD_FITTING_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IAddFittingPanelFrameFacade>('ADD_FITTING_PANEL_FRAME_FACADE_TOKEN');

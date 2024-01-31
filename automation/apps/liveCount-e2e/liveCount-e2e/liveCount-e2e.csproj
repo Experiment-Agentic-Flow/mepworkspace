@@ -42,6 +42,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.documentManager\MEP.automation.documentManager.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingCompare\MEP.automation.drawingCompare.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
@@ -658,6 +659,7 @@
     <Folder Include="Features\Annotations\LinkedLength\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
+    <Folder Include="Features\Annotations\AutomatedTakeoff\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\CopyPaste\" />
     <Folder Include="Features\Annotations\UnlinkedArea\Delete\" />

@@ -56,7 +56,7 @@ describe('BuildingDataContentSearchConfig', () => {
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       subject
-        .getSearchConfig(true, true, DiscriminatorIndustry.Electrical)
+        .getSearchConfig(true, DiscriminatorIndustry.Electrical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
@@ -66,7 +66,7 @@ describe('BuildingDataContentSearchConfig', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       subject
-        .getSearchConfig(false, false, DiscriminatorIndustry.Electrical)
+        .getSearchConfig(false, DiscriminatorIndustry.Electrical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(ITEM_LIBRARY_PROVIDER_KEY);
@@ -80,7 +80,7 @@ describe('BuildingDataContentSearchConfig', () => {
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       subject
-        .getSearchConfig(false, false, DiscriminatorIndustry.Electrical)
+        .getSearchConfig(false, DiscriminatorIndustry.Electrical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
@@ -92,13 +92,13 @@ describe('BuildingDataContentSearchConfig', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
       spyOn(columnFactory, 'getColumns')
-        .withArgs(false, false, DiscriminatorIndustry.Electrical)
+        .withArgs(false, DiscriminatorIndustry.Electrical)
         .and.returnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       subject
-        .getSearchConfig(false, false, DiscriminatorIndustry.Electrical)
+        .getSearchConfig(false, DiscriminatorIndustry.Electrical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
@@ -111,9 +111,9 @@ describe('BuildingDataContentSearchConfig', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-    subject.getSearchConfig(false, false, DiscriminatorIndustry.Electrical).subscribe();
+    subject.getSearchConfig(false, DiscriminatorIndustry.Electrical).subscribe();
 
-    expect(translateSubject.observers.length).toBe(0);
+    expect(translateSubject.observed).toBeFalsy();
   });
 
   it(`should lazily load translations for the current feature scope`, () => {
@@ -125,7 +125,7 @@ describe('BuildingDataContentSearchConfig', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-    subject.getSearchConfig(false, false, DiscriminatorIndustry.Electrical).subscribe();
+    subject.getSearchConfig(false, DiscriminatorIndustry.Electrical).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

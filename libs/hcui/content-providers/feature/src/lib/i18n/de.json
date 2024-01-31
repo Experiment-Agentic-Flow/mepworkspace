@@ -13,27 +13,6 @@
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller"
   },
-  "luckins": {
-    "providerName": "Luckins",
-    "catalogNumber": "Katalognummer",
-    "description": "Artikel Bezeichnung",
-    "size": "Abmessung",
-    "material": "Material",
-    "manufacturer": "Hersteller",
-    "price": "Preis (£)",
-    "pricePer": "Preis / Arbeitseinheit",
-    "priceUnit": "Preis Einheit"
-  },
-  "luckinsIgh": {
-    "providerName": "IGH",
-    "catalogNumber": "Katalognummer",
-    "description": "Artikel Bezeichnung",
-    "material": "Material",
-    "manufacturer": "Hersteller",
-    "price": "Preis (CHF)",
-    "pricePer": "Preis / Arbeitseinheit",
-    "priceUnit": "Preis Einheit"
-  },
   "itemLibrary": {
     "providerName": "Artikelbibliothek",
     "catalogNumber": "Katalognummer",

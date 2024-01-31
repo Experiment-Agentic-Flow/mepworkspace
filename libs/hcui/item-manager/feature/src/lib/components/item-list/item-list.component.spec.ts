@@ -112,7 +112,6 @@ describe('ItemManagerListComponent', () => {
   };
 
   const itemManagerStateServiceStub = <any>{
-    isSwissRegion$: of(),
     isEUContent$: of(),
     companyIndustry$: of(),
   };
@@ -164,8 +163,8 @@ describe('ItemManagerListComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         RouterModule.forRoot([], {}),

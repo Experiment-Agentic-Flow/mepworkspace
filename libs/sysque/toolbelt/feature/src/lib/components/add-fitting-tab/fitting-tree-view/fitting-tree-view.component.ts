@@ -6,7 +6,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
 import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
-  selector: 'hcworkspace-fitting-tree-view',
+  selector: 'sysque-fitting-tree-view',
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
 })

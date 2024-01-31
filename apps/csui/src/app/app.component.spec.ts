@@ -79,7 +79,7 @@ describe('AppComponent', () => {
     router.initialNavigation();
 
     const linkElement = document.createElement('link');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+    jest.spyOn(document, 'getElementById').mockReturnValue(linkElement);
   });
 
   it('should create the app', () => {
@@ -98,7 +98,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout').mockImplementation(() => {});
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -107,7 +107,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket').mockImplementation(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
@@ -117,7 +117,7 @@ describe('AppComponent', () => {
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -134,7 +134,7 @@ describe('AppComponent', () => {
     } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -151,7 +151,7 @@ describe('AppComponent', () => {
     } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -166,7 +166,7 @@ describe('AppComponent', () => {
     translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
+    const navigationFacadeSpy = jest.spyOn(navigationFacade, 'setUserSettings');
     fixture.detectChanges();
 
     expect(navigationFacadeSpy).toHaveBeenCalled();
