@@ -138,7 +138,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  copyJobSagaHubConfig = null;
   distributorURI = null;
   relationshipManagerURI = null;
   contractorIntegrationURI = null;
