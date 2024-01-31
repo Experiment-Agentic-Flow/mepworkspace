@@ -51,7 +51,7 @@
             target="#modus-button-{{ i }}"
             (onShowing)="onContextMenuShowing($event)"
             (onShown)="updateMenuItems(item)"
-            (onItemClick)="onContextMenuItemClick($event, item)"
+            (onItemClick)="onContextMenuItemClick($event, item, i)"
           >
             <div *dxTemplate="let e of 'item'">
               <div class="item-container" style="display: flex; align-items: center">
@@ -68,12 +68,13 @@
             <sysque-alert class="info-bar"
               [alertType]="alertType" 
               [message]="alertMessage" 
+              [showAlertName]="false"
               [isDissmisible]="showClose">
             </sysque-alert>
             <dx-progress-bar 
               [min]="0"
               [max]="100"
-              [value]="49"
+              [value]="downloadProgress"
               [showStatus]="false">
             </dx-progress-bar>
           </div>
