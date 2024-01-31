@@ -1,6 +1,6 @@
 import baseConfig from '../../../../jest.config';
 
-const libName = "spdui-projects-data-access";
+const libName = "spdui-projects-feature";
 const workspacePath = "../../../../"; // Same as baseConfig
 const jestJunitPath = "../../";
 
@@ -21,10 +21,10 @@ export default {
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {
+      statements: 100,
       branches: 100,
       functions: 100,
       lines: 100,
-      statements: 100
     }
   },
 
