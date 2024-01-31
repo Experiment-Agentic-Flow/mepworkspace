@@ -98,6 +98,7 @@ describe('ReportsTabbedComponent', () => {
     expect(component.reportTabs.length).toEqual(13);
   });
 
+
   it('should return true with an internal user when calling isUserInternal', () => {
     component.user = MockFactory.getMockUserInternal();
     expect(component.isUserInternal).toEqual(true);
