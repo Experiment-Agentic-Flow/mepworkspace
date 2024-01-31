@@ -73,7 +73,7 @@ export const environment: IEnvironment = {
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
-  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
+  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata',
   estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
