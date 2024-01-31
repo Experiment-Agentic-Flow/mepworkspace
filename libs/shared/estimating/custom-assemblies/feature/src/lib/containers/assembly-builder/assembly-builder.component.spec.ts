@@ -193,7 +193,7 @@ describe('AssemblyBuilderComponent', () => {
         } as any,
       } as any;
 
-      // TODO This test is disabled because it is not easily possible to mock the Web3DViewer so that it passed the isInstanceOf Node check
+      // TODO This test is disabled because it is not easily possible to mock the Web3DViewer so that it passes the isInstanceOf Node check
       // Since we'll remove the 3D Viewer in the future, it doesn't matter
       // component.viewer = Object.create(Web3DViewer.prototype);
 
