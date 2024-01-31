@@ -14,14 +14,6 @@ import { AdditionalProjectFieldsComponent } from './additional-project-fields/ad
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
     toolbarItemDisabled$: of('toolbarItemDisabled'),

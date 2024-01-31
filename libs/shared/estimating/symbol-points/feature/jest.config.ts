@@ -9,13 +9,6 @@ export default {
   ...baseConfig,
   displayName: 'shared-estimating-symbol-points-feature',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-
-  globals: {
-    'ts-jest': {
-      ...baseConfig.globals['ts-jest'],
-      tsconfig: ['<rootDir>/tsconfig.spec.json'],
-    },
-  },
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^flat': `<rootDir>${workspacePath}node_modules/flat/index.js`,
