@@ -113,6 +113,7 @@
     align-items: flex-start;
     justify-content: flex-start;
     gap: 8px;
+    width: 50px;
 }
 
 .checkbox-checkbox {
@@ -201,6 +202,26 @@
     line-height: 12px;
     width: 100%;
 }
+
+.items-container{
+    align-self: stretch; 
+    justify-content: flex-start; 
+    align-items: flex-start; 
+    display: inline-flex;  
+    overflow-y: auto;
+ }
+
+ .box-container{
+    flex: 1 1 0; 
+    height: auto; 
+    justify-content: flex-start; 
+    align-items: flex-start; 
+    gap: 8px; 
+    display: flex; 
+    flex-wrap: wrap;
+    max-height: 110px;
+    
+ }
 
 ::ng-deep modus-toast.danger {
     border-radius: 0px;

@@ -67,6 +67,8 @@ import { ConduitSettingsComponent } from './components/workspace/annotation-sett
 import { ElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/elevation-tag.component';
 import { ItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/item-number-tag.component';
 import { SpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/spool-tag.component';
+import { AddFittingPanelFrameComponent } from './components/add-fitting-panel-frame/add-fitting-panel-frame.component';
+import { ManageModePanelFrameComponent } from './components/manage-mode-panel-frame/manage-mode-panel-frame.component';
 
 @NgModule({
   imports: [
@@ -139,7 +141,9 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     ConduitSettingsComponent,
     ElevationTagComponent,
     ItemNumberTagComponent,
-    SpoolTagComponent
+    SpoolTagComponent,
+    AddFittingPanelFrameComponent,
+    ManageModePanelFrameComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -180,7 +184,11 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     ConduitSettingsComponent,
     ElevationTagComponent,
     ItemNumberTagComponent,
-    SpoolTagComponent
+    SpoolTagComponent,
+    RangeNumberBoxComponent,
+    ApplyPanelDataComponent,
+    AddFittingPanelFrameComponent,
+    ManageModePanelFrameComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -74,7 +74,6 @@ describe('SplitPrimaryDrawingComponent', () => {
     primaryDrawingStateService.selectedAnnotationGroup$ = new Subject<AnnotationGroup>();
     primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
     primaryDrawingStateService.selectedDrawing$ = new Subject<Drawing>();
-    primaryDrawingStateService.featureAutomaticFittings$ = new Subject<boolean>();
     primaryDrawingStateService.currentAnnotation$ = new Subject<AnnotationGroup>();
 
     activeCanvasService = MockService(ActiveCanvasService);
@@ -638,12 +637,11 @@ describe('SplitPrimaryDrawingComponent', () => {
   });
 
   describe('updateLineItemAnnotationGroup', () => {
-    it('should call primaryDrawingFacade.deleteLineItemsByAnnotations when isAutomaticFittings is true and idsToDelete.length > 0', () => {
+    it('should call primaryDrawingFacade.updateLineItemByChangingAnnotationGroup', () => {
       initComponent();
       const estimateId = '3';
       const expectedItemId = 'eli_id1';
       (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next(estimateId);
-      (primaryDrawingStateService.featureAutomaticFittings$ as BehaviorSubject<boolean>).next(true);
 
       component.updateLineItemAnnotationGroup({
         annotationGroup: null,
@@ -657,67 +655,17 @@ describe('SplitPrimaryDrawingComponent', () => {
         countedLength: 0,
       };
 
-      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).toHaveBeenCalledOnceWith(
+      expect(splitPrimaryDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledOnceWith(
         [expectedItemId],
         annotationDetails
       );
     });
 
-    it('should not call primaryDrawingFacade.deleteLineItemsByAnnotations when isAutomaticFittings is false or idsToDelete is an empty list', () => {
-      initComponent();
-      (primaryDrawingStateService.featureAutomaticFittings$ as BehaviorSubject<boolean>).next(false);
-
-      component.updateLineItemAnnotationGroup({
-        annotationGroup: null,
-        countedCount: 10,
-        countedLength: 0,
-        idsToDelete: [],
-      });
-
-      expect(splitPrimaryDrawingFacade.deleteLineItemsByAnnotations).not.toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('resetRunOnTakeoffQuantityCleared', () => {
-    it('should reset takeoff on count cleared from panel and create a new annotation group', () => {
-      initComponent();
-
-      const estimateLineItemId = '1';
-      const takeoffIdValue = '2';
-      const activeTakeOff = {
-        estimateLineItemId,
-        measureType: ItemMeasureType.Count,
-        itemDescription: 'test',
-        takeoffIdValue,
-      };
-      const expectedTakeoffTool = {
-        ...toolsProvider.manualCountTakeoffAnnotation,
-        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
-      };
-
-      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-        id: '1',
-        isDigitalDrawing: false,
-      } as Drawing);
-      (
-        splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
-          estimateLineItemId: string;
-          measureType: ItemMeasureType;
-          itemDescription: string;
-          takeoffIdValue: string;
-        }>
-      ).next(activeTakeOff);
-
-      (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
-
-      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
-    });
-
-    [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
-      it('should reset takeoff on count cleared from panel and create a new annotation group using takeoffIdValue if estimateLineItemId is empty', () => {
+    describe('resetRunOnTakeoffQuantityCleared', () => {
+      it('should reset takeoff on count cleared from panel and create a new annotation group', () => {
         initComponent();
 
-        const estimateLineItemId = testCase.estimateLineItemId;
+        const estimateLineItemId = '1';
         const takeoffIdValue = '2';
         const activeTakeOff = {
           estimateLineItemId,
@@ -745,49 +693,49 @@ describe('SplitPrimaryDrawingComponent', () => {
 
         (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
       });
-    });
 
-    it('should reset takeoff on length cleared from panel and create a new annotation group', () => {
-      initComponent();
+      [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
+        it('should reset takeoff on count cleared from panel and create a new annotation group using takeoffIdValue if estimateLineItemId is empty', () => {
+          initComponent();
 
-      const estimateLineItemId = '1';
-      const takeoffIdValue = '2';
-      const activeTakeOff = {
-        estimateLineItemId,
-        measureType: ItemMeasureType.Length,
-        itemDescription: 'test',
-        takeoffIdValue,
-      };
-      const expectedTakeoffTool = {
-        ...toolsProvider.lengthTakeoffAnnotation,
-        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
-      };
+          const estimateLineItemId = testCase.estimateLineItemId;
+          const takeoffIdValue = '2';
+          const activeTakeOff = {
+            estimateLineItemId,
+            measureType: ItemMeasureType.Count,
+            itemDescription: 'test',
+            takeoffIdValue,
+          };
+          const expectedTakeoffTool = {
+            ...toolsProvider.manualCountTakeoffAnnotation,
+            tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
+          };
 
-      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-        id: '1',
-        isDigitalDrawing: false,
-      } as Drawing);
-      (
-        splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
-          estimateLineItemId: string;
-          measureType: ItemMeasureType;
-          itemDescription: string;
-          takeoffIdValue: string;
-        }>
-      ).next(activeTakeOff);
+          (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+            id: '1',
+            isDigitalDrawing: false,
+          } as Drawing);
+          (
+            splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+              estimateLineItemId: string;
+              measureType: ItemMeasureType;
+              itemDescription: string;
+              takeoffIdValue: string;
+            }>
+          ).next(activeTakeOff);
 
-      (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
+          (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
-    });
+          expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
+        });
+      });
 
-    [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
-      it('should reset takeoff on length cleared from panel and create a new annotation group using takeoffIdValue if estimateLineItemId is empty', () => {
+      it('should reset takeoff on length cleared from panel and create a new annotation group', () => {
         initComponent();
 
-        const estimateLineItemId = testCase.estimateLineItemId;
+        const estimateLineItemId = '1';
         const takeoffIdValue = '2';
         const activeTakeOff = {
           estimateLineItemId,
@@ -815,50 +763,86 @@ describe('SplitPrimaryDrawingComponent', () => {
 
         (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+      });
+
+      [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
+        it('should reset takeoff on length cleared from panel and create a new annotation group using takeoffIdValue if estimateLineItemId is empty', () => {
+          initComponent();
+
+          const estimateLineItemId = testCase.estimateLineItemId;
+          const takeoffIdValue = '2';
+          const activeTakeOff = {
+            estimateLineItemId,
+            measureType: ItemMeasureType.Length,
+            itemDescription: 'test',
+            takeoffIdValue,
+          };
+          const expectedTakeoffTool = {
+            ...toolsProvider.lengthTakeoffAnnotation,
+            tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
+          };
+
+          (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+            id: '1',
+            isDigitalDrawing: false,
+          } as Drawing);
+          (
+            splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+              estimateLineItemId: string;
+              measureType: ItemMeasureType;
+              itemDescription: string;
+              takeoffIdValue: string;
+            }>
+          ).next(activeTakeOff);
+
+          (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
+
+          expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
+        });
       });
     });
-  });
 
-  describe('currentAnnotation$', () => {
-    it('it should call primaryDrawingFacade.setCurrentAnnotationGroup on currentAnnotation changed', () => {
-      initComponent();
-      let annotation = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-        sourceName: 'recepticle',
-      } as AnnotationGroup;
+    describe('currentAnnotation$', () => {
+      it('it should call primaryDrawingFacade.setCurrentAnnotationGroup on currentAnnotation changed', () => {
+        initComponent();
+        let annotation = {
+          id: 'test-group-id',
+          estimateLineItemId: 'test-takeoff-id',
+          annotations: [],
+          sourceName: 'recepticle',
+        } as AnnotationGroup;
 
-      (primaryDrawingStateService.currentAnnotation$ as BehaviorSubject<AnnotationGroup>).next(annotation);
+        (primaryDrawingStateService.currentAnnotation$ as BehaviorSubject<AnnotationGroup>).next(annotation);
 
-      expect(splitPrimaryDrawingFacade.setCurrentAnnotationGroup).toHaveBeenCalledOnceWith(annotation);
-    });
-  });
-
-  describe('onCanvasCallback', () => {
-    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is false', () => {
-      initComponent();
-      const data = { isExternal: false };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
-
-      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+        expect(splitPrimaryDrawingFacade.setCurrentAnnotationGroup).toHaveBeenCalledOnceWith(annotation);
+      });
     });
 
-    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined', () => {
-      initComponent();
-      const data = { isExternal: undefined, groupId: '1' };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
+    describe('onCanvasCallback', () => {
+      it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is false', () => {
+        initComponent();
+        const data = { isExternal: false };
+        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
-      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
-    });
+        expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+      });
 
-    it('should not call primaryDrawingFacade.cancelTakeoff when data isExternal is true', () => {
-      initComponent();
-      const data = { isExternal: true };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
+      it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined', () => {
+        initComponent();
+        const data = { isExternal: undefined, groupId: '1' };
+        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
-      expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
+        expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+      });
+
+      it('should not call primaryDrawingFacade.cancelTakeoff when data isExternal is true', () => {
+        initComponent();
+        const data = { isExternal: true };
+        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
+
+        expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
+      });
     });
   });
 });

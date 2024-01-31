@@ -27,6 +27,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   isCreateButtonDisabled: boolean = true;
   alertMessage: string;
   alertType: string;
+  alertName: string;
   alertHeight = 355;
   nonAlertHeight = 295;
   showOrNotShow = false;
@@ -72,21 +73,24 @@ export class SysqueSystemOptionsComponent implements OnInit {
   showAlertInput() {
     this.showClose = false;
     this.alertType = AlertType.Info;
-    this.alertMessage = "<strong>Hint</strong>" + "  " + "Name must start with alphabetic character";
+    this.alertName = '';
+    this.alertMessage = "Name must start with alphabetic character";
   }
 
   showAlertSelection() {
     this.showAlert();
     this.showClose = true;
     this.alertType = AlertType.Warning;
-    this.alertMessage = "<strong>Failure</strong>" + "  " + "Please select System Type";
+    this.alertName = 'Failure';
+    this.alertMessage = "Please select System Type";
   }
 
   showAlertOnSystemExists() {
     this.showAlert();
     this.showClose = false;
     this.alertType = AlertType.Warning;
-    this.alertMessage = "<strong>Failure</strong>" + "  " + "System name already exist.";
+    this.alertName = 'Failure';
+    this.alertMessage = "System name already exists";
   }
 
   hideAlert() {
