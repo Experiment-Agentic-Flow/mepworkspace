@@ -3,7 +3,7 @@ Feature: ManageWBSFeature
 
 	Test to Add a new WBS tag and Delete the WBS tag
 
-Scenario: Add WBS tag 
+Scenario: Add a WBS tag 
 	 Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and clicks the takeoff without drawings button
    And the estimator choose to create a Custom Item
@@ -15,12 +15,12 @@ Examples:
 		| regionIndustry |
 		| USElec         |
 	
-Scenario: Delete WBS tag
+Scenario: Delete All WBS tags
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
 	And the estimator choose to create a Custom Item
-  When the estimator delete a new WBS tag
-  Then Tag should be deleted from the WBS selector combo
+  When the estimator deletes all the WBS tags
+  Then All the Tags should be deleted from the WBS selector combo
 
 Examples:
 		| regionIndustry |

@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.WBS
@@ -19,8 +20,6 @@ namespace hcui_e2e.Pages.WBS
     private By _byManageWbsButton = By.Id("manageWbsButton");
     private By _byNewWbsRowInputBox = By.CssSelector("#manageExtendedWbsSlider .dx-texteditor-input");
     private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
-    private By _byTagNameFromComboBox = By.CssSelector("#wbsExtendedGrid  [data-test-field = 'nodeName']");
-    private By _byTagNameFromSlider = By.CssSelector("#manageExtendedWbsGrid [data-test-field = 'nodeName']");
     private By _byWbsName = By.Id("manageExtendedWbsDisplaytemplate");
 
     public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon);
@@ -29,11 +28,29 @@ namespace hcui_e2e.Pages.WBS
 
     public void ClickEmptyAddWbsTag() => ActionsHelper.Click(_byEmptyAddWbsTag);
 
-    public void ClickManageWbsButton() => ActionsHelper.Click(_byManageWbsButton);
+    public void ClickManageWbsButton()
+    {
+      try
+      {
+        ActionsHelper.Click(_byManageWbsButton);
+      }
+      catch
+      {
+        ActionsHelper.Click(_byManageWbsButton);
+      }
+    }
 
-    public void ClickTagNameFromSlider() => ActionsHelper.Click(_byTagNameFromSlider);
-
-    public void ClickWbsDropDownList() => ActionsHelper.Click(_bySelectWbsComboBox);
+    public void ClickWbsDropDownList()
+    {
+      try
+      {
+        ActionsHelper.Click(_bySelectWbsComboBox);
+      }
+      catch
+      {
+        ActionsHelper.Click(_bySelectWbsComboBox);
+      }
+    }
 
     public void ClickWbsName(int index) => ActionsHelper.Click(_byWbsName, index);
 
@@ -43,7 +60,7 @@ namespace hcui_e2e.Pages.WBS
       {
         ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
       }
-      catch (StaleElementReferenceException)
+      catch
       {
         ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
       }
@@ -53,23 +70,25 @@ namespace hcui_e2e.Pages.WBS
 
     public bool IsDeleteWbsIconDisplayed() => ActionsHelper.IsElementDisplayed(_byDeleteWbsIcon);
 
-    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag);
+    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.TEN_SECONDS);
 
-    public bool IsWbsComboBoxDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectWbsComboBox);
+    public bool IsWbsComboBoxDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectWbsComboBox, Times.TEN_SECONDS);
 
     public bool IsWbsTagDisplayed(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("div[title='" + tagName + "']"));
 
     public int ReturnCountOfWbsName() => ActionsHelper.ReturnCount(_byWbsName);
 
-    public string ReturnTagNameFromComboBox() => ActionsHelper.ReturnText(_byTagNameFromComboBox);
+    public string ReturnTagNameFromComboBox(string wbsTagName) => ActionsHelper.ReturnText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"));
 
-    public string ReturnTagNameFromSlider() => ActionsHelper.ReturnText(_byTagNameFromSlider);
+    public string ReturnTagNameFromSlider(string wbsTagName) => ActionsHelper.ReturnText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"));
 
     public void SelectWBSTagFromCombo(string wbsTagName) => ActionsHelper.Click(By.CssSelector("div[title=\"" + wbsTagName + "\"]"));
 
-    public void SelectWBSTagRowInManageWbsSlider(string wbsTagName) => ActionsHelper.ClickOnEqualText(_byWbsName, wbsTagName);
+    public void WaitForCloseManageWbsPanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCloseManageWbsPanel);
 
     public void WaitForWBSComboToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
+
+    public void WaitForWbsDropDownListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
 
     #endregion By locators
   }

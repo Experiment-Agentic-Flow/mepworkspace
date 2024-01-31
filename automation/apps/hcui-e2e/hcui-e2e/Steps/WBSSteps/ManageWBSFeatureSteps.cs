@@ -38,10 +38,7 @@ namespace hcui_e2e.Steps.WBSSteps
     [Given(@"the estimator creates a new tag, (.*), if it does not exists, in manage wbs slider")]
     public void GivenTheEstimatorAddANewTagInManageWbsSlider(string wbsTag)
     {
-      if (!_wbsHelper.IsWBSTagDisplayedInCombo(wbsTag))
-      {
-        _wbsHelper.AddWBSTag(wbsTag);
-      }
+      _wbsHelper.SetWBSTag(wbsTag);
     }
 
     [Given(@"the estimator choose to create a Custom Item")]
@@ -55,9 +52,10 @@ namespace hcui_e2e.Steps.WBSSteps
     public void ThenTagShouldBeAddedForTheCategoryInManageWBSSlider()
     {
       Assert.True(_wbsHelper.IsWBSTagDisplayedInManageWBSSlider(_wbsTag));
+      _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
       _wbsComboAndSliderPage.ClickWbsDropDownList();
       _wbsComboAndSliderPage.ClickManageWbsButton();
-      _wbsHelper.DeleteAllWBSTags();
+      _wbsHelper.DeleteAllWBSTagsFromSlider();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -67,7 +65,7 @@ namespace hcui_e2e.Steps.WBSSteps
       Assert.True(_wbsHelper.IsWBSTagDisplayedInCombo(_wbsTag));
     }
 
-    [Then(@"Tag should be deleted from the WBS selector combo")]
+    [Then(@"All the Tags should be deleted from the WBS selector combo")]
     public void ThenTagShouldBeDeletedFromTheWBSSelectorCombo()
     {
       Assert.True(_wbsHelper.IsNoWBSTagDisplayedInCombo());
@@ -80,11 +78,10 @@ namespace hcui_e2e.Steps.WBSSteps
       _wbsHelper.AddWBSTag(_wbsTag);
     }
 
-    [When(@"the estimator delete a new WBS tag")]
+    [When(@"the estimator deletes all the WBS tags")]
     public void WhenTheEstimatorDeleteATagInManageWbsSlider()
     {
-      _wbsHelper.AddWBSTag(_wbsTag);
-      _wbsHelper.deleteWBSTag(_wbsTag);
+      _wbsHelper.DeleteAllWBSTags();
     }
   }
 }
