@@ -50,7 +50,7 @@ describe('SelectSystemComponent', () => {
     expect(component.selectedSystem).toBe("test");
   });
 
-  it.only('should set default values for component properties', () => {
+  it('should set default values for component properties', () => {
     component.ngOnInit();
     expect(facade.selectManageMode).toHaveBeenCalled();
     expect(component.disabled).toBe(false);
