@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { Store } from '@ngrx/store';
-import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { getSelectionOptionDisplayValue, getSelectionOptionValue } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { setMaxCableSize } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.actions';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { CableSizing, CableSizingOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
@@ -76,39 +76,19 @@ export class LoadCircuitCableSizingComponent implements OnInit {
   }
 
   get maxCableSizeDisplayValue(): string | null {
-    return this.getSelectionOptionDisplayValue(this.cableSizingOptions!.maxCableSize.availableOptions, this.cableSizing!.maxCableSize);
+    var maxCableSizeDisplayValue = getSelectionOptionDisplayValue(this.cableSizingOptions!.maxCableSize.availableOptions, this.cableSizing!.maxCableSize);
+    return maxCableSizeDisplayValue !== undefined ? maxCableSizeDisplayValue : null;
   }
-  set maxCableSizeDisplayValue(value: string | null) {
-  }
-
-  getSelectionOptionDisplayValue<T>(selectionOptions: Array<SelectionOption<T>>, value: T): string | null {
-    for (let option of selectionOptions) {
-      if (option.value == value) {
-        console.log("getSelectionOptionDisplayValue-> option.displayValue: " + option.displayValue);
-        return option.displayValue;
-      }
-    }
-
-    return null;
+  set maxCableSizeDisplayValue(displayValue: string | null) {
   }
 
   onUpdateMaxCableSize(matSelectChange: MatSelectChange): void {
     console.log("Entered the \"onUpdateMaxCableSize\" function");
-    this.cableSizing!.maxCableSize = this.getSelectionOptionValue(this.cableSizingOptions!.maxCableSize.availableOptions, matSelectChange.value);
+    var maxCableSizeValue = getSelectionOptionValue(this.cableSizingOptions!.maxCableSize.availableOptions, matSelectChange.value);
+    this.cableSizing!.maxCableSize = maxCableSizeValue !== undefined ? maxCableSizeValue : null;
 
     //console.log("Called the \"setMaxCableSize\" action");
     this.store!.dispatch(setMaxCableSize({ maxCableSize: this.cableSizing!.maxCableSize }));
-  }
-
-  getSelectionOptionValue<T>(selectionOptions: Array<SelectionOption<T>>, displayValue: string | null): T | null {
-    for (let option of selectionOptions) {
-      if (option.displayValue == displayValue) {
-        console.log("getSelectionOptionValue-> option.value: " + option.value);
-        return option.value;
-      }
-    }
-
-    return null;
   }
 
   //
