@@ -79,7 +79,6 @@ export class CategoryScopeComponent {
         this.alertType = AlertType.Info;
         this.alertMessage = "<strong>Downloading</strong>" + "  " + item.description;
         this.isError = !this.categoryFacade.downloadFitting(item.id);
-        console.log(this.isError);
         if(!this.isError){
           this.onCategoryChanged({ value: this.defaultCategory });
           setTimeout(() => {

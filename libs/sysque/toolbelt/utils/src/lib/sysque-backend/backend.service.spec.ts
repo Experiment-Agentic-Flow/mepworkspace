@@ -8,7 +8,6 @@ import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 describe('BackendService', () => {
   let service: BackendService;
