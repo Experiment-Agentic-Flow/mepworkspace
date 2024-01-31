@@ -1,12 +1,8 @@
-export class FromDetails {
-  fromAddress: string;
-  fromName: string;
-  contractorName: string;
-  requestorName: string;
-}
-
 export class OrderEmailRequestModel {
   subject: string;
   htmlContent: string;
-  fromDetails?: FromDetails;
+  contractorName: string;
+  requesterName: string;
+  fromAddress: string;
+  fromName: string;
 }
