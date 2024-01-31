@@ -48,6 +48,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     estimateIdToCopyFrom: string,
     estimate: Estimate,
     isNewProject: boolean,
+    userId?: string,
     projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string }
   ) {
     this.store.dispatch(
@@ -56,6 +57,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
         estimate: estimate,
         isNewProject: isNewProject,
         projectInfo: projectInfo,
+        userId: userId
       })
     );
   }

@@ -41,6 +41,7 @@ export const duplicateEstimate = createAction(
     estimate: Estimate,
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+    userId?: string;
   }>()
 );
 export const duplicateEstimateSuccess = createAction(
