@@ -8,7 +8,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesComponent } from './assemblies.component';
-import { cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -99,10 +98,8 @@ describe('AssembliesComponent', () => {
       { id: '3', folderName: 'HVAC' },
     ] as AssemblyFolder[];
 
-    assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
-    assembliesFacade.selectedRootFolderId$ = cold('--a', { a: null });
-
-    initComponent();
+    assembliesFacade.rootFolders$ = of(rootFolders);
+    assembliesFacade.selectedRootFolderId$ = of(null);
 
     const availableIndustries = [
       DiscriminatorIndustry.Electrical,
@@ -112,9 +109,7 @@ describe('AssembliesComponent', () => {
     const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
     jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
 
-    // flush the observable
-    getTestScheduler().flush();
-    fixture.detectChanges();
+    initComponent();
 
     expect(component.availableIndustries).toEqual(availableIndustries);
     expect(component.rootFolders).toEqual(rootFolders);
@@ -130,10 +125,8 @@ describe('AssembliesComponent', () => {
         { id: '3', folderName: 'HVAC' },
       ] as AssemblyFolder[];
 
-      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
-      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
-
-      initComponent();
+      assembliesFacade.rootFolders$ = of(rootFolders);
+      assembliesFacade.selectedRootFolderId$ = of('2');
 
       const availableIndustries = [
         DiscriminatorIndustry.Electrical,
@@ -143,41 +136,34 @@ describe('AssembliesComponent', () => {
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
       jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
 
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
+      initComponent();
 
       expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Mechanical);
   });
 
   it('should set selectedIndustry to the first available industry if the selectedRootFolderId is not available into available industries identifier', () => { 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
-      stateService.applicationSettings$ = of({} as ApplicationSettings);
-      const rootFolders = [
-        { id: '1', folderName: 'Electrical' },
-        { id: '2', folderName: 'Mechanical' },
-        { id: '3', folderName: 'HVAC' },
-      ] as AssemblyFolder[];
+    stateService.applicationSettings$ = of({} as ApplicationSettings);
+    const rootFolders = [
+      { id: '1', folderName: 'Electrical' },
+      { id: '2', folderName: 'Mechanical' },
+      { id: '3', folderName: 'HVAC' },
+    ] as AssemblyFolder[];
 
-      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
-      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '3' });
+    assembliesFacade.rootFolders$ = of(rootFolders);
+    assembliesFacade.selectedRootFolderId$ = of('3');
 
-      initComponent();
+    const availableIndustries = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ] as DiscriminatorIndustry[];
+    
+    const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+    jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
 
-      const availableIndustries = [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.Mechanical,
-      ] as DiscriminatorIndustry[];
-      
-      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
-        availableIndustries);
+    initComponent();
 
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
-
-      expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
+    expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
   });
 
   it('should call assembliesFacade setRootFolderId with the id of the selected industry', () => {
@@ -189,11 +175,9 @@ describe('AssembliesComponent', () => {
         { id: '3', folderName: 'HVAC' },
       ] as AssemblyFolder[];
 
-      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
-      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+      assembliesFacade.rootFolders$ = of(rootFolders);
+      assembliesFacade.selectedRootFolderId$ = of('2');
       jest.spyOn(assembliesFacade, 'setRootFolderId');
-
-      initComponent();
 
       const availableIndustries = [
         DiscriminatorIndustry.Electrical,
@@ -201,12 +185,9 @@ describe('AssembliesComponent', () => {
       ] as DiscriminatorIndustry[];
       
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
-        availableIndustries);
+      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
 
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
+      initComponent();
 
       expect(assembliesFacade.setRootFolderId).toHaveBeenCalledWith('2');
   });
@@ -221,11 +202,9 @@ describe('AssembliesComponent', () => {
         { id: '3', folderName: 'HVAC' },
       ] as AssemblyFolder[];
 
-      assembliesFacade.rootFolders$ = cold('-a|', { a: rootFolders });
-      assembliesFacade.selectedRootFolderId$ = cold('--a', { a: '2' });
+      assembliesFacade.rootFolders$ = of(rootFolders);
+      assembliesFacade.selectedRootFolderId$ = of('2');
       jest.spyOn(assembliesFacade, 'setRootFolderId');
-
-      initComponent();
 
       const availableIndustries = [
         DiscriminatorIndustry.Electrical,
@@ -233,12 +212,9 @@ describe('AssembliesComponent', () => {
       ] as DiscriminatorIndustry[];
       
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(
-        availableIndustries);
+      jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
 
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
+      initComponent();
 
       const selectedIndustry = DiscriminatorIndustry.Electrical;
 
