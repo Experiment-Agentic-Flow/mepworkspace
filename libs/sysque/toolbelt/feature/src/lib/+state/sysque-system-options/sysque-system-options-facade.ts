@@ -14,6 +14,7 @@ import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-sys
 import { SystemInfo } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { SystemState } from "../../models/system-state";
 import { GlobalConstants } from "../../constants/global-constants";
+import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({
     providedIn: 'root'
@@ -46,8 +47,8 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
         this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
     }
 
-    getSystemState(): SystemState {
-        return this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
+    getSystemState(): SysqueElectricalState {
+        return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     }
 
     showWindow() {

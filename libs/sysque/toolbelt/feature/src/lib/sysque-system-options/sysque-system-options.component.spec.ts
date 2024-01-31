@@ -273,7 +273,7 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component.showAlert).toHaveBeenCalled();
     expect(component.showClose).toBe(false);
     expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.alertMessage).toBe("<strong>Failure</strong>  System name already exist.");
+    expect(component.alertMessage).toBe("System name already exists");
   });
 
   it('should call showAlertSelection when selectedCategory is undefined', () => {

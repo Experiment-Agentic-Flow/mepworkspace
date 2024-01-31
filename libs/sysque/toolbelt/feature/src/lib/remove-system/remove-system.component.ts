@@ -1,10 +1,9 @@
 import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
-import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
-import { GlobalConstants } from '../constants/global-constants';
 import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system-options.component';
 import { Observable } from 'rxjs';
-import { SystemState } from '../models/system-state';
+import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-remove-system',
@@ -23,7 +22,7 @@ export class RemoveSystemComponent {
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   result: Observable<SystemOptionsReturnCodes>;
-  systemState: SystemState;
+  systemState: SysqueElectricalState;
   constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
 
   ngOnInit(): void {

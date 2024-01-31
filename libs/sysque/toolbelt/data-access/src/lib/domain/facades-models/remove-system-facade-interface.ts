@@ -3,8 +3,7 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { SystemOptionsReturnCodes } from '@hcworkspace/sysque/toolbelt/feature';
-import { SystemState } from 'libs/sysque/toolbelt/feature/src/lib/models/system-state';
+import { SysqueElectricalState, SystemOptionsReturnCodes } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
 
 export interface IRemoveSystemFacade {
@@ -12,7 +11,7 @@ export interface IRemoveSystemFacade {
     closeWindow(): void;
     windowResize(height: number): void;
     updateSystemInfo(systemName: string): void;
-    getSystemState(): SystemState;
+    getSystemState(): SysqueElectricalState;
     showWindow(): void;
 }
 
