@@ -1,3 +1,4 @@
-
-  <iframe hidden id="explorerIframe" src="#" width="100%" height="100%"></iframe>
-
+<iframe hidden id="explorerIframe" #explorerIframe width="100%" height="100%"></iframe>
+<div *ngIf="!(projectIsSet$ | async)" class="link-estimate-without-project">
+  <mep-link-estimate-without-project> </mep-link-estimate-without-project>
+</div>
