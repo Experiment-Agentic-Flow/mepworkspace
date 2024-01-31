@@ -1,5 +1,3 @@
-
-
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
@@ -15,7 +13,7 @@ describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
   let facade: SystemPanelFrameFacade;
   let localStorageService: LocalStorageService;
-  let stateManager: SystemStateManager
+  let stateManager: SystemStateManager;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -31,6 +29,7 @@ describe('SystemPanelFrameFacade', () => {
     facade = TestBed.inject(SystemPanelFrameFacade);
     localStorageService = TestBed.inject(LocalStorageService);
     stateManager = TestBed.inject(SystemStateManager);
+    jest.spyOn(facade, 'getTooltipItemInfo');
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
@@ -146,22 +145,21 @@ describe('SystemPanelFrameFacade', () => {
       bendType: ''
     };
 
-    const result: TooltipItem[] = facade.getTooltipItemInfo(item);
-
-    expect(facade.getTooltipItemInfo).toHaveBeenCalledWith(item);
+    const result = facade.getTooltipItemInfo(item);
+    
     expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ header: 'FittingType', value: 'Fitting type' }),
-      expect.objectContaining({ header: 'Angle', value: 'Angle' }),
-      expect.objectContaining({ header: 'Connectors', value: 'Connectors' }),
-      expect.objectContaining({ header: 'Position', value: 'Position' }),
-      expect.objectContaining({ header: 'Manufacturer', value: 'Manufacturer' }),
-      expect.objectContaining({ header: 'Sizes', value: 'Size range' }),
-      expect.objectContaining({ header: 'Shape', value: 'Shape' }),
-      expect.objectContaining({ header: 'Length', value: 'Length' }),
-      expect.objectContaining({ header: 'Service Type', value: 'Service type' }),
-      expect.objectContaining({ header: 'Service Color', value: 'Service color' }),
-      expect.objectContaining({ header: 'Lead Length', value: 'Lead length' }),
-      expect.objectContaining({ header: 'Bend Radius', value: 'Bend radius' })
+      expect.objectContaining({ header: 'FittingType', value: item.fittingType, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Angle', value: item.angle, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Connectors', value: item.connectors, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Position', value: item.displayPosition, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Sizes', value: item.sizeRange, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Shape', value: item.shape, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Length', value: item.lengthTooltip, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Service Type', value: item.serviceType, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Service Color', value: item.serviceColor, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Lead Length', value: item.leadLength, valueAsArray: [] }),
+      expect.objectContaining({ header: 'Bend Radius', value: item.bendRadius, valueAsArray: [] }),
     ]));
   });
 });
