@@ -57,7 +57,7 @@ describe('ProjectsResolverService', () => {
 
   it('should call loadCustomerProjects on the projects facade', () => {
     const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-    const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
+    const loadCustomerSpy = jest.spyOn(projectsFacade, 'loadCustomerProjects');
 
     const emits = [];
     const service = TestBed.inject(ProjectsResolverService);
