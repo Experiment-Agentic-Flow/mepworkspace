@@ -14,7 +14,6 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList$: Observable<Item[]>;
   @Input() manageMode: boolean;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() defaultCategory: string;
@@ -37,14 +36,14 @@ export class CategoryScopeComponent {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    this.contextMenus.forEach((contextMenu) => {
+    this.contextMenus?.forEach((contextMenu) => {
       if (contextMenu.visible) {
         contextMenu.visible = false;
         this.isMenuUpdated = false;
       }
     });
 
-    this.fittingsList.forEach((fitting) => {
+    this.fittingsList?.forEach((fitting) => {
       fitting.tooltipVisible = false;
     });
 
@@ -79,12 +78,13 @@ export class CategoryScopeComponent {
         this.showClose = false;
         this.alertType = AlertType.Info;
         this.alertMessage = "<strong>Downloading</strong>" + "  " + item.description;
-        this.isError = this.categoryFacade.downloadFitting(item.id);
+        this.isError = !this.categoryFacade.downloadFitting(item.id);
+        console.log(this.isError);
         if(!this.isError){
           this.onCategoryChanged({ value: this.defaultCategory });
           setTimeout(() => {
             this.isLoading = false;
-          }, 3000);
+          }, 500);
         }else{
           this.isLoading = false;
         }

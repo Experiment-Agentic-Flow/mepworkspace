@@ -1,18 +1,46 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { Contractor, RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Contractor, DistributorUserModel, RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-sxui-contractors-relationship-details',
   templateUrl: './relationship-details.component.html',
-  styleUrls: ['./relationship-details.component.scss'],
+  styleUrls: ['./relationship-details.component.scss']
 })
-export class RelationshipDetailsComponent implements OnInit {
-  readonly translationBaseSelector = 'manageContractors.contractorsListGrid';
+export class RelationshipDetailsComponent implements OnInit, OnDestroy {
   @Input() rowData: Contractor;
 
-  constructor() {}
+  assignedContacts: DistributorUserModel[] = [];
+  showSpinner = true;
+  readonly translationBaseSelector = 'manageContractors.contractorsListGrid';
+  private readonly unsubscribe$ = new Subject<void>();
 
-  ngOnInit() {}
+  constructor(private manageContractorsFacade: ManageContractorsFacade) {
+  }
+
+  ngOnInit() {
+    this.manageContractorsFacade.loadDistributorContacts(1, 100, this.rowData.relationshipId);
+
+    this.manageContractorsFacade.getDistributorContacts$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributorContacts) => {
+      if (distributorContacts !== null) {
+        this.assignedContacts = distributorContacts?.items.map((contact) => {
+          return {
+            attachmentFlag: contact.attachAnalysisToNotification,
+            distributorContactId: contact.id,
+            notificationFlag: contact.notifyOfRequests,
+            userName: contact.distributorUser.name,
+            imageSrc: '/assets/images/profile.svg'
+          };
+        }) as DistributorUserModel[];
+
+        this.showSpinner = false;
+      }
+    });
+
+    this.manageContractorsFacade.isLoadDistributorContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => this.showSpinner = false);
+  }
 
   relationshipSideModalData: number[] = [0, 1, 2];
 
@@ -47,7 +75,7 @@ export class RelationshipDetailsComponent implements OnInit {
   };
 
   public getStatusColorClass = (status: string) => {
-    return 'relationship-details-' + status.replace(/\s/g, "").toLocaleLowerCase();
+    return 'relationship-details-' + status.replace(/\s/g, '').toLocaleLowerCase();
   };
 
   public getTranslation = (status: string) => {
@@ -65,4 +93,10 @@ export class RelationshipDetailsComponent implements OnInit {
         return 'unknown';
     }
   };
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+
+    this.manageContractorsFacade.resetDistributorContactsData();
+  }
 }
