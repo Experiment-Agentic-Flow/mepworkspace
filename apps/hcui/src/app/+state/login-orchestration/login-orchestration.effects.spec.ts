@@ -23,10 +23,9 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
@@ -849,6 +848,36 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.LoadSelectedSymbolPointIds$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+  });
+
+  describe('loadCompanySelectedSymbolPointIds$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsSuccess action', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+
+    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsFailure action', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure,
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
         hot('a', {
           a: OrchestrationActions.checkNextActionWithFeatureFlag(),
         })

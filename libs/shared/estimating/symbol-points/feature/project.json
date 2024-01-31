@@ -1,0 +1,34 @@
+{
+  "name": "shared-estimating-symbol-points-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/symbol-points/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:feature"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-symbol-points-feature"],
+      "options": {
+        "jestConfig": "libs/shared/estimating/symbol-points/feature/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/symbol-points/feature/**/*.ts",
+          "libs/shared/estimating/symbol-points/feature/**/*.html"
+        ]
+      }
+    }
+  }
+}
