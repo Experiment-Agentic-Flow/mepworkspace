@@ -93,11 +93,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .pipe(
             switchMap(() => {
               localStorage.setItem('lastDuplicateEstimateId-' + action.userId, action.estimateIdToCopyFrom);
-              return of(
-                HcuiEstimateActions.setLastDuplicateEstimateId({
-                  lastDuplicateEstimateId: action.estimateIdToCopyFrom
-                })
-              );
+              return EMPTY;
             }),
             catchError((error) => {
               return of(

@@ -28,5 +28,4 @@ export abstract class StateService {
   abstract trimbleConnectLicenseId$: Observable<string>;
   abstract setProjectId(projectId: string);
   abstract loadCustomerProjects();
-  abstract lastDuplicateEstimateId$: Observable<string>;
 }

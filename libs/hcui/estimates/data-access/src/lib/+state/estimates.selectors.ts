@@ -24,17 +24,11 @@ const getPendingEstimateMode = createSelector(getEstimatesState, (state) => stat
 
 const getDuplicateEstimateInformation = createSelector(getEstimatesState, (state) => state?.duplicateEstimateInformation);
 
-const getLastDuplicateEstimateId = createSelector(
-  getEstimatesState,
-  (state) => state?.lastDuplicateEstimateId
-);
-
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
   getHasEstimatesWithoutAProject,
   getWbsTreeList,
   getPendingEstimate,
   getPendingEstimateMode,
-  getDuplicateEstimateInformation,
-  getLastDuplicateEstimateId,
+  getDuplicateEstimateInformation
 };
