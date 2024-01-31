@@ -432,6 +432,9 @@
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/symbol-points/feature": [
+        "libs/shared/estimating/symbol-points/feature/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/symbol-points/model": ["libs/shared/estimating/symbol-points/model/src/index.ts"],
       "@hcworkspace/shared/estimating/user-interface/content": [
         "libs/shared/estimating/user-interface/content/src/index.ts"

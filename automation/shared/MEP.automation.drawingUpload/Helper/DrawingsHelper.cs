@@ -148,6 +148,11 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.UploadDrawings(drawings);
     }
 
+    public void UploadAnyDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
+    {
+      _drawingsPage.UploadDrawingToDocumentManager(drawingFileName, fileExtension);
+    }
+
     public void UploadDrawingsAndWaitToBeUploaded(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
     {
       UploadAnyDrawings(drawings);

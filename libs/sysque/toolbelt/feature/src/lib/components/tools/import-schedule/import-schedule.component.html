@@ -15,9 +15,8 @@
     <div class="schedule-name-container">
       <input type="text" [(ngModel)]="scheduleName" placeholder="{{data.scheduleName}}" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
     </div>
-    <div style="margin-top: 20px; width: 100%;">
-      <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false"
-        *ngIf="warningMessage"></sysque-alert>
+    <div class="sysque-alert">
+      <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false" *ngIf="warningMessage"></sysque-alert>
     </div>
   </div>
   <div class="bottom-container" [ngClass]="{'bottom-container-with-alert': warningMessage}">

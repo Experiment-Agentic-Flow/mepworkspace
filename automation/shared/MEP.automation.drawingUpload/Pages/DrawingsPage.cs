@@ -153,6 +153,17 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(finalPath);
     }
 
+    public void UploadDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
+    {
+      WaitHelper.WaitUntilUrlContains("attachments", Times.MINUTE);
+
+      var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+      var s = Path.DirectorySeparatorChar;
+      var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawingFileName}.{fileExtension.ToString().ToLower()}";
+
+      UploadDrawingInputField.SendKeys(drawingPath);
+    }
+
     public void WaitForDrawingNameToBeVisible(string drawingName)
     {
       By drawingNameCell = By.CssSelector($"#drawings-container tbody div[data-test-field=\"name\"][title=\"{drawingName}\"]");
