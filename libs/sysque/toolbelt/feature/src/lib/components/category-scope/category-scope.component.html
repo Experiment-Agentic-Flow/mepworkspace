@@ -77,6 +77,18 @@
               [showStatus]="false">
             </dx-progress-bar>
           </div>
+
+          <div *ngIf="isError" class="loading-overlay">
+            <dx-dialog id="errorDownload">
+              <div class="dialog-content">
+                <p class="dialog-title">Unable to download latest fitting</p>
+                <p class="dialog-body">Unable to download latest fitting... Please contact administrator</p>
+              </div>
+              <div class="button-grid">
+                <button class="button-ok" (click)="onOkClick()">OK</button>
+              </div>
+            </dx-dialog>
+          </div>
         </div>
       </div>
     </div>

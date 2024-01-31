@@ -25,7 +25,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return this.menuUpdater.menuItemsUpdate(item, defaultCategory);
     }
 
-    downloadFitting(item: Item): void {
-        this.backendService.downloadFitting(item);
+    downloadFitting(itemId: string): boolean {
+        return this.backendService.downloadFitting(itemId);
     }
 }
