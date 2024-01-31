@@ -7,14 +7,6 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('AdditionalProjectFieldsComponent', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translateObject() {
