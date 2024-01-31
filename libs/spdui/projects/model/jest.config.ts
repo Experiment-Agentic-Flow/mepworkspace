@@ -1,6 +1,6 @@
 import baseConfig from '../../../../jest.config';
 
-const libName = "spdui-projects-data-access";
+const libName = "spdui-projects-model";
 const workspacePath = "../../../../"; // Same as baseConfig
 const jestJunitPath = "../../";
 
