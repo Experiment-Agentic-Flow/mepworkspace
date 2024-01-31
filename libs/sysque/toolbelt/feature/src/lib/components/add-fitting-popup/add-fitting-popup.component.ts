@@ -8,7 +8,7 @@ import { ADD_FITTING_POPUP_FACADE_TOKEN, IAddFittingPopupFacade } from '../../..
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
-  selector: 'add-fitting-popup',
+  selector: 'sysque-add-fitting-popup',
   templateUrl: './add-fitting-popup.component.html',
   styleUrls: ['./add-fitting-popup.component.scss'],
 })
@@ -50,6 +50,10 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
     } else {
       this.facade.sendClosePopupAction(false);
     }
+  }
+
+  onManageModeDoneClick(){
+    this.facade.sendClosePopupActionForManageMode(false);
   }
 
   ngOnDestroy(): void {

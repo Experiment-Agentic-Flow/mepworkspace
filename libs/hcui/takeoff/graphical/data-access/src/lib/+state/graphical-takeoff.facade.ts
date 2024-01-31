@@ -32,6 +32,15 @@ export class GraphicalTakeoffFacade {
     );
   }
 
+  updateLineItemByChangingAnnotationGroup(itemIds: string[], annotationDetails: any) {
+    this.store.dispatch(
+      GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+        itemIds: itemIds,
+        annotationDetails: annotationDetails,
+      })
+    );
+  }
+  
   deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
     this.store.dispatch(GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId, itemDescription }));
   }
@@ -51,5 +60,4 @@ export class GraphicalTakeoffFacade {
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
-
 }

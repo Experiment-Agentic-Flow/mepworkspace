@@ -12,7 +12,7 @@ using TechTalk.SpecFlow;
 
 namespace sxui_e2e.Helper
 {
-  public class BOMHelper
+  public class BomHelper
   {
     private BOMCreation _bOMCreation;
     private BOMDetailPage _bOMDetailPage;
@@ -24,7 +24,7 @@ namespace sxui_e2e.Helper
     private Spinners _spinner;
     private WebDriverManager _webDriverManager;
 
-    public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
+    public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
       Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WebDriverManager webDriverManager)
     {
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
@@ -69,7 +69,7 @@ namespace sxui_e2e.Helper
       CreateBOM(_bOMCreation);
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.WaitUntilCheckBoxVisible();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.WaitUntilButtonDisabledInvisible();
       _bOMDetailPage.ClickGetPricesButton();
     }
@@ -98,6 +98,19 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickConfirmBomDeleteButton();
       _bOMListPage.WaitUntilToastPopupIsVisible();
       _bOMListPage.WaitUntilToastPopupIsInvisible();
+    }
+
+    public void DeleteFirstItemFromBOM()
+    {
+      // de-selects the first checkbox(Select All), which is already selected from previous steps
+      _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.ClickCheckbox(1);
+      _bOMDetailPage.ClickBOMDeleteItemButton();
+      _bOMDetailPage.ClickYesDeleteButton();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
+      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.WaitUntilCheckboxChecked();
     }
 
     public string ValidateProjectHasNoBom()

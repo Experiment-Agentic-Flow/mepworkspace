@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { provideMockStore } from '@ngrx/store/testing';
 
 describe('SplitPrimaryDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -72,7 +73,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
-        annotationSourceName: 'recepticle'
+        annotationSourceName: 'recepticle',
       };
       const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem });
       actions$ = hot('-a', { a: action });
@@ -154,33 +155,36 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastDeleteLineItemsByAnnotationsFailed$', () => {
-    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed action', () => {
-      const message = 'Failed to update the Audit Trail';
-      const args = 'splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.failed';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
-      actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed(),
+  describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
+    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup action has been dispatched', () => {
+      const action = SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup({
+        itemIds: [],
+        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
       });
+      actions$ = hot('-a', { a: action });
 
-      effects.broadcastDeleteLineItemsByAnnotationsFailed$.subscribe();
+      effects.broadcastUpdateLineItemByChangingAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+          itemIds: [],
+          annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+        })
+      );
     });
   });
 
-  describe('broadcastDeleteLineItemsByAnnotationsSuccess$', () => {
-    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess action', () => {
+  describe('broadcastUpdateLineItemByChangingAnnotationGroupSuccess$', () => {
+    it('should show success toast message on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess action', () => {
       const message = 'Update successful';
-      const args = 'splitPrimaryDrawingDataAccess.deleteLineItemsByAnnotations.success';
+      const args = 'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess(),
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess(),
       });
 
-      effects.broadcastDeleteLineItemsByAnnotationsSuccess$.subscribe();
+      effects.broadcastUpdateLineItemByChangingAnnotationGroupSuccess$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
@@ -188,23 +192,57 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
+  describe('broadcastUpdateLineItemByChangingAnnotationGroupFailure$', () => {
+    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure action', () => {
+      const message = 'Failed to update the Audit Trail';
+      const args = 'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure(),
+      });
 
-  describe('broadcastDeleteLineItemsByAnnotations$', () => {
-    it('should publish broadcastDeleteLineItemsByAnnotations action when deleteLineItemsByAnnotations action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({
-        itemIds: [],
-        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 }
+      effects.broadcastUpdateLineItemByChangingAnnotationGroupFailure$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('broadcastSetCurrentAnnotationGroup$', () => {
+    it('should publish broadcastSetCurrentAnnotationGroup action when setCurrentAnnotationGroup action has been dispatched', () => {
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      } as AnnotationGroup;
+
+      const action = SplitPrimaryDrawingActions.setCurrentAnnotationGroup({
+        currentAnnotation: annotation,
       });
       actions$ = hot('-a', { a: action });
-      
-      effects.broadcastDeleteLineItemsByAnnotations$.subscribe();
+
+      effects.broadcastSetCurrentAnnotationGroup$.subscribe();
       getTestScheduler().flush();
-     
+
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotations({
-          itemIds: [],
-          annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 }
+        SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+          currentAnnotation: annotation,
         })
+      );
+    });
+  });
+
+  describe('broadcastCancelTakeoff$', () => {
+    it('should publish broadcastCancelTakeoffFromSplitDrawing action when cancelTakeoff action has been dispatched', () => {
+      const action = SplitPrimaryDrawingActions.cancelTakeoff();
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastCancelTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
       );
     });
   });

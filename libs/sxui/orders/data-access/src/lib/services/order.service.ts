@@ -18,6 +18,7 @@ import {
   Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
+import { environment } from 'apps/sxui/src/environments/environment';
 
 const defaultVersion = "v1";
 const secondVersion = "v2";
@@ -36,11 +37,16 @@ export class OrderService {
     return this.httpClient.get<OrderResponse>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`);
   }
 
-  getOrderSummaries(pageNumber = 1, pageSize = 100, projectId = ''): Observable<ProcurementPage<OrderSummaryResponse>> {
-    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), ProjectId: projectId };
-    const searchParams = new URLSearchParams(paramsObj);
+  getOrderSummaries(projectId = '', pageNumber = 1, pageSize = 100): Observable<ProcurementPage<OrderSummaryResponse>> {
+    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
 
+    if(projectId) {
+      paramsObj.ProjectId = projectId;
+    }
+
+    const searchParams = new URLSearchParams(paramsObj);
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/summaries?${searchParams.toString()}`;
+
     return this.httpClient.get<ProcurementPage<OrderSummaryResponse>>(url);
   }
 
@@ -104,13 +110,12 @@ export class OrderService {
     return this.httpClient.put<BatchResponse>(url, updateOrderLineRequest);
   }
 
-  sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
-    const sendOrderRequest = {
-      order,
-      orderLines,
+  sendOrder(order: OrderResponse, emailRequest: OrderEmailRequestModel) {
+    const sendOrderRequest: SendOrderRequest = {
+      isDigital: order.isDigital,
       emailRequest
-    } as SendOrderRequest;
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/sendorder`, sendOrderRequest);
+    };
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {

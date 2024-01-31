@@ -6,14 +6,6 @@ import { PropertiesConfigurationService } from '../../../services/properties-con
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { of } from 'rxjs';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('DimensionsGridColumnDefinition', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translateObject() {

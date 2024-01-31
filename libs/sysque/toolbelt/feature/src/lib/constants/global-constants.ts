@@ -15,22 +15,39 @@ export class GlobalConstants {
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
     public static CONVERT_SYSTEM_DIALOG: string = 'Convert System';
     public static APPLY_CONDUIT_ID_DIALOG: string = "Apply Conduit ID";
-    public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";    
+    public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ELECTRIC_SETTINGS_DIALOG: string = "Electrical Settings";
+    public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
     public static SELECTED_TAB_CURATE_SEARCH: string = "Curate Search";
     public static SELECTED_TAB_TREE_VIEW: string = "Tree View";
     public static SYSTEM_INFO: string = "systemInfo";
+    public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
+    public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
+    public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
+    public static MSG_TITLE: string = "msgTitle";
+    public static MSG_CONTENT: string = "msgContent";
+    public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
+
+    public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
+    public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
+
+
+    // System State Manager Keys
+    public static Docked2Fitting: string  = "FromDockedModeToAddFittingMode";
+    public static Fitting2Docked: string  = "FromAddFittingModeToDockedMode";
+    public static Fitting2Manage: string    = "FromFittingModeToManageMode";
+    public static Manage2Fitting: string    = "FromManageModeToAddFittingMode";
 
 }
 
-    // map between routing and the dialog name
-    // for allowing a call like: http://localhost:4200/dialog/about-dialog
-    // this will be called from backend to get the specific dialog
-    // and show it in wpf
+// map between routing and the dialog name
+// for allowing a call like: http://localhost:4200/dialog/about-dialog
+// this will be called from backend to get the specific dialog
+// and show it in wpf
 export const dialogMap = new Map<string, string>([
 
     ["about-dialog", GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG],
@@ -45,5 +62,6 @@ export const dialogMap = new Map<string, string>([
     ["apply-conduit-id", GlobalConstants.APPLY_CONDUIT_ID_DIALOG],
     ["apply-equipment-device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
-    ["electrical-settings-dialog", GlobalConstants.ELECTRIC_SETTINGS_DIALOG]
+    ["electrical-settings-dialog", GlobalConstants.ELECTRIC_SETTINGS_DIALOG],
+    ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG]
 ])

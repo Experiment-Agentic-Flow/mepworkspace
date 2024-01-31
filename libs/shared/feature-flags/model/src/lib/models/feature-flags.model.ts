@@ -3,7 +3,6 @@ export interface IFeatureToggle {
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
-  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
@@ -38,7 +37,6 @@ export interface IFeatureToggle {
   SX_DEV_SendERP: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
-  TruEst_TopazDiscoveryUK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -70,7 +68,6 @@ export class FeatureToggleData implements IFeatureToggle {
   BreakdownFactor: boolean;
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
-  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
@@ -109,7 +106,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_Alternates: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
-  TruEst_TopazDiscoveryUK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -146,7 +142,6 @@ export const initialFeatureData: FeatureToggleData = {
   BreakdownFactor: false,
   TruestEventLog: false,
   TruEst_UKLicense: false,
-  TruEst_SwissLicense: false,
   TruEst_MCAA_Labor: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
@@ -185,7 +180,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_Alternates: false,
   CX_Distributor_Management_UK: false,
   TruEst_CX_Supplier_Pricing_UK: false,
-  TruEst_TopazDiscoveryUK: false,
   TruEst_HCUI_ClearLocalStorage: false,
   CT_Access3DViewer: false,
   SX_DEV_CreateBOM: false,

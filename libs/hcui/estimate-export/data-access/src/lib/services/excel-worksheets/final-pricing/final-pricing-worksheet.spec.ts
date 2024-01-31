@@ -139,20 +139,6 @@ describe('FinalPricingWorksheet', () => {
       .cases(
         [
           {
-            laborPricing_total: <any>{
-              cellValue: '12',
-              translatedHeader: 'Labor',
-            },
-            laborUnits: <any>{
-              cellValue: 'laborTest',
-              translatedHeader: 'Labor total',
-              removableRowForRegion: ['UK'],
-            },
-          },
-          'CH',
-        ],
-        [
-          {
             estimateTotal: <any>{
               cellValue: '13',
               translatedHeader: 'Estimate Total',

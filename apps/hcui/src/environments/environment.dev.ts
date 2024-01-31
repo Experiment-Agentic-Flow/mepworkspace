@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   productId: 'c4e42f71-eb61-4a73-8830-e1180d3bf5d4',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   trimbleConnectEnvironment: 'stage',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   features: {
     addersElevation: false,
     settings: true,
@@ -86,8 +86,6 @@ export const environment: IEnvironment = {
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
-  luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

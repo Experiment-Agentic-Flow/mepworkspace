@@ -18,7 +18,11 @@ export interface NextTakeoff {
 })
 export class ActiveCanvasService {
   annotationMode = new BehaviorSubject(MODES.select);
+
   activeTool$ = new BehaviorSubject<CanvasTool | undefined>(undefined);
+  get activeTool() {
+    return this.activeTool$.getValue();
+  }
 
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
@@ -64,11 +68,6 @@ export class ActiveCanvasService {
 
   private pointTextSubject = new BehaviorSubject<boolean>(false);
   pointText$ = this.pointTextSubject.asObservable();
-
-  private secondarySearchAreaInProgressSubject = new BehaviorSubject<boolean>(false);
-  get isSecondarySearchAreaInProgress(): boolean {
-    return this.secondarySearchAreaInProgressSubject.getValue();
-  }
 
   private isCrossHairEnabledSubject = new BehaviorSubject<boolean>(false);
   isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
@@ -153,10 +152,6 @@ export class ActiveCanvasService {
 
   toggleAnnotations(state: boolean) {
     this.toggleAnnotationsSubject.next(state);
-  }
-
-  setSecondarySearchAreaInProgress(state: boolean) {
-    this.secondarySearchAreaInProgressSubject.next(state);
   }
 
   setInitializedCanvasManager() {
