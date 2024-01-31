@@ -39,7 +39,9 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { OrderTotalCostCellTemplateComponent } from './components/order-list-grid/templates/order-total-cost-cell-template.component';
 import {SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { ComparisonItemComponent } from './components/comparison-item-component/comparison-item-component';
-import { ComponentNameCellTemplateComponent } from './components/order-items/templates/component-name-cell-template.component';
+import { ComponentNameCellTemplateComponent } from './components/order-items/templates/component-name-cell-template.component'
+import { MyQuotesOrdersResolver } from './services/my-quotes-orders-resolver.service';
+import { QuotesOrdersListResolver } from './services/quotes-orders-list-resolver.service';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -53,7 +55,8 @@ export const ordersFeatureRoutes: Route[] = [
     data:{
       menuType: "Home",
       menuItemIds: ['menuMyQuotesAndOrders']
-    }
+    },
+    resolve: { MyQuotesOrdersResolver }
   },
   {
     path: 'quoteandorderlist',
@@ -61,7 +64,8 @@ export const ordersFeatureRoutes: Route[] = [
     data:{
       menuType: "Home",
       menuItemIds: ['menuProjects'],
-    }
+    },
+    resolve: { QuotesOrdersListResolver }
   }
 ];
 

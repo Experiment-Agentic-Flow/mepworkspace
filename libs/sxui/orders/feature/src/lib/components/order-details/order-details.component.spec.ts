@@ -7,7 +7,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule, DxSelectBoxComponent } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { ErpSync, OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -541,6 +541,25 @@ describe('OrderDetailsComponent', () => {
     );
   });
 
+  it('should disable status after order is loaded if quote is draft and supplier is empty', () => {
+    const orderSubject = new Subject<OrderResponse>();
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.order$ = orderSubject.asObservable();
+
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    component.isQuote = true;
+    component.isDraft = true;
+    component.supplierControl.setValue(null);
+
+    isLoadOrderSuccessSubject$.next(true);
+
+    expect(component.isStatusDisabled).toBeTruthy();
+  });
+
   it('should clear selected contacts after order details have been received', () => {
     component.contactSelectComponent = {
       clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
@@ -638,6 +657,32 @@ describe('OrderDetailsComponent', () => {
 
       expect(component.supplierControl.updateValueAndValidity).toHaveBeenCalled();
     });
+  });
+
+  describe('On Supplier Changed', () => {
+    it('should disable status dropdown when quote is draft and supplier is empty', () => {
+      component.isDraft = true;
+      component.isQuote = true;
+
+      fixture.detectChanges();
+
+      const supplierComponent = fixture.debugElement.query(By.directive(DxSelectBoxComponent)).injector.get(DxSelectBoxComponent);
+      supplierComponent.onValueChanged.emit({value: null, 'component': null, 'element': null });
+
+      expect(component.isStatusDisabled).toBeTruthy();
+    });
+
+    it('should enable status when supplier is not epmty and quote is draft', () => {
+      component.isDraft = true;
+      component.isQuote = true;
+
+      fixture.detectChanges();
+
+      const supplierComponent = fixture.debugElement.query(By.directive(DxSelectBoxComponent)).injector.get(DxSelectBoxComponent);
+      supplierComponent.onValueChanged.emit({value: '1', 'component': null, 'element': null });
+
+      expect(component.isStatusDisabled).toBeFalsy();
+    })
   });
 
   describe('On status change', () => {

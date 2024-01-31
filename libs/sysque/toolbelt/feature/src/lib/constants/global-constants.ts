@@ -28,6 +28,9 @@ export class GlobalConstants {
     public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
     public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
+    public static MSG_TITLE: string = "msgTitle";
+    public static MSG_CONTENT: string = "msgContent";
+    public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
 
 
     // System State Manager Keys

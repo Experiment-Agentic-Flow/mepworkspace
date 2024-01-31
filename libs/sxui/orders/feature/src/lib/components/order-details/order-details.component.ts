@@ -51,6 +51,7 @@ export class OrderDetailsComponent implements OnInit {
   tooltipText: string;
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
+  isStatusDisabled: boolean;
   tabs = [];
 
   private unsubscribe$ = new Subject<void>();
@@ -199,6 +200,11 @@ export class OrderDetailsComponent implements OnInit {
         if(this.order.phaseType === PhaseTypeEnum.Quote) {
           this.loadApprovedRelationships();
         }
+
+        if(!this.supplierControl.value && this.isQuote && this.isDraft){
+          this.statusControl.disable();
+          this.isStatusDisabled = true;
+        }
         
         this.tabs = [
           {
@@ -310,6 +316,23 @@ export class OrderDetailsComponent implements OnInit {
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
     this.validate();
+  }
+
+  onSupplierChanged(event: any) {
+
+    let isDraftQuote = this.isDraft && this.isQuote;
+
+    switch(true) {
+      case event.value && isDraftQuote:
+        this.statusControl.enable();
+        this.isStatusDisabled = false;
+        break;
+      case !event.value && isDraftQuote:
+        this.statusControl.disable();
+        this.isStatusDisabled = true;
+        break;
+    }
+
   }
 
   onSelectedContactsChange(contacts) {

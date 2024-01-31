@@ -43,12 +43,10 @@ export const setCurrentAnnotationGroup = createAction(
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
-export const cancelTakeoff = createAction(
-  '[Split Primary Drawing] Cancel Takeoff'
-);
+export const cancelTakeoff = createAction('[Split Primary Drawing] Cancel Takeoff');
 
-export const deleteLineItemsByAnnotations = createAction(
-  '[Split Primary Drawing] Delete LineItems By Annotations',
+export const updateLineItemByChangingAnnotationGroup = createAction(
+  '[Split Primary Drawing] Update Line Item By Changing Annotation Group',
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
