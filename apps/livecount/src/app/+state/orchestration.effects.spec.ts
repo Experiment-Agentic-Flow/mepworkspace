@@ -1,5 +1,7 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import {
   clearApplicationSettings,
   loadApplicationSettings,
@@ -22,6 +24,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -31,9 +34,6 @@ import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
-import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -60,15 +60,14 @@ describe('OrchestrationEffects', () => {
       pendingJob$: EMPTY,
     });
 
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -314,6 +313,36 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSelectedSymbolPointIds$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+  });
+
+  describe('loadCompanySelectedSymbolPointIds$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsSuccess action', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+
+    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsFailure action', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure,
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
         hot('a', {
           a: OrchestrationActions.checkNextActionWithFeatureFlag(),
         })
