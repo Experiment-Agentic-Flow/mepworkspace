@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, from, map, switchMap, takeUntil } from 'rxjs';
 import {
+  EstimateLineItemSummaryService,
   PricingUpdateCompleted,
   PricingUpdateFailed,
   ProcurementService,
@@ -23,6 +24,7 @@ import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
 import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DxFileUploaderComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-summary',
@@ -45,6 +47,8 @@ export class SummaryComponent implements CanComponentDeactivate {
   private unsubscribe$ = new Subject<void>();
   progressDialogRef: DialogRef;
 
+  @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
+
   constructor(
     private summaryFacade: SummaryFacade,
     private dialogService: MepDialogService,
@@ -53,7 +57,8 @@ export class SummaryComponent implements CanComponentDeactivate {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private estimateLineItemSummaryService: EstimateLineItemSummaryService
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
@@ -202,6 +207,14 @@ export class SummaryComponent implements CanComponentDeactivate {
           })
         ),
       }),
+      createToolbarItem({
+        ...defaultCustomButtonToolbarItem,
+        id: 'uploadManufacturerPricesButton',
+        hideItem$: this.updatePricesHidden$,
+        tooltipText: 'Upload Manufacturer Updated prices file',
+        templateCssClass: 'ticons ticons-file_upload',
+        iconOnly: true,
+      }),
     ] as MEPToolbarItem[];
   }
 
@@ -271,6 +284,23 @@ export class SummaryComponent implements CanComponentDeactivate {
       this.progressDialogRef?.close();
       this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
     }
+  }
+
+  async uploadFile(e) {
+    if (e.value.length === 0) return;
+
+    const file = e.value[0];
+    const text = await file.text();
+    this.fileUploader.instance.reset();
+
+    this.estimateLineItemSummaryService.updateManufacturerPrices(JSON.parse(text)).subscribe({
+      next: () => {
+        this.toastService.success('Manufacturer prices uploaded successfully');
+      },
+      error: () => {
+        this.toastService.error('Manufacturer prices upload failed');
+      },
+    });
   }
 
   ngOnDestroy(): void {
