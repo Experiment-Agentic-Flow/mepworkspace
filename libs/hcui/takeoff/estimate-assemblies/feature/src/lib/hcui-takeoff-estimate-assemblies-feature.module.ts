@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffEstimateAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -16,7 +17,6 @@ import { featureScopeFactory } from './transloco.scope';
 export const takeoffEstimateAssembliesFeatureRoutes: Route[] = [
   {
     path: 'estimate-assemblies-takeoff',
-    //component: EstimateAssembliesGridComponent,
     component: EstimateAssembliesTakeoffContainerComponent,
     data: {
       breadcrumb: { skip: true },
@@ -38,6 +38,7 @@ export const takeoffEstimateAssembliesFeatureRoutes: Route[] = [
     SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule,
     RouterModule.forChild(takeoffEstimateAssembliesFeatureRoutes),
+    HcuiTakeoffAssembliesFeatureModule,
   ],
   declarations: [
     EstimateAssembliesGridComponent,

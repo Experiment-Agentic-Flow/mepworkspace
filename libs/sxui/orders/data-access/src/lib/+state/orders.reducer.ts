@@ -82,16 +82,6 @@ const ordersReducer = createReducer(
       ]
     }
   })),
-  on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
-    ...state,
-    orderSummaries: {
-      ...action.orderSummaries,
-      items: [
-        ...(state.orderSummaries?.items || []),
-        ...(action.orderSummaries?.items || [])
-      ]
-    }
-  })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);

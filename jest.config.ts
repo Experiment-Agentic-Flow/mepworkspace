@@ -21,18 +21,9 @@ export default {
       statements: 80
     }
   },
-  "moduleDirectories": [
+  moduleDirectories: [
     "node_modules"
   ],
-  globals: {
-    'ts-jest': {
-      stringifyContentPathRegex: '\\.html$',
-      astTransformers: [
-        "jest-preset-angular/build/InlineFilesTransformer",
-        "jest-preset-angular/build/StripStylesTransformer"
-      ],
-    },
-  },
   reporters: [
     'default',
     [
