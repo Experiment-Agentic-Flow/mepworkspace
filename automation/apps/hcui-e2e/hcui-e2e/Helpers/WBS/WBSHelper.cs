@@ -20,6 +20,8 @@ namespace hcui_e2e.Helpers.WBS
     {
       if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
       {
+        DeleteAllWBSTags();
+        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
         _wbsComboAndSliderPage.ClickWbsDropDownList();
         _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
         _wbsComboAndSliderPage.ClickManageWbsButton();
@@ -31,10 +33,22 @@ namespace hcui_e2e.Helpers.WBS
       _wbsComboAndSliderPage.ClickAddWBSIcon();
       _wbsComboAndSliderPage.EnterWBSTagName(wbsTagName);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _wbsComboAndSliderPage.WaitForCloseManageWbsPanelToBeVisible();
       _wbsComboAndSliderPage.CloseManageWbsPanel();
     }
 
     public void DeleteAllWBSTags()
+    {
+      if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
+      {
+        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+        _wbsComboAndSliderPage.ClickWbsDropDownList();
+        _wbsComboAndSliderPage.ClickManageWbsButton();
+        DeleteAllWBSTagsFromSlider();
+      }
+    }
+
+    public void DeleteAllWBSTagsFromSlider()
     {
       var numberOfWBSTagNames = _wbsComboAndSliderPage.ReturnCountOfWbsName();
 
@@ -53,23 +67,6 @@ namespace hcui_e2e.Helpers.WBS
           continue;
         }
       }
-    }
-
-    public void deleteWBSTag(string wbsTagName)
-    {
-      if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
-      {
-        _wbsComboAndSliderPage.ClickWbsDropDownList();
-        _wbsComboAndSliderPage.ClickManageWbsButton();
-      }
-      else
-      {
-        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
-      }
-      _wbsComboAndSliderPage.SelectWBSTagRowInManageWbsSlider(wbsTagName);
-      _wbsComboAndSliderPage.ClickDeleteWbsIcon();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _wbsComboAndSliderPage.CloseManageWbsPanel();
     }
 
     public bool IsNoWBSTagDisplayedInCombo()
@@ -94,6 +91,7 @@ namespace hcui_e2e.Helpers.WBS
       bool isDisplayed;
       try
       {
+        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
         _wbsComboAndSliderPage.ClickWbsDropDownList();
         isDisplayed = _wbsComboAndSliderPage.IsWbsTagDisplayed(tagName);
       }
@@ -111,8 +109,9 @@ namespace hcui_e2e.Helpers.WBS
       {
         if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
         {
+          _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
           _wbsComboAndSliderPage.ClickWbsDropDownList();
-          Assert.Equal(tagName, _wbsComboAndSliderPage.ReturnTagNameFromComboBox());
+          Assert.Equal(tagName, _wbsComboAndSliderPage.ReturnTagNameFromComboBox(tagName));
           isDisplayed = true;
         }
         else
@@ -135,8 +134,9 @@ namespace hcui_e2e.Helpers.WBS
         if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
         {
           _wbsComboAndSliderPage.ClickManageWbsButton();
-          Assert.Equal(tagName, _wbsComboAndSliderPage.ReturnTagNameFromSlider());
+          Assert.Equal(tagName, _wbsComboAndSliderPage.ReturnTagNameFromSlider(tagName));
           _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+          _wbsComboAndSliderPage.WaitForCloseManageWbsPanelToBeVisible();
           _wbsComboAndSliderPage.CloseManageWbsPanel();
           isDisplayed = true;
         }
@@ -150,6 +150,7 @@ namespace hcui_e2e.Helpers.WBS
 
     public void SelectWbsTag(string wbsTag)
     {
+      _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
       _wbsComboAndSliderPage.ClickWbsDropDownList();
       _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
     }
@@ -164,7 +165,6 @@ namespace hcui_e2e.Helpers.WBS
         }
         else
         {
-          _wbsComboAndSliderPage.ClickWbsDropDownList();
           _wbsComboAndSliderPage.ClickManageWbsButton();
           AddEnterAndSelectWbsTag(wbsTagName);
         }
@@ -180,8 +180,8 @@ namespace hcui_e2e.Helpers.WBS
     {
       _wbsComboAndSliderPage.ClickAddWBSIcon();
       _wbsComboAndSliderPage.EnterWBSTagName(wbsTagName);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _wbsComboAndSliderPage.WaitForCloseManageWbsPanelToBeVisible();
       _wbsComboAndSliderPage.CloseManageWbsPanel();
       _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
       SelectWbsTag(wbsTagName);
