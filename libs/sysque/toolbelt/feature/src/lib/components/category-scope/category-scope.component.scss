@@ -45,14 +45,53 @@
 
     ::ng-deep .dx-progress-bar-fill::after {
         background-color: #1E457C;
+        height: 20px;
+        z-index: 1;
     }
+
+    // ::ng-deep .dx-trackbar-range{
+    //     z-index: 2;
+    //     height: 20px;
+    // }
+
+    // ::ng-deep .dx-progressbar-range{
+    //     z-index: 2;   
+    //     height: 20px;
+    // }
+
+    // ::ng-deep .dx-trackbar-container{
+    //     z-index: 2; 
+    //     height: 20px;
+    // }
+
+    // ::ng-deep .dx-progressbar-container{
+    //     z-index: 2;
+    //     height: 20px;
+    // }
+
+    // ::ng-deep .dx-progressbar-range-container{
+    //     z-index: 2;
+    //     height: 20px;
+    // }
+
+    // ::ng-deep .dx-trackbar-wrapper{
+    //     z-index: 2;
+    //     height: 20px;
+    // }
+
+    // ::ng-deep .dx-progressbar-wrapper{
+    //     z-index: 2;
+    //     height: 20px;
+    // }
+
+    // ::ng-deep .dx-trackbar{
+    //     z-index: 2;
+    //     height: 20px;
+    // }
     
-    ::ng-deep .dx-progress-bar-buffer {
-        background: #E4E8EB;
-    }
-    
-    ::ng-deep .dx-progress-bar {
+    ::ng-deep .dx-progressbar {
         border-radius: 2px;
+        height: 20px;
     }
 
     dx-dialog {
