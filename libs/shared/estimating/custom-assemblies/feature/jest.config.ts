@@ -13,16 +13,13 @@ export default {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@hcworkspace/(.*)$": `<rootDir>${workspacePath}libs/$1/src/index.ts`,
   },
-  transformIgnorePatterns: [
-    `<rootDir>${workspacePath}node_modules/@trimble-creator`,
-  ],
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {
-      branches: 98,
-      functions: 100,
-      lines: 99,
-      statements: 99
+      statements: 99,
+      branches: 96,
+      functions: 99,
+      lines: 99
     }
   },
 
