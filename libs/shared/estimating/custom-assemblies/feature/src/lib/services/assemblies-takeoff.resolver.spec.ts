@@ -67,7 +67,7 @@ describe('AssembliesTakeoffResolver', () => {
 
     resolver.resolve();
 
-    expect(assembliesFacade.getRootFolders as jasmine.Spy).toHaveBeenCalled();
+    expect(assembliesFacade.getRootFolders).toHaveBeenCalled();
   });
 
   it('should provide true if root folders are loaded successful', () => {
