@@ -97,6 +97,16 @@ export class OrchestrationEffects {
     )
   );
 
+  loadCompanySelectedSymbolPointIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
+        SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure
+      ),
+      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+    )
+  );
+
   workBehindFeatureFlagDone$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrchestrationActions.workBehindFeatureFlagDone),
