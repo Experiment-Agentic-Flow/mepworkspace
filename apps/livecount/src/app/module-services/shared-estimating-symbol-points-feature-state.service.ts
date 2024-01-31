@@ -7,8 +7,10 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class SharedEstimatingSymbolPointsFeatureStateService implements StateService {
+export class SharedEstimatingSymbolPointsFeatureStateService extends StateService {
   region$: Observable<Region> = this.applicationSettingsFacade.region$;
 
-  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {}
+  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {
+    super();
+  }
 }
