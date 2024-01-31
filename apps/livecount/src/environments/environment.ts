@@ -80,7 +80,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
     //return "https://localhost:59445/copyjoborchestrators";
   },
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
+  get symbolPointsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
+    //return 'http://localhost:7966/symbolpoint';
+  },
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
