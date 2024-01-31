@@ -1,0 +1,57 @@
+<div id="symbol-points-container">
+  <div class="nav nav-tabs">
+    <ng-container *ngFor="let tab of tabs">
+      <div class="nav-item">
+        <div class="nav-link" [class.active]="tab.id === activeTab" (click)="onTabChange(tab)">
+          {{ tab.label }}
+        </div>
+      </div>
+    </ng-container>
+  </div>
+  <div id="symbol-points-content">
+    <section *transloco="let t; read: 'symbolPoints'">
+      <div>
+        <dx-list
+          #symbolPointList
+          id="symbolPointList"
+          [dataSource]="dataSource"
+          [searchEnabled]="true"
+          itemTemplate="item"
+          noDataText="{{ t('noDataFound') }}"
+          [searchExpr]="['name']"
+          [selectionMode]="'multiple'"
+          [showSelectionControls]="true"
+          class="large-checkbox"
+          [selectedItemKeys]="selectedSymbolPointIds"
+        >
+          <div *dxTemplate="let item of 'item'" id="preview-container">
+            <mep-point-style-viewer
+              *ngIf="item"
+              class="symbol-point-style-viewer"
+              [circleStyle]="'symbolPoint'"
+              [symbolPointId]="item.id"
+              [fill]="'#000'"
+              [strokeColor]="'#000'"
+              [strokeWidth]="3"
+              [radius]="7"
+              [height]="25"
+              [width]="25"
+            >
+            </mep-point-style-viewer>
+            <span> {{ item.name }}</span>
+          </div>
+          <dxo-search-editor-options placeholder="{{ t('search') }}"> </dxo-search-editor-options>
+        </dx-list>
+        <div class="actions-section">
+          <button
+            class="btn btn-primary"
+            [disabled]="disabledApplyButton"
+            (click)="onUpdateSymbolPoints(symbolPointList.selectedItemKeys)"
+          >
+            {{ t('applyChanges') }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

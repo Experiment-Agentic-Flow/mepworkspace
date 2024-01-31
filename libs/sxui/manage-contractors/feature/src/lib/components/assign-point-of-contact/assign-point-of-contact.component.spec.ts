@@ -414,7 +414,7 @@ describe('AssignPointOfContactComponent', () => {
   });
 
   describe('isUpdateDistributorContactsSuccess$', () => {
-    it('should update showSpinner and show success toast', fakeAsync(() => {
+    it('should update showSpinner and show success toast when no updated contacts and no deleted users', fakeAsync(() => {
       let isUpdateDistributorContactsSuccess$: Subject<any> = new Subject<any>;
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
@@ -423,6 +423,24 @@ describe('AssignPointOfContactComponent', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       component.ngOnInit();
+      isUpdateDistributorContactsSuccess$.next(true);
+      tick();
+
+      expect(component.showSpinner).toBe(false);
+      expect(toastService.success).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess', null, 2000);
+    }));
+
+    it('should update showSpinner and show success toast no deleted users and updated and changed users are the same', fakeAsync(() => {
+      let isUpdateDistributorContactsSuccess$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isUpdateDistributorContactsSuccess$ = isUpdateDistributorContactsSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      component.ngOnInit();
+      component.newlyAddedUsersCopy = [mockAssignedContacts[0]];
+      component.updatedUsersCopy = [mockAssignedContacts[0]];
       isUpdateDistributorContactsSuccess$.next(true);
       tick();
 
@@ -656,7 +674,7 @@ describe('AssignPointOfContactComponent', () => {
 
       component.onSubmit();
 
-      expect(component.updateRelationshipStatus).toHaveBeenCalled()
+      expect(component.updateRelationshipStatus).toHaveBeenCalled();
     });
   });
 
