@@ -64,6 +64,7 @@ import { AnnotationSettingsComponent } from './components/workspace/annotation-s
 import { AnnotationSettingsTabComponent } from './components/workspace/annotation-settings/annotation-settings-tab/annotation-settings-tab.component';
 import { CableTrayComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
 import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
+import { DxProgressBarModule } from "devextreme-angular";
 import { AddFittingPanelFrameComponent } from './components/add-fitting-panel-frame/add-fitting-panel-frame.component';
 import { ManageModePanelFrameComponent } from './components/manage-mode-panel-frame/manage-mode-panel-frame.component';
 import { ConduitFilterComponent } from './components/circuit-parameter-container/conduit-filter/conduit-filter.component';
@@ -103,7 +104,7 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
     DxSwitchModule,
     DxTooltipModule,
     DxTextBoxModule,
-    DxTooltipModule
+    DxProgressBarModule
   ],
   declarations: [
     ShiftSegmentComponent,

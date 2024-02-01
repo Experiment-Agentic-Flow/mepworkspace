@@ -11,10 +11,13 @@ import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/lo
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
 
 @Injectable({providedIn:'root'})
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
-
+    tooltipInfo = new TooltipItemInfo();
+    
     constructor(private store:Store, private localStorageService:LocalStorageService, private stateManager:SystemStateManager ){
 
     }
@@ -59,5 +62,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
         return this.store.select(selectSystemInfo);
     }
  
-
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+    }
 }

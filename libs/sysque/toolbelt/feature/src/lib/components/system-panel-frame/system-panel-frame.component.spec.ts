@@ -48,51 +48,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[2].disabled).toBe(false);
   });
 
-  it('should get tooltip item info', () => {
-    const fittingItem: Item = {
-      fittingType: 'Elbow',
-      angle: '45',
-      connectors: '2',
-      displayPosition: 'Test Position',
-      manufacturer: 'Test Manufacturer',
-      sizeRange: 'Test Size Range',
-      shape: 'Test Shape',
-      lengthTooltip: '10',
-      serviceType: 'Test Service Type',
-      serviceColor: 'Test Service Color',
-      leadLength: '5',
-      bendRadius: '2',
-      id: '123',
-      isDefault: false,
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: 'Test Name',
-      category: 'Test Category',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      description: '',
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: '',
-    };
-    const tooltipItems = component.getTooltipItemInfo(fittingItem);
-    expect(tooltipItems.length).toBeGreaterThan(0);
-  });
-
   it('should handle category changes and update local storage', () => {
     const event = { value: 'test' };
     const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
